@@ -135,7 +135,13 @@ public abstract partial class BaseEngine
         var camera = EffectCameraLeftTop;
         int left = camera.X.Floor(), top = camera.Y.Floor();
         if (CurrentGame == OriginalGame.X2)
-            player.SubmittedWaterScroll = new(left, WaterScrollY(OriginalGame.X2, top, window.Top));
+        {
+            // $02:E413 already sampled the moving height. A later writer may
+            // have changed collision and contact before we submit BG3VOFS.
+            int reference = CurrentStage == 12 && player.X2WaterActive == true && player.WaterReference != 0
+                ? player.WaterReference : window.Top;
+            player.SubmittedWaterScroll = new(left, WaterScrollY(OriginalGame.X2, top, reference));
+        }
         else
         {
             player.X3WaterOffset = X3WaterVOffset(window, left, top, (int)System.Math.Ceiling((double)Camera.Width),

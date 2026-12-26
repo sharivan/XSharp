@@ -255,11 +255,16 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         }
     }
 
-    // The stage's BG3 pass samples the same moving line as the actors.
-    public int? GetSurfaceY(Vector position) =>
-        water != null && Waterline != 0 && (!Control.Rematch || InRematchRoom && position.Y >= 1024) &&
+    private bool InWaterRegion(Vector position) =>
+        (!Control.Rematch || InRematchRoom && position.Y >= 1024) &&
         position.Y < Engine.Camera.LeftTop.Y + 256 &&
-        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256 ? Waterline : null;
+        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256;
+
+    public int? GetSurfaceY(Vector position) =>
+        Waterline != 0 && InWaterRegion(position) ? Waterline : null;
+
+    int? IDynamicWaterSource.GetScrollReferenceY(Vector position) =>
+        Control.Rematch && water != null && InWaterRegion(position) ? water.ScrollReference : GetSurfaceY(position);
 
     public bool IsSubmerged(Vector position) => GetSurfaceY(position) is int line && position.Y.Floor() > line;
 
