@@ -7,6 +7,18 @@ public abstract partial class BaseEngine
     internal bool AcquiringX1HeartTank => Freezing && (OnFreezeComplete == FirstX1HeartTankTick ||
         OnFreezeComplete == SecondX1HeartTankTick || OnFreezeComplete == CompleteNativeX1HeartTankAcquiring);
 
+    private bool AcquiringX1PlacedTank => AcquiringX1HeartTank ||
+        Freezing && OnFreezeComplete == CompleteNativeX1SubTankAcquiring;
+
+    internal void StartNativeX1SubTankAcquiring()
+    {
+        // $81:E67A writes 80. All 80 decrements run before the restore visit.
+        PlayCollectionSound(Players.CollectionAudioAction.SubTank);
+        FreezeForUpdates(81, CompleteNativeX1SubTankAcquiring);
+    }
+
+    private void CompleteNativeX1SubTankAcquiring() => RestoreX1TankDispatchers();
+
     private void FirstX1HeartTankTick() => NativeX1HeartTankAcquiringStep(2);
     private void SecondX1HeartTankTick() => NativeX1HeartTankAcquiringStep(1);
 
@@ -36,9 +48,11 @@ public abstract partial class BaseEngine
             FreezeForUpdates(1, CompleteNativeX1HeartTankAcquiring);
     }
 
-    private void CompleteNativeX1HeartTankAcquiring()
+    private void CompleteNativeX1HeartTankAcquiring() => RestoreX1TankDispatchers();
+
+    private void RestoreX1TankDispatchers()
     {
-        // $81:EB62 restores dispatchers after this update's frozen player pass.
+        // $81:EB62 and $81:E68E restore after this update's frozen player pass.
         // $84:9FAD restores the saved player state and performs one real RNG
         // draw before its ROM-mirror check; this is not a seed correction.
         HoldPlayerForCurrentUpdate();

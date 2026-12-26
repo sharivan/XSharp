@@ -191,8 +191,8 @@ public abstract class Item : Sprite
         return terrain;
     }
 
-    // X3 $02:D58A / $02:D636 use separate release and draw margins.
-    private bool InRecoveryWindow(int margin)
+    // X1 $82:806E and X3 $02:D58A compare integer origins, exclusive at right/bottom.
+    protected bool InRecoveryWindow(int margin)
     {
         var camera = Engine.Camera;
         if (camera == null) return true;

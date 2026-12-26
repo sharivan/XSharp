@@ -503,6 +503,8 @@ internal static class Program
                 return ControllerHotplugSmoke.Run(engine, controllerSmokeProvider);
             if (args.Contains("--native-event-activation"))
                 return NativeEventActivationSmoke.Run(engine);
+            if (args.Contains("--x1-placed-sub-tank"))
+                return SubTankSmoke.RunX1Placement(engine);
             if (args.Contains("--persistent-collectibles"))
                 return PersistentCollectiblesSmoke.Run(engine);
             if (args.Contains("--x2-giga-crush"))

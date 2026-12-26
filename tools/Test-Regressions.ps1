@@ -474,6 +474,9 @@ try {
                 XSHARP_BUSTER = 'x3'
             }
         }
+        Invoke-PlayerStartupTest 'x1-placed-sub-tank' (@(
+            (Join-Path $sandboxLevels 'X1/03.xlevel'), '0', '--x1-placed-sub-tank', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
         Invoke-PlayerStartupTest 'x1-armor-terrain' (@(
             (Join-Path $sandboxLevels 'X1/01.xlevel'), '0', '--x1-armor-terrain'
         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1'; XSHARP_BUSTER = 'x1' }

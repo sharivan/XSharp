@@ -2031,7 +2031,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
-                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1HeartTank)
+            if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1PlacedTank)
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);
@@ -3420,9 +3420,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
 
-            // A heart starts its hold after the player has already moved.
+            // A tank starts its hold after the player has already moved.
             // Admit this last band now. Its actors must wait for dispatch.
-            if (!Paused && !loadingLevel && AcquiringX1HeartTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+            if (!Paused && !loadingLevel && AcquiringX1PlacedTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
                 foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
                     scanner.OnCameraUpdated();
 

@@ -33,6 +33,7 @@ public abstract record PlayerProfile
     public virtual PauseMenuProfile PauseMenu => PauseMenuProfile.Custom;
     /// <summary>Opt-in X1 pickup clock; computed to preserve existing profile save fields.</summary>
     public virtual bool UseOriginalX1HeartTankTiming => false;
+    public virtual bool UseOriginalX1SubTankTiming => false;
     /// <summary>Computed equipment policy preserves the binary layout of existing player profiles.</summary>
     public virtual ArmorProfile Armor => SourceGame is { } game ? ArmorProfile.ForGame(game) : ArmorProfile.Default;
     /// <summary>The built-in atlas projection supports composed armor layers;
@@ -80,6 +81,7 @@ public record MegaManXPlayerProfile : PlayerProfile
 public sealed record StrictMegaManXPlayerProfile : MegaManXPlayerProfile
 {
     public override bool UseOriginalX1HeartTankTiming => true;
+    public override bool UseOriginalX1SubTankTiming => true;
     public override ArmorProfile Armor => ArmorProfile.X1 with { RequiredDashLegsGame = OriginalGame.X1 };
     public StrictMegaManXPlayerProfile()
     {
