@@ -65,9 +65,54 @@ composited pixels, all entities or complete movies.
 
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
-| Moth Stage (reaching the capsule) | 0–160 | Two task holds, landing, second jump and changes through Crystal Hunter |
+| Moth Stage (reaching the capsule) | 0–266 | Two task holds, two magnetic-field jump releases, both landings and weapon changes through Spin Wheel |
 | Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
 | Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
+
+### X2 jump release under the magnetic field
+
+At Moth samples 161, 231 and 278 on the way to the capsule, and 1216 in
+the capsule movie, the player changes from action $06 to $08. Signed
+ascending speeds in +$1C are 915, 1011, 1235 and 499 subpixels per tick.
+All four releases produce −64 immediately while +$1E reads 32 at the
+sample boundary. The next speed is −96. The stage field runs after
+player integration. The captured gravity is the next step's value.
+
+~~~asm
+08:9872  LDA $37          ; mapped buttons, high byte
+08:9874  BIT #$80         ; jump held
+08:9876  BNE $987E
+08:9878  JSR $BA25        ; request action $08, substate $00
+08:987B  JMP $98A2        ; dispatch fall in this same update
+08:98A2  LDX $03
+08:98A4  JMP ($98A7,X)    ; $98AB for entry, $98CD for continuation
+08:98AB  LDA #$02
+08:98AD  STA $03
+08:98AF  LDA #$04
+08:98B1  BIT $87
+08:98B3  BNE $98BA        ; exceptional pose bypasses initialization
+08:98B5  JSR $BE74
+
+08:BE74  LDA $02          ; action number
+08:BE76  STA $0000
+08:BE79  ASL A
+08:BE7A  CLC
+08:BE7B  ADC $0000
+08:BE7E  TAX              ; byte index 3 * $08 = $18
+08:BE7F  REP #$20
+08:BE8E  LDA $AE5F,X      ; $06:AE77 initial signed vertical speed
+08:BE91  STA $1C
+08:BE93  SEP #$20
+08:BE95  LDA $AE61,X      ; $06:AE79 initial gravity
+08:BE98  STA $1E
+06:AE75  .word $0000,$0000 ; base horizontal and vertical speeds
+06:AE79  .byte $40,$00     ; gravity and horizontal acceleration
+08:C61A  JSL $00D919       ; integrate before displacement
+~~~
+
+The regression cases include these four observed releases. The stronger
+field (128), sustained jumps, existing falls and unchanged X1/X3 policies
+are additional implementation tests, separate from the captured cases.
 
 ### X3 ground control while charging
 

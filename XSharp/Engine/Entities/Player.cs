@@ -4210,7 +4210,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Walking control initializes and advances the native jump in one update,
         // so its previous floor contact must not suppress this update's gravity.
         PrepareNativeArmFallMotion();
-        var motion = base.IntegratePhysicsVelocity(immediateWalkingJump && jumping && jumpingFrames == 1 ? false : landed, blockedUp);
+        bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
+        Vector motion;
+        if (Falling && Physics is MegaManX2PhysicsProfile && FieldGravity > 0 && !Underwater)
+        {
+            // X2 $08:98B5 loads state $08 from $06:AE75 before the field
+            // runs. The next update adds the field to the full signed speed.
+            var gravity = Gravity;
+            if (releasedAscentThisStep && gravity != 0)
+            {
+                Velocity = Velocity.XVector;
+                gravity = Physics.Gravity;
+            }
+            motion = IntegrateGravityStep(grounded, blockedUp, gravity, normalizeDownwardRemainder: false);
+        }
+        else
+            motion = base.IntegratePhysicsVelocity(grounded, blockedUp);
         // X1 $81:9D00 adds the signed support speed after input integration.
         // Keep it out of Velocity.X so steering and collision retain their own speed.
         if (supportMomentumX != 0 && (NormalJumping || GoingUp || Falling) && (!landed || motion.Y < 0))

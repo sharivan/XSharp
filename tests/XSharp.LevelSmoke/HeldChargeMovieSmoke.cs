@@ -60,7 +60,7 @@ internal static class HeldChargeMovieSmoke
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         int samples = Word(0x9EC) switch
         {
-            0xA4D1 => 161, // Moth, through the second jump before the early release
+            0xA4D1 => 267, // Moth, through the hold preceding the Spin Wheel release
             0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
             0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")

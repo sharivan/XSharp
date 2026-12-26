@@ -2100,11 +2100,13 @@ public abstract partial class Sprite : Entity, IRenderable
     protected virtual bool ClearHorizontalVelocityOnBlockedMotion => true;
 
     /// <summary>Updates stored velocity and returns this tick's requested motion before geometry resolution.</summary>
-    protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    protected virtual Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) =>
+        IntegrateGravityStep(landed, blockedUp, Gravity, NormalizeDownwardRemainder);
+
+    protected Vector IntegrateGravityStep(bool landed, bool blockedUp, FixedSingle gravity, bool normalizeDownwardRemainder)
     {
-        FixedSingle gravity = Gravity;
         FixedSingle limit = gravity != 0 && !(landed && Velocity.Y < 0) ? TerminalDownwardSpeed : 0;
-        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp, NormalizeDownwardRemainder);
+        var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, gravity, limit, landed, blockedUp, normalizeDownwardRemainder);
         if (step.Updated)
         {
             Velocity = (Velocity.X, step.Velocity);
