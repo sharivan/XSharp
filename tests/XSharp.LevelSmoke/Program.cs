@@ -742,7 +742,7 @@ internal static class Program
             if (args.Contains("--wind-turbine"))
                 return WindTurbineSmoke.Run(engine);
             if (args.Contains("--snow-rider"))
-                return SnowRiderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return SnowRiderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file!);
             if (args.Contains("--blizzard-buffalo"))
                 return BlizzardBuffaloSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ostrich-rocket"))

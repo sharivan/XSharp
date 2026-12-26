@@ -391,12 +391,17 @@ public sealed class BlastHornetControl
                 State = Phase.Dispatch;
                 break;
             case Phase.Dispatch:
-                if (beesReturned || (trackerFinished && BeesRemaining != 4) || BeesRemaining == 0)
+                // $39:A091 checks the tracker flags before comparing raw
+                // capacity against $04. All bees returned is $84, not $04.
+                if (trackerFinished && (beesReturned || BeesRemaining != 4))
                 {
                     Select(11);
                     State = Phase.EndSignal;
                     break;
                 }
+                // $39:A09F returns in dispatch while all four bees are out.
+                if (BeesRemaining == 0)
+                    break;
                 State = Phase.BeeDelay;
                 if (input.FreeShots > 0)
                     BeesRemaining--;

@@ -201,6 +201,51 @@ public class X3BlastHornetControlTests
         Assert.Equal(30, body.Timer);
     }
 
+    [Theory]
+    [InlineData(false, false, 0, Phase.Dispatch, 0)]
+    [InlineData(true, false, 0, Phase.EndSignal, 0)]
+    [InlineData(false, true, 0, Phase.EndSignal, 0)]
+    [InlineData(false, false, 1, Phase.BeeDelay, 0)]
+    [InlineData(false, false, 4, Phase.BeeDelay, 3)]
+    [InlineData(true, false, 4, Phase.EndSignal, 4)]
+    public void FailedTrackerWaitsForNotificationOrFreeBee(bool expired, bool locked, int returns, Phase expected, int remaining)
+    {
+        var body = CompleteDive(15);
+        Run(body, 29);
+        Assert.Equal(1, body.Timer);
+        var group = new BlastHornetProjectiles();
+        var tracker = body.Advance(group.Prepare(Normal, 0)).Shots;
+        Assert.Equal(ShotKind.Tracker, tracker.Kind);
+        Assert.Equal(0, tracker.Count);
+        group.Launch(null!, tracker);
+        var dispatch = new List<int>();
+        for (int tick = 1; tick < 200; tick++)
+        {
+            var attempt = body.Advance(group.Prepare(Normal, 8)).Shots;
+            if (attempt.Count > 0)
+            {
+                Assert.Equal(ShotKind.Bee, attempt.Kind);
+                dispatch.Add(tick);
+            }
+            if (tick >= 173)
+            {
+                Assert.Equal(Phase.Dispatch, body.State);
+                Assert.Equal(0, body.BeesRemaining);
+                Assert.Equal(0, attempt.Attempts);
+            }
+            if (tick == 179)
+                body = BossSnapshot.Restore(body);
+        }
+        Assert.Equal(new[] { 66, 93, 120, 147 }, dispatch);
+        group.ObserveTracker(expired, locked);
+        for (int i = 0; i < returns; i++)
+            group.ReturnBee(body.BeesRemaining);
+        var result = body.Advance(group.Prepare(Normal, 8));
+        Assert.Equal(expected, body.State);
+        Assert.Equal(remaining, body.BeesRemaining);
+        Assert.Equal(expected == Phase.BeeDelay ? 1 : 0, result.Shots.Attempts);
+    }
+
     [Fact]
     public void SkipEntryAndTrackerAllocationFailureHaveNoRetrySideEffects()
     {

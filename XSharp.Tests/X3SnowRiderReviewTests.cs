@@ -528,24 +528,33 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(100, 112, 96, 1, 1)]
-    [InlineData(150, 112, 112, 2, 1)]
-    [InlineData(50, 64, 96, 3, -1)]
-    [InlineData(50, 64, 112, 1, -1)]
-    public void X3SnowRiderChecksBothForwardCellsAfterMoving(int playerX, int mapX, int mapY, int data, int sign)
+    [InlineData(100, 1, 0, false)]
+    [InlineData(150, 0, 2, true)]
+    [InlineData(150, 3, 3, false)]
+    [InlineData(150, 0, 0, false)]
+    [InlineData(50, 3, 0, false)]
+    [InlineData(50, 0, 1, true)]
+    [InlineData(50, 2, 1, false)]
+    [InlineData(50, 0, 0, false)]
+    public void X3SnowRiderChecksBothForwardCellsAfterMoving(int playerX, int upper, int lower, bool rides)
     {
         var rider = StartSnowRider(playerX);
-        engine.World.ForegroundLayout.AddMap((mapX, mapY), (CollisionData) data);
+        int sign = playerX < 100 ? -1 : 1;
+        int mapX = sign < 0 ? 64 : 112;
+        engine.World.ForegroundLayout.AddMap((mapX, 96), (CollisionData) upper);
+        engine.World.ForegroundLayout.AddMap((mapX, 112), (CollisionData) lower);
+        if (sign < 0)
+            engine.World.ForegroundLayout.AddMap((mapX - 16, 112), (CollisionData) lower);
         Assert.False(rider.UsesGenericController);
         Assert.Equal(0, rider.CurrentAnimation.CurrentFrame);
-        StepSnowRider(rider);
-        Assert.Equal(new Vector(100 + FixedSingle.FromSubpixels(sign * 0x280), 100), rider.Origin);
-        Assert.Equal(0, rider.CurrentAnimation.CurrentFrame);
-        StepSnowRider(rider);
-        Assert.Equal(new Vector(100 + sign * 5, 100), rider.Origin);
-        Assert.Equal(1, rider.CurrentAnimation.CurrentFrame);
-        StepSnowRider(rider, 2);
-        Assert.Equal(0, rider.CurrentAnimation.CurrentFrame);
+        for (int tick = 1; tick <= 4; tick++)
+        {
+            StepSnowRider(rider);
+            int moves = rides ? tick : 1;
+            Assert.Equal(new Vector(100 + FixedSingle.FromSubpixels(sign * 0x280 * moves), 100), rider.Origin);
+            Assert.Equal((tick >> 1) & 1, rider.CurrentAnimation.CurrentFrame);
+            Assert.Equal(16 - moves, rider.TrailDelay);
+        }
     }
 
     [Fact]

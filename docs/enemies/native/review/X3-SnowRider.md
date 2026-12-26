@@ -8,7 +8,8 @@ This review covers the mounted branch of $07:DE81. The foot branch has a separat
   The two mounted poses at $3F:91A1 alternate every two updates.
 - $07:DFD4..E042 moves first, then updates the shot clock. $07:E192 tests the low
   two map bits at horizontal offset +16 or -32 and vertical offsets +10 and +18.
-  Two misses start a stop. The stored speed remains unchanged during 129 waiting
+  A solid upper sample stops the rider immediately. With a clear upper
+  sample, a missing support also stops it. The speed stays fixed for 129 waiting
   updates, until the signed countdown underflows. Acceleration starts with a
   zero-displacement tick and ends after one move at full speed.
 - $07:E10A..E167 copies the integer origin into projectile 01. The mounted branch
@@ -184,3 +185,21 @@ occupy a padded 14x14 cell and require a four-pixel vertical correction.
 No artwork is added. Tests cover the two directions, frozen timer,
 full pool, retained subpixels and the terminal update. This comparison is
 between repository sheets and does not certify live PPU output.
+
+## Mounted terrain check
+
+```asm
+07:DFDE  LDA #$0A
+07:DFE0  JSR $E192     ; Probe Y+10 first, after movement
+07:DFE3  BNE $DFEC     ; Obstacle, skip the support read
+07:DFE5  LDA #$12
+07:DFE7  JSR $E192     ; Probe Y+18
+07:DFEA  BNE $DFF4     ; Continue with support
+07:DFEC  LDA #$02
+07:DFEE  STA $02       ; Begin the wait
+```
+
+Research snapshot `3710007c` supplies the upper-obstacle case.
+`X3SnowRiderReviewTests` checks the sample order in both directions.
+The Buffalo smoke test follows the placement at (5168,910) through 45 moves
+to (5055.5,910) and 129 stationary updates with and without Catfish defeated.

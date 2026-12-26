@@ -1,11 +1,13 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed.Geometry;
 using Keys = XSharp.Engine.Keys;
 
 internal static class SnowRiderSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    internal static int Run(BaseEngine engine, Action<Keys> input, string file)
     {
         var player = engine.Player;
         for (int i = 0; i < 180 && player.IsDamageImmune; i++)
@@ -86,8 +88,49 @@ internal static class SnowRiderSmoke
         }
         if (trail.Alive || terminalTicks != 3)
             throw new InvalidOperationException("The trail did not finish on the mirrored sparse smoke frame.");
+        input(Keys.NONE);
+        CheckMountedRoute(engine, file, StageVariant.Original);
+        CheckMountedRoute(engine, file, StageVariant.CatfishDefeated);
         Console.WriteLine($"Snow Rider freeze, release, fragments, pilot hit, continuing flight and trail passed (native slots {engine.UseOriginalObjectSlots}).");
         return 0;
+    }
+
+    private static void CheckMountedRoute(BaseEngine engine, string file, StageVariant variant)
+    {
+        engine.LoadLevel(LevelDefinition.FromFile(file, variant), 0);
+        for (int i = 0; i < 600 && engine.Player is not { Alive: true, Landed: true, InputLocked: false }; i++)
+            BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.Camera.NoConstraints = true;
+        engine.Camera.StopMoving();
+        // Enter the column containing event $3C:D7BC via the real spawner.
+        var rider = engine.Entities.OfType<SnowRider>().Single(r => r.Origin == new Vector(5168, 910));
+        player.Origin = (4992, 910);
+        engine.Camera.LeftTop = (4864, 800);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (4896, 800); // Right edge enters the $1420 event column.
+        BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (4992, 800);
+        for (int tick = 0; tick < 200; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            if (!rider.Alive || rider.ControllerAge == 0)
+                continue;
+            // $07:DFE0 probes (5023,920) at movement 45. Both layouts
+            // have the same obstruction. The firing clock keeps running.
+            int age = rider.ControllerAge;
+            var expected = new Vector(5168 - 2.5 * System.Math.Min(45, age), 910);
+            if (rider.Origin != expected)
+                throw new InvalidOperationException($"Buffalo {variant} rider age {age}: {rider.Origin} vs {expected}.");
+            if (age == 174)
+            {
+                Console.WriteLine($"Buffalo {variant}: 45 moves, 129 waits at {rider.Origin}.");
+                return;
+            }
+        }
+        throw new InvalidOperationException($"Buffalo {variant} rider did not complete the route. Age {rider.ControllerAge}, position {rider.Origin}, camera {engine.Camera.LeftTop}.");
     }
 
     private static void CheckPilotHit(BaseEngine engine)
