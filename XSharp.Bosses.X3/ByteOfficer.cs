@@ -23,7 +23,12 @@ public sealed class ByteOfficer : PoliceOfficer
     protected override string OfficerSheet => Sheet;
     protected override bool Fighting => Control.Fighting;
     protected override int Damage(int column) => ByteControl.Damage(column);
-    protected override void Defeat(bool destroyed) => Control.Finish(destroyed);
+    protected override void Defeat(bool destroyed)
+    {
+        // $3C:C688 replaces the attack pose before submitting the lethal visit.
+        Control.Finish(destroyed, Read);
+        ShowPose(Control.X, Control.Y, Control.Right, Control.Pose);
+    }
     protected override void StartEncounter(int floor, bool retry) => Control.Enter(floor, retry);
 
     [Precache(PerLevel = true)]
@@ -56,8 +61,9 @@ public sealed class ByteOfficer : PoliceOfficer
     protected override void UpdateEncounter(Player player)
     {
         var previous = Control.Phase;
-        var attack = Control.Advance(player.Origin - Room, (int)Health, contact, Speaking, Read);
-        contact = false;
+        var attack = Control.Advance(player.Origin - Room, (int)Health, contact, Speaking, Read, RetreatInput);
+        if (Control.Phase == BytePhase.Defeated && Control.Timer == 30)
+            FacePlayerAfterLanding(player, Control.Right);
         if (Control.Phase != previous)
         {
             ClearDialogue();
@@ -79,6 +85,9 @@ public sealed class ByteOfficer : PoliceOfficer
         HitResponse = HitResponse.ACCEPT;
         if (attack == ByteAction.Wall) Engine.BeginX3ImpactShake(true, 3);
         else if (attack != ByteAction.None) ByteAttack.Fire(this, player, attack);
+        // $3C:C643 only refreshes +$36 after a miss. A hit preserves its old value.
+        if (CheckFirstX3Weapon()) return;
+        contact = false;
         var victim = player.MountedVehicle ?? player;
         if (!player.IsCaptured && X3BusterControl.Intersects(Hitbox, victim.Hitbox))
         {
@@ -86,6 +95,5 @@ public sealed class ByteOfficer : PoliceOfficer
             Hurt(victim, 1);
             contact = victim == player && player.Health < health;
         }
-        CheckFirstX3Weapon();
     }
 }

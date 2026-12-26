@@ -32,9 +32,10 @@ public abstract class PoliceOfficer : Boss
     public Vector Room { get; private set; }
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X3;
-    // After dialogue, $07:9390 / $3C:C913 publish the outcome on a
-    // separate visit. Both wait another 30 after the worker completes.
-    protected override X3DefeatSchedule X3Defeat => new(2, ExitDelay: 30);
+    // RecordResult now starts the schedule on the commit visit ($07:9390 / $3C:C913).
+    // Both officers dispatch $3F:E1C9 on the next visit and wait 30 after completion.
+    protected override X3DefeatSchedule X3Defeat => new(1, ExitDelay: 30);
+    protected OfficerRetreatInput RetreatInput => new(Engine.Player.X3LogicCounter, Room.Y.Floor(), Engine.Camera.LeftTop.Y.Floor());
     protected static byte StageMusic => (byte)(Engine.CurrentStage switch
     {
         1 => 0x13, 2 => 0x14, 3 => 0x15, 4 => 0x16, 5 => 0x2B, 6 => 0x18, 7 => 0x1F, 8 => 0x19,
@@ -100,7 +101,8 @@ public abstract class PoliceOfficer : Boss
         LockPlayer();
         Engine.StopBossBattleOST();
         started = true;
-        StartEncounter(floor, retry);
+        // The last free pixel is one above the first solid row ($04:C0F7).
+        StartEncounter(floor < 224 ? floor - 1 : floor, retry);
     }
 
     protected void Speak(string text)
@@ -169,11 +171,17 @@ public abstract class PoliceOfficer : Boss
         // $07:9164 / $3C:C898 restore the body before the farewell.
         Blinking = false;
         HitResponse = HitResponse.IGNORE;
-        HealthHUD.Visible = false;
         Engine.Player.ReleaseCaptureIntoFall(this);
         LockPlayer();
         BeginDefeatMusicFade(1); // $07:916C / $3C:C67E, including retreat.
         return false;
+    }
+
+    protected void FacePlayerAfterLanding(Player player, bool right)
+    {
+        // $07:933A / $3C:C89C keep the HUD through the hit and any fall.
+        HealthHUD.Visible = false;
+        player.Direction = right ? Direction.LEFT : Direction.RIGHT;
     }
 
     protected void RecordResult(bool explode)

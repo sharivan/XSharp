@@ -7,7 +7,8 @@ namespace XSharp.Bosses.X3;
 public enum BitPhase
 {
     AwaitRoom, Load, Drop, Land, Wait, Introduction, Fill, Throw, Recover, Repeat,
-    Jump, Windup, Dash, Fall, Touchdown, Defeated, Farewell, Retreat, Explosion, Exit
+    Jump, Windup, Dash, Fall, Touchdown, Defeated, Farewell, Retreat, Explosion, Exit,
+    CommitResult, ExitDelay
 }
 public enum BitAttack { None, Ring, Dash, Fireball }
 
@@ -26,6 +27,8 @@ public sealed class BitControl
     public int Pose => animation.Frame;
     public BitPhase Phase { get; private set; }
     public bool Fighting => Phase is >= BitPhase.Throw and <= BitPhase.Touchdown;
+    public bool Airborne => Phase is BitPhase.Jump or BitPhase.Windup or BitPhase.Dash or BitPhase.Fall ||
+        Phase == BitPhase.Defeated && Timer == 0;
     public bool Right { get; private set; }
     public FixedSingle X { get; private set; } = 208;
     public FixedSingle Y { get; private set; } = -32;
@@ -49,12 +52,13 @@ public sealed class BitControl
     public void Finish(bool destroyed)
     {
         Destroyed = destroyed;
+        Timer = Airborne ? 0 : 30;
         Phase = BitPhase.Defeated;
         SpeedY = 0;
-        Timer = 30;
     }
 
-    public BitAttack Advance(Vector target, int hp, Func<byte> random, Func<int, bool, int> read, bool speaking = false)
+    public BitAttack Advance(Vector target, int hp, Func<byte> random, Func<int, bool, int> read,
+        bool speaking = false, OfficerRetreatInput? retreat = null)
     {
         bool end = (animation.Flags & 128) != 0;
         BitAttack attack = BitAttack.None;
@@ -174,14 +178,19 @@ public sealed class BitControl
                 }
                 break;
             case BitPhase.Defeated:
-                if (Y < floor)
+                // $07:9325 always returns after the airborne path, including
+                // the visit that first probes a solid pixel and installs six.
+                if (Airborne || Y.Floor() < floor)
                 {
                     SpeedY += FixedSingle.FromSubpixels(64);
                     Y += SpeedY;
-                    if (Y < floor) break;
+                    if (Y.Floor() <= floor) break;
+                    Y -= Y.Floor() - floor;
+                    SpeedY = 0;
+                    Timer = 30;
+                    animation.Set(Script, 6, read);
+                    break;
                 }
-                Y = floor;
-                SpeedY = 0;
                 if (Timer == 30)
                 {
                     // $07:9345 calls $02:E13F once, then falls into DEC $39.
@@ -191,19 +200,30 @@ public sealed class BitControl
                 if (--Timer == 0) Phase = BitPhase.Farewell;
                 break;
             case BitPhase.Farewell:
-                if (!speaking)
+                if (!speaking) Phase = BitPhase.CommitResult;
+                break;
+            case BitPhase.CommitResult:
+                Phase = Destroyed ? BitPhase.Explosion : BitPhase.Retreat;
+                if (!Destroyed)
                 {
-                    Phase = Destroyed ? BitPhase.Explosion : BitPhase.Retreat;
+                    // $05:A9B2 captures the current integer Y without moving.
+                    floor = Y.Floor();
                     distance = speed = 1;
                     Timer = 0;
                 }
                 break;
             case BitPhase.Retreat:
-                // $05:A9CB alternates around the floor, doubling the step every eight ticks.
-                if ((++Timer & 7) == 0) speed *= 2;
-                if ((Timer & 1) != 0) distance += speed;
-                Y = floor + ((Timer & 1) == 0 ? -distance : distance);
-                if (Y < -48) Phase = BitPhase.Exit;
+                var next = OfficerRetreatInput.Advance(retreat, ++Timer, floor, ref speed, ref distance);
+                Y += next.Y - Y.Floor();
+                if (next.Leaving)
+                {
+                    Phase = BitPhase.ExitDelay;
+                    Timer = speed;
+                }
+                break;
+            case BitPhase.ExitDelay:
+                Timer = (Timer - 1) & 255;
+                if (Timer == 0) Phase = BitPhase.Exit;
                 break;
         }
         if (animation.ScriptAddress != 0) animation.Advance(0x3F0000, read);

@@ -7,7 +7,8 @@ public enum BytePhase
 {
     AwaitRoom, Load, Drop, Land, Wait, Introduction, Fill,
     Throw, Recover, AimMagnet, Windup, Rush, Impact, AimRush, Uppercut, Turn, CheckRange, Punch,
-    Defeated, Farewell, Retreat, Explosion, Exit
+    Defeated, Farewell, Retreat, Explosion, Exit,
+    CommitResult, ExitDelay
 }
 
 public enum ByteAction { None, Magnet, Wall, Lift, Slam }
@@ -54,14 +55,20 @@ public sealed class ByteControl
         Timer = 30;
     }
 
-    public void Finish(bool destroyed)
+    public void Finish(bool destroyed, Func<int, bool, int> read = null)
     {
         Destroyed = destroyed;
         Phase = BytePhase.Defeated;
         Timer = 0;
+        if (read != null)
+        {
+            animation.Set(Script, 0, read);
+            animation.Advance(0x3F0000, read);
+        }
     }
 
-    public ByteAction Advance(Vector target, int hp, bool contact, bool speaking, Func<int, bool, int> read)
+    public ByteAction Advance(Vector target, int hp, bool contact, bool speaking,
+        Func<int, bool, int> read, OfficerRetreatInput? retreat = null)
     {
         bool end = (animation.Flags & 128) != 0;
         bool marker = (animation.Flags & 64) != 0 && !fired;
@@ -170,18 +177,30 @@ public sealed class ByteControl
                 else if (--Timer == 0) Phase = BytePhase.Farewell;
                 break;
             case BytePhase.Farewell:
-                if (!speaking)
+                if (!speaking) Phase = BytePhase.CommitResult;
+                break;
+            case BytePhase.CommitResult:
+                Phase = Destroyed ? BytePhase.Explosion : BytePhase.Retreat;
+                if (!Destroyed)
                 {
-                    Phase = Destroyed ? BytePhase.Explosion : BytePhase.Retreat;
+                    // $05:A9B2 captures the current integer Y without moving.
+                    floor = Y;
                     distance = step = 1;
                     Timer = 0;
                 }
                 break;
             case BytePhase.Retreat:
-                if ((++Timer & 7) == 0) step *= 2;
-                if ((Timer & 1) != 0) distance += step;
-                Y = floor + ((Timer & 1) == 0 ? -distance : distance);
-                if (Y < -64) Phase = BytePhase.Exit;
+                var next = OfficerRetreatInput.Advance(retreat, ++Timer, floor, ref step, ref distance);
+                Y = next.Y;
+                if (next.Leaving)
+                {
+                    Phase = BytePhase.ExitDelay;
+                    Timer = step;
+                }
+                break;
+            case BytePhase.ExitDelay:
+                Timer = (Timer - 1) & 255;
+                if (Timer == 0) Phase = BytePhase.Exit;
                 break;
         }
         if (animation.ScriptAddress != 0) animation.Advance(0x3F0000, read);

@@ -112,6 +112,8 @@ public sealed partial class LadderGapPhysicsTests
                 Tick();
                 Assert.Equal(BitPhase.Farewell, control.Phase);
                 Tick();
+                Assert.False(control.Phase is BitPhase.Explosion or BitPhase.Retreat);
+                Tick();
                 Assert.Equal(retry ? BitPhase.Explosion : BitPhase.Retreat, control.Phase);
                 return;
             }

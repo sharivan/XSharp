@@ -110,8 +110,8 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(typeof(PressDisposer), 32, 675)]
     [InlineData(typeof(VoltKurageil), 32, 675)]
     [InlineData(typeof(Godkarmachine), 33, 613)]
-    [InlineData(typeof(BitOfficer), 2, 674)]
-    [InlineData(typeof(ByteOfficer), 2, 674)]
+    [InlineData(typeof(BitOfficer), 1, 673)]
+    [InlineData(typeof(ByteOfficer), 1, 673)]
     [InlineData(typeof(VileMkII), 2, 674)]
     public void X3BossDefeatKeepsEachCallersWaitAndRelease(Type type, int worker, int exit)
     {
