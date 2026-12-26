@@ -477,6 +477,13 @@ try {
         Invoke-PlayerStartupTest 'x1-armor-terrain' (@(
             (Join-Path $sandboxLevels 'X1/01.xlevel'), '0', '--x1-armor-terrain'
         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1'; XSHARP_BUSTER = 'x1' }
+        foreach ($case in '05 0', '05 1', '06 0') {
+            $level, $checkpoint = $case.Split(' ')
+            $scene = Join-Path $sandboxLevels "X1/$level.xlevel"
+            Invoke-PlayerStartupTest "x1-scenery-background-$level-$checkpoint" (@(
+                $scene, $checkpoint, '--x1-scenery-background', '--original-object-slots'
+            ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
+        }
         if ($movieFolders.X2) {
             foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
                 '02 Basic Movements', '08 Gator Capsule') {

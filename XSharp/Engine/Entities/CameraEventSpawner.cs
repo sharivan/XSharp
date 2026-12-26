@@ -176,6 +176,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 continue;
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
                 entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger
+                    or Logical.BackgroundTransition
                     or Triggers.PlayerCrossingTrigger or Triggers.CheckpointTriggerOnce { Activation: not Triggers.CheckpointActivation.Touch })
             {
                 // X1 type 2 uses the same 16 controllers for crossings,

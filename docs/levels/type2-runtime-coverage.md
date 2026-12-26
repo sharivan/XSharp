@@ -1,9 +1,9 @@
 # Runtime coverage of native type 2 events
 
 This review follows the [USA dispatch inventory](native-event-handlers-source.json)
-through the XSharp exporter, packaged maps and engine. **40 of 60 placed
+through the XSharp exporter, packaged maps and engine. **42 of 60 placed
 IDs have a direct runtime route** when counted separately by game.
-They account for 1,563 of 1,619 type 2 records. Camera locks alone
+They account for 1,566 of 1,619 type 2 records. Camera locks alone
 contribute 882 rows and resource changes contribute another 476.
 
 ## Dispatch and scope
@@ -36,10 +36,10 @@ in different games separately.
 
 | Game | Placed | Direct | Shared | Partial | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 26 (417) | 16 (389) | 0 (0) | 0 (0) | 10 (28) |
+| X1 | 26 (417) | 18 (392) | 0 (0) | 0 (0) | 8 (25) |
 | X2 | 17 (529) | 14 (522) | 0 (0) | 0 (0) | 3 (7) |
 | X3 | 17 (673) | 10 (652) | 3 (11) | 2 (6) | 2 (4) |
-| Total | 60 (1619) | 40 (1563) | 3 (11) | 2 (6) | 15 (39) |
+| Total | 60 (1619) | 42 (1566) | 3 (11) | 2 (6) | 13 (36) |
 
 - **Direct** means that a source row produces a marker, a bound crossing
   or an explicit loader action with a corresponding runtime receiver.
@@ -73,13 +73,13 @@ only at load time. Class counts cannot measure coverage of the dispatcher.
 | --- | --- | ---: | --- | --- |
 | `00` | `81:F69B` | 165 | Direct | `trigger_camera_lock` applies the bounds selected by the player position. |
 | `02` | `87:F797` | 7 | Direct | `logic_clear_gate` waits for enemies to clear, then replaces gate rows. The loader converts older checkpoint aliases. |
-| `03` | `81:F875` | 2 | Open | Airport Y bands and two background transitions. The checkpoint scroll settings alone leave the crossings unhandled. |
+| `03` | `81:F875` | 2 | Direct | Airport `env_background_transition` markers remember opposite initial bands and drive two visible page rises or half-X tracking. |
 | `04` | `81:F91A` | 18 | Direct | `trigger_scene_transfer` handles one shaft. Two `trigger_foreground_blend` lines and 15 `trigger_player_crossing` lines handle the other parameters. |
 | `05` | `81:FC47` | 12 | Direct | `logic_sine_faller_spawner` emits actors through the X1 enemy module. |
 | `09` | `81:FDF9` | 1 | Open | Up to three effect allocations per update for ten updates while the initial checkpoint is active. |
 | `0B` | `81:FF12` | 20 | Direct | `trigger_checkpoint` uses the native parameter for the checkpoint and crossing direction. |
 | `0C` | `88:EBBA` | 1 | Open | The fortress package contains object group 10. The encounter request and the camera change at X ≥ 2688 still need a controller. |
-| `0D` | `88:EBE7` | 1 | Open | The power plant needs Y-dependent background mode changes and a pair of page transitions. |
+| `0D` | `88:EBE7` | 1 | Direct | The power plant's vertical `env_background_transition` rearms on the left, retires on the right and hides BG2 during both rises. |
 | `0E` | `82:FB2F` | 1 | Direct | `logic_road_attacker_carrier` controls the opening-stage carrier through the X1 enemy module. |
 | `0F` | `82:FB6D` | 5 | Direct | `logic_sea_attacker_spawner` selects the emitter variant through the X1 enemy module. |
 | `10` | `82:FCA9` | 2 | Open | Stage 06 has two rows. No placement route identified. |

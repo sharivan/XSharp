@@ -367,16 +367,20 @@ class RegenerationTests(unittest.TestCase):
             props[field] += 1
 
     @staticmethod
-    def desert_entrances():
+    def background_entrances(game, stage):
         # Keep required entrances intact while varying a single unrelated event.
-        package = tool.stage_events(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel")
-        events = [e for e in json.loads(package["events/native.json"]) if e["type"] == 2 and e["id"] in (14, 15)]
+        ids = {("X1", 5): (3,), ("X1", 6): (13,), ("X2", 2): (12,), ("X2", 7): (14, 15)}
+        if (game, stage) not in ids:
+            return [], []
+        package = tool.stage_events(tool.ROOT / f"XSharp.LevelSandbox/Assets/Levels/{game}/{stage:02}.xlevel")
+        events = [e for e in json.loads(package["events/native.json"])
+                  if e["type"] == 2 and e["id"] in ids[game, stage]]
         entities = [e for e in json.loads(package["entities/entities.json"])
                     if e["ClassName"] in ("env_background_follow", "env_background_transition")]
         return events, entities
 
     def test_stage07_palette_is_required_in_addition_to_small33_programs(self):
-        events, entities = self.desert_entrances()
+        events, entities = self.background_entrances("X2", 7)
         events.append(dict(type=1, id=50, subtype=0, x=2432, y=4992))
         entries = {"level.json": b'{"game":"X2","stageId":7,"id":"X2/07"}',
                    "events/native.json": json.dumps(events).encode(),
@@ -420,13 +424,15 @@ class RegenerationTests(unittest.TestCase):
             variant = f"animations/palette-{alternate:02X}.json"
             props = dict(origin=dict(x=16, y=32), Program=path, GateByCamera=False, HorizontalOnly=True,
                          AlternateProgram=variant, AlternateWeapon=weapon)
+            events, entities = self.background_entrances("X1", stage)
+            events.append(dict(type=1, id=51, subtype=selector, x=16, y=32))
             entries = {"level.json": json.dumps(dict(game="X1", stageId=stage, id=f"X1/{stage:02}")).encode(),
-                       "events/native.json": json.dumps([dict(type=1, id=51, subtype=selector, x=16, y=32)]).encode(),
+                       "events/native.json": json.dumps(events).encode(),
                        path: b"{}"}
             self.add_variants(entries, "X1", stage)
             def validate():
                 entries["entities/entities.json"] = json.dumps(
-                    [dict(ClassName="env_palette_animation", Properties=props)]).encode()
+                    entities + [dict(ClassName="env_palette_animation", Properties=props)]).encode()
                 tool.validate_identity(entries, "X1", stage)
             with self.assertRaisesRegex(ValueError, "progress palette"):
                 validate()
@@ -540,12 +546,14 @@ class RegenerationTests(unittest.TestCase):
         receipt = json.loads((tool.ROOT / "docs/parity/x1-capsule-world-source.json").read_text())
         for source in receipt["stages"]:
             stage = source["stage"]
+            events, entities = self.background_entrances("X1", stage)
+            events.append(dict(type=3, id=77))
             entries = {"level.json": json.dumps({"game": "X1", "stageId": stage, "id": f"X1/{stage:02}"}).encode(),
-                       "events/native.json": b'[{"type":3,"id":77}]'}
+                       "events/native.json": json.dumps(events).encode()}
             properties = {"Sequence": source["part"], "origin": {"x": source["x"], "y": source["y"]},
                           "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]} if source["cameraX"] else None}
             def write():
-                entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x1", "Properties": properties}]).encode()
+                entries["entities/entities.json"] = json.dumps(entities + [{"ClassName": "func_capsule_x1", "Properties": properties}]).encode()
             self.add_variants(entries, "X1", stage)
             write(); tool.validate_identity(entries, "X1", stage)
             properties["origin"]["x"] += 1; write()
@@ -553,14 +561,14 @@ class RegenerationTests(unittest.TestCase):
             properties["origin"]["x"] -= 1
             properties["subid"] = 0; write()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
-            entries["entities/entities.json"] = b'[]'
+            entries["entities/entities.json"] = json.dumps(entities).encode()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
 
     def test_x2_capsules_keep_reward_camera_and_rising_minimum(self):
         receipt = json.loads((tool.ROOT / "docs/parity/x2-capsule-world-source.json").read_text())
         for source in receipt["stages"]:
             stage = source["stage"]
-            events, entities = self.desert_entrances() if stage == 7 else ([], [])
+            events, entities = self.background_entrances("X2", stage)
             events.append(dict(type=3, id=77, subtype=0, x=0, y=0))
             entries = {"level.json": json.dumps({"game": "X2", "stageId": stage, "id": f"X2/{stage:02}"}).encode(),
                        "events/native.json": json.dumps(events).encode()}

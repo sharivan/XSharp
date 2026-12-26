@@ -49,21 +49,29 @@ public partial class CommonEnemyIntegrationTests
     }
 
     private (BackgroundFollow Follow, BackgroundTransition Marker, Action<int> Scan)
-        LoadBackgroundEntrance(int stage, int x, int y)
+        LoadBackgroundEntrance(int stage, int x, int y, string game = "X2")
     {
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
         _ = Target();
-        using var zip = OpenCameraPackage(stage.ToString("D2"), "X2");
+        using var zip = OpenCameraPackage(stage.ToString("D2"), game);
         using var native = zip.GetEntry("events/native.json")!.Open();
         using var events = JsonDocument.Parse(native);
         using var stream = zip.GetEntry("entities/entities.json")!.Open();
         using var entities = JsonDocument.Parse(stream);
         var fixture = LevelPackageTests.Fixture();
-        fixture["level.json"]["game"] = "X2";
+        fixture["level.json"]["game"] = game;
         fixture["level.json"]["stageId"] = stage;
+        int[] selectors = (game, stage) switch
+        {
+            ("X1", 5) => [3],
+            ("X1", 6) => [13],
+            ("X2", 2) => [12],
+            ("X2", 7) => [14, 15],
+            _ => throw new ArgumentOutOfRangeException(nameof(stage))
+        };
         fixture["events/native.json"] = JsonSerializer.SerializeToNode(events.RootElement.EnumerateArray().Where(row =>
-            row.GetProperty("type").GetInt32() == 2 && row.GetProperty("id").GetInt32() is 12 or 14 or 15).ToArray())!;
+            row.GetProperty("type").GetInt32() == 2 && selectors.Contains(row.GetProperty("id").GetInt32())).ToArray())!;
         fixture["entities/entities.json"] = JsonSerializer.SerializeToNode(entities.RootElement.EnumerateArray().Where(row =>
             row.GetProperty("ClassName").GetString() is "env_background_follow" or "env_background_transition")
             .OrderBy(row => y == 896 && row.GetProperty("ClassName").GetString() == "env_background_follow").ToArray())!;
@@ -77,11 +85,17 @@ public partial class CommonEnemyIntegrationTests
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         var follow = Assert.Single(engine.Entities.OfType<BackgroundFollow>());
         var placements = engine.Entities.OfType<BackgroundTransition>().ToArray();
-        Assert.Equal(stage == 2 ? 2 : 3, placements.Length);
+        Assert.Equal(stage switch { 6 => 1, 7 => 3, _ => 2 }, placements.Length);
         var marker = Assert.Single(placements.Where(e => e.Origin.Y == y));
         Assert.True(marker.SpawnOnNear && marker.SpawnOnCameraColumn && !marker.Respawnable);
         Assert.Equal(new Vector(x, y), marker.ProximitySpawnOrigin);
-        Assert.Equal(stage == 2 ? "greenhouse_background" : "desert_background", follow.TargetName);
+        Assert.Equal(stage switch
+        {
+            2 => "greenhouse_background",
+            5 => "airport_background",
+            6 => "power_plant_background",
+            _ => "desert_background"
+        }, follow.TargetName);
         Assert.Equal(follow.TargetName, marker.Target);
         engine.CompleteGameplaySpawns();
         Assert.True(follow.ControllerPriority < marker.ControllerPriority);
@@ -91,11 +105,13 @@ public partial class CommonEnemyIntegrationTests
             engine.Camera.SetOrigin(left + 128, y, false);
             scanner.OnCameraUpdated();
         }
-        Scan(x - 257);
+        // The upper airport marker is sixteen pixels into its 32-pixel column.
+        int enteringLeft = (x & ~31) - 256;
+        Scan(enteringLeft - 1);
         Assert.False(marker.Spawning);
-        Scan(x - 256);
+        Scan(enteringLeft);
         Assert.True(marker.Spawning);
-        Assert.Equal(0x1D18, marker.CameraEventSlotAddress);
+        Assert.Equal(game == "X1" ? 0x1D08 : 0x1D18, marker.CameraEventSlotAddress);
         Assert.Single(placements.Where(e => e.Spawning));
         engine.CompleteGameplaySpawns();
         return (follow, marker, Scan);

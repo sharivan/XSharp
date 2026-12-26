@@ -10,9 +10,11 @@ public enum BackgroundBandMode
     GatedHorizontal,
     // MinimumY is the lower limit for the controller's lifetime.
     Horizontal,
-    // MinimumY divides half-speed tracking from the rising pages.
+    // MinimumY divides camera tracking from the rising pages.
     Vertical
 }
+
+public enum BackgroundInitialBand { None, Following, Rising }
 
 /// <summary>Switches a named background between following the camera and two rising pages.</summary>
 [Entity("env_background_transition")]
@@ -23,6 +25,14 @@ public sealed class BackgroundTransition : LogicalEntity
     [Property] public BackgroundBandMode BandMode { get; set; }
     [field: NamedSnapshotOnly]
     [Property] public int MinimumY { get; set; }
+    [field: NamedSnapshotOnly]
+    [Property] public BackgroundInitialBand InitialBand { get; set; }
+    [field: NamedSnapshotOnly]
+    [Property] public bool RiseAbove { get; set; }
+    [field: NamedSnapshotOnly]
+    [Property] public bool HideDuringRise { get; set; } = true;
+    [field: NamedSnapshotOnly]
+    [Property] public BackgroundFollowMode FollowMode { get; set; } = BackgroundFollowMode.Half;
     [Property] public int MinimumX { get; set; }
     [Property] public int FirstX { get; set; }
     [Property] public int SecondX { get; set; }
@@ -66,6 +76,11 @@ public sealed class BackgroundTransition : LogicalEntity
                 ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(b)));
     }
 
+    private bool HasDuplicate() => Engine.Entities.OfType<BackgroundTransition>()
+        .Any(other => other != this && other.Target == Target && other.BandMode == BandMode &&
+            (other.Alive || other.Spawning) && !other.MarkedToRemove &&
+            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other)));
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -77,24 +92,38 @@ public sealed class BackgroundTransition : LogicalEntity
         int x = player.Origin.X.Floor();
         int y = player.Origin.Y.Floor();
         bool gated = BandMode == BackgroundBandMode.GatedHorizontal;
-        if (gated && x < MinimumX || previousBand == Band.None && Engine.Entities.OfType<BackgroundTransition>()
-            .Any(other => other != this && other.Target == Target && other.BandMode == BandMode && (other.Alive || other.Spawning) &&
-                !other.MarkedToRemove && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other))))
+        bool vertical = BandMode == BackgroundBandMode.Vertical;
+        // A vertical marker can limit its lifetime to an X interval. The
+        // power plant rearms at the left exit and consumes at the right.
+        bool window = vertical && MaximumX > MinimumX;
+        if (((gated || window) && x < MinimumX) || (previousBand == Band.None && HasDuplicate()))
         {
             RetireForProximity();
             return;
         }
         // $03:F63A exits without rearming or changing the shared layer.
         bool upper = y < MaximumY;
-        if (gated && upper && x >= MaximumX || BandMode == BackgroundBandMode.Horizontal && y < MinimumY)
+        if (((gated && upper || window) && x >= MaximumX) ||
+            (BandMode == BackgroundBandMode.Horizontal && y < MinimumY))
         {
             Kill();
             return;
         }
 
-        var band = BandMode == BackgroundBandMode.Vertical
-            ? y < MinimumY ? Band.Left : Band.Middle
-            : x < FirstX ? Band.Left : x < SecondX ? Band.Middle : Band.Right;
+        Band band;
+        if (vertical)
+        {
+            // The two airport entrances remember opposite sides of the crossing.
+            // A matching first sample must leave the checkpoint state untouched.
+            if (previousBand == Band.None && InitialBand != BackgroundInitialBand.None)
+            {
+                previousBand = InitialBand == BackgroundInitialBand.Rising ? Band.Middle : Band.Left;
+                phase = Phase.Complete;
+            }
+            band = (y < MinimumY) == RiseAbove ? Band.Middle : Band.Left;
+        }
+        else
+            band = x < FirstX ? Band.Left : x < SecondX ? Band.Middle : Band.Right;
         if (band == previousBand && phase == Phase.Complete) return;
         var background = FindBackground();
         if (background == null || !background.Enabled) return;
@@ -106,7 +135,7 @@ public sealed class BackgroundTransition : LogicalEntity
             {
                 if (band == Band.Middle)
                 {
-                    background.Hide();
+                    if (HideDuringRise) background.Hide();
                     background.RiseTo(FirstPage, RisePixels, RiseStep);
                     phase = Phase.FirstRise;
                     return;
@@ -118,14 +147,20 @@ public sealed class BackgroundTransition : LogicalEntity
         switch (phase)
         {
             case Phase.Start:
-                background.Hide();
                 // $03:F66A clears a pending rise. $03:F734 leaves it latched.
-                background.Change(gated ? default : background.Offset, BackgroundFollowMode.Half,
+                background.Change(gated ? default : background.Offset, FollowMode,
                     clearPendingRise: BandMode == BackgroundBandMode.Horizontal);
+                // Immediate tracking preserves the mask, even if a rise was
+                // interrupted while hidden ($88:EC21).
+                if (HiddenTicks <= 0)
+                {
+                    phase = Phase.Complete;
+                    return;
+                }
+                background.Hide();
                 remaining = HiddenTicks;
                 phase = Phase.Waiting;
-                if (remaining > 0) return;
-                break;
+                return;
             case Phase.Waiting:
                 if (--remaining > 0) return;
                 break;
@@ -136,6 +171,11 @@ public sealed class BackgroundTransition : LogicalEntity
                 return;
             case Phase.SecondRise:
                 if (background.Rising) return;
+                if (!HideDuringRise)
+                {
+                    phase = Phase.Complete;
+                    return;
+                }
                 break;
             default:
                 return;

@@ -182,14 +182,24 @@ def validate_resource_index(identity, metadata, index, checkpoints, entities, na
             raise ValueError(f"{label} is missing state {key} (objectTile, backgroundTile, palette)")
 
 
-def validate_background_transitions(native, entities, stage):
-    label = f"X2/{stage:02}"
-    if stage == 2:
-        name, page_y = "greenhouse_background", 1280
+def validate_background_transitions(native, entities, game, stage):
+    label = f"{game}/{stage:02}"
+    if label == "X1/05":
+        name, page_x, page_y, modes = "airport_background", 1024, 0, "HalfX,Hold"
+        rows = [(3, 576, 1280, 2), (3, 3440, 128, 0)]
+        settings = {3: dict(BandMode="Vertical", MinimumY=1280, RiseAbove=True,
+                            HideDuringRise=False, FollowMode="HalfX")}
+    elif label == "X1/06":
+        name, page_x, page_y, modes = "power_plant_background", 0, 1024, "Half,Half,Half"
+        rows = [(13, 3008, 640, 0)]
+        settings = {13: dict(BandMode="Vertical", MinimumY=768, MinimumX=2816, MaximumX=3104,
+                             RiseAbove=False, HideDuringRise=True, FollowMode="Half")}
+    elif label == "X2/02":
+        name, page_x, page_y, modes = "greenhouse_background", 0, 1280, None
         rows = [(12, 1920, 640, 0), (12, 1920, 896, 0)]
         settings = {12: dict(MinimumX=1728, FirstX=2128, SecondX=2704, MaximumX=3008, MaximumY=1024)}
     else:
-        name, page_y = "desert_background", 256
+        name, page_x, page_y, modes = "desert_background", 0, 256, "Half,Half,Hold"
         rows = [(14, 1536, 4784, 0), (14, 1696, 5312, 0), (15, 6112, 384, 0)]
         settings = {14: dict(BandMode="Horizontal", MinimumY=1152, FirstX=1600, SecondX=5936),
                     15: dict(BandMode="Vertical", MinimumY=256)}
@@ -199,18 +209,20 @@ def validate_background_transitions(native, entities, stage):
     receivers = [e for e in entities if e["ClassName"] == "env_background_follow"]
     if len(receivers) != 1 or receivers[0]["Properties"].get("targetname") != name:
         raise ValueError(f"{label} needs one named background receiver")
-    if stage == 7 and receivers[0]["Properties"].get("CheckpointModes") != "Half,Half,Hold":
+    if receivers[0]["Properties"].get("CheckpointModes") != modes:
         raise ValueError(f"{label} background checkpoint mode mismatch")
     # Each entrance observes the result of the receiver's preceding camera update.
     markers = [e for e in entities if e["ClassName"] == "env_background_transition"]
     if len(markers) != len(rows) or entities.index(receivers[0]) > entities.index(markers[0]):
         raise ValueError(f"{label} background receiver or controller order mismatch")
-    for entry, (selector, _, _, _) in zip(markers, rows):
+    for entry, (selector, _, _, seed) in zip(markers, rows):
         props = entry["Properties"]
-        expected = dict(Target=name, HiddenTicks=20, RisePixels=256, RiseStep=16, **settings[selector])
+        expected = dict(Target=name, HiddenTicks=0 if game == "X1" else 20, RisePixels=256, RiseStep=16, **settings[selector])
+        if label == "X1/05":
+            expected["InitialBand"] = "Following" if seed == 2 else "Rising"
         if any(not same_json(props.get(k), v) for k, v in expected.items()):
             raise ValueError(f"{label} background transition settings mismatch")
-        for key, x in (("FirstPage", 0), ("SecondPage", 256)):
+        for key, x in (("FirstPage", page_x), ("SecondPage", page_x + 256)):
             try:
                 page = tuple(float(props[key][k]) for k in "xy")
             except (KeyError, TypeError, ValueError) as error:
@@ -231,12 +243,15 @@ def validate_marker_order(native, entities, game, stage):
     elif game == "X2":
         classes.update(dict.fromkeys((28, 29), "trigger_player_crossing"))
         if stage in (2, 7):
-            validate_background_transitions(native, entities, stage)
+            validate_background_transitions(native, entities, game, stage)
             classes.update(dict.fromkeys((12,) if stage == 2 else (14, 15), "env_background_transition"))
     if game == "X1":
         # The highway and fortress streams use the same source order. Earlier
         # X1 checkpoints can use other selectors and are validated separately.
         classes = {0: "trigger_camera_lock"}
+        if stage in (5, 6):
+            validate_background_transitions(native, entities, game, stage)
+            classes[3 if stage == 5 else 13] = "env_background_transition"
     else:
         classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []

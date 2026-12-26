@@ -406,10 +406,19 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
         var terrainMembers = Type == 2 ? ExportTerrainMembers() : null;
         if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
             writer.AddEntity("env_foreground_blend", new { Active = false });
-        if (Type == 0 && checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0))
+        string x1Scenery = Type == 0 ? Level switch
+        {
+            5 when eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 3) => "airport_background",
+            6 when eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 13) => "power_plant_background",
+            _ => null
+        } : null;
+        if (Type == 0 && (x1Scenery != null || checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0)))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(point => ReadX1BackgroundMode(ReadByte(point.scroll))));
-            writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
+            if (x1Scenery != null)
+                writer.AddEntity("env_background_follow", new { targetname = x1Scenery, CheckpointModes = modes });
+            else
+                writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
         }
         const string greenhouse = "greenhouse_background";
         if (Type == 1 && Level == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 0x0C))
@@ -606,6 +615,43 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x02:
                         switch (info.eventId)
                         {
+                            case 0x03 when Type == 0 && Level == 5:
+                            case 0x0D when Type == 0 && Level == 6:
+                            {
+                                // $81:F875 seeds the previous Y band at the airport. The plant
+                                // ($88:EBE7) always acts on its first sample inside the X window.
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                byte Byte(int address) => rom[(int)Snes2pc(address)];
+                                bool airport = info.eventId == 3;
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Target = x1Scenery;
+                                props.BandMode = "Vertical";
+                                props.MinimumY = Word(airport ? 0x06E459 : 0x06E479);
+                                props.RiseAbove = airport;
+                                props.HideDuringRise = !airport;
+                                props.FollowMode = BackgroundMode(Byte(airport ? 0x01F8EC : 0x08EC22));
+                                props.HiddenTicks = 0;
+                                if (airport)
+                                    props.InitialBand = info.eventSubId switch
+                                    {
+                                        0 => "Rising",
+                                        2 => "Following",
+                                        _ => throw new InvalidDataException("Unsupported airport background band.")
+                                    };
+                                else
+                                {
+                                    props.MinimumX = Word(0x08EC04);
+                                    props.MaximumX = Word(0x08EBFB);
+                                }
+                                int pageY = Word(airport ? 0x01F8B9 : 0x08EC49);
+                                int pageX = airport ? 0x01F8CF : 0x08EC64;
+                                props.FirstPage = new Vector(Word(airport ? 0x01F8B3 : 0x08EC43), pageY);
+                                props.SecondPage = new Vector(Byte(pageX) | Byte(pageX + 5) << 8, pageY);
+                                props.RisePixels = Word(0x00DFFF);
+                                props.RiseStep = Word(0x00E00C);
+                                writer.AddEntity("env_background_transition", props);
+                                break;
+                            }
                             case 0x03 when Type == 2 && Level == 2:
                                 // Preserve order against camera locks in the same column.
                                 AddSnowfall(new Vector(info.xpos, info.ypos));
