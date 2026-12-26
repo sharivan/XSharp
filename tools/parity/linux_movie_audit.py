@@ -157,9 +157,17 @@ def render(root, game, mode):
     return result
 
 
-def settings_for(game):
+def selected_core(game, override=None):
+    """Allow a BSNES instrumented X1 cold start without changing BK2 defaults."""
+    if override is not None:
+        require(game == "X1" and override == "BSNESv115+", "Unsupported observer core")
+        return override
+    return CORES[game]
+
+
+def settings_for(game, *, core_override=None):
     config = dict(LastWrittenFromDetailed="Version 2.11", LastWrittenFrom="2.11",
-                  PreferredCores={"SNES": CORES[game]}, SoundEnabledNormal=False,
+                  PreferredCores={"SNES": selected_core(game, core_override)}, SoundEnabledNormal=False,
                   SoundEnabledRWFF=False, DisplayFPS=False, DisplayFrameCounter=False,
                   DisplayInput=False, DisplayLagCounter=False, DisplayMessages=False,
                   DisplayMovieInfo=False, DisplayStatusBar=False, SaveWindowPosition=False,
@@ -183,8 +191,11 @@ def environment(root, portable, temporary):
     return env
 
 
-def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script_text=None):
+def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script_text=None,
+            core_override=None):
     """Use a new display, home, core process and portable directory per trial."""
+    require(movie is None or core_override is None, "Cannot override the recording core")
+    config_data = settings_for(game, core_override=core_override)
     if movie is None:
         require(script_text is not None and mode == "normal", "Cold starts require a normal-speed observer")
     root.mkdir(mode=0o700)
@@ -202,7 +213,7 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
     if movie is not None:
         shutil.copyfile(movie, root/"recording.bk2")
     config = root/"config.json"
-    config.write_text(json.dumps(settings_for(game)), encoding="utf-8")
+    config.write_text(json.dumps(config_data), encoding="utf-8")
     script = root/"read.lua"
     script.write_text(render(root, game, mode) if script_text is None else script_text, encoding="utf-8")
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1200x900x24 -nolisten tcp", "mono", "EmuHawk.exe",
@@ -230,15 +241,16 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
             "Private input copy changed")
 
 
-def playback_checks(root, mode, game):
+def playback_checks(root, mode, game, *, core_override=None):
     """Validate the portable configuration, EmuHawk log and Lua completion."""
-    core = CORES[game]
+    require(core_override is None or not (root/"recording.bk2").exists(), "Recording core changed")
+    core = selected_core(game, core_override)
     config = json.loads((root/"config.json").read_text(encoding="utf-8-sig"))
     for key in ("SoundEnabled", "SoundThrottle", "SkipLagFrame", "Unthrottled",
                 "TurboSeek", "FrameSkip", "AutoMinimizeSkipping", "AcceptBackgroundInput"):
         require(not config[key], f"{mode} unexpected {key}")
     require(config["ClockThrottle"] and config["SpeedPercent"] == 100 and
-            config["PreferredCores"]["SNES"] == CORES[game] and config["StartPaused"],
+            config["PreferredCores"]["SNES"] == core and config["StartPaused"],
             f"{mode} clock, core or startup changed")
     log = (root/"process.log").read_text(encoding="utf-8", errors="replace")
     require(f"`{MODULES[core]}`" in log, f"{mode} missing Waterbox module")

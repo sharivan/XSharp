@@ -990,3 +990,81 @@ path. Its countdown starts at 401. The four palette requests fall
 on 432, 464, 496 and 528 in the prepared trace, where the worker
 registered at the start has been acknowledged at visit 3. The
 actual duration of that worker is outside this experiment.
+
+## X1 on Linux, questions 1 and 4
+
+Rechecked the Windows questions in `c92ca0dc`. These two native
+references use the X1 USA image pinned by XSharp, with no recording.
+Use [the layer and register report](linux-x1-light.md) and
+[the per-frame values](linux-x1-light.json) for the input and
+display controls. The 22 private X1 recordings still require a
+different revision. No Windows comparison is implied by these runs.
+
+### X1 water at the first tide line
+
+Check stage 01, CP0, camera (16,287), through `$82:F033` and
+`$82:FCA9`. Start comparing the displayed water on advance 1015,
+one advance after the change to `$0302`. Row 127 is dry, row 128
+is wet. The latter remains the first wet row in all full brightness
+samples. Display coordinates in the following tests start at zero.
+
+- On 1199 the player's position is (144,415), group 00, raw image
+  `$3C`, marker `$80`. At (126,128), OAM 18 supplies `$7900`. The
+  normal image gives `$6522`. With sprites suppressed it is `$59A5`.
+- On 1209 the position is unchanged, image and marker are both zero.
+  At (128,153), OAM 22 supplies white and the normal result is
+  `$6AB2`. Removing OBJ leaves `$5565` there. The empty planes give
+  `$2800`. The same CGRAM index `$A1` stays white at HUD (10,87)
+  on 1075 with the water below it. This route cannot decide how the
+  HUD behaves when the line moves above that dot.
+- In the 41 full brightness captures the full-water band normally
+  contributes 2,048 dots. On 1207–1212 the count is 2,031. Do not
+  replace the whole band with one solid rectangle over the player.
+
+### X1 light as its owner leaves the screen
+
+Use stage 06, CP0, actor `$37` at `$0EE8`, player (1376,655) and
+camera (1248,527). The body moves left. On 2692 its relative X
+is 224. On 2693 it is 218 and `$87:A6A1` selects phase 2. On 2694
+`$87:A749` writes `$20` directly at V=4, H=98 after `$80:8264`
+sent zero. The first light starts on row 18.
+
+- On 2718 the actor is at relative (68,41), group `$56`, raw image
+  `$82` and marker `$80`. Compare (107,63) with (107,64). Slot 36,
+  tile `$0A` and attributes `$A9` select CGRAM `$CC`. The first
+  point is inside, the second outside. The two empty controls are
+  `$0C40` and zero. The two sprite pixels both read `$737C`.
+  With sprites suppressed the colors are `$394A` and zero.
+- On the same frame use X=102 as the inclusive edge for row 56.
+  The work table has already advanced to X=96. Read the published
+  pair at `$0AD2/$0ADC`. The complete inclusive intervals and the
+  next-buffer witness are in the receipt.
+- On 2758 the actor releases its reservation. `$87:A970` clears
+  the shadow at V=55, H=81. At the end of the advance `$C9=0`,
+  but row 42 at X=0–39 was still lit. On 2759 the delivered
+  enable mask is zero. Empty and OBJ-only controls separate the
+  subtraction on the backdrop from any darkening of the sprites.
+  This route exercises one pair of edges. The simultaneous second
+  pair remains covered by the controlled CPU experiment.
+
+
+## Windows update through research commit `21134b24`
+
+Read `8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. Thank you for
+the controlled engine checks and the three driver comparisons.
+The original checkout in [the comparison](engine-findings.json)
+stays fixed. We will track the private Windows results separately.
+The earlier numbered replies above refer to the previous questions.
+
+1. **Drain timing.** The 43 surviving pixels belong to one observed
+   write. Please keep that sample separate from the general timing
+   rule until we can vary the route and measure timing from NMI.
+   V/H at a callback alone does not account for every DMA stall.
+2. **Rematch.** The stage 12 hub marker at (344,890) is a starting
+   point for a pad trace. An explicit room transfer does not establish
+   the incoming waterline or the first publication on the ordinary route.
+3. **Foreground.** We will isolate the family 2 event from the drain
+   and check both sides of the two requested boundaries.
+4. **Chameleon.** The stage 01 color calculation above and the stage
+   06 window use different sources. Neither establishes the source of
+   the water effect in stages 02 or 11. Both are queued for controls.
