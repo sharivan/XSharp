@@ -144,7 +144,9 @@ public sealed class X2BusterControl
         ImpactPoint = contact;
         return true;
     }
-    public void Step(Vector player, int cameraX, int cameraY)
+    public void Step(Vector player, int cameraX, int cameraY) => Step(player, cameraX, cameraY, null);
+
+    public void Step(Vector player, int cameraX, int cameraY, int? muzzleOffsetX)
     {
         if (!Alive)
             return;
@@ -237,8 +239,8 @@ public sealed class X2BusterControl
                 substate = 0;
             }
             animation.Advance();
-            var origin = GunOrigin(player, pose, right);
-            x = (origin.X.Floor() << 8) | (x & 255);
+            int gunX = muzzleOffsetX is int dx ? player.X.Floor() + dx : GunOrigin(player, pose, right).X.Floor();
+            x = (gunX << 8) | (x & 255);
             // $01:86E3 calls $88ED for ID 01. ID 03 instead jumps from
             // $8B42 to $8C07, which writes +05 only. Both keep launch Y.
         }

@@ -456,6 +456,15 @@ try {
         # The first checkpoint below the entrance places X beside Sea Canthller.
         $seaArgs = @((Join-Path $sandboxLevels 'X2/03.xlevel'), '1', '--sea-canthller') + $enemyAssets
         $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        Invoke-PlayerStartupTest 'x2-basic-buster-slots' (@(
+            (Join-Path $sandboxLevels 'X2/01.xlevel'), '0', '--buster-profile', '--original-object-slots'
+        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_PHYSICS = 'x2'; XSHARP_BUSTER = 'x2' }
+        foreach ($stage in 'X1/08', 'X2/01', 'X3/03') {
+            $captureProfile = $stage.Split('/')[0].ToLowerInvariant()
+            Invoke-PlayerStartupTest "player-capture-$captureProfile" (@(
+                (Join-Path $sandboxLevels "$stage.xlevel"), '0', '--player-capture'
+            ) + $enemyAssets) @{ XSHARP_PLAYER = $captureProfile; XSHARP_BUSTER = $captureProfile }
+        }
         $desert = Join-Path $sandboxLevels 'X2/07.xlevel'
         foreach ($checkpoint in 0..2) {
             Invoke-PlayerStartupTest "x2-desert-background-$checkpoint" (@($desert, "$checkpoint", '--x2-desert-background', '--original-object-slots') + $enemyAssets) $x2Equipment

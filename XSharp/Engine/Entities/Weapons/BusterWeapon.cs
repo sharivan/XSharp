@@ -70,6 +70,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     private byte? x2LaunchPose;
     private XSharp.Engine.Parity.SnesObjectSlot x2Slot;
+    protected byte? X2LaunchPose => x2LaunchPose;
 
     internal void SpawnBasicShot()
     {

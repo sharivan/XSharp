@@ -1287,8 +1287,8 @@ internal static class Program
         for (int tick = 0; tick < 8; tick++)
         {
             BaseEngine.RunSingleFrame();
-            chargedShot |= engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterSemiCharged>().Any(shot => shot.Alive)
-                || engine.Entities.OfType<XSharp.Engine.Entities.Weapons.BusterCharged>().Any(shot => shot.Alive);
+            chargedShot |= engine.Entities.OfType<BusterWeapon>().Any(shot =>
+                shot.Alive && shot.BusterKind is PlayerWeaponKind.SemiCharged or PlayerWeaponKind.Charged);
         }
         if (!chargedShot)
             throw new InvalidOperationException("Charged shot was not exercised.");

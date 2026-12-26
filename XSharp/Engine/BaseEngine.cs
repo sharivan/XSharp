@@ -5110,7 +5110,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
-        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile)
+            return ShootX2BasicCharge(shooter, origin, 1);
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
@@ -5137,7 +5138,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
-        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile)
+            return ShootX2BasicCharge(shooter, origin, 3);
         BusterCharged charged = originalX1GunPose is byte pose && PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile
             ? Entities.Create<X1FullCharge>(new
             {

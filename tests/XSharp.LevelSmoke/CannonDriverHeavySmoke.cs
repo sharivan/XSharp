@@ -73,11 +73,14 @@ internal static class CannonDriverHeavySmoke
         BaseEngine.RunSingleFrame();
         Require(shot.Health == 1 && lemon.Damage == 0 && cues.Count(r => r.Command == 0x2A) == reflected + 1, "Native normal buster failed to ricochet from the heavy projectile.");
         lemon.Kill();
+        // During preparation the X2 shot follows its shooter's X. Aim the
+        // player before firing so the controller itself supplies contact.
+        engine.Player.Origin = shot.Origin + (-16, 3);
         engine.Player.ShootSemiCharged();
         BaseEngine.RunSingleFrame();
-        var semi = engine.Entities.OfType<BusterSemiCharged>().Single(e => e.Alive && !e.MarkedToRemove);
-        semi.Origin = shot.Origin;
-        semi.Velocity = Vector.NULL_VECTOR;
+        var semi = engine.Entities.OfType<X2StoredBuster>().Single(e => e.Alive && !e.MarkedToRemove);
+        Require(semi.WeaponId == 1 && semi.CurrentAnimation.Name == "X2/SemiChargedShotNative",
+            "The unarmored charge did not use the X2 muzzle sequence.");
         int before = cues.Count;
         BaseEngine.RunSingleFrame();
         Require(shot.Health == 0 && shot.Alive, "Semi charge did not defer projectile death to the native explosion controller.");

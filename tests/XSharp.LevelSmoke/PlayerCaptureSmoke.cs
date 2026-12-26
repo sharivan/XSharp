@@ -1,9 +1,11 @@
 using System.Reflection;
 using System.Text;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Menus;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Keys = XSharp.Engine.Keys;
@@ -38,10 +40,18 @@ internal static class PlayerCaptureSmoke
         Require(engine.Paused, "Capture suppressed pause input.");
         input(Keys.NONE);
         BaseEngine.RunSingleFrame();
+        if (engine.PauseMenu?.SourceGame != null)
+        {
+            for (int tick = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && tick < 96; tick++)
+                AdvanceTransition();
+            Require(engine.NativePausePhase == NativePauseMenuPhase.Active, "Capture blocked pause menu entry.");
+        }
         input(Keys.START);
         BaseEngine.RunSingleFrame();
-        Require(!engine.Paused && player.IsCaptured && player.Origin == point, "Pause/resume lost captured control.");
         input(Keys.NONE);
+        for (int tick = 0; engine.Paused && tick < 96; tick++)
+            AdvanceTransition();
+        Require(!engine.Paused && player.IsCaptured && player.Origin == point, "Pause/resume lost captured control.");
         BaseEngine.RunSingleFrame();
         int ownerIndex = owner.Index;
         var cache = typeof(BaseEngine).GetField("precachedSounds", BindingFlags.NonPublic | BindingFlags.Instance)!;
@@ -69,6 +79,13 @@ internal static class PlayerCaptureSmoke
         Console.WriteLine($"Player capture: owned pose/hidden input, pause/resume, stationary normal and charged buster, full save/RNG continuation, release impulse, owner-loss cleanup and prepared audio passed ({engine.PlayerBuster.Name}).");
         return 0;
 
+        void AdvanceTransition()
+        {
+            BaseEngine.RunSingleFrame();
+            Require(player.IsCaptured && !player.Visible && player.Origin == point,
+                "Pause transition exposed or moved the held player.");
+        }
+
         string[] Observe()
         {
             var rows = new List<string>();
@@ -81,8 +98,8 @@ internal static class PlayerCaptureSmoke
                 Require(player.IsCaptured && !player.Visible && player.Origin == point && player.Velocity == Vector.NULL_VECTOR,
                     "Weapon input moved or exposed the held player.");
                 var weapons = engine.Entities.OfType<Weapon>().Where(w => w.Alive && !w.MarkedToRemove && w.Shooter == player).OrderBy(w => w.Index).ToArray();
-                normalShot |= weapons.Any(w => w is BusterLemon);
-                chargedShot |= weapons.Any(w => w is BusterCharged);
+                normalShot |= weapons.Any(w => w is BusterWeapon { BusterKind: PlayerWeaponKind.Lemon });
+                chargedShot |= weapons.Any(w => w is BusterWeapon { BusterKind: PlayerWeaponKind.Charged });
                 rows.Add($"{engine.RNG.Value}:{player.Origin}:{player.Velocity}:{player.Visible}:" +
                     string.Join(';', weapons.Select(w => $"{w.GetType().Name}:{w.Index}:{w.Origin}:{w.Velocity}:{w.CurrentAnimation?.CurrentFrame}")));
             }

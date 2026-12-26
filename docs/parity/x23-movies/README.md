@@ -568,6 +568,20 @@ flight, hit and stationary reflected burst images. Allocation returns at
 `$01:86A8` or `$01:8AFD` before the first draw request. Culling disables
 display on the rejection visit, before the next dispatch releases the slot.
 
+The normal engine path shares the controller for IDs 01 and 03 with the
+first equipped-arm shot, even if the optional X2 module is absent. The
+ordinary shots reserve the basic projectile slot and request sounds 04
+and 05. The stored shot keeps sound 06. Capture direction and pose when
+requesting a shot. During preparation, update the integer X word from
+the moving player and retain launch Y and the slot fractions. A mixed
+physics profile without an X2 pose uses the signed muzzle displacement
+at request time. That fallback is XSharp-specific.
+
+`--buster-profile` checks both unarmored sequences in a loaded map,
+then compares four further updates across a save and restore. The
+heavy Cannon Driver test places the player at firing distance and lets
+the semi-charge controller deliver the hit.
+
 | Group | Frame pointer list | Tile directory | Scripts in selector order |
 | --- | --- | --- | --- |
 | $0E | $0D:86C0 | $05:9BFC | $2F:B9EA, B9FB, BA09, BA17 |

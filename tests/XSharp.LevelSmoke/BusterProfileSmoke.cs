@@ -35,8 +35,15 @@ internal static class BusterProfileSmoke
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
             engine.Serialize(writer);
         string[] before = engine.Entities.OfType<BusterWeapon>().Where(s => s.Alive).Select(s => s.CurrentAnimation.Name).ToArray();
+        bool x2 = profile is MegaManX2BusterProfile;
+        if (x2 && (!before.Contains("X2/SemiChargedShotNative") || !before.Contains("X2/ChargedShotNative")))
+            throw new InvalidOperationException("Unarmored X2 charges did not use both native sequences.");
+        var expected = new List<string>();
         for (int i = 0; i < 4; i++)
+        {
             BaseEngine.RunSingleFrame();
+            if (x2) expected.Add(ChargeState());
+        }
         // Simulate a host that selected another profile before restoring the state.
         // Use the loading scope so this also exercises the real profile setters.
         using ((IDisposable)typeof(BaseEngine).GetMethod("BeginAssetPrecache",
@@ -52,6 +59,12 @@ internal static class BusterProfileSmoke
         string[] restored = engine.Entities.OfType<BusterWeapon>().Where(s => s.Alive).Select(s => s.CurrentAnimation.Name).ToArray();
         if (engine.PlayerProfile != playerProfile || engine.PlayerPhysics != physics || engine.Player.Physics != physics || engine.PlayerBuster != profile || engine.CommonAudio != common || !before.SequenceEqual(restored) || cues.Count(c => c.Action.StartsWith("Buster ")) != 3)
             throw new InvalidOperationException("Restoring the profile or shot state changed art or replayed firing audio.");
+        foreach (string expectedFrame in expected)
+        {
+            BaseEngine.RunSingleFrame();
+            if (ChargeState() != expectedFrame)
+                throw new InvalidOperationException("Restored X2 buster diverged during preparation.");
+        }
         if (((System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Count != cached)
             throw new InvalidOperationException("Buster actions loaded uncached assets.");
         Console.WriteLine(JsonSerializer.Serialize(new
@@ -66,5 +79,9 @@ internal static class BusterProfileSmoke
             stateRoundTrip = true
         }));
         return 0;
+
+        string ChargeState() => string.Join('|', engine.Entities.OfType<X2StoredBuster>()
+            .Where(s => s.Alive).OrderBy(s => s.Index)
+            .Select(s => $"{s.Index} {s.OriginalState} {s.Origin} {s.Velocity} {s.Visible} {s.CurrentAnimation.CurrentFrame} {s.Damage}"));
     }
 }
