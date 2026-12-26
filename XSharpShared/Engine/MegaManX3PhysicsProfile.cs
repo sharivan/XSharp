@@ -39,6 +39,9 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         WallJumpDuration = 13;
         // $04:AFA6 resolves facing via $04:A62A and applies signed +5C
         // before integration, including the first steer after a wall kick.
+        // Ascent ($04:8497) and fall ($04:858C) clear VX before reading
+        // this update's +$37. Releasing the direction stops X immediately.
+        AirMovementInputLatency = 0;
         PauseOnAirTurn = false;
         // $04:8328 calls the same facing routine before requesting
         // movement. Turning consumes the request tick, not an extra tick.

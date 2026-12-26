@@ -84,6 +84,10 @@ public partial class Player
             x2ControllerDashPose = null;
             nativeArmDashReleaseContext = false;
         }
+        // Recovery requests $08/00 with +$87 bit 2 set. The outgoing dash
+        // still owns this frame. The following update starts at image $1B.
+        if (!ArmorAirDash.Active && armorAirDashMotionPrepared && Falling && UsesOriginalAscentExit)
+            x1FallGunAge = X1RiseScriptAge;
         UpdateBusterChargeEffects();
         if (PressedStart)
             Engine.PauseGame();

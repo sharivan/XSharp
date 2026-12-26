@@ -12,12 +12,25 @@ public partial class Player
     public X1RequestPose? MovementRequestPresentation =>
         Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) &&
         x1RequestImage is byte image && !EncounterHeld && !ScriptedWalking &&
-        (Standing || Walking && initializeWalkingAfterTransition)
+        (Standing || Walking && initializeWalkingAfterTransition ||
+         WallSliding && wallSlideFrameCounter == 0 || Falling && initializeFallAfterTransition)
             ? RequestPose(image)
             : X1RequestPresentation;
 
-    private void CaptureWalkingRequestImage(PlayerState next)
+    private void CaptureMovementRequestImage(PlayerState next)
     {
+        // $12/00 is requested after the falling script advances. Leaving
+        // the wall advances that script once more before the $08/00 request.
+        if (Falling && next == PlayerState.WALL_SLIDE)
+        {
+            x1RequestImage = AirPresentation?.Image;
+            return;
+        }
+        if (WallSliding && next == PlayerState.FALL)
+        {
+            x1RequestImage = WallSlideCell(wallSlideFrameCounter + 1).Image;
+            return;
+        }
         // X2/X3: the last pre-walk tick keeps $51 or its firing
         // counterpart $31 even after the regular walk was requested.
         if (PreWalking && next == PlayerState.WALK)
@@ -94,6 +107,22 @@ public partial class Player
         }
     }
 
+    // X[small] already draws the second and last cells facing away
+    // from the wall. Mirror the entire row by the side of contact.
+    internal Direction? WallAtlasDirection(X1RequestPose pose) =>
+        pose.Sequence is "WallSliding" or "ShootWallSliding" ? stateDirection : null;
+
+    private X1RequestPose WallSlideCell(int age) =>
+        WallSlideCell((byte)((Shooting ? 0x2C : 0x27) + (age < 6 ? 0 : age < 12 ? 1 : 2)));
+
+    private static X1RequestPose WallSlideCell(byte image) =>
+        new(image, image >= 0x2C ? "ShootWallSliding" : "WallSliding",
+            image switch { 0x27 or 0x2C => 0, 0x28 or 0x2D => 5, _ => 11 });
+
+    internal X1RequestPose? WallSlidePresentation =>
+        Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection &&
+        WallSliding && wallSlideFrameCounter > 0 ? WallSlideCell(wallSlideFrameCounter) : null;
+
     private static X1RequestPose? RequestPose(byte image) => image switch
     {
         0 => new(image, "Stand", 0),
@@ -101,11 +130,16 @@ public partial class Player
         2 => new(image, "Stand", 84),
         >= 3 and <= 0x0C => new(image, "Walking", WalkAtlasFrames[image - 3]),
         >= 0x0D and <= 0x16 => new(image, "ShootWalking", WalkAtlasFrames[image - 0x0D]),
+        0x19 => new(image, "GoingUp", 0),
+        0x1A or 0x1B => new(image, "Falling", image == 0x1A ? 0 : 4),
         0x1D => new(image, "Landing", 2),
         // X[small] stores the two tired cells in reverse image order.
         0x1E => new(image, "Tired", 20),
         0x1F => new(image, "Tired", 0),
+        0x22 => new(image, "ShootGoingUp", 0),
+        0x23 or 0x24 => new(image, "ShootFalling", image == 0x23 ? 0 : 4),
         0x26 => new(image, "ShootLanding", 2),
+        >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E => WallSlideCell(image),
         0x31 => new(image, "Shooting", 0),
         0x32 => new(image, "Shooting", 4),
         0x51 => new(image, "PreWalking", 0),

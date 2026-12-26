@@ -66,8 +66,8 @@ composited pixels, all entities or complete movies.
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
 | Moth Stage (reaching the capsule) | 0–282 | Three task holds, three magnetic-field releases, weapon changes, charged Spin Wheel and all eight fragments |
-| Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
-| Catfish Stage (climbing to body armor) | 0–182 | Airborne arm shot, all four slots, first lethal contact and next jump |
+| Catfish Stage (heart tank) | 0–114 | Wall contact, release, air dash and steering before damage |
+| Catfish Stage (climbing to body armor) | 0–195 | Airborne arm shot, all four slots, first lethal contact and next jump |
 
 ### Weapon allocation after a saved start
 
@@ -197,6 +197,55 @@ on its next update.
 04:CF5C  STZ $27
 04:CF5E  LDA #$06
 04:CF60  STA $0001,X     ; leave +$30 unchanged
+~~~
+
+### Air steering, wall requests and dash recovery
+
+The Catfish climb at 183 clears left input while rising (VX −376 to
+zero). The heart route at 107 clears right input while falling (VX
+885 to zero). Both use the current +$37. Keeping the previous sample
+for horizontal input incorrectly integrates one more displacement.
+
+~~~asm
+04:8497  STZ $1A         ; ascent, A8
+04:8499  STZ $1B
+04:849B  STZ $1F
+04:849D  JSR $AFA6
+04:858A  REP #$20        ; fall, A16
+04:858C  STZ $1A
+04:858E  JSR $AFA6
+04:AFA9  JSR $A62A       ; low two bits of +$37 set facing at +$69
+04:AFAC  BEQ $AFBC       ; neither direction, keep zero
+04:AFB0  LDA $5C
+04:AFB2  BIT $68         ; V reflects +$69 bit 6
+04:AFB4  BVS $AFBA
+04:AFB6  EOR #$FFFF
+04:AFB9  INC A
+04:AFBA  STA $1A
+~~~
+
+Catfish heart sample 64 requests wall action $12/00 with the outgoing
+fall image $1A. At $3F:D020 the wall script uses three six-tick cells
+($27, $28, $29). Entry consumes one tick. At sample 70 the second
+cell flips the body. The shared atlas already includes that turn.
+Use the wall side to mirror the base and all equipped layers together.
+Sample 75 requests $08/00 with image $28, then 76 enters $19.
+
+All twelve observed dash recovery exits into fall in the eleven X2/X3
+capture files set bit 2 of +$87. This selects the same final fall cell
+as an airborne arm shot. In Catfish heart the outgoing dash is visible
+at 94, then image $1B starts at 95 with three ticks left.
+
+~~~asm
+08:9E0C  LDA #$04         ; X2 horizontal
+08:9E0E  TSB $87
+08:9E10  JMP $BA25
+04:8BB5  LDA #$04         ; X3 horizontal
+04:8BB7  TSB $87
+04:8BB9  JMP $A75B
+04:8BF2  LDA #$04         ; X3 vertical
+04:8BF4  TSB $87
+04:8BF6  JMP $A75B
 ~~~
 
 ### X2 jump release under the magnetic field

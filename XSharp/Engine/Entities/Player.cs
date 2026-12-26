@@ -1169,7 +1169,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Physics is StrictMegaManXPhysicsProfile && this.state != state)
             CaptureX1RequestImage(state);
         else if (this.state != state && UsesOriginalWalkClock)
-            CaptureWalkingRequestImage(state);
+            CaptureMovementRequestImage(state);
         if (state == PlayerState.WALK && this.state != state)
             x1WalkGunFrame = x1WalkGunRemaining = 0;
         if (state == PlayerState.FALL && this.state != state)
@@ -3845,9 +3845,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (wallSlideFrameCounter >= 5 && !PressingLeft && !PressingRight)
                     Direction = stateDirection.Oposite();
             }
-            // X2 changes to falling and returns; air control resumes on the following update.
+            // The wall row is still rendered on the request. Keep the wall
+            // side separate from the facing selected for the next fall.
             baseHSpeed = Physics.WalkingSpeed;
-            SetState(PlayerState.FALL, 0);
+            SetState(PlayerState.FALL, Physics is MegaManX2PhysicsProfile or MegaManX3PhysicsProfile ? stateDirection : Direction, 0);
             skipWallSlideExitMotion = true;
             initializeFallAfterTransition = true;
             return;

@@ -310,7 +310,8 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
 
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
-    internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null)
+    internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null,
+        Direction? presentationDirection = null)
     {
         // Se não estiver visível ou não ouver frames então não precisa desenhar nada
         if (!BaseEngine.Engine.Editing && !Visible || Sequence.Count == 0 || RepeatX <= 0 || RepeatY <= 0)
@@ -330,7 +331,9 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         float drawScale = BaseEngine.Engine.AnimationDrawScale;
         transform *= Matrix.Scaling(drawScale);
 
-        if (Mirrored || Sprite.MirrorAnimationFromDirection && Sprite.Direction != Sprite.DefaultDirection)
+        bool mirror = Mirrored || Sprite.MirrorAnimationFromDirection &&
+            (presentationDirection ?? Sprite.Direction) != Sprite.DefaultDirection;
+        if (mirror)
             transform *= Matrix.Translation(-origin3) * Matrix.Scaling(-1, 1, 1) * Matrix.Translation(origin3);
 
         if (Flipped || Sprite.UpsideDown)
@@ -350,7 +353,6 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         {
             var point = engine.WorldVectorToScreen(origin, false);
             int width = engine.Camera.Width.Floor(), height = engine.Camera.Height.Floor();
-            bool mirror = Mirrored || Sprite.MirrorAnimationFromDirection && Sprite.Direction != Sprite.DefaultDirection;
             if (assembly.NeedsSplit((int)point.X, width, mirror))
             {
                 // The first native entry has highest priority. Keep the

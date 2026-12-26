@@ -19,6 +19,9 @@ internal static class HeldChargeMovieSmoke
     // controller. On a request tick they deliberately disagree.
     private static readonly PropertyInfo Dash = PlayerProperty("HorizontalDashPresentation");
     private static readonly PropertyInfo Air = PlayerProperty("AirPresentation");
+    private static readonly PropertyInfo Wall = PlayerProperty("WallSlidePresentation");
+    private static readonly MethodInfo WallSide = typeof(Player)
+        .GetMethod("WallAtlasDirection", BindingFlags.Instance | BindingFlags.NonPublic)!;
     private static readonly PropertyInfo Walk = PlayerProperty("WalkingPresentationIndex");
     private static readonly PropertyInfo WalkTimer = PlayerProperty("WalkingPresentationTicks");
     private static readonly PropertyInfo Arm = PlayerProperty("NativeArmFiringState");
@@ -37,7 +40,7 @@ internal static class HeldChargeMovieSmoke
         }
         if (Dash.GetValue(x) is ValueTuple<OriginalGame, byte, string> dash)
             return (dash.Item2, null);
-        if (x.MovementRequestPresentation is { } request)
+        if ((x.MovementRequestPresentation ?? (Player.X1RequestPose?)Wall.GetValue(x)) is { } request)
             return (request.Image, null);
         if (Air.GetValue(x) is Player.X1AirPose air)
             return (air.Image, air.Ticks);
@@ -72,8 +75,8 @@ internal static class HeldChargeMovieSmoke
         int samples = Word(0x9EC) switch
         {
             0xA4D1 => 283, // Moth, through the first eight fragments and the following task hold
-            0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
-            0xCEBD => 183, // Catfish, airborne arm shot, recovery, dash jump and next ascent
+            0xCEC3 => 115, // Catfish, wall contact and air dash up to the damage request
+            0xCEBD => 196, // Catfish, airborne arm shot, recovery, dash jump and next ascent
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
         if (start.Game == OriginalGame.X2)
@@ -189,8 +192,7 @@ internal static class HeldChargeMovieSmoke
         {
             byte previousTask = sample[0x9CB];
             scene.ReadExactly(sample);
-            bool released = frame >= (start.Game == OriginalGame.X2 ? 267 : 100);
-            Check(((Word(0xA0E) & 0x4000) != 0) == !released, "fire input", $"{Word(0xA0E):X4}");
+            bool released = (Word(0xA0E) & 0x4000) == 0;
             if (frame > 0)
             {
                 long before = engine.FrameCounter;
@@ -202,6 +204,7 @@ internal static class HeldChargeMovieSmoke
 
             Check(engine.Demo.Position == frame, "input", $"{engine.Demo.Position} vs {frame}");
             var x = engine.Player;
+            Check(x.PressingShot == !released, "fire input", $"held={x.PressingShot} vs {Word(0xA0E):X4}");
             var position = new Vector(FixedSingle.FromPixelsAndSubPixels(Word(0x9DD), sample[0x9DC]),
                 FixedSingle.FromPixelsAndSubPixels(Word(0x9E0), sample[0x9DF]));
             var velocity = new Vector(FixedSingle.FromSubpixels((short)Word(0x9F2)),
@@ -246,8 +249,15 @@ internal static class HeldChargeMovieSmoke
             Check(x.Origin == position, "position", $"{x.Origin} vs {position}");
             Check(x.Velocity == velocity, "velocity", $"{x.Velocity} vs {velocity}");
             Check(engine.Camera.LeftTop == camera, "camera", $"{engine.Camera.LeftTop} vs {camera}");
-            Check(x.Direction == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
-                && x.Health == (sample[0x9FF] & 127), "player", $"{x.State} {x.Direction} {x.Health}");
+            var facing = x.Direction;
+            if ((x.MovementRequestPresentation ?? (Player.X1RequestPose?)Wall.GetValue(x)) is { } cell &&
+                WallSide.Invoke(x, [cell]) is Direction side)
+            {
+                // The second and third cells in the shared row already face away from the wall.
+                facing = cell.Index == 0 ? side : side.Oposite();
+            }
+            Check(facing == ((sample[0x9E9] & 64) == 0 ? Direction.LEFT : Direction.RIGHT)
+                && x.Health == (sample[0x9FF] & 127), "player", $"{x.State} {facing} {x.Health}");
             bool controller = sample[0x9DA] switch
             {
                 0 => x.Standing && sample[0x9DB] == 2,
@@ -255,9 +265,12 @@ internal static class HeldChargeMovieSmoke
                 4 => x.WalkingOnly,
                 6 => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
                 8 => x.Falling,
+                0x12 => x.WallSliding && ((sample[0x9DB] == 0) == x.MovementRequestPresentation.HasValue),
                 0x14 => x.Dashing,
                 0x20 => x.PostDashing,
                 0x4E => x.Falling && sample[0x9DB] == 2 && ((SnesArmFiringControl.State)Arm.GetValue(x)!).Active,
+                0x54 => x.AirDashing,
+                0x56 => x.RecoveringAirDash,
                 _ => false
             };
             Check(controller, "controller", $"{x.State} vs {sample[0x9DA]:X2}/{sample[0x9DB]:X2}");
