@@ -55,7 +55,15 @@ public abstract partial class BaseEngine
     // The caller owns the animation data following the last assembly.
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
         int dynamicTileCount = 0, int maxHeight = 64)
+        => PrecacheObjectBank(path, sheetNames, tileCount, poseCount, scriptLength, dynamicTileCount, maxHeight, 0);
+
+    /// <summary>Keep the first sheets indexed when their palettes change during play.
+    /// Other sheets (for example independent projectiles) keep their original RGB pixels.</summary>
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount, int maxHeight, int indexedSheetCount)
     {
+        if ((uint)indexedSheetCount > sheetNames.Length)
+            throw new ArgumentOutOfRangeException(nameof(indexedSheetCount));
         using var stream = OpenAssetForPrecache(path);
         using var reader = new BinaryReader(stream);
         var palettes = new int[sheetNames.Length][];
@@ -73,8 +81,15 @@ public abstract partial class BaseEngine
                 : ReadDynamicGroup(poses, poseCount, dynamicTileCount, tiles, palettes[i]);
             if (directory.Length - directory.Position != scriptLength)
                 throw new InvalidDataException($"Unexpected animation bank size in {path}.");
-            if (GetSpriteSheetByName(sheetNames[i]) == null)
-                UploadObjectGroup(CreateSpriteSheet(sheetNames[i], true, true), group);
+            if (GetSpriteSheetByName(sheetNames[i]) != null) continue;
+            var sheet = CreateSpriteSheet(sheetNames[i], true, true);
+            if (i < indexedSheetCount)
+            {
+                var colors = Array.ConvertAll(palettes[i], color => XSharp.Graphics.Color.FromBgra(unchecked((uint)color)));
+                colors[0] = new XSharp.Graphics.Color(colors[0].R, colors[0].G, colors[0].B, (byte)0);
+                sheet.CurrentPalette = PrecachePalette(sheetNames[i], colors, raiseExceptionIfNameAlreadyExists: false);
+            }
+            UploadObjectGroup(sheet, group);
         }
         return poses.ReadBytes(scriptLength);
     }

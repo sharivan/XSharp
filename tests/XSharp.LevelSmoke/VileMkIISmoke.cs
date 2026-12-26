@@ -46,7 +46,29 @@ internal static class VileMkIISmoke
         Until(() => boss.Control.Phase == VilePhase.Idle, 500, "first recovery");
         player.Hurt(boss, 32);
         Require(!boss.Exploding && boss.Health == 0 && boss.Control.Phase == VilePhase.Wreck && player.InputLocked, "wreck");
-        Until(() => boss.Control.Phase == VilePhase.Jump, 620, "pilot");
+        int wreck = frame;
+        var parts = engine.Entities.OfType<VileArmorPart>().Where(p => p.Alive).ToArray();
+        Require(parts.Length == 2 && parts.All(p => p.Palette != null) && boss.Palette != null, "indexed armor colors");
+        Until(() => boss.WhiteSteps > 0, 68, "first palette step");
+        Require(frame - wreck >= 61 && boss.WhiteSteps == 1 && (player.X3TaskCounter & 7) == 0,
+            "wreck palette clock");
+        int firstColor = frame;
+        Until(() => boss.WhiteSteps == 7, 48, "palette progression");
+        Require(frame == firstColor + 48, "palette cadence");
+        using var snapshot = new MemoryStream();
+        using (var writer = new BinaryWriter(snapshot, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        int saveFrame = frame;
+        var sample = SampleWreck();
+        snapshot.Position = 0;
+        using (var reader = new BinaryReader(snapshot, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        player = engine.Player;
+        boss = engine.Entities.OfType<VileMkII>().Single();
+        frame = saveFrame;
+        Require(boss.WhiteSteps == 7 && SampleWreck() == sample, "palette, clocks or burst command after restore");
+        Until(() => boss.Control.Phase == VilePhase.Change, 250, "wreck transfer");
+        Require(frame == firstColor + 31 * 8 + 1 && boss.WhiteSteps == 31, "palette completion check");
+        int transfer = frame;
+        Until(() => boss.Control.Phase == VilePhase.Jump, 360, "pilot");
         Require(engine.Boss == boss && boss.Visible && boss.Health == 32 && !player.InputLocked &&
             sounds.Count(c => c == 0x15) == ticks + 64 &&
             !engine.Entities.OfType<VileArmorPart>().Any(p => p.Alive), "second HP fill");
@@ -63,8 +85,21 @@ internal static class VileMkIISmoke
         Require(!engine.Entities.OfType<VileArmorPart>().Any(p => p.Alive) &&
             !engine.Entities.OfType<VileMkIIShot>().Any(p => p.Alive) &&
             !engine.Entities.OfType<VileFlameTrail>().Any(p => p.Alive), "orphaned parts");
-        Console.WriteLine($"VileMkII OK. Admission {start}, dialogue, armor, pilot, 64 HP ticks, defeat {defeat}, cleanup {frame}.");
+        Console.WriteLine($"VileMkII OK. Admission {start}, wreck {wreck}, first color {firstColor}, pilot {transfer}, restored clocks, 64 HP ticks, defeat {defeat}, cleanup {frame}.");
         return 0;
+
+        (byte Task, byte Logic, int Steps, byte Cue) SampleWreck()
+        {
+            int offset = sounds.Count;
+            for (int i = 0; i < 16; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                frame++;
+            }
+            var cues = sounds.Skip(offset).Where(c => c is 0x23 or 0x26).ToArray();
+            Require(cues.Length == 1 && boss.WhiteSteps == 9, "wreck command interval");
+            return (player.X3TaskCounter, player.X3LogicCounter, boss.WhiteSteps, cues[0]);
+        }
 
         void Until(Func<bool> condition, int limit, string name)
         {

@@ -15,6 +15,8 @@ public abstract partial class BaseEngine
     // or asset packages. Keep the foreground separate from the four OBJ banks.
     private VileCountdown countdown;
     private HighwayPalette escapeForeground, escapeBackground;
+    private HighwayPalette[] flashPalettes;
+    private int flashSteps;
     private HighwayLight highwayLight;
     private PowerPlantLight[] plantLights = [];
     private X3IntroPulse[] introPulses = [];
@@ -27,6 +29,14 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
+        if (Entities.OfType<IStagePaletteFlash>().Any())
+        {
+            // $02:E219/$02:E232 cover CGRAM 16..127 and 192..223.
+            flashPalettes = new HighwayPalette[4];
+            for (int i = 0; i < flashPalettes.Length; i++)
+                flashPalettes[i] = new HighwayPalette(CreatePalette(
+                    CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, $"Stage flash {i}", 256), whiteStart: i < 2 ? 16 : 0);
+        }
         countdown = Entities.OfType<VileCountdown>().FirstOrDefault(digit => !digit.IsTens);
         if (countdown != null)
         {
@@ -59,6 +69,10 @@ public abstract partial class BaseEngine
 
     private void DisposeHighwayLighting()
     {
+        if (flashPalettes != null)
+            foreach (var entry in flashPalettes) entry?.Target.Dispose();
+        flashPalettes = null;
+        flashSteps = 0;
         countdown = null;
         escapeForeground?.Target.Dispose();
         escapeBackground?.Target.Dispose();
@@ -80,6 +94,12 @@ public abstract partial class BaseEngine
 
     private void BeginHighwayLighting()
     {
+        flashSteps = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.WhiteSteps : 0;
+        if (flashSteps > 0)
+        {
+            if (ForegroundPalette != null) RenderForegroundPalette = flashPalettes[0].Apply(ForegroundPalette, flashSteps);
+            if (BackgroundPalette != null) RenderBackgroundPalette = flashPalettes[1].Apply(BackgroundPalette, flashSteps);
+        }
         if (countdown is { Alive: true, MarkedToRemove: false, PaletteSteps: > 0 })
         {
             if (ForegroundPalette != null) RenderForegroundPalette = escapeForeground.Apply(ForegroundPalette, countdown.PaletteSteps);
@@ -116,6 +136,8 @@ public abstract partial class BaseEngine
     internal Palette WorldSpritePalette(Sprite sprite)
     {
         var source = sprite.Palette;
+        if (flashSteps > 0 && source != null && sprite.OriginalObjectPalette is 4 or 5)
+            return flashPalettes[sprite.OriginalObjectPalette.Value - 2].Apply(source, flashSteps);
         if (!highwayIntensity.HasValue || source == null || sprite.OriginalObjectPalette is not byte bank ||
             bank < 4 || bank > 7)
             return source;
@@ -125,7 +147,7 @@ public abstract partial class BaseEngine
         return highwayPalettes[bank - 3].Apply(source.UnshadedSource ?? source, highwayIntensity.Value);
     }
 
-    internal sealed class HighwayPalette(Palette target, bool neutral = false, CountdownData escape = null)
+    internal sealed class HighwayPalette(Palette target, bool neutral = false, CountdownData escape = null, int whiteStart = -1)
     {
         internal Palette Target { get; } = target;
         private readonly Color[] original = new Color[256];
@@ -154,7 +176,12 @@ public abstract partial class BaseEngine
                 return Target;
 
             Span<Color> colors = stackalloc Color[256];
-            if (escape != null)
+            if (whiteStart >= 0)
+            {
+                original.CopyTo(colors);
+                StagePaletteFlash.Apply(colors.Slice(whiteStart, whiteStart == 0 ? 16 : 112), amount.Red);
+            }
+            else if (escape != null)
             {
                 original.CopyTo(colors);
                 escape.Tint(colors, amount.Red);

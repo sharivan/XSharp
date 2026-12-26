@@ -22,6 +22,8 @@ public sealed partial class VileMkIIControl
     private NativeSpriteAnimation animation = new(), rider = new();
     private int count, next, distance = 240, speed = 32;
     private bool fired, ramContact;
+    private int wreckAge, whiteDistance = 31, paletteSteps;
+    private bool whiteConfirmed;
     private FixedSingle vx, vy;
     private VileAttack airAttack;
     public VilePhase Phase { get; private set; }
@@ -39,6 +41,13 @@ public sealed partial class VileMkIIControl
         or >= VilePhase.Jump and < VilePhase.Defeated or >= VilePhase.Approach and <= VilePhase.Recover;
     public bool RamContact => ramContact && Phase is VilePhase.Ram or VilePhase.Impact or VilePhase.Brake;
     public bool Protected => Phase == VilePhase.Shield;
+    public bool ShieldLit { get; private set; }
+    public int WhiteSteps => Phase switch
+    {
+        VilePhase.Wreck => paletteSteps,
+        VilePhase.Change => System.Math.Clamp((Timer - 30) / 8, 0, 31),
+        _ => 0
+    };
     public bool Holding => Phase == VilePhase.Grab && Timer > 0;
 
     public static int Damage(bool pilot, int index)
@@ -48,7 +57,7 @@ public sealed partial class VileMkIIControl
         return (uint)index >= body.Length ? 0 : pilot ? body[index] : armor[index];
     }
 
-    public void BreakArmor(Func<int, bool, int> read)
+    public void BreakArmor(Func<int, bool, int> read, int stageDistance = 31, int spriteDistance = 31)
     {
         if (Pilot || !Fighting) return;
         if (Fortress)
@@ -64,7 +73,12 @@ public sealed partial class VileMkIIControl
         }
         Fill = 0;
         vx = vy = 0;
-        Select(VilePhase.Wreck, 0, read, 256);
+        // $05:AF16 targets white in all 112 stage and 32 actor colors.
+        // A range finishes only when its last component is already at 31.
+        whiteDistance = System.Math.Clamp(System.Math.Max(stageDistance, spriteDistance), 0, 31);
+        wreckAge = paletteSteps = 0;
+        whiteConfirmed = ShieldLit = false;
+        Select(VilePhase.Wreck, 0, read, 60);
     }
 
     public void Defeat() => Phase = VilePhase.Defeated;
@@ -79,7 +93,8 @@ public sealed partial class VileMkIIControl
     }
 
     public VileStep Advance(Vector player, Func<byte> random, Func<int, bool, int> read,
-        bool speaking = false, bool snared = false, bool canGrab = false)
+        bool speaking = false, bool snared = false, bool canGrab = false,
+        byte? taskClock = null, byte logicClock = 0)
     {
         if (Phase == VilePhase.Defeated) return default;
         if (Fortress && (!Pilot || Phase is VilePhase.Retreat or VilePhase.Departure or VilePhase.Explosion or VilePhase.Exit))
@@ -179,7 +194,13 @@ public sealed partial class VileMkIIControl
                 if (end) Rest(next == 1 ? 120 : 48, next);
                 break;
             case VilePhase.Shield:
-                if (--Timer == 0) Select(VilePhase.Pulse, 7, read);
+                // $05:AE51 reads $09CC bit one, then clears the flag on exit.
+                ShieldLit = (logicClock & 2) != 0;
+                if (--Timer == 0)
+                {
+                    ShieldLit = false;
+                    Select(VilePhase.Pulse, 7, read);
+                }
                 break;
             case VilePhase.Pulse:
                 if (trigger) { fired = true; step = new(VileAttack.Pulse, count, 4); }
@@ -189,11 +210,20 @@ public sealed partial class VileMkIIControl
                 if (end) Rest(60, 1);
                 break;
             case VilePhase.Wreck:
-                if (--Timer == 0)
+                wreckAge++;
+                if (Timer > 0)
+                    Timer--;
+                else if (whiteConfirmed)
                 {
                     Y += 16;
                     Pilot = true;
                     Select(VilePhase.Change, 0, read, 256 + 30);
+                }
+                else if (((taskClock ?? wreckAge) & 7) == 0)
+                {
+                    // $05:AF61 checks the completion bits before $02:E1FD.
+                    if (paletteSteps == whiteDistance) whiteConfirmed = true;
+                    else paletteSteps++;
                 }
                 break;
             case VilePhase.Change:

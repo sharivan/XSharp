@@ -491,6 +491,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // Keep the serialized field name used by earlier X1 saves.
     private byte x1WallDustPhase = 0;
     private byte x3LogicPhase;
+    private byte x3TaskPhase;
+
+    /// <summary>$09CB advances with the task scan, independently of $09CC.</summary>
+    public byte X3TaskCounter => unchecked((byte)(Engine.FrameCounter + x3TaskPhase));
+
+    internal void AlignX3TaskClock(byte counter) =>
+        x3TaskPhase = unchecked((byte)(counter - Engine.FrameCounter));
 
     /// <summary>X3's $09CC gameplay counter relative to the imported scene.</summary>
     public byte X3LogicCounter => unchecked((byte)(Engine.FrameCounter + x3LogicPhase));

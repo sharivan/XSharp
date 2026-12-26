@@ -266,6 +266,7 @@ namespace XSharp.Engine
             player.ApplyBizHawkPlayer(start, position);
             if (start.Game == OriginalGame.X3)
             {
+                player.AlignX3TaskClock(ram[0x9CB]);
                 // X3 dispatches the first two teleport tasks with the host
                 // world still held. $00:D970 counts both of them in $09CC.
                 player.AlignX3LogicClock(unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0))));

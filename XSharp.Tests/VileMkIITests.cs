@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using XSharp.Bosses.X3;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
 using Xunit;
@@ -57,6 +59,56 @@ public sealed class VileMkIITests
     }
 
     [Theory]
+    [InlineData(248, 248, 0, 65)]
+    [InlineData(128, 128, 0, 185)]
+    [InlineData(0, 0, 0, 313)]
+    [InlineData(248, 128, 0, 185)]
+    [InlineData(0, 248, 0, 313)]
+    [InlineData(248, 248, 3, 62)]
+    [InlineData(248, 248, 4, 69)]
+    public void WreckWaitsForBothPaletteRangesAndTransfersOnTheNextVisit(int stage, int actor, int phase, int transfer)
+    {
+        var c = Start();
+        int Distance(int min) => StagePaletteFlash.Distance([new Color(248, 248, min, 255)]);
+        c.BreakArmor(Read, Distance(stage), Distance(actor));
+        for (int visit = 1; visit <= transfer; visit++)
+        {
+            c.Advance(default, () => 0, Read, taskClock: unchecked((byte)(visit + phase)), logicClock: 7);
+            Assert.Equal(visit == transfer ? VilePhase.Change : VilePhase.Wreck, c.Phase);
+            if (visit <= 60) Assert.Equal(0, c.WhiteSteps);
+            if (visit == transfer - 1)
+                Assert.Equal(31 - (System.Math.Min(stage, actor) >> 3), c.WhiteSteps);
+        }
+    }
+
+    [Fact]
+    public void StageFlashSaturatesComponentsIndividuallyAndKeepsTheTransparentKey()
+    {
+        Color[] colors = [new(0, 128, 248, 255), new(80, 120, 232, 0)];
+        StagePaletteFlash.Apply(colors, 3);
+        Assert.Equal(new Color(24, 152, 248, 255), colors[0]);
+        Assert.Equal(new Color(80, 120, 232, 0), colors[1]);
+        StagePaletteFlash.Apply(colors, 28);
+        Assert.Equal(new Color(248, 248, 248, 255), colors[0]);
+    }
+
+    [Fact]
+    public void ShieldUsesTheLogicClockAndClearsTheHighlightOnPulse()
+    {
+        var c = Start();
+        for (int i = 0; i < 30; i++) c.Advance(default, () => 3, Read);
+        int wait = c.Timer;
+        Assert.Equal(VilePhase.Shield, c.Phase);
+        for (int remaining = wait; remaining > 0; remaining--)
+        {
+            byte clock = (byte)(remaining + 1);
+            c.Advance(default, () => 0, Read, taskClock: 0, logicClock: clock);
+            Assert.Equal(remaining > 1 && (clock & 2) != 0, c.ShieldLit);
+        }
+        Assert.Equal(VilePhase.Pulse, c.Phase);
+    }
+
+    [Theory]
     [InlineData(0, VilePhase.Bombs, 3, 120)]
     [InlineData(1, VilePhase.Ram, 0, 48)]
     [InlineData(2, VilePhase.Ram, 0, 48)]
@@ -100,7 +152,11 @@ public sealed class VileMkIITests
         VileStep Tick() => c.Advance(new Vector(120, 175), () => roll, Read, snared: snared, canGrab: true);
         c.BreakArmor(Read);
         Assert.False(c.Fighting);
-        for (int i = 0; i < 256; i++) Tick();
+        // Both channels start with a zero component and the first
+        // eligible color comparison is on visit 64.
+        for (int i = 0; i < 312; i++) Tick();
+        Assert.Equal(VilePhase.Wreck, c.Phase);
+        Tick();
         Assert.True(c.Pilot);
         Assert.Equal(168, c.Y.Floor());
         for (int i = 0; i < 286; i++) Tick();
