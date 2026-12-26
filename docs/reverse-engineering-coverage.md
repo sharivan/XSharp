@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 

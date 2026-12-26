@@ -2,6 +2,8 @@
 
 The [review ledger](status.md) records the current result for every assignment.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
+For subsequent work, consult the [additional probes](follow-ups.md), the
+[remaining direct transfers](frontier.md) and the [per-bank audit](banks.md).
 The rows below preserve the original classifications for reproducible comparisons.
 
 Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.

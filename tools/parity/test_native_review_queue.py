@@ -86,6 +86,27 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(tests, 1)
         self.assertEqual(set(visits), {("X1", 0x8000), ("X1", 0x8003)})
 
+    def test_wram_requires_matching_instructions_inside_a_verified_copy(self):
+        image = bytearray(0x8000)
+        image[asm.offset(0x00CCF2):asm.offset(0x00CCF2) + 3] = bytes.fromhex("EA EA 60")
+        image[asm.offset(0x00CE40):asm.offset(0x00CE40) + 2] = bytes.fromhex("A9 00")
+        image = bytes(image)
+
+        class Copy(unittest.TestCase):
+            def test_ram(self):
+                cpu = Probe(image, db=0)
+                cpu.put(0x7E2680, 0x6018EA, 3)  # Original NOP, substituted CLC, original RTS.
+                cpu.run(0x7E2680)
+                cpu.put(0x7E2900, 0x60)  # No verified source.
+                cpu.run(0x7E2900)
+                self.assertEqual(cpu.ram_code, {0x7E2900: b"\x60"})
+                cpu.put(0x7E27CE, 0x00A9, 2)  # Last byte of the verified copy plus a fixture byte.
+                cpu.run(0x7E27CE, stop={0x7E27D0})
+
+        with patch.object(queue.importlib, "import_module", return_value=SimpleNamespace(Example=Copy)):
+            visits, _ = queue.trace_cases({"X2": image}, ["example"])
+        self.assertEqual(set(visits), {("X2", 0x7E2680), ("X2", 0x7E2682)})
+
     def test_incomplete_or_unsuccessful_suites_cannot_publish_receipts(self):
         class Skipped(unittest.TestCase):
             def test_skip(self):
@@ -132,6 +153,28 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual([(c["game"], c["entry"]) for c in cases if c["decision"] == "extend"],
                          [("X2", "08:A4D0")])
         self.assertEqual([c["entry"] for c in cases if c["missing"] or not c["tests"] or not c["examples"]], [])
+        inventory = report["frontier"]
+        self.assertTrue(inventory["followUps"])
+        for item in inventory["followUps"]:
+            self.assertTrue(item["tests"])
+            self.assertTrue((asm.SOURCE / (item["review"] + ".json")).is_file())
+        for game, g in inventory["games"].items():
+            r = report["games"][game]
+            self.assertEqual(len(g["directGaps"]), r["unresolvedTargets"])
+            self.assertEqual(g["totals"], dict(instructions=r["instructionBytes"],
+                             otherDocumented=r["documentedBytes"] - r["instructionBytes"],
+                             localOnly=r["localBytes"] - r["documentedBytes"],
+                             unaccounted=r["romBytes"] - r["localBytes"]))
+            for b in g["banks"]:
+                start = int(b["fileOffset"], 16)
+                previous = start - 1
+                count = 0
+                for gap in b["unaccountedFileRanges"]:
+                    lo, hi = (int(v, 16) for v in gap.split(".."))
+                    self.assertTrue(previous < lo <= hi < start + 0x8000)
+                    previous = hi
+                    count += hi - lo + 1
+                self.assertEqual(count, b["unaccounted"])
 
 
 if __name__ == "__main__":

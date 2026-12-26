@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 import annotated_routines as asm
 import audit_research_symbols as audit
+import native_frontier
 from native_probe import Probe
 import verified_movies
 
@@ -120,7 +121,8 @@ def trace_cases(images, modules):
     """Attribute executed instructions only to passing tests with the pinned input.
 
     A mocked target, an unexecuted stop or a probe with modified ROM bytes is
-    never credited. This is instruction reach within tests, not branch coverage.
+    never credited. Code fetched from RAM must match a known copy in the image.
+    This is instruction reach within tests, not branch coverage.
     """
     identities = {image: name for name, image in images.items()}
     visits = defaultdict(set)
@@ -140,6 +142,13 @@ def trace_cases(images, modules):
         if isinstance(probe.image, bytes) and probe.image in identities:
             game = identities[probe.image]
             for pc in set(probe.trace):
+                if pc in probe.ram_code:
+                    source = asm.storage(game, pc)
+                    raw = probe.ram_code[pc]
+                    if source == pc or not raw or asm.storage(game, pc + len(raw) - 1) != source + len(raw) - 1:
+                        continue
+                    if asm.read(probe.image, source, len(raw)) != raw:
+                        continue
                 visits[game, pc].add(result.case)
         return out
 
@@ -268,6 +277,9 @@ def coverage(games):
         "The long-term aim is to account for each image, explain its routines and data, and test the "
         "resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links "
         "the December assignments to source listings, isolated regressions and remaining engine work. "
+        "Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes]"
+        "(parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) "
+        "to plan the next investigation. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "
@@ -391,17 +403,27 @@ def build(images, *, check_history=False):
     calls = {g: review.direct_calls() for g, review in reviews.items()}
     visits, tests = trace_cases(images, PROBES)
     cases = reconcile(rows, decisions, reviews, calls, visits)
-    audited = audit.audit(None, images, include_local=True)
+    offsets = {}
+    audited = audit.audit(None, images, include_local=True, offset_sets=offsets)
     games = summarize(audited, reviews, calls, cases, verified_movies.collection(asm.ROOT))
+    schedule = asm.nonempty(asm.read_note(HERE / "native_review_batches.json"))
+    modules = sorted({group["tests"] for group in schedule})
+    if any(not re.fullmatch(r"test_[a-z0-9_]+", name) or name in PROBES
+           or not (HERE / (name + ".py")).is_file() for name in modules):
+        raise ValueError("Expected distinct follow-up probe modules under tools/parity")
+    reached, count = trace_cases(images, modules)
+    additions = native_frontier.follow_ups(schedule, reviews, reached, local_flow)
+    detail = native_frontier.inventory(audited, reviews, calls, offsets, additions, count)
     return dict(schemaVersion=1, xsharpBase=BASE, studioBase=STUDIO_BASE, assignmentSha256=HANDOFF,
-                probeTests=tests, games=games, assignments=cases)
+                probeTests=tests, games=games, assignments=cases, frontier=detail)
 
 
 def verify(report, write=False):
     original = COVERAGE.read_text(encoding="utf-8")
     updated = replace_section(original, coverage(report["games"]))
-    asm.verify({"status.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",
-                "status.md": render_status(report)}, DEST, write)
+    ledger = {k: v for k, v in report.items() if k != "frontier"}
+    asm.verify({"status.json": json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
+                "status.md": render_status(report), **native_frontier.render(report["frontier"])}, DEST, write)
     if original != updated:
         if not write:
             raise ValueError("Stale current audit in docs/reverse-engineering-coverage.md")
@@ -416,6 +438,8 @@ def main():
     report = build({g: asm.load_game(g) for g in ORIGINAL}, check_history=args.check_base)
     verify(report, args.write)
     print(f"{len(report['assignments'])} assignments checked with {report['probeTests']} isolated tests.")
+    detail = report["frontier"]
+    print(f"{len(detail['followUps'])} follow-ups checked with {detail['probeTests']} additional tests.")
     for g, r in report["games"].items():
         print(f"{g}: {r['documents']} reviews, {r['documentedBytes']} documented bytes, "
               f"{r['localBytes']} local bytes, {r['registeredScenes']} registered scenes.")

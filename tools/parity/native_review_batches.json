@@ -1,0 +1,71 @@
+[
+  {
+    "title": "Interrupts and copied cartridge services",
+    "tests": "test_native_relocation",
+    "targets": {
+      "X2 7E:23C0": "x2-service-7e23c0",
+      "X3 7E:2388": "x3-service-7e2388",
+      "X2 7E:2680": "x2-service-00d25a",
+      "X2 7E:2683": "x2-actor-4c",
+      "X2 7E:2686": "x2-service-7e2686",
+      "X2 7E:2689": "x2-service-7e2686",
+      "X2 7E:268C": "x2-service-7e2686",
+      "X2 7E:268F": "x2-service-7e2686",
+      "X2 7E:2692": "x2-service-7e2686",
+      "X3 7E:26A0": "x3-service-7e26a0",
+      "X3 7E:26A3": "x3-service-7e26a0",
+      "X3 7E:26A6": "x3-service-7e26a0",
+      "X3 7E:26A9": "x3-service-7e26a0",
+      "X3 7E:26AC": "x3-service-7e26a0",
+      "X3 7E:26AF": "x3-service-7e26a0",
+      "X3 7E:26B2": "x3-service-7e26a0"
+    }
+  },
+  {
+    "title": "Weather control and row publication",
+    "tests": "test_x2_weather_rows",
+    "targets": {
+      "X2 07:FE93": "x2-service-07fe93"
+    }
+  },
+  {
+    "title": "X1 scene buffers, layout and inventory",
+    "tests": "test_x1_shared_services",
+    "targets": {
+      "X1 80:8BE4": "x1-shared-808be4",
+      "X1 80:935D": "x1-shared-80935d",
+      "X1 80:9390": "x1-shared-809390",
+      "X1 80:9EC3": "x1-shared-809ec3",
+      "X1 80:9F01": "x1-shared-809f01",
+      "X1 80:9F0F": "x1-shared-809f0f",
+      "X1 80:BAD7": "x1-shared-80bad7"
+    }
+  },
+  {
+    "title": "X2 boss, menu and movement services",
+    "tests": "test_x2_shared_services",
+    "targets": {
+      "X2 03:B650": "x2-shared-03b650",
+      "X2 29:C7A7": "x2-shared-29c7a7",
+      "X2 29:D2DA": "x2-shared-29d2da",
+      "X2 29:D2F1": "x2-shared-29d2f1",
+      "X2 2A:AF38": "x2-shared-2aaf38",
+      "X2 2A:DD04": "x2-shared-2add04",
+      "X2 2A:E6BA": "x2-shared-2ae6ba"
+    }
+  },
+  {
+    "title": "X3 carriers, effects and display services",
+    "tests": "test_x3_shared_services",
+    "targets": {
+      "X3 07:DE18": "x3-shared-07de18",
+      "X3 07:EE2E": "x3-shared-07ee2e",
+      "X3 08:D53F": "x3-shared-08d53f",
+      "X3 13:C520": "x3-shared-13c520",
+      "X3 3C:A805": "x3-shared-3ca805",
+      "X3 3C:B069": "x3-shared-3cb069",
+      "X3 3C:B082": "x3-shared-3cb082",
+      "X3 3C:B0AC": "x3-shared-3cb0ac"
+    }
+  }
+]

@@ -29,6 +29,7 @@ class Probe:
         self._ram = {}
         self._ports = {}
         self.trace, self.writes = [], []
+        self.ram_code = {}
         self.pc = None
 
     @property
@@ -179,6 +180,7 @@ class Probe:
         self.pc = start
         self.trace.clear()
         self.writes.clear()
+        self.ram_code.clear()
         calls = []
         initial_s = self.s
         while self.pc not in stop:
@@ -187,6 +189,10 @@ class Probe:
             pc = self.pc
             if pc >> 16 in (0x7E, 0x7F) or (pc >> 16 & 0x7F < 0x40 and pc & 0xFFFF < 0x2000):
                 item = asm.decode(self._ram, pc, self.m, self.ix, reader=self._wram_code)
+                # Keep the bytes fetched, even if the routine later overwrites them.
+                # Mark ambiguous visits so a test cannot credit changed code as ROM.
+                if self.ram_code.setdefault(pc, item.raw) != item.raw:
+                    self.ram_code[pc] = None
             else:
                 item = asm.decode(self.image, pc, self.m, self.ix)
             self.trace.append(pc)
