@@ -28,7 +28,17 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
     internal bool ShotDetached { get; set; }
     public bool ClearSummons { get; private set; }
     public Body Control { get; private set; } = Body.Start();
-    public override bool ControlsDoorIntroduction => true;
+    public bool Rematch { get; set; }
+    public override bool ControlsDoorIntroduction => !Rematch;
+
+    // $06:AC44 points to this one camera page. Adjacent rooms can expose
+    // the same event column before the player has entered the Crab arena.
+    private bool InRematchRoom => Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 12 &&
+        Engine.Camera.LeftTop == new Vector(256, 1024) && Engine.Player is { Alive: true } player &&
+        player.Origin.X >= 256 && player.Origin.X < 512 && player.Origin.Y >= 1024 && player.Origin.Y < 1248;
+
+    public override bool CanSpawnFromProximity() => base.CanSpawnFromProximity() &&
+        (!Rematch || InRematchRoom && !Engine.BossBattle);
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -42,6 +52,7 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
+        if (Engine.CurrentStage == 12) Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2C);
     }
 
     protected override void OnCreate()
@@ -58,10 +69,10 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
     {
         PaletteName = BubbleCrabAtlas.Sheet;
         base.OnSpawn();
-        bool cleared = Engine.GameManager?.Context is CampaignContext campaign &&
+        bool cleared = !Rematch && Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(3) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 3));
-        Control = Body.Start(cleared: cleared, fractionX: (byte)(Origin.X.RawValue >> 8),
+        Control = Body.Start(rematch: Rematch, cleared: cleared, fractionX: (byte)(Origin.X.RawValue >> 8),
             fractionY: (byte)(Origin.Y.RawValue >> 8));
         ShotDetached = ClearSummons = false;
         pendingHit = null;
@@ -102,6 +113,19 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
         }
         var player = Engine.Player;
         if (player == null) return;
+        if (Control.Rematch)
+        {
+            if (!InRematchRoom)
+            {
+                Engine.FinishBossEncounter(this);
+                RetireForProximity();
+                return;
+            }
+            if (Control.State == Phase.Entry && (player.Dying || player.Health <= 0 ||
+                player.PlayerSpawning || player.InputLocked || player.NoClip || player.CrossingBossDoor ||
+                !TryBeginPlacedEncounter(rematch: true)))
+                return;
+        }
         var camera = Engine.Camera.LeftTop;
         ushort top = (ushort)camera.Y.Floor();
         var priorWater = water;
@@ -208,6 +232,11 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
                 if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
                 OnStartBattle();
                 break;
+            case Event.FinishRematch:
+                // $07:CA51 calls $08:E2F1. The placed encounter handler owns
+                // battle release. The fortress track replaces the fading $1A.
+                Engine.PlayNativeMusic(SoundGame, 0x2C);
+                break;
             case Event.ClearSummons: ClearSummons = true; break;
             case Event.CancelClear: ClearSummons = false; break;
             case Event.StartDefeat:
@@ -220,7 +249,8 @@ public sealed class BubbleCrab : Boss, Body.IHost, IDynamicWaterSource, IX2Backg
 
     // The stage's BG3 pass samples the same moving line as the actors.
     public int? GetSurfaceY(Vector position) =>
-        water != null && Waterline != 0 && position.Y < Engine.Camera.LeftTop.Y + 256 &&
+        water != null && Waterline != 0 && (!Control.Rematch || InRematchRoom && position.Y >= 1024) &&
+        position.Y < Engine.Camera.LeftTop.Y + 256 &&
         position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256 ? Waterline : null;
 
     public bool IsSubmerged(Vector position) => GetSurfaceY(position) is int line && position.Y.Floor() > line;
