@@ -1,0 +1,374 @@
+{
+  "id": "x3-service-04b9b2",
+  "game": "X3",
+  "title": "Family zero linked-record setup and relative group loops",
+  "summary": "X3 retains a reader at $04:B9B2 (file $0239B2) and an initializer at $04:B9DC (file $0239DC). Both expect a long return address, native mode, binary arithmetic and valid WRAM references. The comparison uses DBR $06, D on a controller, byte widths and indices kept within family zero. The 214 bytes starting at $04:B9B2 differ from X2 $08:C6DB only at five operand bytes for the two bank selections and the directory address. The $02:C741 table and its 38 programs are byte-identical to X2 $08:85DF through the last redirect. X2 has known Gigantic Mechaniloid CF-0 callers. Scanning both mirrors of X3 for the two direct JSL encodings found none. The X3 calls are controlled tests of the local interface. No stage, enemy or live schedule is assigned to this copy.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-08c6db.md",
+    "docs/parity/native-code/x2/x2-shared-08c705.md",
+    "docs/parity/native-code/x2/x2-shared-08c861.md",
+    "docs/parity/native-code/x2/x2-actor-0e.md",
+    "docs/parity/native-code/x3/x3-actor-head-gunner-customer.md",
+    "tools/parity/native_linked_roles.py",
+    "tools/parity/test_native_linked_roles.py",
+    "docs/parity/native-linked-roles/README.md",
+    "XSharp.Bosses.X2/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04B9AF",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Early exit, shared with the preceding service. The no-redirect branch enters with M16. PLB and PLP are independent of M.",
+      "notes": {
+        "04B9AF": "Restore the caller bank, regardless of whether bank two was installed.",
+        "04B9B0": "Restore status and both original widths."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The tested caller has byte widths after PLP.",
+      "notes": {
+        "04B9B1": "Consume the long return address. A is not restored."
+      }
+    },
+    {
+      "at": "04B9B2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown before the next header. A nonzero countdown does not read the cursor.",
+      "notes": {
+        "04B9B2": "Save all status bits.",
+        "04B9B3": "Save the incoming bank.",
+        "04B9B4": "Use a byte decrement.",
+        "04B9B6": "Widen both indices.",
+        "04B9B8": "Remaining zero at entry wraps to 255.",
+        "04B9BA": "A nonzero result exits via $B9AF. No link list access.",
+        "04B9BC": "Select the stream bank.",
+        "04B9BE": "Push a byte.",
+        "04B9BF": "Absolute low addresses now use the bank-two WRAM mirror.",
+        "04B9C0": "Read the starting byte displacement.",
+        "04B9C2": "Store the low byte of the link cursor.",
+        "04B9C5": "Zero-extend into the word at $000C.",
+        "04B9C8": "Inspect the duration at the current pointer.",
+        "04B9CA": "A positive duration transfers directly to the loader with M8.",
+        "04B9CC": "Widen A and clear carry for a relative destination.",
+        "04B9CE": "Skip the zero marker.",
+        "04B9D0": "Skip the padding byte, without examining its value.",
+        "04B9D2": "Read the displacement from its own address.",
+        "04B9D4": "A zero displacement returns with the cursor on the displacement. No new duration.",
+        "04B9D6": "Add the address of the displacement to its value modulo 65536.",
+        "04B9D8": "Publish the new header address.",
+        "04B9DA": "Jump to the load without checking for another marker."
+      }
+    },
+    {
+      "at": "04B9DC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the command selected by A low. Scratch addresses require a low WRAM mirror in the incoming bank.",
+      "notes": {
+        "04B9DC": "Save the caller status.",
+        "04B9DD": "Save the data bank.",
+        "04B9DE": "Widen A, X and Y.",
+        "04B9E0": "Clear a word that is immediately overwritten.",
+        "04B9E3": "Keep both halves of A in scratch.",
+        "04B9E6": "Read the first list displacement and its neighbor.",
+        "04B9E8": "Only the low byte enters the list calculation.",
+        "04B9EB": "Initialize the byte cursor without scaling.",
+        "04B9EE": "Read the family byte and its neighbor.",
+        "04B9F0": "Ignore the high byte.",
+        "04B9F3": "Scale the family number to a word offset.",
+        "04B9F4": "Use X16 for the directory.",
+        "04B9F5": "Long address of the root word. Only index zero has been established.",
+        "04B9F9": "Store the near base in the controller.",
+        "04B9FB": "Use byte A to install a bank.",
+        "04B9FD": "Select bank two.",
+        "04B9FF": "Push the byte.",
+        "04BA00": "DBR becomes $02.",
+        "04BA01": "Restore word A.",
+        "04BA03": "Reload the saved selector from mirrored scratch.",
+        "04BA06": "Discard the hidden input byte.",
+        "04BA09": "Double it. The preceding mask ensures C clears.",
+        "04BA0A": "Transfer the byte offset to Y.",
+        "04BA0B": "Load a word relative to the base. No instruction has changed C.",
+        "04BA0D": "Compute the selected header address. Carry from the sum is discarded.",
+        "04BA0F": "Publish the initial header in +$14."
+      }
+    },
+    {
+      "at": "04BA11",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Common header, normalized by SEP even when arriving directly from the M8 countdown branch.",
+      "notes": {
+        "04BA11": "Narrow A. Keep 16-bit indices.",
+        "04BA13": "Read duration.",
+        "04BA15": "Replace the countdown for this visit.",
+        "04BA17": "Index the second byte.",
+        "04BA1A": "Load the row count.",
+        "04BA1C": "Index the third byte.",
+        "04BA1D": "Store the count in absolute scratch.",
+        "04BA20": "Zero-extend the count. The loop assumes a positive value.",
+        "04BA23": "Read the tag.",
+        "04BA25": "Publish it before any linked row writes.",
+        "04BA27": "Widen the accumulator.",
+        "04BA29": "Advance the cursor one byte.",
+        "04BA2B": "Advance twice.",
+        "04BA2D": "Skip the tag to point at the first payload row."
+      }
+    },
+    {
+      "at": "04BA2F",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "Use a WRAM list of near addresses. On expiry all rows are written in increasing list order.",
+      "notes": {
+        "04BA2F": "Read the current link displacement.",
+        "04BA32": "Fetch a word from the fixed WRAM list.",
+        "04BA36": "Treat it as an existing record address. No allocation or liveness test.",
+        "04BA37": "Use byte fields.",
+        "04BA39": "Read the header tag.",
+        "04BA3B": "Store a copy in every linked record.",
+        "04BA3E": "Read row byte zero.",
+        "04BA40": "Replace the child byte at +$10.",
+        "04BA43": "Begin indexing row operands.",
+        "04BA46": "Read row byte one.",
+        "04BA48": "Compare with the preserve sentinel.",
+        "04BA4A": "Skip only the +$17 write on equality.",
+        "04BA4C": "Every other value replaces +$17.",
+        "04BA4F": "Advance the operand index.",
+        "04BA50": "Read the adjustment byte.",
+        "04BA52": "Ignore prior carry.",
+        "04BA53": "Add the controller base modulo 256.",
+        "04BA55": "Publish the adjusted result.",
+        "04BA58": "Advance to row byte three.",
+        "04BA59": "Fetch the fourth byte.",
+        "04BA5B": "Store it at +$11.",
+        "04BA5E": "Use full words for the two remaining fields.",
+        "04BA60": "Advance one byte.",
+        "04BA62": "Advance twice.",
+        "04BA64": "Advance three times.",
+        "04BA66": "Point to row offset four.",
+        "04BA68": "Read the first word unmodified.",
+        "04BA6A": "Advance its low byte.",
+        "04BA6C": "Advance its high byte.",
+        "04BA6E": "Store at child +$1A.",
+        "04BA71": "Read the second word.",
+        "04BA73": "Advance the cursor once.",
+        "04BA75": "Advance to the next row or header.",
+        "04BA77": "Store at child +$1C.",
+        "04BA7A": "Increment link cursor.",
+        "04BA7D": "Finish the two-byte stride.",
+        "04BA80": "Decrement the full scratch count.",
+        "04BA83": "Loop if any rows remain.",
+        "04BA85": "Restore the caller bank. The final row word remains in A."
+      }
+    },
+    {
+      "at": "04BA86",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Last-row return.",
+      "notes": {
+        "04BA86": "Restore the original flags and register widths. X and Y truncate for X8."
+      }
+    },
+    {
+      "at": "04BA87",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The tested caller entered with byte registers.",
+      "notes": {
+        "04BA87": "Return long. D and stack depth are preserved. A, X and Y are outputs or scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Initial byte displacement in the link list.",
+      "refs": [
+        "04B9C0",
+        "04B9E6"
+      ]
+    },
+    {
+      "base": "Controller",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Constant added to the third byte of each row.",
+      "refs": [
+        "04BA53"
+      ]
+    },
+    {
+      "base": "Controller",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining updates. Only the decrement to zero decodes another header.",
+      "refs": [
+        "04B9B8",
+        "04BA15"
+      ]
+    },
+    {
+      "base": "Controller",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-two pointer after the loaded group. On redirect the base is the address of the relative word.",
+      "refs": [
+        "04B9C8",
+        "04B9D2",
+        "04B9D8",
+        "04BA0F",
+        "04BA29",
+        "04BA75"
+      ]
+    },
+    {
+      "base": "Controller",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Family, verified only for zero.",
+      "refs": [
+        "04B9EE"
+      ]
+    },
+    {
+      "base": "Controller",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Tag, also copied to child +$19.",
+      "refs": [
+        "04BA25",
+        "04BA39",
+        "04BA3B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Rows left. The code enters before checking this counter.",
+      "refs": [
+        "04BA1D",
+        "04BA20",
+        "04BA80"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000C",
+      "size": 2,
+      "meaning": "Current list displacement.",
+      "refs": [
+        "04B9C2",
+        "04B9EB",
+        "04BA2F",
+        "04BA7D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000E",
+      "size": 2,
+      "meaning": "Unmasked incoming selector.",
+      "refs": [
+        "04B9E3",
+        "04BA03"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BE00 + X",
+      "size": 2,
+      "meaning": "Link to an existing low WRAM record.",
+      "refs": [
+        "04BA32"
+      ]
+    },
+    {
+      "base": "Bank $02",
+      "offset": "$C741",
+      "size": 76,
+      "meaning": "Near displacements for 38 selectors. They need not increase with the selector.",
+      "refs": [
+        "04BA0B",
+        "04BA0D"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$10",
+      "size": 3,
+      "meaning": "Row bytes zero, three and adjusted two in destination order.",
+      "refs": [
+        "04BA40",
+        "04BA5B",
+        "04BA55"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Preserved on row byte one equal to $FF.",
+      "refs": [
+        "04BA48",
+        "04BA4C"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two words at row offsets four and six.",
+      "refs": [
+        "04BA6E",
+        "04BA77"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B9F6",
+      "width": 3,
+      "target": "02C73F",
+      "use": "04B9F5",
+      "meaning": "Directory, family zero."
+    },
+    {
+      "at": "02C73F",
+      "width": 2,
+      "bank": "02",
+      "target": "02C741",
+      "use": "04B9F5",
+      "meaning": "Near address of the first selector displacement."
+    },
+    {
+      "at": "04BA33",
+      "width": 3,
+      "target": "7FBE00",
+      "use": "04BA32",
+      "meaning": "Link list in bank $7F."
+    }
+  ],
+  "gaps": [
+    "Compare timer zero, one and two. Check carry set before the setter, +$17 reuse when a row contains $FF, the wrapped addition and all 38 returns to the first header. The probe supplies links and does not test a scene allocator.",
+    "XSharp.Bosses.X2/Module.cs does not explicitly register $0E. The lack of a direct X3 call does not exclude indirect paths. No automatic use in X3 follows from the shared data alone.",
+    "Only the X2 role callers establish comparison bits. In X3 the meaning of the payload words and any consumer of the tags remain open."
+  ]
+}

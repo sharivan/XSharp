@@ -21,6 +21,7 @@ For initial loading, check the [stage job sizes and source offsets](../native-st
 For title playback, see [attract input counts and reader admission](../native-attract-inputs/README.md).
 For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
 For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
+For linked actors, inspect [CF-0 role commands and the matching X3 data](../native-linked-roles/README.md).
 For a frame address, see [timed actor scripts](../native-animation-graph/README.md),
 [sprite assembly selectors](../native-sprite-assemblies/README.md)
 and the [pose transfer queues](../native-pose-programs/README.md).

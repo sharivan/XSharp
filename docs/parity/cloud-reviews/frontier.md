@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 68 |
-| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 191 |
-| X3 | 32 | 32 | 1 | 3 | 28 | 0 | 177 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 62 |
+| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 183 |
+| X3 | 14 | 14 | 1 | 3 | 10 | 0 | 177 |
 
 ## X1
 
@@ -34,24 +34,6 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `07:829B` | `03829B` | unaccounted | 1 | [JSR 07:80D2](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
-| `07:82DA` | `0382DA` | unaccounted | 1 | [JSR 07:80CF](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
-| `07:8321` | `038321` | unaccounted | 1 | [JSL 00:8997](../native-code/x3/x3-shared-0084ca.md) | 8/8 |
-| `07:8363` | `038363` | unaccounted | 1 | [JSL 00:899B](../native-code/x3/x3-shared-0084ca.md) | 8/8 |
-| `07:8367` | `038367` | unaccounted | 1 | [JSR 07:80CC](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
-| `07:839E` | `03839E` | unaccounted | 1 | [JSR 07:80E4](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
-| `07:A22D` | `03A22D` | unaccounted | 1 | [JSR 07:A293](../native-code/x3/x3-actor-0a.md) | 8/8 |
-| `07:A254` | `03A254` | unaccounted | 1 | [JSR 07:A1A6](../native-code/x3/x3-actor-0a.md) | 8/16 |
-| `07:A275` | `03A275` | unaccounted | 1 | [JSR 07:A290](../native-code/x3/x3-actor-0a.md) | 8/8 |
-| `07:AFBA` | `03AFBA` | unaccounted | 1 | [JSR 07:AD78](../native-code/x3/x3-actor-wall-cancer.md) | 8/8 |
-| `07:AFE1` | `03AFE1` | unaccounted | 1 | [JSR 07:AD75](../native-code/x3/x3-actor-wall-cancer.md) | 8/8 |
-| `07:B2EE` | `03B2EE` | unaccounted | 1 | [JSR 07:B0DC](../native-code/x3/x3-actor-carry-arm.md) | 8/8 |
-| `07:BAAA` | `03BAAA` | unaccounted | 1 | [JSR 07:BA95](../native-code/x3/x3-event-0c.md) | 8/8 |
-| `07:BAF7` | `03BAF7` | unaccounted | 1 | [JSR 07:BAA2](../native-code/x3/x3-event-0c.md) | 8/16 |
-| `07:D312` | `03D312` | unaccounted | 1 | [JSR 07:D2AD](../native-code/x3/x3-actor-wild-tank.md) | 8/8 |
-| `07:D3E8` | `03D3E8` | unaccounted | 1 | [JSR 07:D168](../native-code/x3/x3-actor-wild-tank.md) | 8/8 |
-| `07:FD20` | `03FD20` | unaccounted | 1 | [JSL 04:97C6](../native-code/x3/x3-pool-f527-13.md) | 8/16 |
-| `07:FDD6` | `03FDD6` | unaccounted | 1 | [JSL 00:AD4D](../native-code/x3/x3-shared-0095dc.md) | 8/8 |
 | `08:972A` | `04172A` | unaccounted | 1 | [JSL 13:DAA6](../native-code/x3/x3-actor-48.md) | 8/8 |
 | `08:A55F` | `04255F` | unaccounted | 1 | [JSR 08:A3EA](../native-code/x3/x3-blast-hornet.md) | 8/8 |
 | `08:BDF5` | `043DF5` | unaccounted | 1 | [JSR 08:BDA8](../native-code/x3/x3-actor-snow-rider.md) | 8/8 |

@@ -967,5 +967,119 @@
       "X2 13:FACE": "x2-shared-13fa57",
       "X2 13:FAD7": "x2-shared-13fa57"
     }
+  },
+  {
+    "title": "X2 title returns, READY and prologue transfer counts",
+    "tests": "test_x2_bank00_playback",
+    "targets": {
+      "X2 00:8B58": "x2-shared-008bb0",
+      "X2 00:8BB0": "x2-shared-008bb0",
+      "X2 08:E475": "x2-shared-008bb0",
+      "X2 07:82C3": "x2-shared-0782c3",
+      "X2 07:82C7": "x2-shared-0782c3",
+      "X2 07:8305": "x2-shared-0782c3",
+      "X2 00:9248": "x2-shared-009248",
+      "X2 00:9251": "x2-shared-009248",
+      "X2 00:9255": "x2-shared-009248",
+      "X2 00:9266": "x2-shared-009248",
+      "X2 00:9274": "x2-shared-009248",
+      "X2 00:9275": "x2-shared-009248",
+      "X2 00:92BB": "x2-shared-009248",
+      "X2 00:8E68": "x2-shared-008e68",
+      "X2 00:8E86": "x2-shared-008e68",
+      "X2 00:8EE8": "x2-shared-008e68",
+      "X2 00:8EF9": "x2-shared-008ef9",
+      "X2 00:8F56": "x2-shared-008ef9",
+      "X2 00:8FEE": "x2-shared-008fee",
+      "X2 00:9003": "x2-shared-008fee",
+      "X2 00:9012": "x2-shared-008fee"
+    }
+  },
+  {
+    "title": "X3 prologue transfer, object draw and channel return widths",
+    "tests": "test_x3_bank07",
+    "targets": {
+      "X3 07:829B": "x3-shared-07829b",
+      "X3 07:82DA": "x3-shared-07829b",
+      "X3 07:8321": "x3-shared-078321",
+      "X3 07:8325": "x3-shared-078321",
+      "X3 07:8363": "x3-shared-078321",
+      "X3 07:8367": "x3-shared-078321",
+      "X3 07:839E": "x3-shared-07839e",
+      "X3 07:846C": "x3-shared-07839e",
+      "X3 07:A22D": "x3-shared-07a22d",
+      "X3 07:A254": "x3-shared-07a22d",
+      "X3 07:A275": "x3-shared-07a22d",
+      "X3 07:AFBA": "x3-shared-07afba",
+      "X3 07:AFE1": "x3-shared-07afba",
+      "X3 07:B2EE": "x3-shared-07b2ee",
+      "X3 07:B325": "x3-shared-07b2ee",
+      "X3 07:BAAA": "x3-shared-07baaa",
+      "X3 07:BAF7": "x3-shared-07baaa",
+      "X3 07:D312": "x3-shared-07d312",
+      "X3 07:D3E8": "x3-shared-07d312",
+      "X3 07:FD20": "x3-shared-07fd20",
+      "X3 07:FD61": "x3-shared-07fd20",
+      "X3 07:FDD6": "x3-shared-07fdd6"
+    }
+  },
+  {
+    "title": "CF-0 command completion and matching X3 linked reader",
+    "tests": "test_native_linked_roles",
+    "targets": {
+      "X2 07:970B": "x2-shared-08c705",
+      "X2 07:971D": "x2-shared-08c705",
+      "X2 07:9A68": "x2-shared-08c705",
+      "X2 07:9B8D": "x2-shared-08c705",
+      "X2 07:9CB5": "x2-shared-08c705",
+      "X2 07:9E01": "x2-shared-08c705",
+      "X2 07:A20E": "x2-shared-08c705",
+      "X2 07:9ADD": "x2-shared-08c705",
+      "X2 07:9C04": "x2-shared-08c705",
+      "X2 07:9D23": "x2-shared-08c705",
+      "X2 07:9E71": "x2-shared-08c705",
+      "X2 07:9ED7": "x2-shared-08c705",
+      "X2 07:A285": "x2-shared-08c705",
+      "X2 07:A2D3": "x2-shared-08c705",
+      "X2 07:A2D8": "x2-shared-08c705",
+      "X2 08:C705": "x2-shared-08c705",
+      "X2 08:C6DB": "x2-shared-08c6db",
+      "X2 08:C861": "x2-shared-08c861",
+      "X3 04:B9B2": "x3-service-04b9b2",
+      "X3 04:B9BC": "x3-service-04b9b2",
+      "X3 04:B9CC": "x3-service-04b9b2",
+      "X3 04:B9DC": "x3-service-04b9b2",
+      "X3 04:BA11": "x3-service-04b9b2",
+      "X3 04:BA2F": "x3-service-04b9b2"
+    }
+  },
+  {
+    "title": "X1 Octopus capture, intro stun and damage handlers",
+    "tests": "test_x1_bank81_actors",
+    "targets": {
+      "X1 81:B3F9": "x1-shared-81b3f9",
+      "X1 81:B45B": "x1-shared-81b3f9",
+      "X1 81:B47E": "x1-shared-81b3f9",
+      "X1 84:A04D": "x1-shared-81b3f9",
+      "X1 81:B536": "x1-shared-81b536",
+      "X1 81:B545": "x1-shared-81b536",
+      "X1 81:C54D": "x1-shared-81c54d",
+      "X1 81:C976": "x1-shared-81c54d",
+      "X1 81:C997": "x1-shared-81c54d",
+      "X1 81:C7CD": "x1-shared-81c7cd",
+      "X1 81:C7DA": "x1-shared-81c7cd",
+      "X1 81:8B31": "x1-shared-81c7cd"
+    }
+  },
+  {
+    "title": "X2 title motion, countdown and background state changes",
+    "tests": "test_x2_bank00_title",
+    "targets": {
+      "X2 00:9080": "x2-shared-009080",
+      "X2 00:92F2": "x2-shared-0092f2",
+      "X2 00:9306": "x2-shared-0092f2",
+      "X2 00:ADD3": "x2-shared-0092f2",
+      "X2 00:931A": "x2-shared-00931a"
+    }
   }
 ]

@@ -1,0 +1,313 @@
+{
+  "id": "x3-shared-07839e",
+  "game": "X3",
+  "title": "CPU opening line consumer, coordinate steps and the zero-key cache",
+  "summary": "$07:839E (headerless file offset $03839E). After request five this loop walks 54 records. The low byte of each ROM endpoint pair selects an initial coordinate pair in the CX4 window. Returned eight-byte records supply the sample count and two displacement words. The handoff at $07:846C (file $03846C) keeps eight mutable bytes for the current eight-pixel block. The routine commits the last block before the caller increments the pending-upload byte. D=0, DBR=$06 except during WRAM access, binary M8/X8 at entry.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008bb4.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07809D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Prepare the two mask tables once.",
+      "notes": {
+        "07809F": "Copy sixteen bytes backwards. The first eight clear a selected bit and the next eight set the same bit.",
+        "0780A2": "Place both arrays below the destination of the $2800-byte WRAM fill."
+      }
+    },
+    {
+      "at": "0780DF",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Consumer ordering.",
+      "notes": {
+        "0780E3": "Request five has returned before CPU IRQ is unmasked.",
+        "0780E4": "Call the consumer before posting a new pending count.",
+        "0780EA": "Advance the animation parameters only after the buffer is written."
+      }
+    },
+    {
+      "at": "07839E",
+      "m": 8,
+      "x": 8,
+      "count": 70,
+      "role": "Load each initial point and step the low coordinate bytes.",
+      "notes": {
+        "07839E": "Clear the cached index and coarse coordinates, leaving $20..27 as found.",
+        "0783A6": "Load the low count byte, 54, before widening.",
+        "0783B2": "Save the two independent table offsets and word status for this segment.",
+        "0783B8": "Mask to the first vertex of the pair. Multiply the byte by sixteen.",
+        "0783C0": "Select the X word at +1. The preceding two bytes in the direct page are cleared.",
+        "0783C7": "Similarly for the Y word at +5.",
+        "0783CE": "Sample count is the low byte. A supplied zero becomes 256 iterations on this do-while loop.",
+        "0783D9": "Store a word from the response record at +2.",
+        "0783DE": "Store the second word from +5. The final byte of each eight-byte record is unused here.",
+        "0783E6": "Switch absolute references to bank $7E, retaining D=0.",
+        "0783ED": "Compare aligned X and Y. A change calls the cache worker before updating either point coordinate.",
+        "0783FA": "X selects one of eight cached rows using low Y bits.",
+        "078403": "Y selects the bit mask using low X bits.",
+        "078409": "Clear then set bit 7 minus the low three X bits. Other bits survive.",
+        "07840E": "Widen A and clear carry, leaving indexes narrow.",
+        "078412": "Advance the fractional and low integer X bytes as one 8.8 word. The byte at $13 does not participate.",
+        "078419": "Do the same for Y, independently of X carry.",
+        "07841F": "Preceding SEP narrows A. The sample count is decremented as a byte.",
+        "078424": "PLB restored $06. PLP now restores word A and word indexes before pulling the saved offsets."
+      }
+    },
+    {
+      "at": "078425",
+      "m": 16,
+      "x": 16,
+      "count": 29,
+      "role": "Advance both tables and force a final write.",
+      "notes": {
+        "078425": "Pull the saved response offset through A and add eight before copying it into Y.",
+        "07842C": "The ROM pair offset advances by two.",
+        "07842E": "Decrement the segment count as a word.",
+        "078434": "Use the last block index even when zero. The writes here are explicitly long.",
+        "078438": "Eight bytes separated by $40. No write to the adjacent odd byte.",
+        "078468": "M8/X8, X low=last block index low, Y low=$B0 from 54 times eight. N/Z reflect cached row seven and C/V are clear from the final offset addition. D and DBR restored."
+      }
+    },
+    {
+      "at": "078469",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Another segment.",
+      "notes": {
+        "078469": "Long backward loop in the same program bank. Keep the existing cache across segments."
+      }
+    },
+    {
+      "at": "07846C",
+      "m": 8,
+      "x": 8,
+      "count": 58,
+      "role": "Cache handoff in bank $7E.",
+      "notes": {
+        "078470": "Remember aligned X and Y for equality on the next sample.",
+        "07847C": "A previous index of zero suppresses the intermediate write. Zero is also the index for the top-left block.",
+        "078480": "Flush eight rows at offsets $00,$40,...,$1C0 from the old block.",
+        "0784AC": "Horizontal displacement is two times floor(X divided by eight). Aligned Y contributes no bits here.",
+        "0784B5": "Vertical displacement is $200 times floor(Y divided by eight).",
+        "0784BC": "Save their sum. The routine has no explicit bounds check against $2800.",
+        "0784C0": "Load eight bytes from the new block into the cache. Use the same spacing as the writes.",
+        "0784E8": "Narrow indexes again. The caller replaces X and Y before each bit update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Page zero",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Aligned X and Y for the loaded block. Initial key zero does not force a first load.",
+      "refs": [
+        "0783A2",
+        "0783A4",
+        "0783EB",
+        "0783F3",
+        "078470",
+        "078476"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0C",
+      "size": 2,
+      "meaning": "Segment count. Explicitly zero-extended.",
+      "refs": [
+        "0783A6",
+        "0783A9",
+        "0783AB",
+        "07842E"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0E",
+      "size": 2,
+      "meaning": "A masked word receives the count, then only its low byte is decremented.",
+      "refs": [
+        "0783D1",
+        "0783D4",
+        "07841F"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$10",
+      "size": 8,
+      "meaning": "Two four-byte coordinate areas. The middle two bytes of each advance modulo 65536.",
+      "refs": [
+        "0783C3",
+        "0783C5",
+        "0783CA",
+        "0783CC",
+        "078414",
+        "07841B"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$19",
+      "size": 2,
+      "meaning": "X step in subpixels.",
+      "refs": [
+        "0783D9",
+        "078412"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$1D",
+      "size": 2,
+      "meaning": "Y step in subpixels.",
+      "refs": [
+        "0783DE",
+        "078419"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$20",
+      "size": 8,
+      "meaning": "Selected row updated with clear and set masks.",
+      "refs": [
+        "078404",
+        "07840C",
+        "078436",
+        "078460",
+        "0784C3",
+        "0784E6"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Current block offset. Zero also suppresses intermediate flush.",
+      "refs": [
+        "07839E",
+        "0783A0",
+        "078434",
+        "07847A",
+        "0784BC"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6000 + 16i",
+      "size": 16,
+      "meaning": "Returned initial point for the selected vertex.",
+      "refs": [
+        "0783C0",
+        "0783C7"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6600 + 8i",
+      "size": 8,
+      "meaning": "Byte count and unaligned step fields.",
+      "refs": [
+        "0783CE",
+        "0783D6",
+        "0783DB"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$B000 + block",
+      "size": 1,
+      "meaning": "First of eight mutable bytes, spaced $40 apart.",
+      "refs": [
+        "078438",
+        "078462",
+        "078480",
+        "0784A3",
+        "0784C0",
+        "0784E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0780E0",
+      "width": 3,
+      "target": "7E26B2",
+      "use": "0780DF",
+      "meaning": "Relocated CX4 request."
+    },
+    {
+      "at": "0780E5",
+      "width": 2,
+      "bank": "07",
+      "target": "07839E",
+      "use": "0780E4",
+      "meaning": "Consume response."
+    },
+    {
+      "at": "0780EB",
+      "width": 2,
+      "bank": "07",
+      "target": "078186",
+      "use": "0780EA",
+      "meaning": "Opening phase update."
+    },
+    {
+      "at": "0780EE",
+      "width": 3,
+      "target": "008BB4",
+      "use": "0780ED",
+      "meaning": "Scroll publication."
+    },
+    {
+      "at": "0783F8",
+      "width": 2,
+      "bank": "07",
+      "target": "07846C",
+      "use": "0783F7",
+      "meaning": "Switch cache."
+    },
+    {
+      "at": "07846A",
+      "width": 2,
+      "bank": "07",
+      "target": "0783B2",
+      "use": "078469",
+      "meaning": "Next pair."
+    }
+  ],
+  "gaps": [
+    "Regression. Keep all 54 segments active with synthetic initial points. Exercise a zero count, fractional steps across a block, a first sample in the zero block, repeated visits and synthetic Y=159, 160 and 255. The last even byte for X=255 and Y=159 is $7E:D7FE. Y=160 reaches beyond the programmed clear span.",
+    "The earlier X2Cx4Geometry heading and polar velocity calculations do not specify these projected samples. X3StageOpening concerns the stage READY path. Use the observed $07:80E4 boundary and the separate $1FDD IRQ pass for any future opening comparison.",
+    "The zero-key and out-of-range cases are structural tests. They do not establish that an actual device response uses those values. Projection, device timing, resulting pixels and first-block cache contents during a normal recording are pending."
+  ],
+  "dataReads": [
+    {
+      "at": "06B102",
+      "use": "07809F",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Two sets of eight bit masks, copied into WRAM before this loop."
+    },
+    {
+      "at": "06B1FC",
+      "use": "0783B5",
+      "count": 54,
+      "stride": 2,
+      "meaning": "Pairs of one-byte vertex indices. The CPU uses the low byte after the word load."
+    }
+  ]
+}

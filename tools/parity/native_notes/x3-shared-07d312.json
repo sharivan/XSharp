@@ -1,0 +1,294 @@
+{
+  "id": "x3-shared-07d312",
+  "game": "X3",
+  "title": "Wild Tank emergence groups and trailing dust share one effect factory",
+  "summary": "$07:D312 (headerless file offset $03D312). Emergence invokes $07:D3E8 (file $03D3E8) after motion. Clock residues zero and eight admit three and four requests respectively. Charge instead accepts residue zero only. Its first 69 visits can emit dust without movement. Starting with visit 70, obstruction bypasses the effect while an open path samples X after movement. D is enemy $1D in the $40-byte body pool, DBR=$06, binary M8/X8. Y selects an offset by byte index inside the factory.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-wild-tank.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "XSharp.Enemies.X3/Enemies/Functional/WildTank.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07D164",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Rising actor.",
+      "notes": {
+        "07D164": "Advance the integer and fractional position before any request.",
+        "07D168": "Requests precede even the last timer and marker tests.",
+        "07D16F": "Pin the expired counter to one while awaiting the marker."
+      }
+    },
+    {
+      "at": "07D28B",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Waiting and moving charge.",
+      "notes": {
+        "07D28D": "From 70 visits 1 through 69 take this branch, still reaching the global dust test.",
+        "07D296": "Blocked probe bypasses the dust test and selects the turn.",
+        "07D298": "An admitted movement updates X before the effect anchor is sampled.",
+        "07D2AB": "Selector zero alone permits the facing adjustment in the factory."
+      }
+    },
+    {
+      "at": "07D3E8",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "First emergence group.",
+      "notes": {
+        "07D3EB": "Global low nibble zero attempts X offsets 0, +8 and −8 in that order.",
+        "07D3FB": "Earlier failure does not shorten the call sequence."
+      }
+    },
+    {
+      "at": "07D3FF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Second emergence group.",
+      "notes": {
+        "07D404": "Residue eight admits X offsets +12, +5, −5 and −12.",
+        "07D419": "Final request. Every other residue returns without searching."
+      }
+    },
+    {
+      "at": "07D312",
+      "m": 8,
+      "x": 8,
+      "count": 47,
+      "role": "Attempt one rising particle.",
+      "notes": {
+        "07D312": "Save the raw selector in byte Y before widening both indexes.",
+        "07D319": "Failure returns A low=1 and X=$18 after truncation. No actor or effect writes by this routine on that path.",
+        "07D325": "Install active phase one directly.",
+        "07D32A": "Substate $10 selects the moving path in the $02:F263 dispatcher.",
+        "07D342": "Recover the selector. All nonzero selectors bypass the orientation check.",
+        "07D34B": "For a zero selector and bit six set, use offset two rather than zero.",
+        "07D352": "Add the signed table displacement to the integer X word modulo 65536.",
+        "07D35B": "Integer Y plus twelve. The two preceding fraction bytes remain as found in the slot.",
+        "07D364": "Positive $0050 rises 80 subpixels per active integration. Horizontal speed is zero.",
+        "07D36C": "Temporarily install the slot as D.",
+        "07D371": "Assembly $17, selector zero. Return with the animation pointer installed.",
+        "07D375": "Restore D. N/Z reflect its positive nonzero value on success. C/V follow the last Y addition through the saved status in animation setup.",
+        "07D378": "M8/X8 on either path. DBR preserved and A and indexes are scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tank D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects −16 instead of +16 only on a zero selector.",
+      "refs": [
+        "07D345",
+        "07D347",
+        "07D34B"
+      ]
+    },
+    {
+      "base": "Tank D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "The local movement gate and global dust clock are separate.",
+      "refs": [
+        "07D16B",
+        "07D28B",
+        "07D28F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low nibble selects one of two emergence groups or a single charge request.",
+      "refs": [
+        "07D2A4",
+        "07D3E8",
+        "07D3FF"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase one, moving substate $10 and zero next byte.",
+      "refs": [
+        "07D325",
+        "07D32A",
+        "07D32D"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X plus table offset.",
+      "refs": [
+        "07D34F",
+        "07D352",
+        "07D355"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y plus twelve.",
+      "refs": [
+        "07D358",
+        "07D35B",
+        "07D35E"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Zero horizontal speed and $0050 upward speed.",
+      "refs": [
+        "07D364",
+        "07D367"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D165",
+      "width": 3,
+      "target": "02D812",
+      "use": "07D164",
+      "meaning": "Vertical step."
+    },
+    {
+      "at": "07D169",
+      "width": 2,
+      "bank": "07",
+      "target": "07D3E8",
+      "use": "07D168",
+      "meaning": "Emergence groups."
+    },
+    {
+      "at": "07D294",
+      "width": 2,
+      "bank": "07",
+      "target": "07D3AB",
+      "use": "07D293",
+      "meaning": "Two terrain probes."
+    },
+    {
+      "at": "07D299",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "07D298",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "07D2A1",
+      "width": 3,
+      "target": "04DD5A",
+      "use": "07D2A0",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "07D2AE",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D2AD",
+      "meaning": "Trailing request."
+    },
+    {
+      "at": "07D316",
+      "width": 3,
+      "target": "02D859",
+      "use": "07D315",
+      "meaning": "Small-slot scan."
+    },
+    {
+      "at": "07D372",
+      "width": 3,
+      "target": "04B967",
+      "use": "07D371",
+      "meaning": "Animation setup."
+    },
+    {
+      "at": "07D3F2",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D3F1",
+      "meaning": "One request at relative X 0."
+    },
+    {
+      "at": "07D3F7",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D3F6",
+      "meaning": "One request at relative X 8."
+    },
+    {
+      "at": "07D3FC",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D3FB",
+      "meaning": "One request at relative X -8."
+    },
+    {
+      "at": "07D40B",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D40A",
+      "meaning": "One request at relative X 12."
+    },
+    {
+      "at": "07D410",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D40F",
+      "meaning": "One request at relative X 5."
+    },
+    {
+      "at": "07D415",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D414",
+      "meaning": "One request at relative X -5."
+    },
+    {
+      "at": "07D41A",
+      "width": 2,
+      "bank": "07",
+      "target": "07D312",
+      "use": "07D419",
+      "meaning": "One request at relative X -12."
+    }
+  ],
+  "gaps": [
+    "Regression. Force both emergence groups, an unaligned negative result and partial reservations. Advance 70 charge visits in both directions with five synthetic terrain codes. With a visible reused slot, preserve the two fractions, move on 24 ordinary effect dispatches and clear on the 25th.",
+    "WildTank.AdvanceAction uses these exact offset groups, trailing sign and the 70th charge threshold. X3MovementTrail applies the optional slot fractions and stops at age 24. The managed clock falls back to FrameCounter without a player. Compare that fallback against $09CC before inferring flash or pause behavior.",
+    "The open-path fixture uses a synthetic map and no competing collision. A recording must establish which active visits coincide with ordinary effect passes and matching camera limits."
+  ],
+  "dataReads": [
+    {
+      "at": "06C117",
+      "use": "07D352",
+      "count": 9,
+      "stride": 2,
+      "meaning": "Two trailing offsets then three and four fixed emergence offsets."
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "id": "x3-shared-07afba",
+  "game": "X3",
+  "title": "Wall Cancer drop roll, centered effect and four orientation draws",
+  "summary": "$07:AFBA (headerless file offset $03AFBA). The $0E enemy increments its retirement substate twice before emitting anything. $07:AFE1 (file $03AFE1) rolls row ten, requests a centered explosion and repeats command $23. $07:AFBA then attempts four shatter pieces. Its four random orientation draws occur even if the center consumed the last slot. The following visit retires the owner and can clear one byte through its linked placement. D is the Wall Cancer record in $0D18..$1098, DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-wall-cancer.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-07cb3f.md",
+    "docs/parity/native-code/x3/x3-shared-07caac.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "XSharp.Enemies.X3/Enemies/Functional/WallCancer.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ShatterPiece.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07AD6F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Defeat entry.",
+      "notes": {
+        "07AD71": "A nonzero substate goes to release with no new rewards.",
+        "07AD73": "First increment before entering the reward procedure.",
+        "07AD78": "The center has already had its opportunity to reserve one of the forty effect records."
+      }
+    },
+    {
+      "at": "07AD7C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Later visit.",
+      "notes": {
+        "07AD7C": "$02:D917 conditionally clears one byte through +$0C, then clears the local header, action and marker words."
+      }
+    },
+    {
+      "at": "07AD80",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return after release.",
+      "notes": {
+        "07AD80": "The release helper returns with narrow A and wide indexes."
+      }
+    },
+    {
+      "at": "07AFE1",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Reward and center.",
+      "notes": {
+        "07AFE3": "Second increment. The ordinary path enters the roll with +$02 already two.",
+        "07AFE7": "One draw. Row $0A has 190 empty results, 33 small health and 33 small ammo. A full item pool still permits the next calls.",
+        "07AFEB": "The common helper first invokes $01:8000 with command $23, then attempts the centered effect.",
+        "07AFF1": "The explicit second request enters $01:802B. No dependency on the effect allocation result."
+      }
+    },
+    {
+      "at": "07AFBA",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Four independent orientation requests.",
+      "notes": {
+        "07AFBF": "The shared helper reloads priority from the same body on every call.",
+        "07AFC4": "This seed byte is overwritten by the first orientation draw before being used by the direct fragment allocator.",
+        "07AFC9": "Input columns zero, one, two and three resolve to selectors $09, $0D, $10 and $0C.",
+        "07AFDB": "Always attempt the fourth piece.",
+        "07AFDF": "Restore P including the entry carry, independently of final allocation success."
+      }
+    },
+    {
+      "at": "07AFE0",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return.",
+      "notes": {
+        "07AFE0": "M8/X8 and caller D and DBR. A and indexes are scratch."
+      }
+    },
+    {
+      "at": "02D96D",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Wall Cancer specialization of the shared fragment lookup.",
+      "notes": {
+        "02D974": "All four requests supply a zero high subtype bit.",
+        "02D986": "Form four times $0E plus the low two column bits.",
+        "02D991": "Consume a random byte before testing either the table result or slot availability.",
+        "02D997": "Save only the two high bits for XOR with +$11.",
+        "02D99A": "The long table operand plus $38 selects $06:A6D7..A6DA. All four bytes reach the branch to $D9A3."
+      }
+    },
+    {
+      "at": "02D9A3",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Valid selector.",
+      "notes": {
+        "02D9A6": "Join the existing $D9C1 direct reservation after its PHP. That path restores the status saved at $D96D and then reports success in carry."
+      }
+    },
+    {
+      "at": "04D5E5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Reward row selection.",
+      "notes": {
+        "04D5E8": "First index is row times eight minus one.",
+        "04D5F0": "Stop on the first subtraction with borrow. Row ten reaches indices $50, $51, $52 and $53. Its zero weight for index $52 cannot select that column.",
+        "04D5FA": "Use a near pointer indexed by twice the consumed column. The common reward review lists the item builders."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero permits both increments. A later nonzero visit releases the body.",
+      "refs": [
+        "07AD6F",
+        "07AD73",
+        "07AFE3",
+        "07AD7C"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $0E selects the four-byte row.",
+      "refs": [
+        "02D97E",
+        "02D980",
+        "02D986"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority inherited by each successful fragment.",
+      "refs": [
+        "07AFBD",
+        "02D98C",
+        "02D98E"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "The $2D write is replaced with random bits seven and six.",
+      "refs": [
+        "07AFC4",
+        "02D995",
+        "02D997"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Column word before the allocator reuses the same scratch.",
+      "refs": [
+        "02D97B",
+        "02D986"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07AD76",
+      "width": 2,
+      "bank": "07",
+      "target": "07AFE1",
+      "use": "07AD75",
+      "meaning": "Roll and center."
+    },
+    {
+      "at": "07AD79",
+      "width": 2,
+      "bank": "07",
+      "target": "07AFBA",
+      "use": "07AD78",
+      "meaning": "Shatter."
+    },
+    {
+      "at": "07AD7D",
+      "width": 3,
+      "target": "02D917",
+      "use": "07AD7C",
+      "meaning": "Release."
+    },
+    {
+      "at": "07AFE8",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "07AFE7",
+      "meaning": "Row ten."
+    },
+    {
+      "at": "07AFEC",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "07AFEB",
+      "meaning": "Common center."
+    },
+    {
+      "at": "07AFF2",
+      "width": 3,
+      "target": "01802B",
+      "use": "07AFF1",
+      "meaning": "Explicit command."
+    },
+    {
+      "at": "02D992",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02D991",
+      "meaning": "Orientation draw."
+    },
+    {
+      "at": "04D5EB",
+      "width": 3,
+      "target": "04BE35",
+      "use": "04D5EA",
+      "meaning": "Pickup draw."
+    },
+    {
+      "at": "07AFCA",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07AFC9",
+      "meaning": "Column 0."
+    },
+    {
+      "at": "07AFD0",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07AFCF",
+      "meaning": "Column 1."
+    },
+    {
+      "at": "07AFD6",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07AFD5",
+      "meaning": "Column 2."
+    },
+    {
+      "at": "07AFDC",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07AFDB",
+      "meaning": "Column 3."
+    },
+    {
+      "at": "04D5FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04D625",
+      "use": "04D5FA",
+      "meaning": "No item."
+    },
+    {
+      "at": "04D5FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D61A",
+      "use": "04D5FA",
+      "meaning": "Small health."
+    },
+    {
+      "at": "04D603",
+      "width": 2,
+      "bank": "04",
+      "target": "04D611",
+      "use": "04D5FA",
+      "meaning": "Small ammo."
+    }
+  ],
+  "gaps": [
+    "Regression. Check roll boundaries 189, 190, 222 and 223 with available and blocked item records, then force zero to five free small slots. Seed $1273 reaches $829A after the drop and four orientation draws. Only the first later small-pool pass draws the two velocities per admitted fragment.",
+    "WallCancer.EmitDefeat orders the roll, explosion, repeated command and random pieces consistently with these sites. For normal assembly $24, masked image values 18, 22, 25 and 21 match WallCancerFragment.Emit. X3WeaponDrops.Roll also uses the same three reachable weight intervals.",
+    "The command calls are observed separately at the CPU boundary. Compare the host creation and spawn order with the native division between orientation and velocity draws before assuming later random states match."
+  ],
+  "dataReads": [
+    {
+      "at": "06A69F",
+      "use": "02D99A",
+      "count": 4,
+      "stride": 1,
+      "meaning": "The four Wall Cancer selectors.",
+      "firstIndex": 56
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Only the reachable prefix of row ten. The first four weights already sum to 256.",
+      "firstIndex": 80
+    }
+  ]
+}

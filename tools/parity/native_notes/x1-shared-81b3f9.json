@@ -1,0 +1,379 @@
+{
+  "id": "x1-shared-81b3f9",
+  "game": "X1",
+  "title": "Intro passenger stun round aim, contact and attachment",
+  "summary": "X1 USA v1.0, $81:B3F9 at headerless file offset $00B3F9. Projectile $16 continues the setup in x1-actor-scrap-robo. Thirty-two integer headings pass through a facing-dependent clamp. Only ten pairs of velocity words are reachable, with one RNG call for a possible doubling. Subsequent flight integrates before contact. A nonzero result selects the attached script and player action $2E. Each attached visit copies integer player position and retains the shot's fractional coordinates.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-84a097.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/x1-intro/rescue-shot.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs",
+    "XSharpShared/Engine/Enemies/X1/X1FlammingleData.g.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/test_x1_bank81_actors.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B3F9",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "D the enemy shot, DBR $86, byte A and indexes. Continue after $81:B3F7 set health to one and setup left contact damage zero.",
+      "notes": {
+        "81B3F9": "Sample the integer origin and player point. Restore D, return the heading in A.",
+        "81B3FD": "Save heading 0 through 31.",
+        "81B402": "BIT reads V from facing bit six even with zero A.",
+        "81B406": "Right-facing table starts 32 bytes later.",
+        "81B409": "Index stays within 0 through 63.",
+        "81B40D": "Left clamps to codes 22 through 26, right to 6 through 10.",
+        "81B411": "Four bytes per velocity pair.",
+        "81B415": "Signed horizontal rate, right positive. X stays eight bits.",
+        "81B41A": "Signed vertical rate, up positive.",
+        "81B422": "DBR-relative contact descriptor.",
+        "81B424": "One RNG advance after the velocity reads. Saved P restores word A.",
+        "81B42B": "Any nonzero low pair of bits keeps the original rate.",
+        "81B430": "Double horizontal rate.",
+        "81B435": "Double vertical rate on the same draw.",
+        "81B43B": "Group $52.",
+        "81B43F": "Flight pose $12. Its first two ticks remain.",
+        "81B443": "No movement or presentation on setup."
+      }
+    },
+    {
+      "at": "81B44E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The lifetime branch in x1-actor-scrap-robo has accepted the previous integer position.",
+      "notes": {
+        "81B450": "Offset zero flies and offset two attaches. Both return to $81:B453 for presentation."
+      }
+    },
+    {
+      "at": "81B45B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Flight and conditional attachment.",
+      "notes": {
+        "81B45B": "Integrate both 16.8 coordinates using the existing signed rates. No acceleration.",
+        "81B45F": "Use the prior visibility byte and the new integer position. The inclusive overlap calculation is in x1-actor-lift-cannon.",
+        "81B463": "Z set advances flight. For a nonzero contact result, attachment starts without snapping to player coordinates yet.",
+        "81B467": "Step two for the next visit.",
+        "81B46B": "Submit CPU request nine.",
+        "81B471": "Select group $52 pose $13.",
+        "81B475": "Request player action $2E via $84:A04D.",
+        "81B479": "Spend a pose tick on either branch, leaving one tick of the new shock image at contact."
+      }
+    },
+    {
+      "at": "81B47E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Already attached. No second integration or contact attempt.",
+      "notes": {
+        "81B483": "Copy the player's integer X while retaining the shot's fraction.",
+        "81B488": "Copy integer Y in the same way.",
+        "81B491": "Zero low seven bits is the sole health release condition here.",
+        "81B493": "Release the slot. This is a long call, so processing continues below.",
+        "81B497": "Advance once even after release. The caller can still submit the freed slot pointer."
+      }
+    },
+    {
+      "at": "84A04D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player transition, program bank $84. D is still the projectile and the writes are absolute.",
+      "notes": {
+        "84A04F": "Enter mode $2E. Its indexed handler is $81:8E86 in x1-service-819588.",
+        "84A052": "Clear the player step, selecting $81:8E91.",
+        "84A055": "Write the same value to the status byte.",
+        "84A058": "Record the selected action.",
+        "84A05D": "Set bit zero without losing unrelated bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0024",
+      "size": 2,
+      "meaning": "Selector $12. Add the word to the group base for $AF:C755. Initial duration 2, marker $00 and image $35.",
+      "refs": [
+        "81B43F",
+        "81B471"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0026",
+      "size": 2,
+      "meaning": "Selector $13. Add the word to the group base for $AF:C75D. Initial duration 2, marker $00 and image $37.",
+      "refs": [
+        "81B43F",
+        "81B471"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight or attached step.",
+      "refs": [
+        "81B44E",
+        "81B467"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Shot integer X, fraction at +$04.",
+      "refs": [
+        "81B483"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Shot integer Y, fraction at +$07.",
+      "refs": [
+        "81B488"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing in bit six.",
+      "refs": [
+        "81B402"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate.",
+      "refs": [
+        "81B418",
+        "81B42D",
+        "81B430"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "81B41D",
+        "81B432",
+        "81B435"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Bearing scratch until the clamp.",
+      "refs": [
+        "81B3FD",
+        "81B409"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Player action and step.",
+      "refs": [
+        "84A04F",
+        "84A052"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player restriction byte.",
+      "refs": [
+        "84A055"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Additional action latch.",
+      "refs": [
+        "84A058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2F",
+      "size": 1,
+      "meaning": "Bit zero set on entry.",
+      "refs": [
+        "84A05D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B3FA",
+      "width": 3,
+      "target": "84A07C",
+      "use": "81B3F9",
+      "meaning": "Sample the integer origin and player point. Restore D, return the heading in A."
+    },
+    {
+      "at": "81B425",
+      "width": 3,
+      "target": "849086",
+      "use": "81B424",
+      "meaning": "One RNG advance after the velocity reads. Saved P restores word A."
+    },
+    {
+      "at": "81B440",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B43F",
+      "meaning": "Flight pose $12. Its first two ticks remain."
+    },
+    {
+      "at": "81B45C",
+      "width": 3,
+      "target": "82820A",
+      "use": "81B45B",
+      "meaning": "Integrate both 16.8 coordinates using the existing signed rates. No acceleration."
+    },
+    {
+      "at": "81B460",
+      "width": 3,
+      "target": "849B03",
+      "use": "81B45F",
+      "meaning": "Use the prior visibility byte and the new integer position. The inclusive overlap calculation is in x1-actor-lift-cannon."
+    },
+    {
+      "at": "81B46C",
+      "width": 3,
+      "target": "8088A2",
+      "use": "81B46B",
+      "meaning": "Submit CPU request nine."
+    },
+    {
+      "at": "81B472",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B471",
+      "meaning": "Select group $52 pose $13."
+    },
+    {
+      "at": "81B476",
+      "width": 3,
+      "target": "84A04D",
+      "use": "81B475",
+      "meaning": "Request player action $2E via $84:A04D."
+    },
+    {
+      "at": "81B47A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B479",
+      "meaning": "Spend a pose tick on either branch, leaving one tick of the new shock image at contact."
+    },
+    {
+      "at": "81B494",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B493",
+      "meaning": "Release the slot. This is a long call, so processing continues below."
+    },
+    {
+      "at": "81B498",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81B497",
+      "meaning": "Advance once even after release. The caller can still submit the freed slot pointer."
+    },
+    {
+      "at": "81B457",
+      "width": 2,
+      "bank": "81",
+      "target": "81B45B",
+      "use": "81B450",
+      "meaning": "Offset $00. Flight."
+    },
+    {
+      "at": "81B459",
+      "width": 2,
+      "bank": "81",
+      "target": "81B47E",
+      "use": "81B450",
+      "meaning": "Offset $02. Follow the player."
+    },
+    {
+      "at": "81B420",
+      "width": 2,
+      "bank": "86",
+      "target": "86C2D1",
+      "use": "81B41F",
+      "meaning": "Contact descriptor. The first record has zero offsets and half extents eight by eight."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "81B43F",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check all 32 headings on both facing rows against all four low RNG outcomes. With +$0E nonzero and player descriptor $86:A552, horizontal separation 14 or vertical separation 22 still reaches the contact-device boundary. Distances 15 and 23 fail. On a separate accepted-return fixture, the new script has one tick left and the shot follows the player on the next update.",
+    "IntroStunMotion.Aim and Advance use the same clamp, scale and integer attachment. Its Touches predicate uses strict inequalities against the sum of half extents, rejecting both equality cases for the standing HITBOX. Compare first contact in an approach that lands exactly on an edge. The prior rescue trace does not establish these boundary cases.",
+    "Address correction for this revision. $81:B47B is inside the call at $81:B479. Script selection is $81:B471 and the player-mode request is $81:B475, with $84:A052 clearing the step. The probes stop before $84:9D07 on actual overlap. The contact-return test is independent and establishes no cartridge response. No equivalent X2 or X3 event is claimed."
+  ],
+  "dataReads": [
+    {
+      "at": "86C072",
+      "use": "81B40D",
+      "count": 64,
+      "stride": 1,
+      "meaning": "Two facing rows, 32 headings per row."
+    },
+    {
+      "at": "86EEB7",
+      "uses": [
+        "81B415",
+        "81B41A"
+      ],
+      "firstIndex": 24,
+      "count": 5,
+      "stride": 4,
+      "meaning": "Right-facing horizontal and upward word pairs. Other directions are not selected by this caller."
+    },
+    {
+      "at": "86EEB7",
+      "uses": [
+        "81B415",
+        "81B41A"
+      ],
+      "firstIndex": 88,
+      "count": 5,
+      "stride": 4,
+      "meaning": "Left-facing horizontal and upward word pairs. Other directions are not selected by this caller."
+    }
+  ]
+}

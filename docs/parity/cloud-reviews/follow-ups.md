@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 939 additional test methods exercise the 699 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 998 additional test methods exercise the 783 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -191,7 +191,7 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | --- | --- | --- | --- | --- | ---: | --- | --- |
 | X2 | [`00:8DF4`](../native-code/x2/x2-shared-008df8.md) | `00:8DF4` | `000DF4` | 8/8 | 2 | — | Opening scroll shadows and their six ordered register pairs |
 | X2 | [`00:8DF8`](../native-code/x2/x2-shared-008df8.md) | `00:8DF8` | `000DF8` | 8/8 | 2 | — | Opening scroll shadows and their six ordered register pairs |
-| X2 | [`00:8F75`](../native-code/x2/x2-shared-008fdb.md) | `00:8F75` | `000F75` | 8/8 | 5 | 00:8FEE | Playback admission, packed controller words and the shared return |
+| X2 | [`00:8F75`](../native-code/x2/x2-shared-008fdb.md) | `00:8F75` | `000F75` | 8/8 | 5 | — | Playback admission, packed controller words and the shared return |
 | X2 | [`00:8FDB`](../native-code/x2/x2-shared-008fdb.md) | `00:8FDB` | `000FDB` | 8/8 | 4 | — | Playback admission, packed controller words and the shared return |
 | X2 | [`00:9015`](../native-code/x2/x2-shared-008fdb.md) | `00:9015` | `001015` | 8/8 | 2 | — | Playback admission, packed controller words and the shared return |
 | X2 | [`00:E28B`](../native-code/x2/x2-shared-008fdb.md) | `00:E28B` | `00628B` | 8/8 | 3 | — | Playback admission, packed controller words and the shared return |
@@ -927,5 +927,114 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`13:FA8F`](../native-code/x2/x2-shared-13fa57.md) | `13:FA8F` | `09FA8F` | 8/8 | 7 | — | Cx4 check labels, status records and NMI gates |
 | X2 | [`13:FACE`](../native-code/x2/x2-shared-13fa57.md) | `13:FACE` | `09FACE` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
 | X2 | [`13:FAD7`](../native-code/x2/x2-shared-13fa57.md) | `13:FAD7` | `09FAD7` | 8/8 | 8 | — | Cx4 check labels, status records and NMI gates |
+
+## X2 title returns, READY and prologue transfer counts
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:8B58`](../native-code/x2/x2-shared-008bb0.md) | `00:8B58` | `000B58` | 8/8 | 1 | — | First opening screen, Start gate and register handoff |
+| X2 | [`00:8BB0`](../native-code/x2/x2-shared-008bb0.md) | `00:8BB0` | `000BB0` | 8/8 | 1 | — | First opening screen, Start gate and register handoff |
+| X2 | [`08:E475`](../native-code/x2/x2-shared-008bb0.md) | `08:E475` | `046475` | 8/8 | 1 | — | First opening screen, Start gate and register handoff |
+| X2 | [`07:82C3`](../native-code/x2/x2-shared-0782c3.md) | `07:82C3` | `0382C3` | 8/8 | 2 | — | Patterned VRAM rows and the 2848-word zero tail |
+| X2 | [`07:82C7`](../native-code/x2/x2-shared-0782c3.md) | `07:82C7` | `0382C7` | 8/8 | 2 | — | Patterned VRAM rows and the 2848-word zero tail |
+| X2 | [`07:8305`](../native-code/x2/x2-shared-0782c3.md) | `07:8305` | `038305` | 8/8 | 1 | — | Patterned VRAM rows and the 2848-word zero tail |
+| X2 | [`00:9248`](../native-code/x2/x2-shared-009248.md) | `00:9248` | `001248` | 8/8 | 1 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:9251`](../native-code/x2/x2-shared-009248.md) | `00:9251` | `001251` | 8/8 | 1 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:9255`](../native-code/x2/x2-shared-009248.md) | `00:9255` | `001255` | 8/8 | 1 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:9266`](../native-code/x2/x2-shared-009248.md) | `00:9266` | `001266` | 8/8 | 2 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:9274`](../native-code/x2/x2-shared-009248.md) | `00:9274` | `001274` | 8/8 | 2 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:9275`](../native-code/x2/x2-shared-009248.md) | `00:9275` | `001275` | 8/8 | 2 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:92BB`](../native-code/x2/x2-shared-009248.md) | `00:92BB` | `0012BB` | 8/16 | 2 | — | Opening palette sequence, queue rewind and paired VRAM writes |
+| X2 | [`00:8E68`](../native-code/x2/x2-shared-008e68.md) | `00:8E68` | `000E68` | 8/8 | 2 | — | Demo load order, initial seed and ninth camera sample |
+| X2 | [`00:8E86`](../native-code/x2/x2-shared-008e68.md) | `00:8E86` | `000E86` | 8/8 | 2 | — | Demo load order, initial seed and ninth camera sample |
+| X2 | [`00:8EE8`](../native-code/x2/x2-shared-008e68.md) | `00:8EE8` | `000EE8` | 8/8 | 2 | — | Demo load order, initial seed and ninth camera sample |
+| X2 | [`00:8EF9`](../native-code/x2/x2-shared-008ef9.md) | `00:8EF9` | `000EF9` | 8/8 | 3 | — | Playback READY slot, suppression and phase release on visit 164 |
+| X2 | [`00:8F56`](../native-code/x2/x2-shared-008ef9.md) | `00:8F56` | `000F56` | 8/8 | 3 | — | Playback READY slot, suppression and phase release on visit 164 |
+| X2 | [`00:8FEE`](../native-code/x2/x2-shared-008fee.md) | `00:8FEE` | `000FEE` | 8/8 | 2 | — | Playback pause sign branch and post-restoration ramp |
+| X2 | [`00:9003`](../native-code/x2/x2-shared-008fee.md) | `00:9003` | `001003` | 8/8 | 1 | — | Playback pause sign branch and post-restoration ramp |
+| X2 | [`00:9012`](../native-code/x2/x2-shared-008fee.md) | `00:9012` | `001012` | 8/8 | 1 | — | Playback pause sign branch and post-restoration ramp |
+
+## X3 prologue transfer, object draw and channel return widths
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`07:829B`](../native-code/x3/x3-shared-07829b.md) | `07:829B` | `03829B` | 8/8 | 2 | — | CX4 opening request carries 36 triplets and 54 endpoint pairs |
+| X3 | [`07:82DA`](../native-code/x3/x3-shared-07829b.md) | `07:82DA` | `0382DA` | 8/8 | 2 | — | CX4 opening request carries 36 triplets and 54 endpoint pairs |
+| X3 | [`07:8321`](../native-code/x3/x3-shared-078321.md) | `07:8321` | `038321` | 8/8 | 1 | — | Opening VRAM writes and the recurring WRAM fill |
+| X3 | [`07:8325`](../native-code/x3/x3-shared-078321.md) | `07:8325` | `038325` | 8/8 | 2 | — | Opening VRAM writes and the recurring WRAM fill |
+| X3 | [`07:8363`](../native-code/x3/x3-shared-078321.md) | `07:8363` | `038363` | 8/8 | 1 | — | Opening VRAM writes and the recurring WRAM fill |
+| X3 | [`07:8367`](../native-code/x3/x3-shared-078321.md) | `07:8367` | `038367` | 8/8 | 3 | — | Opening VRAM writes and the recurring WRAM fill |
+| X3 | [`07:839E`](../native-code/x3/x3-shared-07839e.md) | `07:839E` | `03839E` | 8/8 | 2 | — | CPU opening line consumer, coordinate steps and the zero-key cache |
+| X3 | [`07:846C`](../native-code/x3/x3-shared-07839e.md) | `07:846C` | `03846C` | 8/8 | 2 | — | CPU opening line consumer, coordinate steps and the zero-key cache |
+| X3 | [`07:A22D`](../native-code/x3/x3-shared-07a22d.md) | `07:A22D` | `03A22D` | 8/8 | 2 | — | Carry Arm carrier and attachment retire with different effect orders |
+| X3 | [`07:A254`](../native-code/x3/x3-shared-07a22d.md) | `07:A254` | `03A254` | 8/16 | 2 | — | Carry Arm carrier and attachment retire with different effect orders |
+| X3 | [`07:A275`](../native-code/x3/x3-shared-07a22d.md) | `07:A275` | `03A275` | 8/8 | 2 | — | Carry Arm carrier and attachment retire with different effect orders |
+| X3 | [`07:AFBA`](../native-code/x3/x3-shared-07afba.md) | `07:AFBA` | `03AFBA` | 8/8 | 2 | — | Wall Cancer drop roll, centered effect and four orientation draws |
+| X3 | [`07:AFE1`](../native-code/x3/x3-shared-07afba.md) | `07:AFE1` | `03AFE1` | 8/8 | 2 | — | Wall Cancer drop roll, centered effect and four orientation draws |
+| X3 | [`07:B2EE`](../native-code/x3/x3-shared-07b2ee.md) | `07:B2EE` | `03B2EE` | 8/8 | 1 | — | Carry Arm dual HDMA setup, two vertical references and a moving window |
+| X3 | [`07:B325`](../native-code/x3/x3-shared-07b2ee.md) | `07:B325` | `03B325` | 16/8 | 2 | — | Carry Arm dual HDMA setup, two vertical references and a moving window |
+| X3 | [`07:BAAA`](../native-code/x3/x3-shared-07baaa.md) | `07:BAAA` | `03BAAA` | 8/8 | 1 | — | Terrain receivers, effect lists and the delayed cross-slot fragment test |
+| X3 | [`07:BAF7`](../native-code/x3/x3-shared-07baaa.md) | `07:BAF7` | `03BAF7` | 8/16 | 3 | — | Terrain receivers, effect lists and the delayed cross-slot fragment test |
+| X3 | [`07:D312`](../native-code/x3/x3-shared-07d312.md) | `07:D312` | `03D312` | 8/8 | 3 | — | Wild Tank emergence groups and trailing dust share one effect factory |
+| X3 | [`07:D3E8`](../native-code/x3/x3-shared-07d312.md) | `07:D3E8` | `03D3E8` | 8/8 | 1 | — | Wild Tank emergence groups and trailing dust share one effect factory |
+| X3 | [`07:FD20`](../native-code/x3/x3-shared-07fd20.md) | `07:FD20` | `03FD20` | 8/8 | 4 | — | Diagonal scene particles consume a second draw only on allocation |
+| X3 | [`07:FD61`](../native-code/x3/x3-shared-07fd20.md) | `07:FD61` | `03FD61` | 8/8 | 4 | — | Diagonal scene particles consume a second draw only on allocation |
+| X3 | [`07:FDD6`](../native-code/x3/x3-shared-07fdd6.md) | `07:FDD6` | `03FDD6` | 8/8 | 3 | — | Scene phase ten, conditional fixed-color setup and the 64-byte publication limit |
+
+## CF-0 command completion and matching X3 linked reader
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:970B`](../native-code/x2/x2-shared-08c705.md) | `07:970B` | `03970B` | 8/8 | 1 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:971D`](../native-code/x2/x2-shared-08c705.md) | `07:971D` | `03971D` | 8/8 | 1 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9A68`](../native-code/x2/x2-shared-08c705.md) | `07:9A68` | `039A68` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9B8D`](../native-code/x2/x2-shared-08c705.md) | `07:9B8D` | `039B8D` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9CB5`](../native-code/x2/x2-shared-08c705.md) | `07:9CB5` | `039CB5` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9E01`](../native-code/x2/x2-shared-08c705.md) | `07:9E01` | `039E01` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:A20E`](../native-code/x2/x2-shared-08c705.md) | `07:A20E` | `03A20E` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9ADD`](../native-code/x2/x2-shared-08c705.md) | `07:9ADD` | `039ADD` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9C04`](../native-code/x2/x2-shared-08c705.md) | `07:9C04` | `039C04` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9D23`](../native-code/x2/x2-shared-08c705.md) | `07:9D23` | `039D23` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9E71`](../native-code/x2/x2-shared-08c705.md) | `07:9E71` | `039E71` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:9ED7`](../native-code/x2/x2-shared-08c705.md) | `07:9ED7` | `039ED7` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:A285`](../native-code/x2/x2-shared-08c705.md) | `07:A285` | `03A285` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:A2D3`](../native-code/x2/x2-shared-08c705.md) | `07:A2D3` | `03A2D3` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`07:A2D8`](../native-code/x2/x2-shared-08c705.md) | `07:A2D8` | `03A2D8` | 8/8 | 2 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`08:C705`](../native-code/x2/x2-shared-08c705.md) | `08:C705` | `044705` | 8/8 | 3 | — | CF-0 linked-part commands and completion timing |
+| X2 | [`08:C6DB`](../native-code/x2/x2-shared-08c6db.md) | `08:C6DB` | `0446DB` | 8/8 | 3 | — | Gigantic Mechaniloid CF-0 linked countdowns and completion signals |
+| X2 | [`08:C861`](../native-code/x2/x2-shared-08c861.md) | `08:C861` | `044861` | 8/8 | 2 | — | Gigantic Mechaniloid CF-0 refreshes existing child records |
+| X3 | [`04:B9B2`](../native-code/x3/x3-service-04b9b2.md) | `04:B9B2` | `0239B2` | 8/8 | 2 | — | Family zero linked-record setup and relative group loops |
+| X3 | [`04:B9BC`](../native-code/x3/x3-service-04b9b2.md) | `04:B9BC` | `0239BC` | 8/16 | 2 | — | Family zero linked-record setup and relative group loops |
+| X3 | [`04:B9CC`](../native-code/x3/x3-service-04b9b2.md) | `04:B9CC` | `0239CC` | 8/16 | 2 | — | Family zero linked-record setup and relative group loops |
+| X3 | [`04:B9DC`](../native-code/x3/x3-service-04b9b2.md) | `04:B9DC` | `0239DC` | 8/8 | 2 | — | Family zero linked-record setup and relative group loops |
+| X3 | [`04:BA11`](../native-code/x3/x3-service-04b9b2.md) | `04:BA11` | `023A11` | 16/16 | 2 | — | Family zero linked-record setup and relative group loops |
+| X3 | [`04:BA2F`](../native-code/x3/x3-service-04b9b2.md) | `04:BA2F` | `023A2F` | 16/16 | 2 | — | Family zero linked-record setup and relative group loops |
+
+## X1 Octopus capture, intro stun and damage handlers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:B3F9`](../native-code/x1/x1-shared-81b3f9.md) | `81:B3F9` | `00B3F9` | 8/8 | 4 | — | Intro passenger stun round aim, contact and attachment |
+| X1 | [`81:B45B`](../native-code/x1/x1-shared-81b3f9.md) | `81:B45B` | `00B45B` | 8/8 | 2 | — | Intro passenger stun round aim, contact and attachment |
+| X1 | [`81:B47E`](../native-code/x1/x1-shared-81b3f9.md) | `81:B47E` | `00B47E` | 8/8 | 1 | — | Intro passenger stun round aim, contact and attachment |
+| X1 | [`84:A04D`](../native-code/x1/x1-shared-81b3f9.md) | `84:A04D` | `02204D` | 8/8 | 1 | — | Intro passenger stun round aim, contact and attachment |
+| X1 | [`81:B536`](../native-code/x1/x1-shared-81b536.md) | `81:B536` | `00B536` | 8/8 | 1 | — | Chill Penguin admission, first descent and floor timing |
+| X1 | [`81:B545`](../native-code/x1/x1-shared-81b536.md) | `81:B545` | `00B545` | 8/8 | 2 | — | Chill Penguin admission, first descent and floor timing |
+| X1 | [`81:C54D`](../native-code/x1/x1-shared-81c54d.md) | `81:C54D` | `00C54D` | 8/8 | 5 | — | Launch Octopus damage return, interruption and resume |
+| X1 | [`81:C976`](../native-code/x1/x1-shared-81c54d.md) | `81:C976` | `00C976` | 8/8 | 1 | — | Launch Octopus damage return, interruption and resume |
+| X1 | [`81:C997`](../native-code/x1/x1-shared-81c54d.md) | `81:C997` | `00C997` | 8/8 | 1 | — | Launch Octopus damage return, interruption and resume |
+| X1 | [`81:C7CD`](../native-code/x1/x1-shared-81c7cd.md) | `81:C7CD` | `00C7CD` | 16/8 | 1 | — | Launch Octopus escape, drain and captured player |
+| X1 | [`81:C7DA`](../native-code/x1/x1-shared-81c7cd.md) | `81:C7DA` | `00C7DA` | 16/8 | 3 | — | Launch Octopus escape, drain and captured player |
+| X1 | [`81:8B31`](../native-code/x1/x1-shared-81c7cd.md) | `81:8B31` | `008B31` | 8/8 | 3 | — | Launch Octopus escape, drain and captured player |
+
+## X2 title motion, countdown and background state changes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:9080`](../native-code/x2/x2-shared-009080.md) | `00:9080` | `001080` | 8/8 | 1 | — | Menu player initialization, forced second pass and cursor position |
+| X2 | [`00:92F2`](../native-code/x2/x2-shared-0092f2.md) | `00:92F2` | `0012F2` | 8/8 | 2 | — | Three menu clear ranges and the forced return data bank |
+| X2 | [`00:9306`](../native-code/x2/x2-shared-0092f2.md) | `00:9306` | `001306` | 8/8 | 2 | — | Three menu clear ranges and the forced return data bank |
+| X2 | [`00:ADD3`](../native-code/x2/x2-shared-0092f2.md) | `00:ADD3` | `002DD3` | 8/8 | 2 | — | Three menu clear ranges and the forced return data bank |
+| X2 | [`00:931A`](../native-code/x2/x2-shared-00931a.md) | `00:931A` | `00131A` | 8/8 | 1 | — | Opening task at slot one, fixed-color rise, hold and descent |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

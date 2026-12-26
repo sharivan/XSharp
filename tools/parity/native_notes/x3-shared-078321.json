@@ -1,0 +1,207 @@
+{
+  "id": "x3-shared-078321",
+  "game": "X3",
+  "title": "Opening VRAM writes and the recurring WRAM fill",
+  "summary": "$07:8321 (headerless file offset $038321). The bank-zero setup calls $07:8321 followed by $07:8363 (file $038363). The first calls $07:8325 (file $038325) to write 3488 words through the VRAM port. The second calls $07:8367 (file $038367), which the bank-seven sequence also calls directly before each CX4 request. It programs a different transfer, a fixed-source zero fill targeting $7E:B000..D7FF. Both paths require DBR=$06 or the equivalent I/O mapping and M8/X8. The two workers have no direct-page operands.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "docs/parity/native-code/x3/x3-shared-008bb4.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008993",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bank-zero setup.",
+      "notes": {
+        "008997": "Write the VRAM layout before the CPU prepares the WRAM fill.",
+        "00899B": "The next long transfer calls a near worker with its own RTS."
+      }
+    },
+    {
+      "at": "078321",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "First bridge.",
+      "notes": {
+        "078321": "Call the local VRAM writer. JSR and RTL preserve its width and arithmetic flags."
+      }
+    },
+    {
+      "at": "078325",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Twenty populated rows and a tail with byte-counter wrap.",
+      "notes": {
+        "078327": "VMAIN=$80 requests increment after the high port write.",
+        "07832F": "Initial VRAM word address $7800.",
+        "078332": "A is wide but X and Y remain bytes throughout this loop.",
+        "078337": "Each row begins with two zero words.",
+        "07833D": "Reload Y=28 on every populated row.",
+        "07833F": "Data word starts at $2002 plus 32 times the zero-based row plus the column within the run.",
+        "078346": "End with two zero words and skip four source indices.",
+        "078353": "The following X=12 controls a second loop.",
+        "078355": "Set Y=32 once, outside the back edge.",
+        "07835E": "Target $8357 reuses Y=0. Eleven more iterations each execute 256 STZ operations. The tail writes 2848 zero words.",
+        "078362": "Return B:A=$2282, X=Y=0, Z set, C/N/V clear, M8/X8. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "078363",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Second bridge.",
+      "notes": {
+        "078363": "JSL caller reaches the same near worker as the repeated opening loop."
+      }
+    },
+    {
+      "at": "0780CC",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Per-request clear.",
+      "notes": {
+        "0780CC": "Reissue the DMA before the two CX4 setup workers. No VRAM word loop on this path."
+      }
+    },
+    {
+      "at": "078367",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Channel one WRAM-port fill.",
+      "notes": {
+        "078373": "Set the seventeen-bit WRAM port address to $0B000.",
+        "078378": "Mode zero, fixed A-bus source, CPU to peripheral.",
+        "07837D": "Select WMDATA at $2180.",
+        "07838A": "Source $07:839D is a single zero byte immediately after RTS.",
+        "078394": "Length $2800 bytes, one byte for each port request.",
+        "078399": "Start channel one. The test records this write without executing the DMA.",
+        "07839C": "RTS leaves A low=2, N/Z clear. B, X, Y, C, V, D and DBR preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "PPU ports",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "VRAM increments after the high byte.",
+      "refs": [
+        "078327"
+      ]
+    },
+    {
+      "base": "PPU ports",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Initial VRAM word index $7800.",
+      "refs": [
+        "07832F"
+      ]
+    },
+    {
+      "base": "PPU ports",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "640 words in the first loop and 2848 in the second.",
+      "refs": [
+        "078337",
+        "07833A",
+        "07833F",
+        "078346",
+        "078349",
+        "078357"
+      ]
+    },
+    {
+      "base": "WRAM ports",
+      "offset": "$2181",
+      "size": 3,
+      "meaning": "Destination offset $0B000.",
+      "refs": [
+        "078369",
+        "07836E",
+        "078373"
+      ]
+    },
+    {
+      "base": "DMA channel one",
+      "offset": "$4310",
+      "size": 7,
+      "meaning": "Fixed source, port, source address and byte count.",
+      "refs": [
+        "078378",
+        "07837D",
+        "078382",
+        "078387",
+        "07838A",
+        "07838F",
+        "078394"
+      ]
+    },
+    {
+      "base": "System I/O",
+      "offset": "$420B",
+      "size": 1,
+      "meaning": "Start channel one only.",
+      "refs": [
+        "078399"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008998",
+      "width": 3,
+      "target": "078321",
+      "use": "008997",
+      "meaning": "First long entry."
+    },
+    {
+      "at": "00899C",
+      "width": 3,
+      "target": "078363",
+      "use": "00899B",
+      "meaning": "Second long entry."
+    },
+    {
+      "at": "078322",
+      "width": 2,
+      "bank": "07",
+      "target": "078325",
+      "use": "078321",
+      "meaning": "Near VRAM loop."
+    },
+    {
+      "at": "078364",
+      "width": 2,
+      "bank": "07",
+      "target": "078367",
+      "use": "078363",
+      "meaning": "Near WRAM fill."
+    },
+    {
+      "at": "0780CD",
+      "width": 2,
+      "bank": "07",
+      "target": "078367",
+      "use": "0780CC",
+      "meaning": "Recurring WRAM fill."
+    }
+  ],
+  "gaps": [
+    "Cross-title check. The complete 62-byte worker at $07:8325 matches X2 USA $07:82C7. Its $07:82F9 zero store has the same wrapping loop. The near call operands in the surrounding wrappers differ.",
+    "Regression. Execute both long calls from $00:8997 and inspect every write pair, all twenty row boundaries and the 2848 tail stores. Check the source byte and DMA register order on this path and before the CX4 request.",
+    "X3StageOpening models a stage-specific READY transfer schedule. Its row counts cannot establish this earlier bank-seven loop. Verify the title presentation path with an independent port trace before deriving engine timing.",
+    "The port sequence advances a logical word address from $7800 to $85A0 exclusive. The probe does not model VRAM address wrapping, display access periods or DMA completion. The count describes CPU requests only."
+  ]
+}

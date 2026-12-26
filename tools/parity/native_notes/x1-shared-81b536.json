@@ -1,0 +1,246 @@
+{
+  "id": "x1-shared-81b536",
+  "game": "X1",
+  "title": "Chill Penguin admission, first descent and floor timing",
+  "summary": "X1 USA v1.0, $81:B536 at headerless file offset $00B536. An enabled introduction queues one CPU command on admission. The sixty-count wait starts on the same actor visit. Its return through $81:B545 (file $00B545) on visit 60 prepares the pose and collision descriptor. Motion starts on visit 61. Both placed type-three actors land on visit 96 in a probe using each room's foreground, movement, contact, pose and material routines. The trigger type two ID $07 in x1-event-07 is unplaced and is unnecessary for either result.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-07.md",
+    "docs/parity/native-code/x1/x1-chill-penguin.md",
+    "docs/parity/native-code/x1/x1-pool-f793-06.md",
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/native-placements/x1.md",
+    "docs/parity/penguin-fight/README.md",
+    "docs/bosses/encounters/X1-PenguinRematch.md",
+    "tools/parity/native_layouts.py",
+    "tools/parity/native_placements.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/ChillPenguin/ChillPenguin.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharp.Tests/BossMusicTests.cs",
+    "tools/parity/test_x1_bank81_actors.py"
+  ],
+  "blocks": [
+    {
+      "at": "81B536",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "D the active boss slot, DBR $86, byte A and indexes. The $B534 branch skips both instructions for zero $1F26.",
+      "notes": {
+        "81B536": "One request on admission. Later visits with +$02 already set go directly to $B53C.",
+        "81B538": "Submit CPU command $2E. Both paths then use the existing decrement in x1-event-07."
+      }
+    },
+    {
+      "at": "81B545",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Return from common initializer $82:827D on the visit that decremented +$34 to zero. For actor $02 it loaded group $67 from $86:A5E6 and selected $7F:8261/$7F:8361.",
+      "notes": {
+        "81B549": "Save only mask $0E from the newly loaded attribute.",
+        "81B54D": "Presentation queue selector four.",
+        "81B54F": "Clear the local byte independently of the entry countdown.",
+        "81B551": "Clear the collision suppression byte.",
+        "81B553": "Reset a separate boss latch.",
+        "81B557": "Set contact amount six.",
+        "81B55B": "DBR-relative descriptor at $86:C42D. Its second record gives a vertical center offset two and half-height seventeen.",
+        "81B564": "The initializer zeroed velocities. Use a downward acceleration of 64 subpixels per visit.",
+        "81B568": "Set the floor-probe modifier.",
+        "81B56C": "Select pose seven. The descent path does not advance it in flight.",
+        "81B572": "Reassert entrance phase two.",
+        "81B574": "First entrance substate zero.",
+        "81B576": "Long return before motion or presentation submission."
+      }
+    },
+    {
+      "at": "81B577",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance substate dispatch from x1-chill-penguin.",
+      "notes": {
+        "81B579": "Offset zero enters the descent. Each substate returns to the common presentation tail."
+      }
+    },
+    {
+      "at": "81B58A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance descent, including the landing pose transition.",
+      "notes": {
+        "81B58A": "Subtract +$1E from upward velocity, then integrate the signed motion into both 16.8 coordinates.",
+        "81B58E": "Use the descriptor and stage material. Collision adjusts the integer position but the stored velocity remains.",
+        "81B596": "No floor bit keeps the same step.",
+        "81B59A": "Select step two on the contact visit.",
+        "81B59E": "Initialize pose eight, first cell duration six. The advance at $B5A3 occurs on a later visit.",
+        "81B5A2": "Return to $B57C with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $67 at $AF:CFE0",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:D079. Initial duration 16, marker $80 and image $10.",
+      "refs": [
+        "81B56C",
+        "81B59E"
+      ]
+    },
+    {
+      "base": "Group $67 at $AF:CFE0",
+      "offset": "+$0010",
+      "size": 2,
+      "meaning": "Selector $08. Add the word to the group base for $AF:D07E. Initial duration 6, marker $00 and image $02.",
+      "refs": [
+        "81B56C",
+        "81B59E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Actor phase.",
+      "refs": [
+        "81B572"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even entrance step.",
+      "refs": [
+        "81B574",
+        "81B577",
+        "81B59A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Upward velocity decrement.",
+      "refs": [
+        "81B564"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer.",
+      "refs": [
+        "81B55E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body damage amount.",
+      "refs": [
+        "81B557"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result, floor at bit two.",
+      "refs": [
+        "81B592"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero selects zero extra offset at $84:924F.",
+      "refs": [
+        "81B568"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved attribute bits.",
+      "refs": [
+        "81B549"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81B539",
+      "width": 3,
+      "target": "8087A2",
+      "use": "81B538",
+      "meaning": "Submit CPU command $2E. Both paths then use the existing decrement in x1-event-07."
+    },
+    {
+      "at": "81B56D",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B56C",
+      "meaning": "Select pose seven. The descent path does not advance it in flight."
+    },
+    {
+      "at": "81B58B",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81B58A",
+      "meaning": "Subtract +$1E from upward velocity, then integrate the signed motion into both 16.8 coordinates."
+    },
+    {
+      "at": "81B58F",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81B58E",
+      "meaning": "Use the descriptor and stage material. Collision adjusts the integer position but the stored velocity remains."
+    },
+    {
+      "at": "81B59F",
+      "width": 3,
+      "target": "848F07",
+      "use": "81B59E",
+      "meaning": "Initialize pose eight, first cell duration six. The advance at $B5A3 occurs on a later visit."
+    },
+    {
+      "at": "81B55C",
+      "width": 2,
+      "bank": "86",
+      "target": "86C42D",
+      "use": "81B55B",
+      "meaning": "Collision descriptor pair."
+    },
+    {
+      "at": "81B580",
+      "width": 2,
+      "bank": "81",
+      "target": "81B58A",
+      "use": "81B579",
+      "meaning": "Entrance step zero."
+    },
+    {
+      "at": "AFA135",
+      "width": 3,
+      "target": "AFCFE0",
+      "use": "81B56C",
+      "meaning": "Group $67. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Use the stage 08 and 0A actor records at $85:9CE0 and $85:A12C with incoming fractions $30 and $62. Visit 96 sets Y to 428 or 1452 with fraction $E2, material $3B, velocity $F700. Visit 108 registers the boss. Visit 135 requests the lever. Advancing $0B9C once per visit selects 32 HP on visit 198 or 199 and combat one visit later.",
+    "ChillPenguin.IntroSpawnDelay uses 59 under the host scheduler. OnPostSpawn can preserve the prior fractions when the original slot option is active. The host terminal speed of ten pixels would cap movement 41 on an empty map. The native integrator reaches 10.25 there, but both placed rooms landed earlier at nine. The probes give no evidence of that difference during these entrances.",
+    "Counts are actor dispatches, independent of display frames or lag. Stage 08 supplies the fraction example from the prior fight trace. Applying the same fractions to the rematch is a controlled comparison. The lever does not run, request delivery is outside scope and no X2 or X3 actor equivalence is assumed."
+  ]
+}

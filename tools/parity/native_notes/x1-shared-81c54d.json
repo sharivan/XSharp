@@ -1,0 +1,328 @@
+{
+  "id": "x1-shared-81c54d",
+  "game": "X1",
+  "title": "Launch Octopus damage return, interruption and resume",
+  "summary": "X1 USA v1.0, $81:C54D at headerless file offset $00C54D. Phase four calls an attack before the weapon sweep. A damaging hit may preempt the next action for sixteen visits. Its first visit already spends one of sixty recovery ticks. On a third cutter hit the replacement snapshot resumes a fall, even if no fragment could be allocated. A lethal result wins over the recovery gate. See x1-pool-f3cf-07 for the existing fragment loop and common post-decrement contact path, and x1-pool-f793-1d for the resistance choice.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-07.md",
+    "docs/parity/native-code/x1/x1-pool-f793-1d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/Octopus.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "tools/parity/test_x1_bank81_actors.py"
+  ],
+  "blocks": [
+    {
+      "at": "81C536",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attack dispatch from x1-launch-octopus. The two final table entries select damage states.",
+      "notes": {
+        "81C536": "X=8 or 10. The handler returns to the pre-existing row selection."
+      }
+    },
+    {
+      "at": "81C54D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Return from $84:9B43 at $81:C549. DBR $86 and D the boss slot. A, X and Y are eight bits. Z and N encode the sweep result.",
+      "notes": {
+        "81C54D": "No accepted damage skips to the existing $C58E countdown, including a reflect result.",
+        "81C54F": "Negative signals defeat. The recovery timer cannot veto this branch.",
+        "81C553": "An existing recovery still allows HP loss from an enabled column. Suppress an additional interruption.",
+        "81C557": "Sixty before the common decrement. The stored value at the end of this visit is 59.",
+        "81C55B": "Preserve the attack after the attack handler ran, including a newly selected one.",
+        "81C55F": "Select offset eight for the next dispatch. Leave the interrupted step in place.",
+        "81C563": "Save the full image byte including the fresh-pose bit.",
+        "81C567": "Save marker.",
+        "81C56B": "Save time remaining.",
+        "81C573": "Save little-endian script cursor. The group remains unchanged.",
+        "81C577": "Pose by arm state, selector five or fourteen.",
+        "81C57C": "Queue CPU request $13. Fall through to x1-pool-f3cf-07, whose weapon columns 13 and 22 can replace the snapshot."
+      }
+    },
+    {
+      "at": "81C5B8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat. No shared $C58E recovery decrement or $C5A5 body call.",
+      "notes": {
+        "81C5BA": "Phase six.",
+        "81C5BE": "Clear attack and step together.",
+        "81C5C2": "OR in bit zero without erasing a higher lock.",
+        "81C5C5": "Also set bit zero in the room lock.",
+        "81C5CA": "Select the hurt pose for the current arm state.",
+        "81C5CF": "Queue CPU request $13.",
+        "81C5D3": "Long tail to presentation under byte widths."
+      }
+    },
+    {
+      "at": "81C976",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Attack offset eight from $81:C536. The same-bank RTS resumes at $81:C539 before another sweep.",
+      "notes": {
+        "81C976": "Advance the hurt script for group $76.",
+        "81C97C": "Only a set marker sign bit resumes the saved action.",
+        "81C980": "Either the interrupted attack or offset ten for the disarm fall.",
+        "81C984": "Restore pose image with its original fresh bit.",
+        "81C98C": "Restore cursor.",
+        "81C990": "Restore time remaining.",
+        "81C994": "Restore marker without advancing the old script or invoking the resumed attack this visit."
+      }
+    },
+    {
+      "at": "81C997",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attack offset ten, first reached on the visit after disarm restoration.",
+      "notes": {
+        "81C999": "The zero set by $81:CACE admits setup once.",
+        "81C99D": "Select the disarmed descent pose via index one.",
+        "81C9A4": "Clear both velocity words.",
+        "81C9AA": "Vertical speed decrement 44.",
+        "81C9AC": "Step becomes one. Here it is a latch, not a word-table index.",
+        "81C9B2": "Integrate the fall.",
+        "81C9B6": "Determine terrain response.",
+        "81C9BE": "Bit two clear keeps falling.",
+        "81C9C0": "Return to x1-launch-octopus attack selection on landing."
+      }
+    },
+    {
+      "at": "81C9C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No landing yet.",
+      "notes": {
+        "81C9C3": "Return to the sweep."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Life phase. Six starts defeat.",
+      "refs": [
+        "81C5BA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even attack byte offset.",
+      "refs": [
+        "81C559",
+        "81C55F",
+        "81C5BC",
+        "81C980"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step. The ordinary hurt path preserves it.",
+      "refs": [
+        "81C5BE",
+        "81C997",
+        "81C9AC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Interrupted animation marker.",
+      "refs": [
+        "81C567",
+        "81C992"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Interrupted image.",
+      "refs": [
+        "81C563",
+        "81C982"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Interrupted animation cursor.",
+      "refs": [
+        "81C56F",
+        "81C573",
+        "81C986",
+        "81C98A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Recovery countdown, unrelated to the length of the hurt script.",
+      "refs": [
+        "81C551",
+        "81C557"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Attack for restoration.",
+      "refs": [
+        "81C55B",
+        "81C97E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Ticks to restore.",
+      "refs": [
+        "81C56B",
+        "81C98E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player restriction bits.",
+      "refs": [
+        "81C5C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "Room lock, tested by contact and capture.",
+      "refs": [
+        "81C5C5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81C578",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA35",
+      "use": "81C577",
+      "meaning": "Pose by arm state, selector five or fourteen."
+    },
+    {
+      "at": "81C57D",
+      "width": 3,
+      "target": "8088A2",
+      "use": "81C57C",
+      "meaning": "Queue CPU request $13. Fall through to x1-pool-f3cf-07, whose weapon columns 13 and 22 can replace the snapshot."
+    },
+    {
+      "at": "81C5CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA35",
+      "use": "81C5CA",
+      "meaning": "Select the hurt pose for the current arm state."
+    },
+    {
+      "at": "81C5D0",
+      "width": 3,
+      "target": "8088A2",
+      "use": "81C5CF",
+      "meaning": "Queue CPU request $13."
+    },
+    {
+      "at": "81C5D4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81C5D3",
+      "meaning": "Long tail to presentation under byte widths."
+    },
+    {
+      "at": "81C977",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81C976",
+      "meaning": "Advance the hurt script for group $76."
+    },
+    {
+      "at": "81C99E",
+      "width": 2,
+      "bank": "81",
+      "target": "81CA35",
+      "use": "81C99D",
+      "meaning": "Select the disarmed descent pose via index one."
+    },
+    {
+      "at": "81C9AF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81C9AE",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "81C9B3",
+      "width": 3,
+      "target": "8281E8",
+      "use": "81C9B2",
+      "meaning": "Integrate the fall."
+    },
+    {
+      "at": "81C9B7",
+      "width": 3,
+      "target": "8491BE",
+      "use": "81C9B6",
+      "meaning": "Determine terrain response."
+    },
+    {
+      "at": "81C9C1",
+      "width": 2,
+      "bank": "81",
+      "target": "81C9F7",
+      "use": "81C9C0",
+      "meaning": "Return to x1-launch-octopus attack selection on landing."
+    },
+    {
+      "at": "81C5DF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C976",
+      "use": "81C536",
+      "meaning": "Hurt action."
+    },
+    {
+      "at": "81C5E1",
+      "width": 2,
+      "bank": "81",
+      "target": "81C997",
+      "use": "81C536",
+      "meaning": "Fall after loss of arms."
+    }
+  ],
+  "gaps": [
+    "Regression case. Run all thirty overlapping weapon columns with normal, recovering, extended and recovering-extended bodies. Column 27 kills in every row. Extended column 28 can subtract sixteen during recovery without saving another action. After a nonlethal cutter hit visit 17 restores the snapshot with 43 recovery ticks left.",
+    "LaunchOctopusControl.WeaponDamage, Receive and Hurt predict these HP losses and the marker-gated resumption. The disarm branch replaces the saved selector and Octopus.OnThink drops the previous animation reference. The native code also restores a fresh disarmed cursor. Compare the actual managed cursor and remaining ticks on resume.",
+    "The probes supply an overlapping active weapon and stop at presentation. They do not establish when each weapon can reach this boss, when later phases finish or a matching X2 or X3 actor."
+  ]
+}

@@ -33,7 +33,7 @@
     },
     {
       "at": "049637",
-      "count": 10,
+      "count": 9,
       "m": 8,
       "x": 16,
       "role": "Advance the script even when no slot was available.",
@@ -47,8 +47,18 @@
       }
     },
     {
+      "at": "04964D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the recurring player service.",
+      "notes": {
+        "04964D": "$07:FD20 inside $04:97C6 selects byte indexes. Confirmed in test_x3_bank07.py by test_scripted_player_continuation_always_uses_byte_indexes."
+      }
+    },
+    {
       "at": "04964E",
-      "count": 16,
+      "count": 15,
       "m": 8,
       "x": 8,
       "role": "Wait at substate $0C for horizontal progress.",
@@ -60,6 +70,16 @@
         "049666": "Advance the script on reaching the threshold.",
         "04966A": "Increment the player submission byte.",
         "04966C": "Normalize A on the waiting and advance paths."
+      }
+    },
+    {
+      "at": "049671",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the recurring player service.",
+      "notes": {
+        "049671": "$07:FD20 inside $04:97C6 selects byte indexes. Confirmed in test_x3_bank07.py by test_scripted_player_continuation_always_uses_byte_indexes."
       }
     },
     {

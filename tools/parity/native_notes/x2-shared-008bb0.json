@@ -1,0 +1,238 @@
+{
+  "id": "x2-shared-008bb0",
+  "title": "First opening screen, Start gate and register handoff",
+  "game": "X2",
+  "summary": "Entry `$00:8BB0` at file offset `$000BB0` in the unheadered image. Opening dispatch $00:8B4D indexes a short table with D+$3A. Its first entry at $00:8B58 (file $000B58) commits phase two before any request, then prepares the two scroll layers. A completed one-count input wait at $8BB0 can replace the stack and abandon the current call via $883D. The returning path runs $9248, limits NMITIMEN to bit zero, builds the VRAM pattern and requests a separate WRAM clear. It then enables NMI before setting the brightness shadow. D=0, DBR=$06 and M8/X8 are assumed. The unskipped RTS leaves A.low=15, N=Z=0. Its final helper leaves C and V unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-078000.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "tools/parity/test_x2_bank00_playback.py"
+  ],
+  "gaps": [
+    "The regression intercepts the request selector and loader calls, simulates the wait and isolates $9248. Pressing Start reaches the stack-replacement branch without either transfer helper. In the other case, the real transfer helpers run between the writes $01 and $B1 to $4200 with an initial shadow of $B1. The final call leaves the brightness shadow at 15. These checks establish CPU ordering only.",
+    "CameraIntro.OnThink checks a gameplay skip option while moving a checkpoint camera. Here the gate tests rising Start after the phase was changed but before the remaining transfers. Test a recording with a one-count Start pulse at this boundary before using a gameplay camera skip as the equivalent.",
+    "X2NormalNmiWorkPlanner handles ordinary NMI work. It does not model these outside-interrupt VRAM stores or the ordering between NMI enable and the new brightness shadow. Visibility depends on the later interrupt and blanking state."
+  ],
+  "blocks": [
+    {
+      "at": "008B4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing opening dispatch, repeated to anchor the first table word.",
+      "notes": {
+        "008B4D": "Byte offset in the current scene record.",
+        "008B4F": "Bank-zero target words. Offset zero enters $8B58."
+      }
+    },
+    {
+      "at": "008B58",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Enter forced blank and choose the two layers.",
+      "notes": {
+        "008B58": "Request forced blank and update the shadow.",
+        "008B5E": "Advance before calling the potentially blocking selector.",
+        "008B62": "Select $1C. Only call order is considered.",
+        "008B67": "Initialize scene scratch to $FF.",
+        "008B6B": "Submit list at byte displacement $46.",
+        "008B70": "Load palette descriptor $CC.",
+        "008B76": "Main-screen shadow $13.",
+        "008B7B": "Subscreen shadow $12.",
+        "008B80": "CGADSUB shadow $63.",
+        "008B85": "CGWSEL shadow two.",
+        "008B8A": "BG1SC=$52.",
+        "008B8F": "BG2SC=$5A. $8B92 then seeds scroll and clears both records."
+      }
+    },
+    {
+      "at": "008BB0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "After the scroll defaults at $8B92..8BAD.",
+      "notes": {
+        "008BB0": "Wait and check the Start edge. Only the unskipped path returns here.",
+        "008BB4": "Prepare the palette, transfer queue and three VRAM regions.",
+        "008BB7": "Temporarily publish NMITIMEN shadow bit zero only.",
+        "008BBB": "Write the patterned VRAM area plus a long zero tail.",
+        "008BBF": "Request the existing channel-one fill of $7E:B000..D7FF.",
+        "008BC3": "Restore the interrupt shadow with NMI enabled.",
+        "008BC7": "Only now publish brightness 15 to RAM.",
+        "008BCB": "The next dispatch sees offset two."
+      }
+    },
+    {
+      "at": "08E475",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Brightness-only companion to the blanking and enable helpers.",
+      "notes": {
+        "08E475": "M8 immediate, no status save.",
+        "08E477": "Low RAM store, no direct write to INIDISP.",
+        "08E47A": "Return long with A.low=15."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$3A",
+      "size": 1,
+      "meaning": "Opening dispatch byte displacement, zero on first entry, then two.",
+      "refs": [
+        "008B4D",
+        "008B5E"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D6",
+      "size": 1,
+      "meaning": "Scene-local initial byte $FF.",
+      "refs": [
+        "008B67"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub screen-enable shadows.",
+      "refs": [
+        "008B76",
+        "008B7B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows, written in reverse address order.",
+      "refs": [
+        "008B85",
+        "008B80"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow, restored after the interrupt enable call.",
+      "refs": [
+        "008BC7",
+        "08E477"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2107",
+      "size": 2,
+      "meaning": "BG1SC and BG2SC, corresponding to word bases $5000 and $5800 and the same size mode.",
+      "refs": [
+        "008B8A",
+        "008B8F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008B52",
+      "width": 2,
+      "bank": "00",
+      "target": "008B58",
+      "use": "008B4F",
+      "meaning": "First opening setup, before the two-record motion phase."
+    },
+    {
+      "at": "008B59",
+      "width": 3,
+      "target": "08E461",
+      "use": "008B58",
+      "meaning": "Request forced blank and update the shadow."
+    },
+    {
+      "at": "008B63",
+      "width": 2,
+      "bank": "00",
+      "target": "008465",
+      "use": "008B62",
+      "meaning": "Select $1C. Only call order is considered."
+    },
+    {
+      "at": "008B6C",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "008B6B",
+      "meaning": "Submit list at byte displacement $46."
+    },
+    {
+      "at": "008B71",
+      "width": 3,
+      "target": "018011",
+      "use": "008B70",
+      "meaning": "Load palette descriptor $CC."
+    },
+    {
+      "at": "008BB1",
+      "width": 3,
+      "target": "008832",
+      "use": "008BB0",
+      "meaning": "Wait and check the Start edge. Only the unskipped path returns here."
+    },
+    {
+      "at": "008BB5",
+      "width": 2,
+      "bank": "00",
+      "target": "009248",
+      "use": "008BB4",
+      "meaning": "Prepare the palette, transfer queue and three VRAM regions."
+    },
+    {
+      "at": "008BB8",
+      "width": 3,
+      "target": "08E484",
+      "use": "008BB7",
+      "meaning": "Temporarily publish NMITIMEN shadow bit zero only."
+    },
+    {
+      "at": "008BBC",
+      "width": 3,
+      "target": "0782C3",
+      "use": "008BBB",
+      "meaning": "Write the patterned VRAM area plus a long zero tail."
+    },
+    {
+      "at": "008BC0",
+      "width": 3,
+      "target": "078305",
+      "use": "008BBF",
+      "meaning": "Request the existing channel-one fill of $7E:B000..D7FF."
+    },
+    {
+      "at": "008BC4",
+      "width": 3,
+      "target": "08E47B",
+      "use": "008BC3",
+      "meaning": "Restore the interrupt shadow with NMI enabled."
+    },
+    {
+      "at": "008BC8",
+      "width": 3,
+      "target": "08E475",
+      "use": "008BC7",
+      "meaning": "Only now publish brightness 15 to RAM."
+    }
+  ]
+}

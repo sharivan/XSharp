@@ -1,0 +1,238 @@
+{
+  "id": "x3-shared-07b2ee",
+  "game": "X3",
+  "title": "Carry Arm dual HDMA setup, two vertical references and a moving window",
+  "summary": "$07:B2EE (headerless file offset $03B2EE). Several later phases refresh $07:B325 (file $03B325). Only the scroll transition installs these three seven-byte records first. Channel seven feeds the WH0 and WH1 pair at $2126. Channel six writes twice to BG1VOFS at $210E. The first 104-line run uses the local screen Y, then a one-line run writes camera top. The run data is staged until the interrupt copy. Actor $0F in enemy D, DBR=$06, M8/X8, binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-shared-009571.md",
+    "docs/parity/native-code/x3/x3-event-01.md",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArm.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07B057",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Initial coordinate.",
+      "notes": {
+        "07B05D": "Camera top plus 96 gives $0560 at the normal $0500 top. The descending word is distinct from the live camera."
+      }
+    },
+    {
+      "at": "07B0CC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Scroll threshold.",
+      "notes": {
+        "07B0D4": "Unsigned comparison. Below $1400 still recompute both vertical values and the window, without installing any channels.",
+        "07B0DC": "Substate two advances to four before the long-lived descriptors are written.",
+        "07B0DF": "A low=$78 and N/Z clear. C and V still describe the earlier edge subtraction.",
+        "07B0E1": "Set the byte counter to 120."
+      }
+    },
+    {
+      "at": "07B2EE",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Configure main-screen window masking and stage the paired descriptors.",
+      "notes": {
+        "07B2F0": "Direct TMW write for BG1 followed by its shadow.",
+        "07B2F8": "W12SEL shadow. Enable window one for BG1.",
+        "07B307": "Channel seven uses direct mode one and reads the active table at $00:0902.",
+        "07B313": "Channel six uses direct mode two and reads $00:0922.",
+        "07B31F": "Initial counts and values are 104 with $0560 and one with $0500, followed by the zero terminator.",
+        "07B322": "MVN changed DBR to zero. Restore the incoming bank before the coordinate stores.",
+        "07B323": "Narrow indexes only. Fall through with wide A. Other callers enter at $B325 with byte A."
+      }
+    },
+    {
+      "at": "07B325",
+      "m": 16,
+      "x": 8,
+      "count": 24,
+      "role": "First refresh via fall-through.",
+      "notes": {
+        "07B329": "Overwrite the template coordinate immediately.",
+        "07B32F": "The second word is live camera top. Its count and terminator remain untouched.",
+        "07B347": "Raw top is 96 minus the low byte of the first word. Its carry survives the wrapper. A low byte above 96 gives borrow and a negative top clamped to zero.",
+        "07B350": "Bottom is 110. Horizontal endpoints are 0 and 255.",
+        "07B358": "D=$0002 for this call. Its other staged record begins at $0952.",
+        "07B35C": "Restore actor D. The restored D supplies N/Z.",
+        "07B35F": "M8/X8, DBR and D unchanged. A and X give the edge count, Y the run cursor."
+      }
+    },
+    {
+      "at": "07B127",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Lowering screen.",
+      "notes": {
+        "07B129": "Decrement the full word once per active visit.",
+        "07B12F": "Only low-byte zero completes this phase. The normal 96th visit advances to $0A before refreshing the window."
+      }
+    },
+    {
+      "at": "07B14E",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Shared refresh from the threshold miss.",
+      "notes": {
+        "07B14E": "A word on the miss path. Other movement paths can arrive with different widths.",
+        "07B150": "Short call directly into the refresh with byte A and byte indexes.",
+        "07B153": "Tail to the common bounds check. No $78 reload here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Transition from $02 to $04, later $08 to $0A.",
+      "refs": [
+        "07B0D8",
+        "07B0DA",
+        "07B131",
+        "07B133"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Current scroll word. Its low byte also controls the exposed region.",
+      "refs": [
+        "07B060",
+        "07B129",
+        "07B327",
+        "07B33B",
+        "07B33D"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Initial counter on reaching the threshold.",
+      "refs": [
+        "07B0E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 1,
+      "meaning": "Window selection shadow written to $2123 by $7E:210B.",
+      "refs": [
+        "07B2F8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 14,
+      "meaning": "Consecutive channel records. The boot-loaded channel pass at $7E:2156 maps them to seven and six.",
+      "refs": [
+        "07B301",
+        "07B307",
+        "07B30D",
+        "07B313"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0972",
+      "size": 7,
+      "meaning": "Vertical runs copied to $0922 when HDMA is enabled.",
+      "refs": [
+        "07B319",
+        "07B31F",
+        "07B329",
+        "07B32F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 8,
+      "meaning": "Four mutable window bounds forwarded with temporary D.",
+      "refs": [
+        "07B332",
+        "07B338",
+        "07B34A",
+        "07B350",
+        "07B354"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B0DD",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2EE",
+      "use": "07B0DC",
+      "meaning": "Install and refresh."
+    },
+    {
+      "at": "07B151",
+      "width": 2,
+      "bank": "07",
+      "target": "07B325",
+      "use": "07B150",
+      "meaning": "Refresh only."
+    },
+    {
+      "at": "07B154",
+      "width": 3,
+      "target": "02D636",
+      "use": "07B153",
+      "meaning": "Check bounds."
+    },
+    {
+      "at": "07B359",
+      "width": 3,
+      "target": "03B97C",
+      "use": "07B358",
+      "meaning": "Stage the new window."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare $13FF, $1400 and $FFFF. Run the relocated channel pass and the 80-byte interrupt publication. Check both active addresses, mask $C0 with other descriptors disabled, and all 96 lowering visits. Inject $0561 to distinguish the raw borrow from the clamped coordinate.",
+    "CarryArmEncounter.Advance has the same threshold, countdown seed and low-byte completion. It emits PrepareScreen. CarryArmArena.DispatchArena handles the lock, carrier and player requests but has no corresponding case to supply the split scroll or the window.",
+    "Compare rendered layers and the first frame using the staged records separately. The CPU writes do not prove scanline visibility, BG1VOFS latch state or DMA timing."
+  ],
+  "dataReads": [
+    {
+      "at": "06B557",
+      "use": "07B307",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Descriptor for the WH0/WH1 channel."
+    },
+    {
+      "at": "07B360",
+      "use": "07B313",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Descriptor for BG1VOFS."
+    },
+    {
+      "at": "07B367",
+      "use": "07B31F",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Initial scroll runs with terminator."
+    }
+  ]
+}

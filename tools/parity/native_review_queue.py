@@ -306,6 +306,8 @@ def coverage(games):
         "visits from elapsed scene frames. "
         "The [dialogue inventory](parity/native-dialogue-programs/README.md) links the message "
         "readers to their inputs and waits. "
+        "See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 "
+        "caller schedule and isolated X3 reader. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "

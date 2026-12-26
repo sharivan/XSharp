@@ -1,0 +1,150 @@
+{
+  "id": "x2-shared-0092f2",
+  "title": "Three menu clear ranges and the forced return data bank",
+  "game": "X2",
+  "summary": "Entry `$00:92F2` at file offset `$0012F2` in the unheadered image. The consecutive calls at $00:9080, $9083 and $9086 clear $7F:8000..83FF, $7E:E800..EBFF and $7E:2800..A5FF respectively. All three loops walk backward by two while each word store writes its low byte first. The long-address helper at $00:ADD3 (file $002DD3) saves P and does not change DBR. The other two use PEA $067E then two PLB instructions. The low byte selects bank $7E for the stores. The high byte forces bank $06 afterward regardless of the incoming bank. They leave A intact, truncate X to $FE and Y to its low byte and force M8/X8. N=Z=0 from the second PLB. C and V survive. D is unused.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "tools/parity/native_notes/x2-shared-009248.json",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_bank00_title.py"
+  ],
+  "gaps": [
+    "Regression checks every write address in order and guard bytes immediately beyond each range. An incoming bank $7F and D=$09D8 distinguish a forced return bank from an actual save and restore. All four M/X combinations on $ADD3 recover their entry widths and arithmetic flags.",
+    "The end of the first long clear is adjacent to $7F:8400, the demo control byte. The $7E:2800 range begins beyond the copied control routines ending at $27CE. BizHawkStart extracts the first 8192 bytes for X2. That low-RAM image cannot verify retention or clearing in any of the three ranges. Confirm the intended lifetime of the high regions outside menu startup.",
+    "These are WRAM stores. No graphics content, elapsed frame budget or user-visible change is inferred from the clear extents. The separate $00:9DA6 caller uses only the bank-$7F helper here."
+  ],
+  "blocks": [
+    {
+      "at": "009080",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The three menu callers in order.",
+      "notes": {
+        "009080": "Clear $7F:8000..83FF.",
+        "009083": "Clear $7E:E800..EBFF.",
+        "009086": "Clear $7E:2800..A5FF."
+      }
+    },
+    {
+      "at": "0092F2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Descending bank-$7E word clear.",
+      "notes": {
+        "0092F2": "Force A16/X16 before loading X.",
+        "0092F4": "Push two successive bank choices.",
+        "0092F7": "Pop $7E into DBR.",
+        "0092F8": "Start at offset $7DFE.",
+        "0092FB": "Write the word at $2800+X.",
+        "009300": "Continue through index zero. Underflow to $FFFE exits.",
+        "009302": "Pop $06 into DBR with N and Z clear.",
+        "009303": "Force A8/X8 before RTS."
+      }
+    },
+    {
+      "at": "009306",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Descending bank-$7E word clear.",
+      "notes": {
+        "009306": "Force A16/X16 before loading X.",
+        "009308": "Push two successive bank choices.",
+        "00930B": "Pop $7E into DBR.",
+        "00930C": "Start at offset $03FE.",
+        "00930F": "Write the word at $E800+X.",
+        "009314": "Continue through index zero. Underflow to $FFFE exits.",
+        "009316": "Pop $06 into DBR with N and Z clear.",
+        "009317": "Force A8/X8 before RTS."
+      }
+    },
+    {
+      "at": "00ADD3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Descending long-address word clear.",
+      "notes": {
+        "00ADD3": "Save status including widths.",
+        "00ADD4": "Widen A and indexes.",
+        "00ADD9": "Clear all of B:A.",
+        "00ADDC": "Long addressing ignores DBR.",
+        "00ADE2": "The final store begins at $7F:8000.",
+        "00ADE4": "Restore the incoming widths and flags."
+      }
+    },
+    {
+      "at": "00ADE5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near return in the reviewed byte context.",
+      "notes": {
+        "00ADE5": "No additional flags are changed. The isolated width tests also execute this RTS with the other incoming widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$7E:2800",
+      "size": 32256,
+      "meaning": "Large descending clear, ending at $A5FF inclusive.",
+      "refs": [
+        "0092FB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:E800",
+      "size": 1024,
+      "meaning": "Second descending clear through $EBFF.",
+      "refs": [
+        "00930F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:8000",
+      "size": 1024,
+      "meaning": "Independent long-address clear through $83FF.",
+      "refs": [
+        "00ADDC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009081",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADD3",
+      "use": "009080",
+      "meaning": "Clear $7F:8000..83FF."
+    },
+    {
+      "at": "009084",
+      "width": 2,
+      "bank": "00",
+      "target": "009306",
+      "use": "009083",
+      "meaning": "Clear $7E:E800..EBFF."
+    },
+    {
+      "at": "009087",
+      "width": 2,
+      "bank": "00",
+      "target": "0092F2",
+      "use": "009086",
+      "meaning": "Clear $7E:2800..A5FF."
+    }
+  ]
+}

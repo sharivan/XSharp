@@ -1,0 +1,437 @@
+{
+  "id": "x3-shared-07baaa",
+  "game": "X3",
+  "title": "Terrain receivers, effect lists and the delayed cross-slot fragment test",
+  "summary": "$07:BAAA (headerless file offset $03BAAA). The destruction path for $12, $13 and $1A masks +$38 to select one of four lists of signed offsets. Four updates after a fresh burst, $07:BAF7 (file $03BAF7) tests the unmasked byte against memory at D+$80. All five parameters are even. A zero or one header there skips the fragment calls. The last two enemy records read weapon memory. D=$0D18+$40*n for n=0..14, DBR=$06. Binary arithmetic and native mode. The original group review covers placement, contact and cleanup.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-0c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "docs/parity/native-code/x3/x3-actor-earth-commander.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.Breakables.cs",
+    "XSharp/Engine/Entities/Objects/Breakable.cs",
+    "XSharp/Engine/Demos/X3TerrainStart.cs",
+    "tools/parity/test_native_event_handlers.py"
+  ],
+  "blocks": [
+    {
+      "at": "07B9C5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Receiver dispatch.",
+      "notes": {
+        "07B9C9": "The low phase byte indexes near words in bank $07. The setup path establishes the row and checks the latch."
+      }
+    },
+    {
+      "at": "07BA10",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Tail of setup after loading the actor row.",
+      "notes": {
+        "07BA16": "X=$BE51+16*row. Parameters $00, $80, $8A, $9C and $BA occur in the 24 rows.",
+        "07BA1B": "A latched bit requests the patch immediately and skips the fresh effect phase. +$36 is untouched."
+      }
+    },
+    {
+      "at": "07BA49",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Lethal contact.",
+      "notes": {
+        "07BA4D": "Arm the fresh path for the next visit."
+      }
+    },
+    {
+      "at": "07BA73",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "First destruction update.",
+      "notes": {
+        "07BA75": "A nonzero substate bypasses the flag, shake, timer load and burst.",
+        "07BA80": "OR the row mask into the stage word without branching on the old bit. The unplaced row 16 has mask zero.",
+        "07BA89": "Load four now. First decrement is on the next visit.",
+        "07BA91": "Vertical shake with A=$1E and both indexes one.",
+        "07BA95": "Now M8/X8. The list walker restores P before this RTL."
+      }
+    },
+    {
+      "at": "07BAAA",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Variable-length signed coordinate list.",
+      "notes": {
+        "07BAAF": "$00 and $80 both select offset zero. Decimal byte starts 0, 10, 28 and 58 give 4, 8, 14 and 6 pairs before their terminator.",
+        "07BAB4": "M16/X8. The sentinel is a zero word. An individual zero coordinate is legal.",
+        "07BABA": "This callee attempts an effect and requests command $23 even if no slot was free.",
+        "07BABF": "Advance by two bytes, modulo 256. The four observed lists occupy exactly 72 bytes including terminators."
+      }
+    },
+    {
+      "at": "07BAC3",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "List done.",
+      "notes": {
+        "07BAC3": "Restore the caller status. X holds the terminator index, A is zero and Y is scratch."
+      }
+    },
+    {
+      "at": "07BAC4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "List return.",
+      "notes": {
+        "07BAC4": "Return to the first update with D and DBR unchanged."
+      }
+    },
+    {
+      "at": "07BA99",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Later destruction updates.",
+      "notes": {
+        "07BA9B": "Countdown zero on entry wraps to $FF. A returning latched receiver can therefore take 256 visits.",
+        "07BA9F": "Recheck the stage word and request the patch again on a hit. The callee leaves wide indexes."
+      }
+    },
+    {
+      "at": "07BAA2",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "After the patch request.",
+      "notes": {
+        "07BAA2": "The fragment test also runs on a missed patch. No branch on the result."
+      }
+    },
+    {
+      "at": "07BAA5",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Delayed release.",
+      "notes": {
+        "07BAA5": "$02:D928 clears the header, action and marker words, retaining the slot tail."
+      }
+    },
+    {
+      "at": "07BAA9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Countdown still active.",
+      "notes": {
+        "07BAA9": "Return with byte indexes before reaching the patch routine."
+      }
+    },
+    {
+      "at": "07BAC5",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Patch arguments and inherited width.",
+      "notes": {
+        "07BACC": "Only the row mask contributes to Z.",
+        "07BAD7": "Integer X plus the signed word displacement modulo 65536.",
+        "07BAE0": "The corresponding Y argument goes to $002E.",
+        "07BAEB": "Phase four and substate one bypass the burst on reentry.",
+        "07BAF0": "Foreground selector in A. Tests intercept this service and compare both argument words.",
+        "07BAF4": "M8/X16 on both routes."
+      }
+    },
+    {
+      "at": "07BAF7",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "Fragment test at the moment of retirement.",
+      "notes": {
+        "07BAFB": "Opcode $24 is direct-page BIT. Z tests (+$38 AND [D+$80]) == 0. N and V copy bits 7 and 6 from that second byte. Carry survives.",
+        "07BAFD": "Adjacent occupancy at D+$40 has no bearing. A header of one at D+$80 also skips all four calls, even when the parameter has bit seven set.",
+        "07BB01": "On a hit temporarily change priority to six.",
+        "07BB0A": "The next helper overwrites the two scratch bytes from priority and random orientation.",
+        "07BB0F": "Pass columns zero through three. Every attempt draws before the table sign check or pool search.",
+        "07BB27": "Always restore twelve, including when all four attempts failed.",
+        "07BB29": "M8/X16. Skip preserves carry and BIT flags. After the calls carry describes the last attempt and N/Z reflect $0C."
+      }
+    },
+    {
+      "at": "02D96D",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Receiver-specific fragment rows.",
+      "notes": {
+        "02D98E": "Use the temporary priority in the child.",
+        "02D991": "One orientation draw even for four negative entries on row $1A.",
+        "02D99A": "$12 selects 0..3. $13 selects 1..4. $1A reads four $FF bytes and takes the short failure exit."
+      }
+    },
+    {
+      "at": "02DED5",
+      "m": 16,
+      "x": 8,
+      "count": 27,
+      "role": "Offset expansion and emission.",
+      "notes": {
+        "02DEE3": "Sign-extend low byte for X.",
+        "02DEF8": "Sign-extend high byte for Y.",
+        "02DF08": "Reserve an actor $02 with subtype five and parameter eight at the two scratch coordinates.",
+        "02DF10": "Unconditional CPU command site. The allocator result never gates this call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Pointer to the receiver record in bank $06.",
+      "refs": [
+        "07BA7B",
+        "07BAC7"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Fresh countdown or retained byte after a latched return.",
+      "refs": [
+        "07BA89",
+        "07BA9B"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Row byte eleven. Low seven bits index the list. The later test uses all eight.",
+      "refs": [
+        "07BA16",
+        "07BA19",
+        "07BAAD",
+        "07BAAF",
+        "07BAF9"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$80",
+      "size": 1,
+      "meaning": "Header two enemy strides ahead. For D=$1058 and $1098 this is $10D8 and $1118 respectively, the first two weapon headers.",
+      "refs": [
+        "07BAFB",
+        "07BAFD"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Temporary priority sent to admitted fragments.",
+      "refs": [
+        "07BB01",
+        "02D98C",
+        "07BB27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Persistent stage bits. Apply the selected row again when the timer reaches zero.",
+      "refs": [
+        "07BA80",
+        "07BAC9",
+        "07BACC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Integer X and Y passed into the foreground request.",
+      "refs": [
+        "07BAD7",
+        "07BAE0",
+        "07BAF0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B9CC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B9D8",
+      "use": "07B9C9",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07B9CE",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA27",
+      "use": "07B9C9",
+      "meaning": "Contact."
+    },
+    {
+      "at": "07B9D0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA73",
+      "use": "07B9C9",
+      "meaning": "Destruction."
+    },
+    {
+      "at": "07BA1C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC5",
+      "use": "07BA1B",
+      "meaning": "Latched admission."
+    },
+    {
+      "at": "07BA92",
+      "width": 3,
+      "target": "04D5A2",
+      "use": "07BA91",
+      "meaning": "Shake."
+    },
+    {
+      "at": "07BA96",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAAA",
+      "use": "07BA95",
+      "meaning": "List walker."
+    },
+    {
+      "at": "07BABB",
+      "width": 3,
+      "target": "02DED5",
+      "use": "07BABA",
+      "meaning": "One pair."
+    },
+    {
+      "at": "07BAA0",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAC5",
+      "use": "07BA9F",
+      "meaning": "Delayed patch."
+    },
+    {
+      "at": "07BAA3",
+      "width": 2,
+      "bank": "07",
+      "target": "07BAF7",
+      "use": "07BAA2",
+      "meaning": "Cross-slot gate."
+    },
+    {
+      "at": "07BAA6",
+      "width": 3,
+      "target": "02D928",
+      "use": "07BAA5",
+      "meaning": "Clear receiver."
+    },
+    {
+      "at": "07BAF1",
+      "width": 3,
+      "target": "02C411",
+      "use": "07BAF0",
+      "meaning": "Foreground update."
+    },
+    {
+      "at": "02D992",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02D991",
+      "meaning": "Orientation draw."
+    },
+    {
+      "at": "02DF09",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "02DF08",
+      "meaning": "One small effect."
+    },
+    {
+      "at": "02DF11",
+      "width": 3,
+      "target": "018000",
+      "use": "02DF10",
+      "meaning": "Command request."
+    },
+    {
+      "at": "07BB10",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07BB0F",
+      "meaning": "Fragment column 0."
+    },
+    {
+      "at": "07BB16",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07BB15",
+      "meaning": "Fragment column 1."
+    },
+    {
+      "at": "07BB1C",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07BB1B",
+      "meaning": "Fragment column 2."
+    },
+    {
+      "at": "07BB22",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07BB21",
+      "meaning": "Fragment column 3."
+    }
+  ],
+  "gaps": [
+    "Regression. Drive all 24 receiver rows with only two free effect slots and compare every command coordinate. Reenter a latched row with retained counts 0, 1 and 3. The patch is requested both immediately and at expiry. Seed headers 0, 1, 2, 4 and $80 at the ordinary and weapon boundaries and verify the four draws, table rejection and priority writes.",
+    "TerrainExplosions and Breakable.PlayBreakEffects implement the offset mask and the command path. ExportTerrainBlock connects the patch at four sixtieths and an immediate restoration output. Check whether the host must submit the patch twice after a latched admission. The probe checks requests, not the resulting tile state.",
+    "No D+$80 fragment condition is apparent in Breakable. All enabled cases here use injected nonstandard occupancy bytes. Record the actual two-stride header at retirement in full stages before treating the missing branch as an observable gameplay difference."
+  ],
+  "dataReads": [
+    {
+      "at": "06BE09",
+      "use": "07BAB4",
+      "count": 36,
+      "stride": 2,
+      "meaning": "All four effect lists and their four zero sentinels."
+    },
+    {
+      "at": "06A69F",
+      "use": "02D99A",
+      "count": 8,
+      "stride": 1,
+      "meaning": "The two consecutive enabled rows for IDs $12 and $13.",
+      "firstIndex": 72
+    },
+    {
+      "at": "06A69F",
+      "use": "02D99A",
+      "count": 4,
+      "stride": 1,
+      "meaning": "The four disabled columns for ID $1A.",
+      "firstIndex": 104
+    }
+  ]
+}

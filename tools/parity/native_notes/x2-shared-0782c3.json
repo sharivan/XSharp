@@ -1,0 +1,124 @@
+{
+  "id": "x2-shared-0782c3",
+  "title": "Patterned VRAM rows and the 2848-word zero tail",
+  "game": "X2",
+  "summary": "Entry `$07:82C3` at file offset `$0382C3` in the unheadered image. The $00:8BBB caller uses M8/X8 and DBR=$06 after the Start gate. The wrapper at $07:82C3 returns long, while $07:82C7 returns near. The body sets VMAIN=$80 and VMADD=$7800, widens A and performs word stores to $2118 and $2119. Twenty rows contain two zero words on each side of 28 incrementing values. A second loop loads Y=32 once before twelve passes. Its outer branch returns to STZ without reloading Y. The first pass therefore requests 32 zero words and each later pass requests 256. Total word requests are 640 + 2848 = 3488. The final A is $2282 before SEP and the return retains this B:A. Both indexes are zero, M8/X8, C=N=V=0 and Z=1. D is unused.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-078000.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "tools/parity/test_x2_bank00_playback.py"
+  ],
+  "gaps": [
+    "Regression counts the stores separately from the loop tests and checks both bytes of every word. The 62 bytes at $07:82C7..8304 in X2 and $07:8325..8362 in X3 USA match. The X3 wrapper at $07:8321 targets its own offset and its $07:835E outer branch also returns to STZ at $07:8357. The cross-game test executes both copies with the matching revision available.",
+    "The nominal word-address sequence from $7800 extends through $859F. On a 15-bit word map the last $5A0 words would wrap to the beginning. The probe traces CPU requests only. Verify physical writes, active display restrictions and later replacements before inferring which VRAM cells changed.",
+    "X2SpriteGraphicsControl creates records for queued sprite transfers. These stores use a CPU loop with no such queue entry. X2NormalNmiWorkPlanner accepts upload lengths for NMI. Neither interface accounts for the 11 full byte-counter wraps in this out-of-interrupt path."
+  ],
+  "blocks": [
+    {
+      "at": "0782C3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far entry for the bank-zero opening caller.",
+      "notes": {
+        "0782C3": "Run the word writer in this program bank.",
+        "0782C6": "Return after M8 has been restored."
+      }
+    },
+    {
+      "at": "0782C7",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Set up word stores, then emit the patterned and all-zero regions.",
+      "notes": {
+        "0782C9": "Increment VRAM after the high byte.",
+        "0782CC": "A16, X8 and Y8. Both ports are written by each STZ or STA word.",
+        "0782D1": "Initial VMADD word $7800.",
+        "0782D4": "Twenty patterned rows.",
+        "0782D6": "First nonzero word. Each new row starts 32 higher.",
+        "0782D9": "Two zero words at the beginning of every row.",
+        "0782DF": "Reload Y=28 for the inner patterned loop.",
+        "0782E1": "Store one word and increment its value.",
+        "0782E8": "Two zero words at row end.",
+        "0782EF": "Skip four values, discarding previous carry.",
+        "0782F5": "Twelve outer iterations in the tail.",
+        "0782F7": "Load Y=32 only once.",
+        "0782F9": "Both tail branches return here. The outer repeat enters with Y=0.",
+        "0782FC": "On subsequent passes, the first decrement wraps zero to $FF.",
+        "078300": "Repeat the store without executing LDY.",
+        "078302": "Restore M8 after X reaches zero."
+      }
+    },
+    {
+      "at": "078305",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent far adapter for the following channel-one request.",
+      "notes": {
+        "078305": "The request body at $8309 was reviewed with the earlier opening transform.",
+        "078308": "Return to the interrupt-enable call at $00:8BC3."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "PPU",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "VMAIN, increment by one word on the high port.",
+      "refs": [
+        "0782C9"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "VMADD, one initial word address.",
+      "refs": [
+        "0782D1"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "VMDATAL and VMDATAH, receiving 3488 word requests in all.",
+      "refs": [
+        "0782D9",
+        "0782DC",
+        "0782E1",
+        "0782E8",
+        "0782EB",
+        "0782F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0782C4",
+      "width": 2,
+      "bank": "07",
+      "target": "0782C7",
+      "use": "0782C3",
+      "meaning": "Run the word writer in this program bank."
+    },
+    {
+      "at": "078306",
+      "width": 2,
+      "bank": "07",
+      "target": "078309",
+      "use": "078305",
+      "meaning": "The request body at $8309 was reviewed with the earlier opening transform."
+    }
+  ]
+}

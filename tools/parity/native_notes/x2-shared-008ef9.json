@@ -1,0 +1,298 @@
+{
+  "id": "x2-shared-008ef9",
+  "title": "Playback READY slot, suppression and phase release on visit 164",
+  "game": "X2",
+  "summary": "Entry `$00:8EF9` at file offset `$000EF9` in the unheadered image. Displacement two at $00:8E59 enters with D=0, DBR=$06, M8/X8 and binary arithmetic. The first visit marks the substate and performs a display pass before activating $1CF8 directly. This is slot 39 of 40 at $1818 + 39×32. The code increments its active byte and writes class $0A without allocation or ownership checks. Parameter +$0B is left intact. With the preceding $DA55 clear and no intervening owner, this supplies the zero parameter considered open in the class review. A branch may cancel the activation. Every later visit dispatches effects and both cameras, restores system D and P and runs the display pass before reading the active byte. Zero advances the phase to four, clears the substate and increments $1F39 modulo 256.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "docs/parity/native-code/x2/x2-shared-008641.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp/Engine/Demos/StageReadySequence.cs",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "tools/parity/test_x2_bank00_playback.py"
+  ],
+  "gaps": [
+    "Regression starts with a stale parameter $CC and runs the actual low-RAM clear. It isolates level loading, the scheduler and eight scanner tails to leave the pool empty. The first phase-two call posts $864D in slot $40. Then 164 uninterrupted calls run the native effect, both cameras and display preparation with a ready Cx4 and empty submission counter. Visit one selects group $19, resource offset zero. Visits 2..33 consume the delay. Visits 34..163 reach $D859. Visit 163 loads negative control $80 at $2F:C81C with eight ticks. Visit 164 clears the record and advances immediately, leaving the duration eight.",
+    "A separate probe injects parameter 1 or $FF after setup and obtains resource offset $60. Direct activation therefore does not guarantee the zero branch in an occupied pool. Check actual stage loads, first-free allocations and input interruptions before treating this empty-scene trace as the only route.",
+    "StageReadySequence.Allocated is 164 and its final record holds eight ticks. This matches the measured visit count and terminal state. X2StageOpening.ReadRemaining requires the ordinary stage phase bytes at $D0..D3. Playback advances $3B and $3C instead. The shared duration does not by itself establish playback import or presentation parity."
+  ],
+  "blocks": [
+    {
+      "at": "008E57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing indexed dispatch, included to verify the phase-two pointer.",
+      "notes": {
+        "008E57": "Byte displacement from system D.",
+        "008E59": "Table words live in program bank zero."
+      }
+    },
+    {
+      "at": "008EF9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "First visit. Prepare and optionally customize the camera.",
+      "notes": {
+        "008EFB": "Any nonzero substate chooses the effect-update pass.",
+        "008EFD": "Increment from zero before presentation work.",
+        "008F01": "Set display control byte four.",
+        "008F04": "Display pass happens before activating the slot.",
+        "008F07": "Direct increment. A stale $FF would wrap to zero.",
+        "008F0C": "Write only class $0A. The next byte is inherited.",
+        "008F15": "Any nonzero stage or first resource selects the suppression check.",
+        "008F19": "When both are zero, call the first camera routine with P and D saved."
+      }
+    },
+    {
+      "at": "008F1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume in original M8 and X8.",
+      "notes": {
+        "008F20": "Special camera parameters 5, 4, 4.",
+        "008F2D": "Skip the suppression check on this path."
+      }
+    },
+    {
+      "at": "008F2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Suppression and common startup.",
+      "notes": {
+        "008F32": "Zero keeps the activation.",
+        "008F34": "Nonzero clears just the active byte, leaving class and parameter unchanged.",
+        "008F37": "A16, X8.",
+        "008F3C": "Seed four consecutive words with 96, 128, 128, 128.",
+        "008F51": "Restore A8.",
+        "008F53": "Schedule the rising ramp in task slot $40. There is no synchronous READY update on this visit."
+      }
+    },
+    {
+      "at": "008F56",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated phase-two visits.",
+      "notes": {
+        "008F58": "Traverse the 40-slot pool. D is reused during the effect pass.",
+        "008F5B": "First camera controller.",
+        "008F5E": "Second camera controller.",
+        "008F61": "Restore system D and P."
+      }
+    },
+    {
+      "at": "008F63",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the effect after display preparation.",
+      "notes": {
+        "008F63": "Run display preparation before the release test.",
+        "008F69": "Return while the active byte is nonzero. A and N/Z reflect that byte.",
+        "008F6D": "Continue to normal playback at displacement four.",
+        "008F6F": "Clear the local substate.",
+        "008F71": "Increment the byte on release. Its result determines N and Z."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$3B",
+      "size": 2,
+      "meaning": "Phase and setup latch. Setup runs once, then each admitted visit checks for release.",
+      "refs": [
+        "008E57",
+        "008EF9",
+        "008EFD",
+        "008F6D",
+        "008F6F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Display control assigned before slot activation.",
+      "refs": [
+        "008F01",
+        "008F04"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1CF8",
+      "size": 1,
+      "meaning": "Active byte of the final effect record. No free-slot search here.",
+      "refs": [
+        "008F07",
+        "008F34",
+        "008F66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1D02",
+      "size": 2,
+      "meaning": "Effect class $0A and inherited parameter. Only the first byte is written.",
+      "refs": [
+        "008F0C",
+        "008F58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte, combined with the first resource selector.",
+      "refs": [
+        "008F0F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "First resource selector. Both zero selects the special camera path.",
+      "refs": [
+        "008F12",
+        "008F15"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Nonzero suppresses the newly activated effect on the ordinary branch.",
+      "refs": [
+        "008F2F",
+        "008F32",
+        "008F34"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E62",
+      "size": 1,
+      "meaning": "One of three byte overrides when both selectors were zero.",
+      "refs": [
+        "008F2A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E64",
+      "size": 1,
+      "meaning": "Second camera override, also four.",
+      "refs": [
+        "008F25"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6F",
+      "size": 1,
+      "meaning": "First override written, five.",
+      "refs": [
+        "008F20"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E80",
+      "size": 8,
+      "meaning": "Four 16-bit setup values.",
+      "refs": [
+        "008F3C",
+        "008F42",
+        "008F48",
+        "008F4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Incremented after the final display pass, on release only.",
+      "refs": [
+        "008F71"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008E5E",
+      "width": 2,
+      "bank": "00",
+      "target": "008EF9",
+      "use": "008E59",
+      "meaning": "Displacement two selects the READY setup and release gate."
+    },
+    {
+      "at": "008F05",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "008F04",
+      "meaning": "Display pass happens before activating the slot."
+    },
+    {
+      "at": "008F1A",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "008F19",
+      "meaning": "When both are zero, call the first camera routine with P and D saved."
+    },
+    {
+      "at": "008F54",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "008F53",
+      "meaning": "Schedule the rising ramp in task slot $40. There is no synchronous READY update on this visit."
+    },
+    {
+      "at": "008F59",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "008F58",
+      "meaning": "Traverse the 40-slot pool. D is reused during the effect pass."
+    },
+    {
+      "at": "008F5C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "008F5B",
+      "meaning": "First camera controller."
+    },
+    {
+      "at": "008F5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "008F5E",
+      "meaning": "Second camera controller."
+    },
+    {
+      "at": "008F64",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "008F63",
+      "meaning": "Run display preparation before the release test."
+    }
+  ]
+}
