@@ -23,7 +23,17 @@ public partial class Player
         var surface = layout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData ?? CollisionData.NONE;
         if (surface.IsMud()) return surface;
         if (surface.IsSolidBlock() && (y & 15) == 0)
+        {
+            // X3 $04:C892 redispatches the center to the cell above a base.
+            // A slope of height 16 still owns this foot, even though the
+            // exclusive bottom is already in the next row.
+            if (Physics is MegaManX3PhysicsProfile &&
+                surface is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or
+                    CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
+                TrySampleSlope(WorldCollider, 0, out var slope, out var correction) && correction == 0)
+                return slope;
             return surface;
+        }
         if (surface.IsSlope() && SnesSlopeSurface.TryGetHeight(surface, x & 15, out int height) && (y & 15) == height)
             return surface;
 
@@ -66,12 +76,10 @@ public partial class Player
             Origin -= (dx - dx / 2, 0);
     }
 
-    // $08:C624 / $04:B876 apply slope drift separately from walk speed.
-    // $04:B8AC also integrates the stored velocity from level ice.
-    private int IceDisplacement(CollisionData surface, Vector before)
+    // $04:C5EB keeps existing level drift, otherwise it transfers the
+    // remaining slope term or takes VX. $04:C767/C7D6 rearm the slope.
+    private void SampleIce(CollisionData surface)
     {
-        if (iceSlopeSpeed == 0 && iceFloorSpeed == 0 && ((int)surface & 128) == 0)
-            return 0;
         if (surface.IsSlipperySlope())
         {
             int shape = (int)surface & 0x3F;
@@ -81,33 +89,47 @@ public partial class Player
         }
         else if (surface.IsSlipperyFloor())
         {
-            // The walking controller can clear VX before the stop tick.
-            // Remember the last driven speed, without adding it to the walk.
-            if (Velocity.X != 0 && Origin.X != before.X && (Origin.X > before.X) == (Velocity.X > 0))
-            {
-                iceFloorSpeed = (int)(Velocity.X * 256);
-                iceSlopeSpeed = 0;
-                return 0;
-            }
             if (iceFloorSpeed == 0)
                 iceFloorSpeed = iceSlopeSpeed != 0 ? iceSlopeSpeed : (int)(Velocity.X * 256);
             iceSlopeSpeed = 0;
         }
-        else if (surface != CollisionData.NONE || NoClip || Static || OnLadder || !CheckCollisionWithWorld)
+        else if (surface != CollisionData.NONE)
+            iceSlopeSpeed = iceFloorSpeed = 0;
+    }
+
+    // $08:C624 / $04:B876 apply slope drift separately from walk speed.
+    private int IceDisplacement(Vector before)
+    {
+        if (iceSlopeSpeed == 0 && iceFloorSpeed == 0)
+            return 0;
+        if (NoClip || Static || OnLadder || !CheckCollisionWithWorld)
         {
             iceSlopeSpeed = iceFloorSpeed = 0;
             return 0;
         }
 
-        if (iceSlopeSpeed != 0)
-            iceSlopeSpeed -= System.Math.Clamp(iceSlopeSpeed, -8, 8);
+        iceSlopeSpeed -= System.Math.Clamp(iceSlopeSpeed, -8, 8);
+        if (iceFloorSpeed == 0)
+            return iceSlopeSpeed;
 
         int dx = Origin.X.Floor() - before.X.Floor();
+        int positiveLoss = dx == 0 ? 15 : 16;
+        int negativeLoss = 16;
+        if (Physics is MegaManX3PhysicsProfile)
+        {
+            // $04:B892 adds the slope term first. $04:B8AC tests the sign
+            // of the wrapped word and preserves SBC carry in both ADCs.
+            ushort previous = unchecked((ushort)before.X.Floor());
+            ushort current = unchecked((ushort)(Origin.X + FixedSingle.FromSubpixels(iceSlopeSpeed)).Floor());
+            dx = unchecked((short)(current - previous));
+            int carry = current >= previous ? 1 : 0;
+            positiveLoss = 16 - carry;
+            negativeLoss = 16 + carry;
+        }
         if (iceFloorSpeed > 0)
-            // The carry from the integer X subtraction survives until ADC #$FFF0.
-            iceFloorSpeed = dx > 0 ? 0 : System.Math.Max(0, iceFloorSpeed - (dx == 0 ? 15 : 16));
-        else if (iceFloorSpeed < 0)
-            iceFloorSpeed = dx < 0 ? 0 : System.Math.Min(0, iceFloorSpeed + 16);
+            iceFloorSpeed = dx > 0 ? 0 : System.Math.Max(0, iceFloorSpeed - positiveLoss);
+        else
+            iceFloorSpeed = dx < 0 ? 0 : System.Math.Min(0, iceFloorSpeed + negativeLoss);
         return iceSlopeSpeed + iceFloorSpeed;
     }
 
@@ -137,8 +159,26 @@ public partial class Player
     private void ApplyFloorMotion(Vector before)
     {
         ApplyMudResistance(before);
+        // X3 $04:806E integrates the previous visit's drift before the
+        // late $00:D9F7 terrain pass samples the destination for next time.
+        bool x3 = Physics is MegaManX3PhysicsProfile;
+        if (x3)
+            ApplyFloorDisplacement(IceDisplacement(before));
+
         var surface = FootMaterial();
-        int push = ConveyorDisplacement(surface) + IceDisplacement(surface, before);
+        int push = ConveyorDisplacement(surface);
+        if (!x3 && surface.IsSlipperyFloor() && Velocity.X != 0 &&
+            Origin.X != before.X && (Origin.X > before.X) == (Velocity.X > 0))
+        {
+            // Preserve the driven X1/X2 speed without adding it to the walk.
+            iceFloorSpeed = (int)(Velocity.X * 256);
+            iceSlopeSpeed = 0;
+        }
+        else
+        {
+            SampleIce(surface);
+            if (!x3) push += IceDisplacement(before);
+        }
         if (surface.IsMud())
         {
             // $84:992C / $08:D589 / $04:C95C add $20 to the Y fraction.
