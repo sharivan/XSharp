@@ -18,6 +18,7 @@ import annotated_routines as asm
 import audit_research_symbols as audit
 import native_execution
 import native_frontier
+import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
 
@@ -301,6 +302,17 @@ def coverage(games):
         lines.append(f"| {game} | {size:,} | {docs:,} | {docs / size:.3%} | "
                      f"{docs - row['baseDocumentedBytes']:+,} | {local:,} | {local / size:.3%} | "
                      f"{local - row['baseLocalBytes']:+,} |")
+    lines += ["", "### Staging streams within the documented bytes", "",
+              "The [worker audit](parity/native-resource-streams/README.md) separates selectors, "
+              "control and reference bytes, and opaque literal or shared values. The opaque bytes "
+              "have verified source boundaries and positions in staging memory. Their eventual "
+              "use on screen remains separate. These columns already contribute to the union "
+              "above. Repeated selectors on X3 do not duplicate input bytes.", "",
+              "| Game | Directory bytes | Control and reference bytes | Opaque input bytes |",
+              "| --- | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['resourceDirectoryBytes']:,} | {r['resourceControlBytes']:,} | "
+                     f"{r['resourceOpaqueBytes']:,} |")
     lines += ["", "### Semantic review", "",
               "Reviews connect decoded control flow to the fields and pointers it consumes. A field "
               "can have several descriptions. The two counts for direct targets use the runtime "
@@ -415,6 +427,13 @@ def build(images, *, check_history=False):
     offsets = {}
     audited = audit.audit(None, images, include_local=True, offset_sets=offsets)
     games = summarize(audited, reviews, calls, cases, verified_movies.collection(asm.ROOT))
+    resources = {game: streams.catalogue(game, image) for game, image in images.items()}
+    asm.verify(streams.documents(resources), streams.DEST)
+    for game, data in resources.items():
+        counts = data["uniqueTotals"]
+        games[game].update(resourceDirectoryBytes=data["entriesCount"] * 5,
+                           resourceControlBytes=counts["controlBytes"] + 2 * counts.get("references", 0),
+                           resourceOpaqueBytes=counts["literalBytes"] + counts.get("sharedBytes", 0))
     schedule = asm.nonempty(asm.read_note(HERE / "native_review_batches.json"))
     modules = sorted({group["tests"] for group in schedule})
     if any(not re.fullmatch(r"test_[a-z0-9_]+", name) or name in PROBES

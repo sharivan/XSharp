@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 163960,
-        "otherDocumented": 278001,
+        "otherDocumented": 831193,
         "localOnly": 6274,
-        "unaccounted": 1124629
+        "unaccounted": 571437
       },
       "banks": [
         {
@@ -336,9 +336,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 8497,
+          "otherDocumented": 9337,
           "localOnly": 380,
-          "unaccounted": 23817,
+          "unaccounted": 22977,
           "unaccountedFileRanges": [
             "030075..030144",
             "030147..03014C",
@@ -459,8 +459,8 @@
             "0375C3..0375C6",
             "0375D7..0375E0",
             "0375F1..03763E",
-            "037645..037741",
-            "037747..037FFF"
+            "037645..0376F6",
+            "037A44..037FFF"
           ]
         },
         {
@@ -1246,188 +1246,155 @@
           "bank": "9A",
           "fileOffset": "0D0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0D0000..0D7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9B",
           "fileOffset": "0D8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0D8000..0DFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9C",
           "fileOffset": "0E0000",
           "instructions": 0,
-          "otherDocumented": 2921,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 29847,
-          "unaccountedFileRanges": [
-            "0E0000..0E69B3",
-            "0E751D..0E7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9D",
           "fileOffset": "0E8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0E8000..0EFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9E",
           "fileOffset": "0F0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F0000..0F7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9F",
           "fileOffset": "0F8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F8000..0FFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A0",
           "fileOffset": "100000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "100000..107FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A1",
           "fileOffset": "108000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "108000..10FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A2",
           "fileOffset": "110000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "110000..117FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A3",
           "fileOffset": "118000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "118000..11FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A4",
           "fileOffset": "120000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "120000..127FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A5",
           "fileOffset": "128000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "128000..12FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A6",
           "fileOffset": "130000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "130000..137FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A7",
           "fileOffset": "138000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "138000..13FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A8",
           "fileOffset": "140000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "140000..147FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A9",
           "fileOffset": "148000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "148000..14FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "AA",
           "fileOffset": "150000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 30985,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 1783,
           "unaccountedFileRanges": [
-            "150000..157FFF"
+            "157909..157FFF"
           ]
         },
         {
@@ -3629,19 +3596,19 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 189245,
-        "otherDocumented": 287252,
+        "instructions": 189465,
+        "otherDocumented": 731075,
         "localOnly": 15338,
-        "unaccounted": 1081029
+        "unaccounted": 636986
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 22180,
+          "instructions": 22400,
           "otherDocumented": 1843,
           "localOnly": 0,
-          "unaccounted": 8745,
+          "unaccounted": 8525,
           "unaccountedFileRanges": [
             "0001DF..0001EC",
             "0001FE..00020D",
@@ -3699,7 +3666,6 @@
             "003110..0031A7",
             "0031B9..0031DE",
             "00323B..00323E",
-            "00326B..003346",
             "003C9C..003D1F",
             "003D62..003DDD",
             "003DE3..003DE4",
@@ -4004,9 +3970,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 8863,
+          "otherDocumented": 9678,
           "localOnly": 1185,
-          "unaccounted": 22708,
+          "unaccounted": 21893,
           "unaccountedFileRanges": [
             "030087..0301B9",
             "0301BC..030279",
@@ -4159,8 +4125,8 @@
             "0376DB..037726",
             "03774D..037850",
             "037853..0378B2",
-            "0378B9..037A30",
-            "037A3B..037FFF"
+            "0378B9..037A00",
+            "037D3A..037FFF"
           ]
         },
         {
@@ -4747,155 +4713,128 @@
           "bank": "9A",
           "fileOffset": "0D0000",
           "instructions": 0,
-          "otherDocumented": 3022,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 29746,
-          "unaccountedFileRanges": [
-            "0D0000..0D4E7F",
-            "0D5A4E..0D7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9B",
           "fileOffset": "0D8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0D8000..0DFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9C",
           "fileOffset": "0E0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0E0000..0E7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9D",
           "fileOffset": "0E8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0E8000..0EFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9E",
           "fileOffset": "0F0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F0000..0F7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9F",
           "fileOffset": "0F8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F8000..0FFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A0",
           "fileOffset": "100000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "100000..107FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A1",
           "fileOffset": "108000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "108000..10FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A2",
           "fileOffset": "110000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "110000..117FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A3",
           "fileOffset": "118000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "118000..11FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A4",
           "fileOffset": "120000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "120000..127FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A5",
           "fileOffset": "128000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "128000..12FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A6",
           "fileOffset": "130000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "130000..137FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A7",
           "fileOffset": "138000",
           "instructions": 0,
-          "otherDocumented": 1052,
+          "otherDocumented": 21098,
           "localOnly": 0,
-          "unaccounted": 31716,
+          "unaccounted": 11670,
           "unaccountedFileRanges": [
-            "138000..13D803",
+            "13CE4E..13D803",
             "13D806..13D815",
             "13D81E..13D829",
             "13D82C..13D831",
@@ -6996,15 +6935,6 @@
           }
         },
         {
-          "target": "00:B26B",
-          "fileOffset": "00326B",
-          "edges": {
-            "fallthrough": [
-              "00:B269"
-            ]
-          }
-        },
-        {
           "target": "00:BDFD",
           "fileOffset": "003DFD",
           "edges": {
@@ -8767,19 +8697,19 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 192647,
-        "otherDocumented": 432294,
+        "instructions": 195196,
+        "otherDocumented": 991241,
         "localOnly": 3047,
-        "unaccounted": 1469164
+        "unaccounted": 907668
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 20139,
-          "otherDocumented": 2591,
+          "instructions": 21914,
+          "otherDocumented": 2205,
           "localOnly": 0,
-          "unaccounted": 10038,
+          "unaccounted": 8649,
           "unaccountedFileRanges": [
             "0001E2..0001EF",
             "000204..000225",
@@ -8798,10 +8728,9 @@
             "000D72..000DB6",
             "000DE1..000DE3",
             "000DEA..000DF9",
-            "000E57..000F01",
+            "000E5D..000F01",
             "000F52..000F6C",
             "000FA4..000FCC",
-            "0010ED..001114",
             "001123..001126",
             "001129..00112C",
             "00112F..001132",
@@ -8831,9 +8760,9 @@
             "001E59..001E60",
             "001FCD..001FE4",
             "00217B..00217B",
-            "002204..002222",
+            "00221D..002222",
             "00225B..002276",
-            "0022AA..0022E9",
+            "0022AA..0022DD",
             "0024B9..0024FC",
             "002646..00269C",
             "0026B8..0026C6",
@@ -8855,14 +8784,9 @@
             "003069..003070",
             "003094..0030A5",
             "00312E..0031DB",
-            "003297..0032DA",
+            "0032AA..0032DA",
             "0033C3..003479",
-            "00367A..003710",
-            "00375A..00380B",
-            "003819..003867",
-            "00387B..00390A",
-            "003913..00391A",
-            "003A32..003B6B",
+            "00370D..003710",
             "003EB0..003EB1",
             "003EBB..003EBC",
             "003F32..003F5D",
@@ -8871,20 +8795,19 @@
             "004258..004285",
             "004289..0042AD",
             "004509..00450F",
-            "004A81..004AD0",
             "004B9A..004BB1",
             "004C03..004C29",
-            "004C88..004CCC",
-            "004CE4..004D69",
-            "0055B9..005631",
-            "005681..00576F",
+            "0055B9..0055F6",
+            "005681..005767",
             "0058D2..005946",
             "005953..005956",
             "005D27..005D4E",
             "005F9F..005FC5",
-            "0060F9..0060FE",
+            "0060F9..0060FA",
+            "0060FD..0060FE",
             "006105..006108",
-            "0061A3..00628D",
+            "0061A3..006249",
+            "00628B..00628D",
             "006480..00649D",
             "0069D7..006AE3",
             "006B77..006BBE",
@@ -8994,23 +8917,23 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 13431,
-          "otherDocumented": 7081,
+          "instructions": 14205,
+          "otherDocumented": 7095,
           "localOnly": 705,
-          "unaccounted": 11551,
+          "unaccounted": 10763,
           "unaccountedFileRanges": [
             "018078..01807C",
             "0180DA..0180F0",
             "018122..018138",
             "01822C..01822C",
             "018437..018439",
-            "0186E9..018D9F",
+            "0186E9..018758",
+            "018778..0187B0",
+            "0187B6..0187DC",
+            "0187DF..018873",
+            "01889B..018AA7",
+            "018B1B..018D9F",
             "018E50..018EA6",
-            "018FF7..018FF8",
-            "019001..01904D",
-            "01907C..019180",
-            "0191A9..0191AC",
-            "0191AF..0192AA",
             "0192D8..0193EC",
             "01941B..01946E",
             "019479..01948C",
@@ -9286,9 +9209,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 5920,
+          "otherDocumented": 7047,
           "localOnly": 469,
-          "unaccounted": 26367,
+          "unaccounted": 25240,
           "unaccountedFileRanges": [
             "030081..03018B",
             "03018E..030191",
@@ -9311,7 +9234,7 @@
             "0303F3..0305EF",
             "0305F5..03083A",
             "030856..030934",
-            "030951..0309AA",
+            "030952..0309AA",
             "030D9A..0317BA",
             "0317BD..0317BE",
             "0317C1..0317C2",
@@ -9325,7 +9248,8 @@
             "031A9D..031CB1",
             "031CC4..031F64",
             "032085..032110",
-            "032114..032841",
+            "032114..032171",
+            "032190..032841",
             "032844..032853",
             "032855..0328E3",
             "03300C..033267",
@@ -9383,10 +9307,8 @@
             "03743D..037452",
             "037455..037482",
             "03748B..0376CB",
-            "0376E4..03777C",
-            "037780..037790",
-            "037794..037795",
-            "037799..037FFF"
+            "0376E4..037731",
+            "037B83..037FFF"
           ]
         },
         {
@@ -10082,198 +10004,164 @@
           "bank": "9A",
           "fileOffset": "0D0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0D0000..0D7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9B",
           "fileOffset": "0D8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0D8000..0DFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9C",
           "fileOffset": "0E0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0E0000..0E7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9D",
           "fileOffset": "0E8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0E8000..0EFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9E",
           "fileOffset": "0F0000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F0000..0F7FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "9F",
           "fileOffset": "0F8000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "0F8000..0FFFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A0",
           "fileOffset": "100000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "100000..107FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A1",
           "fileOffset": "108000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "108000..10FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A2",
           "fileOffset": "110000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "110000..117FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A3",
           "fileOffset": "118000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "118000..11FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A4",
           "fileOffset": "120000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "120000..127FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A5",
           "fileOffset": "128000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "128000..12FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A6",
           "fileOffset": "130000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "130000..137FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A7",
           "fileOffset": "138000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "138000..13FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A8",
           "fileOffset": "140000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "140000..147FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "A9",
           "fileOffset": "148000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "148000..14FFFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "AA",
           "fileOffset": "150000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 32768,
           "localOnly": 0,
-          "unaccounted": 32768,
-          "unaccountedFileRanges": [
-            "150000..157FFF"
-          ]
+          "unaccounted": 0,
+          "unaccountedFileRanges": []
         },
         {
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 0,
+          "otherDocumented": 1136,
           "localOnly": 0,
-          "unaccounted": 32768,
+          "unaccounted": 31632,
           "unaccountedFileRanges": [
-            "158000..15FFFF"
+            "158470..15FFFF"
           ]
         },
         {
@@ -10664,214 +10552,6 @@
           ]
         },
         {
-          "target": "00:B297",
-          "fileOffset": "003297",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:8E54",
-              "site": "00:8E54",
-              "fileOffset": "000E54",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-008824"
-            }
-          ]
-        },
-        {
-          "target": "00:B67A",
-          "fileOffset": "00367A",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "39:C05D",
-              "site": "39:C05D",
-              "fileOffset": "1CC05D",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x3-event-14"
-            }
-          ]
-        },
-        {
-          "target": "00:B819",
-          "fileOffset": "003819",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A285",
-              "site": "00:A285",
-              "fileOffset": "002285",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-additional-checkpoints-00"
-            }
-          ]
-        },
-        {
-          "target": "00:B822",
-          "fileOffset": "003822",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A288",
-              "site": "00:A288",
-              "fileOffset": "002288",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-additional-checkpoints-00"
-            }
-          ]
-        },
-        {
-          "target": "00:B87B",
-          "fileOffset": "00387B",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:DFEE",
-              "site": "00:DFEE",
-              "fileOffset": "005FEE",
-              "operation": "JSR",
-              "m": 16,
-              "x": 8,
-              "review": "x3-camera-scroll"
-            }
-          ]
-        },
-        {
-          "target": "00:B889",
-          "fileOffset": "003889",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:E0E3",
-              "site": "00:E0E3",
-              "fileOffset": "0060E3",
-              "operation": "JSR",
-              "m": 16,
-              "x": 8,
-              "review": "x3-camera-scroll"
-            }
-          ]
-        },
-        {
-          "target": "00:CA81",
-          "fileOffset": "004A81",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:C9DF",
-              "site": "00:C9DF",
-              "fileOffset": "0049DF",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-pause-open"
-            }
-          ]
-        },
-        {
-          "target": "00:CAA9",
-          "fileOffset": "004AA9",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:C99C",
-              "site": "00:C99C",
-              "fileOffset": "00499C",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-pause-open"
-            }
-          ]
-        },
-        {
-          "target": "00:CC88",
-          "fileOffset": "004C88",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:CB28",
-              "site": "00:CB28",
-              "fileOffset": "004B28",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-00cd6e"
-            }
-          ]
-        },
-        {
-          "target": "00:D113",
-          "fileOffset": "005113",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "00:CC5B",
-              "site": "00:CC5B",
-              "fileOffset": "004C5B",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-00d415"
-            }
-          ]
-        },
-        {
-          "target": "00:D160",
-          "fileOffset": "005160",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "00:CC67",
-              "site": "00:CC67",
-              "fileOffset": "004C67",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-00d415"
-            }
-          ]
-        },
-        {
-          "target": "00:D1EB",
-          "fileOffset": "0051EB",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "00:CC5E",
-              "site": "00:CC5E",
-              "fileOffset": "004C5E",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-00d415"
-            }
-          ]
-        },
-        {
-          "target": "00:D23C",
-          "fileOffset": "00523C",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "00:CC64",
-              "site": "00:CC64",
-              "fileOffset": "004C64",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x3-shared-00d415"
-            }
-          ]
-        },
-        {
           "target": "00:D451",
           "fileOffset": "005451",
           "evidence": "documented byte",
@@ -10883,7 +10563,7 @@
               "operation": "JSR",
               "m": 8,
               "x": 8,
-              "review": "x3-shared-00d415"
+              "review": "x3-shared-00d1eb"
             }
           ]
         },
@@ -12608,11 +12288,11 @@
           }
         },
         {
-          "target": "00:8E57",
-          "fileOffset": "000E57",
+          "target": "00:8E5D",
+          "fileOffset": "000E5D",
           "edges": {
             "return site": [
-              "00:8E54"
+              "00:8E5A"
             ]
           }
         },
@@ -12758,11 +12438,11 @@
           }
         },
         {
-          "target": "00:A204",
-          "fileOffset": "002204",
+          "target": "00:A21D",
+          "fileOffset": "00221D",
           "edges": {
-            "fallthrough": [
-              "00:A201"
+            "return site": [
+              "00:A21A"
             ]
           }
         },
@@ -12861,15 +12541,6 @@
           }
         },
         {
-          "target": "00:B75A",
-          "fileOffset": "00375A",
-          "edges": {
-            "fallthrough": [
-              "00:B758"
-            ]
-          }
-        },
-        {
           "target": "00:BF32",
           "fileOffset": "003F32",
           "edges": {
@@ -12920,24 +12591,6 @@
           "edges": {
             "return site": [
               "00:CBFD"
-            ]
-          }
-        },
-        {
-          "target": "00:CCE4",
-          "fileOffset": "004CE4",
-          "edges": {
-            "fallthrough": [
-              "00:CCE2"
-            ]
-          }
-        },
-        {
-          "target": "00:CCFC",
-          "fileOffset": "004CFC",
-          "edges": {
-            "branch": [
-              "00:CCE2"
             ]
           }
         },
@@ -13226,11 +12879,29 @@
           }
         },
         {
-          "target": "03:907C",
-          "fileOffset": "01907C",
+          "target": "03:8778",
+          "fileOffset": "018778",
           "edges": {
             "fallthrough": [
-              "03:907A"
+              "03:8776"
+            ]
+          }
+        },
+        {
+          "target": "03:87B6",
+          "fileOffset": "0187B6",
+          "edges": {
+            "return site": [
+              "03:87B3"
+            ]
+          }
+        },
+        {
+          "target": "03:889B",
+          "fileOffset": "01889B",
+          "edges": {
+            "fallthrough": [
+              "03:8899"
             ]
           }
         },
@@ -14276,7 +13947,7 @@
       ]
     }
   },
-  "probeTests": 266,
+  "probeTests": 300,
   "followUps": [
     {
       "game": "X2",
@@ -17804,6 +17475,1357 @@
       "calls": [
         "JSR 00:B78E"
       ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:B271",
+      "source": "80:B271",
+      "fileOffset": "003271",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-80b301",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Stage transfer lists, worker completion and VRAM queue publication",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_x1_first_poll_is_based_on_remaining_groups_before_decrement"
+      ],
+      "localInstructions": 75,
+      "missing": [],
+      "exits": [
+        "JMP 80:80F8"
+      ],
+      "calls": [
+        "JSR 80:8121"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:8121",
+      "source": "80:8121",
+      "fileOffset": "000121",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-80b301",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Stage transfer lists, worker completion and VRAM queue publication",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_x1_first_poll_is_based_on_remaining_groups_before_decrement"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 80:8099",
+        "RTS 80:8126"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:8127",
+      "source": "80:8127",
+      "fileOffset": "000127",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-80b301",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Stage transfer lists, worker completion and VRAM queue publication",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 80:8099"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:B25E",
+      "source": "00:B25E",
+      "fileOffset": "00325E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 124,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B28B",
+        "JMP 00:B2A7"
+      ],
+      "calls": [
+        "JSR 00:8184"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B28B",
+      "source": "00:B28B",
+      "fileOffset": "00328B",
+      "m": 16,
+      "x": 16,
+      "review": "x2-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 101,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B28B",
+        "JMP 00:B2A7"
+      ],
+      "calls": [
+        "JSR 00:8184"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B2AB",
+      "source": "00:B2AB",
+      "fileOffset": "0032AB",
+      "m": 8,
+      "x": 16,
+      "review": "x2-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 86,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B28B",
+        "JMP 00:B2A7"
+      ],
+      "calls": [
+        "JSR 00:8184"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B317",
+      "source": "00:B317",
+      "fileOffset": "003317",
+      "m": 8,
+      "x": 16,
+      "review": "x2-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B28B",
+        "JMP 00:B2A7"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:B33A",
+      "source": "00:B33A",
+      "fileOffset": "00333A",
+      "m": 8,
+      "x": 16,
+      "review": "x2-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:8184",
+      "source": "00:8184",
+      "fileOffset": "000184",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0081bd",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Cancel selected task headers with a seven-bit mask",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 00:80F8",
+        "RTS 00:818B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:818C",
+      "source": "00:818C",
+      "fileOffset": "00018C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0081bd",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Cancel selected task headers with a seven-bit mask",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 00:80F8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:B730",
+      "source": "00:B730",
+      "fileOffset": "003730",
+      "m": 8,
+      "x": 8,
+      "review": "x3-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing",
+        "test_native_stream_cpu.StreamCpu.test_x3_two_literal_job_has_no_minimum_tile_alignment"
+      ],
+      "localInstructions": 124,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A",
+        "JMP 00:B75D",
+        "JMP 00:B779"
+      ],
+      "calls": [
+        "JSR 00:8187"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B75D",
+      "source": "00:B75D",
+      "fileOffset": "00375D",
+      "m": 16,
+      "x": 16,
+      "review": "x3-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing",
+        "test_native_stream_cpu.StreamCpu.test_x3_two_literal_job_has_no_minimum_tile_alignment"
+      ],
+      "localInstructions": 101,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A",
+        "JMP 00:B75D",
+        "JMP 00:B779"
+      ],
+      "calls": [
+        "JSR 00:8187"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B77D",
+      "source": "00:B77D",
+      "fileOffset": "00377D",
+      "m": 8,
+      "x": 16,
+      "review": "x3-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing"
+      ],
+      "localInstructions": 86,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A",
+        "JMP 00:B75D",
+        "JMP 00:B779"
+      ],
+      "calls": [
+        "JSR 00:8187"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B7E9",
+      "source": "00:B7E9",
+      "fileOffset": "0037E9",
+      "m": 8,
+      "x": 16,
+      "review": "x3-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing",
+        "test_native_stream_cpu.StreamCpu.test_x3_two_literal_job_has_no_minimum_tile_alignment"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A",
+        "JMP 00:B75D",
+        "JMP 00:B779"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:B80C",
+      "source": "00:B80C",
+      "fileOffset": "00380C",
+      "m": 8,
+      "x": 16,
+      "review": "x3-resource-worker",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Staging worker, history copies and scheduling checkpoints",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing",
+        "test_native_stream_cpu.StreamCpu.test_x3_two_literal_job_has_no_minimum_tile_alignment"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:8187",
+      "source": "00:8187",
+      "fileOffset": "000187",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00816e",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Variable task delay for the X3 pause exit and opening sequence",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_eighth_slot_exit_and_adjacent_copy_and_group_polls",
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring",
+        "test_native_stream_cpu.StreamCpu.test_short_reference_ends_without_poll_or_debit",
+        "test_native_stream_cpu.StreamCpu.test_validation_word_changes_nops_and_the_carry_saved_by_php",
+        "test_native_stream_cpu.StreamCpu.test_word_count_and_source_bank_survive_crossing",
+        "test_native_stream_cpu.StreamCpu.test_x3_two_literal_job_has_no_minimum_tile_alignment"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 00:80FB",
+        "RTS 00:818E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:818F",
+      "source": "00:818F",
+      "fileOffset": "00018F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00816e",
+      "group": "Staging workers, copy grammar and scheduling polls",
+      "title": "Variable task delay for the X3 pause exit and opening sequence",
+      "tests": [
+        "test_native_stream_cpu.StreamCpu.test_pending_event_saves_the_active_stack_without_retiring"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 00:80FB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:B297",
+      "source": "00:B297",
+      "fileOffset": "003297",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b297",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Resource-offset and actor-attribute reset before stage preparation",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_resource_reset_actor_caches_survive_until_reinitialized",
+        "test_x3_bank00_high.X3Bank00HighTests.test_resource_reset_complete_descending_bus_writes_preserve_status",
+        "test_x3_bank00_high.X3Bank00HighTests.test_resource_setup_clears_foreground_arrays_without_touching_background"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 00:B2A9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:9101",
+      "source": "00:9101",
+      "fileOffset": "001101",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b297",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Resource-offset and actor-attribute reset before stage preparation",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_resource_setup_clears_foreground_arrays_without_touching_background"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 00:9114"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:90ED",
+      "source": "00:90ED",
+      "fileOffset": "0010ED",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b297",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Resource-offset and actor-attribute reset before stage preparation",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_resource_setup_clears_foreground_arrays_without_touching_background"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 00:9100"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:B67A",
+      "source": "00:B67A",
+      "fileOffset": "00367A",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b67a",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Stage palette lists, side selection and the two-byte update request",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_palette_lists_both_directions_of_all_placed_crossings",
+        "test_x3_bank00_high.X3Bank00HighTests.test_palette_word_increment_carries_into_partial_upload_flag"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 00:B683"
+      ],
+      "calls": [
+        "JSR 00:B684"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B684",
+      "source": "00:B684",
+      "fileOffset": "003684",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b67a",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Stage palette lists, side selection and the two-byte update request",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_palette_lists_both_directions_of_all_placed_crossings",
+        "test_x3_bank00_high.X3Bank00HighTests.test_palette_skipped_stage_tests_and_repeated_requests",
+        "test_x3_bank00_high.X3Bank00HighTests.test_palette_word_increment_carries_into_partial_upload_flag"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "RTS 00:B70C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:B819",
+      "source": "00:B819",
+      "fileOffset": "003819",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b819",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Foreground and background fills, row segmentation and large queue cursors",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_pending_foreground_pair_survives_background_start",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_yield_saves_wide_indexes_and_caller_stack",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_close_real_foreground_list_palette_and_simulated_worker_completion"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 00:B83F"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:B840",
+        "JSR 00:BC9E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B822",
+      "source": "00:B822",
+      "fileOffset": "003822",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b819",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Foreground and background fills, row segmentation and large queue cursors",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_pending_foreground_pair_survives_background_start"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 00:B83F"
+      ],
+      "calls": [
+        "JSR 00:8162",
+        "JSR 00:B840",
+        "JSR 00:BCD5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B913",
+      "source": "00:B913",
+      "fileOffset": "003913",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-00b819",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Foreground and background fills, row segmentation and large queue cursors",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_pending_foreground_pair_survives_background_start",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_yield_saves_wide_indexes_and_caller_stack",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_strips_eight_pixel_gates_and_sign_of_wrapped_difference",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_close_real_foreground_list_palette_and_simulated_worker_completion",
+        "test_x3_bank00_high.X3Bank00HighTests.test_row_cursor_masks_start_only_and_real_reader_receives_each_header",
+        "test_x3_bank00_high.X3Bank00HighTests.test_rows_every_split_across_grid_column_31_and_four_word_order",
+        "test_x3_bank00_high.X3Bank00HighTests.test_secondary_mode_eight_forced_rows_and_adjacent_word_clear"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 00:B91A"
+      ],
+      "calls": [
+        "JSR 00:BA32"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:BA32",
+      "source": "00:BA32",
+      "fileOffset": "003A32",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-00b819",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Foreground and background fills, row segmentation and large queue cursors",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_pending_foreground_pair_survives_background_start",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_fill_yield_saves_wide_indexes_and_caller_stack",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_strips_eight_pixel_gates_and_sign_of_wrapped_difference",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_close_real_foreground_list_palette_and_simulated_worker_completion",
+        "test_x3_bank00_high.X3Bank00HighTests.test_row_cursor_masks_start_only_and_real_reader_receives_each_header",
+        "test_x3_bank00_high.X3Bank00HighTests.test_rows_every_split_across_grid_column_31_and_four_word_order",
+        "test_x3_bank00_high.X3Bank00HighTests.test_secondary_mode_eight_forced_rows_and_adjacent_word_clear"
+      ],
+      "localInstructions": 169,
+      "missing": [],
+      "exits": [
+        "JMP 00:BA6E",
+        "RTS 00:BB6B"
+      ],
+      "calls": [
+        "JSR 00:BC60"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B87B",
+      "source": "00:B87B",
+      "fileOffset": "00387B",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero",
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_strips_eight_pixel_gates_and_sign_of_wrapped_difference"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 00:B8A8"
+      ],
+      "calls": [
+        "JSR 00:B8A9",
+        "JSR 00:B8BA",
+        "JSR 00:B8CB",
+        "JSR 00:B8EB",
+        "JSR 00:BC9E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B889",
+      "source": "00:B889",
+      "fileOffset": "003889",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_camera_strips_eight_pixel_gates_and_sign_of_wrapped_difference"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 00:B8A8"
+      ],
+      "calls": [
+        "JSR 00:B8A9",
+        "JSR 00:B8BA",
+        "JSR 00:B8CB",
+        "JSR 00:B8EB",
+        "JSR 00:BCD5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B855",
+      "source": "00:B855",
+      "fileOffset": "003855",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_row_cursor_masks_start_only_and_real_reader_receives_each_header",
+        "test_x3_bank00_high.X3Bank00HighTests.test_secondary_mode_eight_forced_rows_and_adjacent_word_clear"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 00:B867"
+      ],
+      "calls": [
+        "JSR 00:B913",
+        "JSR 00:BCD5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D768",
+      "source": "00:D768",
+      "fileOffset": "005768",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 00:D76B"
+      ],
+      "calls": [
+        "JSR 00:E0C6"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D76C",
+      "source": "00:D76C",
+      "fileOffset": "00576C",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 00:D76F"
+      ],
+      "calls": [
+        "JSR 00:B87B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:E24A",
+      "source": "00:E24A",
+      "fileOffset": "00624A",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_secondary_mode_eight_forced_rows_and_adjacent_word_clear"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($E24F,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:8874",
+      "source": "03:8874",
+      "fileOffset": "018874",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00b87b",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_alternate_primary_bridge_uses_both_axes_even_when_control_zero"
+      ],
+      "localInstructions": 17,
+      "missing": [
+        "03:889B"
+      ],
+      "exits": [],
+      "calls": [
+        "JSL 00:D768",
+        "JSL 00:D76C",
+        "JSR 03:8AA8"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:CA81",
+      "source": "00:CA81",
+      "fileOffset": "004A81",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00ca81",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause slide edges dispatch through the current cursor twice",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_both_cursor_tables_and_all_sixteen_even_offsets",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_synthetic_tenth_open_row_has_empty_label_and_distinct_target",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_two_slides_enqueue_only_on_departure_and_arrival"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP ($CA89,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:CAA9",
+      "source": "00:CAA9",
+      "fileOffset": "004AA9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00ca81",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause slide edges dispatch through the current cursor twice",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_both_cursor_tables_and_all_sixteen_even_offsets",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_two_slides_enqueue_only_on_departure_and_arrival"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP ($CAB1,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:CC88",
+      "source": "00:CC88",
+      "fileOffset": "004C88",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00cc88",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause close, background DMA, worker waits and optional restore lists",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_close_real_foreground_list_palette_and_simulated_worker_completion"
+      ],
+      "localInstructions": 100,
+      "missing": [],
+      "exits": [
+        "RTS 00:CD6D"
+      ],
+      "calls": [
+        "JSL 01:804A",
+        "JSL 01:805B",
+        "JSR 00:8162",
+        "JSR 00:816E",
+        "JSR 00:873B",
+        "JSR 00:B1E0",
+        "JSR 00:B47A",
+        "JSR 00:B5A9",
+        "JSR 00:B819",
+        "JSR 00:D5F7"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D5F7",
+      "source": "00:D5F7",
+      "fileOffset": "0055F7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00cc88",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause close, background DMA, worker waits and optional restore lists",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_close_real_foreground_list_palette_and_simulated_worker_completion"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 00:D631"
+      ],
+      "calls": [
+        "JSL 04:DA6B",
+        "JSL 04:DA74"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D113",
+      "source": "00:D113",
+      "fileOffset": "005113",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d113",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause meters, ownership and saturation before label setup",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_bar_clamp_all_low_five_bits_and_high_flags",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 00:D15F"
+      ],
+      "calls": [
+        "JSR 00:D191"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D191",
+      "source": "00:D191",
+      "fileOffset": "005191",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d113",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause meters, ownership and saturation before label setup",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_bar_clamp_all_low_five_bits_and_high_flags",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 00:D1EA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:D160",
+      "source": "00:D160",
+      "fileOffset": "005160",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d160",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause ride armor bits and independent two-row writes",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_ride_armor_mask_positions_order_and_lower_row"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 00:D190"
+      ],
+      "calls": [
+        "JSR 00:D2AD"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D2AD",
+      "source": "00:D2AD",
+      "fileOffset": "0052AD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d160",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Pause ride armor bits and independent two-row writes",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_ride_armor_mask_positions_order_and_lower_row"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 00:D2D6"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:D1EB",
+      "source": "00:D1EB",
+      "fileOffset": "0051EB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d1eb",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause label streams, paired icon writes and the fixed exit row",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_synthetic_tenth_open_row_has_empty_label_and_distinct_target"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 00:D23B"
+      ],
+      "calls": [
+        "JSR 00:D250",
+        "JSR 00:D275"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D23C",
+      "source": "00:D23C",
+      "fileOffset": "00523C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d1eb",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause label streams, paired icon writes and the fixed exit row",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 00:D24F"
+      ],
+      "calls": [
+        "JSR 00:D250",
+        "JSR 00:D275"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:D250",
+      "source": "00:D250",
+      "fileOffset": "005250",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d1eb",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause label streams, paired icon writes and the fixed exit row",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_synthetic_tenth_open_row_has_empty_label_and_distinct_target"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 00:D23B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:D275",
+      "source": "00:D275",
+      "fileOffset": "005275",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-00d1eb",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Direct pause label streams, paired icon writes and the fixed exit row",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_open_rows_match_later_highlight_records",
+        "test_x3_bank00_high.X3Bank00HighTests.test_pause_synthetic_tenth_open_row_has_empty_label_and_distinct_target"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 00:D2AC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:8FED",
+      "source": "03:8FED",
+      "fileOffset": "018FED",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_dedicated_slot_clears_the_player_marker_only_on_setup",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_initial_and_dirty_player_capacity_and_all_legal_values"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP ($8FF7,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9005",
+      "source": "03:9005",
+      "fileOffset": "019005",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_initial_and_dirty_player_capacity_and_all_legal_values"
+      ],
+      "localInstructions": 130,
+      "missing": [],
+      "exits": [
+        "JMP 03:9194",
+        "RTS 03:9108"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:907C",
+      "source": "03:907C",
+      "fileOffset": "01907C",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_dedicated_slot_clears_the_player_marker_only_on_setup",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_initial_and_dirty_player_capacity_and_all_legal_values"
+      ],
+      "localInstructions": 78,
+      "missing": [],
+      "exits": [
+        "RTS 03:9108"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:90BB",
+      "source": "03:90BB",
+      "fileOffset": "0190BB",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_dedicated_slot_clears_the_player_marker_only_on_setup",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_initial_and_dirty_player_capacity_and_all_legal_values"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "RTS 03:9108"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:90E6",
+      "source": "03:90E6",
+      "fileOffset": "0190E6",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_dedicated_slot_clears_the_player_marker_only_on_setup",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_initial_and_dirty_player_capacity_and_all_legal_values"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 03:9108"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:919F",
+      "source": "03:919F",
+      "fileOffset": "01919F",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP ($91A9,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:91B1",
+      "source": "03:91B1",
+      "fileOffset": "0191B1",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 127,
+      "missing": [],
+      "exits": [
+        "JMP 03:92AA",
+        "RTS 03:91BC",
+        "RTS 03:92AA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:91B7",
+      "source": "03:91B7",
+      "fileOffset": "0191B7",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 03:91BC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:91BD",
+      "source": "03:91BD",
+      "fileOffset": "0191BD",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction"
+      ],
+      "localInstructions": 121,
+      "missing": [],
+      "exits": [
+        "JMP 03:92AA",
+        "RTS 03:92AA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:91C7",
+      "source": "03:91C7",
+      "fileOffset": "0191C7",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction"
+      ],
+      "localInstructions": 116,
+      "missing": [],
+      "exits": [
+        "JMP 03:92AA",
+        "RTS 03:92AA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9207",
+      "source": "03:9207",
+      "fileOffset": "019207",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 88,
+      "missing": [],
+      "exits": [
+        "RTS 03:92AA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9288",
+      "source": "03:9288",
+      "fileOffset": "019288",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 03:92AA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:92AA",
+      "source": "03:92AA",
+      "fileOffset": "0192AA",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-039005",
+      "group": "X3 palette, HUD, camera and transfer services",
+      "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+      "tests": [
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_attribute_and_all_six_bit_energies_preserve_fraction",
+        "test_x3_bank00_high.X3Bank00HighTests.test_hud_weapon_zero_selection_init_guard_and_direct_refresh_alias"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 03:92AA"
+      ],
+      "calls": []
     }
   ]
 }

@@ -1,0 +1,278 @@
+{
+  "id": "x3-shared-00d113",
+  "game": "X3",
+  "title": "Direct pause meters, ownership and saturation before label setup",
+  "summary": "$00:D113 (headerless file offset $005113). At $00:CC5B the pause constructor has already forced blanking, disabled HDMA and set D zero. The M8/X8 meter pass programs VMAIN once, writes a full base row first, then scans ten even offsets in descending order. A special weapon needs bit six in its high byte. The five low bits select at most 28 points. Selection compares the equipped offset at $0A0B with the weapon row, independently of the later active cursor and the queue at $0600. DBR=$06 supplies both table bytes and the I/O mirror.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00c80c.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CB7B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Existing setup establishes zero direct page.",
+      "notes": {
+        "00CB83": "The meter helper mixes absolute scratch and direct-page fields. The active menu record is saved by this point."
+      }
+    },
+    {
+      "at": "00CC4F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Opening writes after the preceding yield.",
+      "notes": {
+        "00CC51": "Force blank.",
+        "00CC54": "Mask NMI via the existing control helper.",
+        "00CC58": "Disable HDMA before direct VRAM writes.",
+        "00CC5B": "Meter pass.",
+        "00CC5E": "The label and icon pass reloads the equipped offset and scans again."
+      }
+    },
+    {
+      "at": "00D113",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Initialize direct writes and test the base weapon.",
+      "notes": {
+        "00D115": "VMAIN high-byte increment mode.",
+        "00D11A": "Preliminary value overwritten by the first $D191 store.",
+        "00D11D": "Base weapon always receives 28 units.",
+        "00D11F": "Byte displacement $14 maps to display row ten.",
+        "00D124": "Equipped offset zero selects the base attribute $30."
+      }
+    },
+    {
+      "at": "00D12A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Base inactive.",
+      "notes": {
+        "00D12A": "Attribute $3C."
+      }
+    },
+    {
+      "at": "00D12C",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Write base, then consider descending weapon slots.",
+      "notes": {
+        "00D12C": "Direct helper with X=row displacement, Y=amount and A=attribute.",
+        "00D136": "Equipped offset minus two modulo 256. Zero becomes $FE and cannot select a later row.",
+        "00D139": "Visit high bytes from $1FCE through $1FBC in steps of minus two.",
+        "00D13C": "Immediate BIT changes Z only. A negative byte alone does not authorize a row.",
+        "00D140": "Discard bits five through seven for the amount.",
+        "00D145": "Values 0..28 already fit.",
+        "00D147": "Set Y to 28 on 29..31. The source byte is unchanged.",
+        "00D149": "Match this even inventory displacement independently of ownership in the other slots."
+      }
+    },
+    {
+      "at": "00D152",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Draw an owned row or skip to the next test.",
+      "notes": {
+        "00D154": "Save the outer index before the renderer uses X as a point counter.",
+        "00D158": "Restore the outer index.",
+        "00D15D": "Stop at X=$FE with N set and Z clear. V is preserved. C is set exactly when the last displayed amount is below 24. Smaller values reach the padding CPX with X=$FF. At 24 or more the final counter exit bypasses CPX after a preceding less-than comparison.",
+        "00D15F": "Byte widths. D, DBR and the queue cursor survive. A/Y are scratch."
+      }
+    },
+    {
+      "at": "00D191",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Two end caps enclose seven groups of four.",
+      "notes": {
+        "00D191": "Keep the row attribute in absolute scratch.",
+        "00D194": "Save Y at D+$00.",
+        "00D196": "Load the low byte of the VRAM word address.",
+        "00D19C": "Read its high byte separately from the next table byte.",
+        "00D1A4": "First cap is a low-byte write.",
+        "00D1AA": "The matching attribute write advances the destination.",
+        "00D1AD": "X becomes the amount.",
+        "00D1B1": "Seven interior words.",
+        "00D1B3": "Each consumes at most four points.",
+        "00D1B8": "Underflow exits before incrementing the code. A zero amount therefore gives the empty code.",
+        "00D1BE": "Interior low byte = $11 plus the consumed points in this group.",
+        "00D1C9": "After seven words skip any remainder handling.",
+        "00D1CD": "Continue normal groups until X has wrapped to $FF.",
+        "00D1CF": "Use the remaining group count to pad to seven with empty words."
+      }
+    },
+    {
+      "at": "00D1DF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Finish exactly nine words.",
+      "notes": {
+        "00D1E1": "Right cap.",
+        "00D1E7": "A returns the same attribute. X and Y are not preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped even offset. Zero highlights the base weapon.",
+      "refs": [
+        "00D121",
+        "00D131"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC + 2*i",
+      "size": 1,
+      "meaning": "Ten potential high bytes, i from zero through nine. Bit six is ownership. Display amount = min(28, byte & $1F).",
+      "refs": [
+        "00D139",
+        "00D13C",
+        "00D140",
+        "00D147"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Temporary amount, later consumed through X.",
+      "refs": [
+        "00D194",
+        "00D1AD"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Remaining groups. Early padding copies this counter into X.",
+      "refs": [
+        "00D1B1",
+        "00D1C7",
+        "00D1CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Attribute for all nine words in the current row.",
+      "refs": [
+        "00D11A",
+        "00D191",
+        "00D1A7",
+        "00D1C1",
+        "00D1D6",
+        "00D1E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 1,
+      "meaning": "Comparison offset for the equipped special weapon.",
+      "refs": [
+        "00D136",
+        "00D149"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FAA",
+      "size": 22,
+      "meaning": "Eleven little-endian destination words. The base entry uses the last one. The ten distinct inventory offsets index directly.",
+      "refs": [
+        "00D196",
+        "00D19C"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Destination word address written low byte first.",
+      "refs": [
+        "00D199",
+        "00D19F"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Nine low/high write pairs per displayed row. No transfer request is queued.",
+      "refs": [
+        "00D1A4",
+        "00D1AA",
+        "00D1BE",
+        "00D1C4",
+        "00D1D3",
+        "00D1D9",
+        "00D1E1",
+        "00D1E7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CC55",
+      "width": 3,
+      "target": "04DA74",
+      "use": "00CC54",
+      "meaning": "Interrupt mask."
+    },
+    {
+      "at": "00CC5C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D113",
+      "use": "00CC5B",
+      "meaning": "Opening meter pass."
+    },
+    {
+      "at": "00CC5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1EB",
+      "use": "00CC5E",
+      "meaning": "Later labels and icons."
+    },
+    {
+      "at": "00D12D",
+      "width": 2,
+      "bank": "00",
+      "target": "00D191",
+      "use": "00D12C",
+      "meaning": "Full base row."
+    },
+    {
+      "at": "00D156",
+      "width": 2,
+      "bank": "00",
+      "target": "00D191",
+      "use": "00D155",
+      "meaning": "One owned special row."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep 32 low values with high bits $00, $80, $40 and $E0. Confirm the nine-word sequence and unmodified inventory. Compare the direct meter with $CA81/$CAA9 records for all ordinary rows and all ten supported equipped selections.",
+    "X3PauseMenuRaster.Bar uses the same seven clamped groups and caps. Its view requires nine special energies in the interval -1 through 28. Native selection permits a tenth high byte and saturates 29..31 locally. The ordinary reset clears that extra slot. No observed player-visible discrepancy follows from these synthetic values.",
+    "The tests compare CPU writes and queue payloads in memory. Verify the live forced-blank interval and the destination contents after concurrent transfers before claiming display parity."
+  ]
+}

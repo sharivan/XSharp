@@ -200,14 +200,14 @@ def pointer(image, row):
     return source, raw, target
 
 
-def indexed_width(op, start, count, step):
+def indexed_width(op, start, count, step, first=0):
     mode = OPCODES[op.raw[0]][1]
     if mode not in ("wx", "wy", "lx") or op.mnemonic not in (
             "LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT", "CMP"):
         raise ValueError(f"Unsupported table reader at {label(op.bus)}")
     mask = 0xFFFFFF if mode == "lx" else 0xFFFF
-    if (int.from_bytes(op.raw[1:], "little") != start & mask
-            or (count - 1) * step >= (1 << op.x)):
+    if (type(first) is not int or first < 0 or int.from_bytes(op.raw[1:], "little") != start & mask
+            or first + (count - 1) * step >= (1 << op.x)):
         raise ValueError(f"Wrong table operand or index range at {label(op.bus)}")
     return (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
 
@@ -225,6 +225,8 @@ def data_read(image, row, instructions):
         raise ValueError("Expected a data read with a reviewed use, positive count and byte stride")
     op = instructions[use]
     if op.mnemonic == "MVN":
+        if "firstIndex" in row:
+            raise ValueError("A block move takes its starting index from the verified setup")
         init = [instructions.get(use - k) for k in (9, 6, 3)]
         if (any(i is None or len(i.raw) != 3 or i.m != 16 or i.x != 16 for i in init)
                 or [i.mnemonic for i in init] != ["LDX", "LDY", "LDA"]
@@ -237,7 +239,9 @@ def data_read(image, row, instructions):
             raise ValueError(f"Wrong move source, count or destination at {label(use)}")
         width = 1
     else:
-        width = indexed_width(op, start, count, step)
+        first = row.get("firstIndex", 0)
+        width = indexed_width(op, start, count, step, first)
+        start += first
     if step > width:
         raise ValueError("A data read cannot claim gaps between elements")
     size = (count - 1) * step + width
@@ -255,6 +259,7 @@ def table_footprint(image, row, instructions):
         start, use, width, span = data_read(image, row, instructions)
         return start, [(use, width)], span
     start, count, step = address(row["at"]), row["count"], row["stride"]
+    first = row.get("firstIndex", 0)
     uses = [address(pc) for pc in nonempty(row["uses"])]
     if ("use" in row or len(set(uses)) != len(uses) or len(uses) < 2
             or any(type(v) is not int or v < 1 for v in (count, step))):
@@ -264,7 +269,7 @@ def table_footprint(image, row, instructions):
         op = instructions.get(use)
         if op is None:
             raise ValueError(f"Missing table reader at {label(use)}")
-        width = indexed_width(op, start + size, count, step)
+        width = indexed_width(op, start + size, count, step, first)
         actual = OPCODES[op.raw[0]][1][-1], op.x
         if index is not None and index != actual:
             raise ValueError("Inconsistent index register or width in a table record")
@@ -273,7 +278,7 @@ def table_footprint(image, row, instructions):
         index = actual
     if size != step:
         raise ValueError("Grouped reads must cover exactly one stride")
-    return start, readers, receipt(image, start, count * step)
+    return start + first, readers, receipt(image, start + first, count * step)
 
 
 def destination(game, item):
@@ -495,8 +500,10 @@ def render_note(note, image, revision, review=None):
             start, readers, span = table_footprint(image, row, instructions)
             sites = ", ".join(f"`{label(use)}`" for use, _ in readers)
             widths = " + ".join(str(width) for _, width in readers)
+            base = (f"Operand `{label(address(row['at']))}`, first byte index {row['firstIndex']}. "
+                    if row.get("firstIndex") else "")
             data.append(f"| `{label(start)}` | `{offset(start):06X}` | {sites} | "
-                        f"{row['count']} | {row['stride']} | {widths} | {span['length']} | {cell(row['meaning'])} |")
+                        f"{row['count']} | {row['stride']} | {widths} | {span['length']} | {base}{cell(row['meaning'])} |")
             ranges.append(span)
         data.append("")
     if review is not None:
@@ -580,7 +587,8 @@ def compile_notes(paths, images, *, reviews=None):
         "The [layout and scene comparison](../native-layouts/README.md) follows both layers from "
         "their ROM directories to WRAM and the level packages. The "
         "[material audit](../native-materials/README.md) follows the foreground IDs to terrain "
-        "samples and indexed floor calls.", "",
+        "samples and indexed floor calls. The [staging workers](../native-resource-streams/README.md) "
+        "link the five-byte resource directories to compressed stream bounds and scheduler polls.", "",
         "Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the "
         "verified source spans covering a headerless hexadecimal file offset. The query uses the "
         "high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching "
@@ -596,6 +604,8 @@ def compile_notes(paths, images, *, reviews=None):
         "`meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record "
         "read in several pieces, list `uses` in field order. Their indexed operands must cover one "
         "complete stride without gaps or overlaps, using the same index register and index width. "
+        "An optional `firstIndex` is a byte displacement for indexed reads. The operand remains "
+        "`at` and the verified span begins at `at + firstIndex`. "
         "Document the data bank and index bounds separately. The operand checks alone cannot prove "
         "all iterations run.", "",
         "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "

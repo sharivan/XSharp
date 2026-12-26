@@ -24,6 +24,26 @@ def fixture():
 
 
 class ResearchTables(unittest.TestCase):
+    def test_nonzero_index_shifts_the_first_evidence_byte_but_keeps_the_operand(self):
+        image, note = fixture()
+        row = note["dataReads"][0]
+        row.update(firstIndex=1, count=30)
+        document, spans, _ = asm.render_note(note, image, "synthetic")
+        self.assertEqual((spans[-1]["address"], spans[-1]["length"]), ("00:8011", 31))
+        self.assertEqual(spans[-1]["sha256"], hashlib.sha256(bytes(range(1, 32))).hexdigest())
+        self.assertIn("`00:8011` | `000011`", document)
+        found = lookup.listing("X1", image, note, bus=0x808010)
+        self.assertEqual(found["instructions"][0]["match"], ["pointer target"])
+        for pos in (0x808011, 0x80802F):
+            found = lookup.listing("X1", image, note, bus=pos)
+            self.assertEqual(found["instructions"][0]["match"], ["table read"])
+            self.assertEqual(found["dataReads"][0]["at"], "008010")
+        self.assertIsNone(lookup.listing("X1", image, note, bus=0x808030))
+        for bad in (-1, True, 1.5, 227):
+            row.update(firstIndex=bad)
+            with self.assertRaises(ValueError):
+                asm.render_note(note, image + bytes(512), "synthetic")
+
     def test_two_word_readers_cover_every_record_and_lookup_selects_the_field(self):
         image, note = fixture()
         image = bytes.fromhex("B9 10 80 B9 12 80 60") + image[7:]
@@ -94,7 +114,7 @@ class ResearchTables(unittest.TestCase):
         row = dict(at="808010", count=7, stride=1, use="008009")
         start, use, width, span = asm.data_read(image, row, instructions)
         self.assertEqual((start, use, width, span["length"]), (0x808010, 0x8009, 1, 7))
-        for changes in (dict(at="008010"), dict(count=6), dict(count=8), dict(stride=2)):
+        for changes in (dict(at="008010"), dict(count=6), dict(count=8), dict(stride=2), dict(firstIndex=1)):
             with self.subTest(change=changes), self.assertRaises(ValueError):
                 asm.data_read(image, dict(row, **changes), instructions)
         instructions[0x8000] = instructions[0x8000]._replace(raw=bytes.fromhex("AE 10 80"))

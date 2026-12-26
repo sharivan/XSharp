@@ -2,7 +2,7 @@
 
 See [checkpoint tables and relative pointers](../native-checkpoints/README.md) and [type 2 event dispatch and placements](../native-events/README.md). The [stage event tables](../native-placements/README.md) include each original record. The [object dispatch tables](../native-dispatch/README.md) link selectors to code. Use each game's call index to find the callers of a routine and the unreviewed destinations.
 
-Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary. The [layout and scene comparison](../native-layouts/README.md) follows both layers from their ROM directories to WRAM and the level packages. The [material audit](../native-materials/README.md) follows the foreground IDs to terrain samples and indexed floor calls.
+Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary. The [layout and scene comparison](../native-layouts/README.md) follows both layers from their ROM directories to WRAM and the level packages. The [material audit](../native-materials/README.md) follows the foreground IDs to terrain samples and indexed floor calls. The [staging workers](../native-resource-streams/README.md) link the five-byte resource directories to compressed stream bounds and scheduler polls.
 
 Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the verified source spans covering a headerless hexadecimal file offset. The query uses the high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching hashes from tracked documentation and includes the byte index within each span. Use `python -B tools/parity/native_lookup.py X2 --bus 7E:2680` to follow a copied service to its cartridge source. Ordinary WRAM has no file offset.
 
@@ -10,7 +10,7 @@ Each review links the control flow to fields and pointers used by that code. The
 
 The local ROM verifies the instructions and pointer values. Field names and branch meanings are reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.
 
-For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and `meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record read in several pieces, list `uses` in field order. Their indexed operands must cover one complete stride without gaps or overlaps, using the same index register and index width. Document the data bank and index bounds separately. The operand checks alone cannot prove all iterations run.
+For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and `meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record read in several pieces, list `uses` in field order. Their indexed operands must cover one complete stride without gaps or overlaps, using the same index register and index width. An optional `firstIndex` is a byte displacement for indexed reads. The operand remains `at` and the verified span begins at `at + firstIndex`. Document the data bank and index bounds separately. The operand checks alone cannot prove all iterations run.
 
 Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` paths set. To refresh the documentation after editing `tools/parity/native_notes`, add `--write`. The [source ranges](ranges.json) include hashes of the reviewed blocks and pointer storage. The [coverage audit](../../reverse-engineering-coverage.md) counts each file offset once per revision.
 
@@ -370,7 +370,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 83,237 distinct instruction addresses covering 189,245 bytes, 10,591 pointer locations and 9,365 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 83,355 distinct instruction addresses covering 189,465 bytes, 10,600 pointer locations and 9,380 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -670,6 +670,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage Select return, confirmation and replay routing](x2/x2-stage-route.md) | 448 | 30 | 31 |
 | [Stage Select, eight dynamic type 1 ID $25 markers](x2/x2-pool-f653-25.md) | 266 | 25 | 36 |
 | [Stage selection, X-Hunter rotation and room admission](x2/x2-hunter-rotation.md) | 274 | 12 | 17 |
+| [Staging worker, history copies and scheduling checkpoints](x2/x2-resource-worker.md) | 124 | 15 | 9 |
 | [Strike Chain extension, pickups and return crossing](x2/x2-strike-chain.md) | 392 | 24 | 27 |
 | [Strike Chain facing, gun alignment and release](x2/x2-service-019bcf.md) | 242 | 25 | 27 |
 | [Strike Chain rope coordinates and link lifetime](x2/x2-service-019abf.md) | 195 | 19 | 18 |
@@ -740,7 +741,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 85,611 distinct instruction addresses covering 192,647 bytes, 11,105 pointer locations and 9,150 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 86,844 distinct instruction addresses covering 195,196 bytes, 11,236 pointer locations and 9,277 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -818,6 +819,8 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Deferred object loads and scatter transfers at boss transitions](x3/x3-service-00b1dc.md) | 303 | 31 | 23 |
 | [Delayed camera-center effect from player action $5A](x3/x3-pool-f527-0a.md) | 181 | 18 | 20 |
 | [Dialogue window allocation, extent counters and scene locks](x3/x3-pool-f527-2a.md) | 475 | 26 | 39 |
+| [Direct pause label streams, paired icon writes and the fixed exit row](x3/x3-shared-00d1eb.md) | 89 | 12 | 25 |
+| [Direct pause meters, ownership and saturation before label setup](x3/x3-shared-00d113.md) | 90 | 9 | 5 |
 | [Direct-page preserving yield during the optional stage weapon sequence](x3/x3-shared-80aa6b.md) | 605 | 29 | 80 |
 | [Direction bits and signed word transforms for X3 weapons](x3/x3-service-018ca4.md) | 230 | 26 | 22 |
 | [Door panels update the world before queuing visible tile rows](x3/x3-service-01e317.md) | 382 | 26 | 13 |
@@ -838,16 +841,19 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Earth Commander rotor loss, landing probes and wall reversal](x3/x3-actor-earth-commander.md) | 707 | 18 | 44 |
 | [Earth Commander rotor, prior submission and linked attack modes](x3/x3-pool-f8d8-03.md) | 695 | 30 | 50 |
 | [Effect aliases $36 and $37 with optional seeded motion](x3/x3-pool-f527-36.md) | 323 | 24 | 25 |
+| [Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows](x3/x3-shared-00b87b.md) | 225 | 14 | 27 |
 | [Escanail patrol, shell transitions and platform contacts](x3/x3-actor-escanail.md) | 594 | 24 | 28 |
 | [Event $51 patrol, attack branches and timed room companion](x3/x3-actor-51.md) | 818 | 33 | 61 |
 | [Falling ceiling section and scripted lead-in](x3/x3-actor-20.md) | 308 | 17 | 30 |
 | [Family 1 $25 cursor matching and ownership filter](x3/x3-pool-f527-25.md) | 202 | 22 | 17 |
 | [Fixed firing poses, shot limits and deferred actions](x3/x3-service-04a407.md) | 178 | 30 | 17 |
 | [Fixed screen and palette controller at $0D58](x3/x3-actor-10.md) | 403 | 28 | 39 |
+| [Foreground and background fills, row segmentation and large queue cursors](x3/x3-shared-00b819.md) | 221 | 15 | 14 |
 | [Forward air dash, recovery and ordinary jump release](x3/x3-air-dash.md) | 288 | 19 | 22 |
 | [Fresh inventory, eleven descending clears and the final high-byte seed](x3/x3-shared-00a3ae.md) | 46 | 6 | 2 |
 | [Frog Ride Armor volley, steering and target acquisition](x3/x3-pool-f7a8-24.md) | 521 | 32 | 31 |
 | [Fully charged buster in the nine-slot weapon pool](x3/x3-pool-f7a8-03.md) | 626 | 36 | 47 |
+| [Gameplay meter dispatch, refresh bits and overlapping terminal records](x3/x3-shared-039005.md) | 350 | 13 | 17 |
 | [Ganseki Carrier forward material probe and branch priority](x3/x3-shared-3cb069.md) | 98 | 6 | 8 |
 | [Ganseki Carrier links, mine release and hidden replacement movement](x3/x3-actor-ganseki-carrier.md) | 761 | 29 | 61 |
 | [Ganseki Carrier patrol velocity, deployment failures and the separate dive copy](x3/x3-shared-3cb082.md) | 102 | 6 | 13 |
@@ -930,8 +936,11 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Owner-linked ascent and deferred slot release](x3/x3-pool-f527-13.md) | 363 | 28 | 41 |
 | [Palette convergence and delayed completion in X3 boss polling](x3/x3-service-02e016.md) | 138 | 17 | 10 |
 | [Pause admission and the final parameterized CPU command](x3/x3-shared-008555.md) | 100 | 10 | 8 |
+| [Pause close, background DMA, worker waits and optional restore lists](x3/x3-shared-00cc88.md) | 145 | 16 | 24 |
 | [Pause equipment opening, cursor and page dispatch](x3/x3-pause-open.md) | 600 | 27 | 26 |
 | [Pause health bar, four-point segments and the short final cell](x3/x3-shared-00d521.md) | 133 | 9 | 8 |
+| [Pause ride armor bits and independent two-row writes](x3/x3-shared-00d160.md) | 48 | 6 | 7 |
+| [Pause slide edges dispatch through the current cursor twice](x3/x3-shared-00ca81.md) | 119 | 9 | 34 |
 | [Pause snapshot, two restore gates and stale list entries](x3/x3-shared-00a370.md) | 126 | 9 | 19 |
 | [Pause weapon row selection and four queued updates](x3/x3-shared-00c80c.md) | 408 | 28 | 56 |
 | [Pause window HDMA staging and the two widths of the page selector](x3/x3-shared-00cf2e.md) | 468 | 23 | 43 |
@@ -961,6 +970,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Relocated NMI and IRQ dispatch, frame gates and controller sampling](x3/x3-interrupts.md) | 164 | 17 | 15 |
 | [Reserve label queue and the four pause-menu callers](x3/x3-shared-00d415.md) | 709 | 21 | 115 |
 | [Reset, hardware setup stream and the first task switch](x3/x3-boot-scheduler.md) | 281 | 16 | 16 |
+| [Resource-offset and actor-attribute reset before stage preparation](x3/x3-shared-00b297.md) | 141 | 7 | 7 |
 | [REX-2000 creates a parent and three timed terrain writers](x3/x3-actor-3e.md) | 448 | 21 | 31 |
 | [Ride Armor contact clears four foreground columns](x3/x3-actor-3a.md) | 264 | 22 | 30 |
 | [Ride Armor dismount gate and same-visit Frog shot priority](x3/x3-shared-03a25c.md) | 220 | 8 | 35 |
@@ -1009,11 +1019,13 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage 0C weapon-triggered pickup dispenser](x3/x3-actor-65.md) | 517 | 26 | 49 |
 | [Stage 13 actor $5F and projectile $2D window hazard](x3/x3-pool-f8d8-2d.md) | 517 | 33 | 62 |
 | [Stage completion, Stage Select confirmation and the next stage](x3/x3-stage-route.md) | 1018 | 33 | 87 |
+| [Stage palette lists, side selection and the two-byte update request](x3/x3-shared-00b67a.md) | 122 | 11 | 5 |
 | [Stage requests through $00:84CA and the direct-page wrapper](x3/x3-shared-0084ca.md) | 583 | 33 | 116 |
 | [Stage Select preview, cursor changes, arrival test and three-part transfer](x3/x3-shared-03822d.md) | 432 | 15 | 21 |
 | [Stage Select transfer requests from weapon ownership flags](x3/x3-shared-03807d.md) | 496 | 31 | 67 |
 | [Stage-entry refill, Hyper Charge threshold and the player flag pair](x3/x3-shared-00a3bc.md) | 58 | 6 | 6 |
 | [Stage-zero scripted display setup and paired HDMA seeds](x3/x3-shared-009571.md) | 152 | 15 | 15 |
+| [Staging worker, history copies and scheduling checkpoints](x3/x3-resource-worker.md) | 124 | 15 | 9 |
 | [Straight and steering projectiles from family three ID $51](x3/x3-pool-f8d8-29.md) | 830 | 33 | 118 |
 | [Sub-tank ownership, recovery drops and pause transfer](x3/x3-sub-tanks.md) | 413 | 22 | 25 |
 | [Terrain group admission, receiver rows and delayed retirement](x3/x3-event-0c.md) | 256 | 24 | 31 |

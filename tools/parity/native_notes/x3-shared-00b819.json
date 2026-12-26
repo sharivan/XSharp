@@ -1,0 +1,555 @@
+{
+  "id": "x3-shared-00b819",
+  "game": "X3",
+  "title": "Foreground and background fills, row segmentation and large queue cursors",
+  "summary": "$00:B819 (headerless file offset $003819). The foreground and $00:B822 background entries (file $003822) each submit sixteen 16-pixel rows from bottom to top. Seven inner scheduler yields split each pass. The pair at $A285 leaves the last two foreground rows pending when the first two background rows are submitted. A horizontal strip contains eighteen map cells across two or three 256-pixel pages. Each page fragment uses two variable-length records. The same row producer at $B913 (file $003913) serves camera motion. Inputs are D zero, a low-WRAM mirror in DBR and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-variant.md",
+    "docs/parity/native-code/x3/x3-service-01e317.md",
+    "docs/parity/native-code/x3/x3-shared-009619.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A282",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing checkpoint route. Two passes with no intervening yield.",
+      "notes": {
+        "00A282": "Populate camera records first.",
+        "00A285": "Primary camera.",
+        "00A288": "Secondary camera. The pending queue cursor survives the layer switch.",
+        "00A28B": "One more yield after the second return."
+      }
+    },
+    {
+      "at": "00CC9B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Pause path with D already zero.",
+      "notes": {
+        "00CC9E": "Yield before the foreground pass.",
+        "00CCA1": "One layer only here.",
+        "00CCA4": "Yield again with its last two rows still pending."
+      }
+    },
+    {
+      "at": "00B819",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Primary descriptor.",
+      "notes": {
+        "00B819": "Save DBR outside the saved P.",
+        "00B81D": "Existing $BC9E descriptor setup. Destination $5000, grid $7E:E800, scene words $7E:2800 and definitions via $09C5."
+      }
+    },
+    {
+      "at": "00B822",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Secondary descriptor.",
+      "notes": {
+        "00B822": "Same stack order.",
+        "00B826": "Existing $BCD5 descriptor setup. Destination $5800, grid $7E:EC00, scene words $7E:A600 and definitions via $09C8."
+      }
+    },
+    {
+      "at": "00B829",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Pair loop with word A and indexes.",
+      "notes": {
+        "00B829": "First row at sampled Y plus 240.",
+        "00B82C": "Returns offset minus sixteen in A with subtraction flags.",
+        "00B82F": "The normal first call in each pair ends nonnegative.",
+        "00B834": "The eighth pair ends at $FFF0, leaving without a final inner yield.",
+        "00B836": "Keep the next offset on the task stack.",
+        "00B837": "One countdown after each of the first seven pairs. DBR is the definition bank at this site.",
+        "00B83A": "Recover the offset even though the scheduler uses A."
+      }
+    },
+    {
+      "at": "00B83D",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Restore incoming widths.",
+      "notes": {
+        "00B83D": "PLP restores C and V before PLB sets N/Z."
+      }
+    },
+    {
+      "at": "00B83E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Return to the byte-mode caller.",
+      "notes": {
+        "00B83E": "DBR restored. B:A=$FFF0, X unchanged for the reviewed callers, Y the final record size including its header."
+      }
+    },
+    {
+      "at": "00B840",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "One row and its signed loop result.",
+      "notes": {
+        "00B840": "Save the current offset before all row scratch is overwritten.",
+        "00B842": "Sampled integer Y plus offset modulo $10000.",
+        "00B847": "Start at the same unrounded X for every row.",
+        "00B84C": "The inner call can leave DBR changed. The stage banks still mirror low WRAM.",
+        "00B851": "Only the result sign matters to the pair loop."
+      }
+    },
+    {
+      "at": "00B913",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Shared row wrapper.",
+      "notes": {
+        "00B913": "Read scratch X/Y at D zero with descriptor already prepared.",
+        "00B916": "Append records. X is unused by the writer but the SEP at $BA6E truncates both indexes.",
+        "00B919": "Preserve entry status, including widths, without restoring DBR."
+      }
+    },
+    {
+      "at": "00B91A",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return to row caller.",
+      "notes": {
+        "00B91A": "A holds the new cursor. Y is four plus four times the final segment length."
+      }
+    },
+    {
+      "at": "00BA32",
+      "m": 16,
+      "x": 16,
+      "count": 30,
+      "role": "Determine the first segment and both record addresses.",
+      "notes": {
+        "00BA32": "Existing $BC60. Compute grid byte address and destination word from X and Y.",
+        "00BA37": "Bits 4..7 select a map column within this page.",
+        "00BA44": "First segment = 16 minus that column. At least one cell.",
+        "00BA4C": "Reserve 18 cells overall. The remainder ranges from 2 through 17.",
+        "00BA53": "Mask the starting cursor once. This does not constrain the end of this row.",
+        "00BA5A": "First header at $7E:F000 plus masked cursor.",
+        "00BA60": "Header length four plus four payload bytes per cell on this scanline.",
+        "00BA65": "Second header immediately follows the first payload.",
+        "00BA6C": "Both long pointers refer to bank $7E."
+      }
+    },
+    {
+      "at": "00BA6E",
+      "m": 16,
+      "x": 16,
+      "count": 47,
+      "role": "Build paired horizontal headers and select the first scene word.",
+      "notes": {
+        "00BA6E": "Start each segment with byte registers, clearing the high halves of X and Y.",
+        "00BA74": "VMAIN=$80 for the upper record.",
+        "00BA76": "Same increment mode for the lower record.",
+        "00BA7D": "Destination is a word address. X bit eight chooses the $0400-word page.",
+        "00BA80": "Lower record is one 32-word tile row down.",
+        "00BA8D": "Both counts are payload bytes only.",
+        "00BA97": "DBR=$7E for the grid lookup.",
+        "00BA98": "One scene ID from the 32 by 32 grid.",
+        "00BAA0": "ID times 512 in the low word.",
+        "00BAA2": "Add layer scene base via explicit bank zero.",
+        "00BAAD": "Three shifts turn the local X high nibble into a byte displacement 0..30.",
+        "00BABB": "Vertical byte displacement 32 times local map row.",
+        "00BABE": "Near pointer to the first word ID in the selected scene."
+      }
+    },
+    {
+      "at": "00BAC0",
+      "m": 8,
+      "x": 8,
+      "count": 47,
+      "role": "Resolve one cell and scatter its four words across the pair.",
+      "notes": {
+        "00BAC5": "Reset DBR to WRAM before every scene read.",
+        "00BAC8": "Read a 16-bit map ID.",
+        "00BACE": "Add eight times the ID to the near definition address, ignoring overflow into the bank.",
+        "00BADB": "Read definitions through their own bank.",
+        "00BAE4": "Top left.",
+        "00BAEE": "Top right.",
+        "00BAF0": "Rewind Y to the matching displacement in the lower record.",
+        "00BAF8": "Bottom left.",
+        "00BB02": "Bottom right.",
+        "00BB06": "Next adjacent scene word.",
+        "00BB0A": "Count cells in this segment.",
+        "00BB10": "No cells left beyond it. Finish without advancing to another page."
+      }
+    },
+    {
+      "at": "00BB12",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Place the next header and cap the next segment at 16.",
+      "notes": {
+        "00BB12": "Y now spans one complete record. Add it to the lower header address.",
+        "00BB1A": "A remainder of exactly 16 uses this full-page path with zero residual.",
+        "00BB20": "Only the 17-cell remainder leaves one additional cell."
+      }
+    },
+    {
+      "at": "00BB2C",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Final partial page.",
+      "notes": {
+        "00BB2E": "All remaining cells belong to the next pair."
+      }
+    },
+    {
+      "at": "00BB30",
+      "m": 16,
+      "x": 8,
+      "count": 23,
+      "role": "Advance both page systems independently.",
+      "notes": {
+        "00BB36": "The second long pointer keeps its $7E bank byte.",
+        "00BB3D": "Increment the layout column modulo 32.",
+        "00BB44": "Keep the layout row, even across column 31.",
+        "00BB50": "Move the world X scratch to the next 256-pixel boundary modulo $10000.",
+        "00BB55": "Toggle the tilemap page.",
+        "00BB58": "Clear the local tile column, retaining the vertical position.",
+        "00BB5D": "Emit this new segment with Y reset to zero."
+      }
+    },
+    {
+      "at": "00BB60",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Publish the end cursor.",
+      "notes": {
+        "00BB60": "Final record byte span.",
+        "00BB65": "Subtract the buffer origin without reapplying the $07FF mask.",
+        "00BB68": "Store via the final definition bank. All 37 raw foreground and background directory rows select banks that mirror low WRAM.",
+        "00BB6B": "Return M16/X8 to the wrapper. No capacity check here."
+      }
+    },
+    {
+      "at": "008162",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Existing one-count scheduler entry, here with both indexes wide.",
+      "notes": {
+        "008162": "Unlike the ordinary byte caller this saves two bytes each for X and Y.",
+        "008164": "The saved P selects the matching widths at resume.",
+        "008169": "State two and countdown one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Layer tilemap base for $BC60.",
+      "refs": [
+        "00B81D",
+        "00B826",
+        "00BA32"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE4",
+      "size": 4,
+      "meaning": "Sampled integer X and Y. Both persist across yields unless changed externally.",
+      "refs": [
+        "00B842",
+        "00B847"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEC",
+      "size": 2,
+      "meaning": "Base within $7E of the unpacked scene words.",
+      "refs": [
+        "00BAA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEE",
+      "size": 3,
+      "meaning": "Map definition pointer. Offset and bank are consumed separately.",
+      "refs": [
+        "00BACE",
+        "00BAD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Raw queue end offset. This writer masks only its input. The NMI reader checks each updated cursor against $0800 after transfer.",
+      "refs": [
+        "00BA50",
+        "00BA53",
+        "00BB68"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 4,
+      "meaning": "World X and Y in pixels. The page loop mutates only X.",
+      "refs": [
+        "00B845",
+        "00B84A",
+        "00BAA8",
+        "00BAB5",
+        "00BB51"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$04",
+      "size": 4,
+      "meaning": "Current cell count and residual count. Both finish at zero.",
+      "refs": [
+        "00BA46",
+        "00BA4E",
+        "00BB0A",
+        "00BB23",
+        "00BB28",
+        "00BB2E"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$0E",
+      "size": 2,
+      "meaning": "Temporary scene offset or layout column.",
+      "refs": [
+        "00BAA6",
+        "00BAB3",
+        "00BB40"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Destination word address = layer base + 4*(X & $0100) + 4*(Y & $00F0) + ((X & $00F0) >> 3).",
+      "refs": [
+        "00BA32",
+        "00BA7B",
+        "00BB5B"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Near pointer into the current 32 by 32 grid. The page transition preserves its row bits.",
+      "refs": [
+        "00BA98",
+        "00BB49"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$18",
+      "size": 2,
+      "meaning": "Address within bank $7E of one mutable scene word.",
+      "refs": [
+        "00BABE",
+        "00BAC8",
+        "00BB06"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Definition cursor within the bank at $1FF0. Advances by eight for a full cell.",
+      "refs": [
+        "00BAD2",
+        "00BADE",
+        "00BAFC",
+        "00BB00"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$20",
+      "size": 8,
+      "meaning": "Two long pointers in four-byte slots, addressing paired queue headers.",
+      "refs": [
+        "00BA5A",
+        "00BA65",
+        "00BA6A",
+        "00BA6C",
+        "00BB16",
+        "00BB38"
+      ]
+    },
+    {
+      "base": "Each $7E:F000 record",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Control byte $80, little-endian destination word, payload size in bytes. The lower record starts four plus size bytes after the upper.",
+      "refs": [
+        "00BA74",
+        "00BA76",
+        "00BA7D",
+        "00BA83",
+        "00BA8D",
+        "00BA8F"
+      ]
+    },
+    {
+      "base": "Each $7E:F000 record",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "Two words per map cell. An 18-cell strip costs $A0 bytes for two page fragments and $A8 for three.",
+      "refs": [
+        "00BAE4",
+        "00BAEE",
+        "00BAF8",
+        "00BB02"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A283",
+      "width": 2,
+      "bank": "00",
+      "target": "00E552",
+      "use": "00A282",
+      "meaning": "Initialize the camera."
+    },
+    {
+      "at": "00A286",
+      "width": 2,
+      "bank": "00",
+      "target": "00B819",
+      "use": "00A285",
+      "meaning": "Foreground."
+    },
+    {
+      "at": "00A289",
+      "width": 2,
+      "bank": "00",
+      "target": "00B822",
+      "use": "00A288",
+      "meaning": "Background."
+    },
+    {
+      "at": "00A28C",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A28B",
+      "meaning": "Post-fill yield."
+    },
+    {
+      "at": "00CCA2",
+      "width": 2,
+      "bank": "00",
+      "target": "00B819",
+      "use": "00CCA1",
+      "meaning": "Foreground only."
+    },
+    {
+      "at": "00B81E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9E",
+      "use": "00B81D",
+      "meaning": "Primary descriptor."
+    },
+    {
+      "at": "00B827",
+      "width": 2,
+      "bank": "00",
+      "target": "00BCD5",
+      "use": "00B826",
+      "meaning": "Secondary descriptor."
+    },
+    {
+      "at": "00B82D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B840",
+      "use": "00B82C",
+      "meaning": "First row."
+    },
+    {
+      "at": "00B832",
+      "width": 2,
+      "bank": "00",
+      "target": "00B840",
+      "use": "00B831",
+      "meaning": "Second row."
+    },
+    {
+      "at": "00B838",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00B837",
+      "meaning": "Between pairs."
+    },
+    {
+      "at": "00B84D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B913",
+      "use": "00B84C",
+      "meaning": "Shared row wrapper."
+    },
+    {
+      "at": "00B917",
+      "width": 2,
+      "bank": "00",
+      "target": "00BA32",
+      "use": "00B916",
+      "meaning": "Row producer."
+    },
+    {
+      "at": "00BA33",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC60",
+      "use": "00BA32",
+      "meaning": "Grid and destination."
+    },
+    {
+      "at": "00BB5E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BA6E",
+      "use": "00BB5D",
+      "meaning": "Repeat with a new page."
+    }
+  ],
+  "gaps": [
+    "Regression. For every starting column, distinguish upper and lower payloads across layout column 31, including column 14 splitting into 2+16 and column 15 into 1+16+1. With a foreground start at $1FFA and background at $1EDF, a simulated drain at each yield sees seven $0150 batches, one mixed $0290, then seven $0140 batches including the caller yield.",
+    "JsonLevelLoader builds scenes, blocks and maps from a package. X3StageOpening models a 32-pixel adjustment per tick in the Catfish handoff. A pair of rows here also advances 32 pixels, but this earlier $A285 route only builds queued records. Compare camera publication, task resumes and the post-decode opening separately before changing that timing.",
+    "The one-count save path and the relocated $7E:244E reader can be exercised separately. Actual interrupt timing, other producers sharing $00A6 and the reachability of an oversized end cursor remain open. A synthetic high initial cursor shows that this producer can cross the consumer limit."
+  ]
+}

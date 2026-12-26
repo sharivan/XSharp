@@ -9,8 +9,8 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 47 | 47 | 16 | 6 | 25 | 0 | 143 |
-| X2 | 96 | 96 | 24 | 12 | 60 | 0 | 218 |
-| X3 | 116 | 116 | 12 | 10 | 94 | 0 | 191 |
+| X2 | 96 | 96 | 24 | 12 | 60 | 0 | 217 |
+| X3 | 103 | 103 | 8 | 10 | 85 | 0 | 190 |
 
 ## X1
 
@@ -176,20 +176,7 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
 | `00:8BB4` | `000BB4` | unaccounted | 1 | [JSL 07:80ED](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
-| `00:B297` | `003297` | unaccounted | 1 | [JSR 00:8E54](../native-code/x3/x3-shared-008824.md) | 8/8 |
-| `00:B67A` | `00367A` | unaccounted | 1 | [JSL 39:C05D](../native-code/x3/x3-event-14.md) | 8/8 |
-| `00:B819` | `003819` | unaccounted | 1 | [JSR 00:A285](../native-code/x3/x3-additional-checkpoints-00.md) | 8/8 |
-| `00:B822` | `003822` | unaccounted | 1 | [JSR 00:A288](../native-code/x3/x3-additional-checkpoints-00.md) | 8/8 |
-| `00:B87B` | `00387B` | unaccounted | 1 | [JSR 00:DFEE](../native-code/x3/x3-camera-scroll.md) | 16/8 |
-| `00:B889` | `003889` | unaccounted | 1 | [JSR 00:E0E3](../native-code/x3/x3-camera-scroll.md) | 16/8 |
-| `00:CA81` | `004A81` | unaccounted | 1 | [JSR 00:C9DF](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `00:CAA9` | `004AA9` | unaccounted | 1 | [JSR 00:C99C](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `00:CC88` | `004C88` | unaccounted | 1 | [JSR 00:CB28](../native-code/x3/x3-shared-00cd6e.md) | 8/8 |
-| `00:D113` | `005113` | documented byte | 1 | [JSR 00:CC5B](../native-code/x3/x3-shared-00d415.md) | 8/8 |
-| `00:D160` | `005160` | documented byte | 1 | [JSR 00:CC67](../native-code/x3/x3-shared-00d415.md) | 8/8 |
-| `00:D1EB` | `0051EB` | documented byte | 1 | [JSR 00:CC5E](../native-code/x3/x3-shared-00d415.md) | 8/8 |
-| `00:D23C` | `00523C` | documented byte | 1 | [JSR 00:CC64](../native-code/x3/x3-shared-00d415.md) | 8/8 |
-| `00:D451` | `005451` | documented byte | 1 | [JSR 00:CC61](../native-code/x3/x3-shared-00d415.md) | 8/8 |
+| `00:D451` | `005451` | documented byte | 1 | [JSR 00:CC61](../native-code/x3/x3-shared-00d1eb.md) | 8/8 |
 | `00:D5B9` | `0055B9` | unaccounted | 1 | [JSR 00:CB8D](../native-code/x3/x3-shared-00d415.md) | 8/8 |
 | `00:D6D6` | `0056D6` | unaccounted | 1 | [JSR 00:D67B](../native-code/x3/x3-pause-open.md) | 8/8 |
 | `00:DD27` | `005D27` | unaccounted | 1 | [JSR 00:DA10](../native-code/x3/x3-actor-meta-capsule.md) | 8/8 |

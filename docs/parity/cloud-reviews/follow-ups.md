@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 266 additional test methods exercise the 152 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 300 additional test methods exercise the 210 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -225,5 +225,73 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:B441`](../native-code/x2/x2-shared-00b441.md) | `00:B441` | `003441` | 16/16 | 8 | — | Building row and column transfers for the large inline queue |
 | X2 | [`00:B449`](../native-code/x2/x2-shared-00b441.md) | `00:B449` | `003449` | 16/16 | 5 | — | Building row and column transfers for the large inline queue |
 | X2 | [`00:B560`](../native-code/x2/x2-shared-00b441.md) | `00:B560` | `003560` | 16/16 | 8 | — | Building row and column transfers for the large inline queue |
+
+## Staging workers, copy grammar and scheduling polls
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:B271`](../native-code/x1/x1-shared-80b301.md) | `80:B271` | `003271` | 8/8 | 2 | — | Stage transfer lists, worker completion and VRAM queue publication |
+| X1 | [`80:8121`](../native-code/x1/x1-shared-80b301.md) | `80:8121` | `000121` | 8/16 | 2 | — | Stage transfer lists, worker completion and VRAM queue publication |
+| X1 | [`80:8127`](../native-code/x1/x1-shared-80b301.md) | `80:8127` | `000127` | 8/16 | 1 | — | Stage transfer lists, worker completion and VRAM queue publication |
+| X2 | [`00:B25E`](../native-code/x2/x2-resource-worker.md) | `00:B25E` | `00325E` | 8/8 | 5 | — | Staging worker, history copies and scheduling checkpoints |
+| X2 | [`00:B28B`](../native-code/x2/x2-resource-worker.md) | `00:B28B` | `00328B` | 16/16 | 5 | — | Staging worker, history copies and scheduling checkpoints |
+| X2 | [`00:B2AB`](../native-code/x2/x2-resource-worker.md) | `00:B2AB` | `0032AB` | 8/16 | 4 | — | Staging worker, history copies and scheduling checkpoints |
+| X2 | [`00:B317`](../native-code/x2/x2-resource-worker.md) | `00:B317` | `003317` | 8/16 | 4 | — | Staging worker, history copies and scheduling checkpoints |
+| X2 | [`00:B33A`](../native-code/x2/x2-resource-worker.md) | `00:B33A` | `00333A` | 8/16 | 4 | — | Staging worker, history copies and scheduling checkpoints |
+| X2 | [`00:8184`](../native-code/x2/x2-shared-0081bd.md) | `00:8184` | `000184` | 8/8 | 5 | — | Cancel selected task headers with a seven-bit mask |
+| X2 | [`00:818C`](../native-code/x2/x2-shared-0081bd.md) | `00:818C` | `00018C` | 8/8 | 1 | — | Cancel selected task headers with a seven-bit mask |
+| X3 | [`00:B730`](../native-code/x3/x3-resource-worker.md) | `00:B730` | `003730` | 8/8 | 6 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:B75D`](../native-code/x3/x3-resource-worker.md) | `00:B75D` | `00375D` | 16/16 | 6 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:B77D`](../native-code/x3/x3-resource-worker.md) | `00:B77D` | `00377D` | 8/16 | 4 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:B7E9`](../native-code/x3/x3-resource-worker.md) | `00:B7E9` | `0037E9` | 8/16 | 5 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:B80C`](../native-code/x3/x3-resource-worker.md) | `00:B80C` | `00380C` | 8/16 | 5 | — | Staging worker, history copies and scheduling checkpoints |
+| X3 | [`00:8187`](../native-code/x3/x3-shared-00816e.md) | `00:8187` | `000187` | 8/8 | 6 | — | Variable task delay for the X3 pause exit and opening sequence |
+| X3 | [`00:818F`](../native-code/x3/x3-shared-00816e.md) | `00:818F` | `00018F` | 8/8 | 1 | — | Variable task delay for the X3 pause exit and opening sequence |
+
+## X3 palette, HUD, camera and transfer services
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:B297`](../native-code/x3/x3-shared-00b297.md) | `00:B297` | `003297` | 8/8 | 3 | — | Resource-offset and actor-attribute reset before stage preparation |
+| X3 | [`00:9101`](../native-code/x3/x3-shared-00b297.md) | `00:9101` | `001101` | 8/8 | 1 | — | Resource-offset and actor-attribute reset before stage preparation |
+| X3 | [`00:90ED`](../native-code/x3/x3-shared-00b297.md) | `00:90ED` | `0010ED` | 8/8 | 1 | — | Resource-offset and actor-attribute reset before stage preparation |
+| X3 | [`00:B67A`](../native-code/x3/x3-shared-00b67a.md) | `00:B67A` | `00367A` | 8/8 | 2 | — | Stage palette lists, side selection and the two-byte update request |
+| X3 | [`00:B684`](../native-code/x3/x3-shared-00b67a.md) | `00:B684` | `003684` | 8/8 | 3 | — | Stage palette lists, side selection and the two-byte update request |
+| X3 | [`00:B819`](../native-code/x3/x3-shared-00b819.md) | `00:B819` | `003819` | 8/8 | 3 | — | Foreground and background fills, row segmentation and large queue cursors |
+| X3 | [`00:B822`](../native-code/x3/x3-shared-00b819.md) | `00:B822` | `003822` | 8/8 | 1 | — | Foreground and background fills, row segmentation and large queue cursors |
+| X3 | [`00:B913`](../native-code/x3/x3-shared-00b819.md) | `00:B913` | `003913` | 16/16 | 8 | — | Foreground and background fills, row segmentation and large queue cursors |
+| X3 | [`00:BA32`](../native-code/x3/x3-shared-00b819.md) | `00:BA32` | `003A32` | 16/16 | 8 | — | Foreground and background fills, row segmentation and large queue cursors |
+| X3 | [`00:B87B`](../native-code/x3/x3-shared-00b87b.md) | `00:B87B` | `00387B` | 16/8 | 2 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:B889`](../native-code/x3/x3-shared-00b87b.md) | `00:B889` | `003889` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:B855`](../native-code/x3/x3-shared-00b87b.md) | `00:B855` | `003855` | 16/8 | 2 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:D768`](../native-code/x3/x3-shared-00b87b.md) | `00:D768` | `005768` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:D76C`](../native-code/x3/x3-shared-00b87b.md) | `00:D76C` | `00576C` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:E24A`](../native-code/x3/x3-shared-00b87b.md) | `00:E24A` | `00624A` | 16/8 | 1 | — | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`03:8874`](../native-code/x3/x3-shared-00b87b.md) | `03:8874` | `018874` | 8/8 | 1 | 03:889B | Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows |
+| X3 | [`00:CA81`](../native-code/x3/x3-shared-00ca81.md) | `00:CA81` | `004A81` | 8/8 | 4 | — | Pause slide edges dispatch through the current cursor twice |
+| X3 | [`00:CAA9`](../native-code/x3/x3-shared-00ca81.md) | `00:CAA9` | `004AA9` | 8/8 | 3 | — | Pause slide edges dispatch through the current cursor twice |
+| X3 | [`00:CC88`](../native-code/x3/x3-shared-00cc88.md) | `00:CC88` | `004C88` | 8/8 | 1 | — | Pause close, background DMA, worker waits and optional restore lists |
+| X3 | [`00:D5F7`](../native-code/x3/x3-shared-00cc88.md) | `00:D5F7` | `0055F7` | 8/8 | 1 | — | Pause close, background DMA, worker waits and optional restore lists |
+| X3 | [`00:D113`](../native-code/x3/x3-shared-00d113.md) | `00:D113` | `005113` | 8/8 | 2 | — | Direct pause meters, ownership and saturation before label setup |
+| X3 | [`00:D191`](../native-code/x3/x3-shared-00d113.md) | `00:D191` | `005191` | 8/8 | 2 | — | Direct pause meters, ownership and saturation before label setup |
+| X3 | [`00:D160`](../native-code/x3/x3-shared-00d160.md) | `00:D160` | `005160` | 8/8 | 1 | — | Pause ride armor bits and independent two-row writes |
+| X3 | [`00:D2AD`](../native-code/x3/x3-shared-00d160.md) | `00:D2AD` | `0052AD` | 8/8 | 1 | — | Pause ride armor bits and independent two-row writes |
+| X3 | [`00:D1EB`](../native-code/x3/x3-shared-00d1eb.md) | `00:D1EB` | `0051EB` | 8/8 | 2 | — | Direct pause label streams, paired icon writes and the fixed exit row |
+| X3 | [`00:D23C`](../native-code/x3/x3-shared-00d1eb.md) | `00:D23C` | `00523C` | 8/8 | 1 | — | Direct pause label streams, paired icon writes and the fixed exit row |
+| X3 | [`00:D250`](../native-code/x3/x3-shared-00d1eb.md) | `00:D250` | `005250` | 8/8 | 2 | — | Direct pause label streams, paired icon writes and the fixed exit row |
+| X3 | [`00:D275`](../native-code/x3/x3-shared-00d1eb.md) | `00:D275` | `005275` | 8/8 | 2 | — | Direct pause label streams, paired icon writes and the fixed exit row |
+| X3 | [`03:8FED`](../native-code/x3/x3-shared-039005.md) | `03:8FED` | `018FED` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:9005`](../native-code/x3/x3-shared-039005.md) | `03:9005` | `019005` | 8/16 | 1 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:907C`](../native-code/x3/x3-shared-039005.md) | `03:907C` | `01907C` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:90BB`](../native-code/x3/x3-shared-039005.md) | `03:90BB` | `0190BB` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:90E6`](../native-code/x3/x3-shared-039005.md) | `03:90E6` | `0190E6` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:919F`](../native-code/x3/x3-shared-039005.md) | `03:919F` | `01919F` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:91B1`](../native-code/x3/x3-shared-039005.md) | `03:91B1` | `0191B1` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:91B7`](../native-code/x3/x3-shared-039005.md) | `03:91B7` | `0191B7` | 8/16 | 1 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:91BD`](../native-code/x3/x3-shared-039005.md) | `03:91BD` | `0191BD` | 8/16 | 1 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:91C7`](../native-code/x3/x3-shared-039005.md) | `03:91C7` | `0191C7` | 8/16 | 1 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:9207`](../native-code/x3/x3-shared-039005.md) | `03:9207` | `019207` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:9288`](../native-code/x3/x3-shared-039005.md) | `03:9288` | `019288` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
+| X3 | [`03:92AA`](../native-code/x3/x3-shared-039005.md) | `03:92AA` | `0192AA` | 8/16 | 2 | — | Gameplay meter dispatch, refresh bits and overlapping terminal records |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

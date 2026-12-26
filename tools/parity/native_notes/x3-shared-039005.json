@@ -1,0 +1,621 @@
+{
+  "id": "x3-shared-039005",
+  "game": "X3",
+  "title": "Gameplay meter dispatch, refresh bits and overlapping terminal records",
+  "summary": "$03:9005 (headerless file offset $019005). The two calls at $03:8DA5 and $8DA8 enter $03:8FED and $919F with M=8, index width 16, D zero, DBR=$06 and binary arithmetic. This extends the life-cycle capacity check and existing opening hide paths through the live meter writers. $1F22 selects player or dedicated-slot HP, $1F23 selects the weapon meter. Both use raw byte displacements. Eight points span 16 vertical units. After writing full and partial filled records, the empty pass always writes one last record, even at an exact multiple of eight. This can overwrite the same vertical position with a later record. The tests check CPU writes to the CX4 window, without assuming their composited appearance.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "tools/parity/test_x1_bank80_services.py",
+    "docs/parity/native-code/x3/x3-shared-00a3bc.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "XSharp/Engine/Entities/HUD/PlayerHealthHUD.cs",
+    "XSharp/Engine/Entities/HUD/WeaponEnergyHUD.cs",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs"
+  ],
+  "blocks": [
+    {
+      "at": "038DA5",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "First two display calls.",
+      "notes": {
+        "038DA5": "HP dispatch.",
+        "038DA8": "Weapon dispatch follows HP unconditionally.",
+        "038DAB": "A later optional service can change the reservation."
+      }
+    },
+    {
+      "at": "038FED",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "HP directory.",
+      "notes": {
+        "038FEF": "Clear B before transferring byte A to wide X.",
+        "038FF4": "Seven reviewed entries. No local bounds test."
+      }
+    },
+    {
+      "at": "039005",
+      "m": 8,
+      "x": 16,
+      "count": 32,
+      "role": "Offset zero. Force the initial player update.",
+      "notes": {
+        "039007": "Reserve sixteen object records.",
+        "039011": "Set the HP refresh bit, preserving the lower seven bits.",
+        "039016": "Initialize the four high-table bytes.",
+        "039029": "Sixteen four-byte records, X position eight.",
+        "03902E": "Start hidden at Y=$E0.",
+        "03903F": "Stop after byte displacement $3C.",
+        "039046": "The fixed first record has Y=80.",
+        "03904B": "Continue into the ordinary player check."
+      }
+    },
+    {
+      "at": "03904E",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Offset two. Test player refresh.",
+      "notes": {
+        "039058": "Use the current capacity rather than a constant.",
+        "03905F": "Direct-page indirect pointer $10/$11 selects $09FF.",
+        "039068": "Refresh only with bit seven set.",
+        "03906A": "Otherwise refresh the reservation alone, leaving HP untouched."
+      }
+    },
+    {
+      "at": "03906D",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Existing unsigned capacity check.",
+      "notes": {
+        "039072": "A value below capacity still carries its refresh bit in RAM until the common cleanup.",
+        "039077": "Equality or excess clears the bit immediately by writing capacity."
+      }
+    },
+    {
+      "at": "03907A",
+      "m": 8,
+      "x": 16,
+      "count": 22,
+      "role": "Filled portion, shared with dedicated-slot HP.",
+      "notes": {
+        "03907A": "Stage the clamped value. The dedicated-slot caller jumps here directly.",
+        "03907C": "First Y is 64.",
+        "039080": "Skip the fixed first record.",
+        "039085": "Zero remaining skips a partial fill.",
+        "03908C": "One through seven remaining selects the partial path.",
+        "039096": "Step upward sixteen.",
+        "03909A": "Full filled record. Each completed iteration advances X by four."
+      }
+    },
+    {
+      "at": "0390A3",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Partial fill.",
+      "notes": {
+        "0390A3": "Double the negative remainder.",
+        "0390AA": "With r points left, write Y plus 16 minus twice r.",
+        "0390B0": "The next Y is the original value minus twice r."
+      }
+    },
+    {
+      "at": "0390BB",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Acknowledge HP and emit full empty records.",
+      "notes": {
+        "0390BF": "Clear the source refresh bit via $10. Even the below-capacity case writes back.",
+        "0390C4": "Capacity minus clamped value.",
+        "0390CB": "Do this subtraction even if the difference starts at zero.",
+        "0390CF": "Always exit to the partial empty writer, including a negative-eight remainder.",
+        "0390DD": "Each full empty record uses code $82."
+      }
+    },
+    {
+      "at": "0390E6",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Mandatory last empty record and top.",
+      "notes": {
+        "0390ED": "Final empty Y is 80 minus twice capacity. When no points remain, this position overlaps the preceding record.",
+        "039100": "Top Y is 64 minus twice capacity.",
+        "039108": "For ordinary capacities through 32, A=$84, N and C set, Z and V clear. X is the final byte displacement. Y, D, DBR and widths survive."
+      }
+    },
+    {
+      "at": "039109",
+      "m": 8,
+      "x": 16,
+      "count": 33,
+      "role": "Offset ten. Force the dedicated-slot update.",
+      "notes": {
+        "039115": "Set bit seven of $0CC8+$27.",
+        "039118": "Clear the player refresh bit without changing numeric HP.",
+        "039130": "Initialize the same sixteen records.",
+        "039152": "Continue into the dedicated check."
+      }
+    },
+    {
+      "at": "039155",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Offset twelve. Dedicated-slot check.",
+      "notes": {
+        "03915F": "Fixed capacity 32, independent of player capacity.",
+        "039165": "Select $0CEF.",
+        "039170": "A clean byte skips the meter writes."
+      }
+    },
+    {
+      "at": "039173",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Clamp and share the renderer.",
+      "notes": {
+        "03917B": "Write 32 on equality or excess.",
+        "03917E": "Both HP sources reach the same filled and empty loops."
+      }
+    },
+    {
+      "at": "039181",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Offset four, as used in the opening.",
+      "notes": {
+        "039186": "Hide eight Y bytes from $601D down to $6001.",
+        "039191": "Keep selector four."
+      }
+    },
+    {
+      "at": "039194",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Offset six reserves, offset eight returns directly.",
+      "notes": {
+        "03919C": "Reservation stays sixteen with companion four, A=4 and N/Z clear.",
+        "03919E": "A direct offset-eight return leaves the reservation and CX4 window alone."
+      }
+    },
+    {
+      "at": "03919F",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Weapon directory.",
+      "notes": {
+        "0391A1": "Clear B for wide TAX and later TAY.",
+        "0391A6": "Four reviewed byte displacements."
+      }
+    },
+    {
+      "at": "0391B1",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Offset zero. Check the selected weapon.",
+      "notes": {
+        "0391B4": "Y receives the full B:A. The dispatcher previously cleared B.",
+        "0391B9": "A zero selection sets the no-op selector six and leaves the adjacent tank byte untouched."
+      }
+    },
+    {
+      "at": "0391BD",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Ordinary weapon attribute.",
+      "notes": {
+        "0391BF": "Only offset $12 takes the distinct attribute.",
+        "0391C1": "Other nonzero inputs use $36."
+      }
+    },
+    {
+      "at": "0391C5",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Initialize nine records at X=24.",
+      "notes": {
+        "0391C5": "Offset $12 uses $34.",
+        "0391CE": "Mark the selected high byte for refresh. There is no independent ownership check.",
+        "0391D6": "Record zero starts at $601C, also the last addressable record in the first hide loop.",
+        "0391EC": "Nine four-byte records.",
+        "0391F8": "After the fixed record at Y=80, fall through to the conditional writer."
+      }
+    },
+    {
+      "at": "0391FB",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Offset two. Check the selected high byte.",
+      "notes": {
+        "0391FE": "This shorter path lacks the initial zero-selection guard.",
+        "0391FF": "Use $1FBA plus the byte offset without scaling. At zero this aliases the last tank.",
+        "039204": "No new records when clean."
+      }
+    },
+    {
+      "at": "039207",
+      "m": 8,
+      "x": 16,
+      "count": 28,
+      "role": "Weapon fill.",
+      "notes": {
+        "039207": "Six numeric bits, dropping both refresh and ownership.",
+        "03920B": "Clamp to 28.",
+        "03920F": "On equality or excess store $5C before drawing.",
+        "03921A": "Index from the second record.",
+        "03921F": "Zero skips additional fill.",
+        "039234": "One record for eight points."
+      }
+    },
+    {
+      "at": "03923D",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Partial weapon fill.",
+      "notes": {
+        "039244": "Same partial Y formula as HP.",
+        "03924C": "Filled record code."
+      }
+    },
+    {
+      "at": "039255",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Acknowledge the selected high byte and fill the deficit.",
+      "notes": {
+        "03925A": "Always set bit six after clearing bit seven. A synthetic unowned dirty entry becomes owned.",
+        "03925C": "The adjacent low fractional byte survives.",
+        "039266": "28 minus energy.",
+        "039271": "Include the mandatory final empty record as in the HP loop."
+      }
+    },
+    {
+      "at": "039288",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Weapon cap and common no-op.",
+      "notes": {
+        "03928F": "The last empty Y is always 24 after the clamp.",
+        "0392A2": "The top Y is eight.",
+        "0392AA": "Updated path returns A=$84, Y the equipped offset, X the final displacement, N/C set and Z/V clear. Offset six enters directly with its own dispatch flags."
+      }
+    },
+    {
+      "at": "0392AB",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Offset four, existing hide path.",
+      "notes": {
+        "0392B0": "Hide eight Y bytes from $603D down to $6021. The fixed first record at $601D is outside this loop.",
+        "0392BB": "Keep selector four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "HP table offset. Zero initialize, two refresh, four hide, six reserve, eight no-op, ten and twelve use the dedicated slot.",
+      "refs": [
+        "038FF0",
+        "039191"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Weapon offset. Zero initialize, two refresh, four hide, six no-op.",
+      "refs": [
+        "0391A2",
+        "0391B9",
+        "0392BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "HP low seven bits and refresh high bit. Initial dedicated setup clears that bit as well.",
+      "refs": [
+        "039011",
+        "039065",
+        "039077",
+        "0390BF",
+        "039118"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Player capacity, ordinarily 16 through 32.",
+      "refs": [
+        "039058",
+        "03906F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CEF",
+      "size": 1,
+      "meaning": "Dedicated-slot HP, fixed limit 32.",
+      "refs": [
+        "039115",
+        "03916B",
+        "03917B",
+        "0390BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped byte offset. Nonzero even values select inventory high bytes.",
+      "refs": [
+        "0391B1",
+        "0391FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBA+Y",
+      "size": 1,
+      "meaning": "Bit seven refresh, bit six ownership for weapons, low six energy points. The zero-offset alias requires particular care.",
+      "refs": [
+        "0391C9",
+        "0391CE",
+        "0391FF",
+        "03920F",
+        "03925C"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 3,
+      "meaning": "Remaining points, current Y, then clamped weapon energy.",
+      "refs": [
+        "03907A",
+        "03907E",
+        "0390C6",
+        "039214",
+        "039218",
+        "039261"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "HP capacity or weapon attribute during setup.",
+      "refs": [
+        "03905B",
+        "039161",
+        "0391C7"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Indirect HP pointer in the low mirror selected through DBR.",
+      "refs": [
+        "03905F",
+        "039063",
+        "039165",
+        "039169",
+        "0390BB",
+        "0390BF"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E4",
+      "size": 3,
+      "meaning": "Reservation word sixteen and companion byte four.",
+      "refs": [
+        "039007",
+        "039009",
+        "03900D",
+        "039196",
+        "03919C"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6000",
+      "size": 64,
+      "meaning": "Sixteen four-byte records. HP starts at byte zero and weapon setup starts at displacement $1C.",
+      "refs": [
+        "039029",
+        "03902E",
+        "039033",
+        "039038",
+        "0391D6",
+        "0391DB",
+        "0391E0",
+        "0391E5"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6200",
+      "size": 4,
+      "meaning": "Paired high control bits initialized to $AA in each byte.",
+      "refs": [
+        "039016",
+        "039021",
+        "03911D",
+        "039128"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038DA6",
+      "width": 2,
+      "bank": "03",
+      "target": "038FED",
+      "use": "038DA5",
+      "meaning": "HP selector."
+    },
+    {
+      "at": "038DA9",
+      "width": 2,
+      "bank": "03",
+      "target": "03919F",
+      "use": "038DA8",
+      "meaning": "Weapon selector."
+    },
+    {
+      "at": "038FF7",
+      "width": 2,
+      "bank": "03",
+      "target": "039005",
+      "use": "038FF4",
+      "meaning": "Player setup."
+    },
+    {
+      "at": "038FF9",
+      "width": 2,
+      "bank": "03",
+      "target": "03904E",
+      "use": "038FF4",
+      "meaning": "Player refresh."
+    },
+    {
+      "at": "038FFB",
+      "width": 2,
+      "bank": "03",
+      "target": "039181",
+      "use": "038FF4",
+      "meaning": "Hide."
+    },
+    {
+      "at": "038FFD",
+      "width": 2,
+      "bank": "03",
+      "target": "039194",
+      "use": "038FF4",
+      "meaning": "Reserve."
+    },
+    {
+      "at": "038FFF",
+      "width": 2,
+      "bank": "03",
+      "target": "03919E",
+      "use": "038FF4",
+      "meaning": "Return."
+    },
+    {
+      "at": "039001",
+      "width": 2,
+      "bank": "03",
+      "target": "039109",
+      "use": "038FF4",
+      "meaning": "Dedicated setup."
+    },
+    {
+      "at": "039003",
+      "width": 2,
+      "bank": "03",
+      "target": "039155",
+      "use": "038FF4",
+      "meaning": "Dedicated refresh."
+    },
+    {
+      "at": "0391A9",
+      "width": 2,
+      "bank": "03",
+      "target": "0391B1",
+      "use": "0391A6",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "0391AB",
+      "width": 2,
+      "bank": "03",
+      "target": "0391FB",
+      "use": "0391A6",
+      "meaning": "Refresh."
+    },
+    {
+      "at": "0391AD",
+      "width": 2,
+      "bank": "03",
+      "target": "0392AB",
+      "use": "0391A6",
+      "meaning": "Hide."
+    },
+    {
+      "at": "0391AF",
+      "width": 2,
+      "bank": "03",
+      "target": "0392AA",
+      "use": "0391A6",
+      "meaning": "Return."
+    },
+    {
+      "at": "03906B",
+      "width": 2,
+      "bank": "03",
+      "target": "039194",
+      "use": "03906A",
+      "meaning": "Clean player."
+    },
+    {
+      "at": "039171",
+      "width": 2,
+      "bank": "03",
+      "target": "039194",
+      "use": "039170",
+      "meaning": "Clean dedicated record."
+    },
+    {
+      "at": "03917F",
+      "width": 2,
+      "bank": "03",
+      "target": "03907A",
+      "use": "03917E",
+      "meaning": "Shared HP loop."
+    },
+    {
+      "at": "039205",
+      "width": 2,
+      "bank": "03",
+      "target": "0392AA",
+      "use": "039204",
+      "meaning": "Clean weapon."
+    }
+  ],
+  "gaps": [
+    "Regression. Check all legal player capacity and HP pairs plus marked excess, clean updates, both dedicated-slot modes, all six-bit energy values and both weapon attributes. For each live meter compare every Y and code write, including the redundant empty record. Verify zero selection at offsets zero and two separately.",
+    "PlayerHealthHUD and HealthHUD use two vertical units per point. WeaponEnergyHUD uses a 28-point projection. The managed display reads model state, while each CPU refresh can write the underlying HP or inventory byte. X2 also gates player refresh on bit seven at $00:D50E. The cross-revision probe shows X2 and X3 retaining selector four on hide, while X1 advances to six. The weapon high-byte bases differ by one between X2 ($1FB9) and X3 ($1FBA).",
+    "The alias at weapon offset zero under selector two and the synthesized unowned record are isolated contracts. Check selector changes around equips and pause return before assigning gameplay reachability. The CPU traces do not establish final object priority or visible overlap."
+  ]
+}

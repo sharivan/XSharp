@@ -11,10 +11,21 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 441,961 | 28.099% | +247,020 | 448,235 | 28.498% | +247,020 |
-| X2 | 1,572,864 | 476,497 | 30.295% | +247,991 | 491,835 | 31.270% | +247,006 |
-| X3 | 2,097,152 | 624,941 | 29.800% | +392,735 | 627,988 | 29.945% | +392,588 |
-| Total | 5,242,880 | 1,543,399 | 29.438% | +887,746 | 1,568,058 | 29.908% | +886,614 |
+| X1 | 1,572,864 | 995,153 | 63.270% | +800,212 | 1,001,427 | 63.669% | +800,212 |
+| X2 | 1,572,864 | 920,540 | 58.526% | +692,034 | 935,878 | 59.502% | +691,049 |
+| X3 | 2,097,152 | 1,186,437 | 56.574% | +954,231 | 1,189,484 | 56.719% | +954,084 |
+| Total | 5,242,880 | 3,102,130 | 59.168% | +2,446,477 | 3,126,789 | 59.639% | +2,445,345 |
+
+### Staging streams within the documented bytes
+
+The [worker audit](parity/native-resource-streams/README.md) separates selectors, control and reference bytes, and opaque literal or shared values. The opaque bytes have verified source boundaries and positions in staging memory. Their eventual use on screen remains separate. These columns already contribute to the union above. Repeated selectors on X3 do not duplicate input bytes.
+
+| Game | Directory bytes | Control and reference bytes | Opaque input bytes |
+| --- | ---: | ---: | ---: |
+| X1 | 845 | 89,976 | 465,297 |
+| X2 | 825 | 241,209 | 204,821 |
+| X3 | 1,105 | 296,676 | 261,516 |
+| Total | 2,775 | 627,861 | 931,634 |
 
 ### Semantic review
 
@@ -23,9 +34,9 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 347 | 72,659 | 163,960 | 8,935 | 9,167 | 1,674 | 47 |
-| X2 | 363 | 83,237 | 189,245 | 10,591 | 9,365 | 1,558 | 96 |
-| X3 | 356 | 85,611 | 192,647 | 11,105 | 9,150 | 1,899 | 116 |
-| Total | 1,066 | 241,507 | 545,852 | 30,631 | 27,682 | 5,131 | 259 |
+| X2 | 364 | 83,355 | 189,465 | 10,600 | 9,380 | 1,561 | 96 |
+| X3 | 367 | 86,844 | 195,196 | 11,236 | 9,277 | 1,939 | 103 |
+| Total | 1,078 | 242,858 | 548,621 | 30,771 | 27,824 | 5,174 | 246 |
 
 ### Isolated behavior and whole-scene parity
 

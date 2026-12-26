@@ -1,0 +1,314 @@
+{
+  "id": "x3-shared-00b297",
+  "game": "X3",
+  "title": "Resource-offset and actor-attribute reset before stage preparation",
+  "summary": "$00:B297 (headerless file offset $003297). Both byte-mode callers clear $7F:8000 through $7F:83FF in one descending loop. The first 512 bytes hold 256 staging words. Two further 256-byte arrays provide the tile-base low byte and companion flags read by actor initialization. Clearing this table does not visit existing actors. The caller at $8E54 then clears separate foreground arrays through $00:9101 (file $001101) and $00:90ED (file $0010ED). The stage caller at $A212 instead starts group $20 immediately. The reviewed callers use D zero and DBR=$06. The long stores in $B297 have neither dependency.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x1/x1-actor-08.md",
+    "EnemyExtractor/X3StageSpriteUploads.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00B297",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Clear 512 words.",
+      "notes": {
+        "00B297": "Save complete processor status.",
+        "00B29A": "Start at the last even byte displacement.",
+        "00B2A0": "Write the low then high byte of zero.",
+        "00B2A6": "Include displacement zero. X wraps to $FFFE on exit.",
+        "00B2A8": "Restore status including both widths. Incoming byte indexes truncate X to $FE."
+      }
+    },
+    {
+      "at": "00B2A9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return shown with byte widths.",
+      "notes": {
+        "00B2A9": "B:A=0, Y, D and DBR unchanged. No other WRAM reset follows by fallthrough."
+      }
+    },
+    {
+      "at": "008E4E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First setup path.",
+      "notes": {
+        "008E51": "Clear the two progression bytes before resetting the graphics tables.",
+        "008E54": "Clear the bank $7F tables.",
+        "008E57": "Then the first bank $7E layout.",
+        "008E5A": "Finally the first bank $7E scene-definition area."
+      }
+    },
+    {
+      "at": "009101",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Clear $7E:E800..EBFF.",
+      "notes": {
+        "009103": "Push $06 then $7E.",
+        "009106": "Select data bank $7E.",
+        "009107": "Clear 512 words in descending order.",
+        "00910F": "Proceed while the decremented word offset is nonnegative.",
+        "009111": "Select bank $06 explicitly. The resulting N and Z are both clear.",
+        "009114": "A survives, X=$FE, Y low survives and both widths are byte. C and V are unchanged."
+      }
+    },
+    {
+      "at": "0090ED",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Clear $7E:2800..A5FF.",
+      "notes": {
+        "0090EF": "Push $06 then $7E.",
+        "0090F2": "Select data bank $7E.",
+        "0090F3": "Clear 16128 words in descending order.",
+        "0090FB": "Proceed while the decremented word offset is nonnegative.",
+        "0090FD": "Select bank $06 explicitly. The resulting N and Z are both clear.",
+        "009100": "A survives, X=$FE, Y low survives and both widths are byte. C and V are unchanged."
+      }
+    },
+    {
+      "at": "00A204",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Ordinary stage path.",
+      "notes": {
+        "00A206": "Hide the weapon meter.",
+        "00A209": "Request player HP setup.",
+        "00A212": "Clear all three graphics arrays.",
+        "00A217": "Start the reviewed group $20 setup."
+      }
+    },
+    {
+      "at": "00B730",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Existing worker publication.",
+      "notes": {
+        "00B73D": "Twice the zero-extended resource ID.",
+        "00B745": "Publish the WRAM staging offset at that word index."
+      }
+    },
+    {
+      "at": "00B2DB",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Existing scattered-transfer service.",
+      "notes": {
+        "00B2EB": "Read the staging word for this ID.",
+        "00B2F8": "The $8000 destination bypasses transfers but still publishes a tile base."
+      }
+    },
+    {
+      "at": "00B3A8",
+      "m": 16,
+      "x": 16,
+      "count": 17,
+      "role": "Publish the second array.",
+      "notes": {
+        "00B3B0": "Read the destination word.",
+        "00B3B8": "Low byte of the destination shifted right four.",
+        "00B3BD": "Keep the remaining high byte separately."
+      }
+    },
+    {
+      "at": "00B266",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Publish the third array.",
+      "notes": {
+        "00B26B": "Undoubled resource ID.",
+        "00B270": "Publish the adjusted flags with bit five set."
+      }
+    },
+    {
+      "at": "00B280",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Fixed override on task completion.",
+      "notes": {
+        "00B282": "The reserved entry for ID $0A becomes four after processing the task."
+      }
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Example actor consumer.",
+      "notes": {
+        "02E160": "Take actor ID from the low byte.",
+        "02E16C": "Five times ID minus one, with subtraction performed before scaling."
+      }
+    },
+    {
+      "at": "02E172",
+      "m": 16,
+      "x": 16,
+      "count": 27,
+      "role": "Resolve and cache the attributes.",
+      "notes": {
+        "02E18E": "Load the animation set from the metadata row.",
+        "02E193": "The next byte is the resource ID. Actor $35 reads $8A from $06:E393.",
+        "02E19B": "Read the same two byte arrays as the earlier-title initializer at $82:8293.",
+        "02E19F": "Store the cached low part.",
+        "02E1A5": "Store the cached flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$8000",
+      "size": 512,
+      "meaning": "Staging word by twice the resource ID.",
+      "refs": [
+        "00B2A0",
+        "00B745",
+        "00B2EB"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8200",
+      "size": 256,
+      "meaning": "Low tile base by ID.",
+      "refs": [
+        "00B2A0",
+        "00B3B8",
+        "02E19B"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8300",
+      "size": 256,
+      "meaning": "Companion flags by ID, including the special $0A row.",
+      "refs": [
+        "00B2A0",
+        "00B270",
+        "00B282",
+        "02E1A1"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Cached flags. The reset never visits the actor copy.",
+      "refs": [
+        "02E1A5"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cached low tile base.",
+      "refs": [
+        "02E19F"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$E800",
+      "size": 1024,
+      "meaning": "Foreground layout bytes. The adjacent $EC00 background range survives this call.",
+      "refs": [
+        "009107",
+        "00910A"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$2800",
+      "size": 32256,
+      "meaning": "Foreground scene words, stopping immediately before $A600.",
+      "refs": [
+        "0090F3",
+        "0090F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008E55",
+      "width": 2,
+      "bank": "00",
+      "target": "00B297",
+      "use": "008E54",
+      "meaning": "Reset all three resource arrays."
+    },
+    {
+      "at": "008E58",
+      "width": 2,
+      "bank": "00",
+      "target": "009101",
+      "use": "008E57",
+      "meaning": "Clear foreground layout."
+    },
+    {
+      "at": "008E5B",
+      "width": 2,
+      "bank": "00",
+      "target": "0090ED",
+      "use": "008E5A",
+      "meaning": "Clear foreground scene definitions."
+    },
+    {
+      "at": "00A213",
+      "width": 2,
+      "bank": "00",
+      "target": "00B297",
+      "use": "00A212",
+      "meaning": "Reset all three resource arrays."
+    },
+    {
+      "at": "00A218",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A217",
+      "meaning": "Load group $20."
+    },
+    {
+      "at": "00A21B",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A21A",
+      "meaning": "Yield."
+    },
+    {
+      "at": "00B2F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3A8",
+      "use": "00B2F8",
+      "meaning": "Publish the low tile base."
+    }
+  ],
+  "gaps": [
+    "Regression. Check both M and index widths, guards at $7F:7FFF/$8400 and the exact 1,024 writes. Initialize actor $35 with nonzero resource flags, reset the tables and initialize a second record. Only the new record sees zeros. Compare the additional bank-$7E clears with the separate stage path.",
+    "X3StageSpriteUploads.Read enumerates upload records and JsonLevelLoader.SelectGraphics binds prepared layer sets. These local operations do not establish when existing actor caches acquire new attributes. Compare the last pre-reset and first post-reset slots before attributing a visible transition to these stores."
+  ]
+}

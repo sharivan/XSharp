@@ -1,6 +1,6 @@
 # X2 direct calls and jumps
 
-83,237 distinct instruction addresses covering 189,245 bytes, 10,591 pointer locations and 9,365 field descriptions. Descriptions can refer to the same field in different contexts.
+83,355 distinct instruction addresses covering 189,465 bytes, 10,600 pointer locations and 9,380 field descriptions. Descriptions can refer to the same field in different contexts.
 
 The first column gives the runtime destination. The middle column links to the review that contains the destination, when available. The final column links to the source instruction in one of its reviews. Addresses in RAM are mapped to their ROM sources only for the interrupt and cartridge service copies established at reset.
 
@@ -17,7 +17,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | [01:FC31](x2/x2-event-0a.md) | `01:DEE9` | [01:DEE8](x2/x2-service-01de92.md) (instruction) |
 | [01:FC4C](x2/x2-event-0a.md) | `01:DC9C` | [01:DC9B](x2/x2-intro-door.md) (table entry) |
 
-## Targets with a listing (1558)
+## Targets with a listing (1561)
 
 | Target | Reviews | Sites |
 | --- | --- | --- |
@@ -178,6 +178,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `08:DE4A` | [x2-event-05](x2/x2-event-05.md), [x2-event-07](x2/x2-event-07.md), [x2-event-0c](x2/x2-event-0c.md), [x2-event-0e](x2/x2-event-0e.md), [x2-event-11](x2/x2-event-11.md), [x2-event-12](x2/x2-event-12.md) | [01:FAF5](x2/x2-event-05.md), [03:F619](x2/x2-event-0e.md), [03:F6F9](x2/x2-event-0f.md), [04:DC20](x2/x2-event-07.md), [04:DC75](x2/x2-event-0c.md), [04:DD7B](x2/x2-event-11.md), [04:DDB4](x2/x2-event-12.md) |
 | `29:AC54` | [x2-pool-f653-34](x2/x2-pool-f653-34.md), [x2-pool-fa37-28](x2/x2-pool-fa37-28.md) | [29:A369](x2/x2-shared-02e7b4.md), [29:A48A](x2/x2-pool-fa37-28.md), [29:A532](x2/x2-pool-fa37-28.md), [29:A561](x2/x2-pool-fa37-28.md), [29:A584](x2/x2-pool-fa37-28.md), [29:A901](x2/x2-pool-f653-34.md), [29:AB40](x2/x2-pool-fa37-28.md) |
 | `29:C5C9` | [x2-pool-fa37-2e](x2/x2-pool-fa37-2e.md) | [29:BB97](x2/x2-pool-fa37-2e.md), [29:BE65](x2/x2-pool-fa37-2e.md), [29:C06A](x2/x2-pool-fa37-2e.md), [29:C083](x2/x2-pool-fa37-2e.md), [29:C68E](x2/x2-pool-fa37-2e.md), [29:C6B1](x2/x2-pool-fa37-2e.md), [29:C6D1](x2/x2-pool-fa37-2e.md) |
+| `00:8157` | [x2-boot-scheduler](x2/x2-boot-scheduler.md), [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-0085f7](x2/x2-shared-0085f7.md), [x2-shared-008619](x2/x2-shared-008619.md), [x2-shared-008641](x2/x2-shared-008641.md), [x2-shared-00ea07](x2/x2-shared-00ea07.md) | [00:8650](x2/x2-shared-0081bd.md), [00:8662](x2/x2-shared-0081bd.md), [00:93A5](x2/x2-shared-0081bd.md), [00:ADC6](x2/x2-service-00da22.md), [00:B344](x2/x2-resource-worker.md), [00:E84E](x2/x2-shared-00ea07.md) |
 | `02:E7A1` | [x2-shared-02e7b4](x2/x2-shared-02e7b4.md) | [02:E6F0](x2/x2-shared-02e7b4.md), [02:E709](x2/x2-shared-02e7b4.md), [02:E72E](x2/x2-shared-02e7b4.md), [02:E756](x2/x2-shared-02e7b4.md), [02:E76D](x2/x2-shared-02e7b4.md), [02:E790](x2/x2-shared-02e7b4.md) |
 | `03:B650` | [x2-shared-03b650](x2/x2-shared-03b650.md) | [03:AC46](x2/x2-shared-03b650.md), [03:AD2A](x2/x2-shared-03b650.md), [03:AD73](x2/x2-shared-03b650.md), [03:AE2E](x2/x2-shared-03b650.md), [03:AF10](x2/x2-pool-fa37-22.md), [03:B010](x2/x2-pool-fa37-22.md) |
 | `03:C150` | [x2-actor-3c](x2/x2-actor-3c.md) | [03:BE85](x2/x2-actor-3c.md), [03:BEEC](x2/x2-actor-3c.md), [03:BF0E](x2/x2-actor-3c.md), [03:BF3F](x2/x2-actor-3c.md), [03:BF91](x2/x2-actor-3c.md), [03:BFA8](x2/x2-actor-3c.md) |
@@ -206,7 +207,6 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `29:A28B` | [x2-pool-fa37-25](x2/x2-pool-fa37-25.md), [x2-pool-fa37-26](x2/x2-pool-fa37-26.md), [x2-pool-fa37-27](x2/x2-pool-fa37-27.md) | [29:9B78](x2/x2-pool-fa37-27.md), [29:9BCD](x2/x2-pool-fa37-27.md), [29:9CE9](x2/x2-pool-fa37-25.md), [29:9D04](x2/x2-pool-fa37-26.md), [29:A098](x2/x2-pool-fa37-25.md), [29:A230](x2/x2-pool-fa37-26.md) |
 | `29:C60D` | [x2-pool-f653-3f](x2/x2-pool-f653-3f.md), [x2-pool-fa37-2e](x2/x2-pool-fa37-2e.md), [x2-shared-02e7b4](x2/x2-shared-02e7b4.md) | [29:C030](x2/x2-pool-f653-3f.md), [29:C11D](x2/x2-pool-f653-3f.md), [29:C649](x2/x2-pool-f653-3f.md), [29:C668](x2/x2-pool-f653-3f.md), [29:C7B5](x2/x2-pool-f653-3f.md), [2A:EA03](x2/x2-pool-f653-3f.md) |
 | `2A:CAF4` | [x2-shared-2acaef](x2/x2-shared-2acaef.md) | [2A:C90F](x2/x2-shared-2acaef.md), [2A:C935](x2/x2-shared-2acaef.md), [2A:C95B](x2/x2-shared-2acaef.md), [2A:C983](x2/x2-shared-2acaef.md), [2A:C998](x2/x2-shared-2acaef.md), [2A:C9BC](x2/x2-shared-2acaef.md) |
-| `00:8157` | [x2-boot-scheduler](x2/x2-boot-scheduler.md), [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-0085f7](x2/x2-shared-0085f7.md), [x2-shared-008619](x2/x2-shared-008619.md), [x2-shared-008641](x2/x2-shared-008641.md), [x2-shared-00ea07](x2/x2-shared-00ea07.md) | [00:8650](x2/x2-shared-0081bd.md), [00:8662](x2/x2-shared-0081bd.md), [00:93A5](x2/x2-shared-0081bd.md), [00:ADC6](x2/x2-service-00da22.md), [00:E84E](x2/x2-shared-00ea07.md) |
 | `00:81AC` | [x2-boss-damage](x2/x2-boss-damage.md), [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-008641](x2/x2-shared-008641.md) | [00:9CE4](x2/x2-additional-checkpoints-12.md), [01:E0D7](x2/x2-pool-f59a-07.md), [07:8223](x2/x2-shared-00885b.md), [2A:C01D](x2/x2-actor-4b.md), [2A:D8BE](x2/x2-shared-02e7b4.md) |
 | `00:84F5` | [x2-shared-0084f5](x2/x2-shared-0084f5.md) | [00:8274](x2/x2-shared-0084f5.md), [00:8375](x2/x2-shared-0084f5.md), [00:8C22](x2/x2-additional-checkpoints-06.md), [00:EC19](x2/x2-shared-0084f5.md), [00:EC33](x2/x2-shared-0084f5.md) |
 | `00:8641` | [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-0085f7](x2/x2-shared-0085f7.md), [x2-shared-008641](x2/x2-shared-008641.md) | [00:897B](x2/x2-additional-checkpoints-00.md), [00:914C](x2/x2-actor-6c.md), [00:98B4](x2/x2-shared-0085f7.md), [00:9B97](x2/x2-additional-checkpoints-03.md), [00:9CEC](x2/x2-additional-checkpoints-12.md) |
@@ -431,6 +431,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `2A:FA12` | [x2-pool-f653-14](x2/x2-pool-f653-14.md) | [2A:F6E6](x2/x2-pool-f653-14.md), [2A:F70E](x2/x2-pool-f653-14.md), [2A:F879](x2/x2-pool-f653-14.md) |
 | `7E:2689` | [x2-service-7e2686](x2/x2-service-7e2686.md) | [02:D420](x2/x2-actor-6c.md), [08:CAA8](x2/x2-service-7e2686.md), [08:CABF](x2/x2-shared-08ca5c.md) |
 | `00:8036` | [x2-actor-0e](x2/x2-actor-0e.md), [x2-actor-4c](x2/x2-actor-4c.md), [x2-actor-59](x2/x2-actor-59.md), [x2-actor-61](x2/x2-actor-61.md), [x2-actor-blecker-spotlight](x2/x2-actor-blecker-spotlight.md), [x2-actor-crash-roader](x2/x2-actor-crash-roader.md), [x2-actor-disk-boy08](x2/x2-actor-disk-boy08.md), [x2-actor-gas-pipe](x2/x2-actor-gas-pipe.md), [x2-actor-sabottein](x2/x2-actor-sabottein.md), [x2-actor-scrambler](x2/x2-actor-scrambler.md), [x2-actor-tiranos](x2/x2-actor-tiranos.md), [x2-boot-scheduler](x2/x2-boot-scheduler.md), [x2-dynamic-trigger](x2/x2-dynamic-trigger.md), [x2-event-0e](x2/x2-event-0e.md), [x2-event-11](x2/x2-event-11.md), [x2-event-12](x2/x2-event-12.md), [x2-magna-centipede](x2/x2-magna-centipede.md), [x2-player-states](x2/x2-player-states.md), [x2-pool-f59a-0f](x2/x2-pool-f59a-0f.md), [x2-pool-f653-1f](x2/x2-pool-f653-1f.md), [x2-pool-f653-2d](x2/x2-pool-f653-2d.md), [x2-pool-f653-3d](x2/x2-pool-f653-3d.md), [x2-pool-f90d-14](x2/x2-pool-f90d-14.md), [x2-pool-f90d-17](x2/x2-pool-f90d-17.md), [x2-pool-f90d-19](x2/x2-pool-f90d-19.md), [x2-pool-fa37-16](x2/x2-pool-fa37-16.md), [x2-pool-fa37-28](x2/x2-pool-fa37-28.md), [x2-pool-fa37-2b](x2/x2-pool-fa37-2b.md), [x2-service-00da22](x2/x2-service-00da22.md), [x2-service-018011](x2/x2-service-018011.md), [x2-service-01892b](x2/x2-service-01892b.md), [x2-service-07d081](x2/x2-service-07d081.md), [x2-service-08b9c8](x2/x2-service-08b9c8.md), [x2-service-08ba64](x2/x2-service-08ba64.md), [x2-service-7e219d](x2/x2-service-7e219d.md), [x2-shared-00859d](x2/x2-shared-00859d.md), [x2-shared-0085f7](x2/x2-shared-0085f7.md), [x2-shared-008619](x2/x2-shared-008619.md), [x2-shared-008707](x2/x2-shared-008707.md), [x2-shared-0087fc](x2/x2-shared-0087fc.md), [x2-shared-00c96c](x2/x2-shared-00c96c.md), [x2-shared-018139](x2/x2-shared-018139.md), [x2-shared-0481c1](x2/x2-shared-0481c1.md), [x2-shared-08df21](x2/x2-shared-08df21.md), [x2-shared-2ada71](x2/x2-shared-2ada71.md), [x2-stage-select](x2/x2-stage-select.md), [x2-wheel-gator](x2/x2-wheel-gator.md) | [00:9A02](x2/x2-additional-checkpoints-03.md), [01:E071](x2/x2-pool-f59a-07.md) |
+| `00:8184` | [x2-shared-0081bd](x2/x2-shared-0081bd.md) | [00:B290](x2/x2-resource-worker.md), [00:B30B](x2/x2-resource-worker.md) |
 | `00:8363` | [x2-shared-0084f5](x2/x2-shared-0084f5.md) | [00:82ED](x2/x2-shared-0084f5.md), [00:831D](x2/x2-shared-0084f5.md) |
 | `00:8653` | [x2-shared-0081bd](x2/x2-shared-0081bd.md), [x2-shared-008619](x2/x2-shared-008619.md), [x2-shared-008641](x2/x2-shared-008641.md) | [00:898C](x2/x2-additional-checkpoints-00.md), [00:91ED](x2/x2-shared-0084ef.md) |
 | `00:8815` | [x2-additional-checkpoints-00](x2/x2-additional-checkpoints-00.md), [x2-shared-0081bd](x2/x2-shared-0081bd.md) | [00:835C](x2/x2-additional-checkpoints-00.md), [00:9B52](x2/x2-shared-0085f7.md) |
@@ -449,6 +450,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `00:AD1C` | [x2-event-15](x2/x2-event-15.md), [x2-fortress-boss](x2/x2-fortress-boss.md), [x2-service-00da22](x2/x2-service-00da22.md) | [00:AD18](x2/x2-event-15.md), [00:BA5D](x2/x2-shared-018139.md) |
 | `00:AEE4` | [x2-service-00da22](x2/x2-service-00da22.md) | [00:AE34](x2/x2-service-00da22.md), [00:AE4E](x2/x2-service-00da22.md) |
 | `00:B1B2` | [x2-dynamic-trigger](x2/x2-dynamic-trigger.md), [x2-event-15](x2/x2-event-15.md), [x2-shared-07a3c4](x2/x2-shared-07a3c4.md) | [00:9F2A](x2/x2-additional-checkpoints-00.md), [00:B1AD](x2/x2-dynamic-trigger.md) |
+| `00:B28B` | [x2-resource-worker](x2/x2-resource-worker.md) | [00:B314](x2/x2-resource-worker.md), [00:B337](x2/x2-resource-worker.md) |
 | `00:B347` | [x2-shared-00b347](x2/x2-shared-00b347.md) | [00:9E85](x2/x2-additional-checkpoints-00.md), [00:C487](x2/x2-shared-00b347.md) |
 | `00:B36E` | [x2-additional-checkpoints-07](x2/x2-additional-checkpoints-07.md), [x2-shared-00b347](x2/x2-shared-00b347.md) | [00:B35A](x2/x2-additional-checkpoints-07.md), [00:B35F](x2/x2-additional-checkpoints-07.md) |
 | `00:B8CD` | [x2-service-08cb60](x2/x2-service-08cb60.md) | [00:B885](x2/x2-service-08cb60.md), [00:B8C8](x2/x2-service-08cb60.md) |
@@ -756,6 +758,7 @@ These instructions encode destinations inside other reviewed instructions or tab
 | `00:AE51` | [x2-service-00da22](x2/x2-service-00da22.md) | [00:AED1](x2/x2-service-00da22.md) |
 | `00:B0E1` | [x2-event-15](x2/x2-event-15.md) | [01:FDDA](x2/x2-event-15.md) |
 | `00:B0E5` | [x2-event-15](x2/x2-event-15.md) | [00:B0E1](x2/x2-event-15.md) |
+| `00:B2A7` | [x2-resource-worker](x2/x2-resource-worker.md) | [00:B334](x2/x2-resource-worker.md) |
 | `00:B383` | [x2-shared-00b441](x2/x2-shared-00b441.md) | [00:E05C](x2/x2-shared-00b441.md) |
 | `00:B3A9` | [x2-shared-00b3a9](x2/x2-shared-00b3a9.md) | [00:DE04](x2/x2-camera-scroll.md) |
 | `00:B3B7` | [x2-shared-00b3a9](x2/x2-shared-00b3a9.md) | [00:DEF9](x2/x2-event-0c.md) |
