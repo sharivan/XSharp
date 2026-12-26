@@ -1,0 +1,601 @@
+{
+  "id": "x3-shared-048d6d",
+  "game": "X3",
+  "title": "Pause request $76, exchanging X and Zero during the two animations",
+  "summary": "$04:8D6D (headerless file offset $020D6D). The pause program writes the requested character to $1FFF before the active player changes. With action $76 already posted, count the first $04:8000 visit as t=0. The outgoing script ends at t=7. This is where the player changes identity and HP. The incoming body and collision record change at t=37 and movement resumes through the grounded or airborne exit at t=44. All times refer to CPU handler visits in the USA revision.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00cf2e.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-shared-048e49.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "XSharp/Engine/Players/PauseMenuProfile.cs",
+    "XSharp/Engine/Players/PauseMenuPageFlow.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action edge after the menu request",
+      "notes": {
+        "04823F": "D=$09D8, DBR=$06, M=X=8, binary arithmetic. The earlier $00:CA71 stored action $76 and cleared phase +$03 and pending +$A3.",
+        "048241": "The JSR stacks the continuation at $04:8244. The phase dispatch below reuses this frame."
+      }
+    },
+    {
+      "at": "048D6D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Even phase offset in the program bank",
+      "notes": {
+        "048D6D": "Use the byte index directly. No masking or range check.",
+        "048D6F": "JMP through four words in bank $04. Phase zero starts on the same player pass."
+      }
+    },
+    {
+      "at": "048D7A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Phase 0. Acquire gates and clear selected slots",
+      "notes": {
+        "048D7A": "Advance by two. The four INC operations through $8D81 affect three distinct bytes.",
+        "048D86": "Set the temporary display state to 4 until the new body appears.",
+        "048D89": "This entry writes scratch word 1. The shared cleanup therefore bypasses STZ $1F45 at $04:D565.",
+        "048D8D": "Clear the charging fields and submit command $03.",
+        "048D91": "Refresh the outgoing character palette before the animation.",
+        "048D96": "Fall through to the six INCs at $8D98..$8DA7 in x3-event-dispatch. They include the restricted event sweep gate $1F2A."
+      }
+    },
+    {
+      "at": "048DAA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Start the outgoing animation after acquiring all six scheduler gates",
+      "notes": {
+        "048DAA": "Current +$B6 still selects the old body. X reads equipment bit 0 for assembly $00 or $18. Zero uses $4A.",
+        "048DAF": "Record $7F in +$AD and start $3F:CEA6. The six durations 1,1,1,1,1,2 precede the sign marker."
+      }
+    },
+    {
+      "at": "048DB2",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Phase 2. Wait on N, exchange identity and ownership, then restore X if selected",
+      "notes": {
+        "048DB2": "Advance the player script before reading its flags.",
+        "048DB7": "BPL ends the visit until +$0F has bit 7. The t=7 record is $3F:CEB8.",
+        "048DBD": "Clear +$0E while the outgoing body is absent. There is no script tick during phase 4.",
+        "048DC1": "Set 30. The first DEC will run next visit.",
+        "048DC5": "Clear only bit 1 in +$B6 using TRB. The old bit result in Z is discarded.",
+        "048DCC": "Merge only the requested bit from $1FFF. $04:8DCE then reads the entire resulting byte.",
+        "048DD1": "Y is $5A for X and $5C for Zero when +$B6 is a legal selector. Other bits would also affect the sum.",
+        "048DD4": "DBR=$06. Directory words at $06:9807 and $06:9809 select $9A9D and $9AB3, three commands each.",
+        "048DD8": "Force both widths to 8 before the HP path. Z below tests the entire selector.",
+        "048DE0": "X restores the saved HP verbatim. No clamp follows the maximum calculation here.",
+        "048DE2": "The helper rotates the heart mask eight times. $1FD2 becomes 16 plus twice the population count of $1FD4.",
+        "048DE6": "Skip all Zero-side stores. This branch does not clear $1FE1 bit 0."
+      }
+    },
+    {
+      "at": "048DE8",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Nonzero identity. Save X and set the incoming HP to 28",
+      "notes": {
+        "048DEA": "Save the outgoing HP in the player record itself.",
+        "048DEE": "Set both maximum and current HP to $1C.",
+        "048DF5": "Set $1FE1 bit 0 without clearing any other bit.",
+        "048DF8": "Also reached without a change if the outgoing sign bit was clear."
+      }
+    },
+    {
+      "at": "048DF9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase 4. Predecrement the byte counter",
+      "notes": {
+        "048DF9": "At t=8 the value becomes 29. At t=36 it is 1. A synthetic zero wraps to 255.",
+        "048DFB": "Z enters the new body path on the thirtieth DEC at t=37."
+      }
+    },
+    {
+      "at": "048DFE",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Publish the incoming character and prepare its Y displacement",
+      "notes": {
+        "048DFE": "Advance phase to 6.",
+        "048E02": "The earlier STZ makes this 1 in the observed path.",
+        "048E04": "Clear the selected weapon before refreshing the palette.",
+        "048E0C": "Recompute +$20 from the new identity. X receives $B404 and Zero $B40E.",
+        "048E11": "Start $7E at $3F:CE8F. Its six durations are 2,1,1,1,1,1.",
+        "048E14": "M=16, X=8. Read +$B6 and the adjacent byte, then mask to bit 1.",
+        "048E1D": "X shifts four integer pixels down."
+      }
+    },
+    {
+      "at": "048E22",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Zero displacement",
+      "notes": {
+        "048E22": "Signed minus four, also in integer pixels."
+      }
+    },
+    {
+      "at": "048E25",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Apply the offset modulo 65536 and release the display state",
+      "notes": {
+        "048E25": "Both branches reach this CLC, so the arithmetic has no incoming carry.",
+        "048E28": "The fractional byte at +$07 is outside the store.",
+        "048E2B": "Write the new Y minus one to +$24, including wrap.",
+        "048E2D": "Back to byte operations.",
+        "048E36": "Submit command $10 and fall through to $04:8E3A in x3-shared-048e49 to refresh the character row at $0460."
+      }
+    },
+    {
+      "at": "048E4D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Phase 6. Wait on the second sign marker",
+      "notes": {
+        "048E4D": "Advance before testing, as on the outgoing side.",
+        "048E52": "N from +$0F becomes set at $3F:CEA1 on t=44. Earlier visits return with the scheduler gates held."
+      }
+    },
+    {
+      "at": "048E55",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Release local counters and the two menu gates",
+      "notes": {
+        "048E57": "The decrement does not restore a nonzero baseline permanently. A later STZ clears this byte.",
+        "048E5C": "Fall through to the six DECs at $8E5F..$8E6E in x3-event-dispatch."
+      }
+    },
+    {
+      "at": "048E71",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Release after the six scheduler counters",
+      "notes": {
+        "048E73": "Force +$6E to zero even if the caller entered with a nonzero value.",
+        "048E75": "At $04:800E..$04:8012 the player pass formed this contact byte from +$2B OR +$2C.",
+        "048E79": "BIT immediate tests only bit 2 for the Z branch.",
+        "048E7B": "Grounded path clears action, phase, +$55 and +$2F."
+      }
+    },
+    {
+      "at": "048E7E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Airborne exit",
+      "notes": {
+        "048E7E": "Select action $08, clear phase and write +$2F=$08. Both exits tail into an RTS to $04:8244."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action. The page posts $76, whose two final tails choose $00 or $08.",
+      "refs": [
+        "04823F",
+        "048E7B",
+        "048E7E"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase offset 0, 2, 4, 6. INC twice per transition. The final tail clears it.",
+      "refs": [
+        "048D6D",
+        "048D7A",
+        "048DB9",
+        "048DFE"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, plus four for incoming X or minus four for incoming Zero.",
+      "refs": [
+        "048E26",
+        "048E28"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Body enable byte. Normally 1, zero during the thirty-visit interval.",
+      "refs": [
+        "048DBD",
+        "048E02"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags byte. Bit 7 ends either script before its $FF duration counts down.",
+      "refs": [
+        "048DB5",
+        "048E50"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script offset in bank $3F. Assembly IDs $00 and $18 share base $CB64. ID $4A uses $CC74. Both directories resolve selectors $7F and $7E to the same two records.",
+      "refs": [
+        "048DAF",
+        "048E11"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Standing contact descriptor in DBR, selected by $04:B645.",
+      "refs": [
+        "048E0C"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Reference Y set to the adjusted integer minus one.",
+      "refs": [
+        "048E2B"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current HP. Saved or restored on the first sign marker before the new collision record.",
+      "refs": [
+        "048DE0",
+        "048DE8",
+        "048DF1"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Current weapon. The new body selects index zero before palette refresh.",
+      "refs": [
+        "048E04",
+        "048E09"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Hidden interval in visits, initialized to 30 after the first marker.",
+      "refs": [
+        "048DC1",
+        "048DF9"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Current merged contacts, bit 2 selects grounded return.",
+      "refs": [
+        "048E75",
+        "048E77"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Lock byte. Increment, decrement and finally clear irrespective of initial value.",
+      "refs": [
+        "048D96",
+        "048E57",
+        "048E73"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$7C",
+      "size": 1,
+      "meaning": "Separate counter restored by one decrement on the normal release path.",
+      "refs": [
+        "048D94",
+        "048E55"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$B6",
+      "size": 1,
+      "meaning": "Live character selector at $0A8E. Legal values in these tests are 0 and 2. Only bit 1 is replaced.",
+      "refs": [
+        "048DC5",
+        "048DCC",
+        "048DDA",
+        "048E16"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$BD",
+      "size": 1,
+      "meaning": "Saved X HP retained across the return to X.",
+      "refs": [
+        "048DDE",
+        "048DEA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "Temporary state set to four until the body returns.",
+      "refs": [
+        "048D86",
+        "048E31"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Acquired before selective cleanup. The $04:D4BF entry preserves this byte.",
+      "refs": [
+        "048D81",
+        "048D89",
+        "048E59"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Independent byte held across both scripts and the gap.",
+      "refs": [
+        "048D7E",
+        "048E5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Maximum HP. Zero gets 28 and X uses the heart mask at $1FD4.",
+      "refs": [
+        "048DEE",
+        "048DE2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Bit zero is set when installing Zero. Further use is outside this handler.",
+      "refs": [
+        "048DF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FFF",
+      "size": 1,
+      "meaning": "Requested bit 1, toggled by the pause countdown. The handler samples it at the outgoing sign marker.",
+      "refs": [
+        "048DC7",
+        "048DCA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0482C1",
+      "width": 2,
+      "bank": "04",
+      "target": "048D6D",
+      "use": "048241",
+      "meaning": "Action $76 word at $824B+$76."
+    },
+    {
+      "at": "048D72",
+      "width": 2,
+      "bank": "04",
+      "target": "048D7A",
+      "use": "048D6F",
+      "meaning": "Begin outgoing script."
+    },
+    {
+      "at": "048D74",
+      "width": 2,
+      "bank": "04",
+      "target": "048DB2",
+      "use": "048D6F",
+      "meaning": "First animation end and identity transfer."
+    },
+    {
+      "at": "048D76",
+      "width": 2,
+      "bank": "04",
+      "target": "048DF9",
+      "use": "048D6F",
+      "meaning": "Hidden interval and adjusted Y."
+    },
+    {
+      "at": "048D78",
+      "width": 2,
+      "bank": "04",
+      "target": "048E4D",
+      "use": "048D6F",
+      "meaning": "Second animation end and release."
+    },
+    {
+      "at": "048D8A",
+      "width": 3,
+      "target": "04D4BF",
+      "use": "048D89",
+      "meaning": "Clear selected slot groups, preserving $1F45."
+    },
+    {
+      "at": "048D8E",
+      "width": 3,
+      "target": "048E81",
+      "use": "048D8D",
+      "meaning": "Clear charging state."
+    },
+    {
+      "at": "048D92",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "048D91",
+      "meaning": "Palette for old body."
+    },
+    {
+      "at": "048DAB",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "048DAA",
+      "meaning": "Outgoing assembly."
+    },
+    {
+      "at": "048DB0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048DAF",
+      "meaning": "Set selector $7F, then initialize."
+    },
+    {
+      "at": "048DB3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "048DB2",
+      "meaning": "First script clock."
+    },
+    {
+      "at": "048DD5",
+      "width": 3,
+      "target": "00872F",
+      "use": "048DD4",
+      "meaning": "Directory $06:97AD plus Y."
+    },
+    {
+      "at": "048DE3",
+      "width": 3,
+      "target": "04DBA6",
+      "use": "048DE2",
+      "meaning": "Heart-mask maximum."
+    },
+    {
+      "at": "048E07",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "048E06",
+      "meaning": "Incoming assembly."
+    },
+    {
+      "at": "048E0A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "048E09",
+      "meaning": "Incoming palette."
+    },
+    {
+      "at": "048E0D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "048E0C",
+      "meaning": "Standing contact descriptor."
+    },
+    {
+      "at": "048E12",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048E11",
+      "meaning": "Set selector $7E, then initialize."
+    },
+    {
+      "at": "048E37",
+      "width": 3,
+      "target": "01802B",
+      "use": "048E36",
+      "meaning": "Submit command $10."
+    },
+    {
+      "at": "048E4E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "048E4D",
+      "meaning": "Second script clock."
+    },
+    {
+      "at": "048E7C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "048E7B",
+      "meaning": "Grounded state reset."
+    },
+    {
+      "at": "048E7F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "048E7E",
+      "meaning": "Falling state."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_character_swap.py prepares page 8 with selector 0. Mapped bit $10 posts $00:E624 for message $2D from X or $2E from Zero. Selector 4 and a missing press block it. Timed page $10 posts $2F without a press. With bit $80 held at each scheduler grant, the isolated task retires after 17, 20 and 22 grants respectively. The first free page visit loads 60. Sixty more active visits toggle $1FFF bit 1 and request $76. Page closure and intervening resource loads are omitted. The player tests begin directly at $04:8000 with output cursors reset and supplied contact.",
+    "At t=7 both transfers publish three $80 queue entries for VRAM words $6860, $6960 and $6FB0, lengths 64, 64 and 128 bytes. The source base is $2C:8C00 for X and $2C:8D00 for Zero, at offsets $20, $E0 and $60. The tests check queue metadata only. Palette display, actor scheduling, controller availability and video time remain unmeasured.",
+    "XSharp PauseMenuProfile.ZeroSelectionEnabled is false. PauseMenuPageFlow supplies optional extension pages and its stock X3 profile has no selectable Zero page. The ROM timeline is a reference for future character support. Separate the requested selector, active identity, HP transfer and collision change. This is a source comparison without a managed Zero controller run or an equivalent X1 or X2 handoff."
+  ]
+}

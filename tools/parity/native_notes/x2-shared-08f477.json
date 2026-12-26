@@ -1,0 +1,366 @@
+{
+  "id": "x2-shared-08f477",
+  "title": "Overdrive Ostrich palette save, combat prepass and recoil exception",
+  "game": "X2",
+  "summary": "Entry `$08:F477` at file offset `$047477` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. M8 X8 on each entry. The introduction masks +$11 to save +$33. Every combat visit restores that selector before the action dispatch. After the weapon receiver the active timer uses global clock bit one except during recoil, which still consumes visits. Both actions restore the saved palette when the decrement reaches zero. Defeat clears +$33 for a different lifetime.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "tools/parity/test_x2_bank07_08_crab_ostrich.py"
+  ],
+  "gaps": [
+    "Set $7F:834D=$E7 for the type-three resource key in $06:A3B5 and camera (6056,812). From $08:E79D to $08:E7FE the group is $49, attribute $A7, saved mask six, origin (5928,940), shape $CF06, initial duration 20 and +$17=$80 after animation $0C is selected. The hit and carry timers are cleared. A sentinel $B3 in +$36 survives these instructions. Bulk resets and later action writes have separate lifetimes.",
+    "Regression palette_samples uses event 99 at (6184,908), 24 HP, facing left with attribute $A7 and saved mask six. The aligned uncharged buster leaves $97, action four and timer 59. Clocks 0..3 yield $A7,$A7,$A1,$A1. Column seven instead leaves $95, recoil two and 59 with $A7 on all four clocks. Subsequent recoil code at $08:F01F and $08:F051 can itself install bits $0C. A single remaining visit restores $06 even then.",
+    "OverdriveOstrich calls MakeBlinking(60) for a surviving hit outside recoil. Boss.OnBlink toggles a palette on even blink ages. Check shifted global clocks and Crystal Hunter interruption independently. An equal cooldown in OverdriveOstrichControl.Advance alone cannot establish the phase or the rendered colors. Bubble Crab at $07:CA70 tests the same frame bit without a recoil gate."
+  ],
+  "blocks": [
+    {
+      "at": "08E79D",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the introduction after resource admission.",
+      "notes": {
+        "08E79D": "Resolve the type-three group and attributes from ID $35.",
+        "08E7A1": "Return to the active top-level entry.",
+        "08E7A5": "Start action six with nested offset zero.",
+        "08E7AB": "Keep only OBJ palette bits one through three.",
+        "08E7AD": "Save them across animation and damage callbacks.",
+        "08E7B1": "Contact damage four.",
+        "08E7B3": "Clear the health byte before the fill sequence.",
+        "08E7B5": "Clear the byte countdown. This leaves its upper neighbor intact.",
+        "08E7B7": "Reset two local control bytes.",
+        "08E7BD": "Initialize +$3E to the all-ones sentinel.",
+        "08E7C1": "Use presentation class four.",
+        "08E7C3": "Clear the receiver inhibit.",
+        "08E7C5": "No pending player carry.",
+        "08E7C9": "Start with every damage-row bit enabled.",
+        "08E7CB": "Widen A while retaining byte indices.",
+        "08E7D1": "Subtract 128 from camera X with carry set.",
+        "08E7D4": "Replace integer X without changing +$04.",
+        "08E7DA": "Add 128 to camera Y with carry clear.",
+        "08E7DD": "Replace integer Y without changing +$07.",
+        "08E7DF": "Clear both velocity words.",
+        "08E7E6": "Clear facing bit six without changing the adjacent presentation class.",
+        "08E7EB": "Install the standing contact descriptor.",
+        "08E7ED": "Restore byte widths.",
+        "08E7F1": "Store two to absolute $00CF, independent of D.",
+        "08E7F6": "Select animation $0C for the new group.",
+        "08E7FC": "Store 20 before the introduction dispatch at $E7FE."
+      }
+    },
+    {
+      "at": "08E97D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Combat entry before the indexed action call.",
+      "notes": {
+        "08E97D": "Inhibit the receiver if the player already has zero low-seven HP.",
+        "08E983": "Drop the old palette only.",
+        "08E985": "Merge the saved selector.",
+        "08E987": "Publish before $08:E989 reads the action."
+      }
+    },
+    {
+      "at": "08EA1B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Incoming call from the surviving receiver tail.",
+      "notes": {
+        "08EA1B": "Apply timer and palette effects before $08:EA1E submits the body."
+      }
+    },
+    {
+      "at": "08F477",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the hit countdown, respecting the recoil palette.",
+      "notes": {
+        "08F477": "Load the timer after the weapon check.",
+        "08F479": "A zero count preserves the current selector.",
+        "08F47D": "Compare the action byte with recoil.",
+        "08F47F": "Recoil skips the clock and first restore.",
+        "08F483": "Retain bits zero and four through seven.",
+        "08F485": "Restore the saved mask.",
+        "08F489": "Read the global clock.",
+        "08F48D": "Carry now holds original bit one.",
+        "08F48E": "Clear carry leaves the selector visible.",
+        "08F492": "Clear bits $0E when carry is set.",
+        "08F494": "Decrement on all active paths.",
+        "08F496": "Nonzero keeps the current phase until the next body visit.",
+        "08F49C": "Reapply the saved selector at expiry, even for recoil.",
+        "08F4A0": "Return to the surviving tail with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Top-level mode after the initial wait.",
+      "refs": [
+        "08E7A1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Introduction offset six or combat action two during recoil.",
+      "refs": [
+        "08E7A5",
+        "08F47B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested byte offset.",
+      "refs": [
+        "08E7A7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X relative to the active camera.",
+      "refs": [
+        "08E7D4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer body Y relative to the active camera.",
+      "refs": [
+        "08E7DD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Object attributes. Bit six selects facing. Bits one through three are the palette.",
+      "refs": [
+        "08E7A9",
+        "08E7E6",
+        "08E981",
+        "08E987",
+        "08F481",
+        "08F487",
+        "08F492",
+        "08F498",
+        "08F49E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation class four.",
+      "refs": [
+        "08E7C1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward 8.8 velocities.",
+      "refs": [
+        "08E7DF",
+        "08E7E1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Standing descriptor pointer.",
+      "refs": [
+        "08E7EB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage.",
+      "refs": [
+        "08E7B1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Boss HP before challenge and fill.",
+      "refs": [
+        "08E7B3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver inhibit, cleared for the introduction.",
+      "refs": [
+        "08E7C3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved palette bits until the lethal tail at $08:EA37 repurposes this byte.",
+      "refs": [
+        "08E7AD",
+        "08E985",
+        "08F485",
+        "08F49C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Introduction countdown.",
+      "refs": [
+        "08E7FC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Surviving-hit countdown.",
+      "refs": [
+        "08E7B5",
+        "08F477",
+        "08F494"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Pending carry visits.",
+      "refs": [
+        "08E7C5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Damage-row mask.",
+      "refs": [
+        "08E7C9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3C",
+      "size": 3,
+      "meaning": "Three adjacent initial bytes, zero, zero and $FF.",
+      "refs": [
+        "08E7B7",
+        "08E7B9",
+        "08E7BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CF",
+      "size": 1,
+      "meaning": "Shared introduction byte set to two.",
+      "refs": [
+        "08E7F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock for the two-on, two-off flash.",
+      "refs": [
+        "08F489"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X, integer pixels.",
+      "refs": [
+        "08E7CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y, integer pixels.",
+      "refs": [
+        "08E7D6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E7E9",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08E7E8",
+      "meaning": "Standing descriptor in DBR $06."
+    },
+    {
+      "at": "08E79E",
+      "width": 3,
+      "target": "00DA22",
+      "use": "08E79D",
+      "meaning": "Resolve the type-three group and attributes from ID $35."
+    },
+    {
+      "at": "08E7F7",
+      "width": 3,
+      "target": "08C690",
+      "use": "08E7F6",
+      "meaning": "Select animation $0C for the new group."
+    },
+    {
+      "at": "08E97E",
+      "width": 3,
+      "target": "08E2E5",
+      "use": "08E97D",
+      "meaning": "Inhibit the receiver if the player already has zero low-seven HP."
+    },
+    {
+      "at": "08EA1C",
+      "width": 2,
+      "bank": "08",
+      "target": "08F477",
+      "use": "08EA1B",
+      "meaning": "Apply timer and palette effects before $08:EA1E submits the body."
+    }
+  ]
+}

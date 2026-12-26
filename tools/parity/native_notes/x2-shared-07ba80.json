@@ -1,0 +1,185 @@
+{
+  "id": "x2-shared-07ba80",
+  "title": "Crystal Snail volley windup, marker timing and allocation pressure",
+  "game": "X2",
+  "summary": "Entry `$07:BA80` at file offset `$03BA80` in the unheadered image. X2 USA. D selects type 3 ID $1D and DBR=$06. The actor wrapper at $00:D211 copies integer X and Y to +$22 and +$24 and clears the display sign before each byte-width dispatch. Action fourteen increments the volley count exactly once and checks hurt only at setup. A normal or shortened marker program runs with a latched facing. The existing x2-pool-fa37-0b analysis decodes the marker and burst constructor. The new setup and pattern receipts tie both timings to the actual emitted projectile records.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-07bd72.md",
+    "docs/parity/native-code/x2/x2-shared-07bd97.md",
+    "docs/parity/native-code/x2/x2-shared-07bdb4.md",
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-07be83.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "MegaEDXCore/Research/mmx2-crystal-snail.json",
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/README.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "docs/bosses/review/crystal-snail/Shell.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailContact.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailTerrain.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-0b.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-0c.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-07c021.md",
+    "docs/bosses/review/crystal-snail/Projectiles.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Tests/X2CrystalSnailProjectileTests.cs",
+    "tools/parity/test_x2_bank07_snail_actions.py"
+  ],
+  "gaps": [
+    "The ordinary case starts stage-six exposed idle at (5450,681+76/256), HP 32, player (5608,687) and $09D6=1. The idle countdown chooses volley at t30. Setup t31 chooses animation six and faces right. Set $09D6=3 on t32. The marker appears at t91. The next visit queues $42 before any allocation, creating projectiles at (5487,681) with subtypes 1,0,3. The final marker returns the body to idle at t132.",
+    "The shortened case starts with a controlled hurt count 24 at (5584,681+76/256), player (5424,687), seed one. The counter bypasses ordinary idle timing at t1. Setup t2 selects animation 22 and faces left. The marker appears t6 and the t7 burst at (5547,681) has subtypes 3,2,1. It returns to idle t47. These body-only traces hold projectile slots after creation and do not model flight.",
+    "For each of four generator patterns, direct constructor probes supply zero through three free projectile slots. A single draw always occurs. Requests stop at the first occupied-pool result. The slot sequence uses displacements two, one and zero within each four-byte pattern. The receipts omit the unused fourth bytes. CrystalSnailControl.Fire emits the same pattern and marker ages. CrystalSnailShot.Handle also stops at the first failed allocation. Pool reclamation when other projectile types are active remains outside this check."
+  ],
+  "blocks": [
+    {
+      "at": "07B5E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Connect the reviewed action word to the existing combat dispatcher.",
+      "notes": {
+        "07B5E5": "X holds the even action byte. The body returns to the common contact pass."
+      }
+    },
+    {
+      "at": "07BA80",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the normal or hurt program once.",
+      "notes": {
+        "07BA80": "Read the local latch.",
+        "07BA82": "Subsequent visits enter the existing marker tests.",
+        "07BA84": "Latch the setup visit.",
+        "07BA86": "Increment the overlaid counter once, before any allocation.",
+        "07BA88": "Assume animation six.",
+        "07BA8A": "Read the remaining hurt count before the shared decrement.",
+        "07BA8C": "Keep six if zero.",
+        "07BA8E": "Otherwise select animation 22.",
+        "07BA90": "Initialize the chosen body program.",
+        "07BA94": "Tail call the unsigned facing comparison."
+      }
+    },
+    {
+      "at": "07BF0C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Connect the burst pattern to its existing subtype reader.",
+      "notes": {
+        "07BF0C": "Y is four times the draw low pair plus the descending ordinal.",
+        "07BF0F": "Write one admitted child subtype."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time setup latch.",
+      "refs": [
+        "07BA80",
+        "07BA84"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Hurt count at setup.",
+      "refs": [
+        "07BA8A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $1D at D",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Volley count and high byte of the spin rate.",
+      "refs": [
+        "07BA86"
+      ]
+    },
+    {
+      "base": "Projectile X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction subtype in installation order.",
+      "refs": [
+        "07BF0F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B6B4",
+      "width": 2,
+      "bank": "07",
+      "target": "07BA80",
+      "use": "07B5E5",
+      "meaning": "Combat offset $0E selects volley."
+    },
+    {
+      "at": "07BA91",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BA90",
+      "meaning": "Initialize the chosen body program."
+    },
+    {
+      "at": "07BA95",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07BA94",
+      "meaning": "Tail call the unsigned facing comparison."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C634",
+      "use": "07BF0C",
+      "firstIndex": 0,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 0. Actual reads descend through the three bytes."
+    },
+    {
+      "at": "06C634",
+      "use": "07BF0C",
+      "firstIndex": 4,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 1. Actual reads descend through the three bytes."
+    },
+    {
+      "at": "06C634",
+      "use": "07BF0C",
+      "firstIndex": 8,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 2. Actual reads descend through the three bytes."
+    },
+    {
+      "at": "06C634",
+      "use": "07BF0C",
+      "firstIndex": 12,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Pattern 3. Actual reads descend through the three bytes."
+    }
+  ]
+}

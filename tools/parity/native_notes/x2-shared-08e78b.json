@@ -1,0 +1,325 @@
+{
+  "id": "x2-shared-08e78b",
+  "title": "Overdrive Ostrich opening request and body readback",
+  "game": "X2",
+  "summary": "Entry `$08:E78B` at file offset `$04678B` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. On stage 7 the readiness checks at $08:E74E lead to this command pair, then the existing $08:E79D setup falls into $08:E7FE. Take t0 as the first ready visit to event 99, actor at $0D18 and camera (6048,792). The boss moves from (6184,908) to (5920,920), requests role 4 at $0D58 and polls immediately. The ascending $00:CEE4 scan runs that new role on t0 and its role 2 child at $0D98 on t89. The jump command follows on t111, coordinates are saved on t142 and the signal is set on t172 after the body turn. The body reads it on t173 and enters step 4 at (6226,775) with X rate zero and signed upward rate −768. Motion starts on the next turn.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Bosses.X2/OverdriveAtlas.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_runner.py"
+  ],
+  "gaps": [
+    "The same scan with body at $0D58 or $0D98 first visits role 4 on t1 and role 2 on t90. The signal arrives on t173 and the body consumes it on t174 or t173 respectively. Temporarily occupying $0D58 on t0 alone with body at $0D18 also delays the read to t174. These are slot controls, with player and camera held fixed and both command calls observed only at their CPU boundary.",
+    "OverdriveOstrich.OnThink advances an active runner before the body and initializes the runner after body output. The isolated .NET 9 controllers in that order reach run, anticipation, jump, wait, signal and fall on visits 1, 91, 113, 144, 174, 174. Matching the three ordinary slot visits instead gives 0, 89, 111, 142, 172, 173. The same exit coordinates conceal the timing difference. Verify the actual scene slot order, pauses and rendering separately.",
+    "The allocator scans 15 words at $0040-byte intervals from $0D18. A directed capacity check reaches both edge slots and, with all 15 busy, X=$10D8 and Z clear. The caller still increments the next family’s first byte and copies the role there. Normal room occupancy at that boundary is unproven."
+  ],
+  "blocks": [
+    {
+      "at": "08E78B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ready body, M8 X8",
+      "notes": {
+        "08E78B": "Stage-specific setup above has already committed action 4 and $00A3=4.",
+        "08E78D": "Submit command $5E. Probe logs the argument only.",
+        "08E791": "Read the long bank-zero enable byte.",
+        "08E795": "Z skips the second request and joins the existing body setup.",
+        "08E799": "Submit command $27 and fall into $08:E79D."
+      }
+    },
+    {
+      "at": "08E7FE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body action 6 dispatch and shared display return",
+      "notes": {
+        "08E7FE": "The setup has selected pose $0C and reset the step.",
+        "08E800": "Step is already a byte displacement. New requests return with X16, later polls with X8.",
+        "08E803": "Screen-window test and submission for the primary. At camera X−128 it clears +$0E.",
+        "08E807": "Return through the action caller."
+      }
+    },
+    {
+      "at": "08E818",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First poll allocates the runner",
+      "notes": {
+        "08E818": "Find a type-three slot. Return with M8 X16. No Z guard precedes INC."
+      }
+    },
+    {
+      "at": "08E81C",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Activate a second instance of ID $35",
+      "notes": {
+        "08E81C": "Activate the selected record unconditionally.",
+        "08E821": "Copy the actor ID, with a separate role at the next byte.",
+        "08E826": "Role 4 dispatches to $08:F152.",
+        "08E82D": "Copy only integer positions using the wide index.",
+        "08E839": "Copy the body flags including direction.",
+        "08E83E": "Opening variant requests the one-visit delay.",
+        "08E843": "Invalidate the previous handoff before polling.",
+        "08E849": "Subsequent visits enter directly at $08:E84B."
+      }
+    },
+    {
+      "at": "08E84B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for role 2 to signal",
+      "notes": {
+        "08E84B": "The initial fallthrough has X16. Repeated calls have X8. Both instructions are index independent.",
+        "08E84F": "Z returns immediately. The new request cleared this byte, so only a later poll can advance."
+      }
+    },
+    {
+      "at": "08E851",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the completed jump into the body",
+      "notes": {
+        "08E853": "Step 4 will resolve the fall on its next dispatch.",
+        "08E857": "Select pose $11 before replacing the coordinates.",
+        "08E85D": "Import the saved projected X.",
+        "08E863": "Import the integer Y that first failed the display test.",
+        "08E86C": "Upward velocity −3 pixels per update.",
+        "08E86E": "Clear horizontal rate.",
+        "08E871": "Publish D as the current boss slot.",
+        "08E878": "Clear facing bit 6 without changing the remaining flags.",
+        "08E880": "Merge bit 6 alone from the child’s flags.",
+        "08E884": "Gravity byte $40. This branch ends with M8 X8.",
+        "08E886": "Both waits and successful readback return to $08:E803."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step displacement 0 → 2 → 4.",
+      "refs": [
+        "08E7FE",
+        "08E849",
+        "08E853"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X.",
+      "refs": [
+        "08E82B",
+        "08E861"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y.",
+      "refs": [
+        "08E830",
+        "08E867"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body flags. Bit 6 is the horizontal direction.",
+      "refs": [
+        "08E837",
+        "08E878",
+        "08E880"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 rate.",
+      "refs": [
+        "08E86E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 rate.",
+      "refs": [
+        "08E86C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity in 1/256 pixel units.",
+      "refs": [
+        "08E884"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte.",
+      "refs": [
+        "08E81C"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $35, role 4.",
+      "refs": [
+        "08E821",
+        "08E826"
+      ]
+    },
+    {
+      "base": "New slot at X",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero for the opening.",
+      "refs": [
+        "08E83E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Gate for the second command.",
+      "refs": [
+        "08E791"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current body direct page.",
+      "refs": [
+        "08E871"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Zero while waiting. Any nonzero value is accepted.",
+      "refs": [
+        "08E843",
+        "08E84B"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD91",
+      "size": 2,
+      "meaning": "Projected integer X.",
+      "refs": [
+        "08E85D"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD93",
+      "size": 2,
+      "meaning": "Last integer Y.",
+      "refs": [
+        "08E863"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD95",
+      "size": 1,
+      "meaning": "Saved direction flags.",
+      "refs": [
+        "08E87A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E808",
+      "width": 2,
+      "bank": "08",
+      "target": "08E818",
+      "use": "08E800",
+      "meaning": "Action 6 step 0 requests the runner."
+    },
+    {
+      "at": "08E80A",
+      "width": 2,
+      "bank": "08",
+      "target": "08E84B",
+      "use": "08E800",
+      "meaning": "Action 6 step 2 polls the signal."
+    },
+    {
+      "at": "08E78E",
+      "width": 3,
+      "target": "00849D",
+      "use": "08E78D",
+      "meaning": "Submit command $5E. Probe logs the argument only."
+    },
+    {
+      "at": "08E79A",
+      "width": 3,
+      "target": "008457",
+      "use": "08E799",
+      "meaning": "Submit command $27 and fall into $08:E79D."
+    },
+    {
+      "at": "08E804",
+      "width": 3,
+      "target": "00D859",
+      "use": "08E803",
+      "meaning": "Screen-window test and submission for the primary. At camera X−128 it clears +$0E."
+    },
+    {
+      "at": "08E819",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "08E818",
+      "meaning": "Find a type-three slot. Return with M8 X16. No Z guard precedes INC."
+    },
+    {
+      "at": "08E858",
+      "width": 3,
+      "target": "08C690",
+      "use": "08E857",
+      "meaning": "Select pose $11 before replacing the coordinates."
+    }
+  ]
+}

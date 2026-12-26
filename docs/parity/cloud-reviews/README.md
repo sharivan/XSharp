@@ -15,6 +15,8 @@ Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint
 For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
 Compare [the last water column](linux-x3-drain.md) across six input routes, actor and DMA controls, and the two distinct phases within dot 128.
 Inspect [the separate X3 foreground event](linux-x3-foreground.md) for the four controlled bounds, the visible OBJ samples and delayed door cleanup.
+For the ID 07 door controls, see the [CPU writes](../native-door-maps/README.md) and [managed geometry](../native-door-geometry/README.md).
+Check the [jump and capture gates in X1](../native-x1-armor-choice/README.md), the X2 [runner](../native-ostrich-runner/README.md), [motion](../native-ostrich-motion/README.md) and [battle gauge](../native-ostrich-battle/README.md), and [charged Triad Thunder](../native-triad-clock/README.md) for measured differences with XSharp.
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
@@ -89,6 +91,7 @@ Start from the indicated caller, check the runtime bank, direct page and M/X wid
 - Record the base commit and game revision. See the [XSharp repository rules](https://github.com/sharivan/XSharp/blob/research/snes-trilogy-native-routines/AGENTS.md).
 - For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
 - With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
+- For a small follow-up batch, run `python -B tools/parity/native_batch_check.py test_x3_drain_timing test_x2_crab_rematch`. Substitute the names from `native_review_batches.json`. This command checks the pinned images, instruction ownership, runtime addresses and executed test methods. It reports all invalid entries in the selection and leaves the global totals unchanged. Use `native_review_queue.py` for the complete audit.
 - Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.
 
 ## X1

@@ -1,0 +1,1392 @@
+{
+  "id": "x3-shared-04823f",
+  "game": "X3",
+  "title": "Player action directory, capture, alignment and checkpoint-four poses",
+  "summary": "$04:823F (headerless file offset $02023F). The word table runs from $04:824B through $04:82C6. Its 62 even offsets from $00 to $7A reach 61 distinct entry addresses, including 13 that immediately return. Actions $1E and $46 share $04:936E. The tests resolve all words through the actual indirect JSR. The new handler traces below distinguish returns from waiting phases, animation-only updates and external requests.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-service-04a6fe.md",
+    "docs/parity/native-code/x3/x3-service-04b871.md",
+    "docs/parity/native-code/x3/x3-service-04c988.md",
+    "docs/parity/native-code/x3/x3-actor-54.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-shared-00cf2e.md",
+    "XSharp.Bosses.X3/CrushCrawfish.cs",
+    "XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs",
+    "XSharp.Tests/X3CrushCrawfishControlTests.cs",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The directory and its common return path",
+      "notes": {
+        "04823F": "Within $04:8000, D=$09D8, DBR=$06, M=X=8 and decimal clear. Load the action byte without checking its range.",
+        "048241": "Index in bytes, reading a program-bank word. This JSR pushes $8243. Its RTS resumes at $8244.",
+        "048246": "Clear mask $29 from +$AC after every ordinary return, even a single-instruction action.",
+        "048248": "The deferred override at +$B8 can still install another action."
+      }
+    },
+    {
+      "at": "04A600",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No override",
+      "notes": {
+        "04A600": "A zero byte returns to the caller without a second action dispatch."
+      }
+    },
+    {
+      "at": "04A605",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Pending override",
+      "notes": {
+        "04A605": "Subtract two from +$B8, leaving the zero-based byte offset in X.",
+        "04A609": "Consume before dispatch. Values 2,4,6,8 select actions $6E,$70,$72,$5C in the controls."
+      }
+    },
+    {
+      "at": "04A01D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $2E",
+      "notes": {
+        "04A01D": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A01F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $30",
+      "notes": {
+        "04A01F": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A09D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $32",
+      "notes": {
+        "04A09D": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A105",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $36",
+      "notes": {
+        "04A105": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A01E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $3C",
+      "notes": {
+        "04A01E": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A020",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $3E",
+      "notes": {
+        "04A020": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A09A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $42",
+      "notes": {
+        "04A09A": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04A09B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $44",
+      "notes": {
+        "04A09B": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "049CFC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $52",
+      "notes": {
+        "049CFC": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "048C73",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $58",
+      "notes": {
+        "048C73": "The earlier $04:A6D4 request gate still distinguishes this action. $96 remains pending while $8C is admitted."
+      }
+    },
+    {
+      "at": "04986A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $60",
+      "notes": {
+        "04986A": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "049868",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $62",
+      "notes": {
+        "049868": "The action itself performs no state write."
+      }
+    },
+    {
+      "at": "04D04E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate short capture request",
+      "notes": {
+        "04D04E": "Save P and force both widths to 8. Absolute addresses use the low WRAM mirror.",
+        "04D053": "Set +$2F to eight. The longer entry $04:D034 also sets +$30 and clears +$88.",
+        "04D058": "The player consumes $96 as action $16 when the earlier request gate permits it.",
+        "04D05D": "Clear the alternate phase bit only, then restore the caller status."
+      }
+    },
+    {
+      "at": "04D061",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long return",
+      "notes": {
+        "04D061": "Illustrative M=X=8 after PLP. RTL has fixed width."
+      }
+    },
+    {
+      "at": "049353",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Action $16. First visit after capture",
+      "notes": {
+        "049353": "Test the byte for zero. Unlike an even phase offset, this is a one-byte latch.",
+        "049357": "Increment from 0 to 1 once.",
+        "049359": "Refresh the selected character body.",
+        "04935E": "Start selector $7B. The test with X resolves $3F:CF1C."
+      }
+    },
+    {
+      "at": "049361",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $16. Later visits",
+      "notes": {
+        "049361": "Tick the script. There is no local expiration, displacement or release. A separate $04:D0C0 request can install fall."
+      }
+    },
+    {
+      "at": "04D222",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Conditional request for action $3A",
+      "notes": {
+        "04D222": "M=8, DBR=$06. Absolute operands act on the player independently of D. Bit 4 prevents all four stores.",
+        "04D22B": "Set the pending byte to $BA, consumed as $3A.",
+        "04D230": "TRB clears bit 7 but keeps A=$80 for the next store.",
+        "04D233": "Store $80 at +$6E and clear +$88. No direct caller is assumed for this test."
+      }
+    },
+    {
+      "at": "04A127",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action $3A. Five phase offsets",
+      "notes": {
+        "04A127": "X is the current phase byte. This tail dispatch retains the action return frame."
+      }
+    },
+    {
+      "at": "04A136",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Initialize in air or on a floor",
+      "notes": {
+        "04A138": "Set +$6F to $50.",
+        "04A13E": "Contact bit 2 goes directly to phase 4 without starting $57.",
+        "04A146": "Airborne path sets phase 2 and selects $57.",
+        "04A149": "Read the six-byte movement row at $06:B320. Both velocities start at zero, with gravity $40."
+      }
+    },
+    {
+      "at": "04A14C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Grounded entry",
+      "notes": {
+        "04A14C": "Select phase 4. The horizontal choice is deferred to the next visit."
+      }
+    },
+    {
+      "at": "04A151",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Phase 2. Check floor before applying motion",
+      "notes": {
+        "04A155": "Continue the fall when bit 2 remains clear. The player pass supplies +$5E.",
+        "04A159": "On contact, select 4 without an integration or animation tick."
+      }
+    },
+    {
+      "at": "04A15C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Still in air",
+      "notes": {
+        "04A15C": "The $04:B86C wrapper reaches $02:D6F8. One integration from rest gives Y plus 64 subpixels."
+      }
+    },
+    {
+      "at": "04A15F",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Phase 4. Select a direction once",
+      "notes": {
+        "04A161": "Select phase 6 and clear +$2F.",
+        "04A167": "Start $5C and then switch to word A and indexes.",
+        "04A16C": "Default to +376 subpixels per visit.",
+        "04A172": "Subtract camera X in 16 bits.",
+        "04A178": "BCC is unsigned. A relative position of minus one wraps to $FFFF and chooses negative VX.",
+        "04A17D": "Store the signed 8.8 velocity. There is no position change on this visit.",
+        "04A183": "Memory BIT copies the high byte sign into N even with A=0. Right writes $40 to +$69, left writes zero."
+      }
+    },
+    {
+      "at": "04A18C",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Phase 6. Test the signed distance before moving",
+      "notes": {
+        "04A195": "Compute integer X minus camera X minus 48, modulo 65536.",
+        "04A198": "Negate a result with bit 15 set. $8000 would remain $8000.",
+        "04A19E": "Compare absolute value against 2. SEP changes M and leaves carry intact.",
+        "04A1A3": "A distance of two or more takes another movement step with the original velocity.",
+        "04A1A7": "Relative X of 47,48,49 finishes without snapping the fraction.",
+        "04A1B0": "Select $50, face right and hold phase 8."
+      }
+    },
+    {
+      "at": "04A1B3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase 6 movement",
+      "notes": {
+        "04A1B3": "Apply X only through $02:D7F3 before ticking the script."
+      }
+    },
+    {
+      "at": "04A1B9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Phase 8 and phase 6 return",
+      "notes": {
+        "04A1B9": "No further position or timer change at this phase."
+      }
+    },
+    {
+      "at": "049827",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action $64. Stage 0, checkpoint 4, $1FB3 unequal to 1",
+      "notes": {
+        "049827": "The seven program-bank words include five distinct tails to the same tick."
+      }
+    },
+    {
+      "at": "04983A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Initial held pose",
+      "notes": {
+        "04983C": "Set phase, +$30, +$64 and +$7D to the same byte 2.",
+        "049846": "Start $5C at $3F:CEE3 in the X control. This does not post the next phase."
+      }
+    },
+    {
+      "at": "049849",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $02",
+      "notes": {
+        "049849": "Tick animation and return without changing phase."
+      }
+    },
+    {
+      "at": "04984C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $04",
+      "notes": {
+        "04984C": "Tick animation and return without changing phase."
+      }
+    },
+    {
+      "at": "04984F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $06",
+      "notes": {
+        "04984F": "Tick animation and return without changing phase."
+      }
+    },
+    {
+      "at": "049852",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $08",
+      "notes": {
+        "049852": "Tick animation and return without changing phase."
+      }
+    },
+    {
+      "at": "049855",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $0A",
+      "notes": {
+        "049855": "Tick animation and return without changing phase."
+      }
+    },
+    {
+      "at": "049858",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Action $64 phase $0C",
+      "notes": {
+        "049858": "No tick on this return."
+      }
+    },
+    {
+      "at": "049859",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Action $7A. Stage 0, checkpoint 4, $1FB3 equal to 1",
+      "notes": {
+        "049859": "Refresh the X assembly on this checkpoint route.",
+        "04985C": "Clear the local movement flag.",
+        "049860": "Initialize script $50. This call returns before $1C is written.",
+        "049865": "Set action $1C and phase zero. The action handler itself runs on a later dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action. An even byte offset selects a word in the directory.",
+      "refs": [
+        "04823F",
+        "048241"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase. $16 uses 0 or 1, while $3A and $64 use even offsets.",
+      "refs": [
+        "049353",
+        "049357",
+        "04A127",
+        "049827"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The phase-6 tolerance is evaluated before applying velocity.",
+      "refs": [
+        "04A16F",
+        "04A18E"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX, selected once at phase 4. The sign also determines the facing bit.",
+      "refs": [
+        "04A17D",
+        "04A183"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to eight by either capture service. Cleared before alignment and during action $7A.",
+      "refs": [
+        "04D053",
+        "04A163",
+        "04985C"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Written as two on entry to $64. The ordinary capture service writes eight.",
+      "refs": [
+        "04983E"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Merged floor and side contacts. Bit 2 is tested on entry to $3A and while waiting in air.",
+      "refs": [
+        "04A13A",
+        "04A151"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "A nonzero value bypasses the final terrain pass at $04:B593.",
+      "refs": [
+        "049840"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Facing bit 6 on approach, always set on arrival.",
+      "refs": [
+        "04A189",
+        "04A1B0"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Set to $80 with the alignment request. This suppresses the movement helpers at $04:806E..8077.",
+      "refs": [
+        "04D233"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Set to two together with the other held-pose bytes.",
+      "refs": [
+        "049842"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending request $96 for capture or $BA for alignment. The low seven bits give the action.",
+      "refs": [
+        "04D058",
+        "04D22B"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Bit 4 blocks the alignment request and bit 7 would otherwise supply an alternate phase.",
+      "refs": [
+        "04D05D",
+        "04D222",
+        "04D230"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Epilogue clears bits selected by $29 after the indirect call.",
+      "refs": [
+        "048246"
+      ]
+    },
+    {
+      "base": "Player at D=$09D8",
+      "offset": "+$B8",
+      "size": 1,
+      "meaning": "One-shot deferred action selector after the epilogue.",
+      "refs": [
+        "04A600",
+        "04A609"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Foreground camera X. The approach aims for that word plus 48.",
+      "refs": [
+        "04A172",
+        "04A191"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04A60E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7ED",
+      "use": "04A60B",
+      "meaning": "+$B8=2 installs $6E."
+    },
+    {
+      "at": "04A610",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7F5",
+      "use": "04A60B",
+      "meaning": "+$B8=4 installs $70."
+    },
+    {
+      "at": "04A612",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7FD",
+      "use": "04A60B",
+      "meaning": "+$B8=6 installs $72."
+    },
+    {
+      "at": "04A614",
+      "width": 2,
+      "bank": "04",
+      "target": "04A881",
+      "use": "04A60B",
+      "meaning": "+$B8=8 installs $5C."
+    },
+    {
+      "at": "04824B",
+      "width": 2,
+      "bank": "04",
+      "target": "0482C7",
+      "use": "048241",
+      "meaning": "Action $00. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04824D",
+      "width": 2,
+      "bank": "04",
+      "target": "048379",
+      "use": "048241",
+      "meaning": "Action $02. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04824F",
+      "width": 2,
+      "bank": "04",
+      "target": "0483E3",
+      "use": "048241",
+      "meaning": "Action $04. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048251",
+      "width": 2,
+      "bank": "04",
+      "target": "04845C",
+      "use": "048241",
+      "meaning": "Action $06. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048253",
+      "width": 2,
+      "bank": "04",
+      "target": "0484DA",
+      "use": "048241",
+      "meaning": "Action $08. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048255",
+      "width": 2,
+      "bank": "04",
+      "target": "0485B8",
+      "use": "048241",
+      "meaning": "Action $0A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048257",
+      "width": 2,
+      "bank": "04",
+      "target": "04924B",
+      "use": "048241",
+      "meaning": "Action $0C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048259",
+      "width": 2,
+      "bank": "04",
+      "target": "048613",
+      "use": "048241",
+      "meaning": "Action $0E. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04825B",
+      "width": 2,
+      "bank": "04",
+      "target": "048837",
+      "use": "048241",
+      "meaning": "Action $10. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04825D",
+      "width": 2,
+      "bank": "04",
+      "target": "048958",
+      "use": "048241",
+      "meaning": "Action $12. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04825F",
+      "width": 2,
+      "bank": "04",
+      "target": "048A29",
+      "use": "048241",
+      "meaning": "Action $14. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048261",
+      "width": 2,
+      "bank": "04",
+      "target": "049353",
+      "use": "048241",
+      "meaning": "Action $16. Start or tick the captured pose."
+    },
+    {
+      "at": "048263",
+      "width": 2,
+      "bank": "04",
+      "target": "049364",
+      "use": "048241",
+      "meaning": "Action $18. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "048265",
+      "width": 2,
+      "bank": "04",
+      "target": "049CFD",
+      "use": "048241",
+      "meaning": "Action $1A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048267",
+      "width": 2,
+      "bank": "04",
+      "target": "049365",
+      "use": "048241",
+      "meaning": "Action $1C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048269",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "use": "048241",
+      "meaning": "Action $1E. Same destination as $46."
+    },
+    {
+      "at": "04826B",
+      "width": 2,
+      "bank": "04",
+      "target": "048B30",
+      "use": "048241",
+      "meaning": "Action $20. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04826D",
+      "width": 2,
+      "bank": "04",
+      "target": "0491E2",
+      "use": "048241",
+      "meaning": "Action $22. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04826F",
+      "width": 2,
+      "bank": "04",
+      "target": "049E9D",
+      "use": "048241",
+      "meaning": "Action $24. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048271",
+      "width": 2,
+      "bank": "04",
+      "target": "049EDD",
+      "use": "048241",
+      "meaning": "Action $26. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048273",
+      "width": 2,
+      "bank": "04",
+      "target": "049F1C",
+      "use": "048241",
+      "meaning": "Action $28. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048275",
+      "width": 2,
+      "bank": "04",
+      "target": "049F51",
+      "use": "048241",
+      "meaning": "Action $2A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048277",
+      "width": 2,
+      "bank": "04",
+      "target": "04A009",
+      "use": "048241",
+      "meaning": "Action $2C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048279",
+      "width": 2,
+      "bank": "04",
+      "target": "04A01D",
+      "use": "048241",
+      "meaning": "Action $2E. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04827B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A01F",
+      "use": "048241",
+      "meaning": "Action $30. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04827D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A09D",
+      "use": "048241",
+      "meaning": "Action $32. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04827F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A09E",
+      "use": "048241",
+      "meaning": "Action $34. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048281",
+      "width": 2,
+      "bank": "04",
+      "target": "04A105",
+      "use": "048241",
+      "meaning": "Action $36. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "048283",
+      "width": 2,
+      "bank": "04",
+      "target": "04A106",
+      "use": "048241",
+      "meaning": "Action $38. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048285",
+      "width": 2,
+      "bank": "04",
+      "target": "04A127",
+      "use": "048241",
+      "meaning": "Action $3A. Five-phase alignment by camera X."
+    },
+    {
+      "at": "048287",
+      "width": 2,
+      "bank": "04",
+      "target": "04A01E",
+      "use": "048241",
+      "meaning": "Action $3C. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "048289",
+      "width": 2,
+      "bank": "04",
+      "target": "04A020",
+      "use": "048241",
+      "meaning": "Action $3E. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04828B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A021",
+      "use": "048241",
+      "meaning": "Action $40. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04828D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A09A",
+      "use": "048241",
+      "meaning": "Action $42. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04828F",
+      "width": 2,
+      "bank": "04",
+      "target": "04A09B",
+      "use": "048241",
+      "meaning": "Action $44. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "048291",
+      "width": 2,
+      "bank": "04",
+      "target": "04936E",
+      "use": "048241",
+      "meaning": "Action $46. Same destination as $1E."
+    },
+    {
+      "at": "048293",
+      "width": 2,
+      "bank": "04",
+      "target": "0493D9",
+      "use": "048241",
+      "meaning": "Action $48. Surface jump preparation in x3-shared-0493d9."
+    },
+    {
+      "at": "048295",
+      "width": 2,
+      "bank": "04",
+      "target": "0493FC",
+      "use": "048241",
+      "meaning": "Action $4A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048297",
+      "width": 2,
+      "bank": "04",
+      "target": "049481",
+      "use": "048241",
+      "meaning": "Action $4C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "048299",
+      "width": 2,
+      "bank": "04",
+      "target": "04989B",
+      "use": "048241",
+      "meaning": "Action $4E. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04829B",
+      "width": 2,
+      "bank": "04",
+      "target": "0499F4",
+      "use": "048241",
+      "meaning": "Action $50. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "04829D",
+      "width": 2,
+      "bank": "04",
+      "target": "049CFC",
+      "use": "048241",
+      "meaning": "Action $52. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "04829F",
+      "width": 2,
+      "bank": "04",
+      "target": "048AB6",
+      "use": "048241",
+      "meaning": "Action $54. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482A1",
+      "width": 2,
+      "bank": "04",
+      "target": "048B7A",
+      "use": "048241",
+      "meaning": "Action $56. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482A3",
+      "width": 2,
+      "bank": "04",
+      "target": "048C73",
+      "use": "048241",
+      "meaning": "Action $58. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "0482A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04956B",
+      "use": "048241",
+      "meaning": "Action $5A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482A7",
+      "width": 2,
+      "bank": "04",
+      "target": "0494EA",
+      "use": "048241",
+      "meaning": "Action $5C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482A9",
+      "width": 2,
+      "bank": "04",
+      "target": "049B2F",
+      "use": "048241",
+      "meaning": "Action $5E. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482AB",
+      "width": 2,
+      "bank": "04",
+      "target": "04986A",
+      "use": "048241",
+      "meaning": "Action $60. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "0482AD",
+      "width": 2,
+      "bank": "04",
+      "target": "049868",
+      "use": "048241",
+      "meaning": "Action $62. Immediate RTS. The epilogue remains active."
+    },
+    {
+      "at": "0482AF",
+      "width": 2,
+      "bank": "04",
+      "target": "049827",
+      "use": "048241",
+      "meaning": "Action $64. Checkpoint-four held pose."
+    },
+    {
+      "at": "0482B1",
+      "width": 2,
+      "bank": "04",
+      "target": "04A1BA",
+      "use": "048241",
+      "meaning": "Action $66. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482B3",
+      "width": 2,
+      "bank": "04",
+      "target": "048C05",
+      "use": "048241",
+      "meaning": "Action $68. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482B5",
+      "width": 2,
+      "bank": "04",
+      "target": "048BCA",
+      "use": "048241",
+      "meaning": "Action $6A. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482B7",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7D0",
+      "use": "048241",
+      "meaning": "Action $6C. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482B9",
+      "width": 2,
+      "bank": "04",
+      "target": "04A255",
+      "use": "048241",
+      "meaning": "Action $6E. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482BB",
+      "width": 2,
+      "bank": "04",
+      "target": "04A246",
+      "use": "048241",
+      "meaning": "Action $70. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482BD",
+      "width": 2,
+      "bank": "04",
+      "target": "04A2B3",
+      "use": "048241",
+      "meaning": "Action $72. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482BF",
+      "width": 2,
+      "bank": "04",
+      "target": "0486F8",
+      "use": "048241",
+      "meaning": "Action $74. Input latch in x3-shared-0486f8."
+    },
+    {
+      "at": "0482C1",
+      "width": 2,
+      "bank": "04",
+      "target": "048D6D",
+      "use": "048241",
+      "meaning": "Action $76. Pause character exchange in x3-shared-048d6d."
+    },
+    {
+      "at": "0482C3",
+      "width": 2,
+      "bank": "04",
+      "target": "048E9F",
+      "use": "048241",
+      "meaning": "Action $78. Program-bank dispatch edge verified before entry."
+    },
+    {
+      "at": "0482C5",
+      "width": 2,
+      "bank": "04",
+      "target": "049859",
+      "use": "048241",
+      "meaning": "Action $7A. Checkpoint-four one-visit handoff."
+    },
+    {
+      "at": "04A12C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A136",
+      "use": "04A129",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "04A12E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A151",
+      "use": "04A129",
+      "meaning": "Airborne until contact."
+    },
+    {
+      "at": "04A130",
+      "width": 2,
+      "bank": "04",
+      "target": "04A15F",
+      "use": "04A129",
+      "meaning": "Choose horizontal velocity."
+    },
+    {
+      "at": "04A132",
+      "width": 2,
+      "bank": "04",
+      "target": "04A18C",
+      "use": "04A129",
+      "meaning": "Align within one integer pixel."
+    },
+    {
+      "at": "04A134",
+      "width": 2,
+      "bank": "04",
+      "target": "04A1B9",
+      "use": "04A129",
+      "meaning": "Hold by immediate return."
+    },
+    {
+      "at": "04982C",
+      "width": 2,
+      "bank": "04",
+      "target": "04983A",
+      "use": "049829",
+      "meaning": "Start $5C."
+    },
+    {
+      "at": "04982E",
+      "width": 2,
+      "bank": "04",
+      "target": "049849",
+      "use": "049829",
+      "meaning": "Tick only."
+    },
+    {
+      "at": "049830",
+      "width": 2,
+      "bank": "04",
+      "target": "04984C",
+      "use": "049829",
+      "meaning": "Tick only."
+    },
+    {
+      "at": "049832",
+      "width": 2,
+      "bank": "04",
+      "target": "04984F",
+      "use": "049829",
+      "meaning": "Tick only."
+    },
+    {
+      "at": "049834",
+      "width": 2,
+      "bank": "04",
+      "target": "049852",
+      "use": "049829",
+      "meaning": "Tick only."
+    },
+    {
+      "at": "049836",
+      "width": 2,
+      "bank": "04",
+      "target": "049855",
+      "use": "049829",
+      "meaning": "Tick only."
+    },
+    {
+      "at": "049838",
+      "width": 2,
+      "bank": "04",
+      "target": "049858",
+      "use": "049829",
+      "meaning": "Return immediately."
+    },
+    {
+      "at": "04984A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049849",
+      "meaning": "Shared script step."
+    },
+    {
+      "at": "04984D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04984C",
+      "meaning": "Shared script step."
+    },
+    {
+      "at": "049850",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04984F",
+      "meaning": "Shared script step."
+    },
+    {
+      "at": "049853",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049852",
+      "meaning": "Shared script step."
+    },
+    {
+      "at": "049856",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049855",
+      "meaning": "Shared script step."
+    },
+    {
+      "at": "048249",
+      "width": 2,
+      "bank": "04",
+      "target": "04A600",
+      "use": "048248",
+      "meaning": "Resolve a deferred override."
+    },
+    {
+      "at": "04935A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "049359",
+      "meaning": "Current assembly."
+    },
+    {
+      "at": "04935F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04935E",
+      "meaning": "Select capture pose."
+    },
+    {
+      "at": "049362",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049361",
+      "meaning": "Tick capture pose."
+    },
+    {
+      "at": "04A147",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A146",
+      "meaning": "Begin falling animation."
+    },
+    {
+      "at": "04A14A",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "04A149",
+      "meaning": "Install motion row."
+    },
+    {
+      "at": "04A15D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "04A15C",
+      "meaning": "Fall integration."
+    },
+    {
+      "at": "04A168",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A167",
+      "meaning": "Begin approach."
+    },
+    {
+      "at": "04A1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A1AB",
+      "meaning": "End approach."
+    },
+    {
+      "at": "04A1B4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B862",
+      "use": "04A1B3",
+      "meaning": "X integration."
+    },
+    {
+      "at": "04A1B7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04A1B6",
+      "meaning": "Tick approach."
+    },
+    {
+      "at": "049847",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049846",
+      "meaning": "Held pose."
+    },
+    {
+      "at": "04985A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "049859",
+      "meaning": "Current assembly."
+    },
+    {
+      "at": "049861",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049860",
+      "meaning": "Select $50."
+    },
+    {
+      "at": "049866",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "049865",
+      "meaning": "Set $1C and reset phase."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_player_actions.py checks all 62 destinations before their first instruction and executes the 13 RTS entries through the shared epilogue. $18 already has a listing in x3-boss-door. An immediate return is not evidence that an action is unused. Separate tests execute all phases listed here. No stage producer is claimed for the alternate $04:D04E entry or the $04:D222 alignment service.",
+    "At stage zero checkpoint four, $04:8134 writes +$A2=$30 on the $7A path before the stage table replaces it with $20 at $04:816E. Both checkpoint cases position the player at (704,1872). The supplied $64 phases 4 through $0C are entry controls. Their external owner and timing remain open.",
+    "XSharp CrushCrawfish.ApplyCapture uses TryCapture and a per-owner held pose. Native $03:D31A instead posts the $96 request through $04:D034. Track both pending and current action when testing an interruption on that visit. X3CrushCrawfishControlTests exercises an established hold and a simultaneous lethal grab. This directory test only checks isolated service entry, consumption and release. No cross-title action-number equivalence is assumed."
+  ]
+}

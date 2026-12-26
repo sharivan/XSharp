@@ -1,0 +1,384 @@
+{
+  "id": "x2-shared-08ebfd",
+  "title": "Overdrive Ostrich running threshold and shared braking steps",
+  "game": "X2",
+  "summary": "Entry `$08:EBFD` at file offset `$046BFD` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Steps 6 through 12 enter this path from the timer handlers at $08:EB87, and Run step 14 points here directly. The body tests the prior footfall marker, accelerates, moves, resolves foreground contacts and then compares post-motion integer X against the player. At 32 pixels past the target it restores the standing box, picks step 16 and sets acceleration magnitude 36 against the motion. Both Run and Hop enter the same brake and final pose. The speed sign changes before the final screen and script updates. Step 18 holds the resulting residual speed and position until a terminal marker returns to Decide.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_movement.py"
+  ],
+  "gaps": [
+    "Use stage 7 event 99 at (6184,908), camera (6056,812), HP 24 and a fixed player at Y=768 to avoid contact. Visit t0 enters step zero already facing the target. Each update starts at $00:D211. Child updates, player motion and changing foreground cells are outside this isolated control.",
+    "At 96 pixels ahead, Run brakes on t84 right and t83 left, changes step on t107 and t106 and returns to Decide on t149 and t148 with residual rates −12 and +12. A directed braking probe at speed +36 reaches zero and stays in 16. At −36 it reaches zero and enters 18. Moving the same brake above the ground retains upward rate −64 on the next call instead of clearing it.",
+    "With player X=6209 or 6158, the t61 post-motion integer X is 6241 or 6126. Exactly 32 pixels past the player, $08:F4A7 and $08:EC53 both write through $00:851E. Starting with cursor zero, the four bytes at $09A2 are $70,$0E,$72,$10 moving right and $70,$F1,$72,$F0 moving left. X=6210 or 6157 instead gives a 31-pixel crossing on t61 and separates the two commands onto t61 and t62. This comparison stops at CPU queue writes.",
+    "The .NET 9 controller and OverdriveTerrain.Resolve reproduce the movement and braking visits. OverdriveOstrichControl.Charge changes the running posture on t43. The CPU has used $CF10 since t1. On the coincident marker and brake visits, Charge returns only $72 in Output.Sound and OverdriveOstrich.OnThink consumes that field once. Both one-pixel controls agree. Full host playback, player movement and contact response remain separate checks."
+  ],
+  "blocks": [
+    {
+      "at": "08EBFD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the foot marker before horizontal integration",
+      "notes": {
+        "08EBFD": "Check the prior script marker, possibly enqueuing $70, and request dust on the four-visit cadence.",
+        "08EC00": "Byte BIT selects facing through V.",
+        "08EC02": "V clear subtracts acceleration instead.",
+        "08EC04": "Subtract gravity and add horizontal acceleration before moving.",
+        "08EC08": "Join the terrain pass."
+      }
+    },
+    {
+      "at": "08EC0A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move left or join after right motion, then test the ground",
+      "notes": {
+        "08EC0A": "Subtract gravity and horizontal acceleration before moving.",
+        "08EC0E": "Resolve the active descriptor against the foreground.",
+        "08EC14": "Mask ground bit 2.",
+        "08EC16": "Off the floor, keep the integrated vertical rate.",
+        "08EC18": "On support, clear both bytes of the rate.",
+        "08EC1E": "Use the opposite subtraction when facing left.",
+        "08EC25": "Compute body X minus player X in integer pixels.",
+        "08EC28": "Test whether the pass has reached 32.",
+        "08EC2B": "A negative difference skips braking with M16.",
+        "08EC2D": "Equality starts braking."
+      }
+    },
+    {
+      "at": "08EC2F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward crossing and shared entry to braking",
+      "notes": {
+        "08EC35": "Compute player X minus body X.",
+        "08EC3A": "A pass smaller than 32 skips the transition.",
+        "08EC3C": "Restore the standing shape in bank $06.",
+        "08EC45": "Select the first brake step.",
+        "08EC49": "Install the unsigned braking magnitude 36.",
+        "08EC4D": "Select script 19.",
+        "08EC53": "Queue $72 after movement, including on a prior footfall request."
+      }
+    },
+    {
+      "at": "08EC57",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the running visit",
+      "notes": {
+        "08EC57": "Normalize both A-width paths.",
+        "08EC59": "Advance the script after all transition checks.",
+        "08EC5C": "Return to the live body."
+      }
+    },
+    {
+      "at": "08EC5D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step 16, leftward braking",
+      "notes": {
+        "08EC5D": "Apply the footfall helper even during braking.",
+        "08EC62": "A right-facing actor uses the subtracting path.",
+        "08EC64": "Add the braking magnitude to the signed horizontal rate.",
+        "08EC6A": "Test the high byte after motion. Zero already qualifies.",
+        "08EC6C": "A negative rate keeps the brake pose."
+      }
+    },
+    {
+      "at": "08EC6E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Step 16, rightward braking and terrain resolution",
+      "notes": {
+        "08EC6E": "Subtract the braking magnitude from the signed horizontal rate.",
+        "08EC74": "Zero still holds step 16 on the right.",
+        "08EC78": "Enter step 18 at the first qualifying sign.",
+        "08EC7C": "Select script 20 before the terrain test.",
+        "08EC80": "Resolve the moved body even on the transition.",
+        "08EC88": "Without support retain the current upward rate.",
+        "08EC8A": "Otherwise clear the two vertical bytes.",
+        "08EC8E": "Advance the active script.",
+        "08EC91": "Return to the live receiver."
+      }
+    },
+    {
+      "at": "08EC92",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step 18, hold until the prior animation ended",
+      "notes": {
+        "08EC92": "Test the previous flags before advancing.",
+        "08EC94": "Nonnegative leaves action and step unchanged.",
+        "08EC96": "Clear action to Decide.",
+        "08EC98": "Clear step to zero.",
+        "08EC9C": "Select idle script $0C.",
+        "08ECA0": "Advance even on the return to Decide.",
+        "08ECA3": "The next visit makes a new choice."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action returns to zero.",
+      "refs": [
+        "08EC96"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step 16 brakes, step 18 holds the final pose.",
+      "refs": [
+        "08EC45",
+        "08EC78",
+        "08EC98"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Post-terrain integer position.",
+      "refs": [
+        "08EC22",
+        "08EC35"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior animation end flag.",
+      "refs": [
+        "08EC92"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 indicates facing right.",
+      "refs": [
+        "08EC00",
+        "08EC1C",
+        "08EC60"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rate, tested by its high byte.",
+      "refs": [
+        "08EC68",
+        "08EC72"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate, cleared on support.",
+      "refs": [
+        "08EC18",
+        "08EC1A",
+        "08EC8A",
+        "08EC8C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Braking magnitude in 1/256 pixel units.",
+      "refs": [
+        "08EC49"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in bank $06.",
+      "refs": [
+        "08EC3F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags, bit 2 for support.",
+      "refs": [
+        "08EC12",
+        "08EC84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Current player X.",
+      "refs": [
+        "08EC25",
+        "08EC31"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Ring cursor, advanced by two per accepted command.",
+      "refs": [
+        "08EBFD",
+        "08EC53",
+        "08EC5D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08EC3D",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08EC3C",
+      "meaning": "Restore the bank $06 standing descriptor."
+    },
+    {
+      "at": "08EBFE",
+      "width": 2,
+      "bank": "08",
+      "target": "08F4A1",
+      "use": "08EBFD",
+      "meaning": "Check the prior script marker, possibly enqueuing $70, and request dust on the four-visit cadence."
+    },
+    {
+      "at": "08EC05",
+      "width": 3,
+      "target": "00D93A",
+      "use": "08EC04",
+      "meaning": "Subtract gravity and add horizontal acceleration before moving."
+    },
+    {
+      "at": "08EC0B",
+      "width": 3,
+      "target": "00D919",
+      "use": "08EC0A",
+      "meaning": "Subtract gravity and horizontal acceleration before moving."
+    },
+    {
+      "at": "08EC0F",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "08EC0E",
+      "meaning": "Resolve the active descriptor against the foreground."
+    },
+    {
+      "at": "08EC4E",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EC4D",
+      "meaning": "Select script 19."
+    },
+    {
+      "at": "08EC54",
+      "width": 3,
+      "target": "00851E",
+      "use": "08EC53",
+      "meaning": "Queue $72 after movement, including on a prior footfall request."
+    },
+    {
+      "at": "08EC5A",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EC59",
+      "meaning": "Advance the script after all transition checks."
+    },
+    {
+      "at": "08EC5E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F4A1",
+      "use": "08EC5D",
+      "meaning": "Apply the footfall helper even during braking."
+    },
+    {
+      "at": "08EC65",
+      "width": 3,
+      "target": "00D93A",
+      "use": "08EC64",
+      "meaning": "Add the braking magnitude to the signed horizontal rate."
+    },
+    {
+      "at": "08EC6F",
+      "width": 3,
+      "target": "00D919",
+      "use": "08EC6E",
+      "meaning": "Subtract the braking magnitude from the signed horizontal rate."
+    },
+    {
+      "at": "08EC7D",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EC7C",
+      "meaning": "Select script 20 before the terrain test."
+    },
+    {
+      "at": "08EC81",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "08EC80",
+      "meaning": "Resolve the moved body even on the transition."
+    },
+    {
+      "at": "08EC8F",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08EC8E",
+      "meaning": "Advance the active script."
+    },
+    {
+      "at": "08EC9D",
+      "width": 3,
+      "target": "08C690",
+      "use": "08EC9C",
+      "meaning": "Select idle script $0C."
+    },
+    {
+      "at": "08ECA1",
+      "width": 2,
+      "bank": "08",
+      "target": "08F6C9",
+      "use": "08ECA0",
+      "meaning": "Advance even on the return to Decide."
+    }
+  ]
+}

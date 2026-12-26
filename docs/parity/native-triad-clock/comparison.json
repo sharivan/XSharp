@@ -1,0 +1,348 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/NativeTriadThunder.cs": "1dd4013468ea51f72488493f23ab55049191e07237fa000ebb40a9c318532706",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerTriadThunder.cs": "18a1b892940ba8994e85797c8dd92f44f2ce4d563e046435a557feca62a7e3df",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs": "b64af408f3d6f351959627c0bbad1145ecf012a48c80610cd256a34930d28a15",
+    "XSharp/Engine/Players/X3TriadCharged.cs": "e6196fe5b9da616368fc88c1b4c719d28623f211746d0edfe1e0d9a339b45b9c",
+    "XSharp/Engine/PlayerWeapons.cs": "39989009c1adb538bfaf1a3321242aa1ba3688a7c05ea6969f8f4de030588641",
+    "XSharpShared/Engine/Players/NativeWeaponEnergyCost.cs": "4b670cb09d6a069f774256273639bd293112dcb1948d8fe332d1477b5a0fbb38",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/X3SpecialWeaponSlotTests.cs": "2dd6f5187b8f869e3606a931c66cf145acb7bf2ecb2a2f859d6ca423e025acd0",
+    "XSharp.Tests/TriadThunderPlayerTests.cs": "4b4953ed5a3dec9f66f05cfea3a2dd50e0929c2bb04e2f0b487a818ae2d78f30",
+    "tools/parity/test_x3_dispatch_boundaries.py": "4f72b2380848e8aed102bcf3fc00128ff2169d1edb8e453a4c84c9e29739249c",
+    "tools/parity/test_x3_bank01_pickups.py": "a1333d18a66fac80eb0b1ceb65a9e1170c790f5128c05b0ad7389c7104c279bc",
+    "tools/parity/native_triad_clock.py": "a55affc1c0f2558c94903e6a5dc129a49707b00930184beb6f75cc784ca3531b",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "ground": {
+      "gap": 0,
+      "helmet": 0,
+      "cpu": {
+        "contact": 0,
+        "firstPose": 1,
+        "marker20": 24,
+        "active": 25,
+        "marker40": 84,
+        "left": 84,
+        "right": 84,
+        "terminal": 210,
+        "exit": 211,
+        "removed": 212,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 368384,
+        "contactY": 368384,
+        "relative": {
+          "firstPose": 1,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "managed": {
+        "contact": 0,
+        "firstPose": 0,
+        "marker20": 24,
+        "active": 25,
+        "marker40": 84,
+        "left": 84,
+        "right": 84,
+        "terminal": 210,
+        "exit": 211,
+        "removed": 212,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 77568,
+        "contactY": 77568,
+        "relative": {
+          "firstPose": 0,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "movement": {
+        "firstUnequalY": null,
+        "launchDeltaY": 0,
+        "maxAbsDeltaY": 0,
+        "atCpuContact": 0
+      },
+      "managedMinusCpu": {
+        "contact": 0,
+        "firstPose": -1,
+        "marker20": 0,
+        "active": 0,
+        "marker40": 0,
+        "left": 0,
+        "right": 0,
+        "terminal": 0,
+        "exit": 0,
+        "removed": 0
+      },
+      "differentAfterContact": {
+        "pose": [],
+        "marker": [],
+        "damage": []
+      }
+    },
+    "air": {
+      "gap": 97,
+      "helmet": 1,
+      "cpu": {
+        "contact": 28,
+        "firstPose": 29,
+        "marker20": 52,
+        "active": 53,
+        "marker40": 112,
+        "left": 112,
+        "right": 112,
+        "terminal": 238,
+        "exit": 239,
+        "removed": 240,
+        "enabled": 186,
+        "energy": 6656,
+        "firstY": 343744,
+        "contactY": 368576,
+        "relative": {
+          "firstPose": 1,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "managed": {
+        "contact": 28,
+        "firstPose": 28,
+        "marker20": 52,
+        "active": 53,
+        "marker40": 112,
+        "left": 112,
+        "right": 112,
+        "terminal": 238,
+        "exit": 239,
+        "removed": 240,
+        "enabled": 186,
+        "energy": 6656,
+        "firstY": 52928,
+        "contactY": 77696,
+        "relative": {
+          "firstPose": 0,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "movement": {
+        "firstUnequalY": 1,
+        "launchDeltaY": 0,
+        "maxAbsDeltaY": 1472,
+        "atCpuContact": -64
+      },
+      "managedMinusCpu": {
+        "contact": 0,
+        "firstPose": -1,
+        "marker20": 0,
+        "active": 0,
+        "marker40": 0,
+        "left": 0,
+        "right": 0,
+        "terminal": 0,
+        "exit": 0,
+        "removed": 0
+      },
+      "differentAfterContact": {
+        "pose": [],
+        "marker": [],
+        "damage": []
+      }
+    },
+    "edge5": {
+      "gap": 5,
+      "helmet": 0,
+      "cpu": {
+        "contact": 0,
+        "firstPose": 1,
+        "marker20": 24,
+        "active": 25,
+        "marker40": 84,
+        "left": 84,
+        "right": 84,
+        "terminal": 210,
+        "exit": 211,
+        "removed": 212,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 368576,
+        "contactY": 368576,
+        "relative": {
+          "firstPose": 1,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "managed": {
+        "contact": 6,
+        "firstPose": 6,
+        "marker20": 30,
+        "active": 31,
+        "marker40": 90,
+        "left": 90,
+        "right": 90,
+        "terminal": 216,
+        "exit": 217,
+        "removed": 218,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 76480,
+        "contactY": 77568,
+        "relative": {
+          "firstPose": 0,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "movement": {
+        "firstUnequalY": 0,
+        "launchDeltaY": -1280,
+        "maxAbsDeltaY": 1280,
+        "atCpuContact": -1280
+      },
+      "managedMinusCpu": {
+        "contact": 6,
+        "firstPose": 5,
+        "marker20": 6,
+        "active": 6,
+        "marker40": 6,
+        "left": 6,
+        "right": 6,
+        "terminal": 6,
+        "exit": 6,
+        "removed": 6
+      },
+      "differentAfterContact": {
+        "pose": [],
+        "marker": [],
+        "damage": []
+      }
+    },
+    "edge6": {
+      "gap": 6,
+      "helmet": 0,
+      "cpu": {
+        "contact": 2,
+        "firstPose": 3,
+        "marker20": 26,
+        "active": 27,
+        "marker40": 86,
+        "left": 86,
+        "right": 86,
+        "terminal": 212,
+        "exit": 213,
+        "removed": 214,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 367040,
+        "contactY": 368384,
+        "relative": {
+          "firstPose": 1,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "managed": {
+        "contact": 7,
+        "firstPose": 7,
+        "marker20": 31,
+        "active": 32,
+        "marker40": 91,
+        "left": 91,
+        "right": 91,
+        "terminal": 217,
+        "exit": 218,
+        "removed": 219,
+        "enabled": 186,
+        "energy": 6400,
+        "firstY": 76224,
+        "contactY": 77760,
+        "relative": {
+          "firstPose": 0,
+          "marker20": 24,
+          "active": 25,
+          "marker40": 84,
+          "left": 84,
+          "right": 84,
+          "terminal": 210,
+          "exit": 211,
+          "removed": 212
+        }
+      },
+      "movement": {
+        "firstUnequalY": 1,
+        "launchDeltaY": 0,
+        "maxAbsDeltaY": 1152,
+        "atCpuContact": -1152
+      },
+      "managedMinusCpu": {
+        "contact": 5,
+        "firstPose": 4,
+        "marker20": 5,
+        "active": 5,
+        "marker40": 5,
+        "left": 5,
+        "right": 5,
+        "terminal": 5,
+        "exit": 5,
+        "removed": 5
+      },
+      "differentAfterContact": {
+        "pose": [],
+        "marker": [],
+        "damage": []
+      }
+    }
+  }
+}

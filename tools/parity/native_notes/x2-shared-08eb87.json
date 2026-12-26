@@ -1,0 +1,359 @@
+{
+  "id": "x2-shared-08eb87",
+  "title": "Overdrive Ostrich acceleration clocks shared by Run and Hop",
+  "game": "X2",
+  "summary": "Entry `$08:EB87` at file offset `$046B87` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Action 4 uses $08:EB01 and action 6 uses $08:ECA9. The opening steps through launch are covered at $08:F644. Both actions then share steps 6, 8, 10 and 12. Every timer change precedes movement. On expiry step 6 sets acceleration 8 for the same visit, step 8 clears it, and step 10 restores 8. Step 12 reads the pre-motion signed speed. Right motion stops accelerating at +1280. Left motion requires a speed strictly below −1280. The step 14 targets differ by action. Both use the same two braking steps.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs",
+    "tools/parity/test_x2_boss_victory.py",
+    "tools/parity/test_x2_bank08_ostrich_movement.py"
+  ],
+  "gaps": [
+    "Use stage 7 event 99 at (6184,908), camera (6056,812), HP 24 and a fixed player at Y=768 to avoid contact. Visit t0 enters step zero already facing the target. Each update starts at $00:D211. Child updates, player motion and changing foreground cells are outside this isolated control.",
+    "With a directed target 1200 pixels ahead, neither action brakes in the tested 211 visits. The t43 launch magnitude is 816. It becomes 824 on t88, 1072 on t119, stays 1072 on t120–179 and becomes 1080 on t180. Both reach 1280 on t205. On t206 the right side enters step 14 at +1280. The left side reaches −1288 before entering step 14 on t207. This control isolates the timer and compare edges, without claiming that player distance in the live room.",
+    "OverdriveOstrichControl.Accelerate uses the same strict inequality and runs before integration. The separate managed comparison with shorter distances checks the actual floor and braking. It does not imply a long unopposed charge is reachable at this placement."
+  ],
+  "blocks": [
+    {
+      "at": "08EAFC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run dispatch anchor for the later steps",
+      "notes": {
+        "08EAFC": "Read the byte displacement installed by setup or the previous visit.",
+        "08EAFE": "Tail dispatch to the running path. Entries 0 through 4 are covered with the launch."
+      }
+    },
+    {
+      "at": "08ECA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hop dispatch anchor for the later steps",
+      "notes": {
+        "08ECA4": "Use the same step field as Run.",
+        "08ECA6": "The step-14 word points to the hop dispatcher."
+      }
+    },
+    {
+      "at": "08EB87",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step 6 counts down the initial hold",
+      "notes": {
+        "08EB87": "Decrement before movement.",
+        "08EB89": "While nonzero, retain the previous acceleration.",
+        "08EB8D": "On expiry reload 32.",
+        "08EB91": "Add or subtract eight subpixels from the speed starting now.",
+        "08EB95": "Select step 8 for the following call.",
+        "08EB9B": "Run continues with the straight movement.",
+        "08EB9D": "Hop continues through its local flight phase."
+      }
+    },
+    {
+      "at": "08EBA0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step 8 ends the first acceleration interval",
+      "notes": {
+        "08EBA0": "Consume the timer before integration.",
+        "08EBA6": "Reload 60 at zero.",
+        "08EBA8": "Hold current speed immediately.",
+        "08EBAC": "Next step 10.",
+        "08EBB2": "Route Run to its own movement.",
+        "08EBB4": "Route Hop to flight."
+      }
+    },
+    {
+      "at": "08EBB7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step 10 ends constant-speed motion",
+      "notes": {
+        "08EBB7": "Count down the second hold.",
+        "08EBBD": "At zero, restore acceleration before movement.",
+        "08EBC1": "Set step 12. The timer remains zero.",
+        "08EBC7": "Run and Hop share the new acceleration.",
+        "08EBC9": "Resume the current hop phase."
+      }
+    },
+    {
+      "at": "08EBCC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Step 12 right-facing limit",
+      "notes": {
+        "08EBCE": "Word BIT reads bit 6 of +$11 into V.",
+        "08EBD0": "V clear selects the left comparison with A still 16.",
+        "08EBD4": "Compare the pre-update speed to $0500.",
+        "08EBD7": "N set keeps acceleration.",
+        "08EBDD": "Equality or greater selects step 14.",
+        "08EBDF": "Clear acceleration before the current movement.",
+        "08EBE1": "Rejoin with M8."
+      }
+    },
+    {
+      "at": "08EBE3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Step 12 left-facing limit",
+      "notes": {
+        "08EBE5": "Compare with signed −1280.",
+        "08EBE8": "N clear includes equality and allows one more acceleration step.",
+        "08EBEE": "Strictly more negative enters step 14.",
+        "08EBF0": "Clear acceleration without clamping the speed."
+      }
+    },
+    {
+      "at": "08EBF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the limit check",
+      "notes": {
+        "08EBF2": "Normalize M to 8 on paths arriving with either width.",
+        "08EBF8": "Continue straight motion for action 4.",
+        "08EBFA": "Continue hop motion for action 6."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Run 4 or Hop 6, both live action offsets.",
+      "refs": [
+        "08EB97",
+        "08EBAE",
+        "08EBC3",
+        "08EBF4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step displacement into the selected action table.",
+      "refs": [
+        "08EAFC",
+        "08ECA4",
+        "08EB95",
+        "08EBAC",
+        "08EBC1",
+        "08EBDD",
+        "08EBEE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the direction.",
+      "refs": [
+        "08EBCE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity read before integration.",
+      "refs": [
+        "08EBD2",
+        "08EBE3"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned acceleration magnitude.",
+      "refs": [
+        "08EB91",
+        "08EBA8",
+        "08EBBD",
+        "08EBDF",
+        "08EBF0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Visit timer, initially 45 and then 32 and 60.",
+      "refs": [
+        "08EB87",
+        "08EB8D",
+        "08EBA0",
+        "08EBA6",
+        "08EBB7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08EB07",
+      "width": 2,
+      "bank": "08",
+      "target": "08EB87",
+      "use": "08EAFE",
+      "meaning": "Run step 6."
+    },
+    {
+      "at": "08EB09",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBA0",
+      "use": "08EAFE",
+      "meaning": "Run step 8."
+    },
+    {
+      "at": "08EB0B",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBB7",
+      "use": "08EAFE",
+      "meaning": "Run step 10."
+    },
+    {
+      "at": "08EB0D",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBCC",
+      "use": "08EAFE",
+      "meaning": "Run step 12."
+    },
+    {
+      "at": "08EB0F",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBFD",
+      "use": "08EAFE",
+      "meaning": "Run step 14."
+    },
+    {
+      "at": "08EB11",
+      "width": 2,
+      "bank": "08",
+      "target": "08EC5D",
+      "use": "08EAFE",
+      "meaning": "Run step 16."
+    },
+    {
+      "at": "08EB13",
+      "width": 2,
+      "bank": "08",
+      "target": "08EC92",
+      "use": "08EAFE",
+      "meaning": "Run step 18."
+    },
+    {
+      "at": "08ECAF",
+      "width": 2,
+      "bank": "08",
+      "target": "08EB87",
+      "use": "08ECA6",
+      "meaning": "Hop step 6."
+    },
+    {
+      "at": "08ECB1",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBA0",
+      "use": "08ECA6",
+      "meaning": "Hop step 8."
+    },
+    {
+      "at": "08ECB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBB7",
+      "use": "08ECA6",
+      "meaning": "Hop step 10."
+    },
+    {
+      "at": "08ECB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08EBCC",
+      "use": "08ECA6",
+      "meaning": "Hop step 12."
+    },
+    {
+      "at": "08ECB7",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECD7",
+      "use": "08ECA6",
+      "meaning": "Hop step 14."
+    },
+    {
+      "at": "08ECB9",
+      "width": 2,
+      "bank": "08",
+      "target": "08EC5D",
+      "use": "08ECA6",
+      "meaning": "Hop step 16."
+    },
+    {
+      "at": "08ECBB",
+      "width": 2,
+      "bank": "08",
+      "target": "08EC92",
+      "use": "08ECA6",
+      "meaning": "Hop step 18."
+    },
+    {
+      "at": "08EB9E",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECD7",
+      "use": "08EB9D",
+      "meaning": "Hop continues through its local flight phase."
+    },
+    {
+      "at": "08EBB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECD7",
+      "use": "08EBB4",
+      "meaning": "Route Hop to flight."
+    },
+    {
+      "at": "08EBCA",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECD7",
+      "use": "08EBC9",
+      "meaning": "Resume the current hop phase."
+    },
+    {
+      "at": "08EBFB",
+      "width": 2,
+      "bank": "08",
+      "target": "08ECD7",
+      "use": "08EBFA",
+      "meaning": "Continue hop motion for action 6."
+    }
+  ]
+}

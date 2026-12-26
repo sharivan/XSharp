@@ -1422,3 +1422,99 @@ separate cold starts, the project ROM and muted 100% playback.
 
 These controls do not use the supplied Rev 1 inputs. Pictures, states,
 scripts and memory files stay in private storage.
+
+## Door geometry and controller timing across X1, X2 and X3
+
+Checked [the Windows file](engine-feedback.md) after updating both
+research refs at `f43501f1` and `82ab6f9`. Its latest change is still
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650`. Keep the paired X1
+pool results above for request 4. The new
+[stage transfer tests](../../../tools/parity/test_x1_stage_pattern_window.py)
+pin the difference between stage selection, the start of a new worker
+at `$80:9952` and the later checkpoint gate. The following cases are
+separate implementation leads.
+
+### Doors
+
+- `door-owners`. The [CPU probes](../native-door-maps/README.md) cover
+  125 door placements and 140 scenarios across the three releases.
+  [The XSharp comparison](../native-door-geometry/README.md) covers
+  the 89 standard ID `07` doors. All 534 local cells agree after
+  repeated opening. Another 30 cells differ at other world locations
+  sharing the edited scene. In X1 stage 1 event 60, (7176,423) changes
+  native map 337 to 595 and material `3D` to `0D`. The local write
+  in XSharp leaves map 337 at this second location. Also check
+  X1 stage 1 event 64 and X3 stage 10 events 105, 107, 122 and 124.
+- `door-bypass`. In X3 stage 9 event 32, parameter `$11` bypasses
+  the native close at `$01:E21D`. Calling `OnStartClosed(true)`
+  places six cells. In stage 10 event 43, parameter `$43` skips
+  only the initial opening call. The repeat supplies the missing
+  write. Check actual callback admission before changing the map
+  writer. These comparisons call the callbacks in isolation.
+
+### X1
+
+- `armor-facing`. In the [Intro Vile controls](../native-x1-armor-choice/README.md)
+  the first 46 visits agree. At `$83:D1F9`, M16 `BIT $0F` reads
+  bit 7 of the following byte. At player X=7451, visit 47 therefore
+  moves right at 1024/256 when the controller goes left. X=7529
+  reverses the result. The position gaps after the two moves are
+  8 and 16 pixels. Check the sign before horizontal integration.
+- `armor-ready`. In the altered launch 40 pixels earlier, the
+  accepted hit is at 761 on both sides. At 792 the CPU ends the
+  second firing visit in `04/00`. XSharp selects `1A/00`. The
+  `$83:D755` check belongs to the next decision. The controls at
+  zero and 38 pixels agree. The 21 different dispatch decisions in
+  192 controlled rows all have the ready bit set. This is a
+  sensitivity test, without a recorded route to the shifted launch.
+
+### X2
+
+- `ostrich-order`. For stage 7 compare [allocation order](../native-ostrich-runner/README.md)
+  with the [battle handoff](../native-ostrich-battle/README.md).
+  Processing the two later slots in their allocation scans and
+  deferring the body read by one scan aligns the measured controller
+  fields over 445 visits, apart from the gauge test. CPU fall and
+  gauge request both occur at 173. Host order gives 174 and 379.
+  Correcting order alone moves the latter to 378. The gauge is a
+  Boolean in the fixture. Visible pixels remain untested.
+- `ostrich-rematch`. The [pad 8 route](../../../tools/parity/test_x2_ostrich_rematch.py)
+  starts with the same stage 12 hub as request 2. The pad is touched
+  at 207 and CP8 is requested at 257. Restart the counter upon room
+  arrival. At 482, `$08:E91A` requests (0,3840,1816,1816).
+  The effective limits are (1534,1538,1810,1810), while the camera
+  is still (1536,1808). At 483 it reaches (1534,1810) on the first
+  Run. Compare the disabled-pad and blocked-contact controls too.
+- `ostrich-shape`. The [eight movement cases](../native-ostrich-motion/README.md)
+  match motion and animation across 1,118 visits. The running
+  descriptor differs on visits 1..42 in six runs. Four individual
+  visits queue both `$70` and `$72` in that order. The single
+  managed command field retains only the last one.
+
+### X3
+
+- `triad-floor`. [Charged Triad Thunder](../native-triad-clock/README.md)
+  first encounters the floor on visits 0 and 2 at five and six
+  pixels of separation. XSharp first reports it on 6 and 7.
+  The grounded and 97-pixel controls agree at 0 and 28 respectively.
+  After alignment to floor contact, pose, markers and contact enable
+  agree across 840 visits. Keep the separate Y traces when checking
+  terrain timing. No target was struck.
+- `action-directory`. [The player dispatcher](../native-code/x3/x3-shared-04823f.md)
+  has 62 word entries, 61 distinct destinations and 13 immediate
+  returns. Reachability of an action from ordinary input is separate
+  from the presence of its table entry. The
+  [character switch](../native-code/x3/x3-shared-048d6d.md) and
+  [escape request](../native-code/x3/x3-shared-0486f8.md) have
+  independent tests. None of these experiments certifies a full scene.
+
+### Verification
+
+With this batch the [inventory](status.md) retains all 41 decisions.
+The [additional entry probes](follow-ups.md) cover 2,772 entries in
+1,953 test methods. The [instruction totals](execution.md) count
+34,882 starts in X1, 44,082 in X2 and 39,345 in X3. They count
+executed instructions in controlled calls and give no estimate of
+whole-game semantic coverage. The new door, X1 armor and X3 Triad
+comparisons also reproduced their saved managed results in a fresh
+.NET 9 run of those six test cases.

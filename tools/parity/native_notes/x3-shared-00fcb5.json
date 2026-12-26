@@ -1,0 +1,616 @@
+{
+  "id": "x3-shared-00fcb5",
+  "game": "X3",
+  "title": "Neon Tiger actor bridge, entrance gates and handoff to combat",
+  "summary": "$00:FCB5 (headerless file offset $007CB5). The enemy scan calls this veneer through the word at $00:FADB. The $56 actor keeps primary phase zero through the entrance. Its setup gate, Y movement, landing, roar and meter all precede the first combat update. This joins the existing admission, reaction and combat reviews.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-neon-tiger.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-event-13.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "docs/parity/native-code/x3/x3-shared-00850f.md",
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-shared-02ddfe.md",
+    "docs/bosses/review/neon-tiger/README.md",
+    "XSharp.Bosses.X3/NeonTiger.cs",
+    "XSharp.Bosses.X3/Controllers/NeonTigerControl.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ordinary enemy scan, after previous-position maintenance",
+      "notes": {
+        "00DD20": "M=X=8, D is the current actor ($0D18 tested), DBR=$06. ID $56 produces byte offset $AC.",
+        "00DD24": "Jump through a local word. The outer JSR already left a near return address."
+      }
+    },
+    {
+      "at": "00FCB5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge between banks",
+      "notes": {
+        "00FCB5": "Long call into bank $13. The actor can tail-call a service that returns long.",
+        "00FCB9": "Return to the enemy scan. It reasserts byte widths before reading the next record."
+      }
+    },
+    {
+      "at": "13DCA0",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase table edges",
+      "notes": {
+        "13DCA0": "Byte widths are forced here. The primary index at +$01 is distinct from the entrance step."
+      }
+    },
+    {
+      "at": "13DCB3",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Injected phase 06 branch",
+      "notes": {
+        "13DCB5": "Negative +$33 reaches the reaction directly without consuming the timer.",
+        "13DCB9": "A still-positive countdown after DEC runs combat code without rewriting the phase.",
+        "13DCBB": "The control stops at this destination. No claim that every synthetic flag combination is a valid reaction."
+      }
+    },
+    {
+      "at": "13DCBF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Injected phase 08",
+      "notes": {
+        "13DCBF": "Restore phase two before the common combat jump."
+      }
+    },
+    {
+      "at": "13DCD5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Entrance phases",
+      "notes": {
+        "13DCD5": "This table uses +$02 until the meter completion switches primary phase."
+      }
+    },
+    {
+      "at": "13DD02",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Accepted, after $04:D1CA",
+      "notes": {
+        "13DD02": "Only accepted paths clear this triplet. The normal live-player branch already posted $9E in $0A7B.",
+        "13DD0D": "Select preparation before the separate command and possible rematch task at $13:DD0F..DD30."
+      }
+    },
+    {
+      "at": "13DD31",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Preparation gate and base record",
+      "notes": {
+        "13DD34": "While the low byte of $0040 is nonzero, return before the player check.",
+        "13DD39": "Check bit 2 at $0A03, independent of player action $09DA.",
+        "13DD3D": "Read the $56 actor row. The call also temporarily changes primary phase to two.",
+        "13DD43": "Save the receiver ($19) before the earlier reviewed attribute reset at $13:DD48.",
+        "13DD46": "Start the HP display from zero."
+      }
+    },
+    {
+      "at": "13DD5C",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Facing then relocation",
+      "notes": {
+        "13DD5C": "Compare player X minus original marker X as a 16-bit subtraction. N clear sets facing bit 6, including equality.",
+        "13DD60": "Word A, byte indices and clear carry.",
+        "13DD65": "Camera left plus 208. Stage 0C can move the actor to the opposite side of the player after the facing test.",
+        "13DD6E": "Camera top minus 32.",
+        "13DD76": "Negative velocity moves downward at three pixels per visit.",
+        "13DD7D": "Install transfer offset $F23C.",
+        "13DD82": "Install descriptor $06:ECA1.",
+        "13DD85": "Save the actual actor DP.",
+        "13DD90": "Undo the base primary phase. Remain in entrance, step four, substep zero."
+      }
+    },
+    {
+      "at": "13DD93",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Common presentation pass",
+      "notes": {
+        "13DD95": "+$03 selects a near subroutine in this bank.",
+        "13DD98": "Run the common viewport check, then advance the current animation and tail to submission.",
+        "13DD9C": "Marker bits loaded here become available to the subroutine on the next pass."
+      }
+    },
+    {
+      "at": "13DDAE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Start descent sequence",
+      "notes": {
+        "13DDAE": "This visit selects $0B and increments the substep. No descent yet."
+      }
+    },
+    {
+      "at": "13DDB9",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Motion and landing",
+      "notes": {
+        "13DDB9": "Integrate velocity before checking the camera-relative threshold.",
+        "13DDC5": "Take N from camera Y + 152 minus current integer Y.",
+        "13DDC9": "At equality skip the terrain probe. Normal descent first reaches it at relative Y=154.",
+        "13DDD1": "The adjusted body must report a floor.",
+        "13DDDB": "Store ten and four. The later meter transition replaces +$39 with two.",
+        "13DDE3": "Load sequence $0C before the common animation step."
+      }
+    },
+    {
+      "at": "13DDE8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Wait for landing marker",
+      "notes": {
+        "13DDE8": "Negative +$0F changes to sequence two and substep six."
+      }
+    },
+    {
+      "at": "13DDF7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Wait for roar marker",
+      "notes": {
+        "13DDF9": "Terminal bit must already be visible on entry.",
+        "13DE01": "Initialize the two-visit interval. No HP increase in the same subroutine."
+      }
+    },
+    {
+      "at": "13DE04",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Meter increment",
+      "notes": {
+        "13DE04": "Decrement the interval first. Nonzero returns via $13:DE3F.",
+        "13DE12": "The low seven bits must already equal 32 for completion.",
+        "13DE17": "Store the incremented count with bit 7 set.",
+        "13DE1B": "Queue one command per increment. Command timing only."
+      }
+    },
+    {
+      "at": "13DE20",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Meter completion before $04:D1EF",
+      "notes": {
+        "13DE24": "Primary phase and $1F54 both become two, two visits after displaying $A0.",
+        "13DE27": "Clear both substeps. The common tail still executes before combat can begin on another visit.",
+        "13DE2D": "$13:DE2F then asks $04:D1EF to release the player if it is still in action $1E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase. Setup restores zero. Completion sets two.",
+      "refs": [
+        "13DCA2",
+        "13DD90",
+        "13DE22"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entrance stage 0, 2 or 4.",
+      "refs": [
+        "13DCD5",
+        "13DD0D",
+        "13DD8C",
+        "13DE27"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Animation substep 0, 2, 4, 6 or 8.",
+      "refs": [
+        "13DD8E",
+        "13DD93",
+        "13DDB6",
+        "13DDD7",
+        "13DDF4",
+        "13DDFD",
+        "13DE29"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X after the facing test.",
+      "refs": [
+        "13DD68"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y after relocation, then tested against the probe threshold.",
+      "refs": [
+        "13DD71",
+        "13DDC5"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker read before animation advancement.",
+      "refs": [
+        "13DDE8",
+        "13DDF7"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed $FD00.",
+      "refs": [
+        "13DD76"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $ECA1.",
+      "refs": [
+        "13DD82"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven HP bits, high display flag.",
+      "refs": [
+        "13DD46",
+        "13DE0C",
+        "13DE17"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Conditional countdown in phase 06.",
+      "refs": [
+        "13DCB7"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer table offset.",
+      "refs": [
+        "13DD7D"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 7 bypasses the countdown.",
+      "refs": [
+        "13DCB3"
+      ]
+    },
+    {
+      "base": "Actor DP",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Timer initialized first to ten, then to two for the meter.",
+      "refs": [
+        "13DDDB",
+        "13DE01",
+        "13DE04",
+        "13DE0A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Busy gate before the floor test.",
+      "refs": [
+        "13DD31"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player contact bit 2.",
+      "refs": [
+        "13DD36"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Current boss slot DP.",
+      "refs": [
+        "13DD85"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Admission clears three bytes. Completion writes only the first one here.",
+      "refs": [
+        "13DD02",
+        "13DD05",
+        "13DD08",
+        "13DE24"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Receiver copy from +$28.",
+      "refs": [
+        "13DD43"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FADB",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCB5",
+      "use": "00DD24",
+      "meaning": "Neon Tiger target at $FA2F + $AC."
+    },
+    {
+      "at": "00FCB6",
+      "width": 3,
+      "target": "13DCA0",
+      "use": "00FCB5",
+      "meaning": "Primary actor dispatcher."
+    },
+    {
+      "at": "13DCA7",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCD5",
+      "use": "13DCA4",
+      "meaning": "00 entrance."
+    },
+    {
+      "at": "13DCA9",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE40",
+      "use": "13DCA4",
+      "meaning": "02 combat."
+    },
+    {
+      "at": "13DCAB",
+      "width": 2,
+      "bank": "13",
+      "target": "13E38D",
+      "use": "13DCA4",
+      "meaning": "04 defeat."
+    },
+    {
+      "at": "13DCAD",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCB3",
+      "use": "13DCA4",
+      "meaning": "06 conditional reaction."
+    },
+    {
+      "at": "13DCAF",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCBF",
+      "use": "13DCA4",
+      "meaning": "08 restore combat."
+    },
+    {
+      "at": "13DCB1",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCC5",
+      "use": "13DCA4",
+      "meaning": "0A reaction bypass."
+    },
+    {
+      "at": "13DCDA",
+      "width": 2,
+      "bank": "13",
+      "target": "13DCE0",
+      "use": "13DCD7",
+      "meaning": "00 stage and room gate."
+    },
+    {
+      "at": "13DCDC",
+      "width": 2,
+      "bank": "13",
+      "target": "13DD31",
+      "use": "13DCD7",
+      "meaning": "02 wait for task and floor."
+    },
+    {
+      "at": "13DCDE",
+      "width": 2,
+      "bank": "13",
+      "target": "13DD93",
+      "use": "13DCD7",
+      "meaning": "04 presentation and meter."
+    },
+    {
+      "at": "13DDA4",
+      "width": 2,
+      "bank": "13",
+      "target": "13DDAE",
+      "use": "13DD95",
+      "meaning": "00 choose sequence 0B."
+    },
+    {
+      "at": "13DDA6",
+      "width": 2,
+      "bank": "13",
+      "target": "13DDB9",
+      "use": "13DD95",
+      "meaning": "02 descend."
+    },
+    {
+      "at": "13DDA8",
+      "width": 2,
+      "bank": "13",
+      "target": "13DDE8",
+      "use": "13DD95",
+      "meaning": "04 landing."
+    },
+    {
+      "at": "13DDAA",
+      "width": 2,
+      "bank": "13",
+      "target": "13DDF7",
+      "use": "13DD95",
+      "meaning": "06 roar."
+    },
+    {
+      "at": "13DDAC",
+      "width": 2,
+      "bank": "13",
+      "target": "13DE04",
+      "use": "13DD95",
+      "meaning": "08 HP fill."
+    },
+    {
+      "at": "13DCBC",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "13DCBB",
+      "meaning": "Reaction consumer."
+    },
+    {
+      "at": "13DD3E",
+      "width": 3,
+      "target": "02E15C",
+      "use": "13DD3D",
+      "meaning": "Actor initialization."
+    },
+    {
+      "at": "13DD5D",
+      "width": 3,
+      "target": "02E13F",
+      "use": "13DD5C",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "13DD99",
+      "width": 3,
+      "target": "02D636",
+      "use": "13DD98",
+      "meaning": "Viewport check."
+    },
+    {
+      "at": "13DD9D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13DD9C",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "13DDA1",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "13DDA0",
+      "meaning": "Submit actor."
+    },
+    {
+      "at": "13DDB1",
+      "width": 3,
+      "target": "04B967",
+      "use": "13DDB0",
+      "meaning": "Select falling sequence."
+    },
+    {
+      "at": "13DDBA",
+      "width": 3,
+      "target": "02D78E",
+      "use": "13DDB9",
+      "meaning": "Integrate velocity."
+    },
+    {
+      "at": "13DDCC",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "13DDCB",
+      "meaning": "Terrain check."
+    },
+    {
+      "at": "13DDE4",
+      "width": 3,
+      "target": "04B967",
+      "use": "13DDE3",
+      "meaning": "Select landing."
+    },
+    {
+      "at": "13DDEF",
+      "width": 3,
+      "target": "04B967",
+      "use": "13DDEE",
+      "meaning": "Select roar."
+    },
+    {
+      "at": "13DE1C",
+      "width": 3,
+      "target": "01802B",
+      "use": "13DE1B",
+      "meaning": "Post meter tick."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_dispatch_boundaries.py admits stage 08 marker 107 at (7632,1408) into $0D18 with camera (7424,1280). t0 posts $9E, t1 relocates to Y=1248 and t2 begins the falling sequence. Floor checks run t64..68. On t68 the native map resolves to Y=1447. Landing and roar show negative markers at t77 and t127, acted on at t78 and t128. The 32 increments occur t130..192 on even visits. t194 enters combat and requests $80. Player visits consuming the two requests give action words $041E and $0200.",
+    "The actor scan runs with no competing entities. The player only visits on each request and its floor is supplied. $00:83D5 is intercepted at the command boundary. Transfer duration, real task scheduling, path to the room, graphics and audio are outside this count.",
+    "Admission controls. An already cleared ordinary room completes immediately. Stage 0C marker 61 at (2944,1152) ignores the ordinary clear flag but checks $1FE0=$0B and action zero. With those conditions met, manually release the task and then supply floor contact. Equality with player X sets facing bit 6 before relocation to X=3024. Separate injected phase 06 and 08 records stop before the reaction or combat consumer.",
+    "XSharp. The recorded Neon Tiger smoke places admission, descent, filling and combat at 296, 298, 424 and 490, the same 0, 2, 128 and 194 relative visits. NeonTigerControl also accepts IntroBusy and rematch fields. The reviewed NeonTiger actor input initializer does not populate them. The controls test those native branches directly. Verify the runtime owner of the rematch and resource waits before inferring a visible difference."
+  ]
+}

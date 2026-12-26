@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,480,295 | 94.115% | +1,285,354 | 1,482,518 | 94.256% | +1,281,303 |
-| X2 | 1,572,864 | 1,461,849 | 92.942% | +1,233,343 | 1,470,058 | 93.464% | +1,225,229 |
-| X3 | 2,097,152 | 1,919,071 | 91.508% | +1,686,865 | 1,921,469 | 91.623% | +1,686,069 |
-| Total | 5,242,880 | 4,861,215 | 92.720% | +4,205,562 | 4,874,045 | 92.965% | +4,192,601 |
+| X1 | 1,572,864 | 1,482,399 | 94.248% | +1,287,458 | 1,484,622 | 94.390% | +1,283,407 |
+| X2 | 1,572,864 | 1,465,481 | 93.173% | +1,236,975 | 1,470,607 | 93.499% | +1,225,778 |
+| X3 | 2,097,152 | 1,921,172 | 91.609% | +1,688,966 | 1,923,293 | 91.710% | +1,687,893 |
+| Total | 5,242,880 | 4,869,052 | 92.870% | +4,213,399 | 4,878,522 | 93.050% | +4,197,078 |
 
 ### Map and palette reads within the documented bytes
 
@@ -26,6 +26,17 @@ The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outs
 | X2 | 0 | 5,346 | 62 | 180 | 563 | 116 | 18 |
 | X3 | 0 | 5,022 | 60 | 151 | 454 | 98 | 12 |
 | Total | 2,672 | 15,122 | 172 | 459 | 1,450 | 292 | 41 |
+
+### Door edits and collision queries
+
+The [door probes](parity/native-door-maps/README.md) run the opening, repeated opening and restore calls in isolation. Variants repeat a placement with a different progress flag. DMA counts are requests with a controlled camera and an empty queue. Layout overlap is a subset of the measured ROM bytes. The global union counts each offset once across all reports. See the [managed comparison](parity/native-door-geometry/README.md) for scene aliases and the closing exceptions.
+
+| Game | Placements | Scenarios | DMA requests | Source bytes | Also in layouts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 30 | 36 | 1,278 | 1,287 | 921 |
+| X2 | 30 | 30 | 1,080 | 1,650 | 1,116 |
+| X3 | 65 | 74 | 2,640 | 1,685 | 1,136 |
+| Total | 125 | 140 | 4,998 | 4,622 | 3,173 |
 
 ### X1 stage 01 map writes and collision
 
@@ -103,10 +114,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 474 | 84,056 | 190,024 | 10,877 | 10,872 | 1,858 | 2 |
-| X2 | 592 | 97,024 | 220,458 | 12,701 | 11,376 | 1,820 | 4 |
-| X3 | 508 | 97,207 | 218,617 | 12,702 | 10,607 | 2,187 | 0 |
-| Total | 1,574 | 278,287 | 629,099 | 36,280 | 32,855 | 5,865 | 6 |
+| X1 | 478 | 84,738 | 191,630 | 11,088 | 10,911 | 1,869 | 2 |
+| X2 | 612 | 98,295 | 223,375 | 12,905 | 11,616 | 1,830 | 1 |
+| X3 | 517 | 97,937 | 220,254 | 12,883 | 10,724 | 2,193 | 0 |
+| Total | 1,607 | 280,970 | 635,259 | 36,876 | 33,251 | 5,892 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

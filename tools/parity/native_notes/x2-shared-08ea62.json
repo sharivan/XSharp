@@ -1,0 +1,327 @@
+{
+  "id": "x2-shared-08ea62",
+  "title": "Overdrive Ostrich decision rows, forced volleys and retry limits",
+  "game": "X2",
+  "summary": "Entry `$08:EA62` at file offset `$046A62` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. The primary actor in live mode 2 goes through $08:E97D and $08:E98B. The preamble sets +$30=1 on zero seven-bit player HP and restores presentation bits 1–3 in +$11 from +$33. Action zero reaches this decision from the first word at $08:EA52. A cleared display byte leaves without drawing. Otherwise the actor draws first, even when low HP forces a volley. With HP masked to seven bits, 11 and above select $06:CF40 and lower values select $06:CF50. Both rows map low nibble 0–3 to Run and 4–7 to Hop. Single spans 8–12 at normal HP and 8–10 at low HP. The remaining values select Volley. A higher player redirects Single to Volley only after recording the original choice. Each selected action starts at step zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-actor-beetron.md",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x2_banks15_29.py",
+    "tools/parity/test_x2_bank08_ostrich_decisions.py"
+  ],
+  "gaps": [
+    "The probe covers all 16 draws with HP 10, 11, 138 and 139 and player Y one above, equal to or one below the boss. On a redirected Single, +$02=10 and +$3D=8 while the old +$3E survives. A table Volley sets +$3E=3. A negative +$3E at low HP forces Volley and three continuations, each consuming a draw. Forced returns leave the shape pointer untouched. Only the table path restores $06:CF06. The ordinary post-action receiver begins at $08:E98E.",
+    "OverdriveOstrichControl.Choose has the same rows, draw order, redirect and limits for standard stage 7 and rematch stage 12. The ROM uses stage==7 versus every other stage. The C# method uses Rematch and an integer repeat count. A synthetic fixed generator state $0001 gets through the CPU signed difference after exactly 129 draws at the retry boundary. The managed comparison would continue beyond that count. This is a directed control, with no demonstrated live hang.",
+    "Using the recurrence in RNG.NextValue and the reset seed $0D37 gives a cycle of 43,534 states excluding $0001. Neither row produces more than seven identical consecutive choices on that stream. A real CPU reroll starting at $48EA with a saturated Hop history rejects seven Hop draws and accepts Volley on draw eight, leaving $179D. This bound assumes uninterrupted generator use without replacing the seed during the retry loop.",
+    "Action $0E directly targets the same player-alignment code as action $0C step 4. Both directed dispatches reach (6176,775) facing left with upward rate −1280. The preceding $0C step 2 normally selects step 4. A natural producer of action $0E remains to be identified."
+  ],
+  "blocks": [
+    {
+      "at": "08E989",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Live primary and action dispatch anchor",
+      "notes": {
+        "08E989": "Use the action as a byte displacement, shared with the existing projectile review.",
+        "08E98B": "The selected routine returns to the receiver at $08:E98E."
+      }
+    },
+    {
+      "at": "08EA62",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the surviving display flags",
+      "notes": {
+        "08EA62": "$00:D21F has already cleared bit 7. $80 alone therefore reaches this point as zero.",
+        "08EA64": "A remaining low bit admits a draw.",
+        "08EA68": "Request Leave without touching history or random state.",
+        "08EA6A": "Clear its step.",
+        "08EA6C": "Return to the live receiver."
+      }
+    },
+    {
+      "at": "08EA6D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Draw and test the low-health override",
+      "notes": {
+        "08EA6D": "Advance $09D6 once on every attempt, including retries.",
+        "08EA71": "Keep the low nibble.",
+        "08EA73": "X retains the candidate index through the HP checks.",
+        "08EA76": "Discard the high HP flag.",
+        "08EA7A": "HP ≥11 uses the first row, skipping both overrides.",
+        "08EA7E": "With low HP, a negative count starts a forced series.",
+        "08EA82": "Store three future repetitions.",
+        "08EA86": "Record Volley as the history.",
+        "08EA88": "Commit Volley immediately.",
+        "08EA8C": "Clear the repeat counter.",
+        "08EA8E": "Exit before the common standing pointer write."
+      }
+    },
+    {
+      "at": "08EA8F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a forced or table-started volley series",
+      "notes": {
+        "08EA91": "Check the recorded choice.",
+        "08EA93": "Other actions fall through to the low HP row.",
+        "08EA97": "An exhausted series also returns to the table.",
+        "08EA9D": "Continue Volley with a zero step.",
+        "08EAA3": "Force the repeat count to 3.",
+        "08EAA5": "Consume one continuation.",
+        "08EAA7": "Return with the old collision pointer."
+      }
+    },
+    {
+      "at": "08EAA8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Row selection and repeat handling outside stage 7",
+      "notes": {
+        "08EAAA": "Add 16 to select the low HP row.",
+        "08EAAD": "Fetch the action byte at X in [0,32).",
+        "08EAB2": "A changed choice clears the repeat counter.",
+        "08EAB4": "Count a matching candidate before deciding whether to redraw.",
+        "08EABB": "Stage 7 has a smaller limit.",
+        "08EABF": "Compare the incremented byte against 4.",
+        "08EAC1": "N clear repeats the draw, retaining the incremented counter.",
+        "08EAC3": "Otherwise reuse the existing choice."
+      }
+    },
+    {
+      "at": "08EAC5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 7 retry and shared acceptance",
+      "notes": {
+        "08EAC7": "Compare against 3 instead.",
+        "08EAC9": "BPL uses bit 7 of the byte difference. At $83 the difference is $80.",
+        "08EACB": "The accepted repeat preserves the prior choice.",
+        "08EACD": "Join the action store without resetting the count."
+      }
+    },
+    {
+      "at": "08EACF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Record the candidate before the player-height redirect",
+      "notes": {
+        "08EACF": "Record the new table choice.",
+        "08EAD1": "Reset repeats only for a changed candidate.",
+        "08EAD3": "Commit the active action.",
+        "08EAD5": "Clear its step.",
+        "08EAD9": "Only a table Volley refreshes the continuation count here.",
+        "08EADD": "Store 3. A now also contains 3 and skips the Single test.",
+        "08EADF": "Check Single.",
+        "08EAE8": "Compute N from player Y minus boss Y using word A.",
+        "08EAEC": "Equality keeps Single.",
+        "08EAF0": "A higher player replaces only the active action with Volley.",
+        "08EAF4": "Load the standing collision descriptor in bank $06.",
+        "08EAF7": "Both ordinary and redirected table choices restore the descriptor.",
+        "08EAFB": "Return to the live receiver with M8 X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action displacement.",
+      "refs": [
+        "08E989",
+        "08EA68",
+        "08EA88",
+        "08EA9D",
+        "08EAD3",
+        "08EAF0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Next step starts at zero.",
+      "refs": [
+        "08EA6A",
+        "08EA8A",
+        "08EA9F",
+        "08EAD5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Boss integer Y.",
+      "refs": [
+        "08EAE8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous display byte after clearing the sign bit.",
+      "refs": [
+        "08EA62"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Standing descriptor restored by the table path.",
+      "refs": [
+        "08EAF7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Masked HP controls the choice row.",
+      "refs": [
+        "08EA74"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Eight-bit count of repeated choices.",
+      "refs": [
+        "08EA8C",
+        "08EAA3",
+        "08EAB4",
+        "08EABD",
+        "08EAC5",
+        "08EAD1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Recorded pre-redirect choice.",
+      "refs": [
+        "08EA86",
+        "08EA8F",
+        "08EA9B",
+        "08EAB0",
+        "08EACB",
+        "08EACF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Negative initial sentinel or remaining volleys.",
+      "refs": [
+        "08EA7C",
+        "08EA82",
+        "08EA95",
+        "08EAA5",
+        "08EADD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state advanced once per attempt.",
+      "refs": [
+        "08EA6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "08EAE5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage 7 selects the smaller repeat limit.",
+      "refs": [
+        "08EAB6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08EA52",
+      "width": 2,
+      "bank": "08",
+      "target": "08EA62",
+      "use": "08E98B",
+      "meaning": "Choose the next action."
+    },
+    {
+      "at": "08EA5E",
+      "width": 2,
+      "bank": "08",
+      "target": "08F0B8",
+      "use": "08E98B",
+      "meaning": "Leave and wait for the return runner."
+    },
+    {
+      "at": "08EA60",
+      "width": 2,
+      "bank": "08",
+      "target": "08F113",
+      "use": "08E98B",
+      "meaning": "Direct player-alignment entry also reached from Leave step 4."
+    },
+    {
+      "at": "08EAF5",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF06",
+      "use": "08EAF4",
+      "meaning": "Bank $06 standing descriptor."
+    },
+    {
+      "at": "08EA6E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08EA6D",
+      "meaning": "Advance $09D6 once on every attempt, including retries."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CF40",
+      "use": "08EAAD",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Two 16-byte rows of even action displacements, normal HP followed by low HP."
+    }
+  ]
+}

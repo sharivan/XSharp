@@ -1,0 +1,519 @@
+{
+  "id": "x3-shared-0486f8",
+  "game": "X3",
+  "title": "Conditional player action $74, horizontal input latch and two release paths",
+  "summary": "$04:86F8 (headerless file offset $0206F8). The action table is real. The tested request $F4 at $0A7B is injected. No placement or enemy has been shown to post it. Two immediate loads in this handler matter for the timer and exit. Several enemies already test player action $74 separately.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-shared-009b44.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-pool-f8a4-01.md",
+    "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1b.md",
+    "docs/parity/native-code/x3/x3-service-3feb94.md",
+    "docs/parity/native-code/x3/x3-volt-catfish.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs",
+    "XSharp.Bosses.X3/TunnelRhino.cs",
+    "XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlizzardBeamControl.cs",
+    "XSharp.Tests/X3TunnelRhinoControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatcher edge",
+      "notes": {
+        "04823F": "M=X=8, D=$09D8 and DBR=$06. $04:8213 has just processed the pending request if allowed by $04:A6D4.",
+        "048241": "An even action index of $74 selects the word at $82BF. JSR supplies the return address for the phase handler."
+      }
+    },
+    {
+      "at": "0486F8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Select one of three steps",
+      "notes": {
+        "0486F8": "Read +$03 as a byte offset directly. The main dispatcher has already consumed the request."
+      }
+    },
+    {
+      "at": "048703",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Initialize",
+      "notes": {
+        "048707": "Clear bit zero of +$7E.",
+        "04870A": "Reset the active weapon pool and selected effect records.",
+        "04870E": "Clear player weapon and sequence fields through the shared service.",
+        "048712": "Increment the same counter that gates charge checks at $04:AB82.",
+        "048714": "Refresh the character and weapon palette.",
+        "048719": "Seed the 240-unit countdown. The 60-visit timer below is independent.",
+        "048725": "The player pre-dispatch service decrements +$6B before later action visits.",
+        "04872D": "Set bit four of +$AC. The separate damage entry also tests and clears this bit.",
+        "048737": "Use row $06:B29C through $04:AF72. It supplies X=$FF76 before facing, Y=$0200 and gravity $40.",
+        "04873A": "Choose descriptor $B404 or $B40E from character +$B6.",
+        "04873F": "Word clear. The following SEP returns to byte A.",
+        "048743": "Select the special equipment family through the routine shared with other actions.",
+        "048748": "Select $1D without animation advancement on this visit.",
+        "04874B": "Only clear the window byte. The first input check then initializes the latch."
+      }
+    },
+    {
+      "at": "04874E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Early exit from step 02",
+      "notes": {
+        "04874E": "Carry set means the action was changed to idle.",
+        "048753": "This path skips the +$7C decrement used in step 04."
+      }
+    },
+    {
+      "at": "048754",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Constrain velocity and wait for a marker on the floor",
+      "notes": {
+        "048759": "Use N from the raw word subtraction to choose the −1408 cap before gravity.",
+        "048763": "Floor bit 2 zeros the vertical speed. The integration path below can apply gravity on this same visit.",
+        "04876D": "BIT direct copies bit 7 of +$0F to N. The old marker is tested before the animation tick.",
+        "048771": "The shield service can run regardless of the floor.",
+        "048778": "Only a floor and a negative marker together select the second sequence.",
+        "048780": "Tail-select sequence $1C, preserving the ongoing limit and input history."
+      }
+    },
+    {
+      "at": "048783",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Remain in step 02",
+      "notes": {
+        "048783": "Tick sequence $1D.",
+        "048786": "Integrate after acceleration. The downward limit after subtraction is −1472.",
+        "04878C": "Carry comes from the low marker bit, but both branch outcomes reach the same RTS."
+      }
+    },
+    {
+      "at": "04878F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Step 04",
+      "notes": {
+        "048792": "Only release decrements +$7C.",
+        "048796": "Advance the current animation even on the exit visit."
+      }
+    },
+    {
+      "at": "048799",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Shared expiry service",
+      "notes": {
+        "04879B": "A zero timer on entry releases without reading any input.",
+        "04879F": "Immediate $2B. This does not load the contact field at +$2B.",
+        "0487A1": "$2B AND $04 is always zero. Z=1 and BNE cannot take the alternate path in this revision.",
+        "0487A5": "Clear the action word, +$55 and +$2F via the ordinary idle setter.",
+        "0487A8": "Report release in carry to either caller."
+      }
+    },
+    {
+      "at": "0487AA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Unobserved fall alternative",
+      "notes": {
+        "0487AA": "A jump directly here would set action 08. The preceding immediate operand rules out this edge from $879F."
+      }
+    },
+    {
+      "at": "0487AF",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Ordinary step",
+      "notes": {
+        "0487AF": "Input helper returns carry set for a matched latch.",
+        "0487B4": "Otherwise decrement by one. A resulting zero waits for the next visit.",
+        "0487B6": "Both ordinary progress and a matched subtraction without borrow report carry clear."
+      }
+    },
+    {
+      "at": "0487B8",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Fast step",
+      "notes": {
+        "0487BB": "Subtract eight rather than one.",
+        "0487BF": "An exact zero has carry set here and takes the non-release return at $87B6.",
+        "0487C1": "A borrow clears the timer again and releases immediately."
+      }
+    },
+    {
+      "at": "0487C3",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Input latch setup",
+      "notes": {
+        "0487C5": "Only zero on entry starts a new window and discards the old latch.",
+        "0487CF": "A nonzero latch skips all reads of the fresh-input byte.",
+        "0487D1": "Test fresh horizontal bits 0 and 1.",
+        "0487DB": "Map 1 to 2, 2 to 1 and 3 to 2.",
+        "0487E2": "A newly stored latch still consumes a window count and returns carry clear."
+      }
+    },
+    {
+      "at": "0487E4",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Pending latch path",
+      "notes": {
+        "0487E4": "Immediate $3B. This is a constant mask, not a second read of +$3B.",
+        "0487E6": "Both possible nonzero latches intersect the mask, even if no new key is pressed.",
+        "0487EC": "Reset to sixteen, clear the latch and return carry set without decrementing the window."
+      }
+    },
+    {
+      "at": "0487F2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Unmatched path",
+      "notes": {
+        "0487F2": "A first edge on the last window unit is forgotten at the next zero-window reset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. $74 indexes $04:82BF.",
+      "refs": [
+        "04823F"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate 00, 02 or 04.",
+      "refs": [
+        "0486F8",
+        "048705",
+        "04877C"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit 7 drives the selection change, bit 0 is shifted into carry on the alternate exit.",
+      "refs": [
+        "04876D",
+        "048789"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity in signed 1/256 pixel units. Negative is down.",
+      "refs": [
+        "048759",
+        "04875D",
+        "048769",
+        "04876B"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh control high byte, only low two bits tested while the latch is empty.",
+      "refs": [
+        "0487D1",
+        "0487D7"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Main countdown, initially 240. Consume one or eight units per nonzero visit.",
+      "refs": [
+        "048719",
+        "048799",
+        "04879D",
+        "0487B4",
+        "0487B8",
+        "0487BD"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Bit 2 is the current floor snapshot.",
+      "refs": [
+        "048761",
+        "048774"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$6B",
+      "size": 1,
+      "meaning": "Independent flashing timer initialized to 60.",
+      "refs": [
+        "048725"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$7C",
+      "size": 1,
+      "meaning": "Charge gate incremented by entry and decremented on the step 04 exit only within this action.",
+      "refs": [
+        "048712",
+        "048794"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$AC",
+      "size": 1,
+      "meaning": "Set bit 4, also read at $04:8648 on the separate damage path.",
+      "refs": [
+        "04872D"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$B9",
+      "size": 1,
+      "meaning": "Window counter 16 down to zero.",
+      "refs": [
+        "04874B",
+        "0487C3",
+        "0487C9",
+        "0487EC",
+        "0487F2"
+      ]
+    },
+    {
+      "base": "Player DP $09D8",
+      "offset": "+$BA",
+      "size": 1,
+      "meaning": "Pending latch values 0, 1, 2. A reset discards even a valid latch.",
+      "refs": [
+        "0487CB",
+        "0487CD",
+        "0487E0",
+        "0487E6",
+        "0487EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0482BF",
+      "width": 2,
+      "bank": "04",
+      "target": "0486F8",
+      "use": "048241",
+      "meaning": "Action $74 after removing the request bit."
+    },
+    {
+      "at": "0486FD",
+      "width": 2,
+      "bank": "04",
+      "target": "048703",
+      "use": "0486FA",
+      "meaning": "00 initialize, no timer consumption."
+    },
+    {
+      "at": "0486FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04874E",
+      "use": "0486FA",
+      "meaning": "02 update until the marker and floor coincide, or expire."
+    },
+    {
+      "at": "048701",
+      "width": 2,
+      "bank": "04",
+      "target": "04878F",
+      "use": "0486FA",
+      "meaning": "04 tick while waiting for expiry."
+    },
+    {
+      "at": "048708",
+      "width": 2,
+      "bank": "04",
+      "target": "049CF7",
+      "use": "048707",
+      "meaning": "Clear the prior flag."
+    },
+    {
+      "at": "04870B",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "04870A",
+      "meaning": "Clear active shots."
+    },
+    {
+      "at": "04870F",
+      "width": 3,
+      "target": "048E81",
+      "use": "04870E",
+      "meaning": "Reset weapon state."
+    },
+    {
+      "at": "048715",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "048714",
+      "meaning": "Refresh palette."
+    },
+    {
+      "at": "048738",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF72",
+      "use": "048737",
+      "meaning": "Read motion row."
+    },
+    {
+      "at": "04873B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B645",
+      "use": "04873A",
+      "meaning": "Set player descriptor."
+    },
+    {
+      "at": "048744",
+      "width": 2,
+      "bank": "04",
+      "target": "04A68A",
+      "use": "048743",
+      "meaning": "Special assembly setup."
+    },
+    {
+      "at": "048749",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048748",
+      "meaning": "Initial selection."
+    },
+    {
+      "at": "04874F",
+      "width": 2,
+      "bank": "04",
+      "target": "048799",
+      "use": "04874E",
+      "meaning": "Step 02 timer service."
+    },
+    {
+      "at": "048772",
+      "width": 2,
+      "bank": "04",
+      "target": "0487FA",
+      "use": "048771",
+      "meaning": "Marker-driven shield update."
+    },
+    {
+      "at": "048781",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048780",
+      "meaning": "Second sequence selection."
+    },
+    {
+      "at": "048784",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "048783",
+      "meaning": "Tick the first sequence."
+    },
+    {
+      "at": "048787",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "048786",
+      "meaning": "Apply gravity then integrate."
+    },
+    {
+      "at": "048790",
+      "width": 2,
+      "bank": "04",
+      "target": "048799",
+      "use": "04878F",
+      "meaning": "Step 04 timer service."
+    },
+    {
+      "at": "048797",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "048796",
+      "meaning": "Tick the second sequence."
+    },
+    {
+      "at": "0487A6",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "0487A5",
+      "meaning": "Idle setter."
+    },
+    {
+      "at": "0487AB",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "0487AA",
+      "meaning": "Statically present alternate fall setter."
+    },
+    {
+      "at": "0487B0",
+      "width": 2,
+      "bank": "04",
+      "target": "0487C3",
+      "use": "0487AF",
+      "meaning": "Horizontal latch."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_player_escape.py injects $F4 through the pending request gate. Starting from action zero, the player enters $74 on visit zero. Actions $0C and $58 defer this request. A supplied floor on each visit moves X into step four at 35, the nonzero +$B6 control at 5. Both release at 241 with no edges. Pulses on odd visits consume 1 then 8 and release at 54. An isolated first edge also qualifies without a second press, except at the window reset boundary.",
+    "Air control. With no floor and the same pulses, release at 54 leaves +$7C=1 and +$AC bit 4 set. $04:AB82 then clears charge fields. The separately invoked $04:8646 damage edge consumes this counter. Whether a live encounter permits an airborne timeout without any intervening state change is unknown.",
+    "XSharp. TunnelRhinoControl and VoltCatfishControl test player state $74. The reviewed TunnelRhino adapter supplies other states. A direct Blizzard Buffalo idle visit after each pulse test update keeps the boss countdown at five until the release visit, then decrements it to four. This is a consumer, with no evidence that it posted the request.",
+    "Provenance remains open. The $01:D082 ice branch actually posts $9E via $04:D1CA for action $1E, consistent with its own timer and button path. Neither this test nor a matching constant in a script justifies assigning $74 to that effect. The two six-byte immediate-mask sequences are each unique in X3 and absent as exact sequences in X1 and X2, without a claim about functionally similar code."
+  ]
+}

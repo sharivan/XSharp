@@ -1,0 +1,1023 @@
+{
+  "id": "x1-shared-83d0da",
+  "game": "X1",
+  "title": "Vile’s two Ride Armors, distance gates, random decisions and capture priority",
+  "summary": "X1 USA v1.0, $83:D0DA at headerless file offset $01D0DA. Intro actor $32 uses action $04. Stage $09 actor $67 enters the homologous selector at $83:E94B (file $01E94B) on action $00. Both paths use M8/X8, binary arithmetic, DBR $86 and D at the active actor, tested at $0E68. The range routine briefly sets M16 and returns X=0,2,4 for integer separations 0–31, 32–159 and 160 or more. The two actors consume the same draws, have different action offsets and compare masked player HP against four and seven respectively. Both sample player +$7E after the selected branch, including branches that already installed an attack.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-83e813.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-shared-8382ff.md",
+    "docs/parity/native-code/x1/x1-shared-83cbb2.md",
+    "docs/parity/native-code/x1/x1-shared-81b3f9.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "tools/parity/test_x1_armor_handoff.py",
+    "tools/parity/native_x1_armor_choice.py",
+    "docs/parity/x1-intro/README.md",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x1_armor_choice.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 active dispatcher. Return before its weapon and body checks.",
+      "notes": {
+        "83CFB4": "Use +$02 as a byte offset. The decision path takes 4.",
+        "83CFB6": "JSR through the bank $83 word at $83:D040."
+      }
+    },
+    {
+      "at": "83D0DA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 initial entry and reentry.",
+      "notes": {
+        "83D0DA": "A nonzero substep skips facing and sequence setup, including the increment.",
+        "83D0DC": "Branch directly to the distance call on reentry.",
+        "83D0DE": "Set the initial substep to one. The selected action clears it again.",
+        "83D0E0": "Set +$33 to $40 if player X is greater than or equal to actor X, otherwise zero.",
+        "83D0E3": "Start with selector two.",
+        "83D0E5": "BIT copies bit 6 into V without changing A.",
+        "83D0E7": "V clear keeps selector two.",
+        "83D0E9": "With bit 6 set, take selector nine.",
+        "83D0EB": "Initialize the chosen group $52 sequence."
+      }
+    },
+    {
+      "at": "83D0EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 selects one of three short routines and then tests the player.",
+      "notes": {
+        "83D0EF": "Return the byte offset in X with M8 restored.",
+        "83D0F2": "The selected action can return through the shared action setter.",
+        "83D0F5": "All selected actions rejoin this check of $0C26."
+      }
+    },
+    {
+      "at": "83D0FE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 near branch. The HP test sets a provisional action before consuming one draw.",
+      "notes": {
+        "83D0FE": "Start with punch $08, or shot retreat $18 below 4 HP.",
+        "83D101": "Read the low byte from the native random routine.",
+        "83D105": "The mask limits the byte index to 0–7.",
+        "83D108": "Indices 0, 3 and 4 select the jump, including at low HP.",
+        "83D10B": "With Z set, keep the provisional action.",
+        "83D10F": "Set flag $80 without clearing other bits. A later capture override leaves this flag set.",
+        "83D111": "Install jump $0A.",
+        "83D113": "Store the action, clear the substep and return to the capture test."
+      }
+    },
+    {
+      "at": "83D116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 near table zero.",
+      "notes": {
+        "83D116": "Return with the HP-selected action."
+      }
+    },
+    {
+      "at": "83D117",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 middle branch. Player HP does not participate.",
+      "notes": {
+        "83D117": "Prepare walk $06.",
+        "83D119": "Set the provisional action and clear +$03.",
+        "83D11C": "Consume one random value.",
+        "83D120": "Use only the bottom three bits.",
+        "83D123": "The second table is zero only at indices 2 and 7.",
+        "83D126": "Branch over the intervening bytes on zero.",
+        "83D128": "Nonzero replaces walk with dash $0E.",
+        "83D12A": "The jump returns directly through the shared action setter."
+      }
+    },
+    {
+      "at": "83D137",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 middle table zero.",
+      "notes": {
+        "83D137": "Keep the walk."
+      }
+    },
+    {
+      "at": "83D138",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 far branch, first draw.",
+      "notes": {
+        "83D138": "Prepare dash $0E.",
+        "83D13A": "Set the provisional action and clear +$03.",
+        "83D13D": "Consume the first random value.",
+        "83D141": "Shift bit 0 into C.",
+        "83D142": "C clear takes a second draw.",
+        "83D144": "Odd goes directly to combo $26 or the low-HP retreat."
+      }
+    },
+    {
+      "at": "83D147",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 even first draw. The middle table now has the opposite effect.",
+      "notes": {
+        "83D147": "Consume the second value only on this path.",
+        "83D14B": "Mask the second value independently.",
+        "83D14E": "Reuse the same eight-byte table as the middle branch.",
+        "83D151": "Leave the dash on 2 or 7.",
+        "83D153": "Other entries switch to walk $06.",
+        "83D155": "Return through the action setter."
+      }
+    },
+    {
+      "at": "83D158",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 far table zero.",
+      "notes": {
+        "83D158": "Keep the dash."
+      }
+    },
+    {
+      "at": "83D6E7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 forms the magnitude of the wrapped 16-bit subtraction.",
+      "notes": {
+        "83D6E7": "Keep X8 while widening A.",
+        "83D6E9": "Read the integer X coordinate without the fraction at +$04.",
+        "83D6EB": "Subtract without borrow.",
+        "83D6EC": "Subtract the integer player X.",
+        "83D6EF": "N clear skips the negation.",
+        "83D6F1": "Complement the difference.",
+        "83D6F4": "Add one. A difference of $8000 remains $8000.",
+        "83D6F5": "Compare the resulting word as unsigned.",
+        "83D6F8": "Carry clear selects separation below 32.",
+        "83D6FA": "Compare against 160.",
+        "83D6FD": "Carry clear selects the middle interval.",
+        "83D6FF": "At least 160 selects the third table word.",
+        "83D701": "Keep X=4."
+      }
+    },
+    {
+      "at": "83D703",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Intro $32 middle offset.",
+      "notes": {
+        "83D703": "Set X=2.",
+        "83D705": "Skip the near entry."
+      }
+    },
+    {
+      "at": "83D707",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Intro $32 near offset.",
+      "notes": {
+        "83D707": "Use the first table word."
+      }
+    },
+    {
+      "at": "83D709",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Intro $32 return to caller.",
+      "notes": {
+        "83D709": "Restore 8-bit A.",
+        "83D70B": "Return the byte offset in X."
+      }
+    },
+    {
+      "at": "83D70C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 far odd path.",
+      "notes": {
+        "83D70C": "Propose combo $26.",
+        "83D70E": "Share the HP check."
+      }
+    },
+    {
+      "at": "83D714",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 near default.",
+      "notes": {
+        "83D714": "Propose punch $08 and fall into the HP gate."
+      }
+    },
+    {
+      "at": "83D716",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 masks the health display bit. Shared suffix from x1-actor-scrap-robo.",
+      "notes": {
+        "83D716": "Read player HP before another attack starts.",
+        "83D719": "Ignore bit 7.",
+        "83D71B": "Use a threshold of 4.",
+        "83D71D": "Carry set keeps the incoming X, including exact equality.",
+        "83D71F": "Below threshold, prepare retreat $18.",
+        "83D721": "Transfer the selected action to A.",
+        "83D722": "Tail-call the shared setter."
+      }
+    },
+    {
+      "at": "83D755",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 samples capture after action selection.",
+      "notes": {
+        "83D755": "Load player +$7E, including the bit set by $81:8ED9 after stun.",
+        "83D758": "BPL preserves every selected action when bit 7 is clear.",
+        "83D75A": "Negative forces capture $1A independently of the chosen action.",
+        "83D75C": "Clear +$03 again. The already consumed random values stay consumed."
+      }
+    },
+    {
+      "at": "83D75F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 ordinary continuation.",
+      "notes": {
+        "83D75F": "Keep the previously selected action."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 active dispatcher. Return before its weapon and body checks.",
+      "notes": {
+        "83E866": "Use +$02 as a byte offset. The decision path takes 0.",
+        "83E868": "JSR through the bank $83 word at $83:E8C6."
+      }
+    },
+    {
+      "at": "83E94B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 initial entry and reentry.",
+      "notes": {
+        "83E94B": "A nonzero substep skips facing and sequence setup, including the increment.",
+        "83E94D": "Branch directly to the distance call on reentry.",
+        "83E94F": "Set the initial substep to one. The selected action clears it again.",
+        "83E951": "Set +$33 to $40 if player X is greater than or equal to actor X, otherwise zero.",
+        "83E954": "Start with selector two.",
+        "83E956": "Initialize the chosen group $52 sequence."
+      }
+    },
+    {
+      "at": "83E95A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 selects one of three short routines and then tests the player.",
+      "notes": {
+        "83E95A": "Return the byte offset in X with M8 restored.",
+        "83E95D": "The selected action can return through the shared action setter.",
+        "83E960": "All selected actions rejoin this check of $0C26."
+      }
+    },
+    {
+      "at": "83E969",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 near branch. The HP test sets a provisional action before consuming one draw.",
+      "notes": {
+        "83E969": "Start with punch $04, or shot retreat $14 below 7 HP.",
+        "83E96C": "Read the low byte from the native random routine.",
+        "83E970": "The mask limits the byte index to 0–7.",
+        "83E973": "Indices 0, 3 and 4 select the jump, including at low HP.",
+        "83E976": "With Z set, keep the provisional action.",
+        "83E97A": "Set flag $80 without clearing other bits. A later capture override leaves this flag set.",
+        "83E97C": "Install jump $06.",
+        "83E97E": "Store the action, clear the substep and return to the capture test."
+      }
+    },
+    {
+      "at": "83E981",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 near table zero.",
+      "notes": {
+        "83E981": "Return with the HP-selected action."
+      }
+    },
+    {
+      "at": "83E982",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 middle branch. Player HP does not participate.",
+      "notes": {
+        "83E982": "Prepare walk $02.",
+        "83E984": "Set the provisional action and clear +$03.",
+        "83E987": "Consume one random value.",
+        "83E98B": "Use only the bottom three bits.",
+        "83E98E": "The second table is zero only at indices 2 and 7.",
+        "83E991": "Branch over the intervening bytes on zero.",
+        "83E993": "Nonzero replaces walk with dash $0A.",
+        "83E995": "The jump returns directly through the shared action setter."
+      }
+    },
+    {
+      "at": "83E9A2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 middle table zero.",
+      "notes": {
+        "83E9A2": "Keep the walk."
+      }
+    },
+    {
+      "at": "83E9A3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 far branch, first draw.",
+      "notes": {
+        "83E9A3": "Prepare dash $0A.",
+        "83E9A5": "Set the provisional action and clear +$03.",
+        "83E9A8": "Consume the first random value.",
+        "83E9AC": "Shift bit 0 into C.",
+        "83E9AD": "C clear takes a second draw.",
+        "83E9AF": "Odd goes directly to combo $18 or the low-HP retreat."
+      }
+    },
+    {
+      "at": "83E9B2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 even first draw. The middle table now has the opposite effect.",
+      "notes": {
+        "83E9B2": "Consume the second value only on this path.",
+        "83E9B6": "Mask the second value independently.",
+        "83E9B9": "Reuse the same eight-byte table as the middle branch.",
+        "83E9BC": "Leave the dash on 2 or 7.",
+        "83E9BE": "Other entries switch to walk $02.",
+        "83E9C0": "Return through the action setter."
+      }
+    },
+    {
+      "at": "83E9C3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 far table zero.",
+      "notes": {
+        "83E9C3": "Keep the dash."
+      }
+    },
+    {
+      "at": "83EE55",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 forms the magnitude of the wrapped 16-bit subtraction.",
+      "notes": {
+        "83EE55": "Keep X8 while widening A.",
+        "83EE57": "Read the integer X coordinate without the fraction at +$04.",
+        "83EE59": "Subtract without borrow.",
+        "83EE5A": "Subtract the integer player X.",
+        "83EE5D": "N clear skips the negation.",
+        "83EE5F": "Complement the difference.",
+        "83EE62": "Add one. A difference of $8000 remains $8000.",
+        "83EE63": "Compare the resulting word as unsigned.",
+        "83EE66": "Carry clear selects separation below 32.",
+        "83EE68": "Compare against 160.",
+        "83EE6B": "Carry clear selects the middle interval.",
+        "83EE6D": "At least 160 selects the third table word.",
+        "83EE6F": "Keep X=4."
+      }
+    },
+    {
+      "at": "83EE71",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Fortress $67 middle offset.",
+      "notes": {
+        "83EE71": "Set X=2.",
+        "83EE73": "Skip the near entry."
+      }
+    },
+    {
+      "at": "83EE75",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Fortress $67 near offset.",
+      "notes": {
+        "83EE75": "Use the first table word."
+      }
+    },
+    {
+      "at": "83EE77",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Fortress $67 return to caller.",
+      "notes": {
+        "83EE77": "Restore 8-bit A.",
+        "83EE79": "Return the byte offset in X."
+      }
+    },
+    {
+      "at": "83EE7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 far odd path.",
+      "notes": {
+        "83EE7A": "Propose combo $18.",
+        "83EE7C": "Share the HP check."
+      }
+    },
+    {
+      "at": "83EE82",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 near default.",
+      "notes": {
+        "83EE82": "Propose punch $04 and fall into the HP gate."
+      }
+    },
+    {
+      "at": "83EE84",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 masks the health display bit.",
+      "notes": {
+        "83EE84": "Read player HP before another attack starts.",
+        "83EE87": "Ignore bit 7.",
+        "83EE89": "Use a threshold of 7.",
+        "83EE8B": "Carry set keeps the incoming X, including exact equality.",
+        "83EE8D": "Below threshold, prepare retreat $14.",
+        "83EE8F": "Transfer the selected action to A.",
+        "83EE90": "Tail-call the shared setter."
+      }
+    },
+    {
+      "at": "83EEC3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 samples capture after action selection.",
+      "notes": {
+        "83EEC3": "Load player +$7E, including the bit set by $81:8ED9 after stun.",
+        "83EEC6": "BPL preserves every selected action when bit 7 is clear.",
+        "83EEC8": "Negative forces capture $16 independently of the chosen action.",
+        "83EECA": "Clear +$03 again. The already consumed random values stay consumed."
+      }
+    },
+    {
+      "at": "83EECD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 ordinary continuation.",
+      "notes": {
+        "83EECD": "Keep the previously selected action."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action byte offset. $83:86F1 replaces it and clears the substep.",
+      "refs": [
+        "83CFB4",
+        "83E866"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero sets facing and selects the first animation. A nonzero entry bypasses both operations.",
+      "refs": [
+        "83D0DA",
+        "83D0DE",
+        "83E94B",
+        "83E94F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X. The distance gates discard its low fraction.",
+      "refs": [
+        "83D6E9",
+        "83EE57"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Intro bit 6 selects sequence nine. Both near jump overrides set bit 7.",
+      "refs": [
+        "83D0E5",
+        "83D10F",
+        "83E97A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X, integer pixels.",
+      "refs": [
+        "83D6EC",
+        "83EE5A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player HP masked to seven bits. Gates at four in Intro and seven in the fortress.",
+      "refs": [
+        "83D716",
+        "83EE84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Player +$7E. Its sign overrides a provisional action after all draws.",
+      "refs": [
+        "83D755",
+        "83EEC3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D040",
+      "width": 2,
+      "bank": "83",
+      "target": "83D0DA",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action table entry for the decision."
+    },
+    {
+      "at": "83D0F8",
+      "width": 2,
+      "bank": "83",
+      "target": "83D0FE",
+      "use": "83D0F2",
+      "meaning": "Intro $32 near decision."
+    },
+    {
+      "at": "83D0FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D117",
+      "use": "83D0F2",
+      "meaning": "Intro $32 middle decision."
+    },
+    {
+      "at": "83D0FC",
+      "width": 2,
+      "bank": "83",
+      "target": "83D138",
+      "use": "83D0F2",
+      "meaning": "Intro $32 far decision."
+    },
+    {
+      "at": "83D0E1",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB05",
+      "use": "83D0E0",
+      "meaning": "Intro $32 facing helper."
+    },
+    {
+      "at": "83D0EC",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D0EB",
+      "meaning": "Intro $32 sequence setup."
+    },
+    {
+      "at": "83D0F0",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6E7",
+      "use": "83D0EF",
+      "meaning": "Intro $32 integer separation."
+    },
+    {
+      "at": "83D0F6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D0F5",
+      "meaning": "Intro $32 late capture gate."
+    },
+    {
+      "at": "83D102",
+      "width": 3,
+      "target": "849086",
+      "use": "83D101",
+      "meaning": "Intro $32 next random value."
+    },
+    {
+      "at": "83D11D",
+      "width": 3,
+      "target": "849086",
+      "use": "83D11C",
+      "meaning": "Intro $32 next random value."
+    },
+    {
+      "at": "83D13E",
+      "width": 3,
+      "target": "849086",
+      "use": "83D13D",
+      "meaning": "Intro $32 next random value."
+    },
+    {
+      "at": "83D148",
+      "width": 3,
+      "target": "849086",
+      "use": "83D147",
+      "meaning": "Intro $32 next random value."
+    },
+    {
+      "at": "83D114",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D113",
+      "meaning": "Intro $32 action write and substep reset."
+    },
+    {
+      "at": "83D11A",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D119",
+      "meaning": "Intro $32 action write and substep reset."
+    },
+    {
+      "at": "83D12B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D12A",
+      "meaning": "Intro $32 action write and substep reset."
+    },
+    {
+      "at": "83D13B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D13A",
+      "meaning": "Intro $32 action write and substep reset."
+    },
+    {
+      "at": "83D156",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D155",
+      "meaning": "Intro $32 action write and substep reset."
+    },
+    {
+      "at": "83D0FF",
+      "width": 2,
+      "bank": "83",
+      "target": "83D714",
+      "use": "83D0FE",
+      "meaning": "Intro $32 provisional near action."
+    },
+    {
+      "at": "83D145",
+      "width": 2,
+      "bank": "83",
+      "target": "83D70C",
+      "use": "83D144",
+      "meaning": "Intro $32 far odd HP gate."
+    },
+    {
+      "at": "83D109",
+      "width": 2,
+      "bank": "86",
+      "target": "86CFFE",
+      "use": "83D108",
+      "meaning": "Intro $32 near jump override."
+    },
+    {
+      "at": "83D124",
+      "width": 2,
+      "bank": "86",
+      "target": "86D006",
+      "use": "83D123",
+      "meaning": "Intro $32 middle walk or dash."
+    },
+    {
+      "at": "83D14F",
+      "width": 2,
+      "bank": "86",
+      "target": "86D006",
+      "use": "83D14E",
+      "meaning": "Intro $32 far dash or walk."
+    },
+    {
+      "at": "83D723",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D722",
+      "meaning": "Intro $32 HP-selected action."
+    },
+    {
+      "at": "83D75D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D75C",
+      "meaning": "Intro $32 capture override."
+    },
+    {
+      "at": "83E8C6",
+      "width": 2,
+      "bank": "83",
+      "target": "83E94B",
+      "use": "83E868",
+      "meaning": "Fortress $67 action table entry for the decision."
+    },
+    {
+      "at": "83E963",
+      "width": 2,
+      "bank": "83",
+      "target": "83E969",
+      "use": "83E95D",
+      "meaning": "Fortress $67 near decision."
+    },
+    {
+      "at": "83E965",
+      "width": 2,
+      "bank": "83",
+      "target": "83E982",
+      "use": "83E95D",
+      "meaning": "Fortress $67 middle decision."
+    },
+    {
+      "at": "83E967",
+      "width": 2,
+      "bank": "83",
+      "target": "83E9A3",
+      "use": "83E95D",
+      "meaning": "Fortress $67 far decision."
+    },
+    {
+      "at": "83E952",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB05",
+      "use": "83E951",
+      "meaning": "Fortress $67 facing helper."
+    },
+    {
+      "at": "83E957",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E956",
+      "meaning": "Fortress $67 sequence setup."
+    },
+    {
+      "at": "83E95B",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE55",
+      "use": "83E95A",
+      "meaning": "Fortress $67 integer separation."
+    },
+    {
+      "at": "83E961",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83E960",
+      "meaning": "Fortress $67 late capture gate."
+    },
+    {
+      "at": "83E96D",
+      "width": 3,
+      "target": "849086",
+      "use": "83E96C",
+      "meaning": "Fortress $67 next random value."
+    },
+    {
+      "at": "83E988",
+      "width": 3,
+      "target": "849086",
+      "use": "83E987",
+      "meaning": "Fortress $67 next random value."
+    },
+    {
+      "at": "83E9A9",
+      "width": 3,
+      "target": "849086",
+      "use": "83E9A8",
+      "meaning": "Fortress $67 next random value."
+    },
+    {
+      "at": "83E9B3",
+      "width": 3,
+      "target": "849086",
+      "use": "83E9B2",
+      "meaning": "Fortress $67 next random value."
+    },
+    {
+      "at": "83E97F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E97E",
+      "meaning": "Fortress $67 action write and substep reset."
+    },
+    {
+      "at": "83E985",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E984",
+      "meaning": "Fortress $67 action write and substep reset."
+    },
+    {
+      "at": "83E996",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E995",
+      "meaning": "Fortress $67 action write and substep reset."
+    },
+    {
+      "at": "83E9A6",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E9A5",
+      "meaning": "Fortress $67 action write and substep reset."
+    },
+    {
+      "at": "83E9C1",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E9C0",
+      "meaning": "Fortress $67 action write and substep reset."
+    },
+    {
+      "at": "83E96A",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE82",
+      "use": "83E969",
+      "meaning": "Fortress $67 provisional near action."
+    },
+    {
+      "at": "83E9B0",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE7A",
+      "use": "83E9AF",
+      "meaning": "Fortress $67 far odd HP gate."
+    },
+    {
+      "at": "83E974",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7DC",
+      "use": "83E973",
+      "meaning": "Fortress $67 near jump override."
+    },
+    {
+      "at": "83E98F",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7E4",
+      "use": "83E98E",
+      "meaning": "Fortress $67 middle walk or dash."
+    },
+    {
+      "at": "83E9BA",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7E4",
+      "use": "83E9B9",
+      "meaning": "Fortress $67 far dash or walk."
+    },
+    {
+      "at": "83EE91",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EE90",
+      "meaning": "Fortress $67 HP-selected action."
+    },
+    {
+      "at": "83EECB",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EECA",
+      "meaning": "Fortress $67 capture override."
+    }
+  ],
+  "gaps": [
+    "Regression in test_x1_armor_choice.py. At separation 31 with raw HP $83 and draw 1, Intro selects $18. Draw 0 replaces it with $0A and sets +$10 bit 7. With player +$7E=$81 the final action is $1A in either case. In stage $09 the corresponding actions are $14, $06 and $16. A first even draw at 160 still consumes a second draw before the override.",
+    "Measured with native_x1_armor_choice.py on the tracked C# implementation. All 96 supplied decisions with readiness clear agree after HP normalization. With readiness set, 21 of 96 decisions disagree. IntroArmorCombat.Advance tests the resulting phase against a list omitting $0A and $18. These are supplied action inputs, separate from the recorded encounter. A nonzero selector substep also skips facing on the cartridge. Check natural action returns before generalizing that case.",
+    "The firing exit in x1-actor-scrap-robo writes action $04 at $83:D41C without taking $83:D755. In test_x1_armor_handoff.py the recorded overlap at t781 gives readiness at t812. A launch whose X alone is moved 40 pixels left overlaps at t761. Supplying that stun makes t792 ready on the firing visit while native capture still waits until t793. IntroArmorCombat.Advance instead enters $1A at t792 and skips a decision draw at t793. Moving the shot 38 pixels left aligns both entries at t793.",
+    "The ten bytes in each copy at $83:D12D and $83:E998 lie between an unconditional jump and the return reached by a taken branch. No ordinary direct word or short branch to either start was found in bank $83. They have no execution credit here. The probes choose command inputs explicitly. They do not model combat damage, presentation or a complete emulator timeline.",
+    "This paired comparison belongs to X1. The related X2 and X3 Ride Armor controllers have separate actors and interaction rules. No claim about their random choices follows from these two X1 dispatchers."
+  ],
+  "dataReads": [
+    {
+      "at": "86CFFE",
+      "use": "83D108",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Intro $32 near jump override. AND #$07 and TAX bound the index."
+    },
+    {
+      "at": "86D006",
+      "use": "83D123",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Intro $32 middle walk or dash. AND #$07 and TAX bound the index."
+    },
+    {
+      "at": "86D006",
+      "use": "83D14E",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Intro $32 far dash or walk. AND #$07 and TAX bound the index."
+    },
+    {
+      "at": "86D7DC",
+      "use": "83E973",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Fortress $67 near jump override. AND #$07 and TAX bound the index."
+    },
+    {
+      "at": "86D7E4",
+      "use": "83E98E",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Fortress $67 middle walk or dash. AND #$07 and TAX bound the index."
+    },
+    {
+      "at": "86D7E4",
+      "use": "83E9B9",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Fortress $67 far dash or walk. AND #$07 and TAX bound the index."
+    }
+  ]
+}

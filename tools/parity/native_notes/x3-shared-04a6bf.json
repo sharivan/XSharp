@@ -1,0 +1,357 @@
+{
+  "id": "x3-shared-04a6bf",
+  "game": "X3",
+  "title": "Player action $72, charged Triad markers and the shared equipment triplet",
+  "summary": "$04:A6BF (headerless file offset $0226BF). This completes the X branch of $04:A68A and connects it to the charged Triad Thunder action table. The same three equipment records change for both X body assemblies. $04:A2B3 handles an immediate entry and a deferred airborne entry. No weapon data or artwork is needed for these timing checks.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-shared-04a873.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-12.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-0f.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/x3-triad-thunder/README.md",
+    "XSharp/Engine/Entities/PlayerTriadThunder.cs",
+    "XSharp/Engine/Players/X3TriadCharged.cs",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
+    "XSharp.Tests/TriadThunderPlayerTests.cs",
+    "XSharpShared/Engine/Players/NativeWeaponEnergyCost.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Player dispatch edge",
+      "notes": {
+        "04823F": "D=$09D8, DBR=$06, M=X=8. The previous action has already passed the charged launcher and deferred request $06 through $04:A600.",
+        "048241": "The new action does not run until this dispatch is visited again."
+      }
+    },
+    {
+      "at": "04A2B3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Charged Triad player branch",
+      "notes": {
+        "04A2B3": "Use +$03 as another raw byte offset."
+      }
+    },
+    {
+      "at": "04A2BE",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Classify initial contact",
+      "notes": {
+        "04A2BE": "Allow the late player terrain check again.",
+        "04A2C2": "Test only floor bit 2. The wind check belongs to the later wait.",
+        "04A2CA": "Set the falling selector without consuming an animation step here.",
+        "04A2D1": "$06:B272+$AE gives zero X and Y speeds and gravity byte $40."
+      }
+    },
+    {
+      "at": "04A2D4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "On the floor at entry",
+      "notes": {
+        "04A2D4": "Select phase 04 and execute it immediately."
+      }
+    },
+    {
+      "at": "04A2DA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Airborne interruption",
+      "notes": {
+        "04A2DA": "An updraft takes precedence over a simultaneous newly published floor.",
+        "04A2DE": "$A75B sets action 08 with substate zero and +$2F=8."
+      }
+    },
+    {
+      "at": "04A2E1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Post-flight floor",
+      "notes": {
+        "04A2E1": "On floor, dispatch the same assembly and first animation tick as a grounded entry."
+      }
+    },
+    {
+      "at": "04A2ED",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "No floor",
+      "notes": {
+        "04A2EF": "Y velocity uses negative for down. The bound is −1408 subpixels before applying gravity.",
+        "04A2F4": "BMI follows the raw 16-bit subtraction. The normal falling range is safely inside the signed limits.",
+        "04A2FA": "$02:D6F8 subtracts the acceleration byte before integrating. Final speed can reach −1472 per visit."
+      }
+    },
+    {
+      "at": "04A2FD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Initialize the special pose then test the previous marker",
+      "notes": {
+        "04A2FD": "$04:A68A selects the transfer pair and assembly, then for X writes all three +$10 values below.",
+        "04A302": "With assembly $33 or $34, selector $22 resolves to $3F:D2B9. Its first duration is three.",
+        "04A305": "A newly loaded negative marker will be seen here on the next visit.",
+        "04A309": "Reset the action word to zero. Ordinary assembly reinitialization is deferred to the next idle visit.",
+        "04A30C": "The tick also runs on initial selection and after the idle request. The first remaining count is two."
+      }
+    },
+    {
+      "at": "04A6BF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "X equipment branch after $04:A6BD",
+      "notes": {
+        "04A6BF": "Helmet bit 0 in $1FD1 just selected X=$33 or $34. Both install $35 in each equipment record.",
+        "04A6CA": "Clear three byte markers. Adjacent fields survive. No piece ownership test in this tail.",
+        "04A6D3": "A=$35, N=Z=0 from LDA. STA and STZ preserve the other flags. D, DBR and widths are unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action, $72 during the cast.",
+      "refs": [
+        "04823F"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate 0, 2 or 4.",
+      "refs": [
+        "04A2B3",
+        "04A2C8",
+        "04A2D6",
+        "04A2E9"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 requests the idle transition. Field and side actors separately sample bits 5 and 6.",
+      "refs": [
+        "04A305"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Nonzero interrupts the air wait before floor classification.",
+      "refs": [
+        "04A2DA"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Contact snapshot from earlier publication. Bit 2 means floor.",
+      "refs": [
+        "04A2C0",
+        "04A2E1"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Terrain check gate reset on the first action visit.",
+      "refs": [
+        "04A2BE"
+      ]
+    },
+    {
+      "base": "Player DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Previous vertical speed subjected to the $FA80 floor before gravity.",
+      "refs": [
+        "04A2F2",
+        "04A2F6"
+      ]
+    },
+    {
+      "base": "Equipment $0AE8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared assembly base $35, ordinary X uses $5D.",
+      "refs": [
+        "04A6C1"
+      ]
+    },
+    {
+      "base": "Equipment $0AE8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Cleared for X. The separate nonzero +$B6 branch writes $FF.",
+      "refs": [
+        "04A6CA"
+      ]
+    },
+    {
+      "base": "Equipment $0B08",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared assembly base $35, ordinary X uses $5D.",
+      "refs": [
+        "04A6C4"
+      ]
+    },
+    {
+      "base": "Equipment $0B08",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Cleared for X. The separate nonzero +$B6 branch writes $FF.",
+      "refs": [
+        "04A6CD"
+      ]
+    },
+    {
+      "base": "Equipment $0B28",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Shared assembly base $35, ordinary X uses $5D.",
+      "refs": [
+        "04A6C7"
+      ]
+    },
+    {
+      "base": "Equipment $0B28",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Cleared for X. The separate nonzero +$B6 branch writes $FF.",
+      "refs": [
+        "04A6D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0482BD",
+      "width": 2,
+      "bank": "04",
+      "target": "04A2B3",
+      "use": "048241",
+      "meaning": "Even action $72 indexes this bank-$04 word."
+    },
+    {
+      "at": "04A2B8",
+      "width": 2,
+      "bank": "04",
+      "target": "04A2BE",
+      "use": "04A2B5",
+      "meaning": "00 classify the first contact."
+    },
+    {
+      "at": "04A2BA",
+      "width": 2,
+      "bank": "04",
+      "target": "04A2DA",
+      "use": "04A2B5",
+      "meaning": "02 wait in the air."
+    },
+    {
+      "at": "04A2BC",
+      "width": 2,
+      "bank": "04",
+      "target": "04A305",
+      "use": "04A2B5",
+      "meaning": "04 inspect the current marker, then tick."
+    },
+    {
+      "at": "04A2CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A2CC",
+      "meaning": "Select air script 57."
+    },
+    {
+      "at": "04A2D2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF72",
+      "use": "04A2D1",
+      "meaning": "Tail into motion setup."
+    },
+    {
+      "at": "04A2DF",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "04A2DE",
+      "meaning": "Return to falling."
+    },
+    {
+      "at": "04A2FB",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "04A2FA",
+      "meaning": "Integrate with acceleration."
+    },
+    {
+      "at": "04A2FE",
+      "width": 2,
+      "bank": "04",
+      "target": "04A68A",
+      "use": "04A2FD",
+      "meaning": "Select special assemblies and equipment."
+    },
+    {
+      "at": "04A303",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A302",
+      "meaning": "Load the grounded script."
+    },
+    {
+      "at": "04A30A",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "04A309",
+      "meaning": "Request idle."
+    },
+    {
+      "at": "04A30D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "04A30C",
+      "meaning": "Advance the script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_dispatch_boundaries.py runs a pending request $04, selection $06 at t0 via $00:D98B through $00:DA07 on stage 01 terrain, with the camera fixed and no enemies. $04:823F calls the live idle or falling launcher and $04:A600 installs action $72. Field $12 and both $0F sides initialize in the same slot scan. Ground markers $20, $40 and $80 first appear at t24, t84 and t210. Contact is enabled t25..210 with 24 shake requests eight visits apart. The action exits at t211, then the field retires at t212.",
+    "Air regression. X at (2495,1342) reaches Y=1439 and publishes floor bit 2 at +$2B on t28. The player sees it at +$5E on t29. The markers, exit and retirement move later by 28 visits. The field and both sides follow the player action. In a separate direct action control, an updraft on the landing visit cancels phase 02 but does not independently cancel entry 00.",
+    "XSharp. X3TriadCastPose.At and the grounded timing asserted by TriadThunderPlayerTests agree on those markers. Check the observation of Landed in X3TriadThunderWeapon.OnThink separately from Player.UpdateTriadCast. A floor bit in the CPU contact publisher and the later action read are distinct. Damage here means contact enabled, without a hit or a claimed match in arc terrain resolution.",
+    "Regression. Ordinary, special then ordinary setup checks X with and without a helmet and synthetic +$B6 values 1 and $FF. The nonzero path selects $4A then $4B with equipment markers $FF but does not rewrite +$10. This only probes the shared assembly routine. It does not establish that Zero can request charged Triad Thunder.",
+    "The two charged launches start at 7168 energy units and leave 6400 without equipment or 6656 with just a helmet, consistent with the base and extra costs in NativeWeaponEnergyCost.Calculate. No stage progression, video transfer or arbitrary combinations of status effects are modeled."
+  ]
+}

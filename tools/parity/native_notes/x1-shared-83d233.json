@@ -1,0 +1,1430 @@
+{
+  "id": "x1-shared-83d233",
+  "game": "X1",
+  "title": "Vile’s two Ride Armors, dash aliases, inherited punch timer and charged dash",
+  "summary": "X1 USA v1.0, $83:D233 at headerless file offset $01D233. The Intro table sends $0C and $0E to this same entry. The stage $09 table sends $08 and $0A to $83:EA9E (file $01EA9E). The decision and dash paths use the second of each pair. This review also covers the moving punch, recovery and delayed combo. D points at the actor, DBR is $86, M8/X8 and binary arithmetic on input and output. A temporary M16 BIT at +$32 gets facing from bit 6 of +$33. X remains eight bits in the local control paths.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-shared-8382ff.md",
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-83e813.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "tools/parity/test_x1_armor_choice.py",
+    "tools/parity/test_x1_armor_motion.py",
+    "tools/parity/test_x1_armor_handoff.py",
+    "tools/parity/native_x1_armor_choice.py",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/test_x1_armor_dash.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 action selector.",
+      "notes": {
+        "83CFB4": "Read the even action offset.",
+        "83CFB6": "Select a bank $83 word without scaling."
+      }
+    },
+    {
+      "at": "83D233",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 ordinary dash entry.",
+      "notes": {
+        "83D233": "Zero substep initializes the speed and countdown.",
+        "83D235": "Later visits retain both values.",
+        "83D237": "The active substep is one.",
+        "83D239": "Widen only A.",
+        "83D23B": "Prepare +1024 subpixels, four pixels per step.",
+        "83D23E": "BIT reads +$32 and +$33. V is the right-facing bit.",
+        "83D240": "Right keeps the positive velocity.",
+        "83D242": "Left uses −1024.",
+        "83D245": "Store the signed speed.",
+        "83D247": "Back to byte operations.",
+        "83D249": "Reset the successful dust allocation counter.",
+        "83D24D": "Queue command $3B once.",
+        "83D251": "Reload 64 before the first movement test.",
+        "83D257": "Start selector six and fall directly into the active loop."
+      }
+    },
+    {
+      "at": "83D25B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 ordinary dash clock.",
+      "notes": {
+        "83D25B": "Request dust through the terrain, budget and clock gate before testing expiry.",
+        "83D25E": "Decrement on the setup visit and every later update.",
+        "83D260": "A nonzero count permits contact tests.",
+        "83D262": "Zero selects recovery $12.",
+        "83D264": "Return before moving. A full run permits 63 moves."
+      }
+    },
+    {
+      "at": "83D267",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 floor gate precedes the wall test.",
+      "notes": {
+        "83D267": "Read latched contact.",
+        "83D269": "Check floor bit 2.",
+        "83D26B": "Grounded proceeds to side contact.",
+        "83D26D": "Clear both bytes of upward speed.",
+        "83D271": "No floor selects fall $14.",
+        "83D273": "Clear the substep on the transition."
+      }
+    },
+    {
+      "at": "83D276",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 side contact.",
+      "notes": {
+        "83D276": "Bits 0 and 1 are the two sides.",
+        "83D278": "Clear sides permit the distance test.",
+        "83D27A": "Choose jump $0A. This exit does not set the near-decision reversal flag.",
+        "83D27C": "Keep the stored horizontal speed."
+      }
+    },
+    {
+      "at": "83D27F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 near draw uses the separation before moving.",
+      "notes": {
+        "83D281": "Zero the hidden high byte before loading the threshold.",
+        "83D282": "Use a distance of 32 pixels.",
+        "83D284": "$83:CB2B compares the absolute integer displacement with the full accumulator.",
+        "83D287": "Carry set includes exactly 32. Move before another test.",
+        "83D289": "Below 32, draw once even at low HP.",
+        "83D28D": "Index the third eight-byte table by low three bits.",
+        "83D290": "Only index five is nonzero.",
+        "83D293": "With Z clear, propose the moving punch.",
+        "83D295": "Propose normal punch $08 via the HP gate in x1-shared-83d0da."
+      }
+    },
+    {
+      "at": "83D298",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 moving punch proposal.",
+      "notes": {
+        "83D298": "Use the other HP-gated proposal. No movement occurs this visit."
+      }
+    },
+    {
+      "at": "83D710",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 alternate HP-gated proposal.",
+      "notes": {
+        "83D710": "Propose moving punch $10.",
+        "83D712": "The shared HP test can replace this with retreat $18."
+      }
+    },
+    {
+      "at": "83D29B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 ordinary dash movement.",
+      "notes": {
+        "83D29B": "Add the signed velocity and preserve the fractional origin.",
+        "83D29F": "Advance animation only after horizontal integration.",
+        "83D2A3": "Test player readiness on this path."
+      }
+    },
+    {
+      "at": "83D2A6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 post-dash recovery.",
+      "notes": {
+        "83D2A6": "Check for first entry.",
+        "83D2A8": "Later calls read the existing marker.",
+        "83D2AA": "Set substep one.",
+        "83D2AC": "Initialize selector seven.",
+        "83D2B2": "Check bit 7 before advancing.",
+        "83D2B4": "A nonterminal marker permits another animation step.",
+        "83D2B6": "After eight advances, visit nine requests decision $04.",
+        "83D2B8": "Return directly without the readiness test."
+      }
+    },
+    {
+      "at": "83D2BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 ongoing recovery.",
+      "notes": {
+        "83D2BB": "Advance once.",
+        "83D2BF": "Defer checking the new marker until next visit."
+      }
+    },
+    {
+      "at": "83D2C0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 moving punch inherits the remaining ordinary dash timer.",
+      "notes": {
+        "83D2C0": "Check substep.",
+        "83D2C2": "Already active skips sequence setup.",
+        "83D2C4": "Persist one.",
+        "83D2C6": "Start selector eight without resetting speed or +$34.",
+        "83D2CC": "Decrement the surviving count. There is no dust request in this path.",
+        "83D2CE": "Expiry takes priority over floor and wall contacts.",
+        "83D2D0": "Read the latched contacts.",
+        "83D2D4": "With a floor, test the sides.",
+        "83D2D6": "Clear upward speed on floor loss.",
+        "83D2DA": "Select fall $14.",
+        "83D2DC": "Clear the substep."
+      }
+    },
+    {
+      "at": "83D2DF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 moving punch side gate.",
+      "notes": {
+        "83D2DF": "Test both wall bits.",
+        "83D2E1": "No side permits a punch before movement.",
+        "83D2E3": "Timeout or side contact selects recovery $12.",
+        "83D2E5": "Return without displacement."
+      }
+    },
+    {
+      "at": "83D2E8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 moving punch active step.",
+      "notes": {
+        "83D2E8": "Resolve the temporary fist using the position and marker on entry.",
+        "83D2EB": "Only now integrate X.",
+        "83D2EF": "Advance animation.",
+        "83D2F3": "Test player readiness."
+      }
+    },
+    {
+      "at": "83D2F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo substep selector.",
+      "notes": {
+        "83D2F6": "Read the current even substep.",
+        "83D2F8": "Use the program bank for all three short pointers."
+      }
+    },
+    {
+      "at": "83D301",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo visit one.",
+      "notes": {
+        "83D301": "Set substep two.",
+        "83D305": "Store 60, without decrementing yet.",
+        "83D309": "Initialize selector $16.",
+        "83D30F": "Return before movement or capture checks."
+      }
+    },
+    {
+      "at": "83D310",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo countdown and launch.",
+      "notes": {
+        "83D310": "The first decrement occurs on visit two.",
+        "83D312": "Nonzero advances the windup sequence exactly once.",
+        "83D314": "On visit 61, set substep four.",
+        "83D318": "Use a word for signed speed and the facing test.",
+        "83D31A": "Prepare +1024.",
+        "83D31D": "V receives +$33 bit 6.",
+        "83D31F": "Right retains the positive speed.",
+        "83D321": "Left substitutes −1024.",
+        "83D324": "Commit the speed before movement starts.",
+        "83D328": "Reset the dust counter.",
+        "83D32C": "Submit command $3B.",
+        "83D330": "Store 64, preserving the full count until next visit.",
+        "83D334": "Initialize selector $15.",
+        "83D336": "The new sequence also reaches the common advance below."
+      }
+    },
+    {
+      "at": "83D33A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 shared animation advance.",
+      "notes": {
+        "83D33A": "Visit 61 returns with marker $40 and duration one.",
+        "83D33E": "The first possible movement is on visit 62."
+      }
+    },
+    {
+      "at": "83D33F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo movement clock and floor.",
+      "notes": {
+        "83D33F": "Try dust before the timer check, even on the last visit.",
+        "83D342": "Consume one count per visit.",
+        "83D344": "Zero selects recovery before testing the floor.",
+        "83D346": "Read latched contacts.",
+        "83D34A": "Grounded takes the side test.",
+        "83D34C": "Clear upward speed on floor loss.",
+        "83D350": "Request fall $14.",
+        "83D352": "Return without moving."
+      }
+    },
+    {
+      "at": "83D355",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo side gate.",
+      "notes": {
+        "83D355": "Either side ends the attack.",
+        "83D357": "No side contact permits one step.",
+        "83D359": "Select recovery $12.",
+        "83D35B": "Skip movement and the player check."
+      }
+    },
+    {
+      "at": "83D35E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Intro $32 combo contact, movement and presentation order.",
+      "notes": {
+        "83D35E": "Test the fist before moving. There is no near RNG selection here.",
+        "83D361": "Add the stored velocity.",
+        "83D365": "Advance the sequence.",
+        "83D369": "Check capture last on the moving path."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 action selector.",
+      "notes": {
+        "83E866": "Read the even action offset.",
+        "83E868": "Select a bank $83 word without scaling."
+      }
+    },
+    {
+      "at": "83EA9E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 ordinary dash entry.",
+      "notes": {
+        "83EA9E": "Zero substep initializes the speed and countdown.",
+        "83EAA0": "Later visits retain both values.",
+        "83EAA2": "The active substep is one.",
+        "83EAA4": "Widen only A.",
+        "83EAA6": "Prepare +1024 subpixels, four pixels per step.",
+        "83EAA9": "BIT reads +$32 and +$33. V is the right-facing bit.",
+        "83EAAB": "Right keeps the positive velocity.",
+        "83EAAD": "Left uses −1024.",
+        "83EAB0": "Store the signed speed.",
+        "83EAB2": "Back to byte operations.",
+        "83EAB4": "Reset the successful dust allocation counter.",
+        "83EAB8": "Queue command $3B once.",
+        "83EABC": "Reload 64 before the first movement test.",
+        "83EAC2": "Start selector six and fall directly into the active loop."
+      }
+    },
+    {
+      "at": "83EAC6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 ordinary dash clock.",
+      "notes": {
+        "83EAC6": "Request dust through the terrain, budget and clock gate before testing expiry.",
+        "83EAC9": "Decrement on the setup visit and every later update.",
+        "83EACB": "A nonzero count permits contact tests.",
+        "83EACD": "Zero selects recovery $0E.",
+        "83EACF": "Return before moving. A full run permits 63 moves."
+      }
+    },
+    {
+      "at": "83EAD2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 floor gate precedes the wall test.",
+      "notes": {
+        "83EAD2": "Read latched contact.",
+        "83EAD4": "Check floor bit 2.",
+        "83EAD6": "Grounded proceeds to side contact.",
+        "83EAD8": "Clear both bytes of upward speed.",
+        "83EADC": "No floor selects fall $10.",
+        "83EADE": "Clear the substep on the transition."
+      }
+    },
+    {
+      "at": "83EAE1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 side contact.",
+      "notes": {
+        "83EAE1": "Bits 0 and 1 are the two sides.",
+        "83EAE3": "Clear sides permit the distance test.",
+        "83EAE5": "Choose jump $06. This exit does not set the near-decision reversal flag.",
+        "83EAE7": "Keep the stored horizontal speed."
+      }
+    },
+    {
+      "at": "83EAEA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 near draw uses the separation before moving.",
+      "notes": {
+        "83EAEC": "Zero the hidden high byte before loading the threshold.",
+        "83EAED": "Use a distance of 32 pixels.",
+        "83EAEF": "$83:CB2B compares the absolute integer displacement with the full accumulator.",
+        "83EAF2": "Carry set includes exactly 32. Move before another test.",
+        "83EAF4": "Below 32, draw once even at low HP.",
+        "83EAF8": "Index the third eight-byte table by low three bits.",
+        "83EAFB": "Only index five is nonzero.",
+        "83EAFE": "With Z clear, propose the moving punch.",
+        "83EB00": "Propose normal punch $04 via the HP gate in x1-shared-83d0da."
+      }
+    },
+    {
+      "at": "83EB03",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 moving punch proposal.",
+      "notes": {
+        "83EB03": "Use the other HP-gated proposal. No movement occurs this visit."
+      }
+    },
+    {
+      "at": "83EE7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 alternate HP-gated proposal.",
+      "notes": {
+        "83EE7E": "Propose moving punch $0C.",
+        "83EE80": "The shared HP test can replace this with retreat $14."
+      }
+    },
+    {
+      "at": "83EB06",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 ordinary dash movement.",
+      "notes": {
+        "83EB06": "Add the signed velocity and preserve the fractional origin.",
+        "83EB0A": "Advance animation only after horizontal integration.",
+        "83EB0E": "Test player readiness on this path."
+      }
+    },
+    {
+      "at": "83EB11",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 post-dash recovery.",
+      "notes": {
+        "83EB11": "Check for first entry.",
+        "83EB13": "Later calls read the existing marker.",
+        "83EB15": "Set substep one.",
+        "83EB17": "Initialize selector seven.",
+        "83EB1D": "Check bit 7 before advancing.",
+        "83EB1F": "A nonterminal marker permits another animation step.",
+        "83EB21": "After eight advances, visit nine requests decision $00.",
+        "83EB23": "Return directly without the readiness test."
+      }
+    },
+    {
+      "at": "83EB26",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 ongoing recovery.",
+      "notes": {
+        "83EB26": "Advance once.",
+        "83EB2A": "Defer checking the new marker until next visit."
+      }
+    },
+    {
+      "at": "83EB2B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 moving punch inherits the remaining ordinary dash timer.",
+      "notes": {
+        "83EB2B": "Check substep.",
+        "83EB2D": "Already active skips sequence setup.",
+        "83EB2F": "Persist one.",
+        "83EB31": "Start selector eight without resetting speed or +$34.",
+        "83EB37": "Decrement the surviving count. There is no dust request in this path.",
+        "83EB39": "Expiry takes priority over floor and wall contacts.",
+        "83EB3B": "Read the latched contacts.",
+        "83EB3F": "With a floor, test the sides.",
+        "83EB41": "Clear upward speed on floor loss.",
+        "83EB45": "Select fall $10.",
+        "83EB47": "Clear the substep."
+      }
+    },
+    {
+      "at": "83EB4A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 moving punch side gate.",
+      "notes": {
+        "83EB4A": "Test both wall bits.",
+        "83EB4C": "No side permits a punch before movement.",
+        "83EB4E": "Timeout or side contact selects recovery $0E.",
+        "83EB50": "Return without displacement."
+      }
+    },
+    {
+      "at": "83EB53",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 moving punch active step.",
+      "notes": {
+        "83EB53": "Resolve the temporary fist using the position and marker on entry.",
+        "83EB56": "Only now integrate X.",
+        "83EB5A": "Advance animation.",
+        "83EB5E": "Test player readiness."
+      }
+    },
+    {
+      "at": "83EB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo substep selector.",
+      "notes": {
+        "83EB61": "Read the current even substep.",
+        "83EB63": "Use the program bank for all three short pointers."
+      }
+    },
+    {
+      "at": "83EB6C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo visit one.",
+      "notes": {
+        "83EB6C": "Set substep two.",
+        "83EB70": "Store 60, without decrementing yet.",
+        "83EB74": "Initialize selector $16.",
+        "83EB7A": "Return before movement or capture checks."
+      }
+    },
+    {
+      "at": "83EB7B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo countdown and launch.",
+      "notes": {
+        "83EB7B": "The first decrement occurs on visit two.",
+        "83EB7D": "Nonzero advances the windup sequence exactly once.",
+        "83EB7F": "On visit 61, set substep four.",
+        "83EB83": "Use a word for signed speed and the facing test.",
+        "83EB85": "Prepare +1024.",
+        "83EB88": "V receives +$33 bit 6.",
+        "83EB8A": "Right retains the positive speed.",
+        "83EB8C": "Left substitutes −1024.",
+        "83EB8F": "Commit the speed before movement starts.",
+        "83EB93": "Reset the dust counter.",
+        "83EB97": "Submit command $3B.",
+        "83EB9B": "Store 64, preserving the full count until next visit.",
+        "83EB9F": "Initialize selector $15.",
+        "83EBA1": "The new sequence also reaches the common advance below."
+      }
+    },
+    {
+      "at": "83EBA5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 shared animation advance.",
+      "notes": {
+        "83EBA5": "Visit 61 returns with marker $40 and duration one.",
+        "83EBA9": "The first possible movement is on visit 62."
+      }
+    },
+    {
+      "at": "83EBAA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo movement clock and floor.",
+      "notes": {
+        "83EBAA": "Try dust before the timer check, even on the last visit.",
+        "83EBAD": "Consume one count per visit.",
+        "83EBAF": "Zero selects recovery before testing the floor.",
+        "83EBB1": "Read latched contacts.",
+        "83EBB5": "Grounded takes the side test.",
+        "83EBB7": "Clear upward speed on floor loss.",
+        "83EBBB": "Request fall $10.",
+        "83EBBD": "Return without moving."
+      }
+    },
+    {
+      "at": "83EBC0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo side gate.",
+      "notes": {
+        "83EBC0": "Either side ends the attack.",
+        "83EBC2": "No side contact permits one step.",
+        "83EBC4": "Select recovery $0E.",
+        "83EBC6": "Skip movement and the player check."
+      }
+    },
+    {
+      "at": "83EBC9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress $67 combo contact, movement and presentation order.",
+      "notes": {
+        "83EBC9": "Test the fist before moving. There is no near RNG selection here.",
+        "83EBCC": "Add the stored velocity.",
+        "83EBD0": "Advance the sequence.",
+        "83EBD4": "Check capture last on the moving path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-shot setup byte for ordinary actions, or offset 0, 2, 4 for the combo.",
+      "refs": [
+        "83D233",
+        "83D2A6",
+        "83D2C0",
+        "83D2F6",
+        "83D303",
+        "83D316",
+        "83EA9E",
+        "83EB11",
+        "83EB2B",
+        "83EB61",
+        "83EB6E",
+        "83EB81"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker bit 7 ends the recovery sequence on the following action visit.",
+      "refs": [
+        "83D2B2",
+        "83EB1D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed, ±1024 subpixels. The moving punch reuses the speed.",
+      "refs": [
+        "83D245",
+        "83D324",
+        "83EAB0",
+        "83EB8F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed cleared on floor loss.",
+      "refs": [
+        "83D26D",
+        "83D26F",
+        "83D2D6",
+        "83D2D8",
+        "83D34C",
+        "83D34E",
+        "83EAD8",
+        "83EADA",
+        "83EB41",
+        "83EB43",
+        "83EBB7",
+        "83EBB9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous floor and side contacts. Floor absence precedes either side check.",
+      "refs": [
+        "83D267",
+        "83D2D0",
+        "83D346",
+        "83EAD2",
+        "83EB3B",
+        "83EBB1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Dust success count. Reset when the dash speed is installed.",
+      "refs": [
+        "83D249",
+        "83D328",
+        "83EAB4",
+        "83EB93"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit 6 supplies V through the word at +$32.",
+      "refs": [
+        "83D23E",
+        "83D31D",
+        "83EAA9",
+        "83EB88"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Combo windup 60, dash movement budget 64. The moving punch inherits the remaining budget.",
+      "refs": [
+        "83D253",
+        "83D25E",
+        "83D2CC",
+        "83D307",
+        "83D310",
+        "83D332",
+        "83D342",
+        "83EABE",
+        "83EAC9",
+        "83EB37",
+        "83EB72",
+        "83EB7B",
+        "83EB9D",
+        "83EBAD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D048",
+      "width": 2,
+      "bank": "83",
+      "target": "83D233",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $0C, dash alias."
+    },
+    {
+      "at": "83D04A",
+      "width": 2,
+      "bank": "83",
+      "target": "83D233",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $0E, ordinary dash."
+    },
+    {
+      "at": "83D04C",
+      "width": 2,
+      "bank": "83",
+      "target": "83D2C0",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $10, moving punch."
+    },
+    {
+      "at": "83D04E",
+      "width": 2,
+      "bank": "83",
+      "target": "83D2A6",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $12, recovery."
+    },
+    {
+      "at": "83D062",
+      "width": 2,
+      "bank": "83",
+      "target": "83D2F6",
+      "use": "83CFB6",
+      "meaning": "Intro $32 action $26, combo."
+    },
+    {
+      "at": "83D2FB",
+      "width": 2,
+      "bank": "83",
+      "target": "83D301",
+      "use": "83D2F8",
+      "meaning": "Intro $32 combo entry."
+    },
+    {
+      "at": "83D2FD",
+      "width": 2,
+      "bank": "83",
+      "target": "83D310",
+      "use": "83D2F8",
+      "meaning": "Intro $32 combo windup."
+    },
+    {
+      "at": "83D2FF",
+      "width": 2,
+      "bank": "83",
+      "target": "83D33F",
+      "use": "83D2F8",
+      "meaning": "Intro $32 combo movement."
+    },
+    {
+      "at": "83D24E",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D24D",
+      "meaning": "Intro $32 command submission."
+    },
+    {
+      "at": "83D32D",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D32C",
+      "meaning": "Intro $32 command submission."
+    },
+    {
+      "at": "83D258",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D257",
+      "meaning": "Intro $32 start sequence."
+    },
+    {
+      "at": "83D2AF",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D2AE",
+      "meaning": "Intro $32 start sequence."
+    },
+    {
+      "at": "83D2C9",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D2C8",
+      "meaning": "Intro $32 start sequence."
+    },
+    {
+      "at": "83D30C",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D30B",
+      "meaning": "Intro $32 start sequence."
+    },
+    {
+      "at": "83D337",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D336",
+      "meaning": "Intro $32 start sequence."
+    },
+    {
+      "at": "83D25C",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83D25B",
+      "meaning": "Intro $32 dust request."
+    },
+    {
+      "at": "83D340",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83D33F",
+      "meaning": "Intro $32 dust request."
+    },
+    {
+      "at": "83D265",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D264",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D274",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D273",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D27D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D27C",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D2B9",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D2B8",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D2DD",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D2DC",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D2E6",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D2E5",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D353",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D352",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D35C",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D35B",
+      "meaning": "Intro $32 reset action."
+    },
+    {
+      "at": "83D285",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB2B",
+      "use": "83D284",
+      "meaning": "Intro $32 distance test."
+    },
+    {
+      "at": "83D28A",
+      "width": 3,
+      "target": "849086",
+      "use": "83D289",
+      "meaning": "Intro $32 random draw."
+    },
+    {
+      "at": "83D296",
+      "width": 2,
+      "bank": "83",
+      "target": "83D714",
+      "use": "83D295",
+      "meaning": "Intro $32 HP-gated proposal."
+    },
+    {
+      "at": "83D299",
+      "width": 2,
+      "bank": "83",
+      "target": "83D710",
+      "use": "83D298",
+      "meaning": "Intro $32 HP-gated proposal."
+    },
+    {
+      "at": "83D29C",
+      "width": 3,
+      "target": "82823E",
+      "use": "83D29B",
+      "meaning": "Intro $32 horizontal motion."
+    },
+    {
+      "at": "83D2EC",
+      "width": 3,
+      "target": "82823E",
+      "use": "83D2EB",
+      "meaning": "Intro $32 horizontal motion."
+    },
+    {
+      "at": "83D362",
+      "width": 3,
+      "target": "82823E",
+      "use": "83D361",
+      "meaning": "Intro $32 horizontal motion."
+    },
+    {
+      "at": "83D2A0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D29F",
+      "meaning": "Intro $32 advance sequence."
+    },
+    {
+      "at": "83D2BC",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D2BB",
+      "meaning": "Intro $32 advance sequence."
+    },
+    {
+      "at": "83D2F0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D2EF",
+      "meaning": "Intro $32 advance sequence."
+    },
+    {
+      "at": "83D33B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D33A",
+      "meaning": "Intro $32 advance sequence."
+    },
+    {
+      "at": "83D366",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D365",
+      "meaning": "Intro $32 advance sequence."
+    },
+    {
+      "at": "83D2A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D2A3",
+      "meaning": "Intro $32 late readiness check."
+    },
+    {
+      "at": "83D2F4",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D2F3",
+      "meaning": "Intro $32 late readiness check."
+    },
+    {
+      "at": "83D36A",
+      "width": 2,
+      "bank": "83",
+      "target": "83D755",
+      "use": "83D369",
+      "meaning": "Intro $32 late readiness check."
+    },
+    {
+      "at": "83D2E9",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83D2E8",
+      "meaning": "Intro $32 temporary fist."
+    },
+    {
+      "at": "83D35F",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83D35E",
+      "meaning": "Intro $32 temporary fist."
+    },
+    {
+      "at": "83D291",
+      "width": 2,
+      "bank": "86",
+      "target": "86D00E",
+      "use": "83D290",
+      "meaning": "Intro $32 moving punch override table."
+    },
+    {
+      "at": "83E8CE",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA9E",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $08, dash alias."
+    },
+    {
+      "at": "83E8D0",
+      "width": 2,
+      "bank": "83",
+      "target": "83EA9E",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $0A, ordinary dash."
+    },
+    {
+      "at": "83E8D2",
+      "width": 2,
+      "bank": "83",
+      "target": "83EB2B",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $0C, moving punch."
+    },
+    {
+      "at": "83E8D4",
+      "width": 2,
+      "bank": "83",
+      "target": "83EB11",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $0E, recovery."
+    },
+    {
+      "at": "83E8DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83EB61",
+      "use": "83E868",
+      "meaning": "Fortress $67 action $18, combo."
+    },
+    {
+      "at": "83EB66",
+      "width": 2,
+      "bank": "83",
+      "target": "83EB6C",
+      "use": "83EB63",
+      "meaning": "Fortress $67 combo entry."
+    },
+    {
+      "at": "83EB68",
+      "width": 2,
+      "bank": "83",
+      "target": "83EB7B",
+      "use": "83EB63",
+      "meaning": "Fortress $67 combo windup."
+    },
+    {
+      "at": "83EB6A",
+      "width": 2,
+      "bank": "83",
+      "target": "83EBAA",
+      "use": "83EB63",
+      "meaning": "Fortress $67 combo movement."
+    },
+    {
+      "at": "83EAB9",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EAB8",
+      "meaning": "Fortress $67 command submission."
+    },
+    {
+      "at": "83EB98",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83EB97",
+      "meaning": "Fortress $67 command submission."
+    },
+    {
+      "at": "83EAC3",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EAC2",
+      "meaning": "Fortress $67 start sequence."
+    },
+    {
+      "at": "83EB1A",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EB19",
+      "meaning": "Fortress $67 start sequence."
+    },
+    {
+      "at": "83EB34",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EB33",
+      "meaning": "Fortress $67 start sequence."
+    },
+    {
+      "at": "83EB77",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EB76",
+      "meaning": "Fortress $67 start sequence."
+    },
+    {
+      "at": "83EBA2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EBA1",
+      "meaning": "Fortress $67 start sequence."
+    },
+    {
+      "at": "83EAC7",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83EAC6",
+      "meaning": "Fortress $67 dust request."
+    },
+    {
+      "at": "83EBAB",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83EBAA",
+      "meaning": "Fortress $67 dust request."
+    },
+    {
+      "at": "83EAD0",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EACF",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EADF",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EADE",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EAE8",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EAE7",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EB24",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EB23",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EB48",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EB47",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EB51",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EB50",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EBBE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EBBD",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EBC7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EBC6",
+      "meaning": "Fortress $67 reset action."
+    },
+    {
+      "at": "83EAF0",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB2B",
+      "use": "83EAEF",
+      "meaning": "Fortress $67 distance test."
+    },
+    {
+      "at": "83EAF5",
+      "width": 3,
+      "target": "849086",
+      "use": "83EAF4",
+      "meaning": "Fortress $67 random draw."
+    },
+    {
+      "at": "83EB01",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE82",
+      "use": "83EB00",
+      "meaning": "Fortress $67 HP-gated proposal."
+    },
+    {
+      "at": "83EB04",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE7E",
+      "use": "83EB03",
+      "meaning": "Fortress $67 HP-gated proposal."
+    },
+    {
+      "at": "83EB07",
+      "width": 3,
+      "target": "82823E",
+      "use": "83EB06",
+      "meaning": "Fortress $67 horizontal motion."
+    },
+    {
+      "at": "83EB57",
+      "width": 3,
+      "target": "82823E",
+      "use": "83EB56",
+      "meaning": "Fortress $67 horizontal motion."
+    },
+    {
+      "at": "83EBCD",
+      "width": 3,
+      "target": "82823E",
+      "use": "83EBCC",
+      "meaning": "Fortress $67 horizontal motion."
+    },
+    {
+      "at": "83EB0B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EB0A",
+      "meaning": "Fortress $67 advance sequence."
+    },
+    {
+      "at": "83EB27",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EB26",
+      "meaning": "Fortress $67 advance sequence."
+    },
+    {
+      "at": "83EB5B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EB5A",
+      "meaning": "Fortress $67 advance sequence."
+    },
+    {
+      "at": "83EBA6",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EBA5",
+      "meaning": "Fortress $67 advance sequence."
+    },
+    {
+      "at": "83EBD1",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EBD0",
+      "meaning": "Fortress $67 advance sequence."
+    },
+    {
+      "at": "83EB0F",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83EB0E",
+      "meaning": "Fortress $67 late readiness check."
+    },
+    {
+      "at": "83EB5F",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83EB5E",
+      "meaning": "Fortress $67 late readiness check."
+    },
+    {
+      "at": "83EBD5",
+      "width": 2,
+      "bank": "83",
+      "target": "83EEC3",
+      "use": "83EBD4",
+      "meaning": "Fortress $67 late readiness check."
+    },
+    {
+      "at": "83EB54",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83EB53",
+      "meaning": "Fortress $67 temporary fist."
+    },
+    {
+      "at": "83EBCA",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB6C",
+      "use": "83EBC9",
+      "meaning": "Fortress $67 temporary fist."
+    },
+    {
+      "at": "83EAFC",
+      "width": 2,
+      "bank": "86",
+      "target": "86D7EC",
+      "use": "83EAFB",
+      "meaning": "Fortress $67 moving punch override table."
+    }
+  ],
+  "gaps": [
+    "test_x1_armor_dash.py verifies all eight proximity draws, both HP gates, both dash aliases, both directions and three contact priorities. A first near roll of five at 31 pixels consumes one ordinary count, starts the moving punch with 63 remaining and permits only 62 subsequent moves. At 32 pixels the first visit moves and the next considers the draw.",
+    "Ordinary dash permits 63 movements and enters recovery at visit 64. The combo makes its first move at 62, last at 124 and enters recovery at 125. The observed first eight marker/duration pairs after switching to selector $15 are $40/1, $50/2, $50/1, $60/2, $60/1, $00/2, $00/1 and $40/2. Check actual hit acceptance separately from the call to the temporary fist helper.",
+    "IntroArmorCombat.Dash uses the same timing and special index five. The final Advance phase check can run on a visit where the ROM returned from a setup or contact branch without the ready gate. The observed firing discrepancy and jump reversal have their own tests. The alias words are verified by explicit dispatch. A natural producer for Intro action $0C or fortress $08 on this path is still unconfirmed.",
+    "No transfer of these action offsets to X2 or X3 is justified. The native actor comparison covers two distinct stage controllers in the first game only."
+  ],
+  "dataReads": [
+    {
+      "at": "86D00E",
+      "use": "83D290",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Intro $32 dash proximity choices. AND #$07 and TAX supply the bounded byte index. All eight cases are exercised."
+    },
+    {
+      "at": "86D7EC",
+      "use": "83EAFB",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Fortress $67 dash proximity choices. AND #$07 and TAX supply the bounded byte index. All eight cases are exercised."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "id": "x3-shared-00a21d",
+  "game": "X3",
+  "title": "Checkpoint buffer geometry and the two helmet resource gates",
+  "summary": "$00:A21D (headerless file offset $00221D). D=0, DBR=$06, M=X=8 on the stage path. After list $20 in x3-shared-00b297, prepare a WRAM map, yield and choose either two special resources or at most one ordinary list. The first eligibility test uses $06:8935,Y. The later player service at $04:DC59 uses $06:8934,Y. Stage $08 and alternate stage $0E separate the two tests. The shared latch also creates a route that reads ordinary index zero before loading stage Y. The tests distinguish a resource request from an actual later player action.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00b297.md",
+    "docs/parity/native-code/x3/x3-shared-00cc88.md",
+    "docs/parity/native-code/x3/x3-shared-009b44.md",
+    "docs/parity/native-code/x3/x3-shared-04a81c.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "tools/parity/extract_armor_source.py",
+    "tools/parity/test_x3_banks03_04.py",
+    "tools/parity/test_x3_boot_tail.py",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/PlayerArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A21D",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Two special lists or a branch to the ordinary path.",
+      "notes": {
+        "00A21D": "Build the buffer and return Y=0. The scheduler preserves this across the next wait.",
+        "00A228": "With bit 1 set, branch before LDY. The ordinary path reads index zero regardless of stage.",
+        "00A22D": "After loading the stage, zero follows the ordinary path.",
+        "00A22F": "Only test the byte for zero. The loaded value itself is not the resource key.",
+        "00A237": "Require bit zero of the acquisition mask.",
+        "00A23E": "Require the object resource byte to be zero. This field is not the raw checkpoint number.",
+        "00A242": "Load list $98, then yield before list $CE. Both use bank $06.",
+        "00A24D": "Skip the ordinary read. Yield after the second call."
+      }
+    },
+    {
+      "at": "00A24F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Ordinary list path and shared post-request yield.",
+      "notes": {
+        "00A24F": "Read an undoubled selector from the second table using the current Y.",
+        "00A252": "Zero bypasses the loader and the post-request yield.",
+        "00A258": "Continue at $00:A25B after resumption. The later temporary $0E to $0B substitution does not apply to either selector above."
+      }
+    },
+    {
+      "at": "00A4B9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Separate long-call wrapper, file $0024B9.",
+      "notes": {
+        "00A4B9": "Run the same setup with a near call, then return long. Executed in isolation without claiming a live caller."
+      }
+    },
+    {
+      "at": "00A4BD",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Build the map at $7F:D000, file $0024BD.",
+      "notes": {
+        "00A4BD": "Widen A and both indexes independently of the caller.",
+        "00A4C5": "Write 2048 words descending through offset zero. This is a WRAM buffer, not a PPU transfer.",
+        "00A4CD": "Absolute $0000 and $0002 hold row offset and row count even for nonzero D.",
+        "00A4D6": "Twelve rows of twelve words start at $2000. The value increases continuously across row boundaries.",
+        "00A4DF": "Overwrite the left twelve words only. The remaining twenty in each 32-word row keep $0200.",
+        "00A4E9": "Save the next cell value over the offset addition.",
+        "00A4EE": "Advance 64 bytes per row.",
+        "00A4F5": "The final decrement leaves Z set. Carry and V still reflect the last row-offset addition.",
+        "00A4FA": "Force byte widths. Full B:A=$2090, low X=$D8, Y=0. Return by RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Bit 1 jumps to the ordinary test before stage Y is loaded.",
+      "refs": [
+        "00A223",
+        "00A228"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Raw stage indexes both reads unless the latch already diverted the call.",
+      "refs": [
+        "00A22A",
+        "00A22F",
+        "00A24F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Bit 0 indicates helmet ownership here.",
+      "refs": [
+        "00A234",
+        "00A237"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Checkpoint object resource. A nonzero value disables the special pair.",
+      "refs": [
+        "00A23B",
+        "00A23E"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Byte offset of the next row, $0300 at exit.",
+      "refs": [
+        "00A4CD",
+        "00A4DC",
+        "00A4F1"
+      ]
+    },
+    {
+      "base": "Absolute",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Rows remaining from twelve through zero.",
+      "refs": [
+        "00A4D3",
+        "00A4F5"
+      ]
+    },
+    {
+      "base": "Long",
+      "offset": "$7F:D000",
+      "size": 4096,
+      "meaning": "2048 words initially $0200. Cells $2000..$208F occupy the 12 by 12 rectangle at the top left.",
+      "refs": [
+        "00A4C5",
+        "00A4DF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A21E",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4BD",
+      "use": "00A21D",
+      "meaning": "Prepare map before either gate."
+    },
+    {
+      "at": "00A221",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A220",
+      "meaning": "Yield with Y zero."
+    },
+    {
+      "at": "00A243",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A242",
+      "meaning": "List $98."
+    },
+    {
+      "at": "00A246",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A245",
+      "meaning": "Yield between special lists."
+    },
+    {
+      "at": "00A24B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A24A",
+      "meaning": "List $CE."
+    },
+    {
+      "at": "00A256",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A255",
+      "meaning": "Ordinary list."
+    },
+    {
+      "at": "00A259",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A258",
+      "meaning": "Final grant after an actual request."
+    },
+    {
+      "at": "00A4BA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4BD",
+      "use": "00A4B9",
+      "meaning": "Near map call from the long wrapper."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_title_player.py checks both entry forms, all 4384 byte writes to the buffer and the two untouched boundary sentinels. A 120-case selector matrix intercepts resource calls and yields. With helmet, object zero and a clear latch, stages 1..7 and $0E select $98 then $CE. In the first fourteen entries this agrees with extract_armor_source.py. The fifteenth test crosses into $06:8943 and reads $66.",
+    "In separate tests starting from $00:A1C9, the original checkpoint loader and scheduler run through $00:A25B. All request list $20 first. Stage 7 and $0E point zero with the helmet both add resources $A6 and $39, transferring 64 and 1056 bytes to VRAM word addresses $0080 and $6300. Stage $08 adds neither. Stage $0E point one has object selector four and adds neither. Stage seven with the latch instead loads list $66, resource $83, 736 bytes to word zero.",
+    "Entering $04:A81C on the same checkpoint fields, without the intervening stage load, yields action $78 and a pending worker selector $A6 or $A8 for stages seven and eight. Stage $0E does not schedule that display task. The actor test and the resource test use different addresses. A successful resource load by itself does not prove the map becomes visible.",
+    "XSharp. BizHawkStart.DecodeArmor assigns bit zero to the helmet. X3StageOpening.ReadRemaining models a Catfish checkpoint and later transfer boundaries. Those routines do not establish these earlier conditional lists, the alternate-stage alias or the separate action-$78 decision. A live comparison needs the original latch and object selector in addition to equipment and stage."
+  ],
+  "dataReads": [
+    {
+      "at": "068935",
+      "use": "00A22F",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Stage indexes 1..14. The last selected byte is $06:8943, also ordinary index zero.",
+      "firstIndex": 1
+    },
+    {
+      "at": "068943",
+      "use": "00A24F",
+      "count": 15,
+      "stride": 1,
+      "meaning": "Ordinary selectors for all stage bytes 0..14 and the early latch fallback."
+    }
+  ]
+}

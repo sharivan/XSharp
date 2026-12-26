@@ -1,0 +1,302 @@
+{
+  "id": "x2-shared-08e8fe",
+  "title": "Overdrive Ostrich HP fill, both arena requests and player release",
+  "game": "X2",
+  "summary": "Entry `$08:E8FE` at file offset `$0468FE` in the unheadered image. X2 USA. D selects type 3 ID $35 and DBR=$06. Decimal clear. Step $0E starts with a byte countdown of two. On expiry it restores two, strips the high HP bit and compares for equality with 32. A gain sets the dirty bit before command $15. The first expiry with exactly 32 enters live mode and orders action 4 step 0. With A and indexes briefly 16-bit, the room logic writes requested camera limits and follow targets. It then orders player release, selects pose $0C and conditionally submits command $1A. The M8 X8 return at $08:E97C rejoins $08:E803. No Run instruction is dispatched from this release.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-overdrive-ostrich.md",
+    "docs/parity/native-code/x2/x2-shared-08e9e9.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/bosses/review/X2-OverdriveOstrich.md",
+    "XSharp.Bosses.X2/OverdriveOstrich.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-24.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-pool-f653-36.md",
+    "XSharp.Bosses.X2/OverdriveTerrain.cs",
+    "XSharp.Bosses.X2/Controllers/OverdriveRunnerControl.cs",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "tools/parity/test_x2_crab_rematch.py",
+    "tools/parity/test_x2_ostrich_rematch.py",
+    "tools/parity/test_x2_bank08_ostrich_runner.py",
+    "tools/parity/native_ostrich_battle.py",
+    "tools/parity/test_x2_bank08_ostrich_opening.py"
+  ],
+  "gaps": [
+    "Stage 7 test, with the ready event 99 fixture described at $08:E887. Visits 380, 382, …, 442 add HP 1..32. At t442 +$27=$A0 before the $00:D25A HUD pass, then $20. Visit 443 only decrements. Expiry at t444 releases the player. The active player pass consumes $0A7B=$80 before the first Run action at t445. A directed fill from 31 without submitting the HUD retains $A0 and still releases after two further visits. A synthetic 33 advances to $A2 and a zero timer wraps to 255. Neither is observed on the opening. OverdriveOstrichControl uses Health < 32, so the synthetic 33 discriminates the guards.",
+    "For the pad route use test_x2_ostrich_rematch.py and the stage-select harness in test_x2_crab_rematch.py. Supply eight $DC00 weapon words, variant 3, player capacity 16 and the completed-map selection. Use zero-based gameplay visits at $D2=4 and restart t after each transfer. At CP0 rest to 39, hold Right from 40 and add B from 45 except t mod 28 = 16. Pad 1 snaps at 344 and sends at 394. At CP1 rest to 39, hold Right from 40 and add B on 40..69, 72..98, 135..157 and 160..182 inclusive. Release all at CP8. No room selector, mask, clock, camera, boss or coordinate is injected along this path after selection. Waits, presentation queues and Cx4 outputs have explicit boundaries. The probe observes the cartridge request without persisting it.",
+    "CP1 markers $29:FDA8 and $29:FDAF admit the high and low pads at t63. Separate runs of that visit show that $1FD9 bit $40 suppresses selector 8 and $20 suppresses 7. At t207 the occupied high pad checks $40 again. Either that mask or $0A60=1 prevents snapping. On the unmodified route the player snaps to (680,762), reaches the floor on 209, enters step 6 on 233 and writes selector 8 on 257. Scan four of nine admits ID $35 from $29:FDE5 at (1576,1932). CP8 starts with $09CC=141, player (1584,1792) and camera (1536,1792).",
+    "Neutral CP8 reaches the room lock at t32. On t33 the primary allocates role 4 and it runs in the same pass. Role 2 enters on 122, signals on 205 and the primary reads at 206. The 32 gains are 418..480 even, release is 482. In that pass $08:9428 precedes $08:E91A, $08:DD02, $00:E166 and $00:D25A. Player mode is still $1E with $0A7B=$80. The next pass consumes it before $08:EB15. Requested (0,3840,1816,1816), effective (1534,1538,1810,1810) and camera (1536,1808) are three different quantities on 482. The camera reaches Y=1816 on 486. XSharp reads requested and effective tuples separately. Check whether OnStartBattle supplies these targets in the running scene.",
+    "The HUD submission starts on the handoff itself at t173 in stage 7 and t206 at CP8. $00:D708 runs with empty HP and the $6626..29 header changes from (16,64,0,4) to (24,96,0,6). The final $6041/$6045/$6046 writes in stage 7 are (80,64,130) for zero HP, (80,78,128) for one and (80,64,128) at 32. OverdriveOstrich.OnThink first enables the managed gauge on Fill, t379 in its order and 378 in the slot-aligned control. In those orders the first gain, final gain and release are 381/443/445 and 380/442/444. The .NET 9 test compiles the actual controllers and the OnThink visibility branch with a boolean stand-in for HealthHUD. Check real gauge pixels and player unlock timing with a live camera before claiming visual or full scene parity."
+  ],
+  "blocks": [
+    {
+      "at": "08E7FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing index site for the new step words",
+      "notes": {
+        "08E7FE": "X is the current byte displacement, already even.",
+        "08E800": "Call a near pointer in bank $08. The primary display check follows at $08:E803."
+      }
+    },
+    {
+      "at": "08E8FE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Step $0E, one HP every second visit",
+      "notes": {
+        "08E8FE": "Decrement the byte counter.",
+        "08E900": "Any nonzero result returns without inspecting HP.",
+        "08E904": "Restore the divider before both exit paths.",
+        "08E906": "Read HP including possible dirty bit.",
+        "08E908": "Keep the low seven bits.",
+        "08E90A": "Compare exactly 32.",
+        "08E90C": "Z selects release, independent of the dirty flag.",
+        "08E90E": "Increment once on a mismatch.",
+        "08E90F": "Set the dirty flag.",
+        "08E911": "Publish HP before the command.",
+        "08E915": "Send command $15 only on a gain.",
+        "08E919": "Rejoin the caller without advancing the pose."
+      }
+    },
+    {
+      "at": "08E91A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Commit Run and choose arena targets",
+      "notes": {
+        "08E91A": "Arrive with the countdown already reloaded.",
+        "08E91C": "Set the primary live mode.",
+        "08E920": "Request action 4, Run.",
+        "08E922": "Clear its step byte.",
+        "08E924": "Widen A, X and Y together.",
+        "08E926": "Default horizontal minimum zero for stage twelve.",
+        "08E929": "Maximum 3840.",
+        "08E92C": "Stage twelve Y lock is 1816.",
+        "08E92F": "Save the requested Y in absolute scratch.",
+        "08E932": "Read stage and variant together.",
+        "08E935": "Discard the variant byte.",
+        "08E938": "Compare the stage number with 12.",
+        "08E93B": "Z keeps the rematch limits.",
+        "08E93D": "All other stages request minimum 4096.",
+        "08E940": "Maximum 7680.",
+        "08E943": "Stage seven locks Y to 792.",
+        "08E946": "Replace the saved Y."
+      }
+    },
+    {
+      "at": "08E949",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Publish the request and return to the actor caller",
+      "notes": {
+        "08E949": "Store the left request.",
+        "08E94C": "Store the right request.",
+        "08E94F": "Reload Y from absolute scratch.",
+        "08E952": "Both vertical limits get that value.",
+        "08E955": "Write the bottom request.",
+        "08E95B": "Left target 64 screen pixels.",
+        "08E961": "Right target 192 screen pixels.",
+        "08E964": "Restore byte A and indexes before the actor helpers.",
+        "08E966": "Write player request $80, clear bits $80 and $20 in $0A7D and zero $0A46.",
+        "08E96C": "Select pose $0C without a separate advance here.",
+        "08E970": "Read the long bank-zero enable byte.",
+        "08E974": "Z exits immediately.",
+        "08E978": "Send command $1A after the player and pose changes.",
+        "08E97C": "Return on both the waiting and release paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Live primary mode becomes 2.",
+      "refs": [
+        "08E91C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Run action 4 on the next pass.",
+      "refs": [
+        "08E920"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Fill displacement $0E returns to zero.",
+      "refs": [
+        "08E7FE",
+        "08E922"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in bits 0..6. A gain sets bit 7 for the gauge.",
+      "refs": [
+        "08E906",
+        "08E908",
+        "08E90A",
+        "08E911"
+      ]
+    },
+    {
+      "base": "Type 3 ID $35 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Two-visit divider, reloaded on every expiry.",
+      "refs": [
+        "08E8FE",
+        "08E904"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch for requested camera Y.",
+      "refs": [
+        "08E92F",
+        "08E946",
+        "08E94F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 2,
+      "meaning": "Stage and variant. Only the stage selects limits.",
+      "refs": [
+        "08E932",
+        "08E935",
+        "08E938"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested left camera limit before $00:E166.",
+      "refs": [
+        "08E949"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested right camera limit before $00:E166.",
+      "refs": [
+        "08E94C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested top camera limit before $00:E166.",
+      "refs": [
+        "08E952"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested bottom camera limit before $00:E166.",
+      "refs": [
+        "08E955"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E84",
+      "size": 4,
+      "meaning": "Two horizontal follow targets in screen pixels.",
+      "refs": [
+        "08E95B",
+        "08E961"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Player request consumed on the next $08:9428 visit.",
+      "refs": [
+        "08E966"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Nonzero permits the final command only.",
+      "refs": [
+        "08E970",
+        "08E974"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E816",
+      "width": 2,
+      "bank": "08",
+      "target": "08E8FE",
+      "use": "08E800",
+      "meaning": "Step $0E, fill or release."
+    },
+    {
+      "at": "08E916",
+      "width": 3,
+      "target": "00851E",
+      "use": "08E915",
+      "meaning": "Send command $15 only on a gain."
+    },
+    {
+      "at": "08E967",
+      "width": 3,
+      "target": "08DD02",
+      "use": "08E966",
+      "meaning": "Write player request $80, clear bits $80 and $20 in $0A7D and zero $0A46."
+    },
+    {
+      "at": "08E96D",
+      "width": 3,
+      "target": "08C690",
+      "use": "08E96C",
+      "meaning": "Select pose $0C without a separate advance here."
+    },
+    {
+      "at": "08E979",
+      "width": 3,
+      "target": "008457",
+      "use": "08E978",
+      "meaning": "Send command $1A after the player and pose changes."
+    }
+  ]
+}

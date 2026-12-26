@@ -3502,5 +3502,341 @@
       "X3 05:A291": "x3-shared-05a00b",
       "X3 05:A2A5": "x3-shared-05a00b"
     }
+  },
+  {
+    "title": "Crystal Snail action selection, rising and falling branches",
+    "tests": "test_x2_bank07_snail_actions",
+    "targets": {
+      "X2 07:B720": "x2-shared-07b720",
+      "X2 07:B72F": "x2-shared-07b720",
+      "X2 07:B73C": "x2-shared-07b720",
+      "X2 07:B760": "x2-shared-07b720",
+      "X2 07:B771": "x2-shared-07b720",
+      "X2 07:B780": "x2-shared-07b720",
+      "X2 07:B795": "x2-shared-07b720",
+      "X2 07:B7EC": "x2-shared-07b720",
+      "X2 07:B7F9": "x2-shared-07b720",
+      "X2 07:B81D": "x2-shared-07b720",
+      "X2 07:B846": "x2-shared-07b720",
+      "X2 07:BA2D": "x2-shared-07ba2d",
+      "X2 07:BA38": "x2-shared-07ba2d",
+      "X2 07:BA4F": "x2-shared-07ba2d",
+      "X2 07:BA6C": "x2-shared-07ba2d",
+      "X2 07:BA73": "x2-shared-07ba2d",
+      "X2 07:BA80": "x2-shared-07ba80"
+    }
+  },
+  {
+    "title": "Title cursor and helmet paths through stage preparation",
+    "tests": "test_x3_title_player",
+    "targets": {
+      "X3 00:8E5D": "x3-shared-008e5d",
+      "X3 00:8307": "x3-shared-008e5d",
+      "X3 00:8EC6": "x3-shared-008e5d",
+      "X3 00:8EE0": "x3-shared-008e5d",
+      "X3 00:8F52": "x3-shared-008e5d",
+      "X3 00:8FA4": "x3-shared-008e5d",
+      "X3 00:8FBA": "x3-shared-008e5d",
+      "X3 00:8FCC": "x3-shared-008e5d",
+      "X3 00:A21D": "x3-shared-00a21d",
+      "X3 00:A24F": "x3-shared-00a21d",
+      "X3 00:A4B9": "x3-shared-00a21d",
+      "X3 00:A4BD": "x3-shared-00a21d",
+      "X3 00:A4BF": "x3-shared-00a21d",
+      "X3 00:A4FC": "x3-shared-00a21d"
+    }
+  },
+  {
+    "title": "Bubble Crab palette and Overdrive Ostrich simultaneous contact",
+    "tests": "test_x2_bank07_08_crab_ostrich",
+    "targets": {
+      "X2 07:CA70": "x2-shared-07ca70",
+      "X2 08:F477": "x2-shared-08f477",
+      "X2 08:E79D": "x2-shared-08f477",
+      "X2 08:E97D": "x2-shared-08f477",
+      "X2 08:F66D": "x2-shared-08f66d",
+      "X2 08:E98E": "x2-shared-08f66d",
+      "X2 08:E9BC": "x2-shared-08f66d"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich launch width, interrupted hop, recoil and shard choice",
+    "tests": "test_x2_bank08_ostrich_hop",
+    "targets": {
+      "X2 08:F644": "x2-shared-08f644",
+      "X2 08:EB15": "x2-shared-08f644",
+      "X2 08:EB42": "x2-shared-08f644",
+      "X2 08:EB5A": "x2-shared-08f644",
+      "X2 08:ECBD": "x2-shared-08f644",
+      "X2 08:E990": "x2-shared-08f644",
+      "X2 08:F6BE": "x2-shared-08f644",
+      "X2 08:F01F": "x2-shared-08f01f",
+      "X2 08:F051": "x2-shared-08f01f",
+      "X2 08:F691": "x2-shared-08f691"
+    }
+  },
+  {
+    "title": "Background dispatch, Press Disposer and charged Triad Thunder timing",
+    "tests": "test_x3_dispatch_boundaries",
+    "targets": {
+      "X3 00:E1A3": "x3-shared-00e1a3",
+      "X3 00:E1AB": "x3-shared-00e1a3",
+      "X3 00:E1B6": "x3-shared-00e1a3",
+      "X3 00:E1BB": "x3-shared-00e1a3",
+      "X3 00:E1C9": "x3-shared-00e1a3",
+      "X3 00:E1E2": "x3-shared-00e1a3",
+      "X3 00:E1EE": "x3-shared-00e1a3",
+      "X3 00:E1F7": "x3-shared-00e1a3",
+      "X3 00:E206": "x3-shared-00e1a3",
+      "X3 00:E21C": "x3-shared-00e1a3",
+      "X3 00:E22C": "x3-shared-00e1a3",
+      "X3 00:E230": "x3-shared-00e1a3",
+      "X3 00:E28B": "x3-shared-00e1a3",
+      "X3 00:FCB5": "x3-shared-00fcb5",
+      "X3 13:DCB3": "x3-shared-00fcb5",
+      "X3 13:DCBF": "x3-shared-00fcb5",
+      "X3 13:DD02": "x3-shared-00fcb5",
+      "X3 13:DD31": "x3-shared-00fcb5",
+      "X3 13:DD5C": "x3-shared-00fcb5",
+      "X3 13:DD93": "x3-shared-00fcb5",
+      "X3 13:DDAE": "x3-shared-00fcb5",
+      "X3 13:DDB9": "x3-shared-00fcb5",
+      "X3 13:DDE8": "x3-shared-00fcb5",
+      "X3 13:DDF7": "x3-shared-00fcb5",
+      "X3 13:DE04": "x3-shared-00fcb5",
+      "X3 13:DE20": "x3-shared-00fcb5",
+      "X3 04:A6BF": "x3-shared-04a6bf",
+      "X3 04:A2B3": "x3-shared-04a6bf",
+      "X3 04:A2BE": "x3-shared-04a6bf",
+      "X3 04:A2D4": "x3-shared-04a6bf",
+      "X3 04:A2DA": "x3-shared-04a6bf",
+      "X3 04:A2E1": "x3-shared-04a6bf",
+      "X3 04:A2ED": "x3-shared-04a6bf",
+      "X3 04:A2FD": "x3-shared-04a6bf"
+    }
+  },
+  {
+    "title": "Intro Vile chooses a jump after the punch",
+    "tests": "test_x1_armor_choice",
+    "targets": {
+      "X1 83:D0DA": "x1-shared-83d0da",
+      "X1 83:E94B": "x1-shared-83d0da"
+    }
+  },
+  {
+    "title": "Intro Vile velocity, facing and post-punch movement",
+    "tests": "test_x1_armor_motion",
+    "targets": {
+      "X1 83:D159": "x1-shared-83d159",
+      "X1 83:D1AD": "x1-shared-83d159",
+      "X1 83:D1EF": "x1-shared-83d159",
+      "X1 83:D36C": "x1-shared-83d159",
+      "X1 83:E9C4": "x1-shared-83d159",
+      "X1 83:EA18": "x1-shared-83d159",
+      "X1 83:EA5A": "x1-shared-83d159",
+      "X1 83:EBD7": "x1-shared-83d159"
+    }
+  },
+  {
+    "title": "Intro Vile dash, collision and first shot",
+    "tests": "test_x1_armor_dash",
+    "targets": {
+      "X1 83:D233": "x1-shared-83d233",
+      "X1 83:D2A6": "x1-shared-83d233",
+      "X1 83:D2C0": "x1-shared-83d233",
+      "X1 83:D2F6": "x1-shared-83d233",
+      "X1 83:EA9E": "x1-shared-83d233",
+      "X1 83:EB11": "x1-shared-83d233",
+      "X1 83:EB2B": "x1-shared-83d233",
+      "X1 83:EB61": "x1-shared-83d233",
+      "X1 83:EC30": "x1-shared-83ec30",
+      "X1 83:EE93": "x1-shared-83ec30"
+    }
+  },
+  {
+    "title": "Intro Vile landing, capture and stun priority",
+    "tests": "test_x1_armor_handoff",
+    "targets": {
+      "X1 83:D415": "x1-actor-scrap-robo",
+      "X1 83:D755": "x1-shared-83d0da",
+      "X1 81:8ED9": "x1-service-819588"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich opening, runner transfer and signal order",
+    "tests": "test_x2_bank08_ostrich_runner",
+    "targets": {
+      "X2 08:E78B": "x2-shared-08e78b",
+      "X2 08:E7FE": "x2-shared-08e78b",
+      "X2 08:E818": "x2-shared-08e78b",
+      "X2 08:E84B": "x2-shared-08e78b",
+      "X2 08:F0C3": "x2-shared-08f0c3",
+      "X2 08:F108": "x2-shared-08f0c3",
+      "X2 08:F113": "x2-shared-08f0c3",
+      "X2 08:F152": "x2-shared-08f152",
+      "X2 08:F160": "x2-shared-08f152",
+      "X2 08:F1F9": "x2-shared-08f152",
+      "X2 08:F271": "x2-shared-08f152",
+      "X2 08:F2AE": "x2-shared-08f152",
+      "X2 08:F2C9": "x2-shared-08f2c9",
+      "X2 08:F31A": "x2-shared-08f2c9",
+      "X2 08:F321": "x2-shared-08f2c9",
+      "X2 08:F363": "x2-shared-08f2c9",
+      "X2 08:F36E": "x2-shared-08f2c9",
+      "X2 08:F3D7": "x2-shared-08f2c9",
+      "X2 08:F3DC": "x2-shared-08f2c9",
+      "X2 08:F3EF": "x2-shared-08f3ef"
+    }
+  },
+  {
+    "title": "Player escape request and the independent Blizzard Buffalo ice latch",
+    "tests": "test_x3_player_escape",
+    "targets": {
+      "X3 04:86F8": "x3-shared-0486f8",
+      "X3 04:8703": "x3-shared-0486f8",
+      "X3 04:874E": "x3-shared-0486f8",
+      "X3 04:8754": "x3-shared-0486f8",
+      "X3 04:8783": "x3-shared-0486f8",
+      "X3 04:878F": "x3-shared-0486f8",
+      "X3 04:8799": "x3-shared-0486f8",
+      "X3 04:87AF": "x3-shared-0486f8",
+      "X3 04:87B8": "x3-shared-0486f8",
+      "X3 04:87C3": "x3-shared-0486f8",
+      "X3 04:87E4": "x3-shared-0486f8",
+      "X3 04:87F2": "x3-shared-0486f8"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich decisions and capacity",
+    "tests": "test_x2_bank08_ostrich_decisions",
+    "targets": {
+      "X2 08:EA62": "x2-shared-08ea62",
+      "X2 08:EA6D": "x2-shared-08ea62",
+      "X2 08:EAAD": "x2-shared-08ea62"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich run, hop, landing and brake",
+    "tests": "test_x2_bank08_ostrich_movement",
+    "targets": {
+      "X2 08:EB87": "x2-shared-08eb87",
+      "X2 08:EBA0": "x2-shared-08eb87",
+      "X2 08:EBB7": "x2-shared-08eb87",
+      "X2 08:EBCC": "x2-shared-08eb87",
+      "X2 08:EBFD": "x2-shared-08ebfd",
+      "X2 08:EC5D": "x2-shared-08ebfd",
+      "X2 08:EC92": "x2-shared-08ebfd",
+      "X2 08:ECD7": "x2-shared-08ecd7",
+      "X2 08:ECDC": "x2-shared-08ecd7",
+      "X2 08:ED3F": "x2-shared-08ecd7",
+      "X2 08:ED66": "x2-shared-08ecd7",
+      "X2 08:ED98": "x2-shared-08ecd7",
+      "X2 08:EDAB": "x2-shared-08ecd7"
+    }
+  },
+  {
+    "title": "X and Zero character switch and pause handoff",
+    "tests": "test_x3_character_swap",
+    "targets": {
+      "X3 04:8D6D": "x3-shared-048d6d",
+      "X3 04:8D7A": "x3-shared-048d6d",
+      "X3 04:8DAA": "x3-shared-048d6d",
+      "X3 04:8DB2": "x3-shared-048d6d",
+      "X3 04:8DE8": "x3-shared-048d6d",
+      "X3 04:8DF9": "x3-shared-048d6d",
+      "X3 04:8DFE": "x3-shared-048d6d",
+      "X3 04:8E22": "x3-shared-048d6d",
+      "X3 04:8E25": "x3-shared-048d6d",
+      "X3 04:8E4D": "x3-shared-048d6d",
+      "X3 04:8E55": "x3-shared-048d6d",
+      "X3 04:8E71": "x3-shared-048d6d",
+      "X3 04:8E7E": "x3-shared-048d6d"
+    }
+  },
+  {
+    "title": "Player dispatch, pending action gates and surface jump",
+    "tests": "test_x3_player_actions",
+    "targets": {
+      "X3 04:8C73": "x3-shared-04823f",
+      "X3 04:9353": "x3-shared-04823f",
+      "X3 04:9361": "x3-shared-04823f",
+      "X3 04:9827": "x3-shared-04823f",
+      "X3 04:983A": "x3-shared-04823f",
+      "X3 04:9849": "x3-shared-04823f",
+      "X3 04:984C": "x3-shared-04823f",
+      "X3 04:984F": "x3-shared-04823f",
+      "X3 04:9852": "x3-shared-04823f",
+      "X3 04:9855": "x3-shared-04823f",
+      "X3 04:9858": "x3-shared-04823f",
+      "X3 04:9859": "x3-shared-04823f",
+      "X3 04:9868": "x3-shared-04823f",
+      "X3 04:986A": "x3-shared-04823f",
+      "X3 04:9CFC": "x3-shared-04823f",
+      "X3 04:A01D": "x3-shared-04823f",
+      "X3 04:A01E": "x3-shared-04823f",
+      "X3 04:A01F": "x3-shared-04823f",
+      "X3 04:A020": "x3-shared-04823f",
+      "X3 04:A09A": "x3-shared-04823f",
+      "X3 04:A09B": "x3-shared-04823f",
+      "X3 04:A09D": "x3-shared-04823f",
+      "X3 04:A105": "x3-shared-04823f",
+      "X3 04:A127": "x3-shared-04823f",
+      "X3 04:A136": "x3-shared-04823f",
+      "X3 04:A14C": "x3-shared-04823f",
+      "X3 04:A151": "x3-shared-04823f",
+      "X3 04:A15C": "x3-shared-04823f",
+      "X3 04:A15F": "x3-shared-04823f",
+      "X3 04:A18C": "x3-shared-04823f",
+      "X3 04:A1B3": "x3-shared-04823f",
+      "X3 04:A1B9": "x3-shared-04823f",
+      "X3 04:A600": "x3-shared-04823f",
+      "X3 04:A605": "x3-shared-04823f",
+      "X3 04:D04E": "x3-shared-04823f",
+      "X3 04:D061": "x3-shared-04823f",
+      "X3 04:D222": "x3-shared-04823f",
+      "X3 04:93D9": "x3-shared-0493d9",
+      "X3 04:8564": "x3-shared-0493d9",
+      "X3 04:856B": "x3-shared-0493d9",
+      "X3 04:93FB": "x3-shared-0493d9",
+      "X3 04:A8C1": "x3-shared-0493d9"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich reveal, HUD and battle request",
+    "tests": "test_x2_bank08_ostrich_opening",
+    "targets": {
+      "X2 08:E887": "x2-shared-08e887",
+      "X2 08:E8A3": "x2-shared-08e887",
+      "X2 08:E8C2": "x2-shared-08e887",
+      "X2 08:E8DA": "x2-shared-08e887",
+      "X2 08:E8ED": "x2-shared-08e887",
+      "X2 08:E8FE": "x2-shared-08e8fe",
+      "X2 08:E91A": "x2-shared-08e8fe"
+    }
+  },
+  {
+    "title": "Overdrive Ostrich rematch by pad 8",
+    "tests": "test_x2_ostrich_rematch",
+    "targets": {
+      "X2 2A:F185": "x2-additional-checkpoints-12",
+      "X2 2A:F1AB": "x2-additional-checkpoints-12",
+      "X2 2A:F06E": "x2-additional-checkpoints-12",
+      "X2 2A:F0DB": "x2-additional-checkpoints-12",
+      "X2 08:E722": "x2-additional-checkpoints-07",
+      "X2 08:F3E2": "x2-shared-08f2c9",
+      "X2 08:E851": "x2-shared-08e78b",
+      "X2 08:DD02": "x2-pool-f653-36",
+      "X2 00:E166": "x2-camera-scroll",
+      "X2 00:D708": "x2-shared-00d7e6"
+    }
+  },
+  {
+    "title": "Stage latch and the first character transfer",
+    "tests": "test_x1_stage_pattern_window",
+    "targets": {
+      "X1 80:953F": "x1-stage-route",
+      "X1 80:9952": "x1-checkpoint-loader",
+      "X1 80:8332": "x1-service-8082c8"
+    }
   }
 ]
