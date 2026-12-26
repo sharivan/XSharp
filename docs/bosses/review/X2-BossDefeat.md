@@ -127,6 +127,44 @@ Depending on the low two bits of the global counter at count 0, it
 attempts 62, 61, 61 or 62 puffs. The two producers together use 311 or
 313 random draws when all allocations succeed.
 
+## From task registration to player admission
+
+The X2 USA `test_x2_boss_victory.defeat_samples` fixtures in research
+revision `0a765fea` count the vulnerable receiver's lethal contact as
+zero. **R** is the request at `$2A:C016`. **V** is the ordinary positive
+room signal at `$1F36`. These visits assume continuous dispatch, adult
+Morph Moth, Flame Stag starting at Y 560 and a grounded player.
+
+| Body | R | Final buffer write | V | Player request | First player handler |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Morph Moth | 63 | 583 | 644 | 645 | 646 |
+| Wire Sponge, ordinary | 63 | 583 | 645 | 646 | 647 |
+| Wire Sponge, weapon `$0B` | 175 | 695 | 757 | 758 | 759 |
+| Bubble Crab, Magna Centipede, Crystal Snail, Overdrive Ostrich and Wheel Gator | 62 | 582 | 644 | 645 | 646 |
+| Flame Stag | 89 | 609 | 671 | 672 | 673 |
+
+After the body update, `ExplodingFrameCounter` is the task age since R.
+The body has sampled the preceding publication. At R+519 both affected
+color ranges still add one to each channel. The task restores their
+saved words and publishes `$FF` at R+520. The body reads it at R+521.
+The last decrement at R+581 marks completion. Moth tests on that same
+visit and the others test on the next one. Stag requires both floor
+flags before polling. The buffer write and transfer request leave the
+actual scanout time open. The existing presentation samples stay separate.
+
+On V, `$00:9938` admits the room with 480 remaining. On V+1 the player
+requests `$1A/$00` and returns. On V+2 `$08:B0C2` selects `$04` if
+supported and sets horizontal speed to +376 subpixels left of the
+integer screen midpoint, or -376 at and to its right. This register
+write does not move X. Without support, `$02` waits for contact before
+requesting setup again. Rematches use the separate room callback.
+
+The managed tests isolate the virtual completion polls, the Stag
+controller and the room-to-player handoff. The counter comparison covers
+continuous admission. The existing host jingle, later pose, delayed
+departure, timeout handling and rematch traversal remain outside this
+comparison. There is no assertion of complete playback or display parity.
+
 ## Comparison and checks
 
 The X1 sequence in [Boss.cs](../../../XSharp/Engine/Entities/Enemies/Bosses/Boss.cs)

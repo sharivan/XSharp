@@ -18,6 +18,11 @@ public abstract partial class Boss
     protected bool X2Dying => x2Opening != 0 || Exploding;
     protected bool X2MotionReleased => x2Opening == 1 || Exploding;
 
+    // Slot $20 runs after the body. After an update this is the newly
+    // published $0058. Before the next increment it is the value polled
+    // by $2A:C02C. A body returning from base.OnThink reads X2DefeatStatus.
+    internal byte X2PublishedDefeatStatus => X2DefeatPalette.Status(ExplodingFrameCounter);
+
     // $08:DB39..DB46 writes $1F2D from the signed 8.8 shot speed.
     // Only a stationary shot falls back to the two integer X words.
     protected bool X2HitFacesRight(Sprite attacker)
@@ -78,7 +83,7 @@ public abstract partial class Boss
         // $2A:C02C reads $0058 on each poll, stopping both producers
         // before the $29 cue. $2A:C04B only gates smoke on statuses 0..2.
         int count = ExplodingFrameCounter;
-        byte status = X2DefeatPalette.Status(count);
+        byte status = X2PublishedDefeatStatus;
         if (status >= 5)
         {
             if (count == 488)

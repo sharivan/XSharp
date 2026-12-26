@@ -391,6 +391,8 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
             if (ExplosionFinished)
                 FinishExplosion();
+            else if (x1)
+                AdvanceX1DefeatBody(holding: false);
 
             ExplodingFrameCounter++;
             if (mixedLoop && ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
@@ -400,6 +402,8 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     internal bool UsesX2Defeat => !UseX1DefeatSequence && SoundGame == XSharp.Engine.Content.OriginalGame.X2;
 
+    // The X2 renderer currently presents the colors sampled by this body
+    // visit. The task's subsequent buffer write does not date the scanout.
     internal int DefeatPaletteTick => UsesX3Defeat ? X3DefeatPaletteTick : ExplodingFrameCounter - 1;
 
     // The encounter reads $0058 after the base update increments the counter.
@@ -464,6 +468,18 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
         }
     }
+
+    // $84:A956 enters step $14 on the final scatter (effect tick 313).
+    // Callers test the updated step. Their clocks can keep running after
+    // submission stops. The terminal return retires without a pose tick.
+    internal void AdvanceX1DefeatBody(bool holding)
+    {
+        bool submit = holding || ExplodingFrameCounter < 313;
+        OnX1DefeatBody(holding, submit);
+        Visible = submit;
+    }
+
+    protected virtual void OnX1DefeatBody(bool holding, bool submit) { }
 
     private void AdvanceX1Explosions()
     {

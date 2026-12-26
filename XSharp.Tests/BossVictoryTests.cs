@@ -1,25 +1,151 @@
 using Moq;
 using Moq.Protected;
+using System.Reflection;
 using XSharp.Engine.Sound;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private void DefeatBoss(Probe player)
+    private void PrepareVictorySound()
     {
         var channel = new Mock<SoundChannel>(1f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
         Set("soundChannels", Enumerable.Repeat(channel.Object, 4).ToList());
         Set("precachedSounds", new List<PrecachedSound> { new("Boss Defeated", "fixture") });
         Set("precachedSoundsByName", new Dictionary<string, int> { ["Boss Defeated"] = 0 });
+    }
+
+    private void DefeatBoss(Probe player)
+    {
+        PrepareVictorySound();
         var demo = new DemoGameManager("victory", new LevelDefinition("stage", () => new MemoryStream()));
         demo.OnBossDefeated(engine, player);
+    }
+
+    // Drive the real placed-room subscription, including the distinct
+    // rematch exit. Isolate the last two ordinary body visits after R+580.
+    private sealed class X2VictoryBoss : Boss
+    {
+        public override OriginalGame SoundGame => OriginalGame.X2;
+        protected override void OnCreate() { }
+        public void Visit() => base.OnThink();
+    }
+
+    private (Probe Player, X2VictoryBoss Boss) PrepareX2VictoryRoom(ushort stage)
+    {
+        PrepareVictorySound();
+        var runtime = new Mock<XSharp.Engine.IO.IRomLevelRuntime>();
+        runtime.SetupGet(r => r.Type).Returns((byte) OriginalGame.X2);
+        Set("mmx", runtime.Object);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, stage);
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManX2);
+        PutCommandPlayerOnFloor(player);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var type = typeof(X2VictoryBoss);
+        var actions = (Dictionary<string, PrecacheAction>) typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        var boss = engine.Entities.Create<X2VictoryBoss>().Target;
+        boss.Alive = true;
+        Assert.True(engine.TryBeginPlacedBoss(boss, stage == 12));
+        engine.FinishBossIntroduction();
+        boss.Explode();
+        typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!.SetValue(boss, 580);
+        boss.Visit();
+        Assert.True(boss.Exploding);
+        Assert.False(player.StageExitActive);
+        Assert.Null(engine.DelayedAction);
+        return (player, boss);
+    }
+
+    // X2 USA $00:990B, $08:95DC and $08:B0C2 are separate visits.
+    // The native midpoint uses integer X relative to the left edge.
+    [Theory]
+    [InlineData(-1, Direction.RIGHT, 376)]
+    [InlineData(0, Direction.LEFT, -376)]
+    [InlineData(1, Direction.LEFT, -376)]
+    public void X2RoomSignalAndVictoryRequestPrecedeTheGroundedSetup(int dx, Direction facing, int speed)
+    {
+        var (player, boss) = PrepareX2VictoryRoom(6);
+        player.Origin = (engine.Camera.Left.Floor() + 128 + dx + FixedSingle.FromSubpixels(255), player.Origin.Y);
+        var origin = player.Origin;
+        var incoming = facing == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+        player.Direction = incoming;
+        boss.Visit();
+        Assert.False(boss.Exploding);
+        Assert.True(player.StageExitActive && player.InputLocked && player.Invincible);
+        Assert.False(player.X1VictoryActive || player.TeleportSequenceActive || player.VictoryPosing);
+        Assert.Equal(480, player.VictoryTimer);
+        Assert.Equal(incoming, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.ControllerVelocity);
+
+        player.Tick(Keys.JUMP | Keys.RIGHT);
+        Assert.Equal(479, player.VictoryTimer);
+        Assert.Equal(incoming, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.ControllerVelocity);
+
+        player.Tick(Keys.JUMP | Keys.LEFT);
+        Assert.Equal(478, player.VictoryTimer);
+        Assert.Equal(facing, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.True(player.Standing);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(speed), 0), player.ControllerVelocity);
+    }
+
+    [Fact]
+    public void X2VictoryAirborneSetupDefersMotionAndRetriesAfterFloorContact()
+    {
+        var (player, boss) = PrepareX2VictoryRoom(7);
+        player.Origin -= new Vector(16, 24);
+        player.Fall();
+        player.Direction = Direction.LEFT;
+        var origin = player.Origin;
+        boss.Visit();
+        player.Tick(Keys.NONE);
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Direction.LEFT, player.Direction);
+        Assert.Equal(Vector.NULL_VECTOR, player.ControllerVelocity);
+        player.Tick(Keys.NONE);
+        Assert.Equal(origin + (0, FixedSingle.FromSubpixels(64)), player.Origin);
+        for (int i = 0; i < 60 && !player.HasFloorContact; i++)
+            player.Tick(Keys.NONE);
+        Assert.True(player.HasFloorContact);
+        player.Tick(Keys.NONE);
+        Assert.Equal(Direction.LEFT, player.Direction);
+        player.Tick(Keys.NONE);
+        Assert.Equal(Direction.RIGHT, player.Direction);
+        Assert.Equal(FixedSingle.FromSubpixels(376), player.ControllerVelocity.X);
+        Assert.Equal(origin.X, player.Origin.X);
+    }
+
+    [Fact]
+    public void X2RematchReleasesThePlayerWithoutRequestingVictory()
+    {
+        var (player, boss) = PrepareX2VictoryRoom(12);
+        boss.Visit();
+        Assert.False(engine.BossBattle);
+        Assert.False(player.StageExitActive || player.InputLocked || player.Invincible);
+        Assert.Null(engine.DelayedAction);
+        player.Tick(Keys.NONE);
+        player.Tick(Keys.NONE);
+        Assert.False(player.StageExitActive);
+        Assert.Equal(0, player.VictoryTimer);
     }
 
     [Theory]

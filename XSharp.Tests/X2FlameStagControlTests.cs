@@ -1,4 +1,5 @@
 using XSharp.Bosses.X2;
+using XSharp.Engine.Graphics;
 using Xunit;
 
 using static XSharp.Bosses.X2.FlameStagControl;
@@ -364,5 +365,31 @@ public sealed class X2FlameStagControlTests
         Assert.Equal(completion, body.Advance(landed, Ground).Signals);
         Assert.Equal(Behavior.Removed, body.Mode);
         Assert.Equal(Signal.None, body.Advance(landed, Ground).Signals);
+    }
+
+    [Theory]
+    [InlineData(4, Signal.StageClear)]
+    [InlineData(12, Signal.RematchClear)]
+    public void StagSeesTheFinalPaletteOnTheFollowingVisitAndPollsAfterSixtyDecrements(int stage, Signal clear)
+    {
+        var body = Decision((byte) stage);
+        body.Advance(Room with { AcceptedHit = new Hit(0, 8, false) }, Air);
+        body.Advance(Room, Air);
+        Advance(body, 60);
+        var landed = Room with { PlayerGrounded = true };
+        Assert.Equal(Signal.RequestExplosion, body.Advance(landed, Ground).Signals);
+        for (int elapsed = 1; elapsed <= 582; elapsed++)
+        {
+            var result = body.Advance(landed with { DefeatEffectStatus = X2DefeatPalette.Status(elapsed - 1) }, Ground);
+            Assert.Equal(elapsed switch { 489 => Signal.PlayDefeat, 582 => clear, _ => Signal.None }, result.Signals);
+            if (elapsed == 520) Assert.Equal(Step.WaitForEnd, body.Phase);
+            if (elapsed is >= 521 and <= 580)
+            {
+                Assert.Equal(Step.Fade, body.Phase);
+                Assert.Equal(581 - elapsed, body.Timer);
+            }
+            if (elapsed == 581) Assert.Equal(Step.Finish, body.Phase);
+        }
+        Assert.Equal(Behavior.Removed, body.Mode);
     }
 }

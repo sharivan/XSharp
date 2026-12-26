@@ -4919,8 +4919,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             };
     }
 
+    private bool IsX3VictoryRoom(Player killer) =>
+        CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage is >= 1 and <= 8 &&
+        Boss is { UsesX3Defeat: true } && killer?.Physics is MegaManX3PhysicsProfile;
+
     private void OnBossDefeated(Boss boss, Player killer)
     {
+        // $00:9A4B latches the previous ownership flag at entry. Sample
+        // before the campaign records this defeat, even on the first clear.
+        if (IsX3VictoryRoom(killer) && !killer.StageExitActive)
+            killer.X3VictoryBypass = Demo.ImportedStart is { Game: XSharp.Engine.Content.OriginalGame.X3 }
+                ? HasNativeStageExitWeapon(CurrentGame, CurrentStage)
+                : X3StageCleared(CurrentStage);
+
         if (GameManager is { } manager)
         {
             manager.OnBossDefeated(this, killer);
@@ -4937,10 +4948,26 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return;
         }
 
-        killer.StopMoving();
-        killer.Invincible = true;
-        killer.InputLocked = true;
-        killer.FaceToScreenCenter();
+        // The X2 room signals after this update's player pass. Rematches
+        // use OnRematchDefeated and never request the victory action.
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && CurrentStage is >= 1 and <= 8 &&
+            Boss is { UsesX2Defeat: true } && killer.Physics is MegaManX2PhysicsProfile)
+            killer.BeginX2Victory();
+        else if (IsX3VictoryRoom(killer))
+        {
+            killer.BeginX3Victory();
+            return;
+        }
+        else
+        {
+            killer.StopMoving();
+            killer.Invincible = true;
+            killer.InputLocked = true;
+            killer.FaceToScreenCenter();
+        }
+
+        // Retain the existing host music and departure policy. The room
+        // timeout is independent of the player pose and departure clocks.
         PlayVictorySound();
         DoDelayedAction((int) (6.5 * 60), killer.DepartAfterVictory);
     }

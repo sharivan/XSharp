@@ -1,3 +1,5 @@
+using System.Reflection;
+using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -20,6 +22,7 @@ public partial class CommonEnemyIntegrationTests
         public int MixedEnds { get; private set; }
         public bool Complete => ExplosionFinished;
         public bool Released => X2MotionReleased;
+        public byte ObservedStatus => X2DefeatStatus;
         public bool HitFacing(Sprite attacker) => X2HitFacesRight(attacker);
         public void Tick() => base.OnThink();
         protected override void OnCreate() { }
@@ -50,6 +53,51 @@ public partial class CommonEnemyIntegrationTests
         var boss = new X2DefeatProbe();
         typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!.SetValue(boss, count);
         Assert.Equal(finished, boss.Complete);
+    }
+
+    // Use the registration R and room signal V from the X2 USA
+    // test_x2_boss_victory.defeat_samples receiver fixtures. Exercise the
+    // actual virtual polls here. Flame Stag owns a separate grounded poll.
+    [Theory]
+    [InlineData(typeof(MorphMoth), 63, 644)]
+    [InlineData(typeof(WireSponge), 63, 645)]
+    [InlineData(typeof(WireSponge), 175, 757)]
+    [InlineData(typeof(BubbleCrab), 62, 644)]
+    [InlineData(typeof(MagnaCentipede), 62, 644)]
+    [InlineData(typeof(CrystalSnail), 62, 644)]
+    [InlineData(typeof(OverdriveOstrich), 62, 644)]
+    [InlineData(typeof(WheelGator), 62, 644)]
+    public void X2BossTerminalPollIsRelativeToRegistration(Type actor, int registration, int victory)
+    {
+        var boss = (Boss) Activator.CreateInstance(actor)!;
+        var counter = typeof(Boss).GetProperty(nameof(Boss.ExplodingFrameCounter))!;
+        var poll = typeof(Boss).GetProperty("ExplosionFinished", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        for (int t = registration + 579; t <= victory + 1; t++)
+        {
+            // The virtual poll runs before the trailing increment.
+            counter.SetValue(boss, t - registration - 1);
+            Assert.Equal(t >= victory, (bool) poll.GetValue(boss)!);
+        }
+    }
+
+    [Fact]
+    public void X2DefeatTaskRestoresTheBufferOneVisitBeforeTheBodyReadsItsFinalStatus()
+    {
+        var boss = PrepareX2DefeatProbe();
+        boss.Explode();
+        for (int elapsed = 1; elapsed <= 521; elapsed++)
+        {
+            boss.Tick();
+            if (elapsed < 519) continue;
+            Assert.Equal(elapsed, boss.ExplodingFrameCounter);
+            Assert.Equal(elapsed - 1, boss.DefeatPaletteTick);
+            Assert.Equal(elapsed < 521 ? 5 : 0xFF, boss.ObservedStatus);
+            Assert.Equal(elapsed < 520 ? 5 : 0xFF, X2DefeatPalette.Status(boss.ExplodingFrameCounter));
+            var (tiles, objects) = X2DefeatPalette.At(boss.ExplodingFrameCounter);
+            Assert.Equal(elapsed == 519 ? new X2DefeatPalette(1, 1, 1) : default, tiles);
+            Assert.Equal(tiles, objects);
+            Assert.True(boss.Exploding);
+        }
     }
 
     private X2DefeatProbe PrepareX2DefeatProbe()

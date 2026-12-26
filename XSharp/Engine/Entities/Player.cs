@@ -718,12 +718,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // standalone victory pose (for example in a capsule) does not start it.
     internal bool TeleportSequenceActive => teleporting || Teleporting;
 
-    // Strict X1 walks to center. Other profiles wait for their own
-    // departure callback. An unrelated input lock can still use triggers.
-    internal bool StageExitActive => X1VictoryActive || TeleportSequenceActive ||
+    // An unrelated input lock can still use triggers.
+    internal bool StageExitActive => X1VictoryActive || X2VictoryActive || TeleportSequenceActive ||
+        X3VictoryActive ||
         Engine?.DelayedAction is { } action && ReferenceEquals(action.Target, this) && action == DepartAfterVictory;
 
-    internal void DepartAfterVictory() => StartTeleporting(true);
+    internal void DepartAfterVictory()
+    {
+        EndX2Victory();
+        StartTeleporting(true);
+    }
 
     public bool VictoryPosing => state == PlayerState.VICTORY;
 
@@ -1437,7 +1441,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     }
                 }
 
-                if (sceneControlPrepared)
+                if (sceneControlPrepared || X3VictoryActive)
                     return;
                 if (state == PlayerState.FALL && !ContainsAnimation(PlayerState.LAND, CurrentAnimation, true))
                     PlaySound("X Land");
@@ -1497,7 +1501,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnOutOfLiveArea()
     {
-        if (teleporting && !X1VictoryActive)
+        if (teleporting && !X1VictoryActive && !X3VictoryActive)
             Engine.OnPlayerTeleported();
     }
 
@@ -1522,6 +1526,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         updraftSource = null;
         triadCast = null;
         victoryPhase = X1VictoryPhase.None;
+        EndX2Victory();
+        EndX3Victory();
         defeatControllerSpeed = null;
         hadoukenAction = null;
         saberAction=null;saberMotionPrepared=false;
@@ -1853,6 +1859,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             base.OnThink();
             AdvanceX1Victory();
+            return;
+        }
+        if (X2VictoryActive)
+        {
+            base.OnThink();
+            AdvanceX2Victory();
+            return;
+        }
+        if (X3VictoryActive)
+        {
+            base.OnThink();
+            AdvanceX3Victory();
             return;
         }
         if (!HoldDoorLanding && resumeDoorIdle && !Engine.Paused)
@@ -3471,7 +3489,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnAnimationEnd(animation);
 
-        if (X1VictoryActive)
+        if (X1VictoryActive || X2VictoryActive || X3VictoryActive)
             return;
 
         // Action 42 owns its cast clock and motion. A hidden walking/dash
@@ -3984,8 +4002,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             !(NormalJumping || GoingUp || Falling || carriedBySupport && (Standing || Walking || Dashing || Landing))))
             supportMomentumX = 0;
         carriedBySupport = false;
-        if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
+        if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding ||
+            X2VictoryActive && !x2VictoryFallStep)
             return;
+        if (X3VictoryActive)
+        {
+            if (x3VictoryFallStep)
+            {
+                ResetExternalVelocity();
+                base.DoPhysics();
+            }
+            return;
+        }
         if (EncounterHeld || HoldDoorLanding || resumeDoorIdle) return;
         if (CrossingBossDoor)
         {
@@ -4172,6 +4200,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        // X3 $04:9D95 tail-calls $02:D6F8 with the action's own +$1E.
+        if (x3VictoryFallStep)
+        {
+            Velocity = (0, Velocity.Y + FixedSingle.FromSubpixels(0x40));
+            return Velocity;
+        }
         // X1 keeps the beam's downward speed until the first idle dispatch.
         if (importedLandingTick || spawning && state == PlayerState.SPAWN_END &&
             (Engine.Demo.ImportingReady || LatchTeleportContact))
