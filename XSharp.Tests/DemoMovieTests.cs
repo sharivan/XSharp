@@ -32,21 +32,30 @@ public class DemoMovieTests
         writer.Write(value);
     }
 
-    private static DemoMovie SavedMovie(byte stage, string input)
+    internal static DemoMovie SavedMovie(byte stage, string input, byte[]? x3Ram = null, byte[]? x1EventTable = null)
     {
-        const int offset = 0x2F048;
-        byte[] state = new byte[offset + 8192];
+        int offset = x3Ram == null ? 0x2F048 : 0x33048;
+        string revision = x3Ram == null ? "C65216760BA99178100A10D98457CF11496C2097" : "B226F7EC59283B05C1E276E2F433893F45027CAC";
+        byte[] state = new byte[offset + (x1EventTable == null ? 8192 : 0x10000)];
         "ActivatedWaterboxHost_v1"u8.CopyTo(state);
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         timing.CopyTo(state.AsSpan(offset - timing.Length));
-        state[offset + 0x1F7A] = stage;
+        x3Ram?.CopyTo(state, offset);
+        state[offset + (x3Ram == null ? 0x1F7A : 0x1FAE)] = stage;
+        if (x1EventTable != null)
+        {
+            Assert.Null(x3Ram);
+            Assert.Equal(2048, x1EventTable.Length);
+            state[offset + 0xBA9] = 2;
+            x1EventTable.CopyTo(state, offset + 0xF800);
+        }
         using var stream = Foreign(input);
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
         {
             archive.GetEntry("Header.txt")!.Delete();
             archive.GetEntry("Core")!.Delete();
             Write(archive, "Header.txt", "MovieVersion BizHawk v2.0.0\nPlatform SNES\nCore BSNESv115+\n" +
-                "SHA1 C65216760BA99178100A10D98457CF11496C2097\nStartsFromSavestate True\n");
+                $"SHA1 {revision}\nStartsFromSavestate True\n");
             using var compressed = archive.CreateEntry("Core.bin.zst").Open();
             using var codec = new ZstdSharp.Compressor();
             compressed.Write(codec.Wrap(state));

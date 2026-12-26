@@ -27,6 +27,13 @@ public abstract partial class BaseEngine
             };
             if (required != StageVariant.Automatic) return CurrentStageVariant == required;
         }
+        // A movie's stage flags also apply when a weapon is not mounted in
+        // this host. Ignore the local inventory and custom menu bindings.
+        if (CurrentGame == OriginalGame.X3 && Demo.ImportedStart is { Game: OriginalGame.X3 } start)
+        {
+            int slot = System.Array.IndexOf(X3MenuWeaponIds, weapon, 0, 8) + 1;
+            if (slot > 0) return start.HasX3Weapon(slot);
+        }
         var session = GameManager?.Context;
         if (session?.WeaponEnergy.ContainsKey(weapon) == true) return true;
 

@@ -631,12 +631,20 @@ record 48 set to 1. Neither start has an occupied enemy slot claiming
 these completed records through +$0C. See the [placement directory and
 allocator](camera-locks.md#record-contents).
 
-The exported actors use the named class `enemy_bee_blader`. On X1
-movie import a named placement must explicitly opt into one-shot
-camera-column spawning. The record, position, registered actor type
-and map class must match. A live owner, duplicate position, changed
-class or repeatable actor prevents retirement. The legacy placement
-path still checks the native ID and variant.
+The exported actors use the named class `enemy_bee_blader`. Named
+placements normally opt into one-shot camera-column spawning explicitly.
+The record, position, actor type and map class must match. A live owner,
+duplicate position, changed class or repeatable actor prevents retirement.
+The legacy placement path still checks the native ID and variant.
+
+The built-in `enemy_gunvolt` factory supplies the three placement flags.
+For this class only, missing flags can use those defaults when enemy ID
+$29, the approach direction and the distance-removal setting match the
+source event. Explicit overrides still take precedence. The runtime actor
+must be the built-in Gun Volt. The [saved-placement tests](../../../XSharp.Tests/X1SavedGunVoltTests.cs)
+use synthetic event tables with package rows from stages 00, 05, 06 and
+09. This recovery requires a start with an X1 event table. Low RAM alone
+cannot distinguish a consumed placement from an available one.
 
 `X1SavedPlacementTests` checks both saved tables and then moves X to
 the approach side in a controlled reentry test. The camera crosses

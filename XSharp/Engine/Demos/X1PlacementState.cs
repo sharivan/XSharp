@@ -23,10 +23,25 @@ internal static class X1PlacementState
     private static int Number(JsonElement row, string name) =>
         row.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int n) ? n : -1;
 
-    private static bool IsOneShotColumn(JsonElement properties) =>
-        properties.TryGetProperty("SpawnOnNear", out var near) && near.ValueKind == JsonValueKind.True &&
-        properties.TryGetProperty("SpawnOnCameraColumn", out var column) && column.ValueKind == JsonValueKind.True &&
-        properties.TryGetProperty("Respawnable", out var respawn) && respawn.ValueKind == JsonValueKind.False;
+    internal const string GunVoltClass = "enemy_gunvolt";
+
+    private static bool IsOneShotColumn(JsonElement properties, bool factoryDefaults) =>
+        (properties.TryGetProperty("SpawnOnNear", out var near) ? near.ValueKind == JsonValueKind.True : factoryDefaults) &&
+        (properties.TryGetProperty("SpawnOnCameraColumn", out var column) ? column.ValueKind == JsonValueKind.True : factoryDefaults) &&
+        (properties.TryGetProperty("Respawnable", out var respawn) ? respawn.ValueKind == JsonValueKind.False : factoryDefaults);
+
+    // The built-in factory sets the one-shot column policy. The exporter
+    // records the two semantic settings that distinguish its source variant.
+    private static bool MatchesGunVolt(JsonElement properties, int id, int variant)
+    {
+        if (id != 0x29 || variant is < 0 or > byte.MaxValue) return false;
+        bool persistent = (variant & 0x80) != 0;
+        return properties.TryGetProperty("KillOnOffscreen", out var kill) &&
+            kill.ValueKind == (persistent ? JsonValueKind.False : JsonValueKind.True) &&
+            properties.TryGetProperty("SpawnOnlyOnDirection", out var sides) && sides.ValueKind == JsonValueKind.String &&
+            Enum.TryParse(sides.GetString(), true, out Direction direction) &&
+            direction == (persistent ? Direction.BOTH : Direction.RIGHT | Direction.BOTH_VERTICAL);
+    }
 
     internal readonly record struct Placement(ushort EventId, string MapClass);
 
@@ -73,9 +88,8 @@ internal static class X1PlacementState
         }
         if (index != events.GetArrayLength() || pending.Count == 0) return [];
 
-        // Named exports replace native ID fields with editor properties. Only
-        // accept explicit one-shot column placements, then check the registered
-        // actor type and map class in the running level before retiring them.
+        // Only the built-in Gun Volt can omit the three one-shot flags.
+        // Check the actor type and map class again in the running level.
         Dictionary<Vector, Placement> result = [];
         foreach (var entry in entities.EnumerateArray())
         {
@@ -83,12 +97,13 @@ internal static class X1PlacementState
             bool legacy = name == "original_object";
             if (!entry.TryGetProperty("Properties", out var props) || props.ValueKind != JsonValueKind.Object ||
                 !props.TryGetProperty("origin", out var origin)) continue;
-            if (!legacy && (string.IsNullOrWhiteSpace(name) || !IsOneShotColumn(props))) continue;
+            if (!legacy && (string.IsNullOrWhiteSpace(name) || !IsOneShotColumn(props, name == GunVoltClass))) continue;
 
             var position = JsonLevelLoader.Position(origin);
             if (!pending.TryGetValue(position, out var expected)) continue;
             if (props.TryGetProperty("game", out var game) && game.GetString() != "X1" ||
                 expected.Id is < 0 or > byte.MaxValue ||
+                name == GunVoltClass && !MatchesGunVolt(props, expected.Id, expected.Variant) ||
                 legacy && expected != (Number(props, "id"), Number(props, "subid")) ||
                 !result.TryAdd(position, new((ushort)expected.Id, legacy ? null : name)))
             {

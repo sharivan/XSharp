@@ -172,12 +172,16 @@ namespace XSharp.Engine
         // the preceding fractional byte. Bit 7 is cleared on first selection.
         internal void RestoreX3WeaponInventory(ReadOnlySpan<byte> ram, bool loadingCheckpoint)
         {
-            if (GameManager?.Context is not { } session) return;
-
-            // $1FD7 combines vehicle ownership with the four enhancement chips.
-            // Replace the low nibble even at a checkpoint or when importing an empty inventory.
-            session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
-            RestoreMovieWeapons(ram, loadingCheckpoint, OriginalGame.X3, X3MenuWeaponIds, 0x1FB9);
+            if (GameManager?.Context is { } session)
+            {
+                // $1FD7 combines vehicle ownership with the four enhancement chips.
+                // Replace the low nibble even at a checkpoint or when importing an empty inventory.
+                session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
+                RestoreMovieWeapons(ram, loadingCheckpoint, OriginalGame.X3, X3MenuWeaponIds, 0x1FB9);
+            }
+            // The standing host selected its foreground before the movie inventory
+            // was known. Reconcile it before importing terrain or scanning the view.
+            customLevel?.ApplyForegroundVariants(this, importedX3Weapons: true);
         }
 
         // X2 $01:D2D6 reads the six whole energy bits at $1FB9,Y.
@@ -368,11 +372,41 @@ namespace XSharp.Engine
                 var actor = group.First();
                 if (actor.Alive || actor.Spawning || actor.Respawnable) continue;
                 var placement = spent[group.Key];
-                if (placement.MapClass != null &&
-                    (Content.GetDefaultActorType(OriginalGame.X1, placement.EventId) != actor.GetType() ||
-                     placement.MapClass != (actor.MapClassName ?? IO.EntitySelector.ClassName(actor.GetType()))))
-                    continue;
+                if (placement.MapClass != null)
+                {
+                    // LevelEntityLoader creates the built-in Gun Volt directly.
+                    // Optional content registrations do not describe that factory.
+                    var expectedType = placement.MapClass == X1PlacementState.GunVoltClass
+                        ? typeof(Entities.Enemies.GunVolt.GunVolt)
+                        : Content.GetDefaultActorType(OriginalGame.X1, placement.EventId);
+                    if (expectedType != actor.GetType() ||
+                        placement.MapClass != (actor.MapClassName ?? IO.EntitySelector.ClassName(actor.GetType())))
+                        continue;
+                }
                 actor.Unplace();
+            }
+        }
+
+        private void RetireDistantImportedTriggers()
+        {
+            // The standing host may have already scanned another room. Its last
+            // band can still be pending. Neither dispatch nor observe a crossing
+            // while releasing these slots for the imported viewport.
+            foreach (var trigger in Entities.OfType<BaseTrigger>().Where(t => t.SpawnOnNear && t.SpawnOnCameraColumn &&
+                (t.Alive || t.Spawning) && !t.MarkedToRemove && !IsInterfaceEntity(t)).ToArray())
+            {
+                bool outside = trigger switch
+                {
+                    CameraLockTrigger { CameraEntryOffset: not null } region =>
+                        region.OutsideCameraRegion(Camera.Left.Floor(), Camera.Top.Floor()),
+                    ChangeDynamicPropertyTrigger or PlayerCrossingTrigger or
+                        CheckpointTriggerOnce { Activation: not CheckpointActivation.Touch } =>
+                        trigger.KillOnOffscreen && !trigger.IsInLiveArea(VectorKind.ORIGIN),
+                    _ => false
+                };
+                if (!outside) continue;
+                trigger.RetireForProximity();
+                if (removedEntities.Remove(trigger)) RemoveEntity(trigger);
             }
         }
 
@@ -382,6 +416,8 @@ namespace XSharp.Engine
             // Retire the old lines without advancing any gameplay callbacks.
             if (CurrentGame == OriginalGame.X1)
                 RetireX1Splitters(CameraParticipants());
+            else if (CurrentGame is OriginalGame.X2 or OriginalGame.X3)
+                RetireDistantImportedTriggers();
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
                 spawner.RestartScan(restored.Count == 0 ? null : entity => !restored.Contains(entity.GetType()));
         }

@@ -173,10 +173,13 @@ internal sealed class JsonLevelLoader
         }
     }
 
-    internal void ApplyForegroundVariants(BaseEngine engine)
+    internal void ApplyForegroundVariants(BaseEngine engine, bool importedX3Weapons = false)
     {
         foreach (var variant in foregroundVariants)
         {
+            bool reversible = Game == Content.OriginalGame.X3 && (Stage, variant.Weapon) is
+                (2, BaseEngine.TriadThunderWeaponId) or (3, BaseEngine.ParasiticBombWeaponId);
+            if (importedX3Weapons && !reversible) continue;
             bool active = variant.Condition switch
             {
                 "VileAlive" => Game == Content.OriginalGame.X3 && Stage == 14,
@@ -184,13 +187,16 @@ internal sealed class JsonLevelLoader
                 "BitAndByteDestroyed" => engine.BitAndByteDestroyed,
                 _ => engine.HasStageWeapon(variant.Weapon)
             };
-            if (!active)
+            if (!active && !importedX3Weapons)
                 continue;
             var layout = engine.World.ForegroundLayout;
             foreach (var change in variant.Source.Changes())
             {
                 Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
-                if (ReferenceEquals(layout.GetUnderlyingMap(position), ResolveMap(engine, variant.Tilemap, change.From, false)))
+                var original = ResolveMap(engine, variant.Tilemap, change.From, false);
+                if (reversible)
+                    layout.SelectWeaponVariant(position, original, ResolveMap(engine, variant.Tilemap, change.To, false), active);
+                else if (ReferenceEquals(layout.GetUnderlyingMap(position), original))
                     layout.SetMapLocal(position, ResolveMap(engine, variant.Tilemap, change.To, false));
             }
         }

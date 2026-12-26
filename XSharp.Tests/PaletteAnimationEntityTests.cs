@@ -419,6 +419,61 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(accepted ? 7 : 0, actor.Remaining);
     }
 
+    [Theory]
+    [InlineData(0x40, false, StageVariant.Automatic, true)]
+    [InlineData(0x80, true, StageVariant.Automatic, false)]
+    [InlineData(0x00, false, StageVariant.CatfishDefeated, true)]
+    [InlineData(0x40, true, StageVariant.Original, false)]
+    public void X3MoviePaletteUsesAcquisitionFlagsWithoutAPlayableController(
+        byte flags, bool hostOwned, StageVariant variant, bool powered)
+    {
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X3";
+        fixture["level.json"]["stageId"] = 2;
+        using var archive = LevelPackageTests.Archive(fixture);
+        Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
+        var level = LevelDefinition.FromFile("02.xlevel", variant);
+        var manager = new LevelTestGameManager(level);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort)2);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!.SetValue(engine, level);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        if (hostOwned) manager.Context.WeaponEnergy[BaseEngine.TriadThunderWeaponId] = 0;
+        manager.Context.WeaponEnergy["hyper_charge"] = 0;
+        var ram = new byte[8192];
+        ram[0x1FC0] = flags;
+        var movie = DemoMovieTests.SavedMovie(2, "|..|............|", ram);
+        engine.Demo.StartInputPlayback(movie);
+        bool initial = engine.HasStageWeapon(BaseEngine.TriadThunderWeaponId);
+        if (variant == StageVariant.Automatic) Assert.Equal(hostOwned, initial);
+        // Install the same start as partial playback, with no registered weapon.
+        var start = Assert.IsType<XSharp.Engine.Demos.BizHawkStart>(movie.BizHawk);
+        typeof(XSharp.Engine.Demos.DemoController).GetProperty("ImportedStart",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(engine.Demo, start);
+        engine.RestoreX3WeaponInventory(start.LowRam.Span, false);
+        Assert.Empty(engine.UnlockedSpecialWeapons);
+        Assert.True(engine.HasStageWeapon("hyper_charge"));
+        Assert.Equal(powered, engine.HasStageWeapon(BaseEngine.TriadThunderWeaponId));
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        foreach (bool requires in new[] { false, true })
+        {
+            var actor = engine.Entities.Create<PaletteAnimation>(new
+            {
+                Program = requires ? "powered" : "unpowered", Respawnable = true,
+                RequiredWeapon = requires ? BaseEngine.TriadThunderWeaponId : "",
+                ExcludedWeapon = requires ? "" : BaseEngine.TriadThunderWeaponId
+            }).Target;
+            actor.Prepare(new PaletteAnimationData { Frames = [new() { Duration = 7, Colors = [1] }] });
+            actor.Spawn();
+            actor.NotifySpawn();
+            actor.PostSpawn();
+            Assert.Equal(requires != powered, actor.MarkedToRemove);
+            Assert.Equal(requires == powered, actor.Respawnable);
+        }
+        engine.Demo.StopPlayback();
+        Assert.Equal(initial, engine.HasStageWeapon(BaseEngine.TriadThunderWeaponId));
+    }
+
     [Fact]
     public void PaletteOverlayBindsPackagedImageAtLoad()
     {

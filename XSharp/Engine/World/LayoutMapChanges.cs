@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
@@ -24,10 +25,15 @@ public abstract partial class Layout
         SetMapLocal(position, map.BrokenReplacement);
         return true;
     }
-    private sealed record MapChange(int Row, int Col, int Map);
+    private sealed record MapChange(int Row, int Col, int Map)
+    {
+        // Old saves have no ownership information. Treat those entries as edits.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool WeaponVariant { get; init; }
+    }
     private readonly Dictionary<Cell, Scene> originalPatchScenes = [];
     private readonly Dictionary<Cell, Block> localPatchBlocks = [];
-    private readonly Dictionary<Cell, int> mapChanges = [];
+    private readonly Dictionary<Cell, (int Map, bool WeaponVariant)> mapChanges = [];
     private readonly List<Scene> patchScenePool = [];
     private readonly List<Block> patchBlockPool = [];
     private int usedPatchScenes, usedPatchBlocks;
@@ -35,7 +41,9 @@ public abstract partial class Layout
     /// <summary>Changes one placed map without changing shared scene/block templates.
     /// Reuses prepared maps and tiles; it never loads an asset or reads a ROM.
     /// SetMap retains its existing template-editing semantics.</summary>
-    public void SetMapLocal(Vector position, Map map)
+    public void SetMapLocal(Vector position, Map map) => SetTrackedMap(position, map, false);
+
+    private void SetTrackedMap(Vector position, Map map, bool weaponVariant)
     {
         Cell mapCell = GetMapCellFromPos(position);
         if (position.X < 0 || position.Y < 0 || mapCell.Row < 0 || mapCell.Col < 0 || mapCell.Row >= MapRowCount || mapCell.Col >= MapColCount)
@@ -47,7 +55,29 @@ public abstract partial class Layout
             cover.Underlay = map;
         else
             WriteLocalMap(position, map);
-        mapChanges[mapCell] = map?.ID ?? -1;
+        mapChanges[mapCell] = (map?.ID ?? -1, weaponVariant);
+    }
+
+    internal void SelectWeaponVariant(Vector position, Map original, Map alternate, bool active)
+    {
+        // An explicit edit owns this cell even when it writes the same ID.
+        var cell = GetMapCellFromPos(position);
+        if (active)
+        {
+            if (!mapChanges.ContainsKey(cell) && ReferenceEquals(GetUnderlyingMap(position), original))
+                SetTrackedMap(position, alternate, true);
+            return;
+        }
+
+        // A saved marker alone never selects a map. Require the package's
+        // replacement pair and the original scene beneath this placement.
+        if (!mapChanges.TryGetValue(cell, out var change) || !change.WeaponVariant ||
+            change.Map != alternate.ID || !ReferenceEquals(GetUnderlyingMap(position), alternate)) return;
+        var sceneCell = GetSceneCellFromPos(position);
+        if (!originalPatchScenes.TryGetValue(sceneCell, out var scene) ||
+            !ReferenceEquals(scene?.GetMapFrom(position - GetSceneLeftTop(sceneCell)), original)) return;
+        SetMapLocal(position, original);
+        mapChanges.Remove(cell);
     }
 
     private void WriteLocalMap(Vector position, Map map)
@@ -104,7 +134,10 @@ public abstract partial class Layout
     {
         return JsonSerializer.Serialize(mapChanges
         .OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Col)
-        .Select(pair => new MapChange(pair.Key.Row, pair.Key.Col, pair.Value)).ToArray());
+        .Select(pair => new MapChange(pair.Key.Row, pair.Key.Col, pair.Value.Map)
+        {
+            WeaponVariant = pair.Value.WeaponVariant
+        }).ToArray());
     }
 
     internal void RestoreMapChanges(string state)
@@ -119,7 +152,8 @@ public abstract partial class Layout
                 throw new InvalidDataException("Invalid or duplicate placed-map state.");
         ResetMapChanges();
         foreach (var change in changes)
-            SetMapLocal((change.Col * MAP_SIZE, change.Row * MAP_SIZE), change.Map < 0 ? null : GetMapByID(change.Map));
+            SetTrackedMap((change.Col * MAP_SIZE, change.Row * MAP_SIZE),
+                change.Map < 0 ? null : GetMapByID(change.Map), change.WeaponVariant);
     }
 
     internal void ResetMapChanges()

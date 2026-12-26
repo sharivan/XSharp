@@ -30,7 +30,7 @@ public class CameraLockTrigger : BaseTrigger
             RetireForProximity();
     }
 
-    private bool OutsideCameraRegion(int x, int y)
+    internal bool OutsideCameraRegion(int x, int y)
     {
         var box = Hitbox;
         return box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320;

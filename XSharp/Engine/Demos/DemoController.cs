@@ -97,10 +97,14 @@ public sealed class DemoController
         RestoringState = true;
         try
         {
+            // Stage variants and camera events consult the recording while the
+            // world is being restored, before playback consumes the first row.
+            ImportedStart = movie.BizHawk;
             engine.ApplyBizHawkStart(movie.BizHawk, position);
         }
         catch (Exception original)
         {
+            ImportedStart = null;
             try { host.RestoreDemoState(rollback); }
             catch (Exception recovery) { throw new AggregateException("Movie import and rollback both failed.", original, recovery); }
             throw;
@@ -108,7 +112,6 @@ public sealed class DemoController
         finally { RestoringState = false; }
         readyFrames = movie.BizHawk.ReadyFrames;
         session.BeginPlayback(movie, inputsOnly: true);
-        ImportedStart = movie.BizHawk;
         captureClock = clock;
     }
 

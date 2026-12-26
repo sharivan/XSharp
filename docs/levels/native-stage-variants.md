@@ -21,6 +21,17 @@ or refill energy. Explicit F8 selections still override the dependency
 of the selected map. X3 counts each stage once for fortress access and
 the police encounters, even if the weapon and the defeat both exist.
 
+For a partial BizHawk import on an automatic X3 route, the recorded acquisition
+bits govern the eight Maverick weapon checks before the first input. They also
+work when the host lacks the corresponding playable weapon. The importer
+reconciles the existing foreground in Buffalo and Beetle before restoring
+terrain and scanning camera events. A save tracks which replacements belong
+to a weapon condition. Later script edits, temporary solid covers and older
+unmarked replacements remain independent. Explicit F8 choices take precedence.
+The [package tests](../../XSharp.Tests/LevelReaderTests.cs) cover every changed
+cell at each of the three checkpoints in both maps. This does not recover the
+elapsed clocks of palette actors already present on the screen.
+
 Run LevelSmoke on X3/01 checkpoint 0 with --stage-variants. It unlocks
 [Parasitic Bomb](../parity/x3-parasitic-bomb/README.md) and Triad Thunder
 in turn, empties each weapon, compares the complete foreground to the

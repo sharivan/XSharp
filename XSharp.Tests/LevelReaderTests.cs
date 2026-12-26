@@ -735,6 +735,131 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(digest, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(data.ToArray())));
     }
 
+    [Theory]
+    [InlineData(2, BaseEngine.TriadThunderWeaponId, 0x1FC0, 154, StageVariant.CatfishDefeated)]
+    [InlineData(3, BaseEngine.ParasiticBombWeaponId, 0x1FBE, 117, StageVariant.HornetDefeated)]
+    public void X3MovieInventorySwitchesBothForegroundDirectoriesAtEveryCheckpoint(
+        int stage, string weapon, int address, int count, StageVariant powered)
+    {
+        string file = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(path => path.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
+        var package = LevelPackage.Read(file);
+        var cells = ReadVariantCells(package);
+        Assert.Equal(count, cells.Length);
+        var host = engine.Object;
+        var manager = new LevelTestGameManager(LevelDefinition.FromFile(file));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(host, (ushort)stage);
+        host.RegisterSpecialWeapon(new(weapon, weapon, 0x1C00, 256)
+            { EnergyUnitsPerPoint = 256, SourceGame = XSharp.Engine.Content.OriginalGame.X3 }, _ => false);
+        var ram = new byte[8192];
+        var layout = host.World.ForegroundLayout;
+        var root = new JsonLevelLoader(package);
+        Assert.Equal(3, root.CheckpointCount);
+        for (ushort point = 0; point < root.CheckpointCount; point++)
+        {
+            var loader = new JsonLevelLoader(package.ForResources(root.ResourcesFor(point)), package);
+            SetField("customLevel", loader);
+            loader.ApplyGeometry(host);
+            void Import(byte flags, bool alternate, StageVariant route = StageVariant.Automatic)
+            {
+                typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!
+                    .SetValue(host, LevelDefinition.FromFile(file, route));
+                ram[address] = flags;
+                host.RestoreX3WeaponInventory(ram, false);
+                Assert.Equal((flags & 0x40) != 0, manager.Context.WeaponEnergy.ContainsKey(weapon));
+                foreach (var cell in cells)
+                    Assert.Same(loader.ResolveMap(host, "ForegroundTilemap", alternate ? cell.To : cell.From, false),
+                        layout.GetMapFrom((cell.Col * 16, cell.Row * 16)));
+            }
+
+            Import(0x40, true);
+            string saved = layout.CaptureMapChanges();
+            Assert.NotEqual("[]", saved);
+            Import(0x40, true);
+            Assert.Equal(saved, layout.CaptureMapChanges());
+            layout.RestoreMapChanges(saved);
+            Import(0x80, false);
+            Assert.Equal("[]", layout.CaptureMapChanges());
+            Import(0, true, powered);
+            Import(0x40, false, StageVariant.Original);
+            Import(0, false);
+        }
+    }
+
+    [Fact]
+    public void X3MovieInventoryKeepsScriptEditsAndTemporaryGeometryAcrossSaveAndReversal()
+    {
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X3";
+        fixture["level.json"]["stageId"] = 2;
+        var maps = fixture["tilemaps/test.json"]["maps"]!.AsArray();
+        for (int id = 1; id <= 2; id++)
+        {
+            var extra = maps[0]!.DeepClone();
+            extra["id"] = id;
+            maps.Add(extra);
+        }
+        fixture["blocks/blocks.json"][0]!["maps"]![1]![1] = 2;
+        fixture["layouts/variants.json"] = System.Text.Json.Nodes.JsonNode.Parse("""
+            [{"weapon":"triad_thunder","tilemap":"test","changes":[
+              {"col":0,"row":0,"from":0,"to":1},{"col":1,"row":0,"from":0,"to":1},
+              {"col":2,"row":0,"from":0,"to":1},{"col":3,"row":0,"from":0,"to":1},
+              {"col":1,"row":1,"from":0,"to":1}]}]
+            """)!;
+        using var stream = LevelPackageTests.Archive(fixture);
+        var loader = new JsonLevelLoader(LevelPackage.Read(stream));
+        var host = engine.Object;
+        SetField("customLevel", loader);
+        var manager = new LevelTestGameManager(LevelDefinition.FromFile("02.xlevel"));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(host, (ushort)2);
+        host.RegisterSpecialWeapon(new(BaseEngine.TriadThunderWeaponId, "Triad", 28, 1)
+            { SourceGame = XSharp.Engine.Content.OriginalGame.X3 }, _ => false);
+        loader.ApplyGeometry(host);
+        var layout = host.World.ForegroundLayout;
+        var original = loader.ResolveMap(host, "test", 0, false);
+        var alternate = loader.ResolveMap(host, "test", 1, false);
+        var edited = loader.ResolveMap(host, "test", 2, false);
+        manager.Context.WeaponEnergy[BaseEngine.TriadThunderWeaponId] = 0;
+        loader.ApplyForegroundVariants(host);
+        Assert.Same(alternate, layout.GetMapFrom((0, 0)));
+        Assert.Same(edited, layout.GetMapFrom((16, 16)));
+        layout.SetMapLocal((16, 0), alternate);
+        layout.SetMapLocal((32, 0), original);
+        layout.SetMapLocal((48, 0), edited);
+        layout.SetMapLocal((64, 0), null);
+        layout.RestoreMapChanges(layout.CaptureMapChanges());
+        var cover = new TerrainCover();
+        layout.PlaceGeometry(cover, [((0, 0), edited)]);
+        var ram = new byte[8192];
+        host.RestoreX3WeaponInventory(ram, false);
+        Assert.Same(edited, layout.GetMapFrom((0, 0)));
+        Assert.Same(original, layout.GetUnderlyingMap((0, 0)));
+        layout.RemoveGeometry(cover);
+        Assert.Same(original, layout.GetMapFrom((0, 0)));
+        Assert.Same(alternate, layout.GetMapFrom((16, 0)));
+        ram[0x1FC0] = 0x40;
+        host.RestoreX3WeaponInventory(ram, false);
+        Assert.Same(alternate, layout.GetMapFrom((0, 0)));
+        Assert.Same(original, layout.GetMapFrom((32, 0)));
+        Assert.Same(edited, layout.GetMapFrom((48, 0)));
+        Assert.Null(layout.GetMapFrom((64, 0)));
+
+        // An unmarked legacy edit, a different ID and a cell with a mismatched
+        // authored source must all survive even if a saved marker is forged.
+        layout.RestoreMapChanges($$"""
+            [{"Row":0,"Col":0,"Map":{{alternate.ID}}},
+             {"Row":0,"Col":1,"Map":{{edited.ID}},"WeaponVariant":true},
+             {"Row":1,"Col":1,"Map":{{alternate.ID}},"WeaponVariant":true},
+             {"Row":0,"Col":4,"Map":{{alternate.ID}},"WeaponVariant":true}]
+            """);
+        string before = layout.CaptureMapChanges();
+        ram[0x1FC0] = 0;
+        host.RestoreX3WeaponInventory(ram, false);
+        Assert.Equal(before, layout.CaptureMapChanges());
+    }
+
     private sealed class TerrainCover : XSharp.Engine.Entities.Entity
     {
         protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;

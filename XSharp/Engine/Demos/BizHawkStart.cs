@@ -15,6 +15,10 @@ public sealed class BizHawkStart
 {
     public OriginalGame Game { get; }
     public ReadOnlyMemory<byte> LowRam { get; }
+    // Only the eight Maverick slots carry acquisition flags. Charge and
+    // first-use bits are independent of the stage's cleared state.
+    internal bool HasX3Weapon(int slot) => Game == OriginalGame.X3 && slot is >= 1 and <= 8 &&
+        (LowRam.Span[0x1FBA + 2 * slot] & 0x40) != 0;
     internal ReadOnlyMemory<byte> X1EventTable { get; private init; }
     public int Stage { get; }
     public int PlayerX256 { get; }
