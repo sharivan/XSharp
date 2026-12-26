@@ -22,6 +22,20 @@ by default it is the sibling `LevelSources` directory of the runtime output.
 These regenerable snapshots are ignored locally to avoid versioning a second
 copy of every original asset. Copy a project directory elsewhere before editing.
 
+If a native map word exceeds the 1,024-entry catalog, both readers preserve
+its full value and source address in `MMXCore.UnresolvedMapWords`. The exporter
+stores the records in `layouts/unresolved-map-words.json`. Each record has
+the layer (`background`), original pixel coordinates (`x`, `y`), 16-bit
+`word`, `scene` ID, row-major `cell` within the scene, and SNES `address`.
+The records are source metadata. The ordinary block cell remains empty
+until a native consumer or subsequent write establishes its meaning.
+
+The X1/02 foreground has 104 such words, including `$9FB6` at `$96:8018`.
+The two X2/09 words are `$04FE` at `$15:C6C4` and `$0BFE` at `$15:C88C`.
+The field and address checks come from the local layouts and the native
+layout review at `2c93aabe`. The editable round-trip check rejects lost
+records and narrowing a word to its low ten bits.
+
 ```powershell
 # Limit a development pass; stage numbers are decimal.
 python tools/levels/regenerate_levels.py --game X2 --stage 2

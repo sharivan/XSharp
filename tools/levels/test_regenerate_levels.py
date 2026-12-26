@@ -287,6 +287,22 @@ class RegenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "X1/10.*marker order"):
             tool.validate_marker_order(native, entities, "X1", 10)
 
+    def test_unresolved_map_words_survive_editable_compilation_without_narrowing(self):
+        path = "layouts/unresolved-map-words.json"
+        source = {"entities/entities.json": b"[]", path: b'[{"word":1278,"x":1760,"y":2032}]'}
+        for replacement in (None, b'[{"word":254,"x":1760,"y":2032}]', source[path]):
+            with self.subTest(replacement=replacement), io.BytesIO() as buffer:
+                with zipfile.ZipFile(buffer, "w") as archive:
+                    archive.writestr("entities/entities.json", b"[]")
+                    if replacement is not None:
+                        archive.writestr(path, replacement)
+                with zipfile.ZipFile(buffer) as compiled:
+                    if replacement == source[path]:
+                        tool.validate_editable_roundtrip(source, compiled, "X2/09")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "unresolved-map-words"):
+                            tool.validate_editable_roundtrip(source, compiled, "X2/09")
+
     def test_foreground_variants_must_survive_conversion(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
         for game, stage in tool.FOREGROUND_VARIANTS:

@@ -218,27 +218,8 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     private void LoadMap(LayoutProperties layout, int x, int y, ushort index)
     {
-        if (index < maps.Length)
-        {
-            var map = maps[index];
-            if (map != null)
-                layout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
-        }
-    }
-
-    private void LoadSceneEx(LayoutProperties layout, int x, int y, ushort index)
-    {
-        x <<= 4;
-        y <<= 4;
-        uint pmap = (uint) (index << 8);
-        for (int iy = 0; iy < 16; iy++)
-        {
-            for (int ix = 0; ix < 16; ix++)
-            {
-                LoadMap(layout, x + ix, y + iy, mapping[pmap]);
-                pmap++;
-            }
-        }
+        if (maps[index] is { } map)
+            layout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
     }
 
     internal string PaletteWeapon => Type == 0 ? Level switch
@@ -356,12 +337,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
         RefreshMapCache(background);
 
-        uint tmpLayout = 0;
-        for (int y = 0; y < levelHeight; y++)
-        {
-            for (int x = 0; x < levelWidth; x++)
-                LoadSceneEx(layout, x, y, sceneLayout[tmpLayout++]);
-        }
+        VisitLayoutMaps(background, maps.Length, (x, y, word) => LoadMap(layout, x, y, word));
     }
 
     private static string BackgroundMode(byte mode) => mode switch

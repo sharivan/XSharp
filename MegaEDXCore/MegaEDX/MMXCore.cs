@@ -1096,6 +1096,7 @@ public partial class MMXCore : SNESCore
 
     public void SetLevel(ushort iLevel, ushort iPoint, int objLoad = -1, int tileLoad = -1, int palLoad = -1)
     {
+        unresolvedMapWords.Clear();
         Level = iLevel;
         Point = iPoint;
 

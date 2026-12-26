@@ -218,34 +218,11 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
             Engine.ForegroundTilemap = tilemap;
     }
 
-    private void LoadMap(int x, int y, ushort index, bool background = false)
+    private void LoadMap(Layout layout, int x, int y, ushort index)
     {
-        if (index < maps.Length)
-        {
-            Map map = maps[index];
-            if (map != null)
-            {
-                if (background)
-                    World.BackgroundLayout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
-                else
-                    World.ForegroundLayout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
-            }
-        }
-    }
-
-    private void LoadSceneEx(int x, int y, ushort index, bool background = false)
-    {
-        x <<= 4;
-        y <<= 4;
-        uint pmap = (uint) (index << 8);
-        for (int iy = 0; iy < 16; iy++)
-        {
-            for (int ix = 0; ix < 16; ix++)
-            {
-                LoadMap(x + ix, y + iy, mapping[pmap], background);
-                pmap++;
-            }
-        }
+        if (maps[index] is not { } map)
+            return;
+        layout.SetMap(new Vector(x * MAP_SIZE + WORLD_OFFSET.X, y * MAP_SIZE + WORLD_OFFSET.Y), map);
     }
 
     internal void LoadPalette(bool background = false)
@@ -271,19 +248,12 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
     {
         LoadPalette(background);
 
-        if (background)
-            World.BackgroundLayout.Resize(levelHeight, levelWidth);
-        else
-            World.ForegroundLayout.Resize(levelHeight, levelWidth);
+        Layout layout = background ? World.BackgroundLayout : World.ForegroundLayout;
+        layout.Resize(levelHeight, levelWidth);
 
         RefreshMapCache(background);
 
-        uint tmpLayout = 0;
-        for (int y = 0; y < levelHeight; y++)
-        {
-            for (int x = 0; x < levelWidth; x++)
-                LoadSceneEx(x, y, sceneLayout[tmpLayout++], background);
-        }
+        VisitLayoutMaps(background, maps.Length, (x, y, word) => LoadMap(layout, x, y, word));
     }
 
     public void LoadEventsToEngine()

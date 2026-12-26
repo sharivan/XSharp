@@ -408,7 +408,7 @@ def validate_editable_roundtrip(entries, compiled, identity):
                      json.loads(compiled.read(checkpoints)) if checkpoints in files else []):
         raise ValueError(f"{identity} editable project changed {checkpoints}")
     bindings = {"events/native.json", "events/vile-alive.json", "resources/index.json",
-                "layouts/variants.json", "layouts/palette-variant.json"}
+                "layouts/variants.json", "layouts/palette-variant.json", "layouts/unresolved-map-words.json"}
     if identity == "X3/11" and "events/vile-alive.json" not in entries:
         raise ValueError(f"{identity} missing Doppler II event source")
     for path in sorted(set(entries) | files):
