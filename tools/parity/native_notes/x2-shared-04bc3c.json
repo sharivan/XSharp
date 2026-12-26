@@ -1,0 +1,152 @@
+{
+  "id": "x2-shared-04bc3c",
+  "title": "Agile reserves two child slots in descending role order",
+  "game": "X2",
+  "summary": "Entry `$04:BC3C` at file offset `$023C3C` in the unheadered image. Both the $04:B850 and $04:BB2C sequences try this allocator before initializing the Y history. D selects the type-three parent. DBR=$06 mirrors low WRAM. A enters as a byte and the routine widens both indexes. Role two has priority. Each pass scans the fifteen $40-byte slots independently through $00:DAE5, which accepts only a zero word header. A failed search ends the batch and leaves earlier children intact. The return narrows the indexes. Y counts the roles left and Z is set only on completion.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "X2BossesModule lacks a $36 route. A single available slot produces the longer-lag role alone. Reserving both children as one operation or spawning role one first would change the visible result.",
+    "Fill the first headers with $0100 and allow zero to three free slots at the end. Check the exact number of searches, first-failure exit, role order, Y and Z. The child Y sentinels seeded by the probe survive this helper. The first history read belongs to a later child dispatch.",
+    "After failure both callers still initialize the parent history. This proves the local fallback, independent of the separate polling and retry logic described in x2-fortress-boss for the alternate Hunter bodies."
+  ],
+  "blocks": [
+    {
+      "at": "04B850",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Body allocation call.",
+      "notes": {
+        "04B850": "Attempt both lagged children before the history reset."
+      }
+    },
+    {
+      "at": "04BB2C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Body allocation call.",
+      "notes": {
+        "04BB2C": "Attempt both lagged children before the history reset."
+      }
+    },
+    {
+      "at": "04BC3C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the shared type-three search until both roles exist or one request fails.",
+      "notes": {
+        "04BC3E": "Start with role two.",
+        "04BC41": "Find a zero word header with X16 and preserve the role counter.",
+        "04BC45": "A nonzero status abandons the remaining roles.",
+        "04BC47": "Activate the selected record.",
+        "04BC4C": "Use the same event ID as the body.",
+        "04BC50": "Store the low byte of Y as the role.",
+        "04BC55": "Copy the orientation mask.",
+        "04BC5B": "Store the parent direct page as a word.",
+        "04BC60": "Copy integer X. This path does not initialize integer Y.",
+        "04BC66": "After the first success, request role one.",
+        "04BC68": "Truncate X and Y before returning to the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Orientation mask.",
+      "refs": [
+        "04BC53"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at the moment of allocation.",
+      "refs": [
+        "04BC5E"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Word tested by the allocator. This caller increments the activity byte only.",
+      "refs": [
+        "04BC41",
+        "04BC47"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Family $36 and descending role.",
+      "refs": [
+        "04BC4C",
+        "04BC50"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Copied orientation mask.",
+      "refs": [
+        "04BC55"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner base from TDC.",
+      "refs": [
+        "04BC5B"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copied integer X.",
+      "refs": [
+        "04BC60"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B851",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC3C",
+      "use": "04B850",
+      "meaning": "Attempt both lagged children before the history reset."
+    },
+    {
+      "at": "04BB2D",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC3C",
+      "use": "04BB2C",
+      "meaning": "Attempt both lagged children before the history reset."
+    },
+    {
+      "at": "04BC42",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04BC41",
+      "meaning": "Find a zero word header with X16 and preserve the role counter."
+    }
+  ]
+}

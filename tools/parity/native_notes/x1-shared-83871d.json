@@ -1,0 +1,1002 @@
+{
+  "id": "x1-shared-83871d",
+  "game": "X1",
+  "title": "Ride Armor air punch direction, walk and jump speeds",
+  "summary": "X1 USA v1.0, $83:871D at headerless file offset $01871D. The air punch computes horizontal velocity from the held direction without changing the facing byte. Walk and ordinary aerial steering use a separate turn helper. Both opposing inputs favor Left. Compare the fixed walk speed, inherited jump magnitude, early jump release and the order of the falling-speed clamp. This extends the punch producer in x1-pool-f6a5-19.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-19.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/RideArmorTests.cs",
+    "tools/parity/native_notes/x1-shared-83875b.json",
+    "tools/parity/native_notes/x1-shared-838969.json",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "8380E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed vehicle call. D = $0E18, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "8380E3": "Dispatch by even byte offset."
+      }
+    },
+    {
+      "at": "8381AB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Standing after the exit test in x1-ride-armor.",
+      "notes": {
+        "8381B3": "Losing support takes priority over the ordinary action checks."
+      }
+    },
+    {
+      "at": "8381B6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Standing controls.",
+      "notes": {
+        "8381BC": "Inhibit on overheat or recoil.",
+        "8381BE": "Turn from held input before checking jump or shot.",
+        "8381C5": "Walk on either direction."
+      }
+    },
+    {
+      "at": "8381C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Standing jump.",
+      "notes": {
+        "8381D0": "New jump."
+      }
+    },
+    {
+      "at": "8381D3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Standing punch.",
+      "notes": {
+        "8381D9": "New shot."
+      }
+    },
+    {
+      "at": "8381DC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stay still.",
+      "notes": {
+        "8381DC": "No motion or script tick."
+      }
+    },
+    {
+      "at": "8381DD",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Walking.",
+      "notes": {
+        "8381E9": "Magnitude $0178.",
+        "8381F2": "Body pose one.",
+        "8381F6": "Exit before checking the floor."
+      }
+    },
+    {
+      "at": "838200",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Walk floor.",
+      "notes": {
+        "838208": "Change to falling."
+      }
+    },
+    {
+      "at": "83820B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Walk direction.",
+      "notes": {
+        "83820F": "During recoil only the script continues.",
+        "838211": "Turn or return to standing.",
+        "838218": "Losing direction precedes jump or shot."
+      }
+    },
+    {
+      "at": "83821B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Walk jump.",
+      "notes": {
+        "838223": "Jump."
+      }
+    },
+    {
+      "at": "838226",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Walk shot.",
+      "notes": {
+        "83822C": "Punch."
+      }
+    },
+    {
+      "at": "83822F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Walk step.",
+      "notes": {
+        "83822F": "Choose fixed signed $0178.",
+        "838232": "Integrate X only.",
+        "838236": "Advance pose before reading its low marker bits.",
+        "838240": "Nonzero low pair selects CPU request $39 through $3B."
+      }
+    },
+    {
+      "at": "83826F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Jump.",
+      "notes": {
+        "83827C": "Start upward at $0553.",
+        "838281": "Gravity $40 and horizontal acceleration zero.",
+        "838287": "Request the linked effect.",
+        "838299": "Body pose three.",
+        "8382A1": "Shot edge beats the exit chord.",
+        "8382A5": "Select air punch."
+      }
+    },
+    {
+      "at": "8382A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Jump exit.",
+      "notes": {
+        "8382AF": "Dismount on the chord."
+      }
+    },
+    {
+      "at": "8382B2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Jump continuation.",
+      "notes": {
+        "8382B6": "Recoil bypasses input and motion.",
+        "8382B8": "Zero both velocity bytes before steering.",
+        "8382BC": "Pick the retained magnitude and turn.",
+        "8382C3": "Ceiling forces fall.",
+        "8382C7": "Already descending also forces fall.",
+        "8382CD": "Continue only if Jump is held.",
+        "8382D1": "Change to fall without a motion step."
+      }
+    },
+    {
+      "at": "8382D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump motion.",
+      "notes": {
+        "8382D4": "Subtract gravity first. Initial $0553 becomes $0513."
+      }
+    },
+    {
+      "at": "83830E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing after the entry effects in x1-shared-83cd41.",
+      "notes": {
+        "838315": "Exit before the marker."
+      }
+    },
+    {
+      "at": "838318",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing marker.",
+      "notes": {
+        "83831E": "Standing on terminal marker."
+      }
+    },
+    {
+      "at": "838321",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Landing contact.",
+      "notes": {
+        "838327": "Recoil and overheat skip to the script tick.",
+        "838331": "No ground selects falling."
+      }
+    },
+    {
+      "at": "838334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing punch.",
+      "notes": {
+        "83833C": "Shot before turning."
+      }
+    },
+    {
+      "at": "83833F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing step.",
+      "notes": {
+        "83833F": "Turn.",
+        "838342": "Skip movement if no direction.",
+        "838344": "Fixed walk speed.",
+        "83834B": "Advance even without motion."
+      }
+    },
+    {
+      "at": "83836A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch after initial weapon setup from x1-pool-f6a5-19.",
+      "notes": {
+        "838372": "Floor contact selects landing before horizontal adjustment."
+      }
+    },
+    {
+      "at": "838375",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch with the current pose.",
+      "notes": {
+        "838379": "Recoil goes to the animation tick only.",
+        "83837B": "Clear both bytes first.",
+        "83837F": "Read horizontal input without turning.",
+        "838386": "Ceiling contact zeroes upward-positive velocity even on descent.",
+        "83838A": "Otherwise keep a negative value.",
+        "838392": "Releasing Jump with nonnegative velocity stops ascent.",
+        "838398": "A negative marker returns without motion.",
+        "8383A2": "Return to jump for nonnegative speed or fall for negative speed, without clearing +$03."
+      }
+    },
+    {
+      "at": "8383A5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal air punch.",
+      "notes": {
+        "8383AC": "The sign of $FA80 minus velocity decides whether to keep the old velocity.",
+        "8383AE": "Clamp at minus $0580 before the acceleration call for ordinary speeds.",
+        "8383B2": "Gravity can lower the stored value to minus $05C0.",
+        "8383B6": "Advance only on this or the recoil path."
+      }
+    },
+    {
+      "at": "83857C",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Fall.",
+      "notes": {
+        "838584": "Reset both speeds on ordinary entry.",
+        "83858B": "Gravity $40 and zero horizontal acceleration.",
+        "838593": "Rider selector only while occupied.",
+        "83859C": "Body pose three.",
+        "8385A2": "Only the mounted action can request exit.",
+        "8385AB": "Select dismount."
+      }
+    },
+    {
+      "at": "8385AE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ground contact while falling.",
+      "notes": {
+        "8385B6": "Occupied lands directly.",
+        "8385C0": "An empty vehicle requests the vertical shake.",
+        "8385C6": "Select the dismount branch for the empty body."
+      }
+    },
+    {
+      "at": "8385C9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mounted landing.",
+      "notes": {
+        "8385CB": "Select landing."
+      }
+    },
+    {
+      "at": "8385CE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne.",
+      "notes": {
+        "8385D2": "Recoil bypasses gravity here.",
+        "8385DA": "Empty or overheating skips steering only.",
+        "8385E4": "Shot requests air punch."
+      }
+    },
+    {
+      "at": "8385E7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fall motion.",
+      "notes": {
+        "8385EB": "Steer after zeroing both bytes.",
+        "8385F5": "Same pre-gravity clamp.",
+        "8385F9": "Movement helper preserves M16 here.",
+        "8385FD": "Normalize even on the M8 recoil bypass."
+      }
+    },
+    {
+      "at": "8386F6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Constant walk speed.",
+      "notes": {
+        "8386FB": "V comes from high-byte facing bit six.",
+        "838702": "Right plus $0178, left minus $0178."
+      }
+    },
+    {
+      "at": "838707",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Jump and fall steering.",
+      "notes": {
+        "838707": "Test and update facing.",
+        "83870A": "Z set leaves the caller's prior zero.",
+        "83870E": "The magnitude may be $0400 from a dash.",
+        "838712": "V set keeps the positive word.",
+        "838718": "Write signed speed."
+      }
+    },
+    {
+      "at": "83871D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch speed only.",
+      "notes": {
+        "83871F": "Right one and Left two.",
+        "838721": "No direction returns with Z set, no store and X untouched.",
+        "838728": "X holds one, two or three. C set for each.",
+        "83872A": "Only Right alone uses the positive value.",
+        "83872F": "Negate at word width.",
+        "838730": "Store without changing facing. N and Z reflect CPX for Right, INC for Left.",
+        "838734": "M8/X8, D and DBR unchanged."
+      }
+    },
+    {
+      "at": "838735",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared turn.",
+      "notes": {
+        "838737": "Test Left first.",
+        "83873B": "STZ keeps Z clear from BIT despite writing zero."
+      }
+    },
+    {
+      "at": "83873E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "No Left.",
+      "notes": {
+        "838740": "Z set means no turn and no horizontal input.",
+        "838744": "Right sets bit six with Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E18",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action offset and entry latch.",
+      "refs": [
+        "8380E1",
+        "8383A2",
+        "83857C"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Overheat, occupied and recoil flags.",
+      "refs": [
+        "8381B6",
+        "838375",
+        "8385D4",
+        "8385D8"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. The sign bit ends the punch.",
+      "refs": [
+        "83823A",
+        "838396"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 8.8 units.",
+      "refs": [
+        "83837B",
+        "838702",
+        "838718",
+        "838730"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity. Positive moves upward.",
+      "refs": [
+        "83827C",
+        "838392",
+        "8383AE",
+        "8385F7"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity and horizontal acceleration bytes.",
+      "refs": [
+        "838281",
+        "83858B"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Mask four floor, eight ceiling.",
+      "refs": [
+        "8382BF",
+        "83836A",
+        "838382",
+        "8385AE"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit six. STZ selects Left.",
+      "refs": [
+        "8386FB",
+        "838710",
+        "83873B",
+        "838744"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Magnitude inherited by both air paths.",
+      "refs": [
+        "8381E9",
+        "83870E",
+        "838726"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held horizontal pair and Jump high bit.",
+      "refs": [
+        "83838C",
+        "83871D",
+        "838735"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New Jump and Shot.",
+      "refs": [
+        "8381C8",
+        "83821B",
+        "83829D",
+        "8385DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "838111",
+      "width": 2,
+      "bank": "83",
+      "target": "838188",
+      "use": "8380E3",
+      "meaning": "Action $02. Standing."
+    },
+    {
+      "at": "838113",
+      "width": 2,
+      "bank": "83",
+      "target": "8381DD",
+      "use": "8380E3",
+      "meaning": "Action $04. Walk."
+    },
+    {
+      "at": "838117",
+      "width": 2,
+      "bank": "83",
+      "target": "83826F",
+      "use": "8380E3",
+      "meaning": "Action $08. Jump."
+    },
+    {
+      "at": "838119",
+      "width": 2,
+      "bank": "83",
+      "target": "8382D9",
+      "use": "8380E3",
+      "meaning": "Action $0A. Landing."
+    },
+    {
+      "at": "83811B",
+      "width": 2,
+      "bank": "83",
+      "target": "838350",
+      "use": "8380E3",
+      "meaning": "Action $0C. Air punch."
+    },
+    {
+      "at": "838127",
+      "width": 2,
+      "bank": "83",
+      "target": "83857C",
+      "use": "8380E3",
+      "meaning": "Action $18. Fall."
+    },
+    {
+      "at": "8381B4",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381B3",
+      "meaning": "Losing support takes priority over the ordinary action checks."
+    },
+    {
+      "at": "8381BF",
+      "width": 2,
+      "bank": "83",
+      "target": "838735",
+      "use": "8381BE",
+      "meaning": "Turn from held input before checking jump or shot."
+    },
+    {
+      "at": "8381C6",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381C5",
+      "meaning": "Walk on either direction."
+    },
+    {
+      "at": "8381D1",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381D0",
+      "meaning": "New jump."
+    },
+    {
+      "at": "8381DA",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381D9",
+      "meaning": "New shot."
+    },
+    {
+      "at": "8381EE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "8381ED",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "8381F3",
+      "width": 3,
+      "target": "848F07",
+      "use": "8381F2",
+      "meaning": "Body pose one."
+    },
+    {
+      "at": "8381F7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8381F6",
+      "meaning": "Exit before checking the floor."
+    },
+    {
+      "at": "8381FE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8381FD",
+      "meaning": "Commit action."
+    },
+    {
+      "at": "838209",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838208",
+      "meaning": "Change to falling."
+    },
+    {
+      "at": "838212",
+      "width": 2,
+      "bank": "83",
+      "target": "838735",
+      "use": "838211",
+      "meaning": "Turn or return to standing."
+    },
+    {
+      "at": "838219",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838218",
+      "meaning": "Losing direction precedes jump or shot."
+    },
+    {
+      "at": "838224",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838223",
+      "meaning": "Jump."
+    },
+    {
+      "at": "83822D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83822C",
+      "meaning": "Punch."
+    },
+    {
+      "at": "838230",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F6",
+      "use": "83822F",
+      "meaning": "Choose fixed signed $0178."
+    },
+    {
+      "at": "838233",
+      "width": 3,
+      "target": "82823E",
+      "use": "838232",
+      "meaning": "Integrate X only."
+    },
+    {
+      "at": "838237",
+      "width": 3,
+      "target": "848EEA",
+      "use": "838236",
+      "meaning": "Advance pose before reading its low marker bits."
+    },
+    {
+      "at": "838243",
+      "width": 3,
+      "target": "8088CD",
+      "use": "838242",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "838288",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "838287",
+      "meaning": "Request the linked effect."
+    },
+    {
+      "at": "83828F",
+      "width": 3,
+      "target": "8088CD",
+      "use": "83828E",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "838295",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "838294",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "83829A",
+      "width": 3,
+      "target": "848F07",
+      "use": "838299",
+      "meaning": "Body pose three."
+    },
+    {
+      "at": "8382A6",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8382A5",
+      "meaning": "Select air punch."
+    },
+    {
+      "at": "8382A9",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8382A8",
+      "meaning": "Exit chord."
+    },
+    {
+      "at": "8382B0",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8382AF",
+      "meaning": "Dismount on the chord."
+    },
+    {
+      "at": "8382BD",
+      "width": 2,
+      "bank": "83",
+      "target": "838707",
+      "use": "8382BC",
+      "meaning": "Pick the retained magnitude and turn."
+    },
+    {
+      "at": "8382D2",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8382D1",
+      "meaning": "Change to fall without a motion step."
+    },
+    {
+      "at": "8382D5",
+      "width": 3,
+      "target": "828174",
+      "use": "8382D4",
+      "meaning": "Subtract gravity first. Initial $0553 becomes $0513."
+    },
+    {
+      "at": "83830F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "83830E",
+      "meaning": "Exit chord."
+    },
+    {
+      "at": "838316",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838315",
+      "meaning": "Exit before the marker."
+    },
+    {
+      "at": "83831F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83831E",
+      "meaning": "Standing on terminal marker."
+    },
+    {
+      "at": "838332",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838331",
+      "meaning": "No ground selects falling."
+    },
+    {
+      "at": "83833D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83833C",
+      "meaning": "Shot before turning."
+    },
+    {
+      "at": "838340",
+      "width": 2,
+      "bank": "83",
+      "target": "838735",
+      "use": "83833F",
+      "meaning": "Turn."
+    },
+    {
+      "at": "838345",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F6",
+      "use": "838344",
+      "meaning": "Fixed walk speed."
+    },
+    {
+      "at": "838348",
+      "width": 3,
+      "target": "82823E",
+      "use": "838347",
+      "meaning": "Horizontal movement."
+    },
+    {
+      "at": "83834C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83834B",
+      "meaning": "Advance even without motion."
+    },
+    {
+      "at": "838373",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838372",
+      "meaning": "Floor contact selects landing before horizontal adjustment."
+    },
+    {
+      "at": "838380",
+      "width": 2,
+      "bank": "83",
+      "target": "83871D",
+      "use": "83837F",
+      "meaning": "Read horizontal input without turning."
+    },
+    {
+      "at": "8383B3",
+      "width": 3,
+      "target": "828174",
+      "use": "8383B2",
+      "meaning": "Gravity can lower the stored value to minus $05C0."
+    },
+    {
+      "at": "8383B7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8383B6",
+      "meaning": "Advance only on this or the recoil path."
+    },
+    {
+      "at": "838598",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "838597",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "83859D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83859C",
+      "meaning": "Body pose three."
+    },
+    {
+      "at": "8385A5",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8385A4",
+      "meaning": "Exit chord."
+    },
+    {
+      "at": "8385AC",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8385AB",
+      "meaning": "Select dismount."
+    },
+    {
+      "at": "8385C1",
+      "width": 3,
+      "target": "84A33C",
+      "use": "8385C0",
+      "meaning": "An empty vehicle requests the vertical shake."
+    },
+    {
+      "at": "8385C7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8385C6",
+      "meaning": "Select the dismount branch for the empty body."
+    },
+    {
+      "at": "8385CC",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8385CB",
+      "meaning": "Select landing."
+    },
+    {
+      "at": "8385E5",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8385E4",
+      "meaning": "Shot requests air punch."
+    },
+    {
+      "at": "8385EC",
+      "width": 2,
+      "bank": "83",
+      "target": "838707",
+      "use": "8385EB",
+      "meaning": "Steer after zeroing both bytes."
+    },
+    {
+      "at": "8385FA",
+      "width": 3,
+      "target": "828174",
+      "use": "8385F9",
+      "meaning": "Movement helper preserves M16 here."
+    },
+    {
+      "at": "838708",
+      "width": 2,
+      "bank": "83",
+      "target": "838735",
+      "use": "838707",
+      "meaning": "Test and update facing."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start facing right with $0400 magnitude and both horizontal bits held. The air punch stores minus four without turning, while the ordinary jump turns left. With gravity $40 and incoming downward speed $0580 the fall or nonterminal air punch steps by $05C0. A terminal punch hands off with the old entry marker and no movement.",
+    "RideArmorControl.Step agrees on Left precedence and retains Facing during AirPunch. Its Move applies the $0580 limit after subtracting gravity, and RideArmorTests.JumpReleaseRequestsFallBeforeClearingMotionOnNextUpdate asserts that terminal speed. The isolated native service clamps first. Record whether terrain and the outer update subsequently adjust the value before changing engine physics.",
+    "The movement probes stop before the terrain sweep. Verify subpixel carry, ceiling flags and the final committed velocity across one open shaft and an obstructed jump. The selectors are X1 control metadata. No equivalence to X2 or X3 is assumed."
+  ]
+}

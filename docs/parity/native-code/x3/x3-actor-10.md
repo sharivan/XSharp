@@ -36,6 +36,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Low WRAM | $1E28 | 8 | Mapped header, three channels, $0880, $0881, constant $10 and $0883. | `07:B647`, `07:B64C`, `07:B65C`, `07:B667`, `07:B66D` |
 | Low WRAM | $1F69 | 1 | Advances by eight per publication with byte wrap. | `07:B676`, `07:B67C` |
 | WRAM bank $7F | $C942 | 6 | Backup of the three original words. | `07:B4A1`, `07:B4A8`, `07:B4AF`, `07:B5F3`, `07:B5FA`, `07:B601` |
+| ROM bank $06 | $BD83 | 8 | Header displacements for saved values 1 through 8. Both accesses are indexed relative to $BD82. | `07:B4CF`, `07:B644` |
 
 ## Pointers
 
@@ -1006,9 +1007,12 @@ Store queue cursor.
 - `XSharp.Enemies.X3/Roster.cs`
 - `docs/enemies/projectile-review.md`
 - `docs/enemies/common-enemy-roster.md`
+- `tools/parity/native_cx4_inputs.py`
+- `tools/parity/test_native_cx4_inputs.py`
+- `docs/parity/native-cx4-inputs/README.md`
 
 ## Open questions
 
 - No dynamic type 3 spawn was established. The static direct caller proves a separate route. The number of calls can differ from elapsed frames, especially if $00A9 redirects the parent.
 - Absolute indexed loads at $BD82, $BD8A and $BD93 depend on the incoming data bank. Bank $06 is a candidate from the selector layout. JSL alone does not select the data bank. No asset values or visible output were inferred.
-- The producer of nonzero adjustment counters and the consumer of $1E28 were not established. This is static evidence for the controller contract, without a runtime trace.
+- The CX4 probes link $07:B4CC and $07:B641 to $04:DA7E with DBR $06. Saved values 1 through 8 select displacements $10,$24,$20,$0C,$14,$18,$28,$1C. The command count comes from $0883. The tests use consecutive isolated fragments with no intervening game updates. The source of nonzero adjustment counters, runtime bank selection and rendered output remain open.

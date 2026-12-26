@@ -1,0 +1,374 @@
+{
+  "id": "x3-shared-00d6d6",
+  "game": "X3",
+  "title": "Pause weapon changes release linked targets before pool cleanup",
+  "summary": "$00:D6D6 (headerless file offset $0056D6). After committing a new weapon at $00:D65D, the caller still has the opening offset at D+$35. For old offset four, $D6D6 scans the nine weapon slots for ID $1E, moving each linked target to primary X plus $0180. Its companion at $00:D712 (file $005712) handles old offsets zero and $12, releasing targets of weapon ID five. A key difference is the activity test. The first loop reads a word, the second reads one byte. D=$1ED8, DBR=$06, M8/X8 and binary arithmetic. Both scans precede the common pool reset.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-02ddfe.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-04.md",
+    "docs/parity/native-code/x3/x3-actor-head-gunner.md",
+    "docs/parity/native-dispatch/x3.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/PlayerWeaponPolicy.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C64E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Existing opening snapshot.",
+      "notes": {
+        "00C653": "Set the remembered offset independently of the mutable cursor."
+      }
+    },
+    {
+      "at": "00CB64",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Existing closing call.",
+      "notes": {
+        "00CB64": "The unchanged, reserve and exit branches skip the changed-weapon scans."
+      }
+    },
+    {
+      "at": "00D65B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing selection commit.",
+      "notes": {
+        "00D65D": "The new weapon is live before the cleanup helpers examine the old one."
+      }
+    },
+    {
+      "at": "00D66E",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Common changed-weapon setup.",
+      "notes": {
+        "00D677": "Apply the palette for the newly committed offset.",
+        "00D67B": "Handle a linked carrier.",
+        "00D67E": "Handle a linked Saber wave.",
+        "00D681": "Only now clear all nine weapon headers through the existing reset helper.",
+        "00D685": "Clear the additional player bytes $0A2F/$0A30 and $0A66/$0A67/$0A8F.",
+        "00D696": "Halve the new even cursor.",
+        "00D69B": "Reload the indexed weapon limit, also written by the common reset.",
+        "00D6A7": "The special reset applies only to $6E, $70 and $72.",
+        "00D6B6": "Test bit two of $0A36.",
+        "00D6BA": "Set the primary player state to zero when that bit is set."
+      }
+    },
+    {
+      "at": "00D6BF",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Finish state reset and converge with the unchanged path.",
+      "notes": {
+        "00D6C1": "Otherwise install state eight on these three states.",
+        "00D6C4": "Both arms reset the next byte.",
+        "00D6C9": "Set bit six of the result while keeping bit seven and the stage-exit request.",
+        "00D6CE": "Common refresh reached even from an unchanged selection, with wide registers.",
+        "00D6D4": "Both widths are byte on return."
+      }
+    },
+    {
+      "at": "00D6D6",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Old offset $04, linked carrier scan.",
+      "notes": {
+        "00D6D8": "Compare the opening weapon, independently of the live selected offset.",
+        "00D6DA": "Other values leave after CMP. C, N and Z are the comparison result. V is unchanged.",
+        "00D6E1": "Activity WORD including the adjacent phase. An inactive byte with nonzero phase passes.",
+        "00D6E9": "Only the low ID byte matters.",
+        "00D6F1": "Near linked actor pointer from weapon +$38.",
+        "00D6F8": "Add 384 to the integer camera X modulo 65536.",
+        "00D6FB": "Write linked +$05 via Y. The link is dereferenced without another local test.",
+        "00D700": "Clear menu +$0E at $1EE6. D has not switched to either the weapon or the linked actor.",
+        "00D70A": "Advance by $40 bytes through slot $12D8 inclusive.",
+        "00D70F": "Narrow X and Y. A=$1318, X=$18, C and Z set, N and V clear."
+      }
+    },
+    {
+      "at": "00D712",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Old offset zero or $12, linked Saber wave scan.",
+      "notes": {
+        "00D714": "Zero bypasses the CMP and enters the scan directly.",
+        "00D718": "Other nonzero values except $12 exit after the comparison.",
+        "00D71F": "Use byte activity even after the word step on later iterations.",
+        "00D724": "Inactive byte always skips this slot.",
+        "00D72B": "Only weapon ID five runs the linked-target path.",
+        "00D72D": "Both branches bypass the adjacent STZ."
+      }
+    },
+    {
+      "at": "00D72F",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Intervening instruction, no caller established.",
+      "notes": {
+        "00D72F": "The scans do not clear $0A9C through this site."
+      }
+    },
+    {
+      "at": "00D732",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Release a linked actor.",
+      "notes": {
+        "00D732": "Read a word pointer with Y16.",
+        "00D737": "Zero target +$30.",
+        "00D73C": "Set target +$01 to two.",
+        "00D73F": "Save slot, target, status and menu D.",
+        "00D744": "Use the target record as D for $02:DEA3.",
+        "00D745": "The existing flag service uses the indexed resource cache for D below $1318. Otherwise it copies target +$10 to +$11.",
+        "00D749": "Restore the menu direct page before status and indexes."
+      }
+    },
+    {
+      "at": "00D74B",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Next Saber slot.",
+      "notes": {
+        "00D74B": "Recover the full linked pointer and slot.",
+        "00D755": "Stop before $1318.",
+        "00D75A": "Same normal scan result as $D6D6. Y retains only the low byte of its last target if there was one."
+      }
+    },
+    {
+      "at": "04D4C9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Existing cleanup after both selective scans.",
+      "notes": {
+        "04D4D1": "Clear weapon +$00..03 regardless of old ownership.",
+        "04D4D7": "Clear +$0E and +$0F in each weapon, separately from the menu-byte clear at $D700."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Current even cursor, committed before the selective scans.",
+      "refs": [
+        "00C651",
+        "00D65B",
+        "00D694"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Opening offset. Zero for base, four for Parasitic Bomb, $12 for Hyper Charge in the standard X3 mapping.",
+      "refs": [
+        "00C653",
+        "00D6D6",
+        "00D712"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Cleared once for each matching carrier.",
+      "refs": [
+        "00D700"
+      ]
+    },
+    {
+      "base": "Weapon $10D8 + $40*i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active and phase. Tested together for a carrier and separately by low byte for a Saber link.",
+      "refs": [
+        "00D6E1",
+        "00D721",
+        "04D4D1"
+      ]
+    },
+    {
+      "base": "Weapon $10D8 + $40*i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Raw ID $1E or five before the general reset.",
+      "refs": [
+        "00D6E6",
+        "00D6EC",
+        "00D726",
+        "00D729"
+      ]
+    },
+    {
+      "base": "Weapon $10D8 + $40*i",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Near pointer to the retained target.",
+      "refs": [
+        "00D6F1",
+        "00D732"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Carrier branch writes camera X plus 384.",
+      "refs": [
+        "00D6F4",
+        "00D6F8",
+        "00D6FB"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Saber branch sets state two before the display flag helper.",
+      "refs": [
+        "00D73C",
+        "00D745"
+      ]
+    },
+    {
+      "base": "Linked target",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Saber branch clears this latch.",
+      "refs": [
+        "00D737"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 2,
+      "meaning": "Selected states $6E/$70/$72 become zero or eight, followed by a zero byte.",
+      "refs": [
+        "00D6A4",
+        "00D6BA",
+        "00D6C1",
+        "00D6C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A36",
+      "size": 1,
+      "meaning": "Bit two selects zero instead of eight.",
+      "refs": [
+        "00D6B3",
+        "00D6B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A3F",
+      "size": 1,
+      "meaning": "Weapon limit byte reloaded from the table after cleanup.",
+      "refs": [
+        "00D698",
+        "00D69B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Changed-weapon marker ORed into the close result.",
+      "refs": [
+        "00D6C9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CB65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D632",
+      "use": "00CB64",
+      "meaning": "Equipment commit."
+    },
+    {
+      "at": "00D678",
+      "width": 3,
+      "target": "01804A",
+      "use": "00D677",
+      "meaning": "Palette patch."
+    },
+    {
+      "at": "00D67C",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D6",
+      "use": "00D67B",
+      "meaning": "Carrier scan."
+    },
+    {
+      "at": "00D67F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D712",
+      "use": "00D67E",
+      "meaning": "Saber scan."
+    },
+    {
+      "at": "00D682",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "00D681",
+      "meaning": "General reset."
+    },
+    {
+      "at": "00D6CF",
+      "width": 3,
+      "target": "04B6D0",
+      "use": "00D6CE",
+      "meaning": "Common refresh."
+    },
+    {
+      "at": "00D746",
+      "width": 3,
+      "target": "02DEA3",
+      "use": "00D745",
+      "meaning": "Linked actor flags."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed all nine slots and the excluded boundary with mixed phases and IDs. Check that $0100 passes the carrier scan and fails the Saber scan, and that the linked X wraps from $FF00 to $0080. Run $D632 through the actual reset for changed, unchanged and reserve cursors. Check both arms of the three-state player reset.",
+    "NativePauseMenu routes an accepted close through TrySelectWeapon. PlayerWeapons cancels the Saber action and may call RemovePreviousPlayerShots depending on the simultaneous-family policy. X3ParasiticBombWeapon.OnDeath detaches and breaks its captive. The native scan moves the linked target before clearing the weapon header. Measure subsequent target retirement, damage and drops before treating these paths as equivalent.",
+    "The tests deliberately include stale phases and inactive bytes. Reachability of such combinations and pointer validity outside normal allocation remain open. The isolated $D72F instruction receives no dynamic credit."
+  ],
+  "dataReads": [
+    {
+      "at": "06B380",
+      "use": "00D698",
+      "count": 11,
+      "stride": 1,
+      "meaning": "Even weapon offsets zero through $14 map to eleven byte entries."
+    }
+  ]
+}

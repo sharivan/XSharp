@@ -1,0 +1,238 @@
+{
+  "id": "x3-shared-03ba9d",
+  "game": "X3",
+  "title": "Alternate saber owner palette pair before refresh key reset",
+  "summary": "$03:BA9D (headerless file offset $01BA9D). At player action $66, substep eight, the fixed owner first selects assembly $4A and then replaces two 16-word ranges at $04E0 and $04C0 in that order. Both passes mark $A1 before any key reset. This fills the prefix of the setup ending at $03:BAD0 in the existing $03:BB11 review. D=$0CC8, DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B38E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Gate at the reviewed action.",
+      "notes": {
+        "03B38E": "Require player action $66 and substep eight before touching either row.",
+        "03B39C": "A failed test returns immediately."
+      }
+    },
+    {
+      "at": "03B39D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Choose a family, load the rows and publish the active state.",
+      "notes": {
+        "03B39D": "Select $4A and cache $A8 from $D6A8.",
+        "03B3A0": "Replaces both keys, even the low byte just stored.",
+        "03B3AB": "After return, the set bit changes +$11 from $2C to $6C."
+      }
+    },
+    {
+      "at": "03BA9D",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Two list reads followed by the known state initializer.",
+      "notes": {
+        "03BAA2": "Use Y as a byte offset at $06:8180. $D2 yields $8556.",
+        "03BAA5": "Add X*2 to the doubled destination index $80. The writer stores sixteen words at $0300 + $0100 + $E0.",
+        "03BAA9": "The service restored caller P, so the indexes are already wide.",
+        "03BAB1": "For Y=$D0, destination index $90, write sixteen words to $0300 + $0120 + $A0.",
+        "03BABA": "Write +$20 after both calls. Earlier family setup also sets this word.",
+        "03BAC0": "The first masked image will differ from $FF.",
+        "03BAC6": "Advance the action by two modulo 256.",
+        "03BAD0": "RTS with B:A=$B42C, X=$E0, Y=0, M8/X8, D and DBR unchanged. N/Z clear, C/V preserved."
+      }
+    },
+    {
+      "at": "01806B",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Directory lookup in the shared writer after D=0 and bias setup.",
+      "notes": {
+        "01806B": "Separate byte loads form one short pointer in bank $06.",
+        "018077": "Each source word in the selected list uses bank $0C.",
+        "018081": "Count zero after one descriptor on both routes."
+      }
+    },
+    {
+      "at": "018083",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "One descriptor and its color loop.",
+      "notes": {
+        "01808A": "Store the list source low word.",
+        "018090": "Mask away the next descriptor byte.",
+        "018095": "Add the byte bias to the doubled index.",
+        "0180A4": "Write the destination word. Y and X advance by two per word."
+      }
+    },
+    {
+      "at": "0180B1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Complete a list.",
+      "notes": {
+        "0180B3": "Set the shared palette upload flag once per list.",
+        "0180B6": "Restore entry widths and arithmetic flags."
+      }
+    },
+    {
+      "at": "0180B7",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the fixed owner.",
+      "notes": {
+        "0180B7": "M8/X16 on this caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Owner $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action advanced by two.",
+      "refs": [
+        "03BAC4",
+        "03BAC6"
+      ]
+    },
+    {
+      "base": "Owner $0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute changed again in the caller.",
+      "refs": [
+        "03BACE",
+        "03B3AB"
+      ]
+    },
+    {
+      "base": "Owner $0CC8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Set to $30.",
+      "refs": [
+        "03BACA"
+      ]
+    },
+    {
+      "base": "Owner $0CC8",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact data word set to $B40E.",
+      "refs": [
+        "03BABA"
+      ]
+    },
+    {
+      "base": "Owner $0CC8",
+      "offset": "+$44",
+      "size": 2,
+      "meaning": "Cached pointer low byte and masked image.",
+      "refs": [
+        "03BAC0",
+        "03BAC2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$04C0",
+      "size": 64,
+      "meaning": "Two contiguous rows. The higher row changes first.",
+      "refs": [
+        "03BAA5",
+        "03BAB1",
+        "0180A4"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$A1",
+      "size": 1,
+      "meaning": "Upload request set separately after each row.",
+      "refs": [
+        "0180B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B39E",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB37",
+      "use": "03B39D",
+      "meaning": "Assembly family setup."
+    },
+    {
+      "at": "03B3A1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BA9D",
+      "use": "03B3A0",
+      "meaning": "Paired load."
+    },
+    {
+      "at": "03BAA6",
+      "width": 3,
+      "target": "01804A",
+      "use": "03BAA5",
+      "meaning": "Upper row."
+    },
+    {
+      "at": "03BAB2",
+      "width": 3,
+      "target": "01804A",
+      "use": "03BAB1",
+      "meaning": "Lower row."
+    },
+    {
+      "at": "068250",
+      "width": 2,
+      "bank": "06",
+      "target": "068551",
+      "use": "01806B",
+      "meaning": "Descriptor list with one nonempty record."
+    },
+    {
+      "at": "068552",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CB580",
+      "use": "018088",
+      "meaning": "Source in the explicit bank $0C."
+    },
+    {
+      "at": "068252",
+      "width": 2,
+      "bank": "06",
+      "target": "068556",
+      "use": "01806B",
+      "meaning": "Descriptor list with one nonempty record."
+    },
+    {
+      "at": "068557",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CB5A0",
+      "use": "018088",
+      "meaning": "Source in the explicit bank $0C."
+    }
+  ],
+  "gaps": [
+    "Regression. Reject either failed player condition. On a match check the two destination ranges, the two writes to $A1, the first low-key assignment followed by zero, and +$11 before and after $03:B3AB.",
+    "X3SaberMeleeControl.Initialize starts an attack at the player using selector zero or seven. That player attack cannot establish the palette timing or refresh state of this fixed owner. Measure upload consumption relative to the first submitted image."
+  ]
+}

@@ -1,0 +1,2317 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "resolver": "04:BF1B",
+  "directory": "05:E739",
+  "directoryFile": "02E739",
+  "stageWidth": 2,
+  "physicalPointers": 75,
+  "stages": [
+    {
+      "stage": "00",
+      "displacement": "05:E739",
+      "table": "05:E755",
+      "entries": 3,
+      "scripts": [
+        "05:E7EC",
+        "05:E7F5",
+        "05:E7FE"
+      ]
+    },
+    {
+      "stage": "01",
+      "displacement": "05:E73B",
+      "table": "05:E75B",
+      "entries": 7,
+      "scripts": [
+        "05:E860",
+        "05:E877",
+        "05:E895",
+        "05:E8BA",
+        "05:E8D8",
+        "05:E8EF",
+        "05:E8FF"
+      ]
+    },
+    {
+      "stage": "02",
+      "displacement": "05:E73D",
+      "table": "05:E769",
+      "entries": 9,
+      "scripts": [
+        "05:E9AC",
+        "05:E9C3",
+        "05:E9DA",
+        "05:E9F1",
+        "05:EA08",
+        "05:EA1F",
+        "05:EA36",
+        "05:EA4D",
+        "05:EA64"
+      ]
+    },
+    {
+      "stage": "03",
+      "displacement": "05:E73F",
+      "table": "05:E77B",
+      "entries": 4,
+      "scripts": [
+        "05:EAD5",
+        "05:EAE5",
+        "05:EAF5",
+        "05:EB05"
+      ]
+    },
+    {
+      "stage": "04",
+      "displacement": "05:E741",
+      "table": "05:E783",
+      "entries": 1,
+      "scripts": [
+        "05:EB58"
+      ]
+    },
+    {
+      "stage": "05",
+      "displacement": "05:E743",
+      "table": "05:E785",
+      "entries": 1,
+      "scripts": [
+        "05:EB83"
+      ]
+    },
+    {
+      "stage": "06",
+      "displacement": "05:E745",
+      "table": "05:E787",
+      "entries": 8,
+      "scripts": [
+        "05:EB90",
+        "05:EBAE",
+        "05:EBBE",
+        "05:EBDC",
+        "05:EBFA",
+        "05:EC0A",
+        "05:EC1A",
+        "05:EC23"
+      ]
+    },
+    {
+      "stage": "07",
+      "displacement": "05:E747",
+      "table": "05:E797",
+      "entries": 13,
+      "scripts": [
+        "05:ECAA",
+        "05:ECC1",
+        "05:ECCA",
+        "05:ECD3",
+        "05:ECDC",
+        "05:ECF3",
+        "05:ED0A",
+        "05:ED13",
+        "05:ED1C",
+        "05:ED25",
+        "05:ED2E",
+        "05:ED37",
+        "05:ED40"
+      ]
+    },
+    {
+      "stage": "08",
+      "displacement": "05:E749",
+      "table": "05:E7B1",
+      "entries": 2,
+      "scripts": [
+        "05:EDAB",
+        "05:EDC9"
+      ]
+    },
+    {
+      "stage": "09",
+      "displacement": "05:E74B",
+      "table": "05:E7B5",
+      "entries": 3,
+      "scripts": [
+        "05:EDE4",
+        "05:EDED",
+        "05:EDF6"
+      ]
+    },
+    {
+      "stage": "0A",
+      "displacement": "05:E74D",
+      "table": "05:E7BB",
+      "entries": 20,
+      "scripts": [
+        "05:EE05",
+        "05:EE0E",
+        "05:EE17",
+        "05:EE20",
+        "05:EE29",
+        "05:EE32",
+        "05:EE3B",
+        "05:EE44",
+        "05:EE5B",
+        "05:EE72",
+        "05:EE89",
+        "05:EE8B",
+        "05:EE94",
+        "05:EE9D",
+        "05:EEA6",
+        "05:EEB6",
+        "05:EEC6",
+        "05:EED6",
+        "05:EEDF",
+        "05:EEE8"
+      ]
+    },
+    {
+      "stage": "0B",
+      "displacement": "05:E74F",
+      "table": "05:E7E3",
+      "entries": 2,
+      "scripts": [
+        "05:F062",
+        "05:F079"
+      ]
+    },
+    {
+      "stage": "0C",
+      "displacement": "05:E751",
+      "table": "05:E7E3",
+      "entries": 2,
+      "scripts": [
+        "05:F062",
+        "05:F079"
+      ]
+    },
+    {
+      "stage": "0D",
+      "displacement": "05:E753",
+      "table": "05:E7E7",
+      "entries": 2,
+      "scripts": [
+        "05:F0B7",
+        "05:F0C0"
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "address": "05:E7EC",
+      "fileOffset": "02E7EC",
+      "layer": 1,
+      "selectors": [
+        "00/00"
+      ],
+      "endFlag": "05:E7F4",
+      "strips": [
+        {
+          "record": "05:E7ED",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E81C",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E7F5",
+      "fileOffset": "02E7F5",
+      "layer": 1,
+      "selectors": [
+        "00/01"
+      ],
+      "endFlag": "05:E7FD",
+      "strips": [
+        {
+          "record": "05:E7F6",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E828",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:E7FE",
+      "fileOffset": "02E7FE",
+      "layer": 1,
+      "selectors": [
+        "00/02"
+      ],
+      "endFlag": "05:E81B",
+      "strips": [
+        {
+          "record": "05:E7FF",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E830",
+          "cells": 6
+        },
+        {
+          "record": "05:E806",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:E83C",
+          "cells": 6
+        },
+        {
+          "record": "05:E80D",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:E848",
+          "cells": 6
+        },
+        {
+          "record": "05:E814",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0030",
+          "source": "05:E854",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E860",
+      "fileOffset": "02E860",
+      "layer": 1,
+      "selectors": [
+        "01/00"
+      ],
+      "endFlag": "05:E876",
+      "strips": [
+        {
+          "record": "05:E861",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E924",
+          "cells": 6
+        },
+        {
+          "record": "05:E868",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:E924",
+          "cells": 6
+        },
+        {
+          "record": "05:E86F",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:E924",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E877",
+      "fileOffset": "02E877",
+      "layer": 1,
+      "selectors": [
+        "01/01"
+      ],
+      "endFlag": "05:E894",
+      "strips": [
+        {
+          "record": "05:E878",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E930",
+          "cells": 3
+        },
+        {
+          "record": "05:E87F",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:E930",
+          "cells": 3
+        },
+        {
+          "record": "05:E886",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:E930",
+          "cells": 3
+        },
+        {
+          "record": "05:E88D",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0030",
+          "source": "05:E978",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:E895",
+      "fileOffset": "02E895",
+      "layer": 1,
+      "selectors": [
+        "01/02"
+      ],
+      "endFlag": "05:E8B9",
+      "strips": [
+        {
+          "record": "05:E896",
+          "flags": "8D",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E93C",
+          "cells": 6
+        },
+        {
+          "record": "05:E89D",
+          "flags": "8D",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:E93C",
+          "cells": 6
+        },
+        {
+          "record": "05:E8A4",
+          "flags": "8D",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:E93C",
+          "cells": 6
+        },
+        {
+          "record": "05:E8AB",
+          "flags": "8D",
+          "dx": "0030",
+          "dy": "0000",
+          "source": "05:E948",
+          "cells": 6
+        },
+        {
+          "record": "05:E8B2",
+          "flags": "8D",
+          "dx": "0040",
+          "dy": "0000",
+          "source": "05:E954",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E8BA",
+      "fileOffset": "02E8BA",
+      "layer": 1,
+      "selectors": [
+        "01/03"
+      ],
+      "endFlag": "05:E8D7",
+      "strips": [
+        {
+          "record": "05:E8BB",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E924",
+          "cells": 6
+        },
+        {
+          "record": "05:E8C2",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:E924",
+          "cells": 6
+        },
+        {
+          "record": "05:E8C9",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:E924",
+          "cells": 6
+        },
+        {
+          "record": "05:E8D0",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0030",
+          "source": "05:E980",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E8D8",
+      "fileOffset": "02E8D8",
+      "layer": 1,
+      "selectors": [
+        "01/04"
+      ],
+      "endFlag": "05:E8EE",
+      "strips": [
+        {
+          "record": "05:E8D9",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E930",
+          "cells": 6
+        },
+        {
+          "record": "05:E8E0",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:E930",
+          "cells": 6
+        },
+        {
+          "record": "05:E8E7",
+          "flags": "8C",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:E994",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E8EF",
+      "fileOffset": "02E8EF",
+      "layer": 1,
+      "selectors": [
+        "01/05"
+      ],
+      "endFlag": "05:E8FE",
+      "strips": [
+        {
+          "record": "05:E8F0",
+          "flags": "8D",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E960",
+          "cells": 6
+        },
+        {
+          "record": "05:E8F7",
+          "flags": "8D",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:E96C",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E8FF",
+      "fileOffset": "02E8FF",
+      "layer": 1,
+      "selectors": [
+        "01/06"
+      ],
+      "endFlag": "05:E923",
+      "strips": [
+        {
+          "record": "05:E900",
+          "flags": "8D",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:E9A0",
+          "cells": 6
+        },
+        {
+          "record": "05:E907",
+          "flags": "8D",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:E9A0",
+          "cells": 6
+        },
+        {
+          "record": "05:E90E",
+          "flags": "8D",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:E9A0",
+          "cells": 6
+        },
+        {
+          "record": "05:E915",
+          "flags": "8D",
+          "dx": "0030",
+          "dy": "0000",
+          "source": "05:E948",
+          "cells": 6
+        },
+        {
+          "record": "05:E91C",
+          "flags": "8D",
+          "dx": "0040",
+          "dy": "0000",
+          "source": "05:E954",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:E9AC",
+      "fileOffset": "02E9AC",
+      "layer": 1,
+      "selectors": [
+        "02/00"
+      ],
+      "endFlag": "05:E9C2",
+      "strips": [
+        {
+          "record": "05:E9AD",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EA7B",
+          "cells": 3
+        },
+        {
+          "record": "05:E9B4",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EA81",
+          "cells": 3
+        },
+        {
+          "record": "05:E9BB",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EA87",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:E9C3",
+      "fileOffset": "02E9C3",
+      "layer": 1,
+      "selectors": [
+        "02/01"
+      ],
+      "endFlag": "05:E9D9",
+      "strips": [
+        {
+          "record": "05:E9C4",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EA99",
+          "cells": 3
+        },
+        {
+          "record": "05:E9CB",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EAA5",
+          "cells": 3
+        },
+        {
+          "record": "05:E9D2",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:E9DA",
+      "fileOffset": "02E9DA",
+      "layer": 1,
+      "selectors": [
+        "02/02"
+      ],
+      "endFlag": "05:E9F0",
+      "strips": [
+        {
+          "record": "05:E9DB",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EA93",
+          "cells": 3
+        },
+        {
+          "record": "05:E9E2",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EAA5",
+          "cells": 3
+        },
+        {
+          "record": "05:E9E9",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:E9F1",
+      "fileOffset": "02E9F1",
+      "layer": 1,
+      "selectors": [
+        "02/03"
+      ],
+      "endFlag": "05:EA07",
+      "strips": [
+        {
+          "record": "05:E9F2",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EA8D",
+          "cells": 3
+        },
+        {
+          "record": "05:E9F9",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EAA5",
+          "cells": 3
+        },
+        {
+          "record": "05:EA00",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EA08",
+      "fileOffset": "02EA08",
+      "layer": 1,
+      "selectors": [
+        "02/04"
+      ],
+      "endFlag": "05:EA1E",
+      "strips": [
+        {
+          "record": "05:EA09",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EAB1",
+          "cells": 3
+        },
+        {
+          "record": "05:EA10",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EAAB",
+          "cells": 3
+        },
+        {
+          "record": "05:EA17",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EAB1",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EA1F",
+      "fileOffset": "02EA1F",
+      "layer": 1,
+      "selectors": [
+        "02/05"
+      ],
+      "endFlag": "05:EA35",
+      "strips": [
+        {
+          "record": "05:EA20",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EAB7",
+          "cells": 3
+        },
+        {
+          "record": "05:EA27",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        },
+        {
+          "record": "05:EA2E",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EABD",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EA36",
+      "fileOffset": "02EA36",
+      "layer": 1,
+      "selectors": [
+        "02/06"
+      ],
+      "endFlag": "05:EA4C",
+      "strips": [
+        {
+          "record": "05:EA37",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        },
+        {
+          "record": "05:EA3E",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EA9F",
+          "cells": 3
+        },
+        {
+          "record": "05:EA45",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EAC3",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EA4D",
+      "fileOffset": "02EA4D",
+      "layer": 1,
+      "selectors": [
+        "02/07"
+      ],
+      "endFlag": "05:EA63",
+      "strips": [
+        {
+          "record": "05:EA4E",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EAC9",
+          "cells": 3
+        },
+        {
+          "record": "05:EA55",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EAC9",
+          "cells": 3
+        },
+        {
+          "record": "05:EA5C",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:EAC9",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EA64",
+      "fileOffset": "02EA64",
+      "layer": 1,
+      "selectors": [
+        "02/08"
+      ],
+      "endFlag": "05:EA7A",
+      "strips": [
+        {
+          "record": "05:EA65",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EAC9",
+          "cells": 3
+        },
+        {
+          "record": "05:EA6C",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EAC9",
+          "cells": 3
+        },
+        {
+          "record": "05:EA73",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:EACF",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EAD5",
+      "fileOffset": "02EAD5",
+      "layer": 1,
+      "selectors": [
+        "03/00"
+      ],
+      "endFlag": "05:EAE4",
+      "strips": [
+        {
+          "record": "05:EAD6",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EB1C",
+          "cells": 4
+        },
+        {
+          "record": "05:EADD",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EB2C",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EAE5",
+      "fileOffset": "02EAE5",
+      "layer": 1,
+      "selectors": [
+        "03/01"
+      ],
+      "endFlag": "05:EAF4",
+      "strips": [
+        {
+          "record": "05:EAE6",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EB24",
+          "cells": 4
+        },
+        {
+          "record": "05:EAED",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EB24",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EAF5",
+      "fileOffset": "02EAF5",
+      "layer": 1,
+      "selectors": [
+        "03/02"
+      ],
+      "endFlag": "05:EB04",
+      "strips": [
+        {
+          "record": "05:EAF6",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EB1C",
+          "cells": 4
+        },
+        {
+          "record": "05:EAFD",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EB2C",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EB05",
+      "fileOffset": "02EB05",
+      "layer": 1,
+      "selectors": [
+        "03/03"
+      ],
+      "endFlag": "05:EB1B",
+      "strips": [
+        {
+          "record": "05:EB06",
+          "flags": "8D",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EB34",
+          "cells": 6
+        },
+        {
+          "record": "05:EB0D",
+          "flags": "8D",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EB40",
+          "cells": 6
+        },
+        {
+          "record": "05:EB14",
+          "flags": "8D",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EB4C",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:EB58",
+      "fileOffset": "02EB58",
+      "layer": 1,
+      "selectors": [
+        "04/00"
+      ],
+      "endFlag": "05:EB6E",
+      "strips": [
+        {
+          "record": "05:EB59",
+          "flags": "85",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EB6F",
+          "cells": 2
+        },
+        {
+          "record": "05:EB60",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EB73",
+          "cells": 4
+        },
+        {
+          "record": "05:EB67",
+          "flags": "89",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EB7B",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EB83",
+      "fileOffset": "02EB83",
+      "layer": 1,
+      "selectors": [
+        "05/00"
+      ],
+      "endFlag": "05:EB8B",
+      "strips": [
+        {
+          "record": "05:EB84",
+          "flags": "85",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EB8C",
+          "cells": 2
+        }
+      ]
+    },
+    {
+      "address": "05:EB90",
+      "fileOffset": "02EB90",
+      "layer": 1,
+      "selectors": [
+        "06/00"
+      ],
+      "endFlag": "05:EBAD",
+      "strips": [
+        {
+          "record": "05:EB91",
+          "flags": "8A",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC2C",
+          "cells": 5
+        },
+        {
+          "record": "05:EB98",
+          "flags": "8A",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EC36",
+          "cells": 5
+        },
+        {
+          "record": "05:EB9F",
+          "flags": "8C",
+          "dx": "0050",
+          "dy": "0000",
+          "source": "05:EC40",
+          "cells": 6
+        },
+        {
+          "record": "05:EBA6",
+          "flags": "8C",
+          "dx": "0050",
+          "dy": "0010",
+          "source": "05:EC4C",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:EBAE",
+      "fileOffset": "02EBAE",
+      "layer": 1,
+      "selectors": [
+        "06/01"
+      ],
+      "endFlag": "05:EBBD",
+      "strips": [
+        {
+          "record": "05:EBAF",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC58",
+          "cells": 4
+        },
+        {
+          "record": "05:EBB6",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EC60",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EBBE",
+      "fileOffset": "02EBBE",
+      "layer": 1,
+      "selectors": [
+        "06/02"
+      ],
+      "endFlag": "05:EBDB",
+      "strips": [
+        {
+          "record": "05:EBBF",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC68",
+          "cells": 4
+        },
+        {
+          "record": "05:EBC6",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EC70",
+          "cells": 4
+        },
+        {
+          "record": "05:EBCD",
+          "flags": "89",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EC78",
+          "cells": 4
+        },
+        {
+          "record": "05:EBD4",
+          "flags": "89",
+          "dx": "0030",
+          "dy": "0000",
+          "source": "05:EC68",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EBDC",
+      "fileOffset": "02EBDC",
+      "layer": 1,
+      "selectors": [
+        "06/03"
+      ],
+      "endFlag": "05:EBF9",
+      "strips": [
+        {
+          "record": "05:EBDD",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC78",
+          "cells": 4
+        },
+        {
+          "record": "05:EBE4",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EC68",
+          "cells": 4
+        },
+        {
+          "record": "05:EBEB",
+          "flags": "89",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EC68",
+          "cells": 4
+        },
+        {
+          "record": "05:EBF2",
+          "flags": "89",
+          "dx": "0030",
+          "dy": "0000",
+          "source": "05:EC70",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EBFA",
+      "fileOffset": "02EBFA",
+      "layer": 1,
+      "selectors": [
+        "06/04"
+      ],
+      "endFlag": "05:EC09",
+      "strips": [
+        {
+          "record": "05:EBFB",
+          "flags": "8B",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC80",
+          "cells": 5
+        },
+        {
+          "record": "05:EC02",
+          "flags": "8B",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EC8A",
+          "cells": 5
+        }
+      ]
+    },
+    {
+      "address": "05:EC0A",
+      "fileOffset": "02EC0A",
+      "layer": 1,
+      "selectors": [
+        "06/05"
+      ],
+      "endFlag": "05:EC19",
+      "strips": [
+        {
+          "record": "05:EC0B",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC94",
+          "cells": 3
+        },
+        {
+          "record": "05:EC12",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EC94",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EC1A",
+      "fileOffset": "02EC1A",
+      "layer": 1,
+      "selectors": [
+        "06/06"
+      ],
+      "endFlag": "05:EC22",
+      "strips": [
+        {
+          "record": "05:EC1B",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EC9A",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EC23",
+      "fileOffset": "02EC23",
+      "layer": 1,
+      "selectors": [
+        "06/07"
+      ],
+      "endFlag": "05:EC2B",
+      "strips": [
+        {
+          "record": "05:EC24",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ECA2",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:ECAA",
+      "fileOffset": "02ECAA",
+      "layer": 1,
+      "selectors": [
+        "07/00"
+      ],
+      "endFlag": "05:ECC0",
+      "strips": [
+        {
+          "record": "05:ECAB",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED49",
+          "cells": 3
+        },
+        {
+          "record": "05:ECB2",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:ED49",
+          "cells": 3
+        },
+        {
+          "record": "05:ECB9",
+          "flags": "87",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:ED49",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ECC1",
+      "fileOffset": "02ECC1",
+      "layer": 1,
+      "selectors": [
+        "07/01"
+      ],
+      "endFlag": "05:ECC9",
+      "strips": [
+        {
+          "record": "05:ECC2",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED4F",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ECCA",
+      "fileOffset": "02ECCA",
+      "layer": 1,
+      "selectors": [
+        "07/02"
+      ],
+      "endFlag": "05:ECD2",
+      "strips": [
+        {
+          "record": "05:ECCB",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED55",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ECD3",
+      "fileOffset": "02ECD3",
+      "layer": 1,
+      "selectors": [
+        "07/03"
+      ],
+      "endFlag": "05:ECDB",
+      "strips": [
+        {
+          "record": "05:ECD4",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED5B",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ECDC",
+      "fileOffset": "02ECDC",
+      "layer": 1,
+      "selectors": [
+        "07/04"
+      ],
+      "endFlag": "05:ECF2",
+      "strips": [
+        {
+          "record": "05:ECDD",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED61",
+          "cells": 3
+        },
+        {
+          "record": "05:ECE4",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:ED67",
+          "cells": 3
+        },
+        {
+          "record": "05:ECEB",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:ED6D",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ECF3",
+      "fileOffset": "02ECF3",
+      "layer": 1,
+      "selectors": [
+        "07/05"
+      ],
+      "endFlag": "05:ED09",
+      "strips": [
+        {
+          "record": "05:ECF4",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED73",
+          "cells": 3
+        },
+        {
+          "record": "05:ECFB",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:ED79",
+          "cells": 3
+        },
+        {
+          "record": "05:ED02",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:ED7F",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:ED0A",
+      "fileOffset": "02ED0A",
+      "layer": 1,
+      "selectors": [
+        "07/06"
+      ],
+      "endFlag": "05:ED12",
+      "strips": [
+        {
+          "record": "05:ED0B",
+          "flags": "82",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED85",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:ED13",
+      "fileOffset": "02ED13",
+      "layer": 1,
+      "selectors": [
+        "07/07"
+      ],
+      "endFlag": "05:ED1B",
+      "strips": [
+        {
+          "record": "05:ED14",
+          "flags": "82",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED87",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:ED1C",
+      "fileOffset": "02ED1C",
+      "layer": 2,
+      "selectors": [
+        "07/08"
+      ],
+      "endFlag": "05:ED24",
+      "strips": [
+        {
+          "record": "05:ED1D",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED89",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:ED25",
+      "fileOffset": "02ED25",
+      "layer": 2,
+      "selectors": [
+        "07/09"
+      ],
+      "endFlag": "05:ED2D",
+      "strips": [
+        {
+          "record": "05:ED26",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED91",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:ED2E",
+      "fileOffset": "02ED2E",
+      "layer": 2,
+      "selectors": [
+        "07/0A"
+      ],
+      "endFlag": "05:ED36",
+      "strips": [
+        {
+          "record": "05:ED2F",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:ED99",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:ED37",
+      "fileOffset": "02ED37",
+      "layer": 2,
+      "selectors": [
+        "07/0B"
+      ],
+      "endFlag": "05:ED3F",
+      "strips": [
+        {
+          "record": "05:ED38",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EDA1",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:ED40",
+      "fileOffset": "02ED40",
+      "layer": 1,
+      "selectors": [
+        "07/0C"
+      ],
+      "endFlag": "05:ED48",
+      "strips": [
+        {
+          "record": "05:ED41",
+          "flags": "82",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EDA9",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:EDAB",
+      "fileOffset": "02EDAB",
+      "layer": 1,
+      "selectors": [
+        "08/00"
+      ],
+      "endFlag": "05:EDC8",
+      "strips": [
+        {
+          "record": "05:EDAC",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EDD2",
+          "cells": 4
+        },
+        {
+          "record": "05:EDB3",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EDD2",
+          "cells": 4
+        },
+        {
+          "record": "05:EDBA",
+          "flags": "89",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EDD2",
+          "cells": 4
+        },
+        {
+          "record": "05:EDC1",
+          "flags": "89",
+          "dx": "0030",
+          "dy": "0000",
+          "source": "05:EDDA",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EDC9",
+      "fileOffset": "02EDC9",
+      "layer": 1,
+      "selectors": [
+        "08/01"
+      ],
+      "endFlag": "05:EDD1",
+      "strips": [
+        {
+          "record": "05:EDCA",
+          "flags": "83",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EDE2",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:EDE4",
+      "fileOffset": "02EDE4",
+      "layer": 1,
+      "selectors": [
+        "09/00"
+      ],
+      "endFlag": "05:EDEC",
+      "strips": [
+        {
+          "record": "05:EDE5",
+          "flags": "83",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EDFF",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:EDED",
+      "fileOffset": "02EDED",
+      "layer": 1,
+      "selectors": [
+        "09/01"
+      ],
+      "endFlag": "05:EDF5",
+      "strips": [
+        {
+          "record": "05:EDEE",
+          "flags": "83",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EE01",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:EDF6",
+      "fileOffset": "02EDF6",
+      "layer": 1,
+      "selectors": [
+        "09/02"
+      ],
+      "endFlag": "05:EDFE",
+      "strips": [
+        {
+          "record": "05:EDF7",
+          "flags": "83",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EE03",
+          "cells": 1
+        }
+      ]
+    },
+    {
+      "address": "05:EE05",
+      "fileOffset": "02EE05",
+      "layer": 1,
+      "selectors": [
+        "0A/00"
+      ],
+      "endFlag": "05:EE0D",
+      "strips": [
+        {
+          "record": "05:EE06",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EEF8",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EE0E",
+      "fileOffset": "02EE0E",
+      "layer": 1,
+      "selectors": [
+        "0A/01"
+      ],
+      "endFlag": "05:EE16",
+      "strips": [
+        {
+          "record": "05:EE0F",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF00",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EE17",
+      "fileOffset": "02EE17",
+      "layer": 1,
+      "selectors": [
+        "0A/02"
+      ],
+      "endFlag": "05:EE1F",
+      "strips": [
+        {
+          "record": "05:EE18",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF06",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EE20",
+      "fileOffset": "02EE20",
+      "layer": 1,
+      "selectors": [
+        "0A/03"
+      ],
+      "endFlag": "05:EE28",
+      "strips": [
+        {
+          "record": "05:EE21",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF0E",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EE29",
+      "fileOffset": "02EE29",
+      "layer": 1,
+      "selectors": [
+        "0A/04"
+      ],
+      "endFlag": "05:EE31",
+      "strips": [
+        {
+          "record": "05:EE2A",
+          "flags": "91",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF14",
+          "cells": 8
+        }
+      ]
+    },
+    {
+      "address": "05:EE32",
+      "fileOffset": "02EE32",
+      "layer": 1,
+      "selectors": [
+        "0A/05"
+      ],
+      "endFlag": "05:EE3A",
+      "strips": [
+        {
+          "record": "05:EE33",
+          "flags": "91",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF24",
+          "cells": 8
+        }
+      ]
+    },
+    {
+      "address": "05:EE3B",
+      "fileOffset": "02EE3B",
+      "layer": 1,
+      "selectors": [
+        "0A/06"
+      ],
+      "endFlag": "05:EE43",
+      "strips": [
+        {
+          "record": "05:EE3C",
+          "flags": "91",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF34",
+          "cells": 8
+        }
+      ]
+    },
+    {
+      "address": "05:EE44",
+      "fileOffset": "02EE44",
+      "layer": 1,
+      "selectors": [
+        "0A/07"
+      ],
+      "endFlag": "05:EE5A",
+      "strips": [
+        {
+          "record": "05:EE45",
+          "flags": "8F",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF44",
+          "cells": 7
+        },
+        {
+          "record": "05:EE4C",
+          "flags": "8F",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EF52",
+          "cells": 7
+        },
+        {
+          "record": "05:EE53",
+          "flags": "8F",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EF60",
+          "cells": 7
+        }
+      ]
+    },
+    {
+      "address": "05:EE5B",
+      "fileOffset": "02EE5B",
+      "layer": 1,
+      "selectors": [
+        "0A/08"
+      ],
+      "endFlag": "05:EE71",
+      "strips": [
+        {
+          "record": "05:EE5C",
+          "flags": "8F",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF6E",
+          "cells": 7
+        },
+        {
+          "record": "05:EE63",
+          "flags": "8F",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:EF7C",
+          "cells": 7
+        },
+        {
+          "record": "05:EE6A",
+          "flags": "8F",
+          "dx": "0020",
+          "dy": "0000",
+          "source": "05:EF8A",
+          "cells": 7
+        }
+      ]
+    },
+    {
+      "address": "05:EE72",
+      "fileOffset": "02EE72",
+      "layer": 1,
+      "selectors": [
+        "0A/09"
+      ],
+      "endFlag": "05:EE88",
+      "strips": [
+        {
+          "record": "05:EE73",
+          "flags": "94",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EF98",
+          "cells": 10
+        },
+        {
+          "record": "05:EE7A",
+          "flags": "94",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:EFAC",
+          "cells": 10
+        },
+        {
+          "record": "05:EE81",
+          "flags": "94",
+          "dx": "0000",
+          "dy": "0020",
+          "source": "05:EFC0",
+          "cells": 10
+        }
+      ]
+    },
+    {
+      "address": "05:EE89",
+      "fileOffset": "02EE89",
+      "layer": 1,
+      "selectors": [
+        "0A/0A"
+      ],
+      "endFlag": "05:EE8A",
+      "strips": []
+    },
+    {
+      "address": "05:EE8B",
+      "fileOffset": "02EE8B",
+      "layer": 1,
+      "selectors": [
+        "0A/0B"
+      ],
+      "endFlag": "05:EE93",
+      "strips": [
+        {
+          "record": "05:EE8C",
+          "flags": "91",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EFD4",
+          "cells": 8
+        }
+      ]
+    },
+    {
+      "address": "05:EE94",
+      "fileOffset": "02EE94",
+      "layer": 1,
+      "selectors": [
+        "0A/0C"
+      ],
+      "endFlag": "05:EE9C",
+      "strips": [
+        {
+          "record": "05:EE95",
+          "flags": "9C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:EFE4",
+          "cells": 14
+        }
+      ]
+    },
+    {
+      "address": "05:EE9D",
+      "fileOffset": "02EE9D",
+      "layer": 1,
+      "selectors": [
+        "0A/0D"
+      ],
+      "endFlag": "05:EEA5",
+      "strips": [
+        {
+          "record": "05:EE9E",
+          "flags": "9C",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F000",
+          "cells": 14
+        }
+      ]
+    },
+    {
+      "address": "05:EEA6",
+      "fileOffset": "02EEA6",
+      "layer": 2,
+      "selectors": [
+        "0A/0E"
+      ],
+      "endFlag": "05:EEB5",
+      "strips": [
+        {
+          "record": "05:EEA7",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F01C",
+          "cells": 4
+        },
+        {
+          "record": "05:EEAE",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:F024",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EEB6",
+      "fileOffset": "02EEB6",
+      "layer": 2,
+      "selectors": [
+        "0A/0F"
+      ],
+      "endFlag": "05:EEC5",
+      "strips": [
+        {
+          "record": "05:EEB7",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F02C",
+          "cells": 3
+        },
+        {
+          "record": "05:EEBE",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:F032",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EEC6",
+      "fileOffset": "02EEC6",
+      "layer": 2,
+      "selectors": [
+        "0A/10"
+      ],
+      "endFlag": "05:EED5",
+      "strips": [
+        {
+          "record": "05:EEC7",
+          "flags": "87",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F038",
+          "cells": 3
+        },
+        {
+          "record": "05:EECE",
+          "flags": "87",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:F03E",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EED6",
+      "fileOffset": "02EED6",
+      "layer": 1,
+      "selectors": [
+        "0A/11"
+      ],
+      "endFlag": "05:EEDE",
+      "strips": [
+        {
+          "record": "05:EED7",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F044",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:EEDF",
+      "fileOffset": "02EEDF",
+      "layer": 1,
+      "selectors": [
+        "0A/12"
+      ],
+      "endFlag": "05:EEE7",
+      "strips": [
+        {
+          "record": "05:EEE0",
+          "flags": "86",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F04C",
+          "cells": 3
+        }
+      ]
+    },
+    {
+      "address": "05:EEE8",
+      "fileOffset": "02EEE8",
+      "layer": 2,
+      "selectors": [
+        "0A/13"
+      ],
+      "endFlag": "05:EEF7",
+      "strips": [
+        {
+          "record": "05:EEE9",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F052",
+          "cells": 4
+        },
+        {
+          "record": "05:EEF0",
+          "flags": "88",
+          "dx": "0000",
+          "dy": "0010",
+          "source": "05:F05A",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:F062",
+      "fileOffset": "02F062",
+      "layer": 1,
+      "selectors": [
+        "0B/00",
+        "0C/00"
+      ],
+      "endFlag": "05:F078",
+      "strips": [
+        {
+          "record": "05:F063",
+          "flags": "8B",
+          "dx": "FFF0",
+          "dy": "FFE0",
+          "source": "05:F089",
+          "cells": 5
+        },
+        {
+          "record": "05:F06A",
+          "flags": "8B",
+          "dx": "0000",
+          "dy": "FFE0",
+          "source": "05:F093",
+          "cells": 5
+        },
+        {
+          "record": "05:F071",
+          "flags": "8B",
+          "dx": "0010",
+          "dy": "FFE0",
+          "source": "05:F09D",
+          "cells": 5
+        }
+      ]
+    },
+    {
+      "address": "05:F079",
+      "fileOffset": "02F079",
+      "layer": 1,
+      "selectors": [
+        "0B/01",
+        "0C/01"
+      ],
+      "endFlag": "05:F088",
+      "strips": [
+        {
+          "record": "05:F07A",
+          "flags": "89",
+          "dx": "0000",
+          "dy": "0000",
+          "source": "05:F0A7",
+          "cells": 4
+        },
+        {
+          "record": "05:F081",
+          "flags": "89",
+          "dx": "0010",
+          "dy": "0000",
+          "source": "05:F0AF",
+          "cells": 4
+        }
+      ]
+    },
+    {
+      "address": "05:F0B7",
+      "fileOffset": "02F0B7",
+      "layer": 1,
+      "selectors": [
+        "0D/00"
+      ],
+      "endFlag": "05:F0BF",
+      "strips": [
+        {
+          "record": "05:F0B8",
+          "flags": "8D",
+          "dx": "06F8",
+          "dy": "0E78",
+          "source": "05:F0C9",
+          "cells": 6
+        }
+      ]
+    },
+    {
+      "address": "05:F0C0",
+      "fileOffset": "02F0C0",
+      "layer": 1,
+      "selectors": [
+        "0D/01"
+      ],
+      "endFlag": "05:F0C8",
+      "strips": [
+        {
+          "record": "05:F0C1",
+          "flags": "88",
+          "dx": "0A50",
+          "dy": "0608",
+          "source": "05:F0D5",
+          "cells": 4
+        }
+      ]
+    }
+  ],
+  "strips": 155,
+  "backwards": 0,
+  "sourceBytes": 1046,
+  "sharedSourceBytes": 164,
+  "uniqueBytes": 2459,
+  "unclaimed": [
+    {
+      "address": "05:E7EB",
+      "length": 1
+    },
+    {
+      "address": "05:E98C",
+      "length": 8
+    }
+  ],
+  "spans": [
+    {
+      "address": "05:E739",
+      "length": 178,
+      "sha256": "e2ec1a5c9a19dcd43abb70a0d9fa5b3e0e9c5f11b298c877034dc05b5e293f59",
+      "fileOffset": "02E739"
+    },
+    {
+      "address": "05:E7EC",
+      "length": 416,
+      "sha256": "46c8fb853290ee9a3f88e16d39a1441fd403e1c71c71989a727587f71c89cf66",
+      "fileOffset": "02E7EC"
+    },
+    {
+      "address": "05:E994",
+      "length": 1865,
+      "sha256": "505298ab92802492e24e0b15872559afb6278f595ebbdbeb12857fc0519c6d02",
+      "fileOffset": "02E994"
+    }
+  ],
+  "mapCalls": {
+    "entries": 77,
+    "wordWrites": 1424,
+    "sha256": "b5d66af581379d2513ad82403651e397aa8131285a7a2583f1d4d10315125cf1"
+  },
+  "cameraCalls": {
+    "empty": 1,
+    "horizontal": 127,
+    "vertical": 184,
+    "packets": 622,
+    "payloadBytes": 5696,
+    "peakBytes": 320,
+    "sha256": "05b8a6864432df30614059179cbcba08e41e60c8820538be09e95399da384675"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "id": "x2-shared-00a825",
+  "title": "Optional weapon sequence waits for the last stage table and uses resource A1",
+  "game": "X2",
+  "summary": "Entry `$00:A825` at file offset `$002825` in the unheadered image. The optional call at $00:9A61 enters $A7AC with $1FD4 clear. The phase-zero handler has already reset the working region, installed D=0 and submitted display list $20. It resumes with DBR=$06, M8/X8 and binary arithmetic. Two more lists and three palette calls precede saving the old stage in $0D4E and substituting stage fourteen. The next instructions select resource set zero, reserve scheduler slot $10 and wait at least once. Only after $0040 becomes zero does the program issue a Cx4 request and a CPU command, then reselect D=$0D18 for initialization.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "docs/parity/native-code/x2/x2-shared-00acff.md",
+    "docs/parity/native-code/x2/x2-shared-00abcc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "tools/parity/native_object_programs.py",
+    "XSharp.Gameplay.X2/X2ObjectGraphicsTransferTask.cs",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "Stage $0E, selector zero is the single entry in the last X2 table at $2A:B444. Its seven-byte list at $2A:BFC4 requests resource $A1 with destination word $1000, palette offset $017E and adjustment $40. The separate native_object_programs.probe_set execution records four 1024-byte requests and one 640-byte request. It publishes zero at $7F:82A1 and $29 at $7F:83A1. These are the first two metadata inputs consumed at $00:A896.",
+    "Regression starts with nonzero skip input during state zero. It records the list and wait order, feeds the measured worker metadata on the second poll, executes the relocated wrapper with ready status and verifies $7F4D=2, $7F4E=0 and $7F48=0, then DBR:$7F4C=1 before command $28. The test isolates the fill and list services, scheduler and command interface. Waiting twice is a fixture. Live task duration and hardware results remain open.",
+    "X2ObjectGraphicsTransferTask exposes TilePage and PaletteBank. For this destination their values are zero and one. The final attribute at $7F:83A1 also includes the adjustment shifted right three and bit five. An implementation supplying PaletteBank directly as the actor attribute would omit $28. Confirm when the stage substitution is published to host resource selection."
+  ],
+  "blocks": [
+    {
+      "at": "00A825",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Resume after list $20 and substitute the temporary stage.",
+      "notes": {
+        "00A825": "Y is a byte offset.",
+        "00A827": "Submit list $58.",
+        "00A82A": "Suspend before the next list.",
+        "00A82F": "Submit list $34.",
+        "00A832": "Suspend before palette requests.",
+        "00A835": "Use word indexes while retaining byte A.",
+        "00A83A": "Select palette program $000E.",
+        "00A844": "Use bias X=$10 for program $AA.",
+        "00A84E": "Use bias X=$20 for program $1C.",
+        "00A852": "Restore X8.",
+        "00A854": "Read the actual stage before substitution.",
+        "00A857": "Save as parent +$36.",
+        "00A85C": "Select the last stage directory."
+      }
+    },
+    {
+      "at": "00A85F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Install the resource worker and poll its slot.",
+      "notes": {
+        "00A85F": "Selector zero within stage fourteen.",
+        "00A862": "Install $AD38 with state and delay one at $0040.",
+        "00A865": "Suspend unconditionally the first time.",
+        "00A868": "Read the status byte after resumption.",
+        "00A86B": "All nonzero values wait again.",
+        "00A86D": "A=2 and X=Y=0.",
+        "00A873": "Execute vector two of the code copied by $CE41. Y is unused by this vector.",
+        "00A879": "Request value one at the DBR mirror of $7F4C.",
+        "00A87E": "Submit CPU request selector $28 before setting up the parent."
+      }
+    },
+    {
+      "at": "00A882",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Existing record transition retained for D and coordinate provenance.",
+      "notes": {
+        "00A885": "Use parent D=$0D18 again.",
+        "00A886": "Enable the parent by increment.",
+        "00A88D": "Integer X=128.",
+        "00A892": "Integer Y=128.",
+        "00A894": "Narrow A before reading the published attributes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Original stage overwritten by fourteen.",
+      "refs": [
+        "00A854",
+        "00A85C"
+      ]
+    },
+    {
+      "base": "Parent at $0D18",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved stage number reused by the later palette tables and player initialization.",
+      "refs": [
+        "00A857"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Set index within the temporary stage.",
+      "refs": [
+        "00A85F",
+        "00A862"
+      ]
+    },
+    {
+      "base": "Task header",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "State, delay and little-endian entry for the resource worker. Only state is polled.",
+      "refs": [
+        "00A862",
+        "00A868"
+      ]
+    },
+    {
+      "base": "Device mirror",
+      "offset": "$7F4C",
+      "size": 1,
+      "meaning": "Separate request after the WRAM code returns.",
+      "refs": [
+        "00A873",
+        "00A879"
+      ]
+    },
+    {
+      "base": "Parent at $0D18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X.",
+      "refs": [
+        "00A88D"
+      ]
+    },
+    {
+      "base": "Parent at $0D18",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y.",
+      "refs": [
+        "00A892"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A828",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00A827",
+      "meaning": "Submit list $58."
+    },
+    {
+      "at": "00A82B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A82A",
+      "meaning": "Suspend before the next list."
+    },
+    {
+      "at": "00A830",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00A82F",
+      "meaning": "Submit list $34."
+    },
+    {
+      "at": "00A833",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A832",
+      "meaning": "Suspend before palette requests."
+    },
+    {
+      "at": "00A83B",
+      "width": 3,
+      "target": "018011",
+      "use": "00A83A",
+      "meaning": "Select palette program $000E."
+    },
+    {
+      "at": "00A845",
+      "width": 3,
+      "target": "018000",
+      "use": "00A844",
+      "meaning": "Use bias X=$10 for program $AA."
+    },
+    {
+      "at": "00A84F",
+      "width": 3,
+      "target": "018000",
+      "use": "00A84E",
+      "meaning": "Use bias X=$20 for program $1C."
+    },
+    {
+      "at": "00A863",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD1C",
+      "use": "00A862",
+      "meaning": "Install $AD38 with state and delay one at $0040."
+    },
+    {
+      "at": "00A866",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00A865",
+      "meaning": "Suspend unconditionally the first time."
+    },
+    {
+      "at": "00A874",
+      "width": 3,
+      "target": "7E2686",
+      "use": "00A873",
+      "meaning": "Execute vector two of the code copied by $CE41. Y is unused by this vector."
+    },
+    {
+      "at": "00A87F",
+      "width": 3,
+      "target": "008457",
+      "use": "00A87E",
+      "meaning": "Submit CPU request selector $28 before setting up the parent."
+    }
+  ]
+}

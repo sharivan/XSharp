@@ -1,0 +1,641 @@
+{
+  "id": "x2-shared-038634",
+  "title": "Rabbit Ride Armor charge latch and the two charged release routes",
+  "game": "X2",
+  "summary": "Entry `$03:8634` at file offset `$018634` in the unheadered image. The $03:80D7 pre-action call tracks held attack independently of the ordinary punch. D=$0CC8, DBR=$06, decimal clear, A and indices eight bits. Selector +$49 changes from 0 to 2 on a held visit, then needs sixty additional held updates to reach 4. Standing or walking may select action $1A immediately. Its existing substate-zero constructor at $03:861E requests weapon $19 and falls into $03:8634 with +$03=2. The six word pointers at $03:8612 were reviewed with x2-pool-f90d-19. The two release paths share $03:8691, while a concurrent dash can pass through substate eight before entering release substate ten.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_bank03_rabbit_attacks.py"
+  ],
+  "gaps": [
+    "From the mapped stage 6 boarded singleton, press attack at local zero. Normal punch installs a child on one, standing returns on 19, charge reaches four on 60 and the charged constructor requests another slot on 61. Releasing on 65 loads $0600 with sixteen updates at X=1057. On 81 the recovery script starts at X=1153 and on 84 action two resumes. The test holds the weapon slots pending to isolate the producer. It also covers the full-pool case.",
+    "Keep holding, add the button dash edge on 64, release attack on 68. The resulting sequence is substate eight, ten, six and then standing on 87. Four ordinary speed updates at four pixels and sixteen released updates at six pixels end at X=1169. An opposite direction can shorten the release only after its first displacement. Outside this case a hurt freeze can defer or skip displacement. Exact victim damage and enemy reactions require separate traces.",
+    "The X1 RideArmorControl action list ends at fall $18 and RideroidG is a different actor. A player Rabbit controller must track the initial held sample, charge progression and dash request separately. Direct callbacks test interruption precedence without assuming all injected combinations occur in play."
+  ],
+  "blocks": [
+    {
+      "at": "038C98",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Held-attack prepass.",
+      "notes": {
+        "038C9C": "Hurt exits through the nearby RTS, preserving both bytes.",
+        "038C9E": "Read the even selector.",
+        "038CA0": "Indexed jump in bank three, with no bounds check."
+      }
+    },
+    {
+      "at": "038CA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for held attack.",
+      "notes": {
+        "038CAB": "Bit six of the high held byte is enough.",
+        "038CB1": "Enter the accumulating state.",
+        "038CB5": "Initialize to sixty without decrementing on this visit."
+      }
+    },
+    {
+      "at": "038CB8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Early release.",
+      "notes": {
+        "038CBC": "A continued hold reaches the decrement.",
+        "038CBE": "Clear just the selector on release."
+      }
+    },
+    {
+      "at": "038CC1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Accumulate.",
+      "notes": {
+        "038CC1": "Decrement once per eligible held update.",
+        "038CC7": "Promote to selector four at zero."
+      }
+    },
+    {
+      "at": "038CCA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ready until release.",
+      "notes": {
+        "038CCE": "Holding preserves the fully charged selector.",
+        "038CD0": "Release clears it before the action callback reads it."
+      }
+    },
+    {
+      "at": "038634",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Charge stance and exit.",
+      "notes": {
+        "038637": "Gate a command on the low four frame bits.",
+        "03863D": "Queue $35 on a zero residue.",
+        "038641": "Test exit before hurt or direction.",
+        "038648": "Select action $16."
+      }
+    },
+    {
+      "at": "03864B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Pending dash during charge stance.",
+      "notes": {
+        "03864F": "Hurt skips the transitions and advances the current script.",
+        "038651": "Refresh facing from held horizontal input.",
+        "038658": "A zero request permits the ordinary release check.",
+        "03865C": "Enter substate eight.",
+        "038660": "Seed the ordinary $0400 speed and 64-count timer.",
+        "038665": "Clear only the consumed request bit.",
+        "038669": "Set rider pose twelve.",
+        "03866C": "Start the matching source pose and return without an extra script advance."
+      }
+    },
+    {
+      "at": "038671",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary release or held advance.",
+      "notes": {
+        "038673": "A nonzero selector remains in the stance.",
+        "038677": "Select substate four.",
+        "03867B": "Request a small effect with argument $12.",
+        "038680": "Load the second speed and timer row, $0600 and sixteen.",
+        "038685": "Request pose fifteen.",
+        "038688": "Initialize release script fifteen.",
+        "03868C": "Advance the script even on the release visit."
+      }
+    },
+    {
+      "at": "038691",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release substates four and ten.",
+      "notes": {
+        "038691": "Offer the ground dust callback.",
+        "038694": "Test exit before hurt and support.",
+        "03869B": "Select action $16."
+      }
+    },
+    {
+      "at": "03869E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Release movement eligibility.",
+      "notes": {
+        "0386A2": "Hurt bypasses displacement and countdown.",
+        "0386A8": "Support is required to move.",
+        "0386AC": "Loss of support selects free fall."
+      }
+    },
+    {
+      "at": "0386AF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Charged release travel and recovery selection.",
+      "notes": {
+        "0386AF": "Move horizontally before testing the opposing direction.",
+        "0386B3": "Check for input opposed to the current facing.",
+        "0386B6": "Opposed direction switches to recovery without timer decrement.",
+        "0386BA": "Otherwise only the exact transition to zero ends travel.",
+        "0386BE": "Switch to recovery substate six.",
+        "0386C2": "Request pose fourteen.",
+        "0386C5": "Install script fourteen.",
+        "0386C9": "Advance either the existing script or the newly installed recovery."
+      }
+    },
+    {
+      "at": "0386CE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Charged recovery.",
+      "notes": {
+        "0386D0": "A nonnegative marker continues the pose.",
+        "0386D4": "A negative marker selects standing with substate zero."
+      }
+    },
+    {
+      "at": "0386D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery continuation.",
+      "notes": {
+        "0386D7": "Advance the current script."
+      }
+    },
+    {
+      "at": "0386DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substate eight, charged dash.",
+      "notes": {
+        "0386DC": "Offer the dust callback even on an exit.",
+        "0386DF": "Test the rider chord.",
+        "0386E6": "Select action $16."
+      }
+    },
+    {
+      "at": "0386E9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Boost eligibility.",
+      "notes": {
+        "0386ED": "Hurt skips to the release gate directly.",
+        "0386F3": "Support permits displacement.",
+        "0386F7": "Loss of support instead selects fall."
+      }
+    },
+    {
+      "at": "0386FA",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Charged dash travel, optional return to stance and release override.",
+      "notes": {
+        "0386FA": "Apply X motion before continuation testing.",
+        "0386FE": "Evaluate ordinary button or directional hold.",
+        "038701": "A miss returns to stance without decrementing.",
+        "038705": "A surviving number of updates skips the stance setup.",
+        "038709": "Temporarily select substate two on cancellation or zero.",
+        "03870D": "Restore stance pose eleven.",
+        "038710": "Install the source stance script.",
+        "038716": "A surviving charge selector preserves the current substate.",
+        "03871A": "Release selects substate ten even after a same-visit return to two.",
+        "03871E": "Request the shared small effect with argument $12.",
+        "038723": "Load speed $0600 and count sixteen.",
+        "038728": "Select pose sixteen for this version of release.",
+        "03872B": "Start the source pose.",
+        "03872F": "Advance the selected script."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Charge action substate offset. Four and ten use the same release code.",
+      "refs": [
+        "03865C",
+        "038677",
+        "0386BE",
+        "038709",
+        "03871A"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Negative recovery marker returns to standing.",
+      "refs": [
+        "0386CE"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Hurt inhibits charge progress. Bit four is the requested dash during stance.",
+      "refs": [
+        "038C98",
+        "03864B",
+        "038654",
+        "038665",
+        "03869E",
+        "0386E9"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Support flag governs both movement routes.",
+      "refs": [
+        "0386A4",
+        "0386EF"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2C",
+      "size": 1,
+      "meaning": "Dash or release countdown, tested at zero in both charged paths.",
+      "refs": [
+        "0386B8",
+        "038703"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$37",
+      "size": 1,
+      "meaning": "Held controller high byte. Bit six drives all three charge states.",
+      "refs": [
+        "038CA9",
+        "038CB8",
+        "038CCA"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$48",
+      "size": 1,
+      "meaning": "Remaining hold updates. Early release leaves the unused portion.",
+      "refs": [
+        "038CB5",
+        "038CC1"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$49",
+      "size": 1,
+      "meaning": "Even charge selector zero, two or four.",
+      "refs": [
+        "038C9E",
+        "038CB1",
+        "038CBE",
+        "038CC7",
+        "038CD0",
+        "038671",
+        "038714"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "The low nibble independently gates the stance command.",
+      "refs": [
+        "038634",
+        "038637",
+        "03863D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038CA3",
+      "width": 2,
+      "bank": "03",
+      "target": "038CA9",
+      "use": "038CA0",
+      "meaning": "Initial held sample."
+    },
+    {
+      "at": "038CA5",
+      "width": 2,
+      "bank": "03",
+      "target": "038CB8",
+      "use": "038CA0",
+      "meaning": "Remaining sixty-update window."
+    },
+    {
+      "at": "038CA7",
+      "width": 2,
+      "bank": "03",
+      "target": "038CCA",
+      "use": "038CA0",
+      "meaning": "Fully charged wait."
+    },
+    {
+      "at": "03863E",
+      "width": 3,
+      "target": "008549",
+      "use": "03863D",
+      "meaning": "Queue $35 on a zero residue."
+    },
+    {
+      "at": "038642",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "038641",
+      "meaning": "Test exit before hurt or direction."
+    },
+    {
+      "at": "038649",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038648",
+      "meaning": "Select action $16."
+    },
+    {
+      "at": "038652",
+      "width": 2,
+      "bank": "03",
+      "target": "03887C",
+      "use": "038651",
+      "meaning": "Refresh facing from held horizontal input."
+    },
+    {
+      "at": "038661",
+      "width": 2,
+      "bank": "03",
+      "target": "038CD3",
+      "use": "038660",
+      "meaning": "Seed the ordinary $0400 speed and 64-count timer."
+    },
+    {
+      "at": "03866A",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038669",
+      "meaning": "Set rider pose twelve."
+    },
+    {
+      "at": "03866D",
+      "width": 3,
+      "target": "08C690",
+      "use": "03866C",
+      "meaning": "Start the matching source pose and return without an extra script advance."
+    },
+    {
+      "at": "03867C",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "03867B",
+      "meaning": "Request a small effect with argument $12."
+    },
+    {
+      "at": "038681",
+      "width": 2,
+      "bank": "03",
+      "target": "038CD3",
+      "use": "038680",
+      "meaning": "Load the second speed and timer row, $0600 and sixteen."
+    },
+    {
+      "at": "038686",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038685",
+      "meaning": "Request pose fifteen."
+    },
+    {
+      "at": "038689",
+      "width": 3,
+      "target": "08C690",
+      "use": "038688",
+      "meaning": "Initialize release script fifteen."
+    },
+    {
+      "at": "03868D",
+      "width": 3,
+      "target": "08C673",
+      "use": "03868C",
+      "meaning": "Advance the script even on the release visit."
+    },
+    {
+      "at": "038692",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "038691",
+      "meaning": "Offer the ground dust callback."
+    },
+    {
+      "at": "038695",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "038694",
+      "meaning": "Test exit before hurt and support."
+    },
+    {
+      "at": "03869C",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03869B",
+      "meaning": "Select action $16."
+    },
+    {
+      "at": "0386AD",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0386AC",
+      "meaning": "Loss of support selects free fall."
+    },
+    {
+      "at": "0386B0",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "0386AF",
+      "meaning": "Move horizontally before testing the opposing direction."
+    },
+    {
+      "at": "0386B4",
+      "width": 2,
+      "bank": "03",
+      "target": "038AF7",
+      "use": "0386B3",
+      "meaning": "Check for input opposed to the current facing."
+    },
+    {
+      "at": "0386C3",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "0386C2",
+      "meaning": "Request pose fourteen."
+    },
+    {
+      "at": "0386C6",
+      "width": 3,
+      "target": "08C690",
+      "use": "0386C5",
+      "meaning": "Install script fourteen."
+    },
+    {
+      "at": "0386CA",
+      "width": 3,
+      "target": "08C673",
+      "use": "0386C9",
+      "meaning": "Advance either the existing script or the newly installed recovery."
+    },
+    {
+      "at": "0386D5",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0386D4",
+      "meaning": "A negative marker selects standing with substate zero."
+    },
+    {
+      "at": "0386D8",
+      "width": 3,
+      "target": "08C673",
+      "use": "0386D7",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "0386DD",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "0386DC",
+      "meaning": "Offer the dust callback even on an exit."
+    },
+    {
+      "at": "0386E0",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "0386DF",
+      "meaning": "Test the rider chord."
+    },
+    {
+      "at": "0386E7",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0386E6",
+      "meaning": "Select action $16."
+    },
+    {
+      "at": "0386F8",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0386F7",
+      "meaning": "Loss of support instead selects fall."
+    },
+    {
+      "at": "0386FB",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "0386FA",
+      "meaning": "Apply X motion before continuation testing."
+    },
+    {
+      "at": "0386FF",
+      "width": 2,
+      "bank": "03",
+      "target": "038AD2",
+      "use": "0386FE",
+      "meaning": "Evaluate ordinary button or directional hold."
+    },
+    {
+      "at": "03870E",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "03870D",
+      "meaning": "Restore stance pose eleven."
+    },
+    {
+      "at": "038711",
+      "width": 3,
+      "target": "08C690",
+      "use": "038710",
+      "meaning": "Install the source stance script."
+    },
+    {
+      "at": "03871F",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "03871E",
+      "meaning": "Request the shared small effect with argument $12."
+    },
+    {
+      "at": "038724",
+      "width": 2,
+      "bank": "03",
+      "target": "038CD3",
+      "use": "038723",
+      "meaning": "Load speed $0600 and count sixteen."
+    },
+    {
+      "at": "038729",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038728",
+      "meaning": "Select pose sixteen for this version of release."
+    },
+    {
+      "at": "03872C",
+      "width": 3,
+      "target": "08C690",
+      "use": "03872B",
+      "meaning": "Start the source pose."
+    },
+    {
+      "at": "038730",
+      "width": 3,
+      "target": "08C673",
+      "use": "03872F",
+      "meaning": "Advance the selected script."
+    }
+  ]
+}

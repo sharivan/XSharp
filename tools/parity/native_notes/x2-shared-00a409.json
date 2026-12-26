@@ -1,0 +1,384 @@
+{
+  "id": "x2-shared-00a409",
+  "title": "Stage 03/5 fixed-color sweep and paired actor requests",
+  "game": "X2",
+  "summary": "Entry `$00:A409` at file offset `$002409` in the unheadered image. This is phase two of the indirect COLDATA animation following the stage 03 checkpoint-five setup. $00:A3BD calls by $D4, then $00:A3EB jumps by $D5. Both selectors are byte offsets into bank-zero word tables. D=0, DBR=$06, M8/X8. The six inner phases use a 60-visit wait, seven odd logic ticks to open the band, 23 odd ticks to reach maximum intensity, another 60 visits, 31 odd ticks back to minimum, then a 30-visit delay. Counters advance by scene visit. Only color changes require odd $09CC. The two invocations of $00:A6C6 can fail independently. All inner exits return short to $00:A3C2 with byte widths and no shared flag result.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-00a702.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "XSharpShared/Graphics/Snes/SnesWindowColorFrame.cs",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression reaches $00:A3C2 after each visit. It checks both parities, every intermediate color entry, waits, the single command at the end of the sweep and actor requests $6B/08 and $6B/0A in order. A second case seeds unequal rows. The brighter phase increments each byte separately with a guard for $FF, while the dimmer phase replaces thirteen bytes with the single decremented value of row thirteen. Full actor records still advance to the final delay.",
+    "SnesWindowColorFrame.Configure accepts a single main-screen mask and one RGB triple alongside its per-row window arrays. This scene changes both TM and COLDATA within the field. The direct table helper cannot by itself resolve the fifteen indirect addresses. Compare a live row at lines 56, 64, 152 and 160 with a renderer supplied those row-specific inputs.",
+    "The probe isolates the $00:8457 request and stops before scene actor processing. Confirm the correlation of $09CC with the task scheduler and count interruptions and actor-side effects before translating these counts to display frames."
+  ],
+  "blocks": [
+    {
+      "at": "00A3BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch from the existing scene review.",
+      "notes": {
+        "00A3BD": "$D4 indexes the outer phase in bytes.",
+        "00A3BF": "Return to $00:A3C2 for actor and display work."
+      }
+    },
+    {
+      "at": "00A3D0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initial two visits before the color sequence.",
+      "notes": {
+        "00A3D2": "The second call takes the transition.",
+        "00A3D6": "Write four to the shared scene byte.",
+        "00A3D9": "Mark the first visit."
+      }
+    },
+    {
+      "at": "00A3DC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Player transition and timer setup.",
+      "notes": {
+        "00A3DC": "Save the previous player state and request state $18 through $08:DC64.",
+        "00A3E2": "Delay 60 visits.",
+        "00A3E6": "Select the inner phase family.",
+        "00A3E8": "Start on offset zero."
+      }
+    },
+    {
+      "at": "00A3EB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Inner dispatch.",
+      "notes": {
+        "00A3EB": "Six offsets from zero through ten.",
+        "00A3ED": "Jump within bank zero without another stacked return."
+      }
+    },
+    {
+      "at": "00A3FC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. Wait for the first edge.",
+      "notes": {
+        "00A3FC": "Count every visit.",
+        "00A402": "First moving edge is indirect source twelve.",
+        "00A406": "Select the opening sweep."
+      }
+    },
+    {
+      "at": "00A409",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two. Open the band on odd logic ticks.",
+      "notes": {
+        "00A40C": "Carry receives the low bit.",
+        "00A40D": "Even ticks leave all sources untouched.",
+        "00A411": "Keep entry zero at $E0.",
+        "00A415": "At a nonzero edge install intensity six.",
+        "00A41C": "Intensity eight starts one entry later.",
+        "00A423": "Exclude index fourteen.",
+        "00A425": "Fill through thirteen."
+      }
+    },
+    {
+      "at": "00A42B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two. Advance the edge.",
+      "notes": {
+        "00A42B": "Subtract two in separate byte operations.",
+        "00A42F": "$FE marks completion after seven adjustments.",
+        "00A433": "Queue a single nonspatial request.",
+        "00A439": "Select the brighter phase."
+      }
+    },
+    {
+      "at": "00A43C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four. Saturate each byte independently.",
+      "notes": {
+        "00A440": "Skip even ticks.",
+        "00A442": "Start at thirteen. Entry fourteen is outside the loop.",
+        "00A449": "Skip a store on $FF to zero wrap.",
+        "00A44B": "Otherwise commit the new byte.",
+        "00A450": "Include zero.",
+        "00A454": "Restore the first entry to intensity zero.",
+        "00A45E": "Entry one alone controls the exit.",
+        "00A462": "Wait another 60 visits.",
+        "00A466": "Select offset six."
+      }
+    },
+    {
+      "at": "00A469",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six. Wait while the band is bright.",
+      "notes": {
+        "00A469": "Count even and odd visits.",
+        "00A46F": "Select the return sweep."
+      }
+    },
+    {
+      "at": "00A472",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight. Replicate the dimmed last interior entry.",
+      "notes": {
+        "00A476": "Wait for an odd tick.",
+        "00A47A": "Read index thirteen exactly once.",
+        "00A47E": "Decrement once with byte wrap.",
+        "00A47F": "Store the same result in thirteen through one.",
+        "00A484": "Terminate before index zero.",
+        "00A48C": "Repeat until entry one is exactly $E0.",
+        "00A490": "Attempt type $6B with argument eight.",
+        "00A495": "Attempt type $6B with argument ten regardless of prior success.",
+        "00A49A": "Next wait lasts 30 visits.",
+        "00A49E": "Select offset ten."
+      }
+    },
+    {
+      "at": "00A4A1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten. Leave the color sequence.",
+      "notes": {
+        "00A4A1": "Decrement before testing.",
+        "00A4A7": "Pass request $2F to the regular control wrapper.",
+        "00A4AD": "Seed 30 for the next outer phase.",
+        "00A4B1": "Switch to $D4=4.",
+        "00A4B3": "Rewind the nested selector."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D=0",
+      "offset": "$D4",
+      "size": 1,
+      "meaning": "Outer byte offset zero, two or four along this path.",
+      "refs": [
+        "00A3BD",
+        "00A3E6",
+        "00A4B1"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "$D5",
+      "size": 1,
+      "meaning": "First-visit latch in phase zero, even offset into the color sequence in phase two.",
+      "refs": [
+        "00A3D0",
+        "00A3D9",
+        "00A3E8",
+        "00A3EB",
+        "00A406",
+        "00A439",
+        "00A466",
+        "00A46F",
+        "00A49E",
+        "00A4B3"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "$DE",
+      "size": 1,
+      "meaning": "Sweep edge 12, 10, 8, 6, 4, 2, 0, then $FE.",
+      "refs": [
+        "00A402",
+        "00A40F",
+        "00A42B",
+        "00A42D",
+        "00A42F"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "$E0",
+      "size": 1,
+      "meaning": "Visit counter, independent of the parity test.",
+      "refs": [
+        "00A3E2",
+        "00A3FC",
+        "00A462",
+        "00A469",
+        "00A49A",
+        "00A4A1",
+        "00A4AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic parity used for the three color edits.",
+      "refs": [
+        "00A409",
+        "00A43C",
+        "00A472"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E59",
+      "size": 1,
+      "meaning": "Scene byte written on the first visit.",
+      "refs": [
+        "00A3D6"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$E200",
+      "size": 1,
+      "meaning": "Opening 56-line source. Held at $E0 after phase-four visits.",
+      "refs": [
+        "00A411",
+        "00A44B",
+        "00A454"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$E201",
+      "size": 13,
+      "meaning": "Thirteen interior eight-line sources. The following one-line source $E20E is never edited here.",
+      "refs": [
+        "00A415",
+        "00A41C",
+        "00A425",
+        "00A444",
+        "00A44B",
+        "00A458",
+        "00A47A",
+        "00A47F",
+        "00A486"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A3C8",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3D0",
+      "use": "00A3BF",
+      "meaning": "Outer offset 0."
+    },
+    {
+      "at": "00A3CA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3EB",
+      "use": "00A3BF",
+      "meaning": "Outer offset 2."
+    },
+    {
+      "at": "00A3F0",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3FC",
+      "use": "00A3ED",
+      "meaning": "Inner offset 0."
+    },
+    {
+      "at": "00A3F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A409",
+      "use": "00A3ED",
+      "meaning": "Inner offset 2."
+    },
+    {
+      "at": "00A3F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A43C",
+      "use": "00A3ED",
+      "meaning": "Inner offset 4."
+    },
+    {
+      "at": "00A3F6",
+      "width": 2,
+      "bank": "00",
+      "target": "00A469",
+      "use": "00A3ED",
+      "meaning": "Inner offset 6."
+    },
+    {
+      "at": "00A3F8",
+      "width": 2,
+      "bank": "00",
+      "target": "00A472",
+      "use": "00A3ED",
+      "meaning": "Inner offset 8."
+    },
+    {
+      "at": "00A3FA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4A1",
+      "use": "00A3ED",
+      "meaning": "Inner offset 10."
+    },
+    {
+      "at": "00A3DD",
+      "width": 3,
+      "target": "08DC64",
+      "use": "00A3DC",
+      "meaning": "Save the previous player state and request state $18 through $08:DC64."
+    },
+    {
+      "at": "00A434",
+      "width": 3,
+      "target": "008549",
+      "use": "00A433",
+      "meaning": "Queue a single nonspatial request."
+    },
+    {
+      "at": "00A491",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A490",
+      "meaning": "Attempt type $6B with argument eight."
+    },
+    {
+      "at": "00A496",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A495",
+      "meaning": "Attempt type $6B with argument ten regardless of prior success."
+    },
+    {
+      "at": "00A4A8",
+      "width": 3,
+      "target": "008457",
+      "use": "00A4A7",
+      "meaning": "Pass request $2F to the regular control wrapper."
+    }
+  ]
+}

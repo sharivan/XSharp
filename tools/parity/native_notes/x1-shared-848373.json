@@ -1,0 +1,664 @@
+{
+  "id": "x1-shared-848373",
+  "game": "X1",
+  "title": "Map inspection mode, entry, alternating display masks and label queue",
+  "summary": "X1 USA v1.0, $84:8373 at headerless file offset $020373. Direct entry at $84:833D creates the mode record at $1E08. The first wait loop leads to nine local phase offsets. Each return at $84:83A0 allows a display-mask change, then checks the exit chord. Five variable-length ASCII labels precede point inspection and reappear after the second row display. No caller in the normal play loop is established here.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-848705.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "84833D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Directly invoked with M8/X8 and DBR $86. The setup from x1-shared-849156 preserves the incoming D across the entire mode. Keep the support call before the direct-page switch.",
+      "notes": {
+        "84833D": "Y = $12.",
+        "84833F": "Call the common resource setup. No output media in the probe.",
+        "848345": "Push the caller's direct page.",
+        "848349": "Install D = $1E08.",
+        "84834A": "Clear status and phase together.",
+        "84834E": "Clear selected ID.",
+        "848350": "Clear sampled ID.",
+        "848352": "Mark active, leaving phase zero.",
+        "848357": "Copy current camera X.",
+        "84835E": "Copy current camera Y.",
+        "848365": "Material table low word.",
+        "84836A": "Start the cursor at (128,112).",
+        "848371": "Complete the 24-bit pointer after narrowing."
+      }
+    },
+    {
+      "at": "848373",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Display change and synchronized loop. The test stops before polling and supplies the latch separately.",
+      "notes": {
+        "848375": "Issue request four.",
+        "84837B": "Save the two display bytes.",
+        "848380": "Second saved byte.",
+        "848384": "Install mask $17.",
+        "848387": "Clear second mask.",
+        "84838C": "Write $09 to BGMODE.",
+        "84838F": "Invoke the bank-zero direct-page wrapper for $80:D585, preserving mode D.",
+        "848393": "Clear the latch before each dispatch.",
+        "848399": "Poll while zero. Timing depends on an external writer."
+      }
+    },
+    {
+      "at": "84839B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update, with M8/X8, D at $1E08, DBR $86 and binary mode. $84:8393 and the exit loop are documented separately.",
+      "notes": {
+        "84839B": "Even byte offset.",
+        "84839D": "Short call through program bank $84."
+      }
+    },
+    {
+      "at": "8483A0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "All phase returns.",
+      "notes": {
+        "8483A0": "Apply the optional display-mask cycle.",
+        "8483A6": "Isolate three control bits.",
+        "8483AA": "All three must be set to leave.",
+        "8483AE": "Restore the first display byte.",
+        "8483B3": "Restore the second.",
+        "8483B6": "Recover the caller's D before the last wait."
+      }
+    },
+    {
+      "at": "8483B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final wait uses absolute addresses after PLD.",
+      "notes": {
+        "8483B7": "Clear the latch once more.",
+        "8483BD": "Wait until nonzero.",
+        "8483C1": "Issue request four again.",
+        "8483C4": "Return long in M8/X8. This routine does not restore BGMODE directly."
+      }
+    },
+    {
+      "at": "84880F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Optional display cycle after each short phase call.",
+      "notes": {
+        "848812": "Test control bit seven.",
+        "848814": "Zero leaves the current mask alone.",
+        "848819": "Increment the entire byte.",
+        "84881A": "Retain bit four and the low two bits.",
+        "84881C": "Force bit two.",
+        "84881E": "Starting from $17, produce $14, $15, $16 and $17."
+      }
+    },
+    {
+      "at": "8483D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phases zero and $10 both build all five labels.",
+      "notes": {
+        "8483D9": "Commit point-reading phase two before queueing."
+      }
+    },
+    {
+      "at": "8483DB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label POS X.",
+      "notes": {
+        "8483DB": "Write destination word $0844 as two bytes.",
+        "8483E5": "Character count 6.",
+        "8483EA": "Low byte of $86:A568.",
+        "8483EE": "High byte of the same short pointer.",
+        "8483F2": "Append a variable-length record."
+      }
+    },
+    {
+      "at": "8483F5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label POS Y.",
+      "notes": {
+        "8483F5": "Write destination word $0864 as two bytes.",
+        "8483FF": "Character count 6.",
+        "848404": "Low byte of $86:A56E.",
+        "848408": "High byte of the same short pointer.",
+        "84840C": "Append a variable-length record."
+      }
+    },
+    {
+      "at": "84840F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label CH CELL NO.",
+      "notes": {
+        "84840F": "Write destination word $0884 as two bytes.",
+        "848419": "Character count 11.",
+        "84841E": "Low byte of $86:A574.",
+        "848422": "High byte of the same short pointer.",
+        "848426": "Append a variable-length record."
+      }
+    },
+    {
+      "at": "848429",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label CELL NO.",
+      "notes": {
+        "848429": "Write destination word $084F as two bytes.",
+        "848433": "Character count 8.",
+        "848438": "Low byte of $86:A57F.",
+        "84843C": "High byte of the same short pointer.",
+        "848440": "Append a variable-length record."
+      }
+    },
+    {
+      "at": "848443",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Label HIT  NO.",
+      "notes": {
+        "848443": "Write destination word $086F as two bytes.",
+        "84844D": "Character count 8.",
+        "848452": "Low byte of $86:A587.",
+        "848456": "High byte of the same short pointer.",
+        "84845A": "Append a variable-length record."
+      }
+    },
+    {
+      "at": "84845D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The fifth label is complete.",
+      "notes": {
+        "84845D": "Return to the display cycle."
+      }
+    },
+    {
+      "at": "84865B",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Inline label queue at $0600. Each individual INX wraps in eight bits. This differs from a fixed-width record with indexed displacements from a constant X.",
+      "notes": {
+        "84865B": "Load write cursor.",
+        "848660": "Control byte $80.",
+        "848666": "Destination low byte.",
+        "84866C": "Destination high byte.",
+        "848672": "Double the label length in byte A.",
+        "848673": "Payload byte count.",
+        "84867A": "Start at character zero.",
+        "84867C": "Read ASCII in DBR $86 through +$19.",
+        "84867E": "Append character.",
+        "848683": "Append attribute $20.",
+        "848689": "Compare consumed character count.",
+        "84868C": "Continue until equal.",
+        "84868E": "Commit the next byte cursor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "84839B"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$A568",
+      "size": 6,
+      "meaning": "ASCII POS X. Read through the two separately loaded pointer bytes.",
+      "refs": [
+        "8483EC",
+        "8483F0",
+        "84867C"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$A56E",
+      "size": 6,
+      "meaning": "ASCII POS Y. Read through the two separately loaded pointer bytes.",
+      "refs": [
+        "848406",
+        "84840A",
+        "84867C"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$A574",
+      "size": 11,
+      "meaning": "ASCII CH CELL NO. Read through the two separately loaded pointer bytes.",
+      "refs": [
+        "848420",
+        "848424",
+        "84867C"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$A57F",
+      "size": 8,
+      "meaning": "ASCII CELL NO. Read through the two separately loaded pointer bytes.",
+      "refs": [
+        "84843A",
+        "84843E",
+        "84867C"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$A587",
+      "size": 8,
+      "meaning": "ASCII HIT  NO. Read through the two separately loaded pointer bytes.",
+      "refs": [
+        "848454",
+        "848458",
+        "84867C"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte and phase.",
+      "refs": [
+        "84834A",
+        "848352",
+        "8483D9"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Inspection X.",
+      "refs": [
+        "848357"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Inspection Y.",
+      "refs": [
+        "84835E"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Saved display bytes.",
+      "refs": [
+        "84837B",
+        "848380",
+        "8483AC",
+        "8483B1"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Initial X copy.",
+      "refs": [
+        "848359"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Initial Y copy.",
+      "refs": [
+        "848360"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected map.",
+      "refs": [
+        "84834E"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Long material pointer.",
+      "refs": [
+        "848365",
+        "848371"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$19",
+      "size": 2,
+      "meaning": "Short label pointer in DBR $86.",
+      "refs": [
+        "8483EC",
+        "8483F0",
+        "84867C"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$1F",
+      "size": 2,
+      "meaning": "Cursor X and Y.",
+      "refs": [
+        "84836A"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$21",
+      "size": 2,
+      "meaning": "Sampled map.",
+      "refs": [
+        "848350"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "848354"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "84835B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Active material pointer.",
+      "refs": [
+        "848362",
+        "84836E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9D",
+      "size": 1,
+      "meaning": "External frame latch.",
+      "refs": [
+        "848393",
+        "848396",
+        "8483B7",
+        "8483BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Request byte.",
+      "refs": [
+        "848375",
+        "8483C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Inline queue cursor.",
+      "refs": [
+        "84865B",
+        "84868E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 1,
+      "meaning": "Exit mask.",
+      "refs": [
+        "8483A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AB",
+      "size": 1,
+      "meaning": "Cycle mask.",
+      "refs": [
+        "84880F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Display masks.",
+      "refs": [
+        "848378",
+        "84837D",
+        "848384",
+        "848387",
+        "8483AE",
+        "8483B3",
+        "848816",
+        "84881E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Label destination.",
+      "refs": [
+        "8483DD",
+        "8483E2",
+        "848663",
+        "848669"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Label length.",
+      "refs": [
+        "8483E7",
+        "84866F",
+        "848689"
+      ]
+    },
+    {
+      "base": "I/O",
+      "offset": "$2105",
+      "size": 1,
+      "meaning": "BGMODE write.",
+      "refs": [
+        "84838C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8483C5",
+      "width": 2,
+      "bank": "84",
+      "target": "8483D7",
+      "use": "84839D",
+      "meaning": "Offset $00. Queue labels."
+    },
+    {
+      "at": "8483C7",
+      "width": 2,
+      "bank": "84",
+      "target": "84845E",
+      "use": "84839D",
+      "meaning": "Offset $02. Viewport, point and cursor."
+    },
+    {
+      "at": "8483C9",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Offset $04. Start map rows."
+    },
+    {
+      "at": "8483CB",
+      "width": 2,
+      "bank": "84",
+      "target": "848516",
+      "use": "84839D",
+      "meaning": "Offset $06. Publish map IDs."
+    },
+    {
+      "at": "8483CD",
+      "width": 2,
+      "bank": "84",
+      "target": "848500",
+      "use": "84839D",
+      "meaning": "Offset $08. Wait after map rows."
+    },
+    {
+      "at": "8483CF",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Offset $0A. Start material rows."
+    },
+    {
+      "at": "8483D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8485C2",
+      "use": "84839D",
+      "meaning": "Offset $0C. Publish material IDs."
+    },
+    {
+      "at": "8483D3",
+      "width": 2,
+      "bank": "84",
+      "target": "848500",
+      "use": "84839D",
+      "meaning": "Offset $0E. Wait after material rows."
+    },
+    {
+      "at": "8483D5",
+      "width": 2,
+      "bank": "84",
+      "target": "8483D7",
+      "use": "84839D",
+      "meaning": "Offset $10. Restore labels."
+    },
+    {
+      "at": "848340",
+      "width": 3,
+      "target": "828011",
+      "use": "84833F",
+      "meaning": "Call the common resource setup. No output media in the probe."
+    },
+    {
+      "at": "848390",
+      "width": 3,
+      "target": "80D1F1",
+      "use": "84838F",
+      "meaning": "Invoke the bank-zero direct-page wrapper for $80:D585, preserving mode D."
+    },
+    {
+      "at": "8483A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84880F",
+      "use": "8483A0",
+      "meaning": "Apply the optional display-mask cycle."
+    },
+    {
+      "at": "8483F3",
+      "width": 2,
+      "bank": "84",
+      "target": "84865B",
+      "use": "8483F2",
+      "meaning": "Append a variable-length record."
+    },
+    {
+      "at": "84840D",
+      "width": 2,
+      "bank": "84",
+      "target": "84865B",
+      "use": "84840C",
+      "meaning": "Append a variable-length record."
+    },
+    {
+      "at": "848427",
+      "width": 2,
+      "bank": "84",
+      "target": "84865B",
+      "use": "848426",
+      "meaning": "Append a variable-length record."
+    },
+    {
+      "at": "848441",
+      "width": 2,
+      "bank": "84",
+      "target": "84865B",
+      "use": "848440",
+      "meaning": "Append a variable-length record."
+    },
+    {
+      "at": "84845B",
+      "width": 2,
+      "bank": "84",
+      "target": "84865B",
+      "use": "84845A",
+      "meaning": "Append a variable-length record."
+    }
+  ],
+  "gaps": [
+    "Regression case. Supply D = $0E68, camera (291,564), masks $A7 and $B6. The first poll has D = $1E08 and S two bytes lower. $60 fails the exit test while $F0 restores masks and D, clears the latch, then requires another signal for RTL. The five labels occupy 98 queue bytes. At cursor $FC the header ends at $06FF and the first character goes to $0600, with final cursor $5E.",
+    "All three checked revisions have one copy of the same contiguous 39 label bytes plus 16 digits. The first label starts at X1 $86:A568, X2 $06:A2A9 and X3 $06:A5F2. The X3 phase dispatch at $03:87B3 also builds identical labels, using cursor $00A5. A surviving X2 string alone does not establish an equivalent controller.",
+    "BaseEngine checks D1 for hitboxes and D3 for level bounds. Those toggles do not establish a matching nine-phase tile inspector. The probe enters this path directly, supplies frame signals and resets cursors between visits. Find an actual caller and capture input provenance and queue consumption before treating it as a retail feature."
+  ]
+}

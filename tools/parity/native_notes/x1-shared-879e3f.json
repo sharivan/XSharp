@@ -1,0 +1,701 @@
+{
+  "id": "x1-shared-879e3f",
+  "game": "X1",
+  "title": "Factory actor $2A, optional phase-six tick and horizontal projectile $13",
+  "summary": "X1 USA v1.0, $87:9E3F at headerless file offset $039E3F. The second entry $87:9E43 (file $039E43) is four bytes into the first. Both apply the same masked player carry as $87:9D6A. Only $9E3F advances the sequence first. Variant zero can arm a projectile. Firing spends the full interval even if all eight hostile slots are occupied. A successful contact conversion instead replaces the sequence, changes the descriptor and skips its first tick.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-28.md",
+    "docs/parity/native-code/x1/x1-actor-17.md",
+    "docs/parity/native-code/x1/x1-actor-slide-cannon.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/native_notes/x1-shared-879d6a.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "879B70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor D, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "879B72": "Phase offset six."
+      }
+    },
+    {
+      "at": "879D75",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six platform and terrain checks.",
+      "notes": {
+        "879D7B": "Initialize latch with just bit seven.",
+        "879D7F": "Only unconverted variant zero skips player overlap.",
+        "879D85": "Platform service.",
+        "879D89": "Surface response in x1-shared-879d6a. Nonzero includes all three special codes.",
+        "879D8E": "Zero response skips both the shot and pose tick."
+      }
+    },
+    {
+      "at": "879D91",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Contact gate.",
+      "notes": {
+        "879D95": "Existing +$35 bypasses the contact query and always ticks."
+      }
+    },
+    {
+      "at": "879D98",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Possible conversion.",
+      "notes": {
+        "879D98": "Test the first overlapping actor against ID $39 and phase six in x1-pool-f3cf-28.",
+        "879D9F": "If +$39 is now set skip this tick."
+      }
+    },
+    {
+      "at": "879DA2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Variant.",
+      "notes": {
+        "879DA6": "Nonzero variants tick without shooting."
+      }
+    },
+    {
+      "at": "879DA9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Preparation.",
+      "notes": {
+        "879DAB": "Already armed, test the previous marker.",
+        "879DAD": "Unarmed predecrement. An old zero wraps.",
+        "879DB1": "Still waiting, advance."
+      }
+    },
+    {
+      "at": "879DB4",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Arming and release.",
+      "notes": {
+        "879DB4": "Aim once using the unsigned integer X comparison. Equality faces right.",
+        "879DBA": "Start selector three.",
+        "879DC0": "Set armed.",
+        "879DC4": "Exactly $80 before ticking.",
+        "879DCA": "Return to selector one on release.",
+        "879DCE": "Clear armed.",
+        "879DD2": "Reload 80 before requesting a slot.",
+        "879DD4": "Find first zero activity and phase word in $1428..$15E8, stride $40. Z set for success, M8/X16 on return.",
+        "879DD8": "Failure skips command as well as writes."
+      }
+    },
+    {
+      "at": "879DDA",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile on success.",
+      "notes": {
+        "879DDF": "Hostile $13.",
+        "879DED": "Attributes from $7F:8345 with bits one and two cleared.",
+        "879DF4": "Parameter nine is the child's sequence selector.",
+        "879DF9": "Group $42.",
+        "879E03": "Use the stored facing, not a second player comparison.",
+        "879E0C": "Speed plus four pixels.",
+        "879E12": "Positive offset 25."
+      }
+    },
+    {
+      "at": "879E15",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Left and common paths.",
+      "notes": {
+        "879E1A": "Minus four pixels.",
+        "879E1D": "Offset minus 25.",
+        "879E23": "Integer X only.",
+        "879E2C": "Integer Y minus four.",
+        "879E32": "DBR-relative descriptor $86:CE3E.",
+        "879E39": "Issue $55 only after successful activation."
+      }
+    },
+    {
+      "at": "879E3D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation paths reconverge. Failure has X16, success already restored X8.",
+      "notes": {
+        "879E3D": "Select M8/X8."
+      }
+    },
+    {
+      "at": "879E3F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Optional tick.",
+      "notes": {
+        "879E3F": "Advance before testing the platform latch."
+      }
+    },
+    {
+      "at": "879E43",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return.",
+      "notes": {
+        "879E45": "Mask off the initial bit seven.",
+        "879E49": "Apply integer player displacement as in x1-shared-879d6a.",
+        "879E4D": "RTS with Z set on skip and clear on transfer. N clear. C and V survive from the mask entry. Low A is zero or updated player Y, D and DBR unchanged."
+      }
+    },
+    {
+      "at": "879ED4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Aim helper from x1-event-1c.",
+      "notes": {
+        "879EDA": "Player X minus actor X.",
+        "879EDE": "No borrow, set facing.",
+        "879EE6": "Return."
+      }
+    },
+    {
+      "at": "879EE9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Player strictly left.",
+      "notes": {
+        "879EEF": "Clear bit six."
+      }
+    },
+    {
+      "at": "80F853",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child bridge from x1-actor-17.",
+      "notes": {
+        "80F853": "Projectile D, independent of parent lifetime."
+      }
+    },
+    {
+      "at": "83A652",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile dispatch.",
+      "notes": {
+        "83A654": "Two phases."
+      }
+    },
+    {
+      "at": "83A65C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile setup from x1-actor-17.",
+      "notes": {
+        "83A660": "Set health two.",
+        "83A66E": "Submit before selecting the sequence.",
+        "83A674": "Seed 96.",
+        "83A678": "Start selector nine. No displacement yet."
+      }
+    },
+    {
+      "at": "83A67D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active.",
+      "notes": {
+        "83A67D": "Predecrement.",
+        "83A681": "Expiry bypasses movement."
+      }
+    },
+    {
+      "at": "83A684",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Remaining lifetime.",
+      "notes": {
+        "83A688": "Only when +$28 is zero.",
+        "83A68C": "Body contact before motion.",
+        "83A692": "Move four pixels horizontally.",
+        "83A69A": "Visibility test.",
+        "83A6A2": "Release on failure."
+      }
+    },
+    {
+      "at": "83A6A5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry, contact or visibility failure.",
+      "notes": {
+        "83A6A9": "Group $42 skips the group-$28 burst.",
+        "83A6AB": "Other group only.",
+        "83A6AF": "Release hostile slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant. Only zero shoots.",
+      "refs": [
+        "879D75",
+        "879DA2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Firing requires exactly $80.",
+      "refs": [
+        "879DC2",
+        "879DC4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Stored facing.",
+      "refs": [
+        "879E01",
+        "879EE4",
+        "879EEF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Platform latch.",
+      "refs": [
+        "879D7B",
+        "879D83",
+        "879E43"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Predecrement delay, reloaded to 80.",
+      "refs": [
+        "879DAD",
+        "879DD2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Converted path bypasses contact on future visits.",
+      "refs": [
+        "879D91"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Shot armed.",
+      "refs": [
+        "879DA9",
+        "879DC0",
+        "879DCE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "New conversion bypasses one tick.",
+      "refs": [
+        "879D7D",
+        "879D9B"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X including directional offset.",
+      "refs": [
+        "879E23",
+        "83A692"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y minus four.",
+      "refs": [
+        "879E2C"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $13, parameter nine.",
+      "refs": [
+        "879DDF",
+        "879DF4",
+        "83A676"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $42.",
+      "refs": [
+        "879DF9",
+        "83A6A5"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 speed.",
+      "refs": [
+        "879E0C",
+        "879E1A",
+        "83A692"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor.",
+      "refs": [
+        "879E32"
+      ]
+    },
+    {
+      "base": "Hostile slot X or D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Lifetime. At most 95 movement attempts.",
+      "refs": [
+        "83A674",
+        "83A67D"
+      ]
+    },
+    {
+      "base": "Group $42 at $AF:C0D5",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:C0EE. Initial duration 10, marker $00 and image $01.",
+      "refs": [
+        "879DBA",
+        "879DCA"
+      ]
+    },
+    {
+      "base": "Group $42 at $AF:C0D5",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:C10A. Initial duration 5, marker $00 and image $03.",
+      "refs": [
+        "879DBA",
+        "879DCA"
+      ]
+    },
+    {
+      "base": "Group $42 at $AF:C0D5",
+      "offset": "+$0012",
+      "size": 2,
+      "meaning": "Selector $09. Add the word to the group base for $AF:C161. Initial duration 2, marker $80 and image $12.",
+      "refs": [
+        "83A678"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "879BE5",
+      "width": 2,
+      "bank": "87",
+      "target": "879D75",
+      "use": "879B72",
+      "meaning": "Actor $2A phase six."
+    },
+    {
+      "at": "83A658",
+      "width": 2,
+      "bank": "83",
+      "target": "83A65C",
+      "use": "83A654",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83A65A",
+      "width": 2,
+      "bank": "83",
+      "target": "83A67D",
+      "use": "83A654",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "879E30",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE3E",
+      "use": "879E2F",
+      "meaning": "Hostile descriptor."
+    },
+    {
+      "at": "879D86",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "879D85",
+      "meaning": "Platform service."
+    },
+    {
+      "at": "879D8A",
+      "width": 2,
+      "bank": "87",
+      "target": "879F49",
+      "use": "879D89",
+      "meaning": "Surface response in x1-shared-879d6a. Nonzero includes all three special codes."
+    },
+    {
+      "at": "879D8F",
+      "width": 2,
+      "bank": "87",
+      "target": "879E43",
+      "use": "879D8E",
+      "meaning": "Zero response skips both the shot and pose tick."
+    },
+    {
+      "at": "879D96",
+      "width": 2,
+      "bank": "87",
+      "target": "879E3F",
+      "use": "879D95",
+      "meaning": "Existing +$35 bypasses the contact query and always ticks."
+    },
+    {
+      "at": "879D99",
+      "width": 2,
+      "bank": "87",
+      "target": "879FCB",
+      "use": "879D98",
+      "meaning": "Test the first overlapping actor against ID $39 and phase six in x1-pool-f3cf-28."
+    },
+    {
+      "at": "879DA0",
+      "width": 2,
+      "bank": "87",
+      "target": "879E43",
+      "use": "879D9F",
+      "meaning": "If +$39 is now set skip this tick."
+    },
+    {
+      "at": "879DA7",
+      "width": 2,
+      "bank": "87",
+      "target": "879E3F",
+      "use": "879DA6",
+      "meaning": "Nonzero variants tick without shooting."
+    },
+    {
+      "at": "879DB2",
+      "width": 2,
+      "bank": "87",
+      "target": "879E3F",
+      "use": "879DB1",
+      "meaning": "Still waiting, advance."
+    },
+    {
+      "at": "879DB5",
+      "width": 3,
+      "target": "879ED4",
+      "use": "879DB4",
+      "meaning": "Aim once using the unsigned integer X comparison. Equality faces right."
+    },
+    {
+      "at": "879DBB",
+      "width": 3,
+      "target": "848F07",
+      "use": "879DBA",
+      "meaning": "Start selector three."
+    },
+    {
+      "at": "879DCB",
+      "width": 3,
+      "target": "848F07",
+      "use": "879DCA",
+      "meaning": "Return to selector one on release."
+    },
+    {
+      "at": "879DD5",
+      "width": 3,
+      "target": "828358",
+      "use": "879DD4",
+      "meaning": "Find first zero activity and phase word in $1428..$15E8, stride $40. Z set for success, M8/X16 on return."
+    },
+    {
+      "at": "879E13",
+      "width": 2,
+      "bank": "87",
+      "target": "879E20",
+      "use": "879E12",
+      "meaning": "Positive offset 25."
+    },
+    {
+      "at": "879E3A",
+      "width": 3,
+      "target": "8088A2",
+      "use": "879E39",
+      "meaning": "Issue $55 only after successful activation."
+    },
+    {
+      "at": "879E40",
+      "width": 3,
+      "target": "848EEA",
+      "use": "879E3F",
+      "meaning": "Advance before testing the platform latch."
+    },
+    {
+      "at": "879E4A",
+      "width": 3,
+      "target": "82C70E",
+      "use": "879E49",
+      "meaning": "Apply integer player displacement as in x1-shared-879d6a."
+    },
+    {
+      "at": "879EE7",
+      "width": 2,
+      "bank": "87",
+      "target": "879EF1",
+      "use": "879EE6",
+      "meaning": "Return."
+    },
+    {
+      "at": "80F854",
+      "width": 3,
+      "target": "83A652",
+      "use": "80F853",
+      "meaning": "Projectile D, independent of parent lifetime."
+    },
+    {
+      "at": "83A66F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A66E",
+      "meaning": "Submit before selecting the sequence."
+    },
+    {
+      "at": "83A679",
+      "width": 3,
+      "target": "848F07",
+      "use": "83A678",
+      "meaning": "Start selector nine. No displacement yet."
+    },
+    {
+      "at": "83A682",
+      "width": 2,
+      "bank": "83",
+      "target": "83A6A5",
+      "use": "83A681",
+      "meaning": "Expiry bypasses movement."
+    },
+    {
+      "at": "83A689",
+      "width": 3,
+      "target": "849B43",
+      "use": "83A688",
+      "meaning": "Only when +$28 is zero."
+    },
+    {
+      "at": "83A68D",
+      "width": 3,
+      "target": "849B03",
+      "use": "83A68C",
+      "meaning": "Body contact before motion."
+    },
+    {
+      "at": "83A693",
+      "width": 3,
+      "target": "82823E",
+      "use": "83A692",
+      "meaning": "Move four pixels horizontally."
+    },
+    {
+      "at": "83A697",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83A696",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "83A69B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A69A",
+      "meaning": "Visibility test."
+    },
+    {
+      "at": "83A6A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83A6AF",
+      "use": "83A6A2",
+      "meaning": "Release on failure."
+    },
+    {
+      "at": "83A6AC",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "83A6AB",
+      "meaning": "Other group only."
+    },
+    {
+      "at": "83A6B0",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A6AF",
+      "meaning": "Release hostile slot."
+    },
+    {
+      "at": "AFA0C6",
+      "width": 3,
+      "target": "AFC0D5",
+      "use": "879DBA",
+      "meaning": "Group $42. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start phase six with delay one, marker gate clear and no contact. Variant zero reaches selector three's negative marker on visit 23. Both a full and a free pool spend the shot on 24 and next attempt on 127. Cross the actor during startup to verify the stored facing. For an overlapping $39 actor at phase six the first converted visit skips the tick and the next takes it.",
+    "The stage-four $1C emitter remains open in the X1 type-two inventory. BaseEngine's regular actor switch does not establish this variant-dependent shooting route. The projectile shares the horizontal $13 handler with Turn Cannon, but has its own offset, selector, group and admission order.",
+    "The tests isolate the actor loop with synthetic surface responses. Verify real support geometry, actor ordering and shot timing across full scene dispatch. A linear scan can stop at a different overlapping actor before $39. No other game's factory behavior is inferred."
+  ]
+}

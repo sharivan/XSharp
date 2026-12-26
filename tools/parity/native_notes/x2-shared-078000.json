@@ -1,0 +1,445 @@
+{
+  "id": "x2-shared-078000",
+  "title": "Opening transform preparation, interrupt handoff and actor release",
+  "game": "X2",
+  "summary": "Entry `$07:8000` at file offset `$038000` in the unheadered image. The call at $00:882D reaches a blocking opening sequence with DBR=$06 and byte A and indexes. The first two byte loads plus XBA make both halves zero and TCD sets D=0 without preserving its old value. The setup arms the alternating interrupt at $7E:2468, queues the first transfer and calls copied Cx4 vector five. Each admitted update clears a WRAM surface by DMA, stages 36 device records, supplies a command packet, calls copied vector six and invokes the CPU consumer. The existing $07:818F state machine advances only after that work. While $1FDB is pending, another input-aware wait does not rerun the transform. After $0A5E clears a separate wait for task one precedes actor $6C.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-008df8.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_scene_services.py",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "X2StageOpening.ReadRemaining recognizes ordinary Maverick stage loading and rejects stage zero. BizHawkStart routes its X2 ready-frame query there. The opening needs independent progress for the transform, the task at $0040, actor completion and the final wait. A single stage-ready countdown cannot reconstruct these checkpoints.",
+    "Start through $00:882D with the two real boot copies and $7F5E clear. A successful asynchronous completion supplied at every wait gives 84 accepted transforms in groups 49, 27 and 8. Then the actual actor dispatcher reaches the $0D54 signal after 55 visits and the loop issues 126 more waits. The run observes a display request before the first actor pass and after each of the 55 visits. The return through $00:8831 has D=0, DBR=$06, byte registers and the IRQ target restored to $7E:23C0.",
+    "The handoff probe substitutes the scheduling wait, display processing, returned Cx4 memory transfer and point consumer. Separate tests run the real $7E:255B upload request, the command staging and the point consumer with synthetic input. Counts describe accepted calls under these conditions. Interrupted scheduling, Start input, device-busy latency, DMA completion and visible output need an integrated trace. The initialization writes three bytes at $7F:F100. Preserve the fourth byte when resuming from a nonzero scratch state."
+  ],
+  "blocks": [
+    {
+      "at": "00882D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Previously reviewed wrapper.",
+      "notes": {
+        "00882D": "Call the opening sequence selected by task offset four.",
+        "008831": "Return short after the bank-seven RTL."
+      }
+    },
+    {
+      "at": "078000",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Direct-page reset, starting parameters and IRQ operand.",
+      "notes": {
+        "078002": "Swap the first zero into hidden B.",
+        "078005": "Set D from the full zero accumulator.",
+        "078008": "Keep automatic joypad reading enabled during setup.",
+        "07800B": "Clear the auxiliary byte.",
+        "078010": "Initialize the three byte arguments to $68, $38 and $B4.",
+        "07801D": "Set the transform state to zero.",
+        "078020": "Start the fourth argument at zero.",
+        "078025": "Write the low byte of the opening step.",
+        "078031": "Clear the third byte only. The fourth is not written here.",
+        "078037": "Change the low IRQ target byte.",
+        "07803C": "Keep the boot bank and set the destination word to $2468."
+      }
+    },
+    {
+      "at": "07803F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Install IRQ timing and initial display shadows.",
+      "notes": {
+        "078041": "Initial horizontal compare is $00FF.",
+        "078049": "Initial vertical compare is $0020.",
+        "07804F": "Start the IRQ phase at zero.",
+        "078054": "Enable both timer comparisons and automatic joypad reads.",
+        "078059": "Set the initial background mode.",
+        "07805C": "Disable color math here.",
+        "078064": "Prepare the IRQ display shadows.",
+        "078071": "Increment the pending-transfer byte once before the transform loop.",
+        "078074": "Reset the scroll records before supplying the opening values."
+      }
+    },
+    {
+      "at": "078078",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Scroll words, palette signal and local masks.",
+      "notes": {
+        "07807D": "Write the first scroll word.",
+        "078083": "Set the second to $FF80.",
+        "07808D": "Clear the first palette word and write the next three.",
+        "07809B": "Increment the palette signal.",
+        "07809E": "Use a descending byte index from fifteen.",
+        "0780A3": "Stage sixteen mask bytes for the CPU consumer.",
+        "0780AA": "Clear the device selector byte."
+      }
+    },
+    {
+      "at": "0780AD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "One-time Cx4 setup and initial wait.",
+      "notes": {
+        "0780AF": "Arm the timer mask before SEI.",
+        "0780B7": "Call copied vector five with selector five and X zero.",
+        "0780BB": "Unmask CPU IRQ before the wait.",
+        "0780BC": "Wait with the existing input escape.",
+        "0780C2": "Set main and sub display masks to five.",
+        "0780CA": "Set the transform gate to one."
+      }
+    },
+    {
+      "at": "0780CD",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Per-update order and the two independent waits.",
+      "notes": {
+        "0780CD": "Request a fixed-source DMA to the WRAM surface.",
+        "0780D0": "Stage the vertex and edge records.",
+        "0780D3": "Write the transform arguments to the device.",
+        "0780DB": "Mask CPU IRQ around the launch.",
+        "0780E0": "Call copied vector six with selector five and Y zero.",
+        "0780E5": "Consume the device results after CLI.",
+        "0780E8": "Request an upload before advancing the state.",
+        "0780EB": "Update the existing three-phase transform clock.",
+        "0780EE": "Advance the opening scroll pair.",
+        "0780F2": "Run the input-aware wait.",
+        "0780F9": "An outstanding transfer repeats only the wait.",
+        "0780FE": "Another admitted transform starts at the DMA setup.",
+        "078100": "Wait for the separate scheduled task.",
+        "078107": "After task completion continue into the actor reset at $07:8109."
+      }
+    },
+    {
+      "at": "07823D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Command argument layout.",
+      "notes": {
+        "07823D": "Load the same count as the record producer.",
+        "078240": "First byte of the device packet.",
+        "07824C": "Begin the first variable parameter.",
+        "078258": "Second variable parameter.",
+        "078264": "Third variable parameter.",
+        "078269": "Fixed $90 byte follows it.",
+        "078272": "Fourth variable parameter, followed by two cleared bytes."
+      }
+    },
+    {
+      "at": "07827C",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Input records and the second descriptor list.",
+      "notes": {
+        "07827C": "Byte count is 36 on this revision.",
+        "078281": "Zero the upper counter byte.",
+        "078286": "Use word counts and offsets.",
+        "078288": "Zero three pairs at offsets zero, four and eight.",
+        "078291": "Read the first source word.",
+        "078294": "Write at destination offset one, overlapping the preceding zero.",
+        "07829A": "Second shifted word at offset five.",
+        "0782A0": "Third shifted word at offset nine.",
+        "0782A5": "Advance Y by six source bytes.",
+        "0782AB": "Advance X by sixteen device bytes.",
+        "0782B1": "Repeat until all 36 input records are staged.",
+        "0782B3": "The second copy starts at offset 110.",
+        "0782B6": "Read a word from the secondary descriptor list.",
+        "0782B9": "Write a word descending from $6B6C to $6B00.",
+        "0782BE": "The final offset read is two. This produces 55 words.",
+        "0782C0": "Return to byte registers."
+      }
+    },
+    {
+      "at": "078309",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Channel-one clear request.",
+      "notes": {
+        "07830B": "WRAM port address low byte zero.",
+        "078310": "Second byte $B0, followed by bank bit zero.",
+        "07831A": "Fixed source, mode zero.",
+        "07831F": "Target WRAM port $2180.",
+        "078324": "Source address $07:833F is built from three immediate bytes.",
+        "078336": "Count $2800 bytes.",
+        "07833B": "Request channel one. No CPU copy loop follows."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A58",
+      "size": 4,
+      "meaning": "Four transform parameter bytes staged before each command.",
+      "refs": [
+        "078010",
+        "078015",
+        "07801A",
+        "078020",
+        "078249",
+        "078255",
+        "078261",
+        "07826F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5C",
+      "size": 1,
+      "meaning": "Initial state of the existing three-phase dispatcher.",
+      "refs": [
+        "07801D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5E",
+      "size": 1,
+      "meaning": "Continuation gate tested only after the transfer wait.",
+      "refs": [
+        "0780CA",
+        "0780FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FF4",
+      "size": 2,
+      "meaning": "Low and high IRQ target bytes, preserving the bank at $1FF6.",
+      "refs": [
+        "078037",
+        "07803C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDA",
+      "size": 1,
+      "meaning": "Initial alternating IRQ phase.",
+      "refs": [
+        "07804F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDB",
+      "size": 1,
+      "meaning": "Initial request, per-update upload signal and wait condition.",
+      "refs": [
+        "078071",
+        "0780E8",
+        "0780F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Separate scheduled-task gate before actor initialization.",
+      "refs": [
+        "078104"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:F100",
+      "size": 3,
+      "meaning": "Explicitly initialized low three bytes of a changing step.",
+      "refs": [
+        "078025",
+        "07802B",
+        "078031"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7E:AF00",
+      "size": 16,
+      "meaning": "Mask workspace copied in descending index order.",
+      "refs": [
+        "0780A3"
+      ]
+    },
+    {
+      "base": "Device input",
+      "offset": "$6000 + X",
+      "size": 11,
+      "meaning": "Three shifted word fields in each sixteen-byte record. Remaining bytes are not cleared here.",
+      "refs": [
+        "078288",
+        "07828B",
+        "07828E",
+        "078294",
+        "07829A",
+        "0782A0"
+      ]
+    },
+    {
+      "base": "Device input",
+      "offset": "$6B00",
+      "size": 110,
+      "meaning": "Second list copied backwards in words.",
+      "refs": [
+        "0782B9"
+      ]
+    },
+    {
+      "base": "Device input",
+      "offset": "$7F80",
+      "size": 15,
+      "meaning": "Count and transform parameters written before vector six.",
+      "refs": [
+        "078240",
+        "07824C",
+        "078258",
+        "078264",
+        "078269",
+        "078272"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00882E",
+      "width": 3,
+      "target": "078000",
+      "use": "00882D",
+      "meaning": "Call the opening sequence selected by task offset four."
+    },
+    {
+      "at": "078075",
+      "width": 3,
+      "target": "008DB8",
+      "use": "078074",
+      "meaning": "Reset the scroll records before supplying the opening values."
+    },
+    {
+      "at": "0780B8",
+      "width": 3,
+      "target": "7E268F",
+      "use": "0780B7",
+      "meaning": "Call copied vector five with selector five and X zero."
+    },
+    {
+      "at": "0780BD",
+      "width": 3,
+      "target": "008832",
+      "use": "0780BC",
+      "meaning": "Wait with the existing input escape."
+    },
+    {
+      "at": "0780CE",
+      "width": 2,
+      "bank": "07",
+      "target": "078309",
+      "use": "0780CD",
+      "meaning": "Request a fixed-source DMA to the WRAM surface."
+    },
+    {
+      "at": "0780D1",
+      "width": 2,
+      "bank": "07",
+      "target": "07827C",
+      "use": "0780D0",
+      "meaning": "Stage the vertex and edge records."
+    },
+    {
+      "at": "0780D4",
+      "width": 2,
+      "bank": "07",
+      "target": "07823D",
+      "use": "0780D3",
+      "meaning": "Write the transform arguments to the device."
+    },
+    {
+      "at": "0780E1",
+      "width": 3,
+      "target": "7E2692",
+      "use": "0780E0",
+      "meaning": "Call copied vector six with selector five and Y zero."
+    },
+    {
+      "at": "0780E6",
+      "width": 2,
+      "bank": "07",
+      "target": "078340",
+      "use": "0780E5",
+      "meaning": "Consume the device results after CLI."
+    },
+    {
+      "at": "0780EC",
+      "width": 2,
+      "bank": "07",
+      "target": "07818F",
+      "use": "0780EB",
+      "meaning": "Update the existing three-phase transform clock."
+    },
+    {
+      "at": "0780EF",
+      "width": 3,
+      "target": "008DF4",
+      "use": "0780EE",
+      "meaning": "Advance the opening scroll pair."
+    },
+    {
+      "at": "0780F3",
+      "width": 3,
+      "target": "008832",
+      "use": "0780F2",
+      "meaning": "Run the input-aware wait."
+    },
+    {
+      "at": "078101",
+      "width": 3,
+      "target": "008832",
+      "use": "078100",
+      "meaning": "Wait for the separate scheduled task."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06AE45",
+      "use": "0780A0",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Footprint of the two eight-byte mask groups staged in WRAM."
+    },
+    {
+      "at": "06ACFF",
+      "uses": [
+        "078291",
+        "078297",
+        "07829D"
+      ],
+      "stride": 6,
+      "count": 36,
+      "meaning": "The three word reads span six source bytes per device input. Only the footprint is recorded."
+    },
+    {
+      "at": "06ADD5",
+      "use": "0782B6",
+      "firstIndex": 2,
+      "stride": 2,
+      "count": 55,
+      "meaning": "Secondary record block read as 55 words in descending order."
+    }
+  ]
+}

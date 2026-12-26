@@ -1,0 +1,204 @@
+{
+  "id": "x1-shared-809f01",
+  "game": "X1",
+  "title": "Reset nine inventory words before enabling pause row nine",
+  "summary": "X1 USA v1.0, $80:9F01 at headerless file offset $001F01. New-session setup clears eighteen bytes, from $1F87 through $1F98 inclusive. The caller then writes $40 only to the final high byte. The immediate post-setup value of the last word is therefore $4000. The first eight high bytes supply the stage-completion mask. The extra high byte admits pause cursor row nine, whose Escape action still checks a separate stage-specific flag.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-80c18d.md",
+    "docs/parity/native-code/x1/x1-pool-f336-01.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/PlayerWeaponOptions.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuController.cs",
+    "XSharp.Tests/X1PauseMenuTests.cs",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "8094D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main task, D zero and M8/X8.",
+      "notes": {
+        "8094D9": "Read the even route selector. The caller initializes it to zero.",
+        "8094DB": "Offset zero selects the initialization handler."
+      }
+    },
+    {
+      "at": "8094E7",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "New session. Absolute low WRAM is visible in the ordinary DBR $86 mirror.",
+      "notes": {
+        "8094E7": "Clear stage and route state.",
+        "8094FB": "Two spare lives.",
+        "809500": "Set maximum HP to 16.",
+        "809503": "Clear the byte immediately after the inventory array separately.",
+        "809511": "The two word clears below cover reserve bytes $1F83..$1F86.",
+        "809517": "Resume byte A before calling the inventory helper.",
+        "809519": "The direct result still has all nine words equal to zero.",
+        "80951E": "Write only the high byte of the ninth word. Its low byte remains zero.",
+        "809523": "Select outer mode two for subsequent visits.",
+        "809527": "Reset phase $D3."
+      }
+    },
+    {
+      "at": "809F01",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Standalone call, independent of D, A, X values and all incoming arithmetic flags. The immediate LDX requires byte index width.",
+      "notes": {
+        "809F01": "Use word stores without changing the index width.",
+        "809F03": "Start at displacement 16, selecting $1F97..$1F98.",
+        "809F05": "Clear the low and high bytes of one record. STZ does not change Z.",
+        "809F09": "Second byte decrement determines loop continuation.",
+        "809F0A": "Offsets 16,14,...,0 are all processed. The final X wraps to $FE.",
+        "809F0C": "Always return to M8. B:A, Y, D and DBR survive.",
+        "809F0E": "X = $FE, N set and Z clear from DEX. C/V preserved."
+      }
+    },
+    {
+      "at": "80C13C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Later Stage Select with D = $1E48. Only the eight ordinary entries contribute to the progress mask.",
+      "notes": {
+        "80C13E": "The first high byte examined is $1F96.",
+        "80C143": "Require high byte bit 6.",
+        "80C14A": "Permute the contribution by weapon index.",
+        "80C14D": "Merge it into the selector's mask.",
+        "80C151": "End after reading $1F88. The $1F98 bit is never included."
+      }
+    },
+    {
+      "at": "80C7A6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Later pause navigation with D = $1EC8. In this path A is a candidate from five through nine.",
+      "notes": {
+        "80C7AB": "Index by twice candidate minus two.",
+        "80C7AD": "Candidate nine therefore uses $1F98.",
+        "80C7B1": "The second shift moves bit 6 into carry. High byte $40 suffices.",
+        "80C7B2": "Select the candidate before evaluating any Escape action."
+      }
+    },
+    {
+      "at": "80C952",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The independent Escape check in x1-pause-open.",
+      "notes": {
+        "80C955": "Reject stage zero.",
+        "80C959": "Reject stages nine and above.",
+        "80C95D": "Use the stage-indexed high byte $1F88..$1F96.",
+        "80C962": "The cursor may reach row nine even when this bit is absent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F83",
+      "size": 4,
+      "meaning": "Four reserve bytes. Cleared separately by the session caller.",
+      "refs": [
+        "809511",
+        "809514"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F87",
+      "size": 16,
+      "meaning": "Eight little-endian energy and ownership records, stride two. High byte bit 6 contributes to progress.",
+      "refs": [
+        "809F05",
+        "80C140",
+        "80C143",
+        "80C95D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F97",
+      "size": 2,
+      "meaning": "Additional word. First word cleared in the loop. The caller initializes the high availability bit at $1F98.",
+      "refs": [
+        "809F03",
+        "809F05",
+        "80951E",
+        "80C7AD",
+        "80C7B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Equipment byte immediately above the range. The helper itself preserves it.",
+      "refs": [
+        "809503"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D1",
+      "size": 1,
+      "meaning": "Outer mode. The caller switches from zero to two.",
+      "refs": [
+        "8094D9",
+        "809523"
+      ]
+    },
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Progress mask assembled from the first eight high bytes.",
+      "refs": [
+        "80C13C",
+        "80C14D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8094E3",
+      "width": 2,
+      "bank": "80",
+      "target": "8094E7",
+      "use": "8094DB",
+      "meaning": "New session handler."
+    },
+    {
+      "at": "80951A",
+      "width": 2,
+      "bank": "80",
+      "target": "809F01",
+      "use": "809519",
+      "meaning": "Clear all nine inventory words."
+    },
+    {
+      "at": "80C14B",
+      "width": 2,
+      "bank": "86",
+      "target": "869B8B",
+      "use": "80C14A",
+      "meaning": "Stage mask permutation."
+    }
+  ],
+  "gaps": [
+    "Regression case. Surround the 18 bytes with nonzero guards and verify descending two-byte clears with both guards intact. Then execute the caller through $80:9527. Only $1F98 should be nonzero inside the range. Test row nine admission separately from the stage-clear requirement.",
+    "X1PauseMenuController.Update treats cursor rows zero and nine as available independently of its eight WeaponEnergy values. That agrees with normal row-nine admission after setup. GameManager stores a dictionary and PlayerWeaponOptions may grant host-configured inventory once. Compare a clean session with startup grants disabled.",
+    "X2's existing x2-stage-route shows eleven cleared words from $1FBA. The X3 reset at $00:A3AE clears eleven from $1FBB. The role of the extra X1 word outside the observed setup, refill and pause reads needs separate evidence."
+  ]
+}

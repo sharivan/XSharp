@@ -1,0 +1,187 @@
+{
+  "id": "x2-shared-07db87",
+  "title": "Sea Canthller next magnitude before the current motion step",
+  "game": "X2",
+  "summary": "Entry `$07:DB87` at file offset `$03DB87` in the unheadered image. At $07:D81C a negative +$03 bypasses this call. Otherwise D selects body $29, DBR=$06, A and indexes are bytes and arithmetic is binary. The helper saves P and computes a word magnitude. Unsigned route cursor +$35 at or beyond $00B8 forces 256. Earlier commands use the signed low word of body X minus player X. The new value goes to +$37 before the existing velocity is integrated. PLP restores the caller flags and widths. B:A retains the word result. The helper touches neither index.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs",
+    "XSharp.Tests/SeaCanthllerRouteTests.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "SeaCanthllerRoute.Magnitude agrees with the tested cutoffs, including -256 and -32. Advance computes the next magnitude from the pre-integration position. Its host difference is an int. The native difference wraps to a signed word. A cross-boundary test exercises arithmetic rather than proving such separation occurs in stage three.",
+    "Check adjacent integers around -256, -32, 32, 256 and 512 plus both word extrema at cursors $B7, $B8 and $0100. Confirm the new magnitude is stored before $00:D9AF and that the current X velocity survives. A negative action byte must leave the magnitude unchanged.",
+    "The preceding route command can update velocity independently. The unreachable-looking immediate at $07:DBD5 is outside these traced branch paths. Its independent reachability and Cx4 timing remain open."
+  ],
+  "blocks": [
+    {
+      "at": "07D81C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active-route gate.",
+      "notes": {
+        "07D81E": "A negative control byte enters the exit branch.",
+        "07D820": "Store the next magnitude before integration."
+      }
+    },
+    {
+      "at": "07DB87",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Late-route override and nonnegative difference of at least 512.",
+      "notes": {
+        "07DB87": "Save the caller status and force word A.",
+        "07DB8F": "Cursor at or beyond $B8 uses 256 without reading player X.",
+        "07DB94": "Subtract player X modulo 65536.",
+        "07DB97": "Bit fifteen selects the negative half.",
+        "07DB9C": "Unsigned 0 through 511 continue.",
+        "07DB9E": "At least 512 selects 768."
+      }
+    },
+    {
+      "at": "07DBA3",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Body ahead by 256 through 511.",
+      "notes": {
+        "07DBA8": "Use the minimum magnitude, 32."
+      }
+    },
+    {
+      "at": "07DBAD",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Body ahead by 32 through 255.",
+      "notes": {
+        "07DBB2": "Select 128."
+      }
+    },
+    {
+      "at": "07DBB7",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative gap below 32.",
+      "notes": {
+        "07DBB7": "Select 256."
+      }
+    },
+    {
+      "at": "07DBBC",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Body behind by more than 256.",
+      "notes": {
+        "07DBBF": "Exactly -256 takes the next interval.",
+        "07DBC1": "More negative selects 768."
+      }
+    },
+    {
+      "at": "07DBC6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Negative difference from -256 through -33.",
+      "notes": {
+        "07DBC9": "Exactly -32 joins the central band.",
+        "07DBCB": "Select 384."
+      }
+    },
+    {
+      "at": "07DBD0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Small negative gap or late route.",
+      "notes": {
+        "07DBD0": "Select 256."
+      }
+    },
+    {
+      "at": "07DBD8",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Common word write and return.",
+      "notes": {
+        "07DBD8": "Write the next magnitude. Leave both velocity components unchanged.",
+        "07DBDC": "Restore all saved caller flags."
+      }
+    },
+    {
+      "at": "07DBDD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active route.",
+      "notes": {
+        "07DBDD": "The caller receives the preserved status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Negative skips this post-command service.",
+      "refs": [
+        "07D81C"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Route cursor tested as an unsigned word.",
+      "refs": [
+        "07DB8A"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X before this motion step.",
+      "refs": [
+        "07DB91"
+      ]
+    },
+    {
+      "base": "Sea Canthller at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Next movement magnitude in subpixels.",
+      "refs": [
+        "07DBD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Current integer player X.",
+      "refs": [
+        "07DB94"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D821",
+      "width": 2,
+      "bank": "07",
+      "target": "07DB87",
+      "use": "07D820",
+      "meaning": "Store the next magnitude before integration."
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "id": "x1-shared-80bad7",
+  "game": "X1",
+  "title": "Second layout directory and the independent background map base",
+  "summary": "X1 USA v1.0, $80:BAD7 at headerless file offset $003AD7. Complete x1-stage-variant across the entry PHP and the background half. The first pass expands the foreground, applies its stage substitutions and leaves the collision and foreground map pointers in low RAM. The second pass reuses the same expansion code with a word selector of two and a separate background map pointer. All 13 ordinary stage rows share their foreground and background map base. Of 37 raw rows in each directory, only $0D and $24 differ. The $24 caller explicitly selects one of these exceptions.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-stage-variant.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-service-80b58d.md",
+    "docs/parity/native-code/x1/x1-service-80b5e6.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x3/x3-stage-variant.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80961E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary selector in the route from the main task, D zero and DBR $86.",
+      "notes": {
+        "80961E": "Original stage byte.",
+        "809622": "Choose directory stage + 13.",
+        "809627": "Load both layers for this temporary index.",
+        "80962E": "Subtract 13 modulo 256.",
+        "809630": "Restore the original stage."
+      }
+    },
+    {
+      "at": "809DFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary stage setup.",
+      "notes": {
+        "809DFE": "Both outcomes enter the loader.",
+        "809E00": "Current stage unchanged.",
+        "809E05": "Initialize the first window after expansion."
+      }
+    },
+    {
+      "at": "80A6A4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Scene path from x1-pool-f3cf-3d after the D reset at $80:A675.",
+      "notes": {
+        "80A6A4": "Fixed row $23 uses a private foreground layout.",
+        "80A6A9": "Background map equals foreground map on this row."
+      }
+    },
+    {
+      "at": "80A883",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Next fixed selector. The scene first changes direct pages.",
+      "notes": {
+        "80A886": "Use low RAM for loader temporaries.",
+        "80A892": "Suspend the calling task before selecting the new row.",
+        "80A895": "Final raw row $24.",
+        "80A89A": "This row requires independent map bases."
+      }
+    },
+    {
+      "at": "80AC1E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second temporary-selector path.",
+      "notes": {
+        "80AC22": "Choose stage + 26.",
+        "80AC27": "Load both passes before any caller edits to the expanded words.",
+        "80AC2E": "Undo the addition.",
+        "80AC30": "Only the selector is restored."
+      }
+    },
+    {
+      "at": "80BAD7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 callers, D zero, DBR $86 and binary arithmetic. Reuse the complete foreground and expansion listing in x1-stage-variant.",
+      "notes": {
+        "80BAD7": "Save the incoming flags including register widths.",
+        "80BAD8": "Force byte registers. No incoming register value selects the stage.",
+        "80BADA": "Clear both 1024-byte grids.",
+        "80BADD": "Stage or scene directory index.",
+        "80BAE5": "X = three times that byte, with no range check.",
+        "80BAE8": "Word offset zero selects the first grid and first set of expanded scene words."
+      }
+    },
+    {
+      "at": "80BB08",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Only the first layer writes collision and foreground map pointers. The layout, scene and block setup at $80:BAEA..$80:BB07 is already indexed in x1-stage-variant.",
+      "notes": {
+        "80BB08": "Foreground map base word.",
+        "80BB0E": "Collision base word.",
+        "80BB19": "Commit foreground map bank.",
+        "80BB1F": "Commit collision bank.",
+        "80BB22": "Expand. The callee returns M16/X16."
+      }
+    },
+    {
+      "at": "80BB25",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the foreground substitution and construct all four background pointers.",
+      "notes": {
+        "80BB25": "No corresponding call follows the second pass.",
+        "80BB2A": "Recompute the same index after the expansion has consumed X.",
+        "80BB32": "X = 3 × selector, still a byte.",
+        "80BB35": "Advance from offset zero to one.",
+        "80BB37": "Now select the second word in each destination table.",
+        "80BB39": "Compressed layout, low word.",
+        "80BB41": "Bank to $12. The following byte at $13 is incidental.",
+        "80BB43": "Scene directory, low word.",
+        "80BB4B": "Copy bank and one adjacent byte.",
+        "80BB4D": "Block directory, low word.",
+        "80BB55": "The fourth byte is outside the long pointer.",
+        "80BB57": "Distinct background map directory at $86:909C + X.",
+        "80BB5A": "Store the word without changing $0B95..$0B97.",
+        "80BB5F": "Read only the required bank byte.",
+        "80BB65": "Expand at $7E:EC00 and $7E:A600 via offsets $0400 and $8600 in $86:8D1C and $86:8D20 indexed by two. Returns M16/X16."
+      }
+    },
+    {
+      "at": "80BB68",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore status after expansion.",
+      "notes": {
+        "80BB68": "Restore all original flags, including C, V, N, Z, M and X. Byte index mode truncates both indices."
+      }
+    },
+    {
+      "at": "80BB69",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Observed caller widths.",
+      "notes": {
+        "80BB69": "A, X and Y are scratch. For row $24 the background count is three, B:A is $0180, X is zero and Y is $80. D and DBR survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Raw directory row. Temporary selectors are restored by their own callers.",
+      "refs": [
+        "809624",
+        "809630",
+        "80A6A6",
+        "80A897",
+        "80AC24",
+        "80AC30",
+        "80BB2A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B92",
+      "size": 3,
+      "meaning": "Long collision base for the foreground.",
+      "refs": [
+        "80BB11",
+        "80BB1F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B95",
+      "size": 3,
+      "meaning": "Long foreground map pointer. Survives the second pass.",
+      "refs": [
+        "80BB0B",
+        "80BB19"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B98",
+      "size": 3,
+      "meaning": "Long background map pointer used by $80:BAA0. The two layers can select different arrays of eight-byte definitions.",
+      "refs": [
+        "80BB5A",
+        "80BB62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D7",
+      "size": 2,
+      "meaning": "Loader word selecting destinations. Zero for foreground, two for background on return.",
+      "refs": [
+        "80BAE8",
+        "80BB35",
+        "80BB37"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 3,
+      "meaning": "Compressed layout before expansion. Replaced by the $7E:F000 staging pointer during decoding.",
+      "refs": [
+        "80BB3C",
+        "80BB41",
+        "80BB65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0018",
+      "size": 3,
+      "meaning": "Background scene records, $80 bytes each.",
+      "refs": [
+        "80BB46",
+        "80BB4B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0020",
+      "size": 3,
+      "meaning": "Background blocks, eight bytes each.",
+      "refs": [
+        "80BB50",
+        "80BB55"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809628",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "809627",
+      "meaning": "Temporary index + 13."
+    },
+    {
+      "at": "809E01",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "809E00",
+      "meaning": "Ordinary stage."
+    },
+    {
+      "at": "80A6AA",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80A6A9",
+      "meaning": "Fixed row $23."
+    },
+    {
+      "at": "80A89B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80A89A",
+      "meaning": "Fixed row $24."
+    },
+    {
+      "at": "80AC28",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80AC27",
+      "meaning": "Temporary index + 26."
+    },
+    {
+      "at": "80BB66",
+      "width": 2,
+      "bank": "80",
+      "target": "80BB6A",
+      "use": "80BB65",
+      "meaning": "Expand the second layer."
+    },
+    {
+      "at": "80BB09",
+      "width": 2,
+      "bank": "86",
+      "target": "868E71",
+      "use": "80BB08",
+      "meaning": "Foreground map directory. Stride three."
+    },
+    {
+      "at": "868E71",
+      "width": 3,
+      "target": "998000",
+      "use": "80BB08",
+      "meaning": "Foreground map for row $00."
+    },
+    {
+      "at": "868E98",
+      "width": 3,
+      "target": "98E398",
+      "use": "80BB08",
+      "meaning": "Foreground map for row $0D."
+    },
+    {
+      "at": "868EDD",
+      "width": 3,
+      "target": "95B230",
+      "use": "80BB08",
+      "meaning": "Foreground map for row $24."
+    },
+    {
+      "at": "80BB0F",
+      "width": 2,
+      "bank": "86",
+      "target": "868EE0",
+      "use": "80BB0E",
+      "meaning": "Collision directory. Stride three."
+    },
+    {
+      "at": "868EE0",
+      "width": 3,
+      "target": "95E1E1",
+      "use": "80BB0E",
+      "meaning": "Collision for row $00."
+    },
+    {
+      "at": "868F07",
+      "width": 3,
+      "target": "95DEBC",
+      "use": "80BB0E",
+      "meaning": "Collision for row $0D."
+    },
+    {
+      "at": "868F4C",
+      "width": 3,
+      "target": "95F41B",
+      "use": "80BB0E",
+      "meaning": "Collision for row $24."
+    },
+    {
+      "at": "80BB3A",
+      "width": 2,
+      "bank": "86",
+      "target": "868F4F",
+      "use": "80BB39",
+      "meaning": "Background layout directory. Stride three."
+    },
+    {
+      "at": "868F4F",
+      "width": 3,
+      "target": "928152",
+      "use": "80BB39",
+      "meaning": "Background layout for row $00."
+    },
+    {
+      "at": "868F76",
+      "width": 3,
+      "target": "928038",
+      "use": "80BB39",
+      "meaning": "Background layout for row $0D."
+    },
+    {
+      "at": "868FBB",
+      "width": 3,
+      "target": "928374",
+      "use": "80BB39",
+      "meaning": "Background layout for row $24."
+    },
+    {
+      "at": "80BB44",
+      "width": 2,
+      "bank": "86",
+      "target": "868FBE",
+      "use": "80BB43",
+      "meaning": "Background scenes directory. Stride three."
+    },
+    {
+      "at": "868FBE",
+      "width": 3,
+      "target": "938000",
+      "use": "80BB43",
+      "meaning": "Background scenes for row $00."
+    },
+    {
+      "at": "868FE5",
+      "width": 3,
+      "target": "92AE80",
+      "use": "80BB43",
+      "meaning": "Background scenes for row $0D."
+    },
+    {
+      "at": "86902A",
+      "width": 3,
+      "target": "92FE80",
+      "use": "80BB43",
+      "meaning": "Background scenes for row $24."
+    },
+    {
+      "at": "80BB4E",
+      "width": 2,
+      "bank": "86",
+      "target": "86902D",
+      "use": "80BB4D",
+      "meaning": "Background blocks directory. Stride three."
+    },
+    {
+      "at": "86902D",
+      "width": 3,
+      "target": "96CF78",
+      "use": "80BB4D",
+      "meaning": "Background blocks for row $00."
+    },
+    {
+      "at": "869054",
+      "width": 3,
+      "target": "969418",
+      "use": "80BB4D",
+      "meaning": "Background blocks for row $0D."
+    },
+    {
+      "at": "869099",
+      "width": 3,
+      "target": "96E280",
+      "use": "80BB4D",
+      "meaning": "Background blocks for row $24."
+    },
+    {
+      "at": "80BB58",
+      "width": 2,
+      "bank": "86",
+      "target": "86909C",
+      "use": "80BB57",
+      "meaning": "Background map directory. Stride three."
+    },
+    {
+      "at": "86909C",
+      "width": 3,
+      "target": "998000",
+      "use": "80BB57",
+      "meaning": "Background map for row $00."
+    },
+    {
+      "at": "8690C3",
+      "width": 3,
+      "target": "988000",
+      "use": "80BB57",
+      "meaning": "Background map for row $0D."
+    },
+    {
+      "at": "869108",
+      "width": 3,
+      "target": "99E418",
+      "use": "80BB57",
+      "meaning": "Background map for row $24."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check both pointer sets for every raw row at entry to the expansion helper. Then run the entire loader for $24 without hooks. Expect $95:B230 at $0B95, $99:E418 at $0B98, the background layout staged at $7E:F000 and the incoming flags restored.",
+    "MMXCore.LoadBackground updates pLayout, pScenes and pBlocks but retains pMaps from LoadLevel. Both the ROM compatibility loader and the exporter use pMaps. The retained value agrees for rows $00..$0C. Confirm whether any managed scene uses $0D or $24 and needs its separate background map before treating this as a visible discrepancy.",
+    "The X2 pair at $86:89D5 and $86:8C00 also differs on rows $0D and $24. The X3 pair at $86:8B00 and $86:8D2B matches for all 37 raw rows. X3 uses its own selector remapping in x3-stage-variant. Pointer agreement alone does not establish which rows are reachable or how individual maps appear."
+  ]
+}

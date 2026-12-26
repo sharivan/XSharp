@@ -1,0 +1,301 @@
+{
+  "id": "x3-shared-039ada",
+  "game": "X3",
+  "title": "Air punch preserves facing and can keep a live weapon on landing",
+  "summary": "$03:9ADA (headerless file offset $019ADA). The script setup and allocator are described in x3-pool-f7a8-19. This traces the rest of action $0C through steering, the end marker and both ways out. The owner can enter landing even though the weapon pass still finds its previous active marker. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-shared-0399b0.md",
+    "docs/parity/native-code/x3/x3-shared-039d79.md",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "03A2B6",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Selection before the first dispatch.",
+      "notes": {
+        "03A2B6": "Read the model supplied by the mounted slot. Bit one selects the separate ranged path.",
+        "03A2BE": "Change the action and clear the step. No allocation occurs on this visit."
+      }
+    },
+    {
+      "at": "039ADA",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First visit versus steady state.",
+      "notes": {
+        "039ADC": "A nonzero step reuses the existing script.",
+        "039ADE": "Commit step one before requesting any slot.",
+        "039AE2": "Nine 64-byte records. The first whose state word is zero wins.",
+        "039AE6": "Success $1A, exhaustion two. Both continue to the same selector.",
+        "039AEE": "The new script has a marker even on failure.",
+        "039AF2": "Begin the terrain union with the first contact byte."
+      }
+    },
+    {
+      "at": "039AF4",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Support precedes every gate.",
+      "notes": {
+        "039AF6": "Bit two in either byte selects landing.",
+        "039AFC": "The action resets to $0A step zero but the marker stays live until a later update."
+      }
+    },
+    {
+      "at": "039AFF",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Air control without a facing update.",
+      "notes": {
+        "039B03": "This inhibition path skips even the marker exit. Only the script advances.",
+        "039B05": "The load has no test. The steering helper immediately replaces A, so +$4C bit two is not a second gate here.",
+        "039B07": "Begin at zero X velocity. Steering can provide a new signed word.",
+        "039B14": "A ceiling hit cancels velocity for either sign.",
+        "039B18": "Already descending without a ceiling hit skips the Jump test.",
+        "039B1E": "A held Jump preserves a nonnegative upward velocity.",
+        "039B20": "Clear both bytes before applying gravity."
+      }
+    },
+    {
+      "at": "039B24",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Exit to occupied fall.",
+      "notes": {
+        "039B26": "A marker written later on this visit is visible here only on the next one.",
+        "039B28": "This X value is overwritten before being used.",
+        "039B2C": "OR bit four into the motion flags. The fall initializer can retain the ongoing vertical motion.",
+        "039B30": "Store $18 and zero the step without applying gravity. Return with X=$18 and Z clear from LDX."
+      }
+    },
+    {
+      "at": "039B35",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Vertical cap and common advance.",
+      "notes": {
+        "039B37": "M16 upward-positive cap of -1408 subpixels.",
+        "039B3C": "BMI uses N of the wrapped subtraction, with no signed-overflow correction.",
+        "039B42": "Gravity comes after the cap. With $0040 acceleration the downward magnitude can reach $05C0.",
+        "039B46": "The early inhibited route also arrives in M8."
+      }
+    },
+    {
+      "at": "03A371",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Velocity sign from the held word alone.",
+      "notes": {
+        "03A373": "00 neutral, 01 Right, 10 Left, 11 also negative.",
+        "03A375": "The caller has already cleared both bytes. Here X remains untouched.",
+        "03A37A": "Read the full magnitude with M16 while X stays narrow.",
+        "03A37E": "Only the exact index one keeps its sign. This routine does not consult or write facing.",
+        "03A383": "Increment the complement to negate modulo 65536.",
+        "03A388": "Return M8. Neutral leaves A low zero and Z set. Other inputs leave X equal to the masked direction and N/Z from the chosen word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039ADA"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one skips movement while the script continues.",
+      "refs": [
+        "039AFF",
+        "039B03"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven requests fall. Bit six and the intermediate stage bits are consumed by the weapon sweep.",
+      "refs": [
+        "039B24",
+        "039B46"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. Clear both bytes on each enabled dispatch.",
+      "refs": [
+        "039B07",
+        "039B09",
+        "03A384"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive vertical velocity. The sign test uses its high byte.",
+      "refs": [
+        "039B16",
+        "039B20",
+        "039B22",
+        "039B3A",
+        "039B3E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Union of terrain bytes. Four is support and eight is a ceiling.",
+      "refs": [
+        "039AF2",
+        "039AF4",
+        "039B0E",
+        "039B10"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Unsigned speed magnitude, $0130 in the ordinary leap.",
+      "refs": [
+        "03A37A"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held high byte. Directions in the low pair, Jump in the high bit.",
+      "refs": [
+        "039B1A",
+        "03A371"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit four signals the occupied fall to retain the previous impulse.",
+      "refs": [
+        "039B05",
+        "039B2C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Transient incremented allocator result, reset by $00:D973 on the next scheduled visit.",
+      "refs": [
+        "039AE6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039522",
+      "width": 2,
+      "bank": "03",
+      "target": "039ADA",
+      "use": "0394EA",
+      "meaning": "Airborne melee action."
+    },
+    {
+      "at": "039AE3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5D4",
+      "use": "039AE2",
+      "meaning": "Request ID $19 using the shared weapon allocator."
+    },
+    {
+      "at": "039AEC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039AEB",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039AEF",
+      "width": 3,
+      "target": "04B967",
+      "use": "039AEE",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039AFD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039AFC",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039B0C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A371",
+      "use": "039B0B",
+      "meaning": "Set the horizontal speed without changing facing."
+    },
+    {
+      "at": "039B43",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "039B42",
+      "meaning": "Apply acceleration and integrate both axes."
+    },
+    {
+      "at": "039B47",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039B46",
+      "meaning": "Advance the current vehicle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_strikes.py starts a mounted Chimera on the original stage 7 foreground using supplied input. From idle visit one hold Jump, pulsing Shot on ten. The action queues at ten with Y velocity +1363. Visits 11–28 integrate X by 0, +304, -304 or -304 subpixels for neutral, Right, Left or both. Facing remains right. Markers $40, $50 and $60 cover 11–12, 13–15 and 16–21. Slot $10D8 follows with descriptors $BB0A, $BB0E and $BB12, then releases at 22. The negative marker on 28 selects fall on 29 with velocity +211. Visit 30 still moves upward 147 subpixels.",
+    "Capacity. Occupy the first eight state words with $0100 before the first action visit and $12D8 follows normally. Occupy all nine and the marker advances without a hitbox. Freeing $10D8 on visit 12 produces no retry.",
+    "Landing case in chimera_punches. Hold Jump only through ten and Left from ten. Support arrives after the visit 13 integration. On 14 the owner enters landing with marker $50. A fresh synthetic receiver centered 32 pixels right and two down with response row $10 and descriptor $EAC7 takes five HP through $04:CB74 on either 13 or 14 in separate trials. On 15 the slot releases and the same test leaves all 17 HP. This isolates the receiver after the early weapon pass. It does not place an enemy at that location in the level.",
+    "XSharp. ChimeraRideArmor.UpdatePunch checks Right before Left. Verify platform mapping before using simultaneous directions as a parity case. Enter(Landing) calls SelectPunch, whose release can remove the last active strike at the transition. Compare the separate early-landing trace against the engine collision order. PunchStage agrees with the eleven active updates in the uninterrupted air sequence."
+  ]
+}

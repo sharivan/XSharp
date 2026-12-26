@@ -1,0 +1,407 @@
+{
+  "id": "x2-shared-2ffb93",
+  "title": "Zero part flags, approach and three launch markers in the fixed scene",
+  "game": "X2",
+  "summary": "Entry `$2F:FB93` at file offset `$17FB93` in the unheadered image. The unconditional $00:A76A call supplies D=$0D18. DBR=$06, M8/X8 and binary arithmetic. The first visit sets integer position (320,128), horizontal speed -4 and selector six on sheet $3A. Subsequent visits use +$02 as a program-bank byte displacement. After moving below integer X=40 both followers switch off and selector three starts. Three marker handlers use different comparisons after animation advancement. The first two test bit six, the third rejects negative values before requiring exact equality with $40. The third handler persists until a negative marker selects state eight. Every initialized visit ends in the smaller draw gate. The first visit returns through the animation setter.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_shared_services.py",
+    "XSharpShared/Engine/Players/X2/NativeAnimation.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "With zero initial fractions the approach reaches X=40 on visit 71 and 36 on visit 72. Relative to selection of script three as visit one, launches occur at 13, 40 and 60 and the return to selector zero at 94. The integrated counters are 84, 111, 131 and 165. The attack at $29:BE7D gives the same relative numbers by testing before advance but advancing on its initial visit. The separate $29:C249 path uses 14, 41 and 61. Those paths request allocated projectiles. This path increments fixed records directly.",
+    "Forced flags $41 and $C0 activate the first two handlers, while neither fires the third. An injected $FF active byte wraps to zero even though the global count advances. Repeating an exact $40 in the third state could issue another request. With the tested real script its marker lasts only one visit. No scheduler or external pause was injected.",
+    "CampaignContext.ZeroParts can supply the three bits. Only mask seven selects attribute $30. A pause menu projection can hide an incomplete set. NativeAnimation.Advance separates selection and ticking but its Script switch and BusterAnimationData lack this sheet. Observe the live transfer into this scene before assigning a narrative outcome to either attribute."
+  ],
+  "blocks": [
+    {
+      "at": "2FFB93",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Primary initialization and inventory test.",
+      "notes": {
+        "2FFB93": "A nonzero initialization byte enters the local table.",
+        "2FFB97": "Use word position and velocity writes, keeping byte indexes.",
+        "2FFB99": "Start outside the right edge.",
+        "2FFBA3": "Signed 8.8 velocity is minus four.",
+        "2FFBAA": "Return to byte registers.",
+        "2FFBAE": "Sheet $3A points at $2F:E489 via $2F:A0AE, as in x2-shared-29c7a7.",
+        "2FFBB2": "Read head, body and legs bytes before intersection.",
+        "2FFBBB": "Keep X=$30 only when all three sign bits are set.",
+        "2FFBBD": "Every other mask selects $32.",
+        "2FFBC5": "Mark initialized.",
+        "2FFBC7": "Zero selects the approach.",
+        "2FFBCB": "Select script six and return long without moving."
+      }
+    },
+    {
+      "at": "2FFBCF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialized visit.",
+      "notes": {
+        "2FFBCF": "Five word entries addressed by byte offset.",
+        "2FFBD1": "Call one handler with a short return.",
+        "2FFBD4": "Tail to the draw window even on state changes."
+      }
+    },
+    {
+      "at": "2FFBE2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing X.",
+      "notes": {
+        "2FFBE2": "Advance script six.",
+        "2FFBE6": "Add signed horizontal velocity to the position including its fraction.",
+        "2FFBEE": "Compare the resulting integer word with 40.",
+        "2FFBF3": "M8 after SEP. Carry holds unsigned comparison result including equality.",
+        "2FFBF5": "Disable both followers before their turn.",
+        "2FFBFD": "Set attribute bit six while preserving the inventory variant.",
+        "2FFC01": "Select script three without advancing it here.",
+        "2FFC07": "Offset two waits for the first bit-six marker."
+      }
+    },
+    {
+      "at": "2FFC0A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Launch variant 0 on bit six.",
+      "notes": {
+        "2FFC0A": "Advance the animation before checking the new flags.",
+        "2FFC0E": "BIT copies bit six to V.",
+        "2FFC10": "Return immediately if V is clear.",
+        "2FFC14": "Submit a spatial request with A=$75 using primary X.",
+        "2FFC18": "Increment the active byte in fixed slot $0D98.",
+        "2FFC1E": "Raise the count after writing the variant.",
+        "2FFC23": "Advance the state by two."
+      }
+    },
+    {
+      "at": "2FFC26",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Launch variant 1 on bit six.",
+      "notes": {
+        "2FFC26": "Advance the animation before checking the new flags.",
+        "2FFC2A": "BIT copies bit six to V.",
+        "2FFC2C": "Return immediately if V is clear.",
+        "2FFC30": "Submit a spatial request with A=$75 using primary X.",
+        "2FFC34": "Increment the active byte in fixed slot $0DD8.",
+        "2FFC3C": "Raise the count after writing the variant.",
+        "2FFC41": "Advance the state by two."
+      }
+    },
+    {
+      "at": "2FFC44",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Third marker has a different predicate.",
+      "notes": {
+        "2FFC44": "Advance before loading flags.",
+        "2FFC4A": "A negative byte wins even if bit six is set.",
+        "2FFC4E": "Only $40 proceeds.",
+        "2FFC52": "Submit spatial command $76 at the unchanged X.",
+        "2FFC56": "Enable the third launch slot by increment.",
+        "2FFC5B": "Use variant two.",
+        "2FFC5E": "Increment the count but retain state six."
+      }
+    },
+    {
+      "at": "2FFC62",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Negative marker or ordinary fallthrough return.",
+      "notes": {
+        "2FFC62": "Select the persistent last state.",
+        "2FFC68": "Set selector zero.",
+        "2FFC6C": "The nonnegative mismatch also returns here."
+      }
+    },
+    {
+      "at": "2FFC6D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final state.",
+      "notes": {
+        "2FFC6D": "Advance the new script. No local exit condition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Primary D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Initialization byte and active table offset.",
+      "refs": [
+        "2FFB93",
+        "2FFBC5",
+        "2FFBC7",
+        "2FFBCF",
+        "2FFC07",
+        "2FFC23",
+        "2FFC41",
+        "2FFC64"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized to 320 and compared after movement.",
+      "refs": [
+        "2FFB9C",
+        "2FFBE6",
+        "2FFBEC"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y fixed at 128 in this sequence.",
+      "refs": [
+        "2FFBA1"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward signed 8.8 speeds.",
+      "refs": [
+        "2FFBA6",
+        "2FFBA8",
+        "2FFBE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Recovered part flags. The sign of the three-byte AND selects the attribute.",
+      "refs": [
+        "2FFBB2",
+        "2FFBB5",
+        "2FFBB8",
+        "2FFBBB"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Inventory-dependent attribute, then bit six set. Second byte cleared.",
+      "refs": [
+        "2FFBBF",
+        "2FFBC1",
+        "2FFBFD"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags consumed via BIT or LDA.",
+      "refs": [
+        "2FFC0E",
+        "2FFC2A",
+        "2FFC48"
+      ]
+    },
+    {
+      "base": "Primary D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation sheet $3A.",
+      "refs": [
+        "2FFBAE",
+        "2FFBCB",
+        "2FFC01",
+        "2FFC68"
+      ]
+    },
+    {
+      "base": "Fixed slots from $0D98 stride $40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation increments. No search or capacity test.",
+      "refs": [
+        "2FFC18",
+        "2FFC34",
+        "2FFC56"
+      ]
+    },
+    {
+      "base": "Fixed slots from $0D98 stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant 0, 1 or 2 for the next call in this same pass.",
+      "refs": [
+        "2FFC1B",
+        "2FFC39",
+        "2FFC5B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Launch count visible to the next iteration.",
+      "refs": [
+        "2FFC1E",
+        "2FFC3C",
+        "2FFC5E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFBD8",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFBE2",
+      "use": "2FFBD1",
+      "meaning": "Approach."
+    },
+    {
+      "at": "2FFBDA",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFC0A",
+      "use": "2FFBD1",
+      "meaning": "Launch zero."
+    },
+    {
+      "at": "2FFBDC",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFC26",
+      "use": "2FFBD1",
+      "meaning": "Launch one."
+    },
+    {
+      "at": "2FFBDE",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFC44",
+      "use": "2FFBD1",
+      "meaning": "Launch two or finish."
+    },
+    {
+      "at": "2FFBE0",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFC6D",
+      "use": "2FFBD1",
+      "meaning": "Maintain final script."
+    },
+    {
+      "at": "2FFBCC",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFBCB",
+      "meaning": "Select script six and return long without moving."
+    },
+    {
+      "at": "2FFBD5",
+      "width": 3,
+      "target": "00D859",
+      "use": "2FFBD4",
+      "meaning": "Tail to the draw window even on state changes."
+    },
+    {
+      "at": "2FFBE3",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFBE2",
+      "meaning": "Advance script six."
+    },
+    {
+      "at": "2FFBE7",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2FFBE6",
+      "meaning": "Add signed horizontal velocity to the position including its fraction."
+    },
+    {
+      "at": "2FFC02",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFC01",
+      "meaning": "Select script three without advancing it here."
+    },
+    {
+      "at": "2FFC0B",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFC0A",
+      "meaning": "Advance the animation before checking the new flags."
+    },
+    {
+      "at": "2FFC15",
+      "width": 3,
+      "target": "00851E",
+      "use": "2FFC14",
+      "meaning": "Submit a spatial request with A=$75 using primary X."
+    },
+    {
+      "at": "2FFC27",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFC26",
+      "meaning": "Advance the animation before checking the new flags."
+    },
+    {
+      "at": "2FFC31",
+      "width": 3,
+      "target": "00851E",
+      "use": "2FFC30",
+      "meaning": "Submit a spatial request with A=$75 using primary X."
+    },
+    {
+      "at": "2FFC45",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFC44",
+      "meaning": "Advance before loading flags."
+    },
+    {
+      "at": "2FFC53",
+      "width": 3,
+      "target": "00851E",
+      "use": "2FFC52",
+      "meaning": "Submit spatial command $76 at the unchanged X."
+    },
+    {
+      "at": "2FFC69",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFC68",
+      "meaning": "Set selector zero."
+    },
+    {
+      "at": "2FFC6E",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFC6D",
+      "meaning": "Advance the new script. No local exit condition."
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "id": "x2-shared-03924f",
+  "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+  "game": "X2",
+  "summary": "Entry `$03:924F` at file offset `$01924F` in the unheadered image. This continuation follows the wide heading step, Cx4 command $22, alternate-buffer copy and HDMA enable at $03:9233. D addresses subtype-one part $2A, DBR=$06, binary arithmetic, A and indices eight bits. The branch at $03:9252 gates both the periodic command and the entire acquisition test. For ordinary camera positions the part origin must be inside (cameraX,cameraX+256] and (cameraY,cameraY+224]. A visible visit can request Cx4 command $1F with X input partX+23−playerX and Y input playerY−partY−21. For a result under 256, acquisition accepts (heading−16,heading+16].",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-shared-03963f.md",
+    "docs/parity/native-code/x2/x2-shared-039671.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerPart.cs",
+    "XSharp.Tests/SeaCanthllerSearchlightTests.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/test_x2_bank03_sea_canthller.py"
+  ],
+  "gaps": [
+    "The two public fixture segments reproduce all 976 pre-action phase, heading, turn and reversal samples without reseeding the child state. The CPU test uses X2Cx4Geometry.Heading as a controlled response, intercepts the already tested buffer copy and ordinary command sink, and matches the supplied cues, hits, next commands and draw counts. There are 470 angular requests and two acquisitions. These traces alone cannot test acquisition outside the visible window.",
+    "The camera regression uses part (400,400), player (523,463), an initial reset and one sweep at tick zero. At relative X=0, Y=100 the native code keeps phase two at heading 223 and skips the angular request. At X=1 it requests aim, accepts the controlled result 224, enters phase four, sets heading 32 and issues parent command $40. Repeat at X=256 and 257 and Y=0, 1, 224 and 225. For the mirrored case warm up 191 active sweeps with player (323,379) then test player (323,463) at heading 32 and aim 32. The accepted direction is then −2 from heading 224.",
+    "SeaCanthllerSearchlightControl.Advance applies the camera predicate to the sweep cue and still evaluates WithinAim outside that area. Restrict new locks after the wide draw setup. The narrow path at $03:9331 has no equivalent camera gate. The probe does not emulate the Cx4 calculation or final color output. The direct angle edge tests supply the returned word explicitly."
+  ],
+  "blocks": [
+    {
+      "at": "03924F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Post-draw camera gate.",
+      "notes": {
+        "03924F": "Test the part center against the camera references.",
+        "039252": "A miss returns before the periodic cue and the angular sample.",
+        "039257": "On visible visits test the low seven frame bits.",
+        "03925D": "Submit CPU command $73 on residue zero.",
+        "039261": "Sample the player angle regardless of whether the cue was sent.",
+        "039264": "Z set selects capture."
+      }
+    },
+    {
+      "at": "039267",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Commit acquisition and save color state.",
+      "notes": {
+        "039269": "Default to heading 224 and turn −2 for a player to the left.",
+        "039274": "Use the two integer X coordinates without the aim offset.",
+        "039278": "Carry clear keeps the default pair.",
+        "03927C": "Equality or greater selects heading 32 and turn +2.",
+        "039282": "Reset reversal count even if the wide pass had already bounced.",
+        "039287": "Copy three color bytes into the shared backup.",
+        "039298": "Set the live triplet to $FF, $FF, zero.",
+        "0392A5": "Index the parent with the complete link word.",
+        "0392A7": "Write parent command $40.",
+        "0392AE": "Enter narrow phase four without executing it this visit."
+      }
+    },
+    {
+      "at": "0394E6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera comparisons use unsigned carry on 16-bit values.",
+      "notes": {
+        "0394ED": "The left edge is excluded, including equality.",
+        "0394F0": "Add 256 to camera X as a word.",
+        "0394F5": "The right edge is included.",
+        "0394FC": "The top edge is excluded.",
+        "0394FF": "Add 224 to camera Y.",
+        "039504": "The bottom edge is included.",
+        "039506": "Return via the shared Z-set path."
+      }
+    },
+    {
+      "at": "039508",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Wide angular interval.",
+      "notes": {
+        "03950A": "Issue the common Cx4 aim request.",
+        "03950F": "Read the result as a word.",
+        "039515": "Reject every value at least 256 before writing the byte scratch.",
+        "039519": "Retain the accepted low byte for both comparisons.",
+        "039520": "Subtract sixteen from the updated heading.",
+        "039524": "Equality with the lower bound fails.",
+        "039527": "Add 32 to reach the upper bound.",
+        "03952B": "Equality with the upper bound succeeds.",
+        "03952D": "Use Z as the answer, independently of the carry comparisons."
+      }
+    },
+    {
+      "at": "039559",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successful comparison.",
+      "notes": {
+        "039559": "Explicitly set Z and restore byte A."
+      }
+    },
+    {
+      "at": "03955C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared rejection for word and byte paths.",
+      "notes": {
+        "03955C": "Normalize A after short-circuit failure.",
+        "03955E": "Clear Z explicitly."
+      }
+    },
+    {
+      "at": "039596",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Assemble the two command inputs with zero extension bytes.",
+      "notes": {
+        "03959D": "Aim X uses the same +23 offset as the drawn origin.",
+        "0395A1": "Subtract integer player X.",
+        "0395A4": "Write the low word, allowing modular negative values.",
+        "0395AB": "Subtract part Y from player Y.",
+        "0395AE": "Subtract 21. The drawing request uses part Y+24.",
+        "0395B1": "Write the low Y word.",
+        "0395B6": "Clear both third bytes, even for a negative low word.",
+        "0395BC": "Select mode two.",
+        "0395C0": "Send command $1F through the relocated service. The caller reads $7F86."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Narrow phase selection.",
+      "refs": [
+        "0392AE"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Integer part X before applying the separate aim offset.",
+      "refs": [
+        "039274",
+        "0394EB",
+        "0394F3",
+        "03959A"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Integer part Y.",
+      "refs": [
+        "0394FA",
+        "039502",
+        "0395AB"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$1E",
+      "size": 2,
+      "meaning": "Turn and heading initialized from the player side.",
+      "refs": [
+        "039269",
+        "03926D",
+        "03927C",
+        "039280",
+        "03951B"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$33",
+      "size": 2,
+      "meaning": "Link to the parent.",
+      "refs": [
+        "0392A5"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$37",
+      "size": 1,
+      "meaning": "Reversal count reset on acquisition.",
+      "refs": [
+        "039282"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$38",
+      "size": 1,
+      "meaning": "Scratch holds only an angle accepted by the word bound.",
+      "refs": [
+        "039519",
+        "039522",
+        "039529"
+      ]
+    },
+    {
+      "base": "Body type 3 ID $29",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Command $40 for a new lock.",
+      "refs": [
+        "0392A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Live color-control triplet.",
+      "refs": [
+        "039284",
+        "03928A",
+        "039290",
+        "039298",
+        "03929B",
+        "03929E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low seven bits govern the wide sweep command.",
+      "refs": [
+        "039254"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X, used differently for aim and initial heading.",
+      "refs": [
+        "039271",
+        "0395A1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y for aim.",
+      "refs": [
+        "0395A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X in pixels.",
+      "refs": [
+        "0394E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y in pixels.",
+      "refs": [
+        "0394F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 3,
+      "meaning": "Saved triplet for later shutdown or release.",
+      "refs": [
+        "039287",
+        "03928D",
+        "039293"
+      ]
+    },
+    {
+      "base": "Cx4 ports",
+      "offset": "$7F80",
+      "size": 6,
+      "meaning": "Two low words with their third bytes cleared.",
+      "refs": [
+        "0395A4",
+        "0395B1",
+        "0395B6",
+        "0395B9"
+      ]
+    },
+    {
+      "base": "Cx4 ports",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Returned angle consumed as an unsigned word.",
+      "refs": [
+        "03950F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039250",
+      "width": 2,
+      "bank": "03",
+      "target": "0394E6",
+      "use": "03924F",
+      "meaning": "Test the part center against the camera references."
+    },
+    {
+      "at": "03925E",
+      "width": 3,
+      "target": "00851E",
+      "use": "03925D",
+      "meaning": "Submit CPU command $73 on residue zero."
+    },
+    {
+      "at": "039262",
+      "width": 2,
+      "bank": "03",
+      "target": "039508",
+      "use": "039261",
+      "meaning": "Sample the player angle regardless of whether the cue was sent."
+    },
+    {
+      "at": "03950B",
+      "width": 2,
+      "bank": "03",
+      "target": "039596",
+      "use": "03950A",
+      "meaning": "Issue the common Cx4 aim request."
+    },
+    {
+      "at": "0395C1",
+      "width": 3,
+      "target": "7E2683",
+      "use": "0395C0",
+      "meaning": "Send command $1F through the relocated service. The caller reads $7F86."
+    }
+  ]
+}

@@ -1,5 +1,127 @@
 # Reverse engineering coverage
 
+<!-- native-review-coverage:begin -->
+## Current audit of the three USA revisions
+
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. See the [engine findings](parity/cloud-reviews/engine-findings.md) for controlled comparisons with the C# implementation. Use the [bank breakdown](parity/cloud-reviews/banks.md), [unexplained intervals](parity/cloud-reviews/gaps.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. Compare the [initial staging requests](parity/native-stage-jobs/README.md) with the [dynamic background study](parity/native-tile-programs/README.md) for tile transfer queues and checkpoint state. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The [title input study](parity/native-attract-inputs/README.md) distinguishes controller visits from elapsed scene frames. The [dialogue inventory](parity/native-dialogue-programs/README.md) links the message readers to their inputs and waits. See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 caller schedule and isolated X3 reader. The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue writers to CPU port writes and referenced records. The dated audits below this section are historical snapshots.
+
+### Verified offsets
+
+Deltas use the 961 reviews at `6296622899fc`. The documentation column counts the union of hashed ranges in tracked XSharp reports. Local evidence adds test assertions, source receipts and catalog code. Each file offset counts once per image, including mirrored and relocated code. Counts include tables and can overlap the instruction subset. A missing byte may belong to code, data, padding or media.
+
+| Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 1,572,864 | 1,478,846 | 94.022% | +1,283,905 | 1,481,615 | 94.199% | +1,280,400 |
+| X2 | 1,572,864 | 1,459,684 | 92.804% | +1,231,178 | 1,469,813 | 93.448% | +1,224,984 |
+| X3 | 2,097,152 | 1,918,326 | 91.473% | +1,686,120 | 1,920,724 | 91.587% | +1,685,324 |
+| Total | 5,242,880 | 4,856,856 | 92.637% | +4,201,203 | 4,872,152 | 92.929% | +4,190,708 |
+
+### Map and palette reads within the documented bytes
+
+The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outside the level layout inventory. The [palette study](parity/native-stage-palettes/README.md) checks selectors, lists and source rows across the three images. Requests include checkpoints and placed events. Each crossing starts with the package on the previous side of a line. A difference means that applying the CPU writes to this starting state leaves a different palette from the destination package. Starting conditions in an actual scene remain separate. Source ranges can overlap other studies.
+
+| Game | Auxiliary X1 bytes | Palette bytes | Lists | Requests | Transfers | Crossings | Differences |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 2,672 | 4,754 | 50 | 128 | 433 | 78 | 11 |
+| X2 | 0 | 5,346 | 62 | 180 | 563 | 116 | 18 |
+| X3 | 0 | 5,022 | 60 | 151 | 454 | 98 | 12 |
+| Total | 2,672 | 15,122 | 172 | 459 | 1,450 | 292 | 41 |
+
+### X1 stage 01 map writes and collision
+
+The [four-column cycle](parity/native-x1-stage01-columns/README.md) compares 559 dispatch visits and 1,016 contact probes. The 16 bytes at `$86:DE03` describe contact regions. The map offsets use a separate table. These counts cover a controlled cycle and the measured descriptors, without certifying a whole scene.
+
+### Actor initialization and palette cycles
+
+The [type 3 actor study](parity/native-actor-headers/README.md) counts placed events that reached the initializer in a controlled first visit. Header bytes also include direct tests of dispatch slots. A matching resource set supplies a possible mapping, not proof of its presence during play.
+
+The [palette cycles](parity/native-palette-cycles/README.md) cover type 1 ID `$33`. Counts include directory selectors without placements and the reads before a probe stopped. Both reports can overlap other documented ranges.
+
+| Game | Initializations | Event/set pairs | Distinct headers | Header bytes | Cycle events | Selectors | Cycle bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 441 | 871 | 78 | 156 | 28 | 30 | 3,788 |
+| X2 | 470 | 1,704 | 64 | 128 | 123 | 75 | 5,277 |
+| X3 | 506 | 993 | 65 | 325 | 189 | 104 | 6,776 |
+| Total | 1,417 | 3,568 | 207 | 609 | 340 | 209 | 15,841 |
+
+### HDMA sources within the documented bytes
+
+The [HDMA review](parity/native-hdma-tables/README.md) follows the producers, descriptors, staged data and channel enables. The counts cover distinct source bytes in this study. Other reports can describe the same bytes. A hardware request alone cannot establish the final on-screen color.
+
+| Game | Source ranges | Bytes |
+| --- | ---: | ---: |
+| X1 | 36 | 2,448 |
+| X2 | 2 | 80 |
+| X3 | 2 | 80 |
+| Total | 40 | 2,608 |
+
+### Staging streams within the documented bytes
+
+The [worker audit](parity/native-resource-streams/README.md) separates selectors, control and reference bytes, and opaque literal or shared values. The opaque bytes have verified source boundaries and positions in staging memory. Their eventual use on screen remains separate. These columns already contribute to the union above. Repeated selectors on X3 do not duplicate input bytes.
+
+| Game | Directory bytes | Control and reference bytes | Opaque input bytes |
+| --- | ---: | ---: | ---: |
+| X1 | 845 | 89,976 | 465,297 |
+| X2 | 825 | 241,209 | 204,821 |
+| X3 | 1,105 | 296,676 | 261,516 |
+| Total | 2,775 | 627,861 | 931,634 |
+
+### CPU transfer boundaries within the documented bytes
+
+The [port transfer audit](parity/native-port-transfers/README.md) verifies the source intervals of distinct streams and how their counts and destination fields are consumed. Opaque bytes have a checked location and length. No credit for their content or receiving processor behavior follows from these bounds. The totals above include each interval once.
+
+| Game | Directory bytes | Header bytes | Opaque payload bytes |
+| --- | ---: | ---: | ---: |
+| X1 | 219 | 556 | 100,411 |
+| X2 | 300 | 832 | 117,789 |
+| X3 | 300 | 792 | 105,079 |
+| Total | 819 | 2,180 | 323,279 |
+
+### Pose transfer requests within the documented bytes
+
+The [pose table inventory](parity/native-pose-programs/README.md) follows bounded relative words to request descriptors. Source intervals assume zero resource displacement. They include only mapped ROM inputs, with overlaps removed. Slots include repeated lists, empty lists and candidate tables awaiting caller evidence. An isolated queue result leaves rendering and scene reachability open.
+
+| Game | Tables | With example store | Slots | Control bytes | Opaque ROM bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 36 | 20 | 719 | 3,563 | 75,840 |
+| X2 | 47 | 27 | 762 | 4,552 | 148,512 |
+| X3 | 42 | 27 | 1,314 | 8,286 | 297,568 |
+| Total | 125 | 74 | 2,795 | 16,401 | 521,920 |
+
+The [timed animation graphs](parity/native-animation-graph/README.md) distinguish aliased selectors from distinct rows. Ticks sum a full countdown per unique row, including the 256 visits required by a zero duration. Open edges stop before an overlapping field or an address outside the ROM window. Which selectors run during a particular scene remains a separate question.
+
+| Game | Groups | Group and selector pairs | Starts | Rows | Ticks | Open edges |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 176 | 1,631 | 1,194 | 4,518 | 42,445 | 1 |
+| X2 | 182 | 2,432 | 1,597 | 5,038 | 46,052 | 1 |
+| X3 | 215 | 2,892 | 1,690 | 5,774 | 149,073 | 1 |
+| Total | 573 | 6,955 | 4,481 | 15,330 | 237,570 | 3 |
+
+### Semantic review
+
+Reviews connect decoded control flow to the fields and pointers it consumes. A field can have several descriptions. The two counts for direct targets use the runtime destination of a JSR, JSL, JMP or JML found in reviewed code. A listing at an entry can still have open questions. Additional reviews may expose new targets. There is no established denominator for semantic coverage across a whole game.
+
+| Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 467 | 83,477 | 188,610 | 10,761 | 10,787 | 1,845 | 2 |
+| X2 | 578 | 96,117 | 218,392 | 12,524 | 11,211 | 1,812 | 4 |
+| X3 | 498 | 96,813 | 217,717 | 12,619 | 10,513 | 2,183 | 0 |
+| Total | 1,543 | 276,407 | 624,719 | 35,904 | 32,511 | 5,840 | 6 |
+
+### Isolated behavior and whole-scene parity
+
+The first two counts apply only to the frozen December assignments. A passing CPU probe executes the assigned entry with explicit memory and register inputs. It can replace a device response or external callee. It cannot establish console timing or equivalence with XSharp. The final column counts [registered scene references](parity/verified-movies.json) under the exact frame-by-frame policy. The audit checks the registry without replaying a movie. The [instruction and branch report](parity/cloud-reviews/execution.md) covers both the original assignments and later probes.
+
+| Game | Assigned contracts | Entries reached by a passing probe | Registered scenes |
+| --- | ---: | ---: | ---: |
+| X1 | 12 | 12 | 0 |
+| X2 | 13 | 13 | 0 |
+| X3 | 16 | 16 | 0 |
+| Total | 41 | 41 | 0 |
+
+Regenerate this section with `python -B tools/parity/native_review_queue.py --write` after checking the generated listings and staging any new evidence files. Omit `--write` to detect drift.
+<!-- native-review-coverage:end -->
+
 ## Local audit, December 26
 
 For the next batch see the [cloud review queue](parity/cloud-reviews/README.md).

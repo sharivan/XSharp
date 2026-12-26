@@ -1,0 +1,921 @@
+{
+  "id": "x2-shared-03b364",
+  "title": "Morph Moth snapshots angle once and queues six strips together",
+  "game": "X2",
+  "summary": "Entry `$03:B364` at file offset `$01B364` in the unheadered image. The 155-byte MorphMoth.Rotate symbol already records the entry and digest. This review follows the four near calls and the associated output records. With D at the type 3 $3B cocoon, DBR $06 and A/X/Y eight bits wide, +$37 selects one of six strips. Only zero snapshots the swing angle. Each call reloads the current pose and scale, submits program three, copies $C0 bytes and then increments the strip index. Equality with six or nonzero +$0D queues the whole six-row group, clearing both bytes. The separate link projection uses the live angle. Script cadence is selected by each caller.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/bosses/review/morph-moth/Art.md",
+    "docs/bosses/review/morph-moth/Timing.md",
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-pool-f653-2d.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-22.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/native_notes/x2-shared-08ca5c.json",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "Regression with +$37=0 and $1F53=$8123 yields $01FF at $7F80. Change the live angle and +$3E on the next five calls. The angle stays $01FF while both scale words follow the current input. Only the sixth call appends six records. In a separate fixture set +$0D=1 at index two. One strip is copied before all six records are appended, potentially referencing older bytes. Both the initial clear and the conditional clear are verified. A nonzero producer of +$0D in actual play remains unidentified.",
+    "MorphMothControl.NextSlice wraps every six visits and the ordinary combat branch emits AdvanceScript on zero. MorphMoth.cs applies rotation directly from Control.Angle each update. The reviewed transform uses the high byte of the held angle while $03:B3FF uses the live angle. Check mid-group swing motion and the change of phase before changing the engine. No match of hardware sampling, rendered orientation or queue visibility is inferred.",
+    "The tests read the existing symbol digest, use synthetic Cx4 result bytes and exercise the actual MVN and queue loop. A fresh capture should record $1F53, +$3A, +$37, +$0D, +$3E, $A4 and the timing of queue consumption. The six-record template at $06:B180 advances source by $C0, unlike the $100 stride at $06:B158 in x2-service-07bdc6."
+  ],
+  "blocks": [
+    {
+      "at": "03AA8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The cocoon lifetime table selects three separate callers or caller groups.",
+      "notes": {
+        "03AA8D": "The lifetime byte is already a byte offset.",
+        "03AA8F": "Select introduction, active combat or change."
+      }
+    },
+    {
+      "at": "03AA98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction phase table.",
+      "notes": {
+        "03AA9A": "The fill phase has a separate call at $03:ABAA."
+      }
+    },
+    {
+      "at": "03AAFB",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Setup before the first strip, within $03:AADD.",
+      "notes": {
+        "03AAFD": "Use the ten-pose relative directory in bank $05.",
+        "03AB00": "Store the base at +$31.",
+        "03AB0C": "Signed speed $FF00 moves down one pixel.",
+        "03AB13": "Initialize the live angle to $8000.",
+        "03AB16": "Initialize the held angle to match.",
+        "03AB1B": "Both scale registers will receive $1000.",
+        "03AB23": "Select script zero.",
+        "03AB2B": "Start with strip zero.",
+        "03AB2D": "Disable the early queue path.",
+        "03AB33": "Prepare 96 movement visits.",
+        "03AB35": "Clear the table of linked records.",
+        "03AB3A": "Offset four descends."
+      }
+    },
+    {
+      "at": "03AB75",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Descent continuation in x2-pool-f653-2d, also taken on the change to fill.",
+      "notes": {
+        "03AB75": "Render one strip.",
+        "03AB78": "Project the live angle for the following linked actors.",
+        "03AB7B": "Tail-dispatch to display without advancing the script."
+      }
+    },
+    {
+      "at": "03AB7F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Gauge fill counts the low timer before testing HP.",
+      "notes": {
+        "03AB7F": "The handoff to fill at $03:AB4B starts this at two.",
+        "03AB81": "A wait visit still submits a strip.",
+        "03AB87": "Exact HP $20 takes the release path on timer expiry.",
+        "03AB8A": "Otherwise add one HP.",
+        "03AB8E": "Wait two more visits before the next HP test.",
+        "03AB92": "Submit command $15 on an increment.",
+        "03AB96": "Continue to the shared fill tail."
+      }
+    },
+    {
+      "at": "03AB98",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The last fill update still takes the same strip path.",
+      "notes": {
+        "03AB9A": "Submit request $1A.",
+        "03AB9E": "Issue the player action request.",
+        "03ABA4": "Select active lifetime two.",
+        "03ABA8": "Clear both local offsets before continuing.",
+        "03ABAA": "Fourth site beyond the descent, combat and transformation tails.",
+        "03ABAD": "Project the live angle.",
+        "03ABB0": "Go to display without advancing the script."
+      }
+    },
+    {
+      "at": "03ABD8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Active combat tail after the HP, scale and weapon checks traced in x2-pool-fa37-22.",
+      "notes": {
+        "03ABD8": "Process one strip.",
+        "03ABDB": "The next service resamples the angle independently.",
+        "03ABDE": "Offer player contact before testing the completed group.",
+        "03ABE2": "Check the index after all three services.",
+        "03ABE4": "A nonzero index skips the pose advance.",
+        "03ABE6": "Advance on zero, including a forced early group if zero survives.",
+        "03ABEA": "Both branches continue to display."
+      }
+    },
+    {
+      "at": "03B046",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The transform tail in x2-morph-moth has no corresponding test.",
+      "notes": {
+        "03B046": "Process one strip.",
+        "03B049": "Advance on every visit that reaches this tail.",
+        "03B04D": "Tail-dispatch to display."
+      }
+    },
+    {
+      "at": "03AC26",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Swing reset.",
+      "notes": {
+        "03AC2D": "Reset the live angle.",
+        "03AC30": "Replace the held angle as well.",
+        "03AC36": "Restart at strip zero."
+      }
+    },
+    {
+      "at": "03AD24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alignment reset.",
+      "notes": {
+        "03AD24": "Discard the current strip index before requesting a pose."
+      }
+    },
+    {
+      "at": "03AE61",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Catch reset.",
+      "notes": {
+        "03AE68": "Rearm strip zero and clear the local timer."
+      }
+    },
+    {
+      "at": "03B53B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Burn setup.",
+      "notes": {
+        "03B53D": "Issue command $5F.",
+        "03B543": "Select script one.",
+        "03B547": "Restart at strip zero."
+      }
+    },
+    {
+      "at": "03B09A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Transform setup can replace the held angle independently of the normal strip-zero snapshot.",
+      "notes": {
+        "03B09F": "Store $8000 as the live angle.",
+        "03B0A2": "Store it in the held angle too."
+      }
+    },
+    {
+      "at": "03B364",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Strip selection in MorphMoth.Rotate.",
+      "notes": {
+        "03B364": "Test the current byte before incrementing it.",
+        "03B366": "A nonzero strip skips the word copy and reaches SEP in byte mode.",
+        "03B36A": "Read the entire live angle on strip zero only.",
+        "03B36D": "Snapshot both bytes. Only +$3B contributes to this command."
+      }
+    },
+    {
+      "at": "03B36F",
+      "count": 58,
+      "m": 16,
+      "x": 8,
+      "role": "The zero path arrives with word A and the other path with byte A. SEP is the first common instruction.",
+      "notes": {
+        "03B36F": "Normalize all widths.",
+        "03B371": "Upload the current pose again through the bank-$05 list, even if its pending flag is already clear.",
+        "03B377": "Zero-extend the angle and the two scale words. Also clear the high strip-control byte.",
+        "03B385": "Zero the upper two bytes of the next four argument slots.",
+        "03B391": "Read +$3B and the adjacent selector byte.",
+        "03B393": "Discard the selector.",
+        "03B396": "Use absolute low-WRAM scratch, independent of D.",
+        "03B39C": "Subtract without a borrow.",
+        "03B3A0": "Wrap 128 minus the held high byte modulo 512.",
+        "03B3A3": "Write the angle low word.",
+        "03B3AA": "Pivot X is 25.",
+        "03B3AF": "Pivot Y is 24.",
+        "03B3B4": "Width 48.",
+        "03B3B9": "Height 48.",
+        "03B3BE": "The current scale is read on every strip.",
+        "03B3C0": "Both scale registers get the same word.",
+        "03B3CA": "Eight rows per strip.",
+        "03B3CD": "Use the old index without a range test.",
+        "03B3CF": "Read offsets 0, 8, 16, 24, 32, 40 under DBR $06.",
+        "03B3D2": "Set the strip start.",
+        "03B3DB": "Submit program three, X=1, Y=0 to the copied Cx4 entry.",
+        "03B3E2": "Select an output record from $0F through $14.",
+        "03B3E4": "Copy one $C0-byte result from bank zero into bank $7F.",
+        "03B3E8": "Advance the index only after the copy.",
+        "03B3EC": "A nonzero override publishes the whole group immediately.",
+        "03B3F0": "Equality with six is required without an override.",
+        "03B3F2": "Return with M/X=8/8, A low equal to the next index and N/Z/C from CMP.",
+        "03B3F4": "Template displacement $30 maps to $06:B180.",
+        "03B3F6": "Append all six transfer requests. No immediate VRAM write.",
+        "03B3FA": "Reset the index after the queue has been written.",
+        "03B3FC": "Clear the override as well.",
+        "03B3FE": "Return by RTS with DBR $06 and D intact. The publish path retains Z from the queue loop."
+      }
+    },
+    {
+      "at": "03B3FF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Contrast with the following link calculation in x2-pool-f653-2d.",
+      "notes": {
+        "03B401": "Read the current word, independent of +$3A.",
+        "03B405": "Use its high byte directly.",
+        "03B408": "Replace the angle register before the separate projection command."
+      }
+    },
+    {
+      "at": "08E39B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Same block mover as x2-service-07bdc6, here using six consecutive $C0-byte records.",
+      "notes": {
+        "08E39B": "Save the template bank $06.",
+        "08E39E": "Keep only the selector byte.",
+        "08E3A4": "X becomes eight times the selector.",
+        "08E3A5": "Source in bank zero, beginning at $6000.",
+        "08E3A9": "Destination in bank $7F, beginning at $C040.",
+        "08E3AC": "Length minus one is $00BF for each strip.",
+        "08E3AF": "X now holds the source offset.",
+        "08E3B0": "Copy 192 bytes, changing DBR to $7F.",
+        "08E3B5": "Restore DBR $06 after narrowing A, X and Y."
+      }
+    },
+    {
+      "at": "08E303",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Queue template reads for X=$30. The full generic loop is in x2-service-07bdc6.",
+      "notes": {
+        "08E303": "Read the source stride $00C0, separate from the destination increment.",
+        "08E30F": "Start at the low byte of the existing queue cursor.",
+        "08E319": "First destination is VRAM word $7000.",
+        "08E31C": "The entry at $06:B180 requests six rows.",
+        "08E322": "Copy the initial source $7F:C040 to absolute $10..12.",
+        "08E334": "Each transfer length is $00C0."
+      }
+    },
+    {
+      "at": "08E38A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Queue cursor and final flags after the source word update.",
+      "notes": {
+        "08E38A": "Increment the high destination byte for each record.",
+        "08E38F": "Advance the queue cursor modulo 256.",
+        "08E392": "The last decrement leaves Z set. Neither STY nor the two STZs in the caller change it.",
+        "08E397": "Publish old cursor plus 48."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cocoon D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Lifetime, action and substate. Fill finishes by selecting lifetime two with the other offsets zero.",
+      "refs": [
+        "03AA8D",
+        "03AA98",
+        "03ABA4",
+        "03ABA6",
+        "03ABA8"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Nonzero forces publication immediately after this copy, even before strip five.",
+      "refs": [
+        "03AB2D",
+        "03B3EA",
+        "03B3EC",
+        "03B3FC"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pose and pending flag consumed by $08:CA5C each visit.",
+      "refs": [
+        "03B371"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Gauge HP during the introduction. A fill visit increments unless already $20.",
+      "refs": [
+        "03AB83",
+        "03AB85",
+        "03AB8A"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Near pointer to the relative pose table at $05:A4D9.",
+      "refs": [
+        "03AB00",
+        "03B371"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Descent countdown initialized to 96, then a two-visit gauge timer.",
+      "refs": [
+        "03AB33",
+        "03AB7F",
+        "03AB8E"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Strip byte. The reset allows the combat script to advance. Several action entries can restart the group.",
+      "refs": [
+        "03AB2B",
+        "03AC36",
+        "03AD24",
+        "03AE68",
+        "03B547",
+        "03B364",
+        "03B3E8",
+        "03B3FA",
+        "03ABE2"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Held angle. Strip zero copies the word from $1F53. The high byte alone controls the submitted angle.",
+      "refs": [
+        "03AB16",
+        "03AC30",
+        "03B0A2",
+        "03B36D",
+        "03B391"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Live scale word used for both axes.",
+      "refs": [
+        "03AB1B",
+        "03B3BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Swing angle, also sampled by the separate link projection.",
+      "refs": [
+        "03AB13",
+        "03AC2D",
+        "03B0A2",
+        "03B36A",
+        "03B401"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary unsigned high angle byte as a word. The queue builder reuses this scratch for the destination.",
+      "refs": [
+        "03B396",
+        "03B39D",
+        "08E314",
+        "08E319"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Cursor in bytes. Six records consume $30 modulo 256 without a local capacity test.",
+      "refs": [
+        "08E30F",
+        "08E397"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + Y",
+      "size": 8,
+      "meaning": "Queue record. $80, destination word $7000+i*$100, size $00C0 and source $7F:C040+i*$C0. Six records add $24 to $1F38 through the common loop.",
+      "refs": [
+        "03B3F6",
+        "08E319",
+        "08E31C",
+        "08E38A",
+        "08E38F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$D35A",
+      "size": 6,
+      "meaning": "Starting rows of the six strips.",
+      "refs": [
+        "03B3CF"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B218",
+      "size": 48,
+      "meaning": "Six records of eight bytes. Source word, destination word, size minus one and two unused bytes per record.",
+      "refs": [
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B180",
+      "size": 8,
+      "meaning": "Count six, three-byte source, size $C0, source stride $C0.",
+      "refs": [
+        "08E303",
+        "08E31C",
+        "08E322",
+        "08E334"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C040",
+      "size": 1152,
+      "meaning": "Six adjacent strips. A forced early queue can reference parts left over from another update.",
+      "refs": [
+        "08E3A9",
+        "08E3B0",
+        "08E322"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F80",
+      "size": 15,
+      "meaning": "Five zero-extended three-byte parameters. Angle, two pivot coordinates, width and height.",
+      "refs": [
+        "03B377",
+        "03B385",
+        "03B3A3",
+        "03B3AA",
+        "03B3AF",
+        "03B3B4",
+        "03B3B9"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F8F",
+      "size": 6,
+      "meaning": "Two zero-extended scale values.",
+      "refs": [
+        "03B37A",
+        "03B37D",
+        "03B3C0",
+        "03B3C3"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F95",
+      "size": 3,
+      "meaning": "Starting row, height eight, zero.",
+      "refs": [
+        "03B380",
+        "03B3CA",
+        "03B3D2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AA92",
+      "width": 2,
+      "bank": "03",
+      "target": "03AA98",
+      "use": "03AA8F",
+      "meaning": "Introduction, including descent and gauge fill."
+    },
+    {
+      "at": "03AA94",
+      "width": 2,
+      "bank": "03",
+      "target": "03ABB4",
+      "use": "03AA8F",
+      "meaning": "Combat, with conditional advancement."
+    },
+    {
+      "at": "03AA96",
+      "width": 2,
+      "bank": "03",
+      "target": "03B02A",
+      "use": "03AA8F",
+      "meaning": "Change, with unconditional advancement on the reviewed tail."
+    },
+    {
+      "at": "03AA9D",
+      "width": 2,
+      "bank": "03",
+      "target": "03AAA5",
+      "use": "03AA9A",
+      "meaning": "Opening."
+    },
+    {
+      "at": "03AA9F",
+      "width": 2,
+      "bank": "03",
+      "target": "03AADD",
+      "use": "03AA9A",
+      "meaning": "Cocoon setup."
+    },
+    {
+      "at": "03AAA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03AB3D",
+      "use": "03AA9A",
+      "meaning": "Descent."
+    },
+    {
+      "at": "03AAA3",
+      "width": 2,
+      "bank": "03",
+      "target": "03AB7F",
+      "use": "03AA9A",
+      "meaning": "Gauge fill."
+    },
+    {
+      "at": "03AAFE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A4D9",
+      "use": "03AAFD",
+      "meaning": "Use the ten-pose relative directory in bank $05."
+    },
+    {
+      "at": "03B3D0",
+      "width": 2,
+      "bank": "06",
+      "target": "06D35A",
+      "use": "03B3CF",
+      "meaning": "Six strip starts in DBR $06."
+    },
+    {
+      "at": "08E3A6",
+      "width": 2,
+      "bank": "06",
+      "target": "06B1A0",
+      "use": "08E3A5",
+      "meaning": "Output-record directory. Byte displacement $78 reaches $06:B218."
+    },
+    {
+      "at": "06B218",
+      "width": 2,
+      "bank": "00",
+      "target": "006000",
+      "use": "08E3A5",
+      "meaning": "Strip 0 source in the Cx4 window."
+    },
+    {
+      "at": "06B21A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC040",
+      "use": "08E3A9",
+      "meaning": "Strip 0 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "06B220",
+      "width": 2,
+      "bank": "00",
+      "target": "0060C0",
+      "use": "08E3A5",
+      "meaning": "Strip 1 source in the Cx4 window."
+    },
+    {
+      "at": "06B222",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC100",
+      "use": "08E3A9",
+      "meaning": "Strip 1 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "06B228",
+      "width": 2,
+      "bank": "00",
+      "target": "006180",
+      "use": "08E3A5",
+      "meaning": "Strip 2 source in the Cx4 window."
+    },
+    {
+      "at": "06B22A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC1C0",
+      "use": "08E3A9",
+      "meaning": "Strip 2 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "06B230",
+      "width": 2,
+      "bank": "00",
+      "target": "006240",
+      "use": "08E3A5",
+      "meaning": "Strip 3 source in the Cx4 window."
+    },
+    {
+      "at": "06B232",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC280",
+      "use": "08E3A9",
+      "meaning": "Strip 3 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "06B238",
+      "width": 2,
+      "bank": "00",
+      "target": "006300",
+      "use": "08E3A5",
+      "meaning": "Strip 4 source in the Cx4 window."
+    },
+    {
+      "at": "06B23A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC340",
+      "use": "08E3A9",
+      "meaning": "Strip 4 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "06B240",
+      "width": 2,
+      "bank": "00",
+      "target": "0063C0",
+      "use": "08E3A5",
+      "meaning": "Strip 5 source in the Cx4 window."
+    },
+    {
+      "at": "06B242",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC400",
+      "use": "08E3A9",
+      "meaning": "Strip 5 destination inside the contiguous work buffer."
+    },
+    {
+      "at": "08E31D",
+      "width": 2,
+      "bank": "06",
+      "target": "06B150",
+      "use": "08E31C",
+      "meaning": "Template directory in DBR $06."
+    },
+    {
+      "at": "06B181",
+      "width": 3,
+      "target": "7FC040",
+      "use": "08E322",
+      "meaning": "Three-byte initial transfer source for the six-strip group."
+    },
+    {
+      "at": "03AB24",
+      "width": 3,
+      "target": "08C690",
+      "use": "03AB23",
+      "meaning": "Select script zero."
+    },
+    {
+      "at": "03AB36",
+      "width": 2,
+      "bank": "03",
+      "target": "03B483",
+      "use": "03AB35",
+      "meaning": "Clear the table of linked records."
+    },
+    {
+      "at": "03AB76",
+      "width": 2,
+      "bank": "03",
+      "target": "03B364",
+      "use": "03AB75",
+      "meaning": "Render one strip."
+    },
+    {
+      "at": "03AB79",
+      "width": 2,
+      "bank": "03",
+      "target": "03B3FF",
+      "use": "03AB78",
+      "meaning": "Project the live angle for the following linked actors."
+    },
+    {
+      "at": "03AB7C",
+      "width": 3,
+      "target": "00D859",
+      "use": "03AB7B",
+      "meaning": "Tail-dispatch to display without advancing the script."
+    },
+    {
+      "at": "03AB93",
+      "width": 3,
+      "target": "00851E",
+      "use": "03AB92",
+      "meaning": "Submit command $15 on an increment."
+    },
+    {
+      "at": "03AB9B",
+      "width": 3,
+      "target": "008457",
+      "use": "03AB9A",
+      "meaning": "Submit request $1A."
+    },
+    {
+      "at": "03AB9F",
+      "width": 3,
+      "target": "08DD02",
+      "use": "03AB9E",
+      "meaning": "Issue the player action request."
+    },
+    {
+      "at": "03ABAB",
+      "width": 2,
+      "bank": "03",
+      "target": "03B364",
+      "use": "03ABAA",
+      "meaning": "Fourth site beyond the descent, combat and transformation tails."
+    },
+    {
+      "at": "03ABAE",
+      "width": 2,
+      "bank": "03",
+      "target": "03B3FF",
+      "use": "03ABAD",
+      "meaning": "Project the live angle."
+    },
+    {
+      "at": "03ABB1",
+      "width": 3,
+      "target": "00D859",
+      "use": "03ABB0",
+      "meaning": "Go to display without advancing the script."
+    },
+    {
+      "at": "03ABD9",
+      "width": 2,
+      "bank": "03",
+      "target": "03B364",
+      "use": "03ABD8",
+      "meaning": "Process one strip."
+    },
+    {
+      "at": "03ABDC",
+      "width": 2,
+      "bank": "03",
+      "target": "03B3FF",
+      "use": "03ABDB",
+      "meaning": "The next service resamples the angle independently."
+    },
+    {
+      "at": "03ABDF",
+      "width": 3,
+      "target": "08D752",
+      "use": "03ABDE",
+      "meaning": "Offer player contact before testing the completed group."
+    },
+    {
+      "at": "03ABE7",
+      "width": 3,
+      "target": "08C673",
+      "use": "03ABE6",
+      "meaning": "Advance on zero, including a forced early group if zero survives."
+    },
+    {
+      "at": "03ABEB",
+      "width": 3,
+      "target": "00D859",
+      "use": "03ABEA",
+      "meaning": "Both branches continue to display."
+    },
+    {
+      "at": "03B047",
+      "width": 2,
+      "bank": "03",
+      "target": "03B364",
+      "use": "03B046",
+      "meaning": "Process one strip."
+    },
+    {
+      "at": "03B04A",
+      "width": 3,
+      "target": "08C673",
+      "use": "03B049",
+      "meaning": "Advance on every visit that reaches this tail."
+    },
+    {
+      "at": "03B04E",
+      "width": 3,
+      "target": "00D859",
+      "use": "03B04D",
+      "meaning": "Tail-dispatch to display."
+    },
+    {
+      "at": "03B53E",
+      "width": 3,
+      "target": "00851E",
+      "use": "03B53D",
+      "meaning": "Issue command $5F."
+    },
+    {
+      "at": "03B544",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B543",
+      "meaning": "Select script one."
+    },
+    {
+      "at": "03B372",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "03B371",
+      "meaning": "Upload the current pose again through the bank-$05 list, even if its pending flag is already clear."
+    },
+    {
+      "at": "03B3DC",
+      "width": 3,
+      "target": "7E2680",
+      "use": "03B3DB",
+      "meaning": "Submit program three, X=1, Y=0 to the copied Cx4 entry."
+    },
+    {
+      "at": "03B3E5",
+      "width": 3,
+      "target": "08E39B",
+      "use": "03B3E4",
+      "meaning": "Copy one $C0-byte result from bank zero into bank $7F."
+    },
+    {
+      "at": "03B3F7",
+      "width": 3,
+      "target": "08E303",
+      "use": "03B3F6",
+      "meaning": "Append all six transfer requests. No immediate VRAM write."
+    }
+  ]
+}

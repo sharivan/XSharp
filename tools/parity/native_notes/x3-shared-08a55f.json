@@ -1,0 +1,502 @@
+{
+  "id": "x3-shared-08a55f",
+  "game": "X3",
+  "title": "Blast Hornet bee orbit, marker-gated release and missing tracker handoff",
+  "summary": "$08:A55F (headerless file offset $04255F). Projectile $21 role two samples two signed byte offsets from $06:EE9D before incrementing the independent indexes. A retained fractional pair survives every integer update. After the emergence marker the next orbit visit tests owner status. A second regression runs the previously identified capacity branch through both real dispatchers. With one failed tracker and four later successes, $39:A09F keeps substate eight until notification. D=$1318+$40*n for the projectile and $0D18+$40*n for its owner, DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetBeeControl.cs",
+    "XSharp.Bosses.X3/BlastHornetProjectile.cs",
+    "XSharp.Tests/X3BlastHornetBeeControlTests.cs",
+    "XSharp.Tests/X3BlastHornetControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08A0D7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile $21 dispatch.",
+      "notes": {
+        "08A0D9": "Primary offsets zero and two route to setup and active dispatch."
+      }
+    },
+    {
+      "at": "08A112",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initialize by role.",
+      "notes": {
+        "08A118": "Start the local phase at zero. The bee role is two."
+      }
+    },
+    {
+      "at": "08A15C",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Bee configuration and bit-six clear.",
+      "notes": {
+        "08A161": "Descriptor $06:EE89.",
+        "08A16D": "Keep the incoming attributes in +$10 before any facing change.",
+        "08A179": "Seed +$2F. The two timer bytes at +$34 and +$35 are reused when released.",
+        "08A18B": "First X phase $30, first Y phase $50."
+      }
+    },
+    {
+      "at": "08A193",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Bit-six set and first sample.",
+      "notes": {
+        "08A195": "Alternative phases $50 and $70.",
+        "08A19B": "Overwrite both integer spawn coordinates before selecting the script.",
+        "08A1A0": "Initialize assembly $53 sequence three."
+      }
+    },
+    {
+      "at": "08A1EA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active roles.",
+      "notes": {
+        "08A1EC": "The earlier owner defeat check can force cleanup. A normal role two dispatch reaches $A3AB."
+      }
+    },
+    {
+      "at": "08A3AB",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Active update and marker timing.",
+      "notes": {
+        "08A3AD": "Offset zero is emerging, two orbiting and four launched.",
+        "08A3B0": "Contact is tested after the phase routine.",
+        "08A3C6": "The next visit sees markers produced here."
+      }
+    },
+    {
+      "at": "08A3D7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Emergence.",
+      "notes": {
+        "08A3D9": "Skip the script change while the previous marker is nonnegative.",
+        "08A3E5": "A negative marker switches to offset two. This visit still samples without testing tracker status.",
+        "08A3E7": "Tail-call the same sampling worker as initialization."
+      }
+    },
+    {
+      "at": "08A55F",
+      "m": 8,
+      "x": 8,
+      "count": 40,
+      "role": "Wrapped samples then next-phase facing.",
+      "notes": {
+        "08A561": "X and Y are still byte indexes. The first word load uses the raw phase.",
+        "08A566": "Discard the following byte. The word read at index 127 reaches $06:EF1D.",
+        "08A56E": "Extend the signed X byte to a word.",
+        "08A576": "Use an independent index for Y. Its usual +32 phase difference is set by initialization.",
+        "08A584": "Clear carry and widen indexes. Keep word A.",
+        "08A586": "No occupancy or ID validation on the retained owner address.",
+        "08A58B": "Write owner integer Y plus the signed displacement. The child fraction remains as found.",
+        "08A594": "Likewise for integer X.",
+        "08A59D": "Increment X phase modulo 128 after the sample.",
+        "08A5A4": "Advance the Y phase independently. An injected mismatch persists.",
+        "08A5AD": "Set facing for next X phase 32 through 95 inclusive. The subtraction supplies carry for phases at least 32 and clears overflow on this range.",
+        "08A5B5": "All other attribute bits are retained."
+      }
+    },
+    {
+      "at": "08A5B7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Opposite facing and return.",
+      "notes": {
+        "08A5B9": "Clear bit six outside the middle half of the cycle.",
+        "08A5BD": "A low equals the written byte, N/Z reflect it. X low is the owner address low. M8/X8, D, DBR and Y preserved."
+      }
+    },
+    {
+      "at": "08A3EA",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Launch decision after sampling.",
+      "notes": {
+        "08A3EA": "The current position uses the pre-increment phases.",
+        "08A3F6": "Expiry $40 or lock $80 permits launch.",
+        "08A401": "Heading = negative floor(next Y phase / 4) modulo 32.",
+        "08A40A": "Horizontal 8.8 velocity. Each table row is four bytes.",
+        "08A410": "Second word is upward speed. Negate it for downward-positive host coordinates.",
+        "08A419": "Initialize the 300-count lifetime independent of launch delay.",
+        "08A423": "Seed the 20-step delay."
+      }
+    },
+    {
+      "at": "08A426",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Launch while unsubmitted.",
+      "notes": {
+        "08A428": "A missing prior submission queues retirement before movement."
+      }
+    },
+    {
+      "at": "08A430",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Launch while submitted.",
+      "notes": {
+        "08A430": "Move before checking owner status.",
+        "08A43D": "Only lock decrements the delay. Expiry alone still allows movement.",
+        "08A447": "After 20 locked visits enter offset six with a four-count timer."
+      }
+    },
+    {
+      "at": "39A052",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Owner countdown expiry.",
+      "notes": {
+        "39A056": "Attempt a tracker in the projectile pool.",
+        "39A05B": "Reset bee capacity to four even on allocation failure.",
+        "39A05D": "Clear both tracker notifications unconditionally.",
+        "39A061": "Start 40 active visits of windup."
+      }
+    },
+    {
+      "at": "39A211",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Owner allocation gate.",
+      "notes": {
+        "39A217": "Branch to $A242 on failure, without creating a tracker."
+      }
+    },
+    {
+      "at": "39A242",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Common short return.",
+      "notes": {
+        "39A242": "Narrow indexes. No synthetic notification."
+      }
+    },
+    {
+      "at": "39A091",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Owner dispatch with empty or nonempty capacity.",
+      "notes": {
+        "39A095": "No expiry or lock goes directly to the capacity test.",
+        "39A099": "Even after notification raw byte four can still request a bee.",
+        "39A09F": "Capacity zero and no notification returns without writing +$03. Repeated visits stay at eight.",
+        "39A0A1": "Otherwise attempt one bee, then select the delay phase."
+      }
+    },
+    {
+      "at": "39A0A9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Notification with capacity different from four.",
+      "notes": {
+        "39A0B1": "Select $0C with sequence eleven. A later expiry notification can release the stalled dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Raw owner pointer used for the sample and later notification check.",
+      "refs": [
+        "08A586",
+        "08A3EF",
+        "08A436"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "X and Y phases. Normally Y=(X+32) modulo 128.",
+      "refs": [
+        "08A18B",
+        "08A18F",
+        "08A195",
+        "08A199",
+        "08A561",
+        "08A574",
+        "08A59D",
+        "08A5A4"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six initially selects a seed pair and is later recomputed from the next X phase.",
+      "refs": [
+        "08A183",
+        "08A185",
+        "08A5AD",
+        "08A5BB"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Wrapped X integer without the old fractional byte.",
+      "refs": [
+        "08A58D",
+        "08A591",
+        "08A594"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Wrapped Y integer without the old fractional byte.",
+      "refs": [
+        "08A588",
+        "08A58B"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Launch delay and heading, subsequently separate bytes.",
+      "refs": [
+        "08A403",
+        "08A423",
+        "08A43F",
+        "08A445"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Remaining flight lifetime. These initial 20 movement calls do not decrement it.",
+      "refs": [
+        "08A416",
+        "08A419"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Remaining bee capacity, reset independently of tracker success.",
+      "refs": [
+        "39A05B",
+        "39A097",
+        "39A09D",
+        "39A09F"
+      ]
+    },
+    {
+      "base": "Owner D",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Tracker status. Both high bits release. Only bit seven controls the delay.",
+      "refs": [
+        "39A05D",
+        "39A091",
+        "08A3F1",
+        "08A438"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A0DC",
+      "width": 2,
+      "bank": "08",
+      "target": "08A112",
+      "use": "08A0D9",
+      "meaning": "Initialize by role."
+    },
+    {
+      "at": "08A0DE",
+      "width": 2,
+      "bank": "08",
+      "target": "08A1DA",
+      "use": "08A0D9",
+      "meaning": "Active dispatch."
+    },
+    {
+      "at": "08A121",
+      "width": 2,
+      "bank": "08",
+      "target": "08A15C",
+      "use": "08A11C",
+      "meaning": "Bee setup."
+    },
+    {
+      "at": "08A1F1",
+      "width": 2,
+      "bank": "08",
+      "target": "08A3AB",
+      "use": "08A1EC",
+      "meaning": "Bee action dispatch."
+    },
+    {
+      "at": "08A3CB",
+      "width": 2,
+      "bank": "08",
+      "target": "08A3D7",
+      "use": "08A3AD",
+      "meaning": "Emergence."
+    },
+    {
+      "at": "08A3CD",
+      "width": 2,
+      "bank": "08",
+      "target": "08A3EA",
+      "use": "08A3AD",
+      "meaning": "Orbit and release."
+    },
+    {
+      "at": "08A3CF",
+      "width": 2,
+      "bank": "08",
+      "target": "08A426",
+      "use": "08A3AD",
+      "meaning": "Travel and optional lock countdown."
+    },
+    {
+      "at": "08A19C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A55F",
+      "use": "08A19B",
+      "meaning": "First sample."
+    },
+    {
+      "at": "08A1A1",
+      "width": 3,
+      "target": "04B967",
+      "use": "08A1A0",
+      "meaning": "Start emergence animation."
+    },
+    {
+      "at": "08A3C7",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08A3C6",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "08A3DE",
+      "width": 3,
+      "target": "04B967",
+      "use": "08A3DD",
+      "meaning": "Select orbit animation."
+    },
+    {
+      "at": "08A3E8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A55F",
+      "use": "08A3E7",
+      "meaning": "Emergence sample."
+    },
+    {
+      "at": "08A3EB",
+      "width": 2,
+      "bank": "08",
+      "target": "08A55F",
+      "use": "08A3EA",
+      "meaning": "Orbit sample."
+    },
+    {
+      "at": "08A431",
+      "width": 3,
+      "target": "02D78E",
+      "use": "08A430",
+      "meaning": "Advance flight."
+    },
+    {
+      "at": "39A057",
+      "width": 2,
+      "bank": "39",
+      "target": "39A211",
+      "use": "39A056",
+      "meaning": "Attempt tracker."
+    },
+    {
+      "at": "39A214",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "39A213",
+      "meaning": "Find a free $40-byte projectile."
+    },
+    {
+      "at": "39A0A2",
+      "width": 2,
+      "bank": "39",
+      "target": "39A1A1",
+      "use": "39A0A1",
+      "meaning": "Attempt bee."
+    },
+    {
+      "at": "39A0AC",
+      "width": 3,
+      "target": "04B967",
+      "use": "39A0AB",
+      "meaning": "Select sequence eleven."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise both initial orientations in $08:A0D7 with a moving owner and retained fractions. Compare all 128 offsets, all 32 launch headings and lock versus expiry. Assembly $53 sequence three permits offset two on the fourth active visit after initialization. Release first occurs on the fifth.",
+    "BlastHornetBeeControl reconstructs the signed samples with a reflected 65-entry array. All 128 positions agree, as do the launch examples in X3BlastHornetBeeControlTests. Its constructor resets the fractional origin. Native writes preserve child fractions. Check whether reserved projectile records can retain nonzero fractions at this point in an actual stage.",
+    "The failed-tracker test in test_x3_banks08_3f.py starts with eight occupied headers at tick zero and frees them before tick one. The real projectile pass precedes the enemy pass. Spawns occur at ticks 66, 93, 120 and 147. Dispatch resumes at 173 and waits through 199. Injecting $40 then selects $0C. BlastHornetControl.AdvanceTracker has an independent BeesRemaining == 0 exit. The synthetic occupancy change does not establish stage frequency or a permanent stall."
+  ],
+  "dataReads": [
+    {
+      "at": "06EE9D",
+      "use": "08A563",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Normal X phases. The final overlapping word includes the discarded byte after the 128 signed samples."
+    },
+    {
+      "at": "06EE9D",
+      "use": "08A576",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Independent Y phase over the same samples and overread."
+    },
+    {
+      "at": "06E18E",
+      "uses": [
+        "08A40A",
+        "08A410"
+      ],
+      "count": 32,
+      "stride": 4,
+      "meaning": "Every 8.8 velocity pair is reachable from one of the 128 Y phases."
+    }
+  ]
+}

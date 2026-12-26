@@ -1,0 +1,341 @@
+{
+  "id": "x3-shared-04c469",
+  "game": "X3",
+  "title": "Upper and lower nonblocking materials write the player’s next fall parameters",
+  "summary": "$04:C469 (headerless file offset $024469). Both vertical probes set motion parameters before returning zero to the contact dispatcher. A nonzero $1F2E enables the player writes. D is zero in the material handlers, X and Y are words, A is a byte and DBR is $06. The separate fall-controller sample uses D=$09D8, M16 X8 with binary arithmetic. It clamps the old velocity, then applies gravity and integrates on the same visit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-wall-contact.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-actor-39.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharpShared/Engine/MegaManX3PhysicsProfile.cs",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D9F7",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Frame-service bracket.",
+      "notes": {
+        "00D9F9": "Enable player-specific contact effects for the late terrain pass.",
+        "00DA01": "The helper selects D=$09D8 before the ordinary terrain entry.",
+        "00DA05": "Disable the temporary player context even when the call was bypassed."
+      }
+    },
+    {
+      "at": "04C3C4",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Upper material dispatch.",
+      "notes": {
+        "04C3C8": "Strip material attributes, double the index and zero-extend through XBA.",
+        "04C3D0": "Program-bank table. The affected nonblocking entries return Z set."
+      }
+    },
+    {
+      "at": "04C535",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Lower material dispatch.",
+      "notes": {
+        "04C535": "X already holds twice the masked material after the load. Z set selects the no-support branch."
+      }
+    },
+    {
+      "at": "04C469",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Upper dry samples.",
+      "notes": {
+        "04C469": "Any nonzero player context enables the side effects.",
+        "04C470": "Clear wet bit zero only.",
+        "04C475": "Write gravity 64 without changing the adjacent byte.",
+        "04C47B": "Store signed velocity bound minus 1408. The slide word at $0A39 is left alone.",
+        "04C47E": "A low zero, N clear and Z set. Carry and overflow survive."
+      }
+    },
+    {
+      "at": "04C5D3",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Lower dry samples.",
+      "notes": {
+        "04C5D3": "Any nonzero player context enables the side effects.",
+        "04C5DA": "Clear wet bit zero only.",
+        "04C5DF": "Write gravity 64 without changing the adjacent byte.",
+        "04C5E5": "Store signed velocity bound minus 1408. The slide word at $0A39 is left alone.",
+        "04C5E8": "A low zero, N clear and Z set. Carry and overflow survive."
+      }
+    },
+    {
+      "at": "04C496",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Upper water and water surface.",
+      "notes": {
+        "04C496": "The ordinary nonplayer path only returns zero.",
+        "04C49D": "Set wet bit zero.",
+        "04C4A2": "Select 33 subpixels of gravity.",
+        "04C4A8": "Store minus 704 before gravity.",
+        "04C4AE": "Store minus 256 for the separate slide controller.",
+        "04C4B1": "No blocking contact. The sampler may try another horizontal position."
+      }
+    },
+    {
+      "at": "04C8BA",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Lower water and water surface.",
+      "notes": {
+        "04C8BA": "The ordinary nonplayer path only returns zero.",
+        "04C8C1": "Set wet bit zero.",
+        "04C8C6": "Select 33 subpixels of gravity.",
+        "04C8CC": "Store minus 704 before gravity.",
+        "04C8D2": "Store minus 256 for the separate slide controller.",
+        "04C8D5": "No blocking contact. The sampler may try another horizontal position."
+      }
+    },
+    {
+      "at": "048591",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Fall controller using the stored bound.",
+      "notes": {
+        "048593": "Compare signed upward speeds within their normal range.",
+        "048597": "If the descending speed is at least the limit, replace it before integration.",
+        "048599": "The player wrapper calls $02:D6F8 in word mode.",
+        "04859C": "The controlled velocity probe stops before this additional horizontal adjustment."
+      }
+    },
+    {
+      "at": "04B86C",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Fall wrapper.",
+      "notes": {
+        "04B86C": "The integration service preserves caller widths."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Vertical arithmetic.",
+      "notes": {
+        "02D6FB": "Compute the negative of gravity minus upward speed.",
+        "02D6FE": "Mask the gravity byte independently of +$1F.",
+        "02D707": "Store before changing position. Terminal displacement includes the final gravity increment."
+      }
+    },
+    {
+      "at": "048A11",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Separate wall-slide branch.",
+      "notes": {
+        "048A11": "Copy +$61 and +$62 to the upward speed.",
+        "048A1D": "A pending delay suppresses the copied velocity for this visit.",
+        "048A23": "Use the position-only wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Temporary player context. Positive and negative bytes both enable writes here.",
+      "refs": [
+        "00D9F9",
+        "00DA05",
+        "04C469",
+        "04C496",
+        "04C5D3",
+        "04C8BA"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Wet flag in bit zero at $0A48.",
+      "refs": [
+        "04C470",
+        "04C49D",
+        "04C5DA",
+        "04C8C1"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity at $09F6, unsigned subpixels per update squared.",
+      "refs": [
+        "04C475",
+        "04C4A2",
+        "04C5DF",
+        "04C8C6",
+        "02D6FC"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Pre-gravity limit at $0A37. Negative is downward.",
+      "refs": [
+        "04C47B",
+        "04C4A8",
+        "04C5E5",
+        "04C8CC",
+        "048591"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$61",
+      "size": 2,
+      "meaning": "Wall-slide velocity at $0A39, updated only by wet entries among these cases.",
+      "refs": [
+        "04C4AE",
+        "04C8D2",
+        "048A11",
+        "048A15"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C3E9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C469",
+      "use": "04C3D0",
+      "meaning": "Material $00 after masking."
+    },
+    {
+      "at": "04C403",
+      "width": 2,
+      "bank": "04",
+      "target": "04C496",
+      "use": "04C3D0",
+      "meaning": "Material $0D after masking."
+    },
+    {
+      "at": "04C405",
+      "width": 2,
+      "bank": "04",
+      "target": "04C496",
+      "use": "04C3D0",
+      "meaning": "Material $0E after masking."
+    },
+    {
+      "at": "04C407",
+      "width": 2,
+      "bank": "04",
+      "target": "04C469",
+      "use": "04C3D0",
+      "meaning": "Material $0F after masking."
+    },
+    {
+      "at": "04C409",
+      "width": 2,
+      "bank": "04",
+      "target": "04C469",
+      "use": "04C3D0",
+      "meaning": "Material $10 after masking."
+    },
+    {
+      "at": "04C553",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5D3",
+      "use": "04C537",
+      "meaning": "Material $00 after masking."
+    },
+    {
+      "at": "04C56D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8BA",
+      "use": "04C537",
+      "meaning": "Material $0D after masking."
+    },
+    {
+      "at": "04C56F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8BA",
+      "use": "04C537",
+      "meaning": "Material $0E after masking."
+    },
+    {
+      "at": "04C571",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5D3",
+      "use": "04C537",
+      "meaning": "Material $0F after masking."
+    },
+    {
+      "at": "04C573",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5D3",
+      "use": "04C537",
+      "meaning": "Material $10 after masking."
+    },
+    {
+      "at": "00DA02",
+      "width": 3,
+      "target": "04B58A",
+      "use": "00DA01",
+      "meaning": "Player terrain pass."
+    },
+    {
+      "at": "04859A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "048599",
+      "meaning": "Vertical integration."
+    },
+    {
+      "at": "04B86D",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "04B86C",
+      "meaning": "Apply gravity and integrate."
+    },
+    {
+      "at": "048A24",
+      "width": 2,
+      "bank": "04",
+      "target": "04B871",
+      "use": "048A23",
+      "meaning": "Slide integration."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_collision_dynamic.py runs the regular terrain call on homogeneous synthetic material planes, both with and without the player context. All five material values are tested above and below. Each nonblocking route visits three probes, leaving the integer position and support mask unchanged. The gravity high neighbor is a sentinel and the dry case retains the supplied slide word.",
+    "Testing the bound minus one, exactly at the bound, one above and 1800 subpixels downward yields maximum displacements of 1472 dry and 737 wet in the fall controller. These match XSharp’s PlayerPhysicsProfile defaults inherited by MegaManX3PhysicsProfile. This does not establish that Underwater changes on the same visit at a mixed-material boundary, or when a wet slide word is reset on exit."
+  ]
+}

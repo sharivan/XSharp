@@ -1,0 +1,346 @@
+{
+  "id": "x1-shared-87dde0",
+  "game": "X1",
+  "title": "Storm Eagle defeat return, pose clock and rematch exit",
+  "summary": "X1 USA v1.0, $87:DDE0 at headerless file offset $03DDE0. Storm Eagle uses stage $05, event 105, type 2 $20 spawning actor $52. The same actor has a rematch route via stage $0A event 56. The room trigger observes player X 7040 then 7041 with camera (7008,47). The resulting actor enters combat and tests a normal pellet at (7216,198) with HP 1. The fatal branch sets $89/98 with cursor $AF:DBB4, marker $80 and clock 16, commits $1F42 bit zero and immediately queues $0E68 at $09A0. No local animation tick occurs in the waiting return, even when the filter clears. Stage $0A completion additionally unlocks a span of camera X values and sets checkpoint 2.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-storm-eagle.md",
+    "docs/parity/native-code/x1/x1-event-20.md",
+    "docs/parity/native-code/x1/x1-shared-87de3f.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-84a76d.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "XSharp.Bosses.X1/Eagle.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp.Bosses.X1/X1FortressMusicReturn.cs",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "tools/parity/test_x1_boss_victory.py"
+  ],
+  "blocks": [
+    {
+      "at": "87D9BB",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the weapon pass. Install the lethal pose before submission.",
+      "notes": {
+        "87D9BB": "Z set means no accepted hit. The nonfatal route still checks player contact.",
+        "87D9BD": "N clear after a nonzero result takes the recovery path. The negative result wins before cooldown handling.",
+        "87D9C1": "Set bit zero of the player flag while preserving its other bits.",
+        "87D9C4": "Also set bit zero of the global flag.",
+        "87D9C9": "Action 6 calls $87:DDE0 on the next admitted visit. Reset both subordinate offsets.",
+        "87D9D1": "Set group $89 even when the preceding action used a different group.",
+        "87D9D5": "Restore bit zero of the actor attributes.",
+        "87D9D9": "Remember selector 10 in +$38.",
+        "87D9DB": "Initialize the group and selector now. The immediate clock is 16 in the event fixture.",
+        "87D9DF": "Recompute the facing bit after choosing the pose.",
+        "87D9E5": "Publish bit zero of $1F42.",
+        "87D9EA": "Submit a positional CPU command. No audio content is represented.",
+        "87D9EE": "Queue this actor if visible and capacity remains. Skip the body contact check."
+      }
+    },
+    {
+      "at": "87D9F2",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit, cooldown and body contact.",
+      "notes": {
+        "87D9F4": "A running cooldown suppresses the reload and command.",
+        "87D9F8": "Seed 60 only on a fresh nonfatal hit.",
+        "87D9FC": "Issue the same control request as on defeat.",
+        "87DA05": "The reload visit itself leaves 59.",
+        "87DA0D": "Clear palette bits 1 through 3 on every multiple of four, including zero.",
+        "87DA0F": "Normal player contact still runs.",
+        "87DA16": "The low seven player HP bits decide whether to set the flag at +$30.",
+        "87DA1E": "Submit the actor through the same camera and queue checks."
+      }
+    },
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the body offset that reaches this return.",
+      "notes": {
+        "87D85C": "DBR $86, M8/X8 and D at the actor record. The primary action is already an even displacement.",
+        "87D85E": "Read the word at offset six in the program bank. The combat caller uses offset four."
+      }
+    },
+    {
+      "at": "87DDE0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat status and distinct room exits.",
+      "notes": {
+        "87DDE0": "The shared controller dispatches by direct-page byte +$03 and returns A8 with N reflecting completion.",
+        "87DDE4": "A nonnegative result keeps this actor active. A negative result takes the release path.",
+        "87DDE6": "Reread stage after the common return.",
+        "87DDEB": "Unsigned stages below nine bypass rematch work.",
+        "87DDEF": "Request selector $1B at the CPU command interface.",
+        "87DDF7": "Submit the second control request through the short command queue.",
+        "87DDFB": "Widen A only.",
+        "87DE00": "Set the maximum camera X to 4608.",
+        "87DE06": "Set the minimum to 3328.",
+        "87DE09": "Return to byte stores for the checkpoint.",
+        "87DE0D": "Write checkpoint two only after the upper and lower limits.",
+        "87DE10": "Tail-call retirement with D still pointing to the same boss. No display entry follows."
+      }
+    },
+    {
+      "at": "87DE14",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting branch and cutoff.",
+      "notes": {
+        "87DE14": "Read the shared phase after the common controller has already updated it.",
+        "87DE18": "Unsigned phase $14 or later suppresses this display attempt.",
+        "87DE1A": "Tail-call the visibility and queue service. It receives the current actor direct page."
+      }
+    },
+    {
+      "at": "87DE1E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting without presentation.",
+      "notes": {
+        "87DE1E": "Return with the record retained. This branch does not queue or retire the actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display and palette attributes. The fatal branch sets bit zero.",
+      "refs": [
+        "87D9D5",
+        "87DA0D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group $89 on defeat.",
+      "refs": [
+        "87D9D1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set when the player has no low-seven-bit HP after ordinary contact.",
+      "refs": [
+        "87DA1C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Nonfatal recovery clock, 60 before the same-visit decrement.",
+      "refs": [
+        "87D9F2",
+        "87D9F8",
+        "87DA05"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remembered sequence selector, 10 on defeat.",
+      "refs": [
+        "87D9D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "The fatal path sets bit zero.",
+      "refs": [
+        "87D9C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0C",
+      "size": 1,
+      "meaning": "The fatal path sets bit zero.",
+      "refs": [
+        "87D9C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 1,
+      "meaning": "Stage-specific flag. Bit zero is set on the fatal branch.",
+      "refs": [
+        "87D9E5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary action offset. The fatal branch selects six.",
+      "refs": [
+        "87D85C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Maximum camera X after the rematch.",
+      "refs": [
+        "87DE00"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Minimum camera X after the rematch.",
+      "refs": [
+        "87DE06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Respawn checkpoint 2 on rematch completion.",
+      "refs": [
+        "87DE0D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage ID. Stage $09 or higher enables the extra release work.",
+      "refs": [
+        "87DDE6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even displacement into the shared phase directory. Values from $14 hide the record.",
+      "refs": [
+        "87DE14"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87D9DC",
+      "width": 3,
+      "target": "848F07",
+      "use": "87D9DB",
+      "meaning": "Pose initialization."
+    },
+    {
+      "at": "87D9E0",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "87D9DF",
+      "meaning": "Facing helper."
+    },
+    {
+      "at": "87D9EB",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87D9EA",
+      "meaning": "Positional command on a lethal hit."
+    },
+    {
+      "at": "87D9EF",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87D9EE",
+      "meaning": "Immediate display attempt after defeat."
+    },
+    {
+      "at": "87D9FD",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87D9FC",
+      "meaning": "Control request for a fresh surviving hit."
+    },
+    {
+      "at": "87DA10",
+      "width": 3,
+      "target": "849B03",
+      "use": "87DA0F",
+      "meaning": "Body test after a miss or surviving hit."
+    },
+    {
+      "at": "87DA1F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87DA1E",
+      "meaning": "Ordinary display attempt."
+    },
+    {
+      "at": "87D867",
+      "width": 2,
+      "bank": "87",
+      "target": "87DDE0",
+      "use": "87D85E",
+      "meaning": "Action $06 enters the shared defeat caller."
+    },
+    {
+      "at": "87DDE1",
+      "width": 3,
+      "target": "84A66D",
+      "use": "87DDE0",
+      "meaning": "Advance one shared defeat step and return a signed byte."
+    },
+    {
+      "at": "87DDF0",
+      "width": 3,
+      "target": "8087A2",
+      "use": "87DDEF",
+      "meaning": "Rematch command call. The tests observe its selector at the interface."
+    },
+    {
+      "at": "87DDF8",
+      "width": 3,
+      "target": "80887F",
+      "use": "87DDF7",
+      "meaning": "Short control request follows that call."
+    },
+    {
+      "at": "87DE11",
+      "width": 3,
+      "target": "828398",
+      "use": "87DE10",
+      "meaning": "Shared actor retirement."
+    },
+    {
+      "at": "87DE1B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87DE1A",
+      "meaning": "Actor visibility and queue insertion."
+    }
+  ],
+  "gaps": [
+    "StormEagleControl selects pose 10 on defeat and returns $0D00 and $1200 on refight completion. Eagle.OnThink checks for at least three checkpoints before recording index 2. Recheck that condition with the fortress package and compare the same-visit presentation.",
+    "Run test_x1_boss_victory.py with the X1 USA image. Age zero is the hit on the first vulnerable check. The entered room uses the stage foreground and a fixed camera. A second launch starts from 24 HP and a third misses by 128 pixels. These are isolated actor dispatches.",
+    "For a live player, visit 1 starts a 60-count hold. Visit 61 restores $0BAA and stops before the external read at $84:9FBF. The signed terminal return, rematch selector and player handoff use separate states with +$03=$16 and timer 1. Rematch tests set the stage byte in the defeated actor and capture $80:87A2 at its interface. They do not run a second room or a device transfer.",
+    "The player dispatch at $81:8258 consumes a positive $1F23 on its next admitted call. For an airborne player the following visit selects substate 2, with first gravity one visit later. Compare the order to PlayerX1Victory.AwaitLanding. No timing in rendered frames or other-game equivalence is inferred."
+  ]
+}

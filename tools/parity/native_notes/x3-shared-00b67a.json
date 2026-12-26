@@ -1,0 +1,358 @@
+{
+  "id": "x3-shared-00b67a",
+  "game": "X3",
+  "title": "Stage palette lists, side selection and the two-byte update request",
+  "summary": "$00:B67A (headerless file offset $00367A). Bank $39 enters with D on a type-two event and DBR=$06. The wrapper selects D zero for $00:B684 (file $003684), also called directly by the stage path. Two levels of relative words address a list of three-byte records ending in $FFFF. The CPU copies sixteen words per record into the lower part of the palette shadow for all 98 directions of the 49 recorded $17 and $1A placements. Each completed list increments a word spanning the two separate NMI request bytes. These observations describe WRAM and transfer control only.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-14.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-placements/x3.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Triggers/ChangeDynamicPropertyTrigger.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs"
+  ],
+  "blocks": [
+    {
+      "at": "39BFF6",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Existing backward selector.",
+      "notes": {
+        "39BFFD": "Four shifts put the high nibble into bits zero through three."
+      }
+    },
+    {
+      "at": "39C04D",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Backward crossing.",
+      "notes": {
+        "39C04F": "Use the upper nibble and join the shared write."
+      }
+    },
+    {
+      "at": "39C054",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Forward crossing.",
+      "notes": {
+        "39C058": "Use the lower nibble.",
+        "39C05A": "Store without comparing the previous selection.",
+        "39C05D": "Both directions reach this long call."
+      }
+    },
+    {
+      "at": "00A2DE",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Near call during stage preparation.",
+      "notes": {
+        "00A2E4": "Repeat the wait while the status byte is nonzero.",
+        "00A2E6": "D already zero.",
+        "00A2EC": "Increment both camera control bytes after the copy."
+      }
+    },
+    {
+      "at": "00B67A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Long wrapper.",
+      "notes": {
+        "00B67E": "Use D zero and save the event pointer on the stack.",
+        "00B682": "Restore D. PLD now sets N/Z from the original direct-page word.",
+        "00B683": "C, V and widths survive. X/Y are results, with only the low bytes retained for the event caller."
+      }
+    },
+    {
+      "at": "00B684",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Common entry.",
+      "notes": {
+        "00B684": "Save P before widening.",
+        "00B687": "No extra directory displacement.",
+        "00B689": "Unconditional skip to $B6B1. The intervening stage tests cannot adjust either reviewed entry."
+      }
+    },
+    {
+      "at": "00B68B",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Skipped fragment. No caller established.",
+      "notes": {
+        "00B694": "Stage four would branch to a separate BIT.",
+        "00B69B": "For stage six, bit 14 of this word would authorize a ten-byte bias.",
+        "00B6A3": "Outside the observed $B684 control flow."
+      }
+    },
+    {
+      "at": "00B6A7",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Other skipped arm.",
+      "notes": {
+        "00B6A7": "Stage-four test of bit 14. No execution credit for either skipped fragment."
+      }
+    },
+    {
+      "at": "00B6B1",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Two relative directories, one base.",
+      "notes": {
+        "00B6B4": "The helper itself accepts an entire byte. Event callers already masked the selector.",
+        "00B6BB": "Twice the selector under ordinary entry.",
+        "00B6C5": "Read a word displacement at $06:A172 plus twice the stage byte. Stages $0B and $0E both provide $008C.",
+        "00B6C9": "Add twice the palette selector.",
+        "00B6CC": "Read the list displacement from the same directory base.",
+        "00B6D0": "Source word at list displacement plus three per prior record.",
+        "00B6D6": "$FFFF ends the list before a destination byte is used."
+      }
+    },
+    {
+      "at": "00B6D8",
+      "m": 16,
+      "x": 16,
+      "count": 27,
+      "role": "One 32-byte copy per descriptor.",
+      "notes": {
+        "00B6D8": "Store the source offset into the low-RAM pointer.",
+        "00B6DD": "Store $000C in additional scratch. The actual indirect indexed read uses the bank loaded at $B6EA.",
+        "00B6DF": "The word load overlaps the following record or terminator by one byte. Only the low byte selects a destination.",
+        "00B6E5": "Convert from color number to byte displacement.",
+        "00B6E7": "Push $06 then $0C.",
+        "00B6EA": "DBR=$0C also reaches low WRAM.",
+        "00B6EF": "Sixteen word iterations.",
+        "00B6F4": "Read the source word through D+$10.",
+        "00B6F6": "Write to $0300 plus the current byte offset. The store proceeds even for an unchanged palette selector.",
+        "00B701": "Recover the list cursor, then advance by three.",
+        "00B705": "Restore the expected data bank $06 explicitly."
+      }
+    },
+    {
+      "at": "00B708",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Publish once per list.",
+      "notes": {
+        "00B708": "M is still 16. $00FF becomes $0100, changing the full and partial request bytes together.",
+        "00B70B": "Restore incoming flags and widths. B:A=$FFFF. For nonempty lists X ends after the last destination span, Y at the terminator displacement."
+      }
+    },
+    {
+      "at": "00B70C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Near return.",
+      "notes": {
+        "00B70C": "The stage caller receives the saved status. The far wrapper still executes PLD."
+      }
+    },
+    {
+      "at": "088079",
+      "m": 8,
+      "x": 16,
+      "count": 26,
+      "role": "Existing NMI consumer at $7E:2079.",
+      "notes": {
+        "08807B": "Read only the low byte. Zero skips the full transfer.",
+        "088085": "Full transfer from $0300.",
+        "08808B": "512 bytes.",
+        "088098": "A full transfer also clears the partial flag.",
+        "08809C": "Only a nonzero high byte can reach the partial path.",
+        "0880A8": "Partial transfer from $0420.",
+        "0880AE": "96 bytes. This omits the entire observed destination range of the event lists."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Backward high nibble, forward low nibble.",
+      "refs": [
+        "39BFF6",
+        "39C056",
+        "39C058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Palette selector written by either crossing before the list lookup.",
+      "refs": [
+        "39C05A",
+        "00B6B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage selector. Fifteen stage words checked.",
+      "refs": [
+        "00B6BD",
+        "00B6C5"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Doubled selector plus zero displacement.",
+      "refs": [
+        "00B6BB",
+        "00B6C9"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Initially zero. Later countdown for sixteen source words.",
+      "refs": [
+        "00B687",
+        "00B6B9",
+        "00B6EF",
+        "00B6FD"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 4,
+      "meaning": "Source address followed by $000C. The indirect operand itself uses only the first two bytes.",
+      "refs": [
+        "00B6D8",
+        "00B6DD",
+        "00B6F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "The 58 distinct placed stage/selector pairs use aligned 32-byte writes in this span, covering the lower half of the 512-byte shadow across the data set.",
+      "refs": [
+        "00B6E5",
+        "00B6F6",
+        "088085"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Word incremented once, then interpreted as separate full and partial upload flags.",
+      "refs": [
+        "00B708",
+        "088079",
+        "088096",
+        "088098",
+        "08809A",
+        "0880B9"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A172",
+      "size": 30,
+      "meaning": "Fifteen stage displacements. Both the secondary directory and its selected list are relative to this base.",
+      "refs": [
+        "00B6C5",
+        "00B6CC",
+        "00B6D0"
+      ]
+    },
+    {
+      "base": "List selected via $06:A172",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Source in bank $0C or a $FFFF terminator.",
+      "refs": [
+        "00B6D0",
+        "00B6D3",
+        "00B6D8"
+      ]
+    },
+    {
+      "base": "List selected via $06:A172",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Color index. Values $00 through $70 in steps of $10 in the placed cases.",
+      "refs": [
+        "00B6DF",
+        "00B6E2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "39C050",
+      "width": 2,
+      "bank": "39",
+      "target": "39BFF6",
+      "use": "39C04F",
+      "meaning": "Extract the high nibble."
+    },
+    {
+      "at": "39C05E",
+      "width": 3,
+      "target": "00B67A",
+      "use": "39C05D",
+      "meaning": "Preserve event D."
+    },
+    {
+      "at": "00B680",
+      "width": 2,
+      "bank": "00",
+      "target": "00B684",
+      "use": "00B67F",
+      "meaning": "Use D zero."
+    },
+    {
+      "at": "00A2DF",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A2DE",
+      "meaning": "Wait."
+    },
+    {
+      "at": "00A2E7",
+      "width": 2,
+      "bank": "00",
+      "target": "00B684",
+      "use": "00A2E6",
+      "meaning": "Stage palette copy."
+    }
+  ],
+  "gaps": [
+    "Regression. Decode the 49 placements and execute all 98 directions from the actual branch bodies. They select 58 distinct stage/selector pairs and cause 292 descriptor copies counting repeated requests. Check every destination and source in memory. Compare repeated selection with and without bit 14 in the skipped stage-four and stage-six tests.",
+    "ChangeDynamicPropertyTrigger assigns Engine.Palette on either crossing. BaseEngine.SetPackageResources returns early for an unchanged state. JsonLevelLoader.SelectGraphics can choose an alternate layer set based on a weapon, while the native $B684 branch bypasses the adjacent weapon-dependent bias. Confirm the package, stage and any separate inventory-dependent writers before identifying an observable difference.",
+    "The word increment and the distinct NMI paths are verified for synthetic incoming $0000, $00FF and $FFFF. Reaching those wrap cases during gameplay and any transfer actually seen on screen remain open. The list loop has no local range or length check."
+  ],
+  "dataReads": [
+    {
+      "at": "06A172",
+      "use": "00B6C5",
+      "count": 15,
+      "stride": 2,
+      "meaning": "Stage-relative directory words. This footprint excludes the variable lists."
+    }
+  ]
+}

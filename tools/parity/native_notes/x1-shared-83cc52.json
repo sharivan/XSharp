@@ -1,0 +1,465 @@
+{
+  "id": "x1-shared-83cc52",
+  "game": "X1",
+  "title": "Mechanical breakup, ten fragments and the optional two halves",
+  "summary": "X1 USA v1.0, $83:CC52 at headerless file offset $01CC52. The shared $2B producer queues positional command $21 before any allocation. A ten-piece run starts at subtype $08. The neighboring $83:CC46 enters the same loop with subtype $12 and two attempts, without another command. The armored soldier then requests eight chips for a maximum of 20 pieces and 40 random draws. The fixed vehicle skips the halves, allowing 18 pieces and 36 draws. Each loop stops on its first failed allocation. Earlier children remain and a later group still tries the allocator.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-shared-84b791.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "docs/native-audio-name-corrections.md",
+    "XSharp.Objects.X1/Assets/Objects/RideArmor.control.json",
+    "XSharp.Objects.X1/NativeRideArmorData.cs",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldierDebris.cs",
+    "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CAAB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Armor Soldier defeat entry, M8/X8, D on the enemy and normal DBR $86.",
+      "notes": {
+        "83CAAD": "Only the first visit reaches the breakup calls.",
+        "83CAAF": "Claim the death latch before testing occupied armor.",
+        "83CAB3": "Unarmored defeat retains one and bypasses every group.",
+        "83CAB7": "Only +$10 bit 6 admits this burst.",
+        "83CABB": "Set the armored delay to 30 before the first request.",
+        "83CABD": "Command and up to ten fragments.",
+        "83CAC0": "Up to two halves even if the first run ended early.",
+        "83CAC3": "Eight chip attempts use different flags, subtype order and speed tables."
+      }
+    },
+    {
+      "at": "838872",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ride Armor destruction offset two, D = $0E18. The optional rider launch has already run.",
+      "notes": {
+        "838876": "Set the destruction bit.",
+        "83887A": "Set the vehicle's delay to 30.",
+        "83887C": "Use the same ten-fragment entry.",
+        "83887F": "Skip $CC46 and tail-call the chips. Their RTS returns to the vehicle's caller."
+      }
+    },
+    {
+      "at": "83CC46",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Additional entry at file offset $01CC46 for the soldier's two halves.",
+      "notes": {
+        "83CC46": "Use word indices. A must be a byte for the immediate load.",
+        "83CC4A": "Initialize the subtype counter to $12.",
+        "83CC4D": "Y counts two iterations as 1 then 0.",
+        "83CC50": "Skip the command and ten-fragment setup."
+      }
+    },
+    {
+      "at": "83CC52",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Shared entry and allocation loop. D remains the source actor. Incoming carry and register contents are immaterial.",
+      "notes": {
+        "83CC52": "Widen both indices before calling the positional producer.",
+        "83CC56": "Issue command $21 at the owner position even if no effect slot is free.",
+        "83CC5C": "Absolute scratch holds the next subtype, initially eight.",
+        "83CC5F": "Y starts at nine for ten attempts.",
+        "83CC62": "Get a free slot in word X. Y survives the search.",
+        "83CC66": "Z clear stops the group before incrementing subtype or advancing the RNG.",
+        "83CC68": "Increment only the status byte of the previously zero word.",
+        "83CC6D": "Choose the shared $2B child controller.",
+        "83CC73": "Write the current subtype.",
+        "83CC76": "Advance only after a successful claim.",
+        "83CC7D": "Copy +$33 OR $30, independent of owner +$11.",
+        "83CC80": "No horizontal acceleration.",
+        "83CC85": "Gravity $30, or 48 subpixels per update.",
+        "83CC8A": "Disable the optional one-shot bounce by clearing its whole word.",
+        "83CC8F": "Copy integer X. Leave the prior slot's fraction at +$04.",
+        "83CC94": "Copy integer Y. Leave the prior fraction at +$07.",
+        "83CC97": "Save the loop counter before using Y as a velocity table displacement.",
+        "83CC9C": "Mask the first random value to byte offset 0, 2, 4 or 6.",
+        "83CCA0": "Read signed VX from DBR $86. No sign adjustment for facing.",
+        "83CCA6": "Take a fresh draw for upward VY.",
+        "83CCAE": "Read the independent vertical table with the same offset mask.",
+        "83CCB4": "Restore the word loop counter.",
+        "83CCB8": "Y = $FFFF terminates after the final success. N set, Z clear, C/V clear from the last multi-slot scan.",
+        "83CCBA": "Return M8/X8. Full success leaves Y = $FF, X low from the last slot and B:A equal to the last upward speed.",
+        "83CCBC": "On failure X = $08, A low = 1, Y the remaining count minus one, C set and N/Z/V clear. D and DBR preserved."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Shared small-effect allocator in the M8/X16 caller context.",
+      "notes": {
+        "8282D5": "First record at $1928.",
+        "8282D8": "Require the entire status and substate word to be zero.",
+        "8282DB": "Vacancy leaves A zero. The search does not reserve it.",
+        "8282DF": "Advance 32 bytes on each occupied record.",
+        "8282E3": "Exclusive end $1D08, giving 31 candidates through $1CE8.",
+        "8282EA": "Fail with Z clear, C set and word X = $1D08."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Vacant slot.",
+      "notes": {
+        "82833B": "Force M8 and Z. Leave X wide and carry unmodified."
+      }
+    },
+    {
+      "at": "83F94D",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Child initialization context in x1-shared-84b791. The low seven subtype bits select a four-byte row.",
+      "notes": {
+        "83F94F": "Mask away the following byte and the random-speed bit.",
+        "83F954": "Subtypes $08..$13 index rows at $86:E045..$86:E074.",
+        "83F95A": "All twelve rows begin with key $49."
+      }
+    },
+    {
+      "at": "83F972",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "These rows use the producer's speed pair.",
+      "notes": {
+        "83F972": "Fourth byte $02.",
+        "83F977": "Assembly group $4F.",
+        "83F982": "All twelve subtypes have bit 7 clear and bypass the alternate RNG branch."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Child replaces subtype with slot parity after resolving the descriptor.",
+      "notes": {
+        "83F9A5": "Subtract pool base from child D.",
+        "83F9AC": "Keep bit 5, distinguishing neighboring slots.",
+        "83F9AE": "Third byte gives selectors $0E..$17 for the ten pieces and $1C,$1D for the halves.",
+        "83F9B1": "Tail-call selection. The motion pass follows on a later visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Soldier defeat latch.",
+      "refs": [
+        "83CAAB",
+        "83CAAF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Soldier occupied bit 6.",
+      "refs": [
+        "83CAB5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Soldier defeat countdown, one or 30.",
+      "refs": [
+        "83CAB3",
+        "83CABB"
+      ]
+    },
+    {
+      "base": "Vehicle D = $0E18",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Vehicle countdown 30.",
+      "refs": [
+        "83887A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Source direction mask for every fragment or half.",
+      "refs": [
+        "83CC79"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Next subtype. Full ten-piece run leaves $12. Both halves leave $14.",
+      "refs": [
+        "83CC4A",
+        "83CC5C",
+        "83CC70",
+        "83CC76"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and initialization latch. Search requires both zero.",
+      "refs": [
+        "8282D8",
+        "83CC68"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from owner.",
+      "refs": [
+        "83CC8D",
+        "83CC8F"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from owner.",
+      "refs": [
+        "83CC92",
+        "83CC94"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small effect ID $2B.",
+      "refs": [
+        "83CC6D"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ascending subtype. Later replaced with slot offset bit 5.",
+      "refs": [
+        "83CC73",
+        "83F94D",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Bounce disabled by this producer.",
+      "refs": [
+        "83CC8A"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner direction OR $30.",
+      "refs": [
+        "83CC7D"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity.",
+      "refs": [
+        "83CCA3"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity, positive at creation.",
+      "refs": [
+        "83CCB1"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20*n",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity and horizontal acceleration, $30 and zero.",
+      "refs": [
+        "83CC80",
+        "83CC85"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CF51",
+      "size": 8,
+      "meaning": "Four signed VX words in subpixels, 192, 256, -96, -32.",
+      "refs": [
+        "83CCA0"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CF59",
+      "size": 8,
+      "meaning": "Four upward VY words, 512, 448, 384, 704.",
+      "refs": [
+        "83CCAE"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$E045",
+      "size": 48,
+      "meaning": "Twelve descriptor rows. Resource key, assembly group, selector, flags.",
+      "refs": [
+        "83F95A",
+        "83F977",
+        "83F9AE",
+        "83F972"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83CABE",
+      "width": 2,
+      "bank": "83",
+      "target": "83CC52",
+      "use": "83CABD",
+      "meaning": "Soldier fragments."
+    },
+    {
+      "at": "83CAC1",
+      "width": 2,
+      "bank": "83",
+      "target": "83CC46",
+      "use": "83CAC0",
+      "meaning": "Soldier halves."
+    },
+    {
+      "at": "83CAC4",
+      "width": 2,
+      "bank": "83",
+      "target": "83CCBD",
+      "use": "83CAC3",
+      "meaning": "Soldier chips."
+    },
+    {
+      "at": "83887D",
+      "width": 2,
+      "bank": "83",
+      "target": "83CC52",
+      "use": "83887C",
+      "meaning": "Vehicle fragments."
+    },
+    {
+      "at": "838880",
+      "width": 2,
+      "bank": "83",
+      "target": "83CCBD",
+      "use": "83887F",
+      "meaning": "Vehicle chips."
+    },
+    {
+      "at": "83CC57",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83CC56",
+      "meaning": "Positional command."
+    },
+    {
+      "at": "83CC63",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83CC62",
+      "meaning": "First vacant word."
+    },
+    {
+      "at": "83CC99",
+      "width": 3,
+      "target": "849086",
+      "use": "83CC98",
+      "meaning": "VX draw."
+    },
+    {
+      "at": "83CCA7",
+      "width": 3,
+      "target": "849086",
+      "use": "83CCA6",
+      "meaning": "VY draw."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Initialize the child animation."
+    },
+    {
+      "at": "83CCA1",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF51",
+      "use": "83CCA0",
+      "meaning": "VX words."
+    },
+    {
+      "at": "83CCAF",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF59",
+      "use": "83CCAE",
+      "meaning": "VY words."
+    },
+    {
+      "at": "83F95B",
+      "width": 2,
+      "bank": "86",
+      "target": "86E025",
+      "use": "83F95A",
+      "meaning": "Descriptor base."
+    },
+    {
+      "at": "83F9AF",
+      "width": 2,
+      "bank": "86",
+      "target": "86E027",
+      "use": "83F9AE",
+      "meaning": "Selector column before adding Y."
+    }
+  ],
+  "gaps": [
+    "Regression case. A full pool still receives command $21 with zero random draws. One free slot in the soldier path receives subtype $08, resets its old threshold, keeps both fractions and consumes two draws. Both later groups fail separately. Compare full runs of 20 and 18 children.",
+    "ArmorSoldier.SpawnDestructionDebris matches the three nominal groups and uses NativeRideArmorData with the pinned table values. Its admission guard uses the global entity count with a reserve of eight. Compare actual small-slot pressure. ArmorSoldierDebris uses (age >> 1) and entity index for visibility, whereas $83:F9E2 tests the counter low bit against slot parity.",
+    "RideArmorControl starts a 30-visit destruction timer and the reviewed RideArmor update spawns an explosion on expiry. No equivalent 18-child burst at timer start was found there. Measure the effect pool, random sequence and producer cursor on that update before claiming parity. The command name follows the existing X1 audio correction."
+  ]
+}

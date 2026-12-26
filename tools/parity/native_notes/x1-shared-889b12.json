@@ -1,0 +1,507 @@
+{
+  "id": "x1-shared-889b12",
+  "game": "X1",
+  "title": "Mine cart wreck, previous marker and descending fragment packet",
+  "summary": "X1 USA v1.0, $88:9B12 at headerless file offset $041B12. The wrecked cart tests the old signed marker before advancing selector three. With substate zero at entry it offers fragments on wreck visit nine and first moves on ten. It stops the packet on the first failed allocation. The positive $2B subtypes preserve the supplied velocities and bounce plane, unlike the negative Sky Claw subtypes.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f6a5-1b.md",
+    "docs/parity/native-code/x1/x1-shared-83baca.md",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharp.Objects.X1/MineCartFragment.cs",
+    "XSharpShared/Engine/Players/X1/X1TerrainDebrisControl.cs",
+    "tools/parity/native_notes/x1-shared-87c646.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "8897BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cart $2B direct page, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "8897BC": "Primary four."
+      }
+    },
+    {
+      "at": "889A09",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck as in x1-pool-f6a5-1b.",
+      "notes": {
+        "889A09": "Check broad range before the substate.",
+        "889A0F": "Release and clear placement on failure."
+      }
+    },
+    {
+      "at": "889A13",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wreck dispatch.",
+      "notes": {
+        "889A15": "Offsets zero, two and four.",
+        "889A1B": "Global clock parity.",
+        "889A1E": "Only odd clock visits can submit."
+      }
+    },
+    {
+      "at": "889A29",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "First wreck visit.",
+      "notes": {
+        "889A2B": "Substate two.",
+        "889A2D": "Request ordinary explosion before configuring motion.",
+        "889A38": "Horizontal plus one if stored speed is nonnegative, else minus one.",
+        "889A42": "Upward four.",
+        "889A47": "Gravity $40 and no horizontal deceleration.",
+        "889A4D": "Start selector three."
+      }
+    },
+    {
+      "at": "889A52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Suspended.",
+      "notes": {
+        "889A54": "Test prior sign.",
+        "889A56": "Attempt the packet before advancing.",
+        "889A5B": "Next substate four regardless of capacity.",
+        "889A5D": "Tick even on fragment visit."
+      }
+    },
+    {
+      "at": "889A62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Moving.",
+      "notes": {
+        "889A62": "Apply gravity before integrating. No pose advance."
+      }
+    },
+    {
+      "at": "889B12",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment packet.",
+      "notes": {
+        "889B14": "Eight attempts maximum, descending from seven.",
+        "889B17": "Locate first free slot.",
+        "889B1B": "First failure aborts.",
+        "889B22": "Small $2B.",
+        "889B25": "Read variant sequence 1, 1, 3, 3, 2, 1, 2, 0.",
+        "889B2D": "Copy entire cart attribute byte.",
+        "889B30": "No horizontal deceleration.",
+        "889B35": "Gravity $40.",
+        "889B3D": "Bounce Y = 3200.",
+        "889B47": "Integer positions only.",
+        "889B4A": "Save descending index around two draws.",
+        "889B4B": "Horizontal draw.",
+        "889B56": "Store horizontal speed.",
+        "889B59": "Vertical draw.",
+        "889B64": "Store upward speed.",
+        "889B6B": "Decrement through zero.",
+        "889B6F": "M8/X8, D and DBR unchanged. On completion Y = $FF, N set and Z clear. Failure Y = first unfilled index, C set, N and Z clear. A and X scratch."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $2B D.",
+      "notes": {
+        "80F522": "Shared initialization."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Child initialization, positive-subtype path as in x1-shared-83baca.",
+      "notes": {
+        "83F954": "Four bytes per variant.",
+        "83F95A": "Resource $46.",
+        "83F966": "Keep bits four through six.",
+        "83F972": "Queue offset two.",
+        "83F977": "Group $43.",
+        "83F982": "All variants here bypass velocity replacement."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Resume after velocity setup.",
+      "notes": {
+        "83F9AC": "Slot parity replaces variant.",
+        "83F9AE": "Selectors four through seven.",
+        "83F9B1": "Start sequence."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Later child visit.",
+      "notes": {
+        "83F9BD": "Bounce only when current unsigned Y exceeds 3200.",
+        "83F9BF": "Snap to plane.",
+        "83F9C1": "Disable future bounce.",
+        "83F9CA": "Negate upward speed and logically halve.",
+        "83F9D0": "Range gate before motion.",
+        "83F9D6": "Release outside."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child within bounds.",
+      "notes": {
+        "83F9DA": "Gravity and motion.",
+        "83F9DE": "Pose then parity test as in x1-shared-87c646."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Wreck substate.",
+      "refs": [
+        "889A13",
+        "889A2B",
+        "889A5B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior marker.",
+      "refs": [
+        "889A52"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Cart attributes.",
+      "refs": [
+        "889B2B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward 8.8 speeds.",
+      "refs": [
+        "889A36",
+        "889A3D",
+        "889A42"
+      ]
+    },
+    {
+      "base": "Fragment X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Small ID and variant.",
+      "refs": [
+        "889B22",
+        "889B28",
+        "83F982"
+      ]
+    },
+    {
+      "base": "Fragment X or D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "One-use bounce plane.",
+      "refs": [
+        "889B3D",
+        "83F9C1"
+      ]
+    },
+    {
+      "base": "Fragment X or D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal then upward speed.",
+      "refs": [
+        "889B56",
+        "889B64",
+        "83F9CA"
+      ]
+    },
+    {
+      "base": "Fragment X or D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity and horizontal deceleration.",
+      "refs": [
+        "889B30",
+        "889B35"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:C194. Initial duration 2, marker $00 and image $00.",
+      "refs": [
+        "889A4D"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:C19F. Initial duration 2, marker $80 and image $09.",
+      "refs": [
+        "83F9B1"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$000A",
+      "size": 2,
+      "meaning": "Selector $05. Add the word to the group base for $AF:C1A4. Initial duration 2, marker $80 and image $0A.",
+      "refs": [
+        "83F9B1"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:C1A9. Initial duration 2, marker $80 and image $0B.",
+      "refs": [
+        "83F9B1"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:C1AE. Initial duration 2, marker $80 and image $0C.",
+      "refs": [
+        "83F9B1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8897C3",
+      "width": 2,
+      "bank": "88",
+      "target": "889A09",
+      "use": "8897BC",
+      "meaning": "Wreck."
+    },
+    {
+      "at": "889A23",
+      "width": 2,
+      "bank": "88",
+      "target": "889A29",
+      "use": "889A15",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "889A25",
+      "width": 2,
+      "bank": "88",
+      "target": "889A52",
+      "use": "889A15",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "889A27",
+      "width": 2,
+      "bank": "88",
+      "target": "889A62",
+      "use": "889A15",
+      "meaning": "Offset $04. Motion."
+    },
+    {
+      "at": "889A0A",
+      "width": 3,
+      "target": "82806E",
+      "use": "889A09",
+      "meaning": "Check broad range before the substate."
+    },
+    {
+      "at": "889A10",
+      "width": 3,
+      "target": "828387",
+      "use": "889A0F",
+      "meaning": "Release and clear placement on failure."
+    },
+    {
+      "at": "889A1F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "889A1E",
+      "meaning": "Only odd clock visits can submit."
+    },
+    {
+      "at": "889A2E",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "889A2D",
+      "meaning": "Request ordinary explosion before configuring motion."
+    },
+    {
+      "at": "889A4E",
+      "width": 3,
+      "target": "848F07",
+      "use": "889A4D",
+      "meaning": "Start selector three."
+    },
+    {
+      "at": "889A57",
+      "width": 2,
+      "bank": "88",
+      "target": "889B12",
+      "use": "889A56",
+      "meaning": "Attempt the packet before advancing."
+    },
+    {
+      "at": "889A5E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "889A5D",
+      "meaning": "Tick even on fragment visit."
+    },
+    {
+      "at": "889A63",
+      "width": 3,
+      "target": "828174",
+      "use": "889A62",
+      "meaning": "Apply gravity before integrating. No pose advance."
+    },
+    {
+      "at": "889B18",
+      "width": 3,
+      "target": "8282D3",
+      "use": "889B17",
+      "meaning": "Locate first free slot."
+    },
+    {
+      "at": "889B4C",
+      "width": 3,
+      "target": "849086",
+      "use": "889B4B",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "889B5A",
+      "width": 3,
+      "target": "849086",
+      "use": "889B59",
+      "meaning": "Vertical draw."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Shared initialization."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Start sequence."
+    },
+    {
+      "at": "83F9D1",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F9D0",
+      "meaning": "Range gate before motion."
+    },
+    {
+      "at": "83F9D7",
+      "width": 3,
+      "target": "828398",
+      "use": "83F9D6",
+      "meaning": "Release outside."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Gravity and motion."
+    },
+    {
+      "at": "83F9DF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F9DE",
+      "meaning": "Pose then parity test as in x1-shared-87c646."
+    },
+    {
+      "at": "AFA0C9",
+      "width": 3,
+      "target": "AFC166",
+      "use": "889A4D",
+      "meaning": "Group $43. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With the ordinary explosion substituted, compare zero and eight free small slots. The previous sign changes on visit eight and the fragment attempt runs on nine. Visit ten moves one pixel horizontally and 960 subpixels upward. Check every capacity and verify two draws per success, no redraw at child setup and no extra claims after the first failure.",
+    "MineCart.AdvanceCrash uses the same nine-visit delay and subsequent acceleration. X1TerrainDebrisControl.EmitMineCart reverses the subtype table and makes the two draws in this order. Native retirement explicitly checks relative X in [-64,320) and Y in [-64,288) before every wreck update. The managed method relies on the surrounding entity lifetime rules for removal.",
+    "The crash timing test hooks $84:A4AB, which can claim an additional slot. Measure the actual free prefix after that service, external removal policy and whether the fixed bounce plane can be reached before range rejection in stage three. This receipt is X1 only."
+  ],
+  "dataReads": [
+    {
+      "at": "86CE61",
+      "use": "889B25",
+      "count": 8,
+      "stride": 1,
+      "meaning": "DBR $86. Subtypes, read in descending order."
+    },
+    {
+      "at": "86CE69",
+      "use": "889B53",
+      "count": 4,
+      "stride": 2,
+      "meaning": "DBR $86. Horizontal words +256, +768, -256, -512. Index is first draw AND six."
+    },
+    {
+      "at": "86CE71",
+      "use": "889B61",
+      "count": 4,
+      "stride": 2,
+      "meaning": "DBR $86. Upward words +768, +1280, +384, +512. Index is next draw AND six."
+    },
+    {
+      "at": "86E025",
+      "uses": [
+        "83F95A",
+        "83F977",
+        "83F9AE",
+        "83F972"
+      ],
+      "count": 4,
+      "stride": 4,
+      "meaning": "DBR $86. Variant zero through three select resource, group, sequence and queue offset."
+    }
+  ]
+}

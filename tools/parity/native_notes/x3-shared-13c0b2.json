@@ -1,0 +1,379 @@
+{
+  "id": "x3-shared-13c0b2",
+  "game": "X3",
+  "title": "The capsule resolves each solid before checking that piece’s expanded side box",
+  "summary": "$13:C0B2 (headerless file offset $09C0B2). The active mode of enemy $4D begins in M8 X8 with D at the actor, DBR=$06 and binary arithmetic. It can remove an offscreen actor before selecting a box. For a visible actor the low nibble of the current script marker selects a byte displacement into two solid records. Each side check follows its matching correction and can run when the correction was suppressed. This precedes the opening and hologram state tables.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-13c591.md",
+    "docs/parity/native-code/x3/x3-actor-05.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs",
+    "XSharp/Engine/Players/X3CapsuleWorldData.g.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C000",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Actor mode.",
+      "notes": {
+        "13C000": "Offset two reaches the body update."
+      }
+    },
+    {
+      "at": "13C0B2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Visibility.",
+      "notes": {
+        "13C0B6": "Carry clear continues. Carry set leaves via the marker-aware release.",
+        "13C0B8": "If +$0C holds a word pointer, the release clears that one byte in bank $7E before clearing the slot. It can return with word indexes."
+      }
+    },
+    {
+      "at": "13C0BC",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Contact order.",
+      "notes": {
+        "13C0BE": "Set crush suppression on the capsule before either correction.",
+        "13C0C2": "Load both player action bytes, then mask out the high one.",
+        "13C0CB": "Only player action $1E skips the upper pair here.",
+        "13C0CF": "Use the low nibble as a raw byte offset. Exercised values are zero and eight.",
+        "13C0D6": "Select the narrow upper box.",
+        "13C0D8": "Apply the first bounded correction.",
+        "13C0DC": "Advance the descriptor by 16 bytes, using word A.",
+        "13C0DF": "Read the corrected player position again.",
+        "13C0E3": "Re-read the marker for the lower pair.",
+        "13C0EC": "Lower solid begins four bytes after its upper partner.",
+        "13C0F5": "The lower expanded pointer remains installed."
+      }
+    },
+    {
+      "at": "13C0F9",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Post-contact state.",
+      "notes": {
+        "13C0F9": "Return to M8 before the nested selector.",
+        "13C0FD": "Only now run the current capsule phase.",
+        "13C100": "Tail-call the submission helper."
+      }
+    },
+    {
+      "at": "13C588",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Expanded descriptor.",
+      "notes": {
+        "13C58B": "Add $0010 with carry cleared. Every selected address remains in bank $06.",
+        "13C58E": "Word A retains the new address. Carry, overflow, sign and zero are clear for the reviewed inputs."
+      }
+    },
+    {
+      "at": "04BFAE",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "Solid admission from a word-A caller.",
+      "notes": {
+        "04BFAF": "Temporarily use M8, then widen indexes.",
+        "04BFB6": "Mounted flag bypasses the correction.",
+        "04BFBB": "A nonzero player +$64 also bypasses it.",
+        "04BFC2": "Require nonzero low-seven-bit HP.",
+        "04BFCB": "Carry set transfers to the existing bounded resolver. Either exit restores the saved status."
+      }
+    },
+    {
+      "at": "04C046",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Underneath the solid.",
+      "notes": {
+        "04C048": "Read the capsule flags as a byte.",
+        "04C04A": "The bit set at $13:C0BE bypasses the damage route even with floor contact.",
+        "04C05B": "Other actors without the flag may reach this service."
+      }
+    },
+    {
+      "at": "04CA30",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Independent side check.",
+      "notes": {
+        "04CA31": "Only the indexes are widened. A is still a word.",
+        "04CA36": "Call the rectangle test without the earlier health, mount or exclusion checks."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Null first pointer.",
+      "notes": {
+        "04CC5C": "The early return keeps M16 and clears carry."
+      }
+    },
+    {
+      "at": "04CC64",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Null second pointer.",
+      "notes": {
+        "04CC64": "The same rejection occurs when the player has no active rectangle."
+      }
+    },
+    {
+      "at": "04CC92",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Descriptor dimensions.",
+      "notes": {
+        "04CC95": "Use the body’s descriptor word as X with DBR=$06.",
+        "04CC9C": "Sum unsigned horizontal extents as bytes.",
+        "04CCA7": "Sum vertical extents separately. The displacement calculation uses word arithmetic."
+      }
+    },
+    {
+      "at": "04CCCE",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Horizontal centre.",
+      "notes": {
+        "04CCCE": "Load the packed centre and sign-extend its low byte before accounting for facing."
+      }
+    },
+    {
+      "at": "04CD24",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Vertical centre.",
+      "notes": {
+        "04CD24": "Load the next byte through a word read and sign-extend."
+      }
+    },
+    {
+      "at": "04CD5F",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Non-null return.",
+      "notes": {
+        "04CD5F": "After a full comparison, narrow A on return, even though the capsule called the side test with M16.",
+        "04CD64": "Carry still reports overlap."
+      }
+    },
+    {
+      "at": "04CA3A",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Successful side path.",
+      "notes": {
+        "04CA3A": "A null descriptor also branches here with carry clear but M16. It skips all immediate loads.",
+        "04CA3E": "Set the player’s side bit.",
+        "04CA43": "Initially set bit six.",
+        "04CA46": "The signed horizontal result selects the side.",
+        "04CA4D": "Clear bit six on a negative result.",
+        "04CA50": "Restore the capsule’s original M16 X8."
+      }
+    },
+    {
+      "at": "04CA51",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Capsule caller.",
+      "notes": {
+        "04CA51": "Return with D and DBR unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low nibble selects an offset into each solid pair.",
+      "refs": [
+        "13C0CD",
+        "13C0E3"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset in bank six, updated up to four times.",
+      "refs": [
+        "13C0D6",
+        "13C0EC",
+        "13C588",
+        "13C58E"
+      ]
+    },
+    {
+      "base": "Capsule",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit seven suppresses crushing. Support may also set bit zero.",
+      "refs": [
+        "13C0BE",
+        "04C048"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player action. The step byte is discarded.",
+      "refs": [
+        "13C0C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "Player contact flags. The side tests update bits seven and six independently of pushout.",
+      "refs": [
+        "04CA3E",
+        "04CA43",
+        "04CA4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C007",
+      "width": 2,
+      "bank": "13",
+      "target": "13C0B2",
+      "use": "13C002",
+      "meaning": "Active capsule mode."
+    },
+    {
+      "at": "13C0D4",
+      "width": 2,
+      "bank": "06",
+      "target": "06CC96",
+      "use": "13C0D3",
+      "meaning": "Base for the upper solid selected in bank six."
+    },
+    {
+      "at": "13C0EA",
+      "width": 2,
+      "bank": "06",
+      "target": "06CC9A",
+      "use": "13C0E9",
+      "meaning": "Base for the lower solid."
+    },
+    {
+      "at": "13C0B3",
+      "width": 3,
+      "target": "02D58A",
+      "use": "13C0B2",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "13C0B9",
+      "width": 3,
+      "target": "02D917",
+      "use": "13C0B8",
+      "meaning": "Release."
+    },
+    {
+      "at": "13C0D9",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "13C0D8",
+      "meaning": "Upper solid."
+    },
+    {
+      "at": "13C0DD",
+      "width": 2,
+      "bank": "13",
+      "target": "13C588",
+      "use": "13C0DC",
+      "meaning": "Expand upper box."
+    },
+    {
+      "at": "13C0E0",
+      "width": 3,
+      "target": "04CA30",
+      "use": "13C0DF",
+      "meaning": "Upper side."
+    },
+    {
+      "at": "13C0EF",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "13C0EE",
+      "meaning": "Lower solid."
+    },
+    {
+      "at": "13C0F3",
+      "width": 2,
+      "bank": "13",
+      "target": "13C588",
+      "use": "13C0F2",
+      "meaning": "Expand lower box."
+    },
+    {
+      "at": "13C0F6",
+      "width": 3,
+      "target": "04CA30",
+      "use": "13C0F5",
+      "meaning": "Lower side."
+    },
+    {
+      "at": "04BFC8",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04BFC7",
+      "meaning": "Solid overlap."
+    },
+    {
+      "at": "04CA37",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CA36",
+      "meaning": "Expanded overlap."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_collision_dynamic.py probes 18 contact vectors with actor (1344,1922), player descriptor $B404 and a supplied floor latch. A closed capsule with player (0,-14) relative to the actor moves X by minus twelve across both corrections. Waiting reduces this to minus six. Waiting with an open body gives zero. At relative (0,-52) the upward correction is two pixels, but at (0,-51) the contact switches to horizontal. At Y=-29 the expanded upper side accepts X=39 and rejects X=40. No case reaches the crush service.",
+    "The side test still sets $0A04 to $80 or $C0 at relative X=-25 or +25 and Y=-14 with mounted bit set, nonzero $0A3C, or zero masked HP, provided a player descriptor remains. A null descriptor instead rejects the overlap. The remote case releases its marker and skips all contacts.",
+    "XSharp. X3CapsuleCollisionControl.ResolveBody follows the alternating correction and expanded tests. ArmorCapsule.Advance suppresses the entire call while mounted or dying, after clearing its own blocking and wall flags. Establish when a live player still has a descriptor and whether another system consumes those flags before assigning behavioral significance to the isolated mismatch. Script values beyond the exercised low nibbles are unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "firstIndex": 52374,
+      "uses": [
+        "04CCCE",
+        "04CC9C",
+        "04CCA7"
+      ],
+      "count": 8,
+      "stride": 4,
+      "meaning": "For markers zero and eight, four solid and four expanded rectangles. Signed local X and Y precede two unsigned half-extents. The first word read overlaps Y."
+    }
+  ]
+}

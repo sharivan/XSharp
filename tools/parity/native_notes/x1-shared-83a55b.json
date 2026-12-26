@@ -1,0 +1,560 @@
+{
+  "id": "x1-shared-83a55b",
+  "game": "X1",
+  "title": "Shotgun Ice sled breakup and deferred debris velocities",
+  "summary": "X1 USA v1.0, $83:A55B at headerless file offset $01A55B. Broken sleds request up to six records in the separate twelve-slot effect pool. Only the effect updates draw random speeds. Partial admission therefore retains the prefix of the requests but later draws follow the actual pool scan order. The ordinary projectile split in x1-pool-f6a5-0e uses a different pool.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-02.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp/Engine/NativeShotgunIce.cs",
+    "XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs",
+    "XSharp/Engine/Players/X1ShotgunIceParticle.cs",
+    "XSharp/Engine/Entities/Effects/X1ShotgunIceEffect.cs",
+    "XSharp.Tests/ShotgunIceTests.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "83A391",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Sled dispatch from x1-shotgun-ice. Weapon D, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "83A394": "Any nonzero external break overrides the current routine.",
+        "83A39C": "Table indexed by byte offset."
+      }
+    },
+    {
+      "at": "83A43C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-range route.",
+      "notes": {
+        "83A43C": "Release ownership immediately without debris.",
+        "83A442": "Clear weapon."
+      }
+    },
+    {
+      "at": "83A4F1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight adds a request before joining offset four.",
+      "notes": {
+        "83A4F1": "Attempt a separate small effect $09 with parameter one.",
+        "83A4F7": "Submit CPU command $4C before any debris allocation.",
+        "83A4FB": "Request six fragments.",
+        "83A4FE": "Clear ownership even if none fit.",
+        "83A501": "Decrement the shot byte with wrapping.",
+        "83A504": "Return through the weapon release service."
+      }
+    },
+    {
+      "at": "83A55B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Producer.",
+      "notes": {
+        "83A55D": "Start at six.",
+        "83A55F": "First call with byte indexes, subsequent calls with word indexes. Both outcomes return M8/X16."
+      }
+    },
+    {
+      "at": "83A563",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation result.",
+      "notes": {
+        "83A563": "A nonzero result exits immediately, leaving the unmet count in +$38.",
+        "83A565": "Activate an all-zero leading word by changing only the low byte.",
+        "83A56C": "After three rotates the original bit zero is in bit six, independent of incoming C.",
+        "83A56F": "Toggle facing on counts five, three and one. Preserve all other flag bits.",
+        "83A576": "ID two in the $0C98 pool.",
+        "83A57D": "LDA preserves the comparison carry.",
+        "83A583": "Counts six through three produce subtype one. Two and one produce subtype two.",
+        "83A58A": "Write integer X and preserve the slot fraction.",
+        "83A58F": "Do the same for Y.",
+        "83A596": "Only successful allocations decrement the counter.",
+        "83A598": "Normalize both widths, preserving Z. Z set for six successes and clear for an early miss.",
+        "83A59A": "D and DBR unchanged. A and X are scratch."
+      }
+    },
+    {
+      "at": "8282ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocator from x1-pool-f6a5-02.",
+      "notes": {
+        "8282EF": "Start at $0C98.",
+        "8282F5": "Both leading bytes must be zero.",
+        "8282F9": "Stride 32.",
+        "8282FD": "Exclusive bound $0E18.",
+        "828304": "Exhaustion returns one."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free slot.",
+      "notes": {
+        "82833B": "Set M and Z together with X still wide."
+      }
+    },
+    {
+      "at": "80D452",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Ordinary effect pass.",
+      "notes": {
+        "80D455": "D follows the ascending slot address.",
+        "80D458": "Test only the low activity byte.",
+        "80D45C": "Dispatch on nonzero.",
+        "80D468": "Twelve records."
+      }
+    },
+    {
+      "at": "80D496",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Effect relay.",
+      "notes": {
+        "80D49A": "Clear visibility high bit.",
+        "80D49E": "Double the ID.",
+        "80D4A0": "ID two selects $80:F789."
+      }
+    },
+    {
+      "at": "80F789",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID two.",
+      "notes": {
+        "80F789": "Enter trail or debris."
+      }
+    },
+    {
+      "at": "878236",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consumer in x1-pool-f6a5-0e.",
+      "notes": {
+        "878238": "Index by primary offset."
+      }
+    },
+    {
+      "at": "878241",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Debris initialization.",
+      "notes": {
+        "878249": "Script group $44.",
+        "87824D": "Parameters one and two choose selectors two and four.",
+        "878254": "Increment the effect counter at initialization.",
+        "878259": "Both nonzero subtypes skip the timed trail path."
+      }
+    },
+    {
+      "at": "878276",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Both random draws belong to the consumer.",
+      "notes": {
+        "878278": "Choose offset four.",
+        "87827A": "First draw.",
+        "878284": "Carry receives bit six of the flags.",
+        "878287": "One of eight positive horizontal magnitudes.",
+        "87828A": "Keep positive for right-facing, negate for left.",
+        "878292": "Second draw at word width.",
+        "87829A": "One of eight upward speeds.",
+        "8782A3": "Gravity $30.",
+        "8782A5": "Present without integrating yet."
+      }
+    },
+    {
+      "at": "8782B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Following debris visits.",
+      "notes": {
+        "8782B8": "Apply gravity and integrate both axes.",
+        "8782BC": "Test visibility at the new origin.",
+        "8782C4": "If outside decrement the effect count.",
+        "8782C7": "Retire."
+      }
+    },
+    {
+      "at": "8782CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Visible.",
+      "notes": {
+        "8782CB": "Remain active."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Outstanding requests. Zero after a complete burst.",
+      "refs": [
+        "83A55D",
+        "83A568",
+        "83A579",
+        "83A594"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Sled flags. Only bit six is toggled.",
+      "refs": [
+        "83A56F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Sled integer X.",
+      "refs": [
+        "83A588"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Sled integer Y.",
+      "refs": [
+        "83A58D"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity then primary offset.",
+      "refs": [
+        "83A565",
+        "878278"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83A58A"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83A58F"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID two then subtype one or two.",
+      "refs": [
+        "83A576",
+        "83A583",
+        "87824B"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Alternating facing and other inherited flags.",
+      "refs": [
+        "83A571",
+        "878281"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal then upward-positive vertical velocity, both 8.8.",
+      "refs": [
+        "878290",
+        "87829D"
+      ]
+    },
+    {
+      "base": "Effect D or X = $0C98 + 32*i",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity applied on later visits.",
+      "refs": [
+        "8782A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C25",
+      "size": 1,
+      "meaning": "Charged ownership cleared on both retirements.",
+      "refs": [
+        "83A43C",
+        "83A4FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDD",
+      "size": 1,
+      "meaning": "Player shot count.",
+      "refs": [
+        "83A43F",
+        "83A501"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Effect count.",
+      "refs": [
+        "878254",
+        "8782C4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83A39F",
+      "width": 2,
+      "bank": "83",
+      "target": "83A3A9",
+      "use": "83A39C",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "83A3A1",
+      "width": 2,
+      "bank": "83",
+      "target": "83A429",
+      "use": "83A39C",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "83A3A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4F5",
+      "use": "83A39C",
+      "meaning": "Offset $04. Break."
+    },
+    {
+      "at": "83A3A5",
+      "width": 2,
+      "bank": "83",
+      "target": "83A423",
+      "use": "83A39C",
+      "meaning": "Offset $06. Resume."
+    },
+    {
+      "at": "83A3A7",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4F1",
+      "use": "83A39C",
+      "meaning": "Offset $08. Extra request then break."
+    },
+    {
+      "at": "80F77B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F789",
+      "use": "80D4A0",
+      "meaning": "Effect ID two."
+    },
+    {
+      "at": "87823B",
+      "width": 2,
+      "bank": "87",
+      "target": "878241",
+      "use": "878238",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "87823D",
+      "width": 2,
+      "bank": "87",
+      "target": "8782A9",
+      "use": "878238",
+      "meaning": "Offset $02. Trail."
+    },
+    {
+      "at": "87823F",
+      "width": 2,
+      "bank": "87",
+      "target": "8782B8",
+      "use": "878238",
+      "meaning": "Offset $04. Debris."
+    },
+    {
+      "at": "83A443",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A442",
+      "meaning": "Clear weapon."
+    },
+    {
+      "at": "83A4F2",
+      "width": 3,
+      "target": "84A51A",
+      "use": "83A4F1",
+      "meaning": "Attempt a separate small effect $09 with parameter one."
+    },
+    {
+      "at": "83A4F8",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83A4F7",
+      "meaning": "Submit CPU command $4C before any debris allocation."
+    },
+    {
+      "at": "83A4FC",
+      "width": 2,
+      "bank": "83",
+      "target": "83A55B",
+      "use": "83A4FB",
+      "meaning": "Request six fragments."
+    },
+    {
+      "at": "83A505",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A504",
+      "meaning": "Return through the weapon release service."
+    },
+    {
+      "at": "83A560",
+      "width": 3,
+      "target": "8282ED",
+      "use": "83A55F",
+      "meaning": "First call with byte indexes, subsequent calls with word indexes. Both outcomes return M8/X16."
+    },
+    {
+      "at": "80D45D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D496",
+      "use": "80D45C",
+      "meaning": "Dispatch on nonzero."
+    },
+    {
+      "at": "80F78A",
+      "width": 3,
+      "target": "878236",
+      "use": "80F789",
+      "meaning": "Enter trail or debris."
+    },
+    {
+      "at": "878251",
+      "width": 3,
+      "target": "848F07",
+      "use": "878250",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "87827B",
+      "width": 3,
+      "target": "849086",
+      "use": "87827A",
+      "meaning": "First draw."
+    },
+    {
+      "at": "878293",
+      "width": 3,
+      "target": "849086",
+      "use": "878292",
+      "meaning": "Second draw at word width."
+    },
+    {
+      "at": "8782A6",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8782A5",
+      "meaning": "Present without integrating yet."
+    },
+    {
+      "at": "8782B9",
+      "width": 3,
+      "target": "8281E8",
+      "use": "8782B8",
+      "meaning": "Apply gravity and integrate both axes."
+    },
+    {
+      "at": "8782BD",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8782BC",
+      "meaning": "Test visibility at the new origin."
+    },
+    {
+      "at": "8782C8",
+      "width": 3,
+      "target": "828398",
+      "use": "8782C7",
+      "meaning": "Retire."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed five sparse leading words to zero and retain both fraction bytes. Expect the four subtype-one records and one subtype-two record. The sixth request fails with +$38 still one. There are no draws before the ordinary effect pass. Supply two independent draws for each newly admitted effect during its own initialization.",
+    "X1ShotgunIceParticle.BeginDebris matches direction alternation, subtype order and speed masks. NativeShotgunIce.SpawnIceParticle makes the 12-slot limit conditional on UseOriginalObjectSlots. The managed weapon loop continues calling the void helper for all requested fragments. The native loop stops on the first allocation miss. Compare actual reservations and RNG order when other effects occupy the intervening slots.",
+    "Only phase and command metadata are recorded. The ordinary slot pass is distinct from the restricted pass. Check the first eligible update and retained fractional bytes in a live crowded scene. The other games use separate weapon tables."
+  ],
+  "dataReads": [
+    {
+      "at": "86BDD7",
+      "use": "87824D",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Script choices for trail and both debris parameters."
+    },
+    {
+      "at": "86BDDA",
+      "use": "878287",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Horizontal magnitudes $0080 through $0400, in $0080 steps."
+    },
+    {
+      "at": "86BDEA",
+      "use": "87829A",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Upward speeds $0200 through $0580, in $0080 steps."
+    }
+  ]
+}

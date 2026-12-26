@@ -1,0 +1,785 @@
+{
+  "id": "x1-shared-808be4",
+  "game": "X1",
+  "title": "Stage Select rectangle rows appended to the VRAM queue",
+  "summary": "X1 USA v1.0, $80:8BE4 at headerless file offset $000BE4. Eleven long calls supply a byte displacement in Y. A bank-$86 directory points at a seven-byte rectangle record. Width and height are in words and rows. One eight-byte descriptor is appended for each row, with source advancing by twice the width and VRAM destination advancing by 32 words. The producer publishes the byte end once, after the loop. The reviewed requests are six by six or twelve by twelve. The existing $80:8332 display pass issues the transfers later.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80c2ff.md",
+    "docs/parity/native-code/x1/x1-shared-80c18d.md",
+    "docs/parity/native-code/x1/x1-shared-818000.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuVideo.cs",
+    "XSharp.Tests/NativeStageExitTests.cs",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80BCD1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage Select dispatch. D = $1E48, normal DBR $86, M8/X8.",
+      "notes": {
+        "80BCD5": "Install the selector record as D.",
+        "80BCD8": "Preserve column and row for later comparison.",
+        "80BCE0": "The setup and navigation paths below use the same direct page."
+      }
+    },
+    {
+      "at": "80BD9F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opening page indicators. See x1-shared-80c2ff for the separate HDMA list construction.",
+      "notes": {
+        "80BDA1": "Row directory displacement zero, six descriptors.",
+        "80BDA7": "Displacement six, six additional descriptors before any explicit yield.",
+        "80BDAB": "Allow a display pass between groups.",
+        "80BDB0": "Displacement $0A adds the third six-row rectangle."
+      }
+    },
+    {
+      "at": "80BDC5",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Optional fortress request and initial cell.",
+      "notes": {
+        "80BDC7": "A zero latch skips the six-row fortress update.",
+        "80BDD1": "Displacement $0C for the fortress indicator.",
+        "80BDD5": "Yield before composing the large cell request.",
+        "80BDDC": "For rows 0..3, the second ASL cleared C. Add the column.",
+        "80BDDF": "Read the page-zero request ID at row * 4 + column.",
+        "80BDE4": "Only ID $0F can change with progress.",
+        "80BDEB": "Weapon high byte bit 6 becomes C.",
+        "80BDEF": "Select ID $13 on that completed path.",
+        "80BDF1": "Double the ID to obtain a byte displacement.",
+        "80BDF3": "Unlike navigation, setup does not first reject a zero ID in this block."
+      }
+    },
+    {
+      "at": "80C24A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Change page, preserving the old page in selector +$14. The producer uses global $14 on a different direct page.",
+      "notes": {
+        "80C24A": "Save incoming page 0, 2 or 4.",
+        "80C24D": "Remember outgoing page.",
+        "80C250": "Y = 2 * (outgoing page + 1).",
+        "80C252": "Append six rows for the old page.",
+        "80C257": "Install the incoming page after restoring A.",
+        "80C25B": "Y = 2 * incoming page. Append another six rows.",
+        "80C25F": "Reset the separate transition byte."
+      }
+    },
+    {
+      "at": "80C01D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Page zero, displacement $14.",
+      "notes": {
+        "80C01D": "Yield after the paired page requests.",
+        "80C022": "Append twelve rows for the selected page."
+      }
+    },
+    {
+      "at": "80C06E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Page two, displacement $10.",
+      "notes": {
+        "80C06E": "Yield after the paired page requests.",
+        "80C073": "Append twelve rows for the selected page."
+      }
+    },
+    {
+      "at": "80C0A9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Page four, displacement $12.",
+      "notes": {
+        "80C0A9": "Yield after the paired page requests.",
+        "80C0AE": "Append twelve rows for the selected page."
+      }
+    },
+    {
+      "at": "80C0F1",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Navigation refresh. Page numbers are even, providing three 16-cell regions.",
+      "notes": {
+        "80C0F5": "Save row * 4.",
+        "80C100": "For legal inputs the three shifts and previous addition leave C clear. Add column to page * 8 + row * 4.",
+        "80C103": "Page two gives all zeroes. Page four has eight entries for ID nine.",
+        "80C106": "Skip zero requests.",
+        "80C10E": "Skip ID $12 if the fortress is locked.",
+        "80C119": "As in setup, substitute ID $13 for $0F on progress bit 6.",
+        "80C121": "Call with twice the resulting ID in Y."
+      }
+    },
+    {
+      "at": "808BE4",
+      "count": 57,
+      "m": 8,
+      "x": 8,
+      "role": "Rectangle producer. Requires X8, an even selector in Y, DBR $86 and binary arithmetic. No valid-path dependence on incoming A, X value or arithmetic flags.",
+      "notes": {
+        "808BE4": "Save the selector record address.",
+        "808BE8": "Install D zero for global scratch and the transfer cursor.",
+        "808BEB": "Read a little-endian bank-local pointer. Y is already a byte offset.",
+        "808BF0": "Reset Y to zero and walk the seven-byte header.",
+        "808BF4": "Low byte width, high byte height.",
+        "808BFA": "VRAM starting word.",
+        "808C00": "Source low word.",
+        "808C08": "Source bank, unchanged across rows.",
+        "808C0A": "X is the exclusive byte end of the current list.",
+        "808C0C": "Height into byte Y. This is a do-while loop. Invalid zero would iterate 256 times.",
+        "808C0E": "Force the transfer-length high byte to zero.",
+        "808C10": "Double width in one byte. Widths here are six or twelve, so length is 12 or 24 bytes.",
+        "808C16": "Write byte count first.",
+        "808C1B": "Destination VRAM word.",
+        "808C20": "Source address word.",
+        "808C27": "VMAIN $80 selects increment after the high port.",
+        "808C2C": "Complete the descriptor with the source bank.",
+        "808C31": "Advance X by eight modulo 256, without checking available space.",
+        "808C39": "Stride $20 VRAM words per row.",
+        "808C41": "Advance only the source low word by the row byte count. C/V on exit come from the last addition.",
+        "808C46": "Continue until Y reaches zero.",
+        "808C48": "Publish the final byte offset only after all rows are written.",
+        "808C4C": "Restore selector D. PLD sets N/Z from D, both clear for $1E48.",
+        "808C4D": "M8/X8, X = published cursor, Y = 0, B:A = source low word after the final advance, DBR unchanged."
+      }
+    },
+    {
+      "at": "808332",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "NMI consumer under D zero. Full pass is in x1-service-8082c8.",
+      "notes": {
+        "808334": "A cursor wrapped exactly to zero makes even a newly populated list appear empty."
+      }
+    },
+    {
+      "at": "808369",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Descriptor completion in the consumer.",
+      "notes": {
+        "80836A": "Advance by eight from the descriptor's starting position.",
+        "80836C": "Carry would spin here. The producer and consumer both rely on a reachable aligned end.",
+        "80836F": "Stop at the published exclusive end.",
+        "808373": "Clear the consumed end."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Page value 0, 2 or 4.",
+      "refs": [
+        "80C24B",
+        "80C257",
+        "80C0F8"
+      ]
+    },
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Column 0..3.",
+      "refs": [
+        "80BDDC",
+        "80C100"
+      ]
+    },
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Row 0..3.",
+      "refs": [
+        "80BDD8",
+        "80C0F1"
+      ]
+    },
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$14",
+      "size": 1,
+      "meaning": "Previous page survives the producer's scratch writes.",
+      "refs": [
+        "80C24D"
+      ]
+    },
+    {
+      "base": "Stage Select D = $1E48",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Fortress latch for setup and navigation.",
+      "refs": [
+        "80BDC5",
+        "80C10C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Bank-local pointer to the rectangle header.",
+      "refs": [
+        "808BEE",
+        "808BF2",
+        "808BF8",
+        "808BFE",
+        "808C06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Width and height, then zero-extended row length in bytes.",
+      "refs": [
+        "808BF4",
+        "808C0C",
+        "808C0E",
+        "808C10",
+        "808C14"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0018",
+      "size": 2,
+      "meaning": "Current VRAM destination in words.",
+      "refs": [
+        "808BFA",
+        "808C19",
+        "808C3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$001C",
+      "size": 3,
+      "meaning": "Source position in bytes, with no carry into its bank.",
+      "refs": [
+        "808C00",
+        "808C08",
+        "808C1E",
+        "808C2A",
+        "808C43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Next queue offset. Six rows consume $30 bytes and twelve consume $60.",
+      "refs": [
+        "808C0A",
+        "808C48",
+        "808332",
+        "808373"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Progress bit 6 substitutes the cell request in both caller paths.",
+      "refs": [
+        "80BDE7",
+        "80C115"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + X",
+      "size": 8,
+      "meaning": "Control, word destination, word byte count, source low word and bank, in that order.",
+      "refs": [
+        "808C27",
+        "808C1B",
+        "808C16",
+        "808C20",
+        "808C2C"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$9AB4",
+      "size": 40,
+      "meaning": "First twenty directory words. Entries seven and eight alias $9B25. Only eight was seen among the reviewed selectors for this pair.",
+      "refs": [
+        "808BEB"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$9AF4",
+      "size": 133,
+      "meaning": "Nineteen distinct seven-byte records. Width, height, word destination, 24-bit source.",
+      "refs": [
+        "808BF2",
+        "808BF8",
+        "808BFE",
+        "808C06"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$9BD7",
+      "size": 48,
+      "meaning": "Three row-major grids of request IDs, one per even page.",
+      "refs": [
+        "80BDDF",
+        "80C103"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BDA2",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80BDA1",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80BDA8",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80BDA7",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80BDB1",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80BDB0",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80BDD2",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80BDD1",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80BDF4",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80BDF3",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C023",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C022",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C074",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C073",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C0AF",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C0AE",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C122",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C121",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C253",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C252",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80C25C",
+      "width": 3,
+      "target": "808BE4",
+      "use": "80C25B",
+      "meaning": "Append rectangle rows."
+    },
+    {
+      "at": "80BDAC",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80BDAB",
+      "meaning": "Scheduling boundary."
+    },
+    {
+      "at": "80BDD6",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80BDD5",
+      "meaning": "Scheduling boundary."
+    },
+    {
+      "at": "80C01E",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80C01D",
+      "meaning": "Scheduling boundary."
+    },
+    {
+      "at": "80C06F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80C06E",
+      "meaning": "Scheduling boundary."
+    },
+    {
+      "at": "80C0AA",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80C0A9",
+      "meaning": "Scheduling boundary."
+    },
+    {
+      "at": "80BDE0",
+      "width": 2,
+      "bank": "86",
+      "target": "869BD7",
+      "use": "80BDDF",
+      "meaning": "Request ID grid."
+    },
+    {
+      "at": "80C104",
+      "width": 2,
+      "bank": "86",
+      "target": "869BD7",
+      "use": "80C103",
+      "meaning": "Request ID grid."
+    },
+    {
+      "at": "869AB4",
+      "width": 2,
+      "bank": "86",
+      "target": "869AF4",
+      "use": "808BEB",
+      "meaning": "ID $00, 6 by 6 words at VRAM $5044."
+    },
+    {
+      "at": "869AF8",
+      "width": 3,
+      "target": "ACDE98",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5044."
+    },
+    {
+      "at": "869AB6",
+      "width": 2,
+      "bank": "86",
+      "target": "869AFB",
+      "use": "808BEB",
+      "meaning": "ID $01, 6 by 6 words at VRAM $5044."
+    },
+    {
+      "at": "869AFF",
+      "width": 3,
+      "target": "ACDE50",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5044."
+    },
+    {
+      "at": "869AB8",
+      "width": 2,
+      "bank": "86",
+      "target": "869B02",
+      "use": "808BEB",
+      "meaning": "ID $02, 6 by 6 words at VRAM $5056."
+    },
+    {
+      "at": "869B06",
+      "width": 3,
+      "target": "ACDE08",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5056."
+    },
+    {
+      "at": "869ABA",
+      "width": 2,
+      "bank": "86",
+      "target": "869B09",
+      "use": "808BEB",
+      "meaning": "ID $03, 6 by 6 words at VRAM $5056."
+    },
+    {
+      "at": "869B0D",
+      "width": 3,
+      "target": "ACDDC0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5056."
+    },
+    {
+      "at": "869ABC",
+      "width": 2,
+      "bank": "86",
+      "target": "869B10",
+      "use": "808BEB",
+      "meaning": "ID $04, 6 by 6 words at VRAM $5284."
+    },
+    {
+      "at": "869B14",
+      "width": 3,
+      "target": "ACDF28",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5284."
+    },
+    {
+      "at": "869ABE",
+      "width": 2,
+      "bank": "86",
+      "target": "869B17",
+      "use": "808BEB",
+      "meaning": "ID $05, 6 by 6 words at VRAM $5284."
+    },
+    {
+      "at": "869B1B",
+      "width": 3,
+      "target": "ACDEE0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5284."
+    },
+    {
+      "at": "869AC0",
+      "width": 2,
+      "bank": "86",
+      "target": "869B1E",
+      "use": "808BEB",
+      "meaning": "ID $06, 6 by 6 words at VRAM $5296."
+    },
+    {
+      "at": "869B22",
+      "width": 3,
+      "target": "ACE990",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $5296."
+    },
+    {
+      "at": "869AC2",
+      "width": 2,
+      "bank": "86",
+      "target": "869B25",
+      "use": "808BEB",
+      "meaning": "ID $07, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869AC4",
+      "width": 2,
+      "bank": "86",
+      "target": "869B25",
+      "use": "808BEB",
+      "meaning": "ID $08, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B29",
+      "width": 3,
+      "target": "ACDCA0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AC6",
+      "width": 2,
+      "bank": "86",
+      "target": "869B2C",
+      "use": "808BEB",
+      "meaning": "ID $09, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B30",
+      "width": 3,
+      "target": "ACDF70",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AC8",
+      "width": 2,
+      "bank": "86",
+      "target": "869B33",
+      "use": "808BEB",
+      "meaning": "ID $0A, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B37",
+      "width": 3,
+      "target": "ACE090",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869ACA",
+      "width": 2,
+      "bank": "86",
+      "target": "869B3A",
+      "use": "808BEB",
+      "meaning": "ID $0B, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B3E",
+      "width": 3,
+      "target": "ACE750",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869ACC",
+      "width": 2,
+      "bank": "86",
+      "target": "869B41",
+      "use": "808BEB",
+      "meaning": "ID $0C, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B45",
+      "width": 3,
+      "target": "ACE1B0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869ACE",
+      "width": 2,
+      "bank": "86",
+      "target": "869B48",
+      "use": "808BEB",
+      "meaning": "ID $0D, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B4C",
+      "width": 3,
+      "target": "ACE2D0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AD0",
+      "width": 2,
+      "bank": "86",
+      "target": "869B4F",
+      "use": "808BEB",
+      "meaning": "ID $0E, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B53",
+      "width": 3,
+      "target": "ACE3F0",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AD2",
+      "width": 2,
+      "bank": "86",
+      "target": "869B56",
+      "use": "808BEB",
+      "meaning": "ID $0F, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B5A",
+      "width": 3,
+      "target": "ACE510",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AD4",
+      "width": 2,
+      "bank": "86",
+      "target": "869B5D",
+      "use": "808BEB",
+      "meaning": "ID $10, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B61",
+      "width": 3,
+      "target": "ACE630",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AD6",
+      "width": 2,
+      "bank": "86",
+      "target": "869B64",
+      "use": "808BEB",
+      "meaning": "ID $11, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B68",
+      "width": 3,
+      "target": "ACE870",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869AD8",
+      "width": 2,
+      "bank": "86",
+      "target": "869B6B",
+      "use": "808BEB",
+      "meaning": "ID $12, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B6F",
+      "width": 3,
+      "target": "ACE9D8",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    },
+    {
+      "at": "869ADA",
+      "width": 2,
+      "bank": "86",
+      "target": "869B72",
+      "use": "808BEB",
+      "meaning": "ID $13, 12 by 12 words at VRAM $590A."
+    },
+    {
+      "at": "869B76",
+      "width": 3,
+      "target": "ACEAF8",
+      "use": "808BFE",
+      "meaning": "First source byte for rectangle at VRAM $590A."
+    }
+  ],
+  "gaps": [
+    "Regression case. Change from page two to page four. Before the next yield, verify the outgoing and incoming six-row descriptors, old page retained at $1E5C and cursor advanced by $60. A separate twelve-row request starting at $A0 wraps to zero. Measure queue occupancy before attributing such overflow to gameplay.",
+    "GameManager.StageSelectionLevelId routes to an authored level. NativePauseMenuVideo keeps queued and front menu views separate. Neither reviewed API alone establishes the eleven X1 Stage Select request sites, the alias at $9B25 or ordering relative to the HDMA lists.",
+    "The descriptor contract and NMI register writes can be checked without reading or publishing graphics payloads. Verify timing against actual NMI admission and queue competition. The unreferenced alias at index seven and out-of-range selectors are outside the observed caller set."
+  ]
+}

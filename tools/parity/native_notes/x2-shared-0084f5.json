@@ -1,0 +1,616 @@
+{
+  "id": "x2-shared-0084f5",
+  "title": "Five $F0 call sites and their inherited argument bytes",
+  "game": "X2",
+  "summary": "Entry `$00:84F5` at file offset `$0004F5` in the unheadered image. This short entry changes the command byte but never initializes Y. Its argument reaches both $2141 and $2143 on acceptance by the copied interrupt reader. The five call sites supply different values. A completed $8619 fade leaves 1. An input skip retains a descending count or $20. The phase-four countdown uses its incoming Y. The two options paths inherit $0C from the text writer and issue a second, zero-argument command after a yield. The $F0 wrapper and its writer need only a DBR mapping low WRAM. The reviewed caller paths use D=0, DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0084ef.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp/Engine/Sound/NativeSoundPlayback.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "X2NmiAudioState includes $F0 in the accepted 478-master-cycle class. The two threshold branches agree with that grouping. NativeSoundRequest carries one command, context and frame. NativeSoundPlayback.Play optionally deduplicates on the frame and dispatches by command. This interface does not represent the second byte, ring cursors or port order. Determine whether the receiver uses the varying $F0 argument before proposing host changes.",
+    "Regression runs option selector six from the actual indexed jump. Both text paths append twenty bytes and queue ($F0,$0C). A simulated yield separates that pair from ($F7,0) or ($F8,0). The no-input path has just one yield and no queue write.",
+    "The skip tests preserve Y across scheduler calls. On the copy path the saved loop index remains on the stack through $881D, even after the latch is cleared. Measure when S is replaced and the live Y distribution on $8C18 entry. No consumer-side effect, cross-game equivalence or timing parity is assumed."
+  ],
+  "blocks": [
+    {
+      "at": "0084F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Command entry with no LDY. The $850B writer is detailed in x2-shared-0084ef.",
+      "notes": {
+        "0084F5": "Force M8 and X8. Narrowing preserves the low index bytes and B.",
+        "0084F7": "Ignore incoming A low.",
+        "0084F9": "Skip $8507 and enter $850B. RTS leaves Y low, X=W+2, A=(W+2) AND $1E, N clear, Z from A low, C and V unchanged."
+      }
+    },
+    {
+      "at": "0883E1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reader decision after $2141 has received the saved Y.",
+      "notes": {
+        "0883E4": "Equality at the lower boundary keeps carry set.",
+        "0883E8": "The next comparison clears carry for $F0.",
+        "0883EA": "Take the middle-range auxiliary branch."
+      }
+    },
+    {
+      "at": "0883F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted $F0 request, immediately before STA $2140.",
+      "notes": {
+        "0883F6": "Clear the handshake port on the CPU side.",
+        "0883F9": "Mirror the argument to port 3. The high-command constant is bypassed."
+      }
+    },
+    {
+      "at": "008271",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Site one. Opening fade prior to the $1E delay.",
+      "notes": {
+        "008271": "$8619 sets Y=1 even when brightness is zero. The scheduler preserves the index across yields.",
+        "008274": "Submit ($F0,1)."
+      }
+    },
+    {
+      "at": "0082DA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First caller of the shared skip test. The last valid argument is 1.",
+      "notes": {
+        "0082DA": "Start at 32.",
+        "0082DC": "Decrement before testing zero.",
+        "0082DD": "Zero leaves before the input test.",
+        "0082E2": "Publish the descending level with the three high bits set.",
+        "0082EA": "Yield for two scheduler visits, retaining the count in Y.",
+        "0082ED": "The skip helper may issue the command with Y in 31..1.",
+        "0082F0": "Either an old latch or a new event bypasses the rest of this sequence."
+      }
+    },
+    {
+      "at": "0082FB",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Second caller of the skip test. Six outer indices select a source and a delay.",
+      "notes": {
+        "0082FD": "Save the outer index as one byte.",
+        "0082FE": "High nibble selects a source offset, low nibble gives the later wait.",
+        "008308": "Copy exactly 32 bytes, leaving Y=$20.",
+        "008314": "Mark the destination change with the final count.",
+        "00831A": "Wait for the selected duration with Y preserved.",
+        "00831D": "A newly latched input now sends ($F0,$20).",
+        "008320": "A taken branch skips the following PLY.",
+        "008322": "In the ordinary loop restore the saved index before decrement."
+      }
+    },
+    {
+      "at": "00832B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Completion shared by both skip paths. Y begins one below the retained level.",
+      "notes": {
+        "008331": "The low five bits of the first color byte set the initial level.",
+        "008335": "Increment before testing. A level of 31 immediately reaches the blank branch.",
+        "00833D": "Publish the same packed byte to all three components.",
+        "008343": "Suspend for one ordinary scheduler visit per published level."
+      }
+    },
+    {
+      "at": "008348",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the temporary latch and hand off to opening dispatch.",
+      "notes": {
+        "00834A": "Set the forced blank shadow.",
+        "00834C": "Yield once before clearing the transient controls.",
+        "008359": "Reset the skip latch before stage work.",
+        "00835C": "Jump without pulling the saved copy index on the early-exit path."
+      }
+    },
+    {
+      "at": "008363",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Site two. A nonzero prior latch supplies the branch result without another submission.",
+      "notes": {
+        "008366": "Return with Z clear for any already latched mask.",
+        "00836B": "Test both input bytes together.",
+        "008370": "Zero mask returns with Z set.",
+        "008372": "Latch high bits once.",
+        "008375": "Submit the retained loop index.",
+        "008378": "Override the returned cursor so wrap cannot prevent the skip."
+      }
+    },
+    {
+      "at": "008B4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Program-bank inner dispatch from x2-additional-checkpoints-06.",
+      "notes": {
+        "008B4D": "Inner state is a byte offset.",
+        "008B4F": "Offset four selects the decrement itself."
+      }
+    },
+    {
+      "at": "008C15",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Site three. Enter at $8C18, reaching the yield only after a nonzero decrement.",
+      "notes": {
+        "008C15": "Hold Y across each scheduler visit.",
+        "008C18": "Initial n costs (n-1) modulo 256 yields.",
+        "008C1E": "Set outer state six.",
+        "008C20": "Reset the inner selector.",
+        "008C22": "Submit the inherited Y before the next fade.",
+        "008C25": "Only now set Y=1 in $8619."
+      }
+    },
+    {
+      "at": "00EB54",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Options row dispatch. The existing $84EF note covers selector seven.",
+      "notes": {
+        "00EB54": "Read the option index.",
+        "00EB5A": "Doubled selector six reaches the toggle."
+      }
+    },
+    {
+      "at": "00EC00",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Idle option row.",
+      "notes": {
+        "00EC04": "Either low bit selects the active path.",
+        "00EC06": "Otherwise yield once.",
+        "00EC09": "Rejoin the controls without either submission."
+      }
+    },
+    {
+      "at": "00EC0C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Site four. Transition into $F7 from any other stored value.",
+      "notes": {
+        "00EC12": "Exactly $F7 takes the opposite arm.",
+        "00EC16": "Append the selector $32 text row to the video list.",
+        "00EC19": "The text terminator sits at offset $0C. Submit that Y as the second byte.",
+        "00EC1C": "Yield before updating the saved option.",
+        "00EC21": "Set the new value before queuing it.",
+        "00EC25": "$8507 forces Y=0 and submits ($F7,0).",
+        "00EC28": "Yield a second time.",
+        "00EC2B": "Return to the control loop."
+      }
+    },
+    {
+      "at": "00EC2E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Site five. Transition from $F7 into $F8.",
+      "notes": {
+        "00EC30": "Append the selector $34 row with the same layout.",
+        "00EC33": "Again submit ($F0,$0C).",
+        "00EC36": "Yield while the old value is still present.",
+        "00EC3B": "Replace the stored option.",
+        "00EC3F": "Submit ($F8,0).",
+        "00EC42": "Yield after the second command.",
+        "00EC45": "Resume the same loop."
+      }
+    },
+    {
+      "at": "008669",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Relevant $8669 argument provenance. The complete parser is covered in x2-service-7e219d.",
+      "notes": {
+        "00866D": "Mask bit seven and double the selector.",
+        "008671": "Read the low pointer byte in DBR=$06.",
+        "008676": "Read the adjacent high byte.",
+        "00867D": "Start parsing at byte zero.",
+        "008681": "After the four-byte header and eight items, the zero terminator exits with Y=12."
+      }
+    },
+    {
+      "at": "0086CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parser return.",
+      "notes": {
+        "0086CA": "Save the video-list cursor. Y remains the terminator index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D=0",
+      "offset": "+$A8",
+      "size": 2,
+      "meaning": "Combined input bytes. Only bits four through seven of their OR participate.",
+      "refs": [
+        "008368",
+        "00836B",
+        "00836E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Temporary skip latch. This byte is reused for stage selection later.",
+      "refs": [
+        "008363",
+        "008372",
+        "008359"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Outer and inner selectors written before the countdown request.",
+      "refs": [
+        "008B4D",
+        "008C1E",
+        "008C20"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Predecrementing delay. Zero initially incurs 255 yields.",
+      "refs": [
+        "008C15",
+        "008C18"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Low two input bits admit an option change.",
+      "refs": [
+        "00EC00",
+        "00EC02"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7E:FF80",
+      "size": 1,
+      "meaning": "Option index before doubling.",
+      "refs": [
+        "00EB54",
+        "00EB58"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7E:FFCA",
+      "size": 1,
+      "meaning": "Saved option and command value updated after the first yield.",
+      "refs": [
+        "00EC0C",
+        "00EC21",
+        "00EC3B"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Short text pointer resolved through DBR=$06.",
+      "refs": [
+        "008674",
+        "008679",
+        "00867F"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Video command list cursor incremented by twenty on either label.",
+      "refs": [
+        "00867B",
+        "0086CA"
+      ]
+    },
+    {
+      "base": "CPU ports",
+      "offset": "$2142",
+      "size": 2,
+      "meaning": "Zero followed by the inherited argument after a successful reader check.",
+      "refs": [
+        "0883F6",
+        "0883F9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008B56",
+      "width": 2,
+      "bank": "00",
+      "target": "008C18",
+      "use": "008B4F",
+      "meaning": "State four countdown, skipping the initial yield."
+    },
+    {
+      "at": "00EB69",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC00",
+      "use": "00EB5A",
+      "meaning": "Seventh word, byte offset twelve."
+    },
+    {
+      "at": "068CD3",
+      "width": 2,
+      "bank": "06",
+      "target": "0692E3",
+      "use": "008671",
+      "meaning": "Selector $32 reaches the stereo label. Its count is eight."
+    },
+    {
+      "at": "068CD7",
+      "width": 2,
+      "bank": "06",
+      "target": "0692FD",
+      "use": "008671",
+      "meaning": "Selector $34 reaches the monaural label. Its count is also eight."
+    },
+    {
+      "at": "008272",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "008271",
+      "meaning": "$8619 sets Y=1 even when brightness is zero. The scheduler preserves the index across yields."
+    },
+    {
+      "at": "008275",
+      "width": 2,
+      "bank": "00",
+      "target": "0084F5",
+      "use": "008274",
+      "meaning": "Submit ($F0,1)."
+    },
+    {
+      "at": "0082EB",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "0082EA",
+      "meaning": "Yield for two scheduler visits, retaining the count in Y."
+    },
+    {
+      "at": "0082EE",
+      "width": 2,
+      "bank": "00",
+      "target": "008363",
+      "use": "0082ED",
+      "meaning": "The skip helper may issue the command with Y in 31..1."
+    },
+    {
+      "at": "00831B",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "00831A",
+      "meaning": "Wait for the selected duration with Y preserved."
+    },
+    {
+      "at": "00831E",
+      "width": 2,
+      "bank": "00",
+      "target": "008363",
+      "use": "00831D",
+      "meaning": "A newly latched input now sends ($F0,$20)."
+    },
+    {
+      "at": "008344",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "008343",
+      "meaning": "Suspend for one ordinary scheduler visit per published level."
+    },
+    {
+      "at": "00834D",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00834C",
+      "meaning": "Yield once before clearing the transient controls."
+    },
+    {
+      "at": "00835D",
+      "width": 2,
+      "bank": "00",
+      "target": "008815",
+      "use": "00835C",
+      "meaning": "Jump without pulling the saved copy index on the early-exit path."
+    },
+    {
+      "at": "008376",
+      "width": 2,
+      "bank": "00",
+      "target": "0084F5",
+      "use": "008375",
+      "meaning": "Submit the retained loop index."
+    },
+    {
+      "at": "008C16",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "008C15",
+      "meaning": "Hold Y across each scheduler visit."
+    },
+    {
+      "at": "008C23",
+      "width": 2,
+      "bank": "00",
+      "target": "0084F5",
+      "use": "008C22",
+      "meaning": "Submit the inherited Y before the next fade."
+    },
+    {
+      "at": "008C26",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "008C25",
+      "meaning": "Only now set Y=1 in $8619."
+    },
+    {
+      "at": "00EC07",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC06",
+      "meaning": "Otherwise yield once."
+    },
+    {
+      "at": "00EC0A",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EC09",
+      "meaning": "Rejoin the controls without either submission."
+    },
+    {
+      "at": "00EC17",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EC16",
+      "meaning": "Append the selector $32 text row to the video list."
+    },
+    {
+      "at": "00EC1A",
+      "width": 2,
+      "bank": "00",
+      "target": "0084F5",
+      "use": "00EC19",
+      "meaning": "The text terminator sits at offset $0C. Submit that Y as the second byte."
+    },
+    {
+      "at": "00EC1D",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC1C",
+      "meaning": "Yield before updating the saved option."
+    },
+    {
+      "at": "00EC26",
+      "width": 2,
+      "bank": "00",
+      "target": "008507",
+      "use": "00EC25",
+      "meaning": "$8507 forces Y=0 and submits ($F7,0)."
+    },
+    {
+      "at": "00EC29",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC28",
+      "meaning": "Yield a second time."
+    },
+    {
+      "at": "00EC2C",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EC2B",
+      "meaning": "Return to the control loop."
+    },
+    {
+      "at": "00EC31",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EC30",
+      "meaning": "Append the selector $34 row with the same layout."
+    },
+    {
+      "at": "00EC34",
+      "width": 2,
+      "bank": "00",
+      "target": "0084F5",
+      "use": "00EC33",
+      "meaning": "Again submit ($F0,$0C)."
+    },
+    {
+      "at": "00EC37",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC36",
+      "meaning": "Yield while the old value is still present."
+    },
+    {
+      "at": "00EC40",
+      "width": 2,
+      "bank": "00",
+      "target": "008507",
+      "use": "00EC3F",
+      "meaning": "Submit ($F8,0)."
+    },
+    {
+      "at": "00EC43",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC42",
+      "meaning": "Yield after the second command."
+    },
+    {
+      "at": "00EC46",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EC45",
+      "meaning": "Resume the same loop."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "068081",
+      "use": "0082FE",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Descending indices five through zero. The six bytes combine source and wait nibbles."
+    }
+  ]
+}

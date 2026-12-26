@@ -1,0 +1,164 @@
+{
+  "id": "x2-shared-07a60e",
+  "title": "Garakuta Robot two ordered debris attempts after a nonterminal break",
+  "game": "X2",
+  "summary": "Entry `$07:A60E` at file offset `$03A60E` in the unheadered image. The caller tests the incremented layer at $07:A47E. Layer three and higher take the terminal pickup path reviewed in x2-actor-garakuta-robot. For layers one and two, D points to the body, DBR=$06 and M and X enter set. The helper saves P, forces byte A and word indexes and attempts two separate searches of the small pool at $1818. Each precedes the next decrement. Failure still consumes the attempt. PLP restores flags and widths. X retains the final search result, truncated if the caller had byte indexes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaRobot.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "X2ActorDispatcher.QueueGarakutaFragments enqueues the same low seven-bit ordinals in descending order. Its later OnThink loop stops on a full pool or host entity cap. The native helper runs immediately, encodes bit seven and still scans a second time on first failure. Compare contested births and inherited attributes with other same-frame effects before calling these paths equivalent.",
+    "Allow zero, one or two free word headers at the end of the forty-slot pool for layers one and two. The first child of layer one has parameter $A8 and the second $A7. Layer two yields $AA then $A9. Check both integer coordinates, masked attribute, cleared link, final scratch $FF and both search calls. Layer three must bypass the helper.",
+    "Extra direct-entry probes check the saved widths and flags. They do not imply an additional word-mode caller or establish the first visible animation tick."
+  ],
+  "blocks": [
+    {
+      "at": "07A47E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing break continuation after layer advance.",
+      "notes": {
+        "07A480": "Compare the current layer against three.",
+        "07A482": "The terminal branch bypasses both debris attempts.",
+        "07A484": "Request the pair for either earlier layer."
+      }
+    },
+    {
+      "at": "07A60E",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Predecremented search loop and initialization.",
+      "notes": {
+        "07A60E": "Save the caller status before forcing byte A and word indexes.",
+        "07A615": "Initialize the attempt count to two.",
+        "07A617": "Produce ordinal one, zero and finally $FF.",
+        "07A619": "Negative ends the loop before a third search.",
+        "07A61B": "Scan the small pool for a zero word header.",
+        "07A61F": "A miss still consumes one ordinal.",
+        "07A626": "Child ID $2B.",
+        "07A62B": "Remove attribute bits one through three.",
+        "07A632": "Double the layer in byte A.",
+        "07A634": "Add the descending ordinal.",
+        "07A637": "Bias by $25 with a fresh carry clear.",
+        "07A639": "Set the high parameter bit.",
+        "07A642": "Copy integer X.",
+        "07A647": "Copy integer Y.",
+        "07A64A": "Clear two child bytes at +$0C.",
+        "07A64F": "Reenter at the decrement."
+      }
+    },
+    {
+      "at": "07A651",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore caller widths and flags.",
+      "notes": {
+        "07A651": "PLP leaves the last search address in X subject to narrowing."
+      }
+    },
+    {
+      "at": "07A652",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active break path.",
+      "notes": {
+        "07A652": "The body caller resumes in byte modes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Garakuta Robot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Layer after the break, one or two on this path.",
+      "refs": [
+        "07A47E",
+        "07A630"
+      ]
+    },
+    {
+      "base": "Garakuta Robot at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Descending index consumed even on allocation failure.",
+      "refs": [
+        "07A615",
+        "07A617",
+        "07A634"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and ordinal parameter with bit seven set.",
+      "refs": [
+        "07A626",
+        "07A63B"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attribute masked by $F1.",
+      "refs": [
+        "07A629",
+        "07A62D"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X.",
+      "refs": [
+        "07A642"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y.",
+      "refs": [
+        "07A647"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Zeroed link word.",
+      "refs": [
+        "07A64A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07A485",
+      "width": 2,
+      "bank": "07",
+      "target": "07A60E",
+      "use": "07A484",
+      "meaning": "Request the pair for either earlier layer."
+    },
+    {
+      "at": "07A61C",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07A61B",
+      "meaning": "Scan the small pool for a zero word header."
+    }
+  ]
+}

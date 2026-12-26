@@ -1,0 +1,433 @@
+{
+  "id": "x2-shared-039b20",
+  "title": "Rideroid G dash, shared punch deadline and braking",
+  "game": "X2",
+  "summary": "Entry `$03:9B20` at file offset `$019B20` in the unheadered image. X2 USA type 3 ID $2F with D at the pilot, DBR=$06, M8, X8 and binary arithmetic. Dash ($10) sets a 64-visit budget and signed four-pixel speed. Only ordinary Dash calls the existing trail producer before decrementing. An unsigned integer distance below 80 switches to DashPunch ($12), spending that visit without movement. DashPunch inherits the remaining budget and horizontal velocity. Both use animation before advancing to the next tick, but the punch marker never terminates this dash. Brake ($1A) returns to Walk on its own end marker.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-21.md",
+    "docs/parity/native-code/x2/x2-shared-038128.md",
+    "docs/parity/native-code/x2/x2-shared-038634.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGAnimation.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "tools/parity/test_x2_bank03_rideroid.py"
+  ],
+  "gaps": [
+    "Start at X=500 with a stationary player 120 pixels ahead and supply floor only. In both directions Dash moves on visits 1 through 11, including the 80-pixel equality case. At 76 pixels it selects DashPunch on visit 12. The trail producer succeeds at clocks 4, 8 and 12. Visits 13 through 63 add 51 steps. The shared budget selects Brake at 64 with 62 total steps and Walk at 85.",
+    "Fill the effect pool until after visit four with the player 500 pixels ahead. The failed allocation leaves +$31 at zero. Four new free slots admit ID $09 at clocks 8, 12, 16 and 20 at X=128,144,160,176 with Y=128 for a pilot initially at (100,100). Repeating with one visit left, no ground and clock four still creates a trail before choosing Brake. Otherwise losing ground clears upward speed and selects Fall before wall handling. On solid ground a wall forces Jump from Dash but selects Brake from DashPunch.",
+    "RideroidGMotion.Advance models the shared deadline and distinct wall decisions. RideroidG.UpdateController does not request the four capacity-limited particles on this path. The isolated tests control prior terrain bits and do not measure subsequent terrain clipping or the visibility of the children."
+  ],
+  "blocks": [
+    {
+      "at": "03984B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active pilot dispatch anchoring the action words.",
+      "notes": {
+        "03984B": "Read the even action offset.",
+        "03984D": "Call its bank $03 handler. Body submission follows at $03:9850 even if the handler just selected another action."
+      }
+    },
+    {
+      "at": "039B20",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize ordinary Dash and try the trail before testing expiry.",
+      "notes": {
+        "039B22": "Later visits skip entry.",
+        "039B2B": "Word BIT reads +$33 bit 6 into V.",
+        "039B2F": "Select −1024 Q8 for left.",
+        "039B32": "Store horizontal velocity.",
+        "039B36": "Reset successful trail count.",
+        "039B3A": "Queue command $30.",
+        "039B40": "Seed the shared budget with 64.",
+        "039B44": "Install pose six.",
+        "039B48": "Attempt the existing clock-gated $09 trail.",
+        "039B4B": "Spend one visit before checking contact.",
+        "039B51": "Expiry selects Brake."
+      }
+    },
+    {
+      "at": "039B54",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A drop precedes the wall test.",
+      "notes": {
+        "039B56": "Test ground bit.",
+        "039B5A": "Clear upward velocity on loss of ground.",
+        "039B60": "Select Fall."
+      }
+    },
+    {
+      "at": "039B63",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded ordinary Dash can jump.",
+      "notes": {
+        "039B63": "Test both side bits.",
+        "039B69": "A wall forces a nonrandom jump.",
+        "039B6D": "Select Jump."
+      }
+    },
+    {
+      "at": "039B70",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Near test precedes this visit’s step.",
+      "notes": {
+        "039B72": "Clear B before loading 80.",
+        "039B75": "Compare absolute X difference.",
+        "039B78": "Continue on equality.",
+        "039B7C": "Select DashPunch without a motion step."
+      }
+    },
+    {
+      "at": "039B7F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained Dash.",
+      "notes": {
+        "039B7F": "Apply horizontal velocity.",
+        "039B83": "Tick pose six."
+      }
+    },
+    {
+      "at": "039B88",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "DashPunch uses a fresh pose with the remaining budget.",
+      "notes": {
+        "039B8C": "Latch entry.",
+        "039B90": "Install pose eight without resetting speed or timer.",
+        "039B94": "Decrement the inherited budget.",
+        "039B96": "Zero goes to Brake even if no longer grounded.",
+        "039B9A": "Test ground.",
+        "039B9E": "Clear upward speed on a drop.",
+        "039BA4": "Select Fall."
+      }
+    },
+    {
+      "at": "039BA7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The punch wall result differs from ordinary Dash.",
+      "notes": {
+        "039BA7": "Test side bits only after confirming ground.",
+        "039BAD": "Select Brake for expiry or side contact."
+      }
+    },
+    {
+      "at": "039BB0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attack check before horizontal movement.",
+      "notes": {
+        "039BB0": "Check the fist using the pre-step pose.",
+        "039BB3": "Apply the inherited velocity.",
+        "039BB7": "Tick pose eight even when no active fist remains."
+      }
+    },
+    {
+      "at": "039BBC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Brake waits for its own marker.",
+      "notes": {
+        "039BC0": "Latch entry.",
+        "039BC4": "Install pose seven.",
+        "039BCA": "Keep ticking while the marker is nonnegative.",
+        "039BCE": "Select Walk on completion."
+      }
+    },
+    {
+      "at": "039BD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained Brake.",
+      "notes": {
+        "039BD1": "Tick pose seven."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Per-action entry latch.",
+      "refs": [
+        "039B20",
+        "039B24",
+        "039B88",
+        "039B8C",
+        "039BBC",
+        "039BC0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Brake completion flag in bit 7.",
+      "refs": [
+        "039BC8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bit 7 forces Jump from ordinary Dash.",
+      "refs": [
+        "039B69"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed horizontal Q8 velocity shared by both dash actions.",
+      "refs": [
+        "039B32"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Upward velocity cleared on either drop.",
+      "refs": [
+        "039B5A",
+        "039B5C",
+        "039B9E",
+        "039BA0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Prior terrain bits, ground before walls.",
+      "refs": [
+        "039B54",
+        "039B63",
+        "039B98",
+        "039BA7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$31",
+      "size": 1,
+      "meaning": "Trail success counter consumed by $03:8C66.",
+      "refs": [
+        "039B36",
+        "039B48"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing, tested through the adjacent word.",
+      "refs": [
+        "039B2B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Shared 64-visit timer.",
+      "refs": [
+        "039B40",
+        "039B4B",
+        "039B94"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0398CF",
+      "width": 2,
+      "bank": "03",
+      "target": "039B20",
+      "use": "03984D",
+      "meaning": "Action $10 at $03:9B20."
+    },
+    {
+      "at": "0398D1",
+      "width": 2,
+      "bank": "03",
+      "target": "039B88",
+      "use": "03984D",
+      "meaning": "Action $12 at $03:9B88."
+    },
+    {
+      "at": "0398D9",
+      "width": 2,
+      "bank": "03",
+      "target": "039BBC",
+      "use": "03984D",
+      "meaning": "Action $1A at $03:9BBC."
+    },
+    {
+      "at": "039B3B",
+      "width": 3,
+      "target": "00851E",
+      "use": "039B3A",
+      "meaning": "Queue command $30."
+    },
+    {
+      "at": "039B45",
+      "width": 3,
+      "target": "08C690",
+      "use": "039B44",
+      "meaning": "Install pose six."
+    },
+    {
+      "at": "039B49",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "039B48",
+      "meaning": "Attempt the existing clock-gated $09 trail."
+    },
+    {
+      "at": "039B52",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039B51",
+      "meaning": "Expiry selects Brake."
+    },
+    {
+      "at": "039B61",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039B60",
+      "meaning": "Select Fall."
+    },
+    {
+      "at": "039B6E",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039B6D",
+      "meaning": "Select Jump."
+    },
+    {
+      "at": "039B76",
+      "width": 2,
+      "bank": "03",
+      "target": "039D1B",
+      "use": "039B75",
+      "meaning": "Compare absolute X difference."
+    },
+    {
+      "at": "039B7D",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039B7C",
+      "meaning": "Select DashPunch without a motion step."
+    },
+    {
+      "at": "039B80",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "039B7F",
+      "meaning": "Apply horizontal velocity."
+    },
+    {
+      "at": "039B84",
+      "width": 3,
+      "target": "08C673",
+      "use": "039B83",
+      "meaning": "Tick pose six."
+    },
+    {
+      "at": "039B91",
+      "width": 3,
+      "target": "08C690",
+      "use": "039B90",
+      "meaning": "Install pose eight without resetting speed or timer."
+    },
+    {
+      "at": "039BA5",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039BA4",
+      "meaning": "Select Fall."
+    },
+    {
+      "at": "039BAE",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039BAD",
+      "meaning": "Select Brake for expiry or side contact."
+    },
+    {
+      "at": "039BB1",
+      "width": 2,
+      "bank": "03",
+      "target": "039D5C",
+      "use": "039BB0",
+      "meaning": "Check the fist using the pre-step pose."
+    },
+    {
+      "at": "039BB4",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "039BB3",
+      "meaning": "Apply the inherited velocity."
+    },
+    {
+      "at": "039BB8",
+      "width": 3,
+      "target": "08C673",
+      "use": "039BB7",
+      "meaning": "Tick pose eight even when no active fist remains."
+    },
+    {
+      "at": "039BC5",
+      "width": 3,
+      "target": "08C690",
+      "use": "039BC4",
+      "meaning": "Install pose seven."
+    },
+    {
+      "at": "039BCF",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039BCE",
+      "meaning": "Select Walk on completion."
+    },
+    {
+      "at": "039BD2",
+      "width": 3,
+      "target": "08C673",
+      "use": "039BD1",
+      "meaning": "Tick pose seven."
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "id": "x2-shared-019858",
+  "title": "Ordinary Strike Chain creates a five-pixel hook and changes the scheduler gate",
+  "game": "X2",
+  "summary": "Entry `$01:9858` at file offset `$009858` in the unheadered image. ID $0C reaches the local jump table at $01:9816 through $00:F995. D identifies a 64-byte weapon slot, DBR=$06, M8/X8, binary arithmetic. State zero tests +$0B first. Nonzero enters an immediate energy-return and retirement path. Zero raises $1F35, sets the local flag +$27 to $FF and issues command $46 before the existing gun placement and signed four-pixel velocity setup. At $988D the weapon takes a centered descriptor with both half extents five. The initial pose uses selector zero. The $98A9 return runs tile processing and then culling.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-019abf.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "docs/parity/x2-strike-chain/README.md",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharp/Engine/NativeStrikeChain.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs",
+    "docs/parity/native-code/x2/x2-pool-f90d-09.md",
+    "tools/parity/test_x2_bank01_special.py"
+  ],
+  "gaps": [
+    "For a stationary player at (100,100), pose two gives muzzle (125,94) or (75,94). The initializer retains both slot fractions, stores Y=94 at $7F:B800 and queues 16 bytes. With the ordinary scheduler gate initially clear a first-pass setup also enables the late window. The same slot reaches $9816 twice between $00:CEAB and $00:CF10, advancing the initial pose on its second visit. A starting gate of $FF permits only the late pass. Both cases dispatch once in the subsequent loop with the gate still set.",
+    "X2StrikeChainWeapon.GetHitbox supplies half extents five. An ID $64 receiver with half extents nine at (139,94) contacts this ordinary hook at integer X=125. At X=140 it misses. In the charged case the same receiver still contacts through X=142. The ordinary wrapper suppresses Step during its spawn frame, so compare the live allocation point with both native windows before assigning a frame offset.",
+    "Forcing a nonzero parameter and energy $0234 returns $C2B4 with no discount or $C274 when armor bits zero and two are both present. The shot count returns to zero with no pose setup. The tested path does not establish which firing requests can supply that parameter."
+  ],
+  "blocks": [
+    {
+      "at": "019816",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the existing ordinary routine selector.",
+      "notes": {
+        "019816": "Read the main byte offset.",
+        "019818": "Jump through six words."
+      }
+    },
+    {
+      "at": "019827",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero parameter returns energy and retires.",
+      "notes": {
+        "019829": "Zero proceeds to ordinary launch.",
+        "01982B": "Decrement the shot count before returning energy.",
+        "019830": "Read the base $0080 word in bank six.",
+        "019836": "Halve the scratch amount if both applicable armor bits are present.",
+        "01983E": "Add without a local upper-bound clamp.",
+        "019841": "Set the two high flags.",
+        "019849": "Retire immediately without creating a chain."
+      }
+    },
+    {
+      "at": "01984D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the late-pass gate and issue the ordinary launch command.",
+      "notes": {
+        "01984F": "Advance to routine two.",
+        "019855": "Enable the later scheduler window.",
+        "019858": "Propagate $FF to the local field.",
+        "01985C": "Issue command $46.",
+        "019860": "Enable receiver checks.",
+        "019864": "Set the tile bias byte.",
+        "019866": "Use priority zero.",
+        "019868": "Clear retained terrain contact."
+      }
+    },
+    {
+      "at": "01988D",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the existing placement and velocity sequence.",
+      "notes": {
+        "01988D": "Centered descriptor with half extents five.",
+        "019892": "Shared tile directory in bank five.",
+        "019899": "Record integer Y at the start of the rope workspace.",
+        "0198A1": "Select group $47.",
+        "0198A5": "Assign ordinary launch selector zero.",
+        "0198A9": "Consume its tile request before the first draw.",
+        "0198AD": "Tail-call the display culler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero diverts to the energy-return path.",
+      "refs": [
+        "019827",
+        "019829"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority offset zero.",
+      "refs": [
+        "019866",
+        "0198AD"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative contact box.",
+      "refs": [
+        "01988D",
+        "019890"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Local byte initialized to $FF. Its further use is unconfirmed here.",
+      "refs": [
+        "019858",
+        "019860"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Directory base used by the tile service.",
+      "refs": [
+        "019892",
+        "019895",
+        "0198A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Nonzero enables the late scheduler check at $00:CEF1.",
+      "refs": [
+        "019855",
+        "019858"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC4",
+      "size": 2,
+      "meaning": "Weapon energy with the two high flags set after the return.",
+      "refs": [
+        "01983A",
+        "019844"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 2,
+      "meaning": "Rope workspace initialized from the Y word.",
+      "refs": [
+        "019897",
+        "019899"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01981B",
+      "width": 2,
+      "bank": "01",
+      "target": "019827",
+      "use": "019818",
+      "meaning": "Setup."
+    },
+    {
+      "at": "01981D",
+      "width": 2,
+      "bank": "01",
+      "target": "0198B1",
+      "use": "019818",
+      "meaning": "Active."
+    },
+    {
+      "at": "01981F",
+      "width": 2,
+      "bank": "01",
+      "target": "0199FF",
+      "use": "019818",
+      "meaning": "Debit and request cleanup."
+    },
+    {
+      "at": "019821",
+      "width": 2,
+      "bank": "01",
+      "target": "0199F9",
+      "use": "019818",
+      "meaning": "Debit and resume."
+    },
+    {
+      "at": "019823",
+      "width": 2,
+      "bank": "01",
+      "target": "0199FF",
+      "use": "019818",
+      "meaning": "Debit and request cleanup."
+    },
+    {
+      "at": "019825",
+      "width": 2,
+      "bank": "01",
+      "target": "019A32",
+      "use": "019818",
+      "meaning": "Release."
+    },
+    {
+      "at": "019831",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF34",
+      "use": "019830",
+      "meaning": "Read the base $0080 word in bank six."
+    },
+    {
+      "at": "01988E",
+      "width": 2,
+      "bank": "06",
+      "target": "06B790",
+      "use": "01988D",
+      "meaning": "Centered descriptor with half extents five."
+    },
+    {
+      "at": "019893",
+      "width": 2,
+      "bank": "05",
+      "target": "05A068",
+      "use": "019892",
+      "meaning": "Shared tile directory in bank five."
+    },
+    {
+      "at": "019837",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "019836",
+      "meaning": "Halve the scratch amount if both applicable armor bits are present."
+    },
+    {
+      "at": "01984A",
+      "width": 3,
+      "target": "00DB67",
+      "use": "019849",
+      "meaning": "Retire immediately without creating a chain."
+    },
+    {
+      "at": "01985D",
+      "width": 3,
+      "target": "008549",
+      "use": "01985C",
+      "meaning": "Issue command $46."
+    },
+    {
+      "at": "0198A6",
+      "width": 3,
+      "target": "08C690",
+      "use": "0198A5",
+      "meaning": "Assign ordinary launch selector zero."
+    },
+    {
+      "at": "0198AA",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "0198A9",
+      "meaning": "Consume its tile request before the first draw."
+    },
+    {
+      "at": "0198AE",
+      "width": 3,
+      "target": "00D859",
+      "use": "0198AD",
+      "meaning": "Tail-call the display culler."
+    }
+  ]
+}

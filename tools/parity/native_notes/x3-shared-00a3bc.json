@@ -1,0 +1,266 @@
+{
+  "id": "x3-shared-00a3bc",
+  "game": "X3",
+  "title": "Stage-entry refill, Hyper Charge threshold and the player flag pair",
+  "summary": "$00:A3BC (headerless file offset $0023BC). Entry follows the initial checkpoint choice with M8, X8, D zero and DBR=$06. The loop tests ownership bit 14 in each of eleven words. Ordinary owned words become $DC00. The Hyper Charge word at offset $10 also needs a masked whole-point value of 28 through 31. Passing that test sets bit one of $0A84 with a word read and write before the full replacement. A failed test leaves both the resource and any old flag intact.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-actor-4e.md",
+    "docs/parity/native-code/x1/x1-shared-809f0f.md",
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "XSharp/Engine/Demos/BizHawkImport.cs",
+    "XSharp/Engine/NativeHyperCharge.cs",
+    "XSharpShared/Engine/Players/X3/X3HyperChargeControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A3BC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Descending ownership scan.",
+      "notes": {
+        "00A3BE": "Start at the eleventh word. The byte index is required to decode this immediate.",
+        "00A3C0": "Memory BIT tests bit 14 through V. Z depends on A but is ignored.",
+        "00A3C3": "No bit 14 means no write. Bit 15 alone does not qualify.",
+        "00A3C5": "Offset $10 here is selection $12 relative to the $1FB9 weapon base.",
+        "00A3C7": "Hyper Charge has an extra gate.",
+        "00A3C9": "Set both flags, 28 whole points and zero fractional points.",
+        "00A3CC": "Replace the complete word."
+      }
+    },
+    {
+      "at": "00A3D1",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Ninth word only.",
+      "notes": {
+        "00A3D4": "Keep bits 8 through 12. This omits bit 13 included by the damage accumulator.",
+        "00A3D7": "The masked range makes BMI equivalent to unsigned below 28 whole points.",
+        "00A3DA": "Skip even a selectable $5BFF. A synthetic $6000 also fails because bit 13 was removed.",
+        "00A3DF": "Merge with the existing word. Do not clear a previously set flag on a skipped path.",
+        "00A3E2": "Write both bytes back, changing only bit one in the lower byte.",
+        "00A3E5": "Apply the common $DC00 replacement after the player flag."
+      }
+    },
+    {
+      "at": "00A3E7",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Return status.",
+      "notes": {
+        "00A3E9": "The last DEX determines N set and Z clear. X ends at $FE.",
+        "00A3ED": "M8 and X8. Y, D and DBR survive. V reflects bit 14 of the original first word. C comes from the last qualifying CPX or the Hyper comparison, or survives if none qualified. B:A holds the last replacement or masked amount, or survives if none qualified."
+      }
+    },
+    {
+      "at": "0099F9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Inner directory.",
+      "notes": {
+        "0099FB": "Offset two selects the checkpoint route. The retry at offset four bypasses this refill."
+      }
+    },
+    {
+      "at": "009A40",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Initial checkpoint directory.",
+      "notes": {
+        "009A42": "Phase four selects $9A75."
+      }
+    },
+    {
+      "at": "009A4B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Stage zero route.",
+      "notes": {
+        "009A51": "Nonzero stages first consult the additional selection logic in the checkpoint review.",
+        "009A5A": "Stage zero selects phase four for the next visit."
+      }
+    },
+    {
+      "at": "009A75",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Select initial checkpoint before refilling.",
+      "notes": {
+        "009A75": "Start with checkpoint zero.",
+        "009A7B": "A zero flag proceeds directly to the refill.",
+        "009A7F": "Nonzero selects checkpoint four.",
+        "009A82": "Both choices reach the same refill before the display setup.",
+        "009A87": "Replace the BG mode shadow afterward."
+      }
+    },
+    {
+      "at": "009D1C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Reserve-life path from the life-cycle review.",
+      "notes": {
+        "009D21": "A remaining reserve admits the retry.",
+        "009D26": "Select the later stage directory directly."
+      }
+    },
+    {
+      "at": "05C824",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Related producer from the capsule review.",
+      "notes": {
+        "05C826": "Arm chip and Hyper Chip set every bit in the high byte. $FF passes the refill gate.",
+        "05C82B": "Set the same player flag with an eight-bit operation."
+      }
+    },
+    {
+      "at": "04AA68",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Related phase-zero activation test.",
+      "notes": {
+        "04AA6B": "Keep the selectable bit and six energy bits.",
+        "04AA6F": "A normalized $DC00 passes. An unnormalized high byte $FF fails this separate test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D zero",
+      "offset": "+$D1",
+      "size": 2,
+      "meaning": "Inner and phase offsets. The initial phase-four path is distinct from the inner offset-four retry.",
+      "refs": [
+        "0099F9",
+        "009A40",
+        "009A5A",
+        "009D26"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Nonzero selects checkpoint four before the refill call.",
+      "refs": [
+        "009A78",
+        "009A7B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Chosen checkpoint zero or four.",
+      "refs": [
+        "009A75",
+        "009A7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 22,
+      "meaning": "Eleven little-endian words in two-byte steps. The low byte holds fractions on the weapon records. Bit 14 gates each replacement.",
+      "refs": [
+        "00A3BE",
+        "00A3C0",
+        "00A3CC",
+        "00A3E9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FCB",
+      "size": 2,
+      "meaning": "Special ninth word. The five-bit threshold differs from the six-bit check in phase zero. Fractions are ignored in both tests.",
+      "refs": [
+        "00A3C5",
+        "00A3D1",
+        "00A3D4",
+        "05C826",
+        "04AA68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A84",
+      "size": 2,
+      "meaning": "Set bit one of the first byte. The following byte is also read and rewritten unchanged.",
+      "refs": [
+        "00A3DF",
+        "00A3E2",
+        "05C82B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009A00",
+      "width": 2,
+      "bank": "00",
+      "target": "009A40",
+      "use": "0099FB",
+      "meaning": "Initial checkpoint route."
+    },
+    {
+      "at": "009A02",
+      "width": 2,
+      "bank": "00",
+      "target": "009AD6",
+      "use": "0099FB",
+      "meaning": "Reserve-life retry."
+    },
+    {
+      "at": "009A45",
+      "width": 2,
+      "bank": "00",
+      "target": "009A4B",
+      "use": "009A42",
+      "meaning": "Stage check."
+    },
+    {
+      "at": "009A47",
+      "width": 2,
+      "bank": "00",
+      "target": "009A72",
+      "use": "009A42",
+      "meaning": "Alternate route."
+    },
+    {
+      "at": "009A49",
+      "width": 2,
+      "bank": "00",
+      "target": "009A75",
+      "use": "009A42",
+      "meaning": "Initial checkpoint and refill."
+    },
+    {
+      "at": "009A83",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3BC",
+      "use": "009A82",
+      "meaning": "Refill after both checkpoint choices."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep all 256 Hyper high bytes with fractions zero and $FF. Record the player-word writes and compare the before and after activation tests. Include the fresh-session final word, mixed ownership and both checkpoint choices. A partial Hyper bar must survive stage entry.",
+    "X1 has nine words with a uniform ownership rule. X2 skips offset $10 outright. X3 conditionally normalizes it. X3HyperChargeControl.Step tests managed energy against $1C00 for activation. RestoreMovieWeapons imports only eight boss records and NativeHyperCharge keeps a separate resource. Check stage-entry restoration of partial Hyper energy and the flag separately from the activation test.",
+    "The high-byte sweep includes synthetic values outside a normal bar. A selected test case establishes instruction behavior only. Trace the actual incoming words across death, stage selection and arm-chip acquisition to determine which values occur in play."
+  ]
+}

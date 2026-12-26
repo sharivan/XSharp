@@ -1,0 +1,524 @@
+{
+  "id": "x1-shared-80a371",
+  "game": "X1",
+  "title": "Delayed follower, five pose scripts and the post-submission X copy",
+  "summary": "X1 USA v1.0, $80:A371 at headerless file offset $002371. The fourth modal record at $0EA8 sets up and waits for 255 decrements. Four successive timed intervals each advance the current pose, then submit. At their boundaries the next selector is installed before submission. A final negative marker selects phase $0E on uninterrupted visit 738 and still submits once. Every visit, including the idle handler, overwrites integer X from $0E6D after the local call. The view test can therefore see a different X than the output pass.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-actor-3e.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/X1TransferTiming.cs",
+    "XSharp/Engine/Entities/Effects/X1SmallExplosionEffect.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A057",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One of the five short calls in x1-shared-80891b. The outer dispatcher and its companions are in program bank $80.",
+      "notes": {
+        "80A057": "Update after the $0E68 movement and $1928 pool scan."
+      }
+    },
+    {
+      "at": "80A371",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 entry with DBR $86. Replace D on every visit.",
+      "notes": {
+        "80A374": "D = $0EA8.",
+        "80A375": "Read phase from $0EA9.",
+        "80A377": "Call an even-indexed local handler. Initial setup returns M16, the remaining phases M8.",
+        "80A37A": "Normalize the accumulator to word width after every local return."
+      }
+    },
+    {
+      "at": "80A37C",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Unconditional copy after the local handler.",
+      "notes": {
+        "80A37C": "Read the moving record's updated integer X. N/Z describe this word on return.",
+        "80A37F": "Overwrite integer X only. The fraction and vertical position remain local.",
+        "80A381": "Return M8/X8, B:A = copied word, D = $0EA8. No single C/V result across handlers."
+      }
+    },
+    {
+      "at": "80A394",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero initializes without advancing or submitting.",
+      "notes": {
+        "80A396": "Select delay.",
+        "80A39A": "Display attributes $29.",
+        "80A39C": "Zero selects queue $0960, count $E8.",
+        "80A3A2": "Group $AD.",
+        "80A3A6": "Selector one.",
+        "80A3AC": "255 visits before the timed phases.",
+        "80A3B3": "Integer Y fixed at 208.",
+        "80A3B8": "The apparent X of 96 is overwritten immediately at $80:A37F.",
+        "80A3BA": "Return to the wrapper with M16."
+      }
+    },
+    {
+      "at": "80A3BB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two. No pose ticks and no submissions.",
+      "notes": {
+        "80A3BB": "First decrement on visit two.",
+        "80A3C1": "At zero load 127.",
+        "80A3C5": "Select phase four on visit 256. The first submission is on visit 257."
+      }
+    },
+    {
+      "at": "80A3C8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset 4. Spend 127 visits on selector 1.",
+      "notes": {
+        "80A3C8": "Advance the pose even if its own marker is negative.",
+        "80A3CC": "The phase count is independent of the pose duration.",
+        "80A3D2": "Next timed interval 127.",
+        "80A3D6": "On visit 383 install selector 2 before the queue test.",
+        "80A3DC": "New offset 6.",
+        "80A3DE": "Attempt submission using the previous copied X."
+      }
+    },
+    {
+      "at": "80A3E3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset 6. Spend 127 visits on selector 2.",
+      "notes": {
+        "80A3E3": "Advance the pose even if its own marker is negative.",
+        "80A3E7": "The phase count is independent of the pose duration.",
+        "80A3ED": "Next timed interval 90.",
+        "80A3F1": "On visit 510 install selector 3 before the queue test.",
+        "80A3F7": "New offset 8.",
+        "80A3F9": "Attempt submission using the previous copied X."
+      }
+    },
+    {
+      "at": "80A3FE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset 8. Spend 90 visits on selector 3.",
+      "notes": {
+        "80A3FE": "Advance the pose even if its own marker is negative.",
+        "80A402": "The phase count is independent of the pose duration.",
+        "80A408": "Next timed interval 90.",
+        "80A40C": "On visit 600 install selector 4 before the queue test.",
+        "80A412": "New offset 10.",
+        "80A414": "Attempt submission using the previous copied X."
+      }
+    },
+    {
+      "at": "80A419",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $0A. Selector four runs for 90 visits.",
+      "notes": {
+        "80A419": "Advance before spending the count.",
+        "80A423": "On visit 690 install selector five. The timer remains zero.",
+        "80A429": "Now use the frame marker.",
+        "80A42B": "Submit including on the phase change."
+      }
+    },
+    {
+      "at": "80A430",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offsets $0C and $0E. The latter enters at the RTS.",
+      "notes": {
+        "80A430": "Advance selector five once.",
+        "80A436": "Nonnegative marker continues this phase.",
+        "80A43A": "After 48 ticks the seventh row starts on visit 738. Its marker sets phase $0E.",
+        "80A43C": "Submit on this final visit too.",
+        "80A440": "Subsequent offset $0E calls skip submission and still return to the X copy."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Pointer insertion from x1-service-8280b4.",
+      "notes": {
+        "828110": "Full list leaves the actor view byte set.",
+        "828116": "D supplies the actor address.",
+        "828117": "Only a pointer is stored, so the wrapper's later X change is visible."
+      }
+    },
+    {
+      "at": "80D613",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Display consumer under D zero, X16.",
+      "notes": {
+        "80D619": "Reload the queued address.",
+        "80D61C": "The output routine uses the live X word at $80:D6E3."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0EA8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte. Idle $0E still copies integer X.",
+      "refs": [
+        "80A375",
+        "80A396",
+        "80A3C5",
+        "80A43A"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X used for gate before the copy and output afterward.",
+      "refs": [
+        "80A3B8",
+        "80A37F",
+        "80A43C"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y fixed at 208.",
+      "refs": [
+        "80A3B3"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "High marker bit terminates only phase $0C.",
+      "refs": [
+        "80A434",
+        "80A436"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue displacement zero.",
+      "refs": [
+        "80A39C",
+        "828117"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group $AD.",
+      "refs": [
+        "80A3A2",
+        "80A3A6"
+      ]
+    },
+    {
+      "base": "D = $0EA8",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Byte countdown 255, 127, 127, 90, 90. It is never decremented in the marker phase.",
+      "refs": [
+        "80A3AC",
+        "80A3BB",
+        "80A3C1",
+        "80A3D2",
+        "80A3ED",
+        "80A408",
+        "80A41D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E6D",
+      "size": 2,
+      "meaning": "Integer X at moving record +$05, read after the follower's own local action.",
+      "refs": [
+        "80A37C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "First standard actor list, up to 32 pointers. Count at $E8.",
+      "refs": [
+        "82810B",
+        "828117",
+        "80D619"
+      ]
+    },
+    {
+      "base": "Group $AD",
+      "offset": "$AF:E8F3",
+      "size": 21,
+      "meaning": "Selector five has seven three-byte rows of duration eight. First six markers zero. Row seven at $AF:E905 is marked $80.",
+      "refs": [
+        "80A423",
+        "80A430",
+        "80A434"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:E8C7. Initial duration 8, marker $00 and image $01.",
+      "refs": [
+        "80A3A6"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:E8D2. Initial duration 8, marker $00 and image $04.",
+      "refs": [
+        "80A3D6"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:E8DD. Initial duration 8, marker $00 and image $07.",
+      "refs": [
+        "80A3F1"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:E8E8. Initial duration 8, marker $00 and image $0A.",
+      "refs": [
+        "80A40C"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$000A",
+      "size": 2,
+      "meaning": "Selector $05. Add the word to the group base for $AF:E8F3. Initial duration 8, marker $00 and image $0D.",
+      "refs": [
+        "80A423"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A058",
+      "width": 2,
+      "bank": "80",
+      "target": "80A371",
+      "use": "80A057",
+      "meaning": "Call the companion."
+    },
+    {
+      "at": "80A384",
+      "width": 2,
+      "bank": "80",
+      "target": "80A394",
+      "use": "80A377",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80A386",
+      "width": 2,
+      "bank": "80",
+      "target": "80A3BB",
+      "use": "80A377",
+      "meaning": "Offset $02. Delay."
+    },
+    {
+      "at": "80A388",
+      "width": 2,
+      "bank": "80",
+      "target": "80A3C8",
+      "use": "80A377",
+      "meaning": "Offset $04. Selector one."
+    },
+    {
+      "at": "80A38A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A3E3",
+      "use": "80A377",
+      "meaning": "Offset $06. Selector two."
+    },
+    {
+      "at": "80A38C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A3FE",
+      "use": "80A377",
+      "meaning": "Offset $08. Selector three."
+    },
+    {
+      "at": "80A38E",
+      "width": 2,
+      "bank": "80",
+      "target": "80A419",
+      "use": "80A377",
+      "meaning": "Offset $0A. Selector four."
+    },
+    {
+      "at": "80A390",
+      "width": 2,
+      "bank": "80",
+      "target": "80A430",
+      "use": "80A377",
+      "meaning": "Offset $0C. Selector five."
+    },
+    {
+      "at": "80A392",
+      "width": 2,
+      "bank": "80",
+      "target": "80A440",
+      "use": "80A377",
+      "meaning": "Offset $0E. Idle."
+    },
+    {
+      "at": "80A3A7",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A3A6",
+      "meaning": "Install selector 1."
+    },
+    {
+      "at": "80A3C9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A3C8",
+      "meaning": "Tick selector 1."
+    },
+    {
+      "at": "80A3DF",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A3DE",
+      "meaning": "Standard gate and pointer insertion."
+    },
+    {
+      "at": "80A3D7",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A3D6",
+      "meaning": "Install selector 2."
+    },
+    {
+      "at": "80A3E4",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A3E3",
+      "meaning": "Tick selector 2."
+    },
+    {
+      "at": "80A3FA",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A3F9",
+      "meaning": "Standard gate and pointer insertion."
+    },
+    {
+      "at": "80A3F2",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A3F1",
+      "meaning": "Install selector 3."
+    },
+    {
+      "at": "80A3FF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A3FE",
+      "meaning": "Tick selector 3."
+    },
+    {
+      "at": "80A415",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A414",
+      "meaning": "Standard gate and pointer insertion."
+    },
+    {
+      "at": "80A40D",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A40C",
+      "meaning": "Install selector 4."
+    },
+    {
+      "at": "80A41A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A419",
+      "meaning": "Tick selector 4."
+    },
+    {
+      "at": "80A42C",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A42B",
+      "meaning": "Standard gate and pointer insertion."
+    },
+    {
+      "at": "80A424",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A423",
+      "meaning": "Install selector 5."
+    },
+    {
+      "at": "80A431",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A430",
+      "meaning": "Tick selector 5."
+    },
+    {
+      "at": "80A43D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A43C",
+      "meaning": "Standard gate and pointer insertion."
+    },
+    {
+      "at": "AFA207",
+      "width": 3,
+      "target": "AFE88C",
+      "use": "80A3A6",
+      "meaning": "Group $AD. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Track all phase boundaries through visit 739, clearing the pointer count after each pass. There are 482 submission attempts from visit 257 through 738 inclusive. Then place old X just inside the gate and new X just outside, and reverse them. Only the old X decides this visit's admission.",
+    "Sprite.InX1Viewport reads the current origin. X1SmallExplosionEffect checks visibility in its own post-camera update. Neither policy by itself represents a pre-copy admission followed by a later live-coordinate read. Verify the motion, admission and rendering order separately before reusing a managed visibility helper.",
+    "The synthetic crossing demonstrates an ordering distinction. No out-of-range crossing was observed in the ordinary centered setup. The first and last visible items still depend on the camera, queue capacity and output clipping. Other games' timing remains unverified."
+  ]
+}

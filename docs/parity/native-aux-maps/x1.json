@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 1,
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "comparison": [
+    {
+      "game": "X1",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "auxiliary": [
+        "0D",
+        "0E",
+        "1B",
+        "23",
+        "24"
+      ],
+      "aliases": [
+        {
+          "selector": "0F",
+          "canonical": "0E"
+        },
+        {
+          "selector": "10",
+          "canonical": "0E"
+        },
+        {
+          "selector": "11",
+          "canonical": "0E"
+        },
+        {
+          "selector": "12",
+          "canonical": "0E"
+        },
+        {
+          "selector": "13",
+          "canonical": "0E"
+        },
+        {
+          "selector": "14",
+          "canonical": "0E"
+        },
+        {
+          "selector": "15",
+          "canonical": "0E"
+        },
+        {
+          "selector": "16",
+          "canonical": "0E"
+        },
+        {
+          "selector": "17",
+          "canonical": "0E"
+        },
+        {
+          "selector": "18",
+          "canonical": "0E"
+        },
+        {
+          "selector": "19",
+          "canonical": "0E"
+        },
+        {
+          "selector": "1A",
+          "canonical": "0E"
+        },
+        {
+          "selector": "1C",
+          "canonical": "1B"
+        },
+        {
+          "selector": "1D",
+          "canonical": "1B"
+        },
+        {
+          "selector": "1E",
+          "canonical": "1B"
+        },
+        {
+          "selector": "1F",
+          "canonical": "1B"
+        },
+        {
+          "selector": "20",
+          "canonical": "1B"
+        },
+        {
+          "selector": "21",
+          "canonical": "1B"
+        },
+        {
+          "selector": "22",
+          "canonical": "1B"
+        }
+      ],
+      "rejected": [],
+      "referenced": 1108,
+      "shared": 778,
+      "additional": 330
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "auxiliary": [
+        "0D",
+        "0E"
+      ],
+      "aliases": [
+        {
+          "selector": "0F",
+          "canonical": "0E"
+        },
+        {
+          "selector": "10",
+          "canonical": "0E"
+        },
+        {
+          "selector": "11",
+          "canonical": "0E"
+        },
+        {
+          "selector": "12",
+          "canonical": "0E"
+        },
+        {
+          "selector": "13",
+          "canonical": "0E"
+        },
+        {
+          "selector": "14",
+          "canonical": "0E"
+        },
+        {
+          "selector": "15",
+          "canonical": "0E"
+        },
+        {
+          "selector": "16",
+          "canonical": "0E"
+        },
+        {
+          "selector": "17",
+          "canonical": "0E"
+        },
+        {
+          "selector": "18",
+          "canonical": "0E"
+        },
+        {
+          "selector": "19",
+          "canonical": "0E"
+        },
+        {
+          "selector": "1A",
+          "canonical": "0E"
+        }
+      ],
+      "rejected": [
+        "1B",
+        "1C",
+        "1D",
+        "1E",
+        "1F",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24"
+      ],
+      "referenced": 1140,
+      "shared": 1140,
+      "additional": 0
+    },
+    {
+      "game": "X3",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "auxiliary": [],
+      "aliases": [
+        {
+          "selector": "11",
+          "canonical": "01"
+        },
+        {
+          "selector": "12",
+          "canonical": "01"
+        },
+        {
+          "selector": "13",
+          "canonical": "01"
+        },
+        {
+          "selector": "14",
+          "canonical": "01"
+        },
+        {
+          "selector": "15",
+          "canonical": "01"
+        },
+        {
+          "selector": "16",
+          "canonical": "01"
+        },
+        {
+          "selector": "17",
+          "canonical": "01"
+        },
+        {
+          "selector": "18",
+          "canonical": "01"
+        },
+        {
+          "selector": "19",
+          "canonical": "01"
+        },
+        {
+          "selector": "1A",
+          "canonical": "01"
+        },
+        {
+          "selector": "1B",
+          "canonical": "01"
+        },
+        {
+          "selector": "1C",
+          "canonical": "01"
+        },
+        {
+          "selector": "1D",
+          "canonical": "01"
+        },
+        {
+          "selector": "1E",
+          "canonical": "01"
+        },
+        {
+          "selector": "1F",
+          "canonical": "01"
+        },
+        {
+          "selector": "20",
+          "canonical": "01"
+        },
+        {
+          "selector": "21",
+          "canonical": "01"
+        },
+        {
+          "selector": "22",
+          "canonical": "01"
+        },
+        {
+          "selector": "23",
+          "canonical": "01"
+        },
+        {
+          "selector": "24",
+          "canonical": "01"
+        }
+      ],
+      "rejected": [],
+      "referenced": 0,
+      "shared": 0,
+      "additional": 0
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "0D",
+      "setup": "80:9E00",
+      "preload": null,
+      "layers": [
+        {
+          "layer": "FG",
+          "base": "98:E398",
+          "scenes": 51,
+          "requiredColumns": 1,
+          "unique": 635
+        },
+        {
+          "layer": "BG",
+          "base": "98:8000",
+          "scenes": 13,
+          "requiredColumns": 1,
+          "unique": 143
+        }
+      ],
+      "retainedPointer": {
+        "compared": 105,
+        "different": 104,
+        "omitted": 38,
+        "cells": 26491,
+        "differentCells": 9275,
+        "first": {
+          "x": 2560,
+          "y": 0,
+          "number": "154",
+          "native": "98:8AA0",
+          "retained": "98:EE38"
+        }
+      }
+    },
+    {
+      "selector": "0E",
+      "setup": "80:961E",
+      "preload": {
+        "stop": "80:964F",
+        "waits": 14,
+        "layers": [
+          {
+            "layer": "FG",
+            "x": 0,
+            "y": 0,
+            "reads": 288,
+            "unique": 1
+          },
+          {
+            "layer": "BG",
+            "x": 0,
+            "y": 512,
+            "reads": 288,
+            "unique": 1
+          }
+        ]
+      },
+      "layers": [
+        {
+          "layer": "FG",
+          "base": "98:FCC0",
+          "scenes": 2,
+          "requiredColumns": 32,
+          "unique": 33
+        },
+        {
+          "layer": "BG",
+          "base": "98:FCC0",
+          "scenes": 2,
+          "requiredColumns": 32,
+          "unique": 24
+        }
+      ],
+      "retainedPointer": {
+        "compared": 1,
+        "different": 0,
+        "omitted": 23,
+        "cells": 700,
+        "differentCells": 0,
+        "first": null
+      }
+    },
+    {
+      "selector": "1B",
+      "setup": "80:AC1E",
+      "preload": {
+        "stop": "80:AC83",
+        "waits": 14,
+        "layers": [
+          {
+            "layer": "FG",
+            "x": 0,
+            "y": 0,
+            "reads": 288,
+            "unique": 1
+          },
+          {
+            "layer": "BG",
+            "x": 0,
+            "y": 512,
+            "reads": 288,
+            "unique": 1
+          }
+        ]
+      },
+      "layers": [
+        {
+          "layer": "FG",
+          "base": "99:E418",
+          "scenes": 3,
+          "requiredColumns": 48,
+          "unique": 103
+        },
+        {
+          "layer": "BG",
+          "base": "99:E418",
+          "scenes": 3,
+          "requiredColumns": 48,
+          "unique": 22
+        }
+      ],
+      "retainedPointer": {
+        "compared": 19,
+        "different": 0,
+        "omitted": 3,
+        "cells": 944,
+        "differentCells": 0,
+        "first": null
+      }
+    },
+    {
+      "selector": "23",
+      "setup": "80:A6A4",
+      "preload": {
+        "stop": "80:A6C8",
+        "waits": 14,
+        "layers": [
+          {
+            "layer": "FG",
+            "x": 256,
+            "y": 0,
+            "reads": 288,
+            "unique": 63
+          },
+          {
+            "layer": "BG",
+            "x": 0,
+            "y": 0,
+            "reads": 288,
+            "unique": 1
+          }
+        ]
+      },
+      "layers": [
+        {
+          "layer": "FG",
+          "base": "99:E418",
+          "scenes": 2,
+          "requiredColumns": 32,
+          "unique": 63
+        },
+        {
+          "layer": "BG",
+          "base": "99:E418",
+          "scenes": 3,
+          "requiredColumns": 48,
+          "unique": 22
+        }
+      ],
+      "retainedPointer": {
+        "compared": 2,
+        "different": 0,
+        "omitted": 20,
+        "cells": 893,
+        "differentCells": 0,
+        "first": null
+      }
+    },
+    {
+      "selector": "24",
+      "setup": "80:A895",
+      "preload": {
+        "stop": "80:A8AD",
+        "waits": 7,
+        "layers": [
+          {
+            "layer": "FG",
+            "x": 0,
+            "y": 0,
+            "reads": 288,
+            "unique": 3
+          }
+        ]
+      },
+      "layers": [
+        {
+          "layer": "FG",
+          "base": "95:B230",
+          "scenes": 14,
+          "requiredColumns": 224,
+          "unique": 168
+        },
+        {
+          "layer": "BG",
+          "base": "99:E418",
+          "scenes": 3,
+          "requiredColumns": 48,
+          "unique": 22
+        }
+      ],
+      "retainedPointer": {
+        "compared": 22,
+        "different": 21,
+        "omitted": 0,
+        "cells": 1024,
+        "differentCells": 215,
+        "first": {
+          "x": 0,
+          "y": 256,
+          "number": "001",
+          "native": "99:E420",
+          "retained": "95:B238"
+        }
+      }
+    }
+  ],
+  "weaponTransition": {
+    "firstStep0A": 82,
+    "changes": [
+      {
+        "address": "7E:2556",
+        "visit": 76,
+        "cameraX": 176,
+        "cameraY": 256,
+        "original": "44",
+        "patched": "6A",
+        "before": "99:E638",
+        "after": "99:E768"
+      },
+      {
+        "address": "7E:255A",
+        "visit": 78,
+        "cameraX": 208,
+        "cameraY": 256,
+        "original": "46",
+        "patched": "6B",
+        "before": "99:E648",
+        "after": "99:E770"
+      },
+      {
+        "address": "7E:2576",
+        "visit": 76,
+        "cameraX": 176,
+        "cameraY": 256,
+        "original": "4E",
+        "patched": "68",
+        "before": "99:E688",
+        "after": "99:E758"
+      },
+      {
+        "address": "7E:257A",
+        "visit": 78,
+        "cameraX": 208,
+        "cameraY": 256,
+        "original": "50",
+        "patched": "69",
+        "before": "99:E698",
+        "after": "99:E760"
+      }
+    ]
+  },
+  "ranges": [
+    {
+      "kind": "map",
+      "address": "95:B230",
+      "length": 1344,
+      "sha256": "7228fbfa5a53a6abab12d1fcf76a61dd1d07e3acadf04833540330186fabf59b",
+      "fileOffset": "0AB230"
+    },
+    {
+      "kind": "map",
+      "address": "98:FCC0",
+      "length": 448,
+      "sha256": "b0b722720a80b2aec351f95ad63a13b37c109b07ff594b00a1bd63f4b2ca295a",
+      "fileOffset": "0C7CC0"
+    },
+    {
+      "kind": "map",
+      "address": "99:E418",
+      "length": 800,
+      "sha256": "2a5f857b04f650ad769ca2a7ffff53b7c74fab0ddad99d6ec1e33600afb0e0bc",
+      "fileOffset": "0CE418"
+    },
+    {
+      "kind": "map",
+      "address": "99:E740",
+      "length": 80,
+      "sha256": "dc68da8077a6f2645a104b25da775d5e2e2eb9e418cf634980d47cef802fdc91",
+      "fileOffset": "0CE740"
+    }
+  ],
+  "bytes": 2672
+}

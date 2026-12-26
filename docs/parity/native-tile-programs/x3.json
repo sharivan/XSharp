@@ -1,0 +1,525 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "root": "06:A085",
+  "entry": "00:B5CC",
+  "stages": [
+    {
+      "stage": "00",
+      "entry": "06:A085",
+      "table": "06:A0A3",
+      "selectors": [
+        "06:A0DF",
+        "06:A130",
+        "06:A13B",
+        "06:A146",
+        "06:A151"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        0,
+        8192,
+        12280
+      ]
+    },
+    {
+      "stage": "01",
+      "entry": "06:A087",
+      "table": "06:A0AD",
+      "selectors": [
+        "06:A0DF"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "02",
+      "entry": "06:A089",
+      "table": "06:A0AF",
+      "selectors": [
+        "06:A0DF",
+        "06:A0E1",
+        "06:A0EC",
+        "06:A0F7"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        512,
+        2552
+      ]
+    },
+    {
+      "stage": "03",
+      "entry": "06:A08B",
+      "table": "06:A0B7",
+      "selectors": [
+        "06:A10B",
+        "06:A10D",
+        "06:A118",
+        "06:A123"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        4096,
+        4832
+      ]
+    },
+    {
+      "stage": "04",
+      "entry": "06:A08D",
+      "table": "06:A0BF",
+      "selectors": [
+        "06:A12E",
+        "06:A15C",
+        "06:A167"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        96
+      ]
+    },
+    {
+      "stage": "05",
+      "entry": "06:A08F",
+      "table": "06:A0C5",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "06",
+      "entry": "06:A091",
+      "table": "06:A0C7",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "07",
+      "entry": "06:A093",
+      "table": "06:A0C9",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "08",
+      "entry": "06:A095",
+      "table": "06:A0CB",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "09",
+      "entry": "06:A097",
+      "table": "06:A0CD",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0A",
+      "entry": "06:A099",
+      "table": "06:A0CF",
+      "selectors": [
+        "06:A12E",
+        "06:A15C",
+        "06:A167"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        96
+      ]
+    },
+    {
+      "stage": "0B",
+      "entry": "06:A09B",
+      "table": "06:A0D5",
+      "selectors": [
+        "06:A12E",
+        "06:A15C",
+        "06:A167"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        96
+      ]
+    },
+    {
+      "stage": "0C",
+      "entry": "06:A09D",
+      "table": "06:A0DB",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0D",
+      "entry": "06:A09F",
+      "table": "06:A0DD",
+      "selectors": [
+        "06:A12E"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0E",
+      "entry": "06:A0A1",
+      "table": "06:A0D5",
+      "selectors": [
+        "06:A12E",
+        "06:A15C",
+        "06:A167"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        96
+      ]
+    }
+  ],
+  "lists": {
+    "06:A0DF": {
+      "records": [],
+      "end": "06:A0DF"
+    },
+    "06:A0E1": {
+      "records": [
+        "06:A0E1"
+      ],
+      "end": "06:A0EA"
+    },
+    "06:A0EC": {
+      "records": [
+        "06:A0EC"
+      ],
+      "end": "06:A0F5"
+    },
+    "06:A0F7": {
+      "records": [
+        "06:A0F7",
+        "06:A100"
+      ],
+      "end": "06:A109"
+    },
+    "06:A10B": {
+      "records": [],
+      "end": "06:A10B"
+    },
+    "06:A10D": {
+      "records": [
+        "06:A10D"
+      ],
+      "end": "06:A116"
+    },
+    "06:A118": {
+      "records": [
+        "06:A118"
+      ],
+      "end": "06:A121"
+    },
+    "06:A123": {
+      "records": [
+        "06:A123"
+      ],
+      "end": "06:A12C"
+    },
+    "06:A12E": {
+      "records": [],
+      "end": "06:A12E"
+    },
+    "06:A130": {
+      "records": [
+        "06:A130"
+      ],
+      "end": "06:A139"
+    },
+    "06:A13B": {
+      "records": [
+        "06:A13B"
+      ],
+      "end": "06:A144"
+    },
+    "06:A146": {
+      "records": [
+        "06:A146"
+      ],
+      "end": "06:A14F"
+    },
+    "06:A151": {
+      "records": [
+        "06:A151"
+      ],
+      "end": "06:A15A"
+    },
+    "06:A15C": {
+      "records": [
+        "06:A15C"
+      ],
+      "end": "06:A165"
+    },
+    "06:A167": {
+      "records": [
+        "06:A167"
+      ],
+      "end": "06:A170"
+    }
+  },
+  "commands": {
+    "06:A0E1": {
+      "address": "06:A0E1",
+      "fileOffset": "0320E1",
+      "bytes": 512,
+      "destinationWord": "0000",
+      "source": "2C:82E0",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 1
+    },
+    "06:A0EC": {
+      "address": "06:A0EC",
+      "fileOffset": "0320EC",
+      "bytes": 4096,
+      "destinationWord": "0800",
+      "source": "3E:E580",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 4
+    },
+    "06:A0F7": {
+      "address": "06:A0F7",
+      "fileOffset": "0320F7",
+      "bytes": 8,
+      "destinationWord": "0000",
+      "source": "2B:E200",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 1
+    },
+    "06:A100": {
+      "address": "06:A100",
+      "fileOffset": "032100",
+      "bytes": 2048,
+      "destinationWord": "0800",
+      "source": "3E:F580",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 2
+    },
+    "06:A10D": {
+      "address": "06:A10D",
+      "fileOffset": "03210D",
+      "bytes": 4096,
+      "destinationWord": "5800",
+      "source": "7F:0000",
+      "sourceType": "staged",
+      "paletteOffset": "000C",
+      "publications": 4
+    },
+    "06:A118": {
+      "address": "06:A118",
+      "fileOffset": "032118",
+      "bytes": 736,
+      "destinationWord": "0000",
+      "source": "2C:8000",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 1
+    },
+    "06:A123": {
+      "address": "06:A123",
+      "fileOffset": "032123",
+      "bytes": 4096,
+      "destinationWord": "0800",
+      "source": "2B:E800",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 4
+    },
+    "06:A130": {
+      "address": "06:A130",
+      "fileOffset": "032130",
+      "bytes": 6496,
+      "destinationWord": "4000",
+      "source": "7F:0000",
+      "sourceType": "staged",
+      "paletteOffset": "000C",
+      "publications": 7
+    },
+    "06:A13B": {
+      "address": "06:A13B",
+      "fileOffset": "03213B",
+      "bytes": 8192,
+      "destinationWord": "4000",
+      "source": "7F:0000",
+      "sourceType": "staged",
+      "paletteOffset": "000C",
+      "publications": 8
+    },
+    "06:A146": {
+      "address": "06:A146",
+      "fileOffset": "032146",
+      "bytes": 6304,
+      "destinationWord": "0000",
+      "source": "7F:0000",
+      "sourceType": "staged",
+      "paletteOffset": "000C",
+      "publications": 7
+    },
+    "06:A151": {
+      "address": "06:A151",
+      "fileOffset": "032151",
+      "bytes": 4096,
+      "destinationWord": "07FC",
+      "source": "7F:0000",
+      "sourceType": "staged",
+      "paletteOffset": "000C",
+      "publications": 4
+    },
+    "06:A15C": {
+      "address": "06:A15C",
+      "fileOffset": "03215C",
+      "bytes": 96,
+      "destinationWord": "0000",
+      "source": "3E:FD80",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 1
+    },
+    "06:A167": {
+      "address": "06:A167",
+      "fileOffset": "032167",
+      "bytes": 2048,
+      "destinationWord": "0800",
+      "source": "2B:F800",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 2
+    }
+  },
+  "staged": [
+    {
+      "stage": "00",
+      "selector": "01",
+      "record": "06:A130",
+      "candidates": [
+        {
+          "selector": "0F",
+          "address": "08:8879",
+          "resource": "81"
+        }
+      ]
+    },
+    {
+      "stage": "00",
+      "selector": "02",
+      "record": "06:A13B",
+      "candidates": [
+        {
+          "selector": "10",
+          "address": "08:8880",
+          "resource": "82"
+        }
+      ]
+    },
+    {
+      "stage": "00",
+      "selector": "03",
+      "record": "06:A146",
+      "candidates": [
+        {
+          "selector": "11",
+          "address": "08:8887",
+          "resource": "A2"
+        }
+      ]
+    },
+    {
+      "stage": "00",
+      "selector": "04",
+      "record": "06:A151",
+      "candidates": [
+        {
+          "selector": "12",
+          "address": "08:888E",
+          "resource": "A3"
+        }
+      ]
+    },
+    {
+      "stage": "03",
+      "selector": "01",
+      "record": "06:A10D",
+      "candidates": [
+        {
+          "selector": "13",
+          "address": "08:8A57",
+          "resource": "55"
+        }
+      ]
+    }
+  ],
+  "palette": "06:83A8",
+  "controlBytes": 237,
+  "verifiedBytes": 13877,
+  "spans": [
+    {
+      "address": "06:A085",
+      "length": 237,
+      "sha256": "febd97543b54e509acc42ca3376da6dabd628329d117ca62496a1cc9479320e7",
+      "fileOffset": "032085"
+    },
+    {
+      "address": "2B:E200",
+      "length": 8,
+      "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "fileOffset": "15E200"
+    },
+    {
+      "address": "2B:E800",
+      "length": 6144,
+      "sha256": "657bf2c876cfbbd476150599e6d466588e0a1380a2e005bcf6fdca3bad39c5c3",
+      "fileOffset": "15E800"
+    },
+    {
+      "address": "2C:8000",
+      "length": 1248,
+      "sha256": "c939f1ce7b0dcbd45c830a2fdec644a5e0f85705b8f47b96924c98f037d35399",
+      "fileOffset": "160000"
+    },
+    {
+      "address": "3E:E580",
+      "length": 6240,
+      "sha256": "49fd72e624e8127ef89ae646298dfbf21fcd02b12a451beffd177ec27d1a0c38",
+      "fileOffset": "1F6580"
+    }
+  ]
+}

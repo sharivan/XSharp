@@ -1,0 +1,539 @@
+{
+  "id": "x3-shared-039b56",
+  "game": "X3",
+  "title": "Ride Armor dash exit, 65th movement and end-script controls",
+  "summary": "$03:9B56 (headerless file offset $019B56). Action $0E moves before decrementing its timer. A negative result selects action $10 on that same visit. The end action at $03:9BD4 (file $019BD4) handles Jump and walking differently from occupied landing. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-03a3b2.md",
+    "docs/parity/native-code/x3/x3-shared-039f1d.md",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-03a554.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039B56",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First visit checks the model.",
+      "notes": {
+        "039B58": "Nonzero step bypasses all initialization.",
+        "039B60": "Model three takes the separate Frog path."
+      }
+    },
+    {
+      "at": "039B63",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Initialize and check dismount.",
+      "notes": {
+        "039B67": "Y zero selects speed $0400 and counter $40, with signed velocity set from +$33.",
+        "039B6C": "Pilot and vehicle selector six.",
+        "039B73": "Attempt an effect under the clock and count gates before testing controls.",
+        "039B7D": "The chord wins before ordinary Jump."
+      }
+    },
+    {
+      "at": "039B80",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Dash jump.",
+      "notes": {
+        "039B84": "Inhibition advances the script without decrementing the timer.",
+        "039B8A": "Flood does the same.",
+        "039B90": "Jump has priority over Shot here.",
+        "039B94": "Set the high bit to preserve the horizontal impulse through setup.",
+        "039B96": "Queue jump with step zero."
+      }
+    },
+    {
+      "at": "039B99",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Shot interlock.",
+      "notes": {
+        "039B99": "An existing interlock suppresses the launch test even when it clears on this visit."
+      }
+    },
+    {
+      "at": "039BA2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "New Shot.",
+      "notes": {
+        "039BA2": "The preceding memory BIT did not change A, still the edge high byte.",
+        "039BA6": "Melee queues dash punch with C set. The ranged paths return C clear after either a rejected or attempted pair.",
+        "039BAB": "On melee selection skip both movement and decrement."
+      }
+    },
+    {
+      "at": "039BAC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Loss of support.",
+      "notes": {
+        "039BB2": "Test mask four in either byte before testing the sides.",
+        "039BB6": "Select fall on missing support."
+      }
+    },
+    {
+      "at": "039BB9",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "End test.",
+      "notes": {
+        "039BBB": "Either side bit suffices.",
+        "039BBD": "Normal directional dash needs the facing direction held. A button dash requires held Dash and no opposite direction.",
+        "039BC0": "Z clear permits motion.",
+        "039BC4": "Queue the end script without overwriting velocity here."
+      }
+    },
+    {
+      "at": "039BC7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Eligible movement.",
+      "notes": {
+        "039BC7": "Integrate X on the old count, even zero.",
+        "039BCB": "Byte count $40 reaches zero on movement 64.",
+        "039BCD": "Movement 65 produces $FF. This branch bypasses the usual script tick.",
+        "039BCF": "The inhibited paths reach this call without moving."
+      }
+    },
+    {
+      "at": "039BD4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Dash end initialization and priority.",
+      "notes": {
+        "039BDC": "Reset magnitude to $0130, leaving the stored velocity alone.",
+        "039BE4": "Selector seven.",
+        "039BEB": "First and recurring visits check dismount first."
+      }
+    },
+    {
+      "at": "039BF5",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "End script gates.",
+      "notes": {
+        "039BF9": "Here inhibition skips even the terminal check.",
+        "039BFF": "Flood likewise bypasses that check.",
+        "039C01": "Sample the sign before ordinary buttons.",
+        "039C07": "Negative queues idle."
+      }
+    },
+    {
+      "at": "039C0A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "End Jump.",
+      "notes": {
+        "039C0A": "A fresh Jump selects jumping with no new dash-preserve bit."
+      }
+    },
+    {
+      "at": "039C13",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "End Shot.",
+      "notes": {
+        "039C13": "Otherwise a Shot edge requests a ground attack."
+      }
+    },
+    {
+      "at": "039C1A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "End movement.",
+      "notes": {
+        "039C1A": "Either held horizontal direction selects walking without a local motion integration or facing test."
+      }
+    },
+    {
+      "at": "039C23",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Continue end script.",
+      "notes": {
+        "039C23": "No ordinary button transition. Advance the script once."
+      }
+    },
+    {
+      "at": "03A78E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Apply the shared magnitude and counter table for Y zero.",
+      "notes": {
+        "03A790": "DBR $06, one word read. The separate drill path uses Y two.",
+        "03A795": "Word BIT supplies V from +$33 bit six.",
+        "03A79D": "Signed horizontal velocity.",
+        "03A7A1": "Clear the effect count.",
+        "03A7A4": "Divide the byte offset by two for the counter lookup.",
+        "03A7A9": "Save 64 for this path.",
+        "03A7AD": "Command $30."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039B56"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Inhibition bit one. Bit three selects button dash inside $03:A60D.",
+      "refs": [
+        "039B80",
+        "039BF5",
+        "039BBD"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "End script marker, sign bit ends the action.",
+      "refs": [
+        "039C01"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity.",
+      "refs": [
+        "03A79D"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Contacts. Bits zero and one indicate sides, bit two support.",
+      "refs": [
+        "039BAC",
+        "039BAE",
+        "039BB9"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Unsigned magnitude, $0400 during dash and $0130 at end.",
+      "refs": [
+        "03A793",
+        "039BDC",
+        "039BE0"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High edge byte. Jump mask $80, Shot $40.",
+      "refs": [
+        "039B8C",
+        "039C0A"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Flood mask four, shot interlock mask $40, dash jump mask $80.",
+      "refs": [
+        "039B86",
+        "039B94",
+        "039B99",
+        "039BFB"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Count before the signed end check.",
+      "refs": [
+        "03A7A9",
+        "039BCB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039524",
+      "width": 2,
+      "bank": "03",
+      "target": "039B56",
+      "use": "0394EA",
+      "meaning": "Dash."
+    },
+    {
+      "at": "039526",
+      "width": 2,
+      "bank": "03",
+      "target": "039BD4",
+      "use": "0394EA",
+      "meaning": "Dash end."
+    },
+    {
+      "at": "039B61",
+      "width": 2,
+      "bank": "03",
+      "target": "039815",
+      "use": "039B60",
+      "meaning": "Frog branch."
+    },
+    {
+      "at": "039B68",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039B67",
+      "meaning": "Magnitude, count and command."
+    },
+    {
+      "at": "039B6D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039B6C",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039B70",
+      "width": 3,
+      "target": "04B967",
+      "use": "039B6F",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039B74",
+      "width": 2,
+      "bank": "03",
+      "target": "03A71B",
+      "use": "039B73",
+      "meaning": "Clock-gated dust request."
+    },
+    {
+      "at": "039B77",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039B76",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039B7E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039B7D",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039B97",
+      "width": 2,
+      "bank": "03",
+      "target": "03A289",
+      "use": "039B96",
+      "meaning": "Select jumping by model."
+    },
+    {
+      "at": "039B9E",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039B9D",
+      "meaning": "Clear the interlock on a negative marker."
+    },
+    {
+      "at": "039BA7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2D7",
+      "use": "039BA6",
+      "meaning": "Dash attack and carry result."
+    },
+    {
+      "at": "039BB7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039BB6",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039BBE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039BBD",
+      "meaning": "Continue predicate."
+    },
+    {
+      "at": "039BC5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039BC4",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039BC8",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039BC7",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "039BD0",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039BCF",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039BE5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039BE4",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039BE8",
+      "width": 3,
+      "target": "04B967",
+      "use": "039BE7",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039BEC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039BEB",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039BF3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039BF2",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039C08",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039C07",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039C11",
+      "width": 2,
+      "bank": "03",
+      "target": "03A289",
+      "use": "039C10",
+      "meaning": "Select jumping by model."
+    },
+    {
+      "at": "039C18",
+      "width": 2,
+      "bank": "03",
+      "target": "03A29B",
+      "use": "039C17",
+      "meaning": "Ground attack selection."
+    },
+    {
+      "at": "039C21",
+      "width": 2,
+      "bank": "03",
+      "target": "03A277",
+      "use": "039C20",
+      "meaning": "Select walking by model."
+    },
+    {
+      "at": "039C24",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039C23",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03A7AE",
+      "width": 3,
+      "target": "01802B",
+      "use": "03A7AD",
+      "meaning": "CPU command request."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_controls.py calls the selected actions directly with continuous synthetic support and button Dash held. Starting X=144 reaches 400 at 64, then 404 at 65. Dash end observes the terminal script on its 21st dispatch. Separate probes test lost support, side contact, released control and Jump before Shot. Neither the flat support nor the 65th update is a claim about an unobstructed path in a particular level.",
+    "XSharp. ChimeraRideArmor.UpdateVehicle also permits movement on old count zero, but dashRemaining-- >= 0 returns from the movement branch in Dashing there. The native action already reads $10 on that visit. Compare phase and next-visit controls at exhaustion separately from the short stage 7 dash jump measured in docs/parity/native-kangaroo-inputs/README.md."
+  ],
+  "dataReads": [
+    {
+      "at": "06B53F",
+      "use": "03A790",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Y zero, ordinary dash speed in subpixels."
+    },
+    {
+      "at": "06B543",
+      "use": "03A7A6",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Y zero, starting countdown."
+    }
+  ]
+}

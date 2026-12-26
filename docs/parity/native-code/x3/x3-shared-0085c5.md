@@ -969,9 +969,11 @@ Boot establishes the relocated display code and data-bank context.
 
 NMI stub copied to low RAM and executed via the native vector.
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8075   8   8   JML $7E2000       ; JML is independent of interrupted M and X. The copy at $00:1FF3 enters the relocated code.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8075  00:1FF3   8   8   JML $7E2000       ; JML is independent of interrupted M and X. The copy at $00:1FF3 enters the relocated code.
 ```
 
 ### 08:8000

@@ -1,0 +1,196 @@
+{
+  "id": "x2-shared-13f9ef",
+  "title": "Shared Cx4 checks six and seven, full-span comparison and signature",
+  "game": "X2",
+  "summary": "Entry `$13:F9EF` at file offset `$09F9EF` in the unheadered image. Both diagnostic sequences execute checks six and seven before repeating the register comparison. In the detailed path they occupy secondary offsets twelve and fourteen. In the short path the offsets are six and eight. The first compares each of 48 bytes in descending order after command $5C. The second requires a three-byte signature in ascending order after command $89 and stops on the first differing byte. D=0, DBR=$06, M8/X8. Calls through $7E:2680 supply A=$0E, X=0. Each wrapper leaves $D1 two positions farther along, with X and the final flags determined by the reporting tail.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression verifies both device command writes after relocation. Two single-byte errors at opposite ends leave the same 48 comparisons for test six. Each of three changed signature bytes in test seven changes which CPU reads are reached. Successful calls leave the pre-cleared result bytes zero.",
+    "X2Cx4Geometry is a numerical helper. Its public API cannot represent the register sequence, signature check or staged result row. Keep this startup test separate from geometry comparisons when assessing engine coverage.",
+    "The fixture supplies the expected span for the success case and single changes for failures. Actual response generation, contents after an interrupt and handling of a persistently busy device remain outside the probe."
+  ],
+  "blocks": [
+    {
+      "at": "13F9EF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check six. Read back 48 bytes.",
+      "notes": {
+        "13F9F1": "Select label six.",
+        "13F9F4": "Mask NMI.",
+        "13F9FD": "Issue Y=$5C via WRAM.",
+        "13FA01": "Start at the last compared byte.",
+        "13FA03": "Read Cx4 RAM through DBR $06.",
+        "13FA06": "Compare to the corresponding expectation at $06:A316+X.",
+        "13FA0D": "Latch failure, retaining the remaining comparisons.",
+        "13FA11": "After byte zero the index underflows and N is set.",
+        "13FA13": "Enable NMI.",
+        "13FA16": "Advance the secondary displacement by two.",
+        "13FA1C": "Report slot six."
+      }
+    },
+    {
+      "at": "13FA1F",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check seven. Require a three-byte signature.",
+      "notes": {
+        "13FA21": "Select label seven.",
+        "13FA24": "Mask NMI.",
+        "13FA2D": "Issue Y=$89 via WRAM.",
+        "13FA31": "Compare the low byte first.",
+        "13FA36": "Any mismatch jumps to the shared failure store.",
+        "13FA3D": "Skip the third read on middle-byte mismatch.",
+        "13FA44": "Only a complete $054336 little-endian signature bypasses the failure store.",
+        "13FA48": "Set result seven to one.",
+        "13FA4B": "Enable NMI.",
+        "13FA4E": "Advance the secondary displacement by two.",
+        "13FA54": "Report slot seven."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$D1",
+      "size": 1,
+      "meaning": "Secondary displacement. Both routes advance to another pass of check zero after check seven.",
+      "refs": [
+        "13FA16",
+        "13FA18",
+        "13FA4E",
+        "13FA50"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F59",
+      "size": 2,
+      "meaning": "Independent sticky result bytes for checks six and seven.",
+      "refs": [
+        "13FA0D",
+        "13FA48"
+      ]
+    },
+    {
+      "base": "Cx4 RAM",
+      "offset": "$6000",
+      "size": 48,
+      "meaning": "Comparison window after command $5C, read from the end.",
+      "refs": [
+        "13FA03",
+        "13FA06"
+      ]
+    },
+    {
+      "base": "Cx4 I/O",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Low, middle and high signature bytes, each read only if all earlier comparisons matched.",
+      "refs": [
+        "13FA31",
+        "13FA38",
+        "13FA3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13F9F2",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA57",
+      "use": "13F9F1",
+      "meaning": "Select label six."
+    },
+    {
+      "at": "13F9F5",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAD7",
+      "use": "13F9F4",
+      "meaning": "Mask NMI."
+    },
+    {
+      "at": "13F9FE",
+      "width": 3,
+      "target": "7E2680",
+      "use": "13F9FD",
+      "meaning": "Issue Y=$5C via WRAM."
+    },
+    {
+      "at": "13FA14",
+      "width": 2,
+      "bank": "13",
+      "target": "13FACE",
+      "use": "13FA13",
+      "meaning": "Enable NMI."
+    },
+    {
+      "at": "13FA1D",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA6F",
+      "use": "13FA1C",
+      "meaning": "Report slot six."
+    },
+    {
+      "at": "13FA22",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA57",
+      "use": "13FA21",
+      "meaning": "Select label seven."
+    },
+    {
+      "at": "13FA25",
+      "width": 2,
+      "bank": "13",
+      "target": "13FAD7",
+      "use": "13FA24",
+      "meaning": "Mask NMI."
+    },
+    {
+      "at": "13FA2E",
+      "width": 3,
+      "target": "7E2680",
+      "use": "13FA2D",
+      "meaning": "Issue Y=$89 via WRAM."
+    },
+    {
+      "at": "13FA4C",
+      "width": 2,
+      "bank": "13",
+      "target": "13FACE",
+      "use": "13FA4B",
+      "meaning": "Enable NMI."
+    },
+    {
+      "at": "13FA55",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA6F",
+      "use": "13FA54",
+      "meaning": "Report slot seven."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06A316",
+      "use": "13FA06",
+      "count": 48,
+      "stride": 1,
+      "meaning": "Expected Cx4 window after command $5C. The code checks every position even if an earlier position differs."
+    }
+  ]
+}

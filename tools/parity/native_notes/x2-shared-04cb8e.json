@@ -1,0 +1,905 @@
+{
+  "id": "x2-shared-04cb8e",
+  "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+  "game": "X2",
+  "summary": "Entry `$04:CB8E` at file offset `$024B8E` in the unheadered image. The long calls from $02:D526 and $02:D536 use byte registers, DBR $06 and D at the large actor. The writer replaces two fixed eight-byte rows at $1E28, sets the VRAM destination and adds sixteen to the pending byte count. It neither appends at that count nor submits the command itself. The nonempty branch left open in x2-service-00d25a processes one row per Cx4 program 8 call, switches back to program 2 and increments $1F67. The subsequent frame transfer at $7E:2388 reads that flag. The independent camera-relative check at $04:CBE8 follows publication. A rejected position skips the offset writes without canceling the rows.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-placements/x2.md",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "tools/parity/test_x2_shared_queue.py",
+    "tools/parity/native_cx4_inputs.py",
+    "tools/parity/test_native_cx4_inputs.py",
+    "docs/parity/native-cx4-inputs/README.md"
+  ],
+  "gaps": [
+    "The fixture gives +$34,$36,$38,$3A,$3B distinct values. Expect two commands with Y=1 then 0, parameters at $7F86..88 and $7F90..91, and a word write to $6295 on each. Its first high byte is the second selector $0C. Its second high byte comes from $1E38, which this writer leaves alone. A pending count of $F0 wraps to zero and suppresses the consumer. The tests observe CPU writes, with the copied Cx4 entries intercepted. No device output, IRQ timing or pixel equivalence has been measured.",
+    "The phase bytes and scale-like value match the layout used by Chop Register and actor $5E. The implied axes and hardware interpretation remain hypotheses here. Duplicate producer calls before a drain would overwrite the same slots while increasing the count. The reader terminates on equality with a byte advancing by eight. A stable nonmultiple of eight cannot match, and multiple producers would need scheduling checks. No collision of producers is claimed.",
+    "The placements at $29:D438 and $29:E94D are type 3 $6D/00 in stages $00 and $06. No $6D registration was found in the inspected X2 enemy roster or boss module. X2SceneMemory describes a low-WRAM frame, sufficient for the row and camera values but insufficient for Cx4 port traffic. Capture $1F69 before $08:E48E and $1F67 before the interrupt. Neither placement proves a route to checkpoint 06/4.",
+    "The paired CX4 input study joins this seed fragment to the two-row producer and its consumer in isolation. The X2 actor 5E and X3 actor 60 lists have matching normalized record hashes. The live count can be changed independently of the directory pointer. Intervening gameplay and device output are separate questions."
+  ],
+  "blocks": [
+    {
+      "at": "02D4B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Large actor dispatcher. The source of the placement and the setup branch are in x2-additional-checkpoints-06.",
+      "notes": {
+        "02D4B4": "Read the lifetime selector.",
+        "02D4B6": "The final phase does not run the row writer."
+      }
+    },
+    {
+      "at": "02D4D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First setup phase, before the $A6 and $A8 service calls.",
+      "notes": {
+        "02D4D0": "Increment the byte which gates the $0992 mirror copy at $7E:213D.",
+        "02D4D3": "Clear the three phase words and the three-byte accumulator.",
+        "02D4E3": "The last clear supplies a zero high byte for the paired parameter."
+      }
+    },
+    {
+      "at": "02D526",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Setup completion. Only the fixed rows are published here.",
+      "notes": {
+        "02D526": "Publish a first pair before active processing.",
+        "02D52C": "Set lifetime selector two.",
+        "02D52E": "Restart the local table at offset zero."
+      }
+    },
+    {
+      "at": "02D531",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active actor path. Every returning handler publishes, including the last one.",
+      "notes": {
+        "02D531": "The local phase index is already a byte displacement.",
+        "02D533": "Run the motion or timer first.",
+        "02D536": "Capture the updated values even when a phase has just ended.",
+        "02D53A": "Run the separate display offset calculation after both rows are ready."
+      }
+    },
+    {
+      "at": "02D589",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Tail of the 128-visit movement loop traced in x2-additional-checkpoints-06.",
+      "notes": {
+        "02D589": "Add $0100 to +$39..3B, then cap only +$3A at $7A. From zero the visible parameter stops growing on visit 122.",
+        "02D58E": "The first countdown is a word.",
+        "02D592": "SEP did not disturb the result of DEC.",
+        "02D596": "Reload only the low byte to 48."
+      }
+    },
+    {
+      "at": "02D59D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four.",
+      "notes": {
+        "02D59D": "Wait 48 visits after the last move.",
+        "02D5A1": "Advance before issuing the request.",
+        "02D5A7": "Pass $95 to the shared service. The next local phase uses no completion check here."
+      }
+    },
+    {
+      "at": "02D5AC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared pause at offsets eight and twelve.",
+      "notes": {
+        "02D5AC": "Byte countdown reloaded by the preceding phase.",
+        "02D5B0": "Two increments advance to the next table word."
+      }
+    },
+    {
+      "at": "02D5B5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase word +$35, starting at zero after setup.",
+      "notes": {
+        "02D5B5": "Add $0200 modulo $8000 to +$35.",
+        "02D5B8": "The helper preserves Z from AND through the store, SEP and RTS.",
+        "02D5BA": "On the 64th such call from zero, reload 48.",
+        "02D5BE": "Advance to the shared wait handler."
+      }
+    },
+    {
+      "at": "02D5C3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase word +$33, starting at zero after setup.",
+      "notes": {
+        "02D5C3": "Add $0200 modulo $8000 to +$33.",
+        "02D5C6": "The helper preserves Z from AND through the store, SEP and RTS.",
+        "02D5C8": "On the 64th such call from zero, reload 48.",
+        "02D5CC": "Advance to the shared wait handler."
+      }
+    },
+    {
+      "at": "02D5D1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Final control setup.",
+      "notes": {
+        "02D5D1": "Clear $C9.",
+        "02D5D6": "Set $CA to $94, leaving the three counters intact.",
+        "02D5D9": "Next visit uses the final offset."
+      }
+    },
+    {
+      "at": "02D5DE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Final active handler.",
+      "notes": {
+        "02D5DE": "Increment three shared bytes once per visit.",
+        "02D5EA": "Test the low five bits of the new $CD.",
+        "02D5EE": "This takes 31 visits from zero or 32 from low bits $1F.",
+        "02D5F2": "Select cleanup. The caller still publishes the last two rows."
+      }
+    },
+    {
+      "at": "02D5F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup on a later dispatch.",
+      "notes": {
+        "02D5F7": "Return the main-screen mirror to $13.",
+        "02D5FA": "Tail-call the large-slot cleanup."
+      }
+    },
+    {
+      "at": "02D5FE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second phase word.",
+      "notes": {
+        "02D5FE": "Widen A only and clear carry.",
+        "02D602": "One visit advances the high byte by two.",
+        "02D605": "Keep 15 bits. A zero is reachable only from the matching residue modulo $0200.",
+        "02D608": "The zero result is also published.",
+        "02D60A": "Return to byte mode without changing Z."
+      }
+    },
+    {
+      "at": "02D60D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First phase word.",
+      "notes": {
+        "02D60D": "Widen A only and clear carry.",
+        "02D611": "One visit advances the high byte by two.",
+        "02D614": "Keep 15 bits. A zero is reachable only from the matching residue modulo $0200.",
+        "02D617": "The zero result is also published.",
+        "02D619": "Return to byte mode without changing Z."
+      }
+    },
+    {
+      "at": "04CB8E",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed pair writer. All actor reads and all stores are one byte.",
+      "notes": {
+        "04CB8E": "Take the high byte of +$33.",
+        "04CB93": "Duplicate it at offset one of the second row.",
+        "04CB96": "High byte of +$35 to both offset-two fields.",
+        "04CB9E": "High byte of +$37 to both offset-three fields.",
+        "04CBA6": "Middle byte of +$39 to both offset-four fields.",
+        "04CBAE": "High byte of +$39 to both offset-five fields.",
+        "04CBB6": "Both records use $10 at offset six.",
+        "04CBC0": "First directory displacement is $10.",
+        "04CBC3": "Read $0D from the third byte of the corresponding four-byte directory entry.",
+        "04CBCC": "Second directory displacement is $0C.",
+        "04CBCF": "This entry supplies $CC.",
+        "04CBD6": "Set the low byte of the eventual VRAM word address to zero.",
+        "04CBDB": "High byte $10 selects word $1000.",
+        "04CBDE": "Discard incoming carry before updating the pending byte count.",
+        "04CBE2": "Add sixteen modulo 256 regardless of the original count.",
+        "04CBE7": "A holds the new count. N, V, Z and C are from ADC. X, Y, B, D, DBR and widths survive."
+      }
+    },
+    {
+      "at": "04CBE8",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Position-dependent offset service. This does not discard an already published pair.",
+      "notes": {
+        "04CBE8": "Use word A and clear carry.",
+        "04CBF1": "Subtract integer actor X from camera X plus 128.",
+        "04CBF7": "Unsigned comparison of 352 minus relative X against 448.",
+        "04CBFA": "Accept relative X from -95 through 352 in the signed local range.",
+        "04CBFF": "The preceding accepted CMP left carry clear.",
+        "04CC0C": "Apply the same interval to relative Y.",
+        "04CC14": "Negate relative X in two’s complement.",
+        "04CC1C": "Store 48 minus relative X.",
+        "04CC2D": "Store 48 minus relative Y.",
+        "04CC30": "Both exits restore byte widths."
+      }
+    },
+    {
+      "at": "04CC33",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Rejected position, A wide on branch entry.",
+      "notes": {
+        "04CC33": "Leave $0992..95 unchanged and carry set."
+      }
+    },
+    {
+      "at": "298557",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Single-row comparison. This continues $29:8534 in x2-actor-chop-register.",
+      "notes": {
+        "298557": "Read the low and high bytes of the alternative parameter at $0894.",
+        "298568": "Selector zero uses the byte at $28:E002.",
+        "29856F": "The eventual VRAM destination here is zero.",
+        "298579": "Publish only eight bytes before the projection work at $857E."
+      }
+    },
+    {
+      "at": "2AD956",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $5E comparison after the three phase bytes traced in x2-shared-2ada71.",
+      "notes": {
+        "2AD956": "Use the parameter at $0880.",
+        "2AD967": "The row tail is a live byte, independent of the directory.",
+        "2AD96F": "The second selector is eight. The first is four."
+      }
+    },
+    {
+      "at": "2AD984",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "End of the second $5E row.",
+      "notes": {
+        "2AD984": "Duplicate the third phase.",
+        "2AD99A": "Use a different live byte for this tail.",
+        "2AD9A0": "Set both VRAM destination bytes to zero.",
+        "2AD9AA": "Publish sixteen bytes as in $04:CB8E."
+      }
+    },
+    {
+      "at": "00D29D",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Call from the common display preparation after the sprite queues.",
+      "notes": {
+        "00D29D": "Save byte A and word-index status.",
+        "00D29E": "Normalize both widths for the two long calls.",
+        "00D2A6": "First submit program zero with X=1 and Y=0.",
+        "00D2AA": "Then check for nonzero row work.",
+        "00D2AE": "Restore the prior status."
+      }
+    },
+    {
+      "at": "08E48D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Empty count return.",
+      "notes": {
+        "08E48D": "The zero path does not change $1F67 or issue Cx4 commands."
+      }
+    },
+    {
+      "at": "08E48E",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "The row reader expects byte indices. It keeps Y as the byte displacement and never reads D-relative memory.",
+      "notes": {
+        "08E48E": "Test the pending byte count.",
+        "08E491": "Return immediately at zero.",
+        "08E493": "Clear this control before the first record.",
+        "08E496": "First record at $1E28.",
+        "08E49A": "With A wide but X narrow, fetch one directory displacement.",
+        "08E49D": "Read the little-endian source word at that displacement.",
+        "08E4A1": "Install the low and middle address bytes.",
+        "08E4A7": "Store $28 at $7F82 and zero at $7F83.",
+        "08E4AA": "Word access spans row byte seven and the following byte.",
+        "08E4AD": "Write both bytes, including the next selector for the first record.",
+        "08E4B0": "Narrow A for the remaining writes.",
+        "08E4B5": "Three phase bytes target $7F86..88.",
+        "08E4C4": "Set the low byte to zero before writing $7F90 and $7F91.",
+        "08E4D3": "Place the row-six value between two zeros.",
+        "08E4DF": "Save the byte offset across the Cx4 bridge.",
+        "08E4E4": "The first row retains Y=1.",
+        "08E4E6": "Later rows use Y=0.",
+        "08E4EB": "Program eight, X=1. The first call and subsequent calls use different Y commands.",
+        "08E4F2": "Add eight modulo 256 to the saved offset.",
+        "08E4F5": "Compare for equality with the live count, without an upper-bound exit.",
+        "08E4FE": "Switch to program two, X=0, via the bridge without a Y command.",
+        "08E504": "Restore the control byte to one.",
+        "08E507": "Clear the pending row count.",
+        "08E50A": "Increment the separate transfer flag modulo 256.",
+        "08E50D": "With the reviewed bridge, X=0, Y is the final byte count and A low is one. N/Z reflect the increment."
+      }
+    },
+    {
+      "at": "088311",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Relocated frame path when $09CE and $09D0 are both zero. See x2-interrupts for the dispatch gates.",
+      "notes": {
+        "088311": "Call the copy at $7E:2388 after two other transfers."
+      }
+    },
+    {
+      "at": "088388",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the pending flag through the low WRAM and I/O mirrors. D is zero on the interrupt path.",
+      "notes": {
+        "088388": "Test one byte. Any nonzero value requests one transfer.",
+        "08838B": "Zero returns without port writes.",
+        "08838D": "Clear the flag before programming DMA.",
+        "088392": "Increment VRAM word after the high port write.",
+        "088395": "Widen only the indices.",
+        "088397": "Load the live destination word, $1000 in the $6D fixture.",
+        "08839A": "Set VMADD via $2116..17.",
+        "08839F": "Mode one alternates two B-bus ports.",
+        "0883A4": "Use $2118 and $2119.",
+        "0883AA": "Source offset $6300.",
+        "0883AF": "Source bank zero.",
+        "0883B5": "Transfer $0900 bytes, independent of the prior row count.",
+        "0883BA": "Start channel zero.",
+        "0883BD": "Return to byte indices, leaving X low zero."
+      }
+    },
+    {
+      "at": "2AD162",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial CX4 list counts in the two live producer records. DBR 06 selects low WRAM. The long reads do not depend on DBR or D. Neither register width changes.",
+      "notes": {
+        "2AD162": "Load 114 from the count byte at 28:E006. N and Z clear.",
+        "2AD166": "Save the initial count for the first row.",
+        "2AD169": "The producer later reads this copy into $1E2F.",
+        "2AD16C": "Load 31 from 28:E00A. N and Z clear. Carry is preserved.",
+        "2AD170": "Retain the initial count for the second row.",
+        "2AD173": "Copy 31 to $0897 for $1E37. A remains 31 at the fragment boundary."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor $6D D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Lifetime followed by local action, both even word-table offsets.",
+      "refs": [
+        "02D4B4",
+        "02D52C",
+        "02D52E",
+        "02D531",
+        "02D5F2"
+      ]
+    },
+    {
+      "base": "Actor $6D D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for the independent margin check.",
+      "refs": [
+        "04CBF1",
+        "04CC0F"
+      ]
+    },
+    {
+      "base": "Actor $6D D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for the same check.",
+      "refs": [
+        "04CC03",
+        "04CC20"
+      ]
+    },
+    {
+      "base": "Actor $6D D",
+      "offset": "+$33",
+      "size": 6,
+      "meaning": "Three word phases. Both rows receive only the high bytes. The second advances first, then the first. The reviewed phases leave the third at zero.",
+      "refs": [
+        "02D4D3",
+        "02D608",
+        "02D617",
+        "04CB8E",
+        "04CB96",
+        "04CB9E"
+      ]
+    },
+    {
+      "base": "Actor $6D D",
+      "offset": "+$39",
+      "size": 3,
+      "meaning": "Accumulator whose middle and high bytes feed offsets four and five.",
+      "refs": [
+        "02D4DF",
+        "02D4E3",
+        "02D589",
+        "04CBA6",
+        "04CBAE"
+      ]
+    },
+    {
+      "base": "Actor $6D D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Initial 128-visit word count, then a byte counter for three 48-visit holds.",
+      "refs": [
+        "02D58E",
+        "02D596",
+        "02D59D",
+        "02D5AC",
+        "02D5BC",
+        "02D5CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E28",
+      "size": 8,
+      "meaning": "First row. Directory offset $10, five actor bytes, $10 and $0D.",
+      "refs": [
+        "04CBC0",
+        "04CB90",
+        "04CBB8",
+        "04CBC7",
+        "08E49A",
+        "08E4AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E30",
+      "size": 8,
+      "meaning": "Second row. Offset $0C, the same five actor bytes and $10, then $CC.",
+      "refs": [
+        "04CBCC",
+        "04CB93",
+        "04CBBB",
+        "04CBD3",
+        "08E49A",
+        "08E4AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E38",
+      "size": 1,
+      "meaning": "Adjacent byte copied to $6296 by the last word access. No store by this producer.",
+      "refs": [
+        "08E4AA",
+        "08E4AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F69",
+      "size": 1,
+      "meaning": "Pending byte count, incremented by $10 for $6D and $5E or eight for Chop Register.",
+      "refs": [
+        "04CBDF",
+        "04CBE4",
+        "29857B",
+        "2AD9AC",
+        "08E4F5",
+        "08E507"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F67",
+      "size": 1,
+      "meaning": "Transfer request incremented once per nonempty drain and tested as a byte.",
+      "refs": [
+        "08E50A",
+        "088388",
+        "08838D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F73",
+      "size": 2,
+      "meaning": "Word destination for VRAM. $1000 for $6D, zero for the other two producers.",
+      "refs": [
+        "04CBD6",
+        "04CBDB",
+        "29856F",
+        "2AD9A0",
+        "088397"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F75",
+      "size": 1,
+      "meaning": "Nonzero enables duplication of the display offset pair at $7E:213D.",
+      "refs": [
+        "02D4D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0992",
+      "size": 4,
+      "meaning": "Offsets X and Y. The enabled copy in x2-service-7e2043 duplicates them to $0973 and $0978.",
+      "refs": [
+        "04CC1C",
+        "04CC2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three final increments. Only $CD low five bits are compared for completion.",
+      "refs": [
+        "02D5DE",
+        "02D5E1",
+        "02D5E4",
+        "02D5EA"
+      ]
+    },
+    {
+      "base": "Bank $28",
+      "offset": "$E000",
+      "size": 20,
+      "meaning": "Five four-byte entries reached by the three producers. The reader uses the first word. Two producers also read a third byte directly.",
+      "refs": [
+        "04CBC3",
+        "04CBCF",
+        "298568",
+        "08E49D"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$6295",
+      "size": 2,
+      "meaning": "Row tail plus its neighbor. The effect of the high byte remains unverified.",
+      "refs": [
+        "08E4AD"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F80",
+      "size": 4,
+      "meaning": "Directory word, bank $28 and zero.",
+      "refs": [
+        "08E4A1",
+        "08E4A7"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F86",
+      "size": 3,
+      "meaning": "Offsets one, two and three.",
+      "refs": [
+        "08E4B5",
+        "08E4BB",
+        "08E4C1"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7F8F",
+      "size": 3,
+      "meaning": "Zero followed by offsets four and five.",
+      "refs": [
+        "08E4C4",
+        "08E4CA",
+        "08E4D0"
+      ]
+    },
+    {
+      "base": "Cx4 window",
+      "offset": "$7FA4",
+      "size": 3,
+      "meaning": "Zero, offset six and zero.",
+      "refs": [
+        "08E4D3",
+        "08E4D9",
+        "08E4DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0882",
+      "size": 2,
+      "meaning": "First initial count and its working copy. Both start at 114.",
+      "refs": [
+        "2AD166",
+        "2AD169"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0896",
+      "size": 2,
+      "meaning": "Second initial count and its working copy. Both start at 31.",
+      "refs": [
+        "2AD170",
+        "2AD173"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D4B9",
+      "width": 2,
+      "bank": "02",
+      "target": "02D4BF",
+      "use": "02D4B6",
+      "meaning": "Setup sequence."
+    },
+    {
+      "at": "02D4BB",
+      "width": 2,
+      "bank": "02",
+      "target": "02D531",
+      "use": "02D4B6",
+      "meaning": "Active dispatch."
+    },
+    {
+      "at": "02D4BD",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5F5",
+      "use": "02D4B6",
+      "meaning": "Cleanup."
+    },
+    {
+      "at": "02D53F",
+      "width": 2,
+      "bank": "02",
+      "target": "02D551",
+      "use": "02D533",
+      "meaning": "Zero sets $00C1=4 and +$3C=$0080."
+    },
+    {
+      "at": "02D541",
+      "width": 2,
+      "bank": "02",
+      "target": "02D563",
+      "use": "02D533",
+      "meaning": "Two moves left one pixel and down $C0 subpixels for 128 visits."
+    },
+    {
+      "at": "02D543",
+      "width": 2,
+      "bank": "02",
+      "target": "02D59D",
+      "use": "02D533",
+      "meaning": "Four counts down to the $95 request."
+    },
+    {
+      "at": "02D545",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5B5",
+      "use": "02D533",
+      "meaning": "Six steps +$35 until zero."
+    },
+    {
+      "at": "02D547",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5AC",
+      "use": "02D533",
+      "meaning": "Eight waits 48 visits."
+    },
+    {
+      "at": "02D549",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5C3",
+      "use": "02D533",
+      "meaning": "$0A steps +$33 until zero."
+    },
+    {
+      "at": "02D54B",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5AC",
+      "use": "02D533",
+      "meaning": "$0C waits another 48 visits through the same handler."
+    },
+    {
+      "at": "02D54D",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5D1",
+      "use": "02D533",
+      "meaning": "$0E initializes the final controls."
+    },
+    {
+      "at": "02D54F",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5DE",
+      "use": "02D533",
+      "meaning": "$10 waits for the low five bits to become $1F."
+    },
+    {
+      "at": "28E000",
+      "width": 2,
+      "bank": "28",
+      "target": "28E014",
+      "use": "08E49D",
+      "meaning": "Chop Register selector zero."
+    },
+    {
+      "at": "28E004",
+      "width": 2,
+      "bank": "28",
+      "target": "28E28F",
+      "use": "08E49D",
+      "meaning": "Actor $5E first row."
+    },
+    {
+      "at": "28E008",
+      "width": 2,
+      "bank": "28",
+      "target": "28E6A3",
+      "use": "08E49D",
+      "meaning": "Actor $5E second row."
+    },
+    {
+      "at": "28E00C",
+      "width": 2,
+      "bank": "28",
+      "target": "28E7DA",
+      "use": "08E49D",
+      "meaning": "Actor $6D second row."
+    },
+    {
+      "at": "28E010",
+      "width": 2,
+      "bank": "28",
+      "target": "28EECA",
+      "use": "08E49D",
+      "meaning": "Actor $6D first row."
+    },
+    {
+      "at": "088312",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2388",
+      "use": "088311",
+      "meaning": "Program bank $7E after the boot copy, with ROM source $08:8388."
+    },
+    {
+      "at": "02D527",
+      "width": 3,
+      "target": "04CB8E",
+      "use": "02D526",
+      "meaning": "Publish a first pair before active processing."
+    },
+    {
+      "at": "02D537",
+      "width": 3,
+      "target": "04CB8E",
+      "use": "02D536",
+      "meaning": "Capture the updated values even when a phase has just ended."
+    },
+    {
+      "at": "02D53B",
+      "width": 3,
+      "target": "04CBE8",
+      "use": "02D53A",
+      "meaning": "Run the separate display offset calculation after both rows are ready."
+    },
+    {
+      "at": "02D58A",
+      "width": 2,
+      "bank": "02",
+      "target": "02D61C",
+      "use": "02D589",
+      "meaning": "Add $0100 to +$39..3B, then cap only +$3A at $7A. From zero the visible parameter stops growing on visit 122."
+    },
+    {
+      "at": "02D5A8",
+      "width": 3,
+      "target": "00EA07",
+      "use": "02D5A7",
+      "meaning": "Pass $95 to the shared service. The next local phase uses no completion check here."
+    },
+    {
+      "at": "02D5B6",
+      "width": 2,
+      "bank": "02",
+      "target": "02D5FE",
+      "use": "02D5B5",
+      "meaning": "Add $0200 modulo $8000 to +$35."
+    },
+    {
+      "at": "02D5C4",
+      "width": 2,
+      "bank": "02",
+      "target": "02D60D",
+      "use": "02D5C3",
+      "meaning": "Add $0200 modulo $8000 to +$33."
+    },
+    {
+      "at": "02D5FB",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "02D5FA",
+      "meaning": "Tail-call the large-slot cleanup."
+    },
+    {
+      "at": "00D2A7",
+      "width": 3,
+      "target": "7E2680",
+      "use": "00D2A6",
+      "meaning": "First submit program zero with X=1 and Y=0."
+    },
+    {
+      "at": "00D2AB",
+      "width": 3,
+      "target": "08E48E",
+      "use": "00D2AA",
+      "meaning": "Then check for nonzero row work."
+    },
+    {
+      "at": "08E4EC",
+      "width": 3,
+      "target": "7E2680",
+      "use": "08E4EB",
+      "meaning": "Program eight, X=1. The first call and subsequent calls use different Y commands."
+    },
+    {
+      "at": "08E4FF",
+      "width": 3,
+      "target": "7E2686",
+      "use": "08E4FE",
+      "meaning": "Switch to program two, X=0, via the bridge without a Y command."
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "id": "x3-shared-00d1eb",
+  "game": "X3",
+  "title": "Direct pause label streams, paired icon writes and the fixed exit row",
+  "summary": "$00:D1EB (headerless file offset $0051EB). The opening sequence scans equipment a second time for labels and icons. $00:D23C (file $00523C) shares its inner writers for exit after the separate life counter. D zero, DBR=$06, binary M8/X8. Bit six of each high byte becomes V through memory BIT. A variable-length stream writes one low-byte token and one attribute per nonzero byte. A fixed two-by-two word icon follows even when that stream is empty. The direct writers use row indices without the remapping in the later slide queue.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00c80c.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CC5B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Existing opening order.",
+      "notes": {
+        "00CC5E": "Label pass after bars.",
+        "00CC61": "Life display starts with carry clear after the last icon.",
+        "00CC64": "Exit always inactive at this point.",
+        "00CC67": "Next draw owned ride armor."
+      }
+    },
+    {
+      "at": "00D1EB",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Base weapon and selected case.",
+      "notes": {
+        "00D1ED": "VMAIN increments after the high byte.",
+        "00D1F0": "Last weapon row, X=$14.",
+        "00D1F5": "Nonzero equipment deactivates the base row.",
+        "00D1F9": "$30 label attribute.",
+        "00D1FE": "$28 icon attribute."
+      }
+    },
+    {
+      "at": "00D203",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Base weapon inactive.",
+      "notes": {
+        "00D205": "$3C label attribute.",
+        "00D20A": "$34 icon attribute."
+      }
+    },
+    {
+      "at": "00D20D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Special weapon iteration.",
+      "notes": {
+        "00D214": "Store equipped offset minus two, modulo 256.",
+        "00D217": "Memory BIT copies operand bit six into V regardless of A.",
+        "00D21A": "V clear skips this row, including an unowned row matching the selected offset.",
+        "00D21C": "The ownership test has passed. Check for the selected row.",
+        "00D223": "Issue active label then icon.",
+        "00D22B": "Do not fall through the inactive calls."
+      }
+    },
+    {
+      "at": "00D22D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Inactive row and loop end.",
+      "notes": {
+        "00D22F": "Write the inactive label.",
+        "00D234": "Then a four-word icon.",
+        "00D239": "Ten offsets from $12 through zero. INX is never needed inside the writers.",
+        "00D23B": "Also the early return used by every label terminator. At outer exit X=$FE, N set, Z clear. C remains clear from the last icon addition."
+      }
+    },
+    {
+      "at": "00D23C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Exit display, separate entry.",
+      "notes": {
+        "00D23E": "Select the same VMAIN mode.",
+        "00D241": "Byte displacement $16 selects row eleven, independently of the reserve cursor that also uses $16.",
+        "00D245": "Fixed inactive label.",
+        "00D24A": "Fixed inactive icon.",
+        "00D24F": "X=$16 and Y=4 for this revision. C/V/N/Z clear."
+      }
+    },
+    {
+      "at": "00D250",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Label writer with near pointer in the data bank.",
+      "notes": {
+        "00D250": "Remember the supplied attribute.",
+        "00D255": "The destination table consists of twelve little-endian words.",
+        "00D258": "Set the destination before examining the first token.",
+        "00D25B": "Parallel near pointers resolve through DBR $06.",
+        "00D264": "Index with byte Y. The twelve streams have lengths from zero to eight before the zero byte.",
+        "00D266": "The shared RTS at $D23B consumes the return address of the label JSR. No output for a zero token.",
+        "00D26E": "High byte follows each token.",
+        "00D271": "Y becomes the stream length at termination. No explicit maximum here."
+      }
+    },
+    {
+      "at": "00D275",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Two-by-two icon writer.",
+      "notes": {
+        "00D278": "The word at $0002 now has zero in its low byte and the supplied attribute in its high byte.",
+        "00D27D": "Read the parallel destination table at the same displacement.",
+        "00D285": "Fetch the starting word and combine it with the attribute using OR.",
+        "00D28B": "First two words at adjacent destinations.",
+        "00D297": "Address the next row 32 words later.",
+        "00D2A0": "Saved value already includes one. Add fifteen to get the base plus sixteen.",
+        "00D2A7": "The fourth word is base plus seventeen.",
+        "00D2AC": "Return byte A and indexes, keeping X and Y. The current word ranges leave C and V clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Equipped even displacement, read separately for the base and special passes.",
+      "refs": [
+        "00D1F2",
+        "00D20F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC + 2*i",
+      "size": 1,
+      "meaning": "Bit six of each potential weapon high byte gates both draws via V.",
+      "refs": [
+        "00D217",
+        "00D21A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 1,
+      "meaning": "Selection displacement for comparison.",
+      "refs": [
+        "00D214",
+        "00D21C"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Temporary second icon word.",
+      "refs": [
+        "00D292",
+        "00D29D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Label attribute byte, then the word mask for the icon.",
+      "refs": [
+        "00D250",
+        "00D26B",
+        "00D275",
+        "00D278",
+        "00D288"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Near pointer to the stream, later an icon destination word.",
+      "refs": [
+        "00D25E",
+        "00D264",
+        "00D283",
+        "00D294"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FC0",
+      "size": 24,
+      "meaning": "Twelve icon positions, in VRAM word units.",
+      "refs": [
+        "00D27D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FD8",
+      "size": 24,
+      "meaning": "Twelve label positions.",
+      "refs": [
+        "00D255"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9FF0",
+      "size": 24,
+      "meaning": "Twelve starting words. Token and icon payloads remain in the source image.",
+      "refs": [
+        "00D285"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A010",
+      "size": 24,
+      "meaning": "Twelve near pointers to zero-terminated token streams in the same bank.",
+      "refs": [
+        "00D25B",
+        "00D264",
+        "00D266"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "VMADD. The empty stream still writes this address.",
+      "refs": [
+        "00D258",
+        "00D280",
+        "00D29A"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Each token produces a pair of byte stores. Each icon produces four word stores.",
+      "refs": [
+        "00D268",
+        "00D26E",
+        "00D28B",
+        "00D28F",
+        "00D2A3",
+        "00D2A7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CC5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1EB",
+      "use": "00CC5E",
+      "meaning": "Opening descriptions."
+    },
+    {
+      "at": "00CC62",
+      "width": 2,
+      "bank": "00",
+      "target": "00D451",
+      "use": "00CC61",
+      "meaning": "Life counter."
+    },
+    {
+      "at": "00CC65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D23C",
+      "use": "00CC64",
+      "meaning": "Exit."
+    },
+    {
+      "at": "00D1FA",
+      "width": 2,
+      "bank": "00",
+      "target": "00D250",
+      "use": "00D1F9",
+      "meaning": "Selected base label."
+    },
+    {
+      "at": "00D1FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D275",
+      "use": "00D1FE",
+      "meaning": "Selected base icon."
+    },
+    {
+      "at": "00D206",
+      "width": 2,
+      "bank": "00",
+      "target": "00D250",
+      "use": "00D205",
+      "meaning": "Inactive base label."
+    },
+    {
+      "at": "00D20B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D275",
+      "use": "00D20A",
+      "meaning": "Inactive base icon."
+    },
+    {
+      "at": "00D224",
+      "width": 2,
+      "bank": "00",
+      "target": "00D250",
+      "use": "00D223",
+      "meaning": "Selected special label."
+    },
+    {
+      "at": "00D229",
+      "width": 2,
+      "bank": "00",
+      "target": "00D275",
+      "use": "00D228",
+      "meaning": "Selected special icon."
+    },
+    {
+      "at": "00D230",
+      "width": 2,
+      "bank": "00",
+      "target": "00D250",
+      "use": "00D22F",
+      "meaning": "Inactive special label."
+    },
+    {
+      "at": "00D235",
+      "width": 2,
+      "bank": "00",
+      "target": "00D275",
+      "use": "00D234",
+      "meaning": "Inactive special icon."
+    },
+    {
+      "at": "00D246",
+      "width": 2,
+      "bank": "00",
+      "target": "00D250",
+      "use": "00D245",
+      "meaning": "Inactive exit label."
+    },
+    {
+      "at": "00D24B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D275",
+      "use": "00D24A",
+      "meaning": "Inactive exit icon."
+    },
+    {
+      "at": "06A010",
+      "width": 2,
+      "bank": "06",
+      "target": "06A028",
+      "use": "00D25B",
+      "meaning": "Row 0, 7 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A012",
+      "width": 2,
+      "bank": "06",
+      "target": "06A030",
+      "use": "00D25B",
+      "meaning": "Row 1, 6 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A014",
+      "width": 2,
+      "bank": "06",
+      "target": "06A037",
+      "use": "00D25B",
+      "meaning": "Row 2, 8 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A016",
+      "width": 2,
+      "bank": "06",
+      "target": "06A040",
+      "use": "00D25B",
+      "meaning": "Row 3, 7 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A018",
+      "width": 2,
+      "bank": "06",
+      "target": "06A048",
+      "use": "00D25B",
+      "meaning": "Row 4, 6 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A01A",
+      "width": 2,
+      "bank": "06",
+      "target": "06A04F",
+      "use": "00D25B",
+      "meaning": "Row 5, 6 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A01C",
+      "width": 2,
+      "bank": "06",
+      "target": "06A056",
+      "use": "00D25B",
+      "meaning": "Row 6, 8 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A01E",
+      "width": 2,
+      "bank": "06",
+      "target": "06A05F",
+      "use": "00D25B",
+      "meaning": "Row 7, 6 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A020",
+      "width": 2,
+      "bank": "06",
+      "target": "06A066",
+      "use": "00D25B",
+      "meaning": "Row 8, 7 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A022",
+      "width": 2,
+      "bank": "06",
+      "target": "06A06E",
+      "use": "00D25B",
+      "meaning": "Row 9, 0 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A024",
+      "width": 2,
+      "bank": "06",
+      "target": "06A06F",
+      "use": "00D25B",
+      "meaning": "Row 10, 8 nonzero tokens before the terminator."
+    },
+    {
+      "at": "06A026",
+      "width": 2,
+      "bank": "06",
+      "target": "06A078",
+      "use": "00D25B",
+      "meaning": "Row 11, 4 nonzero tokens before the terminator."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare each ordinary opening row, selected or inactive, against the later four records for that cursor, including destination words and all attributes. The exit row matches its three inactive records. Confirm the zero-token case still issues the destination and then both icon rows.",
+    "X3PauseMenuRaster.LabelAndIcon combines the same attributes and geometry for its supported rows. X3PauseMenuController excludes cursor ten. If a fixture sets bit six at $1FCE, direct row nine uses an empty label, while the later cursor $14 remaps to row eight with seven tokens. This distinction requires a synthetic state and is separate from normal equipment parity.",
+    "V at the end of the outer loop is clear. A final unowned row contributes zero via BIT and a final owned row ends with arithmetic on the icon. Verify PPU contents after interrupt enable and subsequent queued writes independently."
+  ],
+  "dataReads": [
+    {
+      "at": "069FC0",
+      "use": "00D27D",
+      "count": 12,
+      "stride": 2,
+      "meaning": "Icon destinations."
+    },
+    {
+      "at": "069FD8",
+      "use": "00D255",
+      "count": 12,
+      "stride": 2,
+      "meaning": "Label destinations."
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "id": "x2-shared-04bc6b",
+  "title": "Agile Y history fill, rolling writes and sentinel clock",
+  "game": "X2",
+  "summary": "Entry `$04:BC6B` at file offset `$023C6B` in the unheadered image. After either child allocation call the body fills all 128 history words from +$08 and the caller clears +$10. D selects the body. Byte A and indexes and DBR=$06 are the normal caller context. The fill saves no input DBR. PEA $067F supplies $7F for the stores and then $06 for return. The independent writer $04:BC81 (file $023C81) writes the current integer Y at the byte cursor, advancing it twice. Both exits write $FFFF at the current offset without advancing. Their countdowns continue advancing the cursor without replacing the sentinel, allowing the two children to retire.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "X2BossesModule has no $36 implementation. A moving trail based on a current sprite pose would miss the history prefill, the word sentinel and the independent 32-count exit. Preserve an even byte cursor so its wrap cannot touch the neighboring attribute.",
+    "Probe both callers with all fifteen headers occupied. Check the exact descending sequence of 256 byte writes and both guard bytes. Invoke the fill from DBR=$05 to expose the explicit $06 return bank. Advance from $FE to zero, then exercise both terminal branches and compare the child retirements after 8 and 16 advances.",
+    "The countdown continuations here stop before their zero-count event requests. The two writer sites and the lag reader establish cursor order, not an encounter-wide guarantee that no other body can share this global buffer."
+  ],
+  "blocks": [
+    {
+      "at": "04B853",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize even if no child was allocated.",
+      "notes": {
+        "04B853": "Fill the complete ring.",
+        "04B856": "Only the caller clears the cursor."
+      }
+    },
+    {
+      "at": "04BB2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize even if no child was allocated.",
+      "notes": {
+        "04BB2F": "Fill the complete ring.",
+        "04BB32": "Only the caller clears the cursor."
+      }
+    },
+    {
+      "at": "04B881",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First body branch tests contact bit two.",
+      "notes": {
+        "04B885": "Without contact append the current Y.",
+        "04B889": "Use action offset eight for the exit.",
+        "04B88D": "Arm 32 countdown visits.",
+        "04B893": "Write the low sentinel byte.",
+        "04B897": "Write the high sentinel byte and leave the cursor unchanged.",
+        "04B89B": "Bypass the ordinary writer."
+      }
+    },
+    {
+      "at": "04B89D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First path appends and returns through admission.",
+      "notes": {
+        "04B89D": "Append a sample and advance twice.",
+        "04B8A0": "Submit the body to the camera gate."
+      }
+    },
+    {
+      "at": "04B8A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First countdown branch.",
+      "notes": {
+        "04B8A6": "Nonzero selects a cursor-only advance."
+      }
+    },
+    {
+      "at": "04B8C7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First countdown continuation.",
+      "notes": {
+        "04B8C7": "Advance the byte cursor by two, preserving all history words.",
+        "04B8CB": "Check the body against the camera."
+      }
+    },
+    {
+      "at": "04BB40",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Second body branch tests the current admission byte.",
+      "notes": {
+        "04BB42": "Visible takes the motion path.",
+        "04BB46": "Use action offset ten for this exit.",
+        "04BB4A": "Arm another 32-count wait.",
+        "04BB50": "Write the low sentinel byte.",
+        "04BB54": "Write the high sentinel byte without moving the cursor."
+      }
+    },
+    {
+      "at": "04BB59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second path integrates vertical speed before appending.",
+      "notes": {
+        "04BB59": "Advance native vertical position using +$1C.",
+        "04BB5D": "Tail-call the Y writer."
+      }
+    },
+    {
+      "at": "04BB60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second countdown branch.",
+      "notes": {
+        "04BB62": "Nonzero skips the event requests."
+      }
+    },
+    {
+      "at": "04BB81",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second countdown continuation.",
+      "notes": {
+        "04BB81": "Advance two bytes without overwriting prior words."
+      }
+    },
+    {
+      "at": "04BC6B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prefill descending word addresses.",
+      "notes": {
+        "04BC6B": "Force word A and indexes.",
+        "04BC6D": "Push $06 then $7F onto the CPU stack.",
+        "04BC70": "Use $7F for the absolute indexed stores.",
+        "04BC71": "Begin with the last aligned word.",
+        "04BC74": "Source Y is a direct-page word, independent of DBR.",
+        "04BC7B": "After writing offset zero, X=$FFFE ends the loop.",
+        "04BC7D": "Set DBR to $06 from the remaining immediate byte.",
+        "04BC7E": "Narrow A and both indexes. X becomes $FE."
+      }
+    },
+    {
+      "at": "04BC81",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary single sample.",
+      "notes": {
+        "04BC81": "Keep byte indexes and load the cursor without +$11.",
+        "04BC87": "Write only the integer Y word.",
+        "04BC8B": "Return to byte A before incrementing the cursor.",
+        "04BC8F": "The second increment wraps $FF to zero within +$10."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y both for fill and rolling samples.",
+      "refs": [
+        "04BC74",
+        "04BC85"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Even cursor into a page of word samples. The exit advances without writing.",
+      "refs": [
+        "04B856",
+        "04BB32",
+        "04BC83",
+        "04BC8D",
+        "04BC8F",
+        "04B8C7",
+        "04BB81"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two terminates the first sequence.",
+      "refs": [
+        "04B881",
+        "04B883"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Zero terminates the second sequence.",
+      "refs": [
+        "04BB40"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Exit offset eight or ten.",
+      "refs": [
+        "04B889",
+        "04BB46"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown initialized to 32 in both exit branches.",
+      "refs": [
+        "04B88D",
+        "04B8A4",
+        "04BB4A",
+        "04BB60"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:D000",
+      "size": 256,
+      "meaning": "128 words. $FFFF retires a child when selected by the lagged sample.",
+      "refs": [
+        "04BC76",
+        "04BC87",
+        "04B893",
+        "04B897",
+        "04BB50",
+        "04BB54"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B854",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC6B",
+      "use": "04B853",
+      "meaning": "Fill the complete ring."
+    },
+    {
+      "at": "04BB30",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC6B",
+      "use": "04BB2F",
+      "meaning": "Fill the complete ring."
+    },
+    {
+      "at": "04B89E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC81",
+      "use": "04B89D",
+      "meaning": "Append a sample and advance twice."
+    },
+    {
+      "at": "04B8A1",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B8A0",
+      "meaning": "Submit the body to the camera gate."
+    },
+    {
+      "at": "04B8CC",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B8CB",
+      "meaning": "Check the body against the camera."
+    },
+    {
+      "at": "04BB5A",
+      "width": 3,
+      "target": "00DA02",
+      "use": "04BB59",
+      "meaning": "Advance native vertical position using +$1C."
+    },
+    {
+      "at": "04BB5E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC81",
+      "use": "04BB5D",
+      "meaning": "Tail-call the Y writer."
+    }
+  ]
+}

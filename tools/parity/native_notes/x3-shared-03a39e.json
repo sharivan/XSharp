@@ -1,0 +1,328 @@
+{
+  "id": "x3-shared-03a39e",
+  "game": "X3",
+  "title": "Ride Armor pilot copy, blink and final boundary checks",
+  "summary": "$03:A39E (headerless file offset $01A39E). The occupied X3 vehicle copies integer coordinates and one raw flag byte to the player before the visibility helper $03:A4A3 (file $01A4A3). The final check at $03:A44E (file $01A44E) can subsequently change vehicle X or write a main retirement state. That sequence leaves the earlier copied player X untouched. D=$0CC8, DBR=$06, binary M8/X8. No frame-level conclusion follows about a possible later resynchronization.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A1B4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Occupied setup also enters the copy directly.",
+      "notes": {
+        "03A1B8": "Set the occupied bit.",
+        "03A1C1": "Request transfer $5E.",
+        "03A1C7": "Direct jump returns through the existing caller."
+      }
+    },
+    {
+      "at": "039596",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second direct call site.",
+      "notes": {
+        "03959A": "Temporarily use the player page.",
+        "03959F": "Restore the vehicle before copying.",
+        "0395A2": "No further occupancy check here."
+      }
+    },
+    {
+      "at": "0394AF",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Earlier cooldown handling.",
+      "notes": {
+        "0394B1": "An already zero counter bypasses these writes.",
+        "0394B5": "On expiry inspect occupancy.",
+        "0394BD": "For an occupied vehicle restore player submission to one.",
+        "0394C0": "Clear the vehicle companion byte."
+      }
+    },
+    {
+      "at": "0394F0",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Late active pass.",
+      "notes": {
+        "0394F0": "Terrain before synchronization.",
+        "0394F6": "Only occupied records call the pilot copy here.",
+        "0394FB": "Use the current cooldown for the player.",
+        "0394FE": "Update the independent warning interval.",
+        "039505": "Bit two suppresses owner submission.",
+        "03950A": "Odd cooldowns suppress that call as well.",
+        "039510": "Run the destruction dispatcher even when arriving from a gated action pass.",
+        "039513": "The boundary tests use the resulting flags and vehicle coordinates."
+      }
+    },
+    {
+      "at": "03A39E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Copy only integer origin and the raw facing byte.",
+      "notes": {
+        "03A3A2": "Leave the player fraction at $09DC alone.",
+        "03A3A7": "Leave the player fraction at $09DF alone.",
+        "03A3AE": "Copy all eight bits, without a mask.",
+        "03A3B1": "A low and N/Z reflect +$33, B is Y high. C/V, X, Y, D and DBR unchanged."
+      }
+    },
+    {
+      "at": "03A4A3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Pilot submission while protected.",
+      "notes": {
+        "03A4A5": "Memory BIT checks occupation through V.",
+        "03A4A9": "No write on zero.",
+        "03A4AD": "Always write one first on a nonzero occupied visit.",
+        "03A4B0": "C receives old bit zero, N clears and Z follows the shifted cooldown.",
+        "03A4B3": "Odd values overwrite that one with zero.",
+        "03A4B6": "X=1 on a write, Y and B preserved. With no occupancy only BIT changes N/V/Z."
+      }
+    },
+    {
+      "at": "03A44E",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Clamp X only when occupied, then test Y unconditionally.",
+      "notes": {
+        "03A450": "Word BIT at +$0A puts bit six of +$0B into V.",
+        "03A45B": "Right origin plus 256, with word wrap.",
+        "03A467": "Branch on N of the comparison, including overflow-sensitive cases. Equality takes the store path.",
+        "03A470": "Use right origin +240 as the maximum center.",
+        "03A478": "Compare the possibly corrected center minus 16 with the left origin.",
+        "03A484": "Use left origin +16 for a low center.",
+        "03A48D": "Replace scratch with bottom origin +224.",
+        "03A499": "Compare Y−32 against that value using N. In the ordinary coordinate range equality at Y=bottom+256 retires.",
+        "03A49E": "Word store $0004 writes main state four and clears the action, leaving the step at +$03 intact.",
+        "03A4A2": "M8/X8 on return. C from the Y comparison, V from the Y addition. N/Z from the compare on keep or LDA #$0004 on retirement. X/Y, D and DBR unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Main state and action written together on retirement.",
+      "refs": [
+        "03A49B",
+        "03A49E"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied before any late correction.",
+      "refs": [
+        "03A3A0",
+        "03A45E",
+        "03A470",
+        "03A484"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied before the removal check.",
+      "refs": [
+        "03A3A5",
+        "03A490"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit six selects the pilot path and horizontal limit checks. Bit two blocks vehicle submission.",
+      "refs": [
+        "03A1B8",
+        "0394F4",
+        "039503",
+        "03A4A3",
+        "03A450"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Cooldown. Later parity reads see the already decremented byte.",
+      "refs": [
+        "0394AF",
+        "0394B3",
+        "039507",
+        "03A4A7"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer X only.",
+      "refs": [
+        "03A3A2"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer Y only.",
+      "refs": [
+        "03A3A7"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Full copy of vehicle +$33.",
+      "refs": [
+        "03A3AC",
+        "03A3AE"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Submission byte controlled by occupancy and cooldown parity.",
+      "refs": [
+        "0394BD",
+        "03A4AD",
+        "03A4B3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E66",
+      "size": 4,
+      "meaning": "Left and right camera origins used for the horizontal checks.",
+      "refs": [
+        "03A454",
+        "03A469",
+        "03A478",
+        "03A47D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Bottom origin used even without a pilot.",
+      "refs": [
+        "03A486",
+        "03A48A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A1C2",
+      "width": 3,
+      "target": "00872F",
+      "use": "03A1C1",
+      "meaning": "Setup transfer."
+    },
+    {
+      "at": "03A1C8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "03A1C7",
+      "meaning": "Setup synchronization."
+    },
+    {
+      "at": "03959C",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03959B",
+      "meaning": "Player-page helper."
+    },
+    {
+      "at": "0395A3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "0395A2",
+      "meaning": "Copy after page restore."
+    },
+    {
+      "at": "0394F1",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0394F0",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "0394F9",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "0394F8",
+      "meaning": "Copy before limits."
+    },
+    {
+      "at": "0394FC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4A3",
+      "use": "0394FB",
+      "meaning": "Player submission."
+    },
+    {
+      "at": "0394FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4B7",
+      "use": "0394FE",
+      "meaning": "Warning."
+    },
+    {
+      "at": "03950D",
+      "width": 3,
+      "target": "02D611",
+      "use": "03950C",
+      "meaning": "Owner submission."
+    },
+    {
+      "at": "039511",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4D0",
+      "use": "039510",
+      "meaning": "Destruction phase."
+    },
+    {
+      "at": "039514",
+      "width": 2,
+      "bank": "03",
+      "target": "03A44E",
+      "use": "039513",
+      "meaning": "Final limits."
+    }
+  ],
+  "gaps": [
+    "Regression. With left $0100 and right $0200, check both sides of $0110 and $02F0 and exercise the exact equality store. In the occupied late pass use X=$0320 and confirm that $09DD retains it after the vehicle becomes $02F0. Verify Y=bottom+255 versus +256, the word write and the ordered odd-cooldown writes.",
+    "ChimeraRideArmor.SynchronizeRider preserves the rider fraction and assigns direction, matching the integer-copy intent. OnPostThink synchronizes again. Compare a pilot near the camera limits before and after that callback, and check player visibility separately from InvisibleOnNextFrame on the vehicle.",
+    "The separate early camera-distance test and later global player processing can still affect the final scene. The synthetic late-pass inputs isolate this order only."
+  ]
+}

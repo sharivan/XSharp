@@ -1,0 +1,374 @@
+{
+  "id": "x2-shared-04b8a8",
+  "title": "Roaming Agile arrival, the seen bit and the thirty-third HP check",
+  "game": "X2",
+  "summary": "Entry `$04:B8A8` at file offset `$0238A8` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. The resource request and selector retry in x2-fortress-boss lead here when the first assignment byte wins. The body moves before its first twenty skipped terrain checks, plants a history sentinel on landing and spends 32 visits waiting. The seen flag skips a dialogue. Two animation markers lead to 32 two-visit HP additions and another two visits to observe full HP. The body then requests player release and enters combat.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-shared-04bc6b.md",
+    "docs/parity/native-code/x2/x2-shared-04bbe8.md",
+    "docs/parity/native-code/x2/x2-shared-04bc3c.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-event-15.md",
+    "docs/parity/native-code/x2/x2-shared-00c46e.md",
+    "tools/parity/test_x2_bank04_hunters.py"
+  ],
+  "gaps": [
+    "The original stage and event pairs are 01#116, 02#69, 04#54, 05#96, 06#44, 07#28 and 08#95. Each placement is admitted separately with its own foreground. The test supplies the assignment, camera at the arena origin, player at local (48,176), HP 16, previous resource three and no free movement. In that order Agile requests selector 16,9,6,9,9,5,3. Stage 01 independently executes the loader under immediate decode and queue drain per poll. Eleven polls reach $00:ADC6, with two visits each to $00:B25E and $00:AE17. The poll count describes this scheduler fixture.",
+    "Count the first $00:D1C1 scan as t0. Supply a clear $0040 for t1. At t2 the body moves to local (208,0), acquires two history readers and fills 128 words. Motion starts t3. Terrain starts t23. In stages 05 and 07 landing is t39 at local Y=177+192/256. Else it is t38 at Y=161+128/256. At landing plus 32 the first dialogue receives $1A and $1F3F becomes $81. The fixture runs the final close and retirement immediately. Stage 01 selects steps 12,14,16 on t71,117,145, reaches $A0 HP on t209 and starts combat on t211. Add one for stages 05 and 07.",
+    "The seen path goes to step 12 immediately. A full dialogue pool with a clear sign still sets the seen bit and writes bit zero of $1F3F, so the next poll succeeds. Keeping the sign set delays the poll. Controls include no matching assignment, duplicates with high bits, loss of all matches between reads stopped at X=$FE before dispatch, and a new match after a full actor pool frees its last slot. Assignment mutation is a synthetic boundary. The seven tests of each child selector follow allocation through the byte-only parent poll with supplied child retirement.",
+    "The X2 boss module has no roaming $36 encounter. Keep these stage-specific controls separate from the fortress $59 Agile Flyer. The trigger that admitted the placement, persistence across stage changes and actual dialogue duration are outside this test."
+  ],
+  "blocks": [
+    {
+      "at": "04B7A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing phase-zero entry, now following offsets six to sixteen.",
+      "notes": {
+        "04B7A9": "The even step is already a byte offset.",
+        "04B7AB": "Jump through the bank-local introduction directory."
+      }
+    },
+    {
+      "at": "04B871",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Motion precedes the countdown.",
+      "notes": {
+        "04B871": "Subtract acceleration from velocity and apply both axes.",
+        "04B875": "Test the old countdown, so one still suppresses the floor test.",
+        "04B879": "Decrement once per motion visit.",
+        "04B87B": "Continue to the Y history writer."
+      }
+    },
+    {
+      "at": "04B87D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded condition.",
+      "notes": {
+        "04B87D": "Run terrain contact only with an already zero count.",
+        "04B883": "Z clear denotes support on bit two.",
+        "04B885": "Keep recording Y while airborne."
+      }
+    },
+    {
+      "at": "04B89D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Moving and supported tails.",
+      "notes": {
+        "04B89D": "Append integer Y and advance the byte cursor twice.",
+        "04B8A0": "Submit the body. The supported path bypasses the writer after storing $FFFF."
+      }
+    },
+    {
+      "at": "04B8A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry default before the already reviewed dialogue request.",
+      "notes": {
+        "04B8A8": "Preselect step 12 before the $1FD6 bit-five check.",
+        "04B8AA": "The first visit overrides this to ten and sets the seen bit before allocation."
+      }
+    },
+    {
+      "at": "04B8DC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the initial animation marker.",
+      "notes": {
+        "04B8DC": "Bit seven from the preceding pose update is sampled before ticking.",
+        "04B8E2": "Arm the second animation wait.",
+        "04B8E6": "Select animation one.",
+        "04B8E9": "Tick even on the visit that selects animation one.",
+        "04B8EC": "Submit and return long."
+      }
+    },
+    {
+      "at": "04B8F0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second marker.",
+      "notes": {
+        "04B8F0": "Sample the same sign again.",
+        "04B8F6": "Switch to step sixteen.",
+        "04B8FA": "Start a two-visit HP cadence.",
+        "04B8FC": "Tick the animation.",
+        "04B8FF": "Submit the body."
+      }
+    },
+    {
+      "at": "04B903",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fill trampoline.",
+      "notes": {
+        "04B903": "Enter the common two-visit HP step."
+      }
+    },
+    {
+      "at": "04BE3C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Add one HP on expiry.",
+      "notes": {
+        "04BE3C": "Nonzero after decrement bypasses all HP work.",
+        "04BE42": "Reload the timer before testing HP.",
+        "04BE46": "Ignore the display bit for the equality check.",
+        "04BE4A": "Only equality with 32 changes phase.",
+        "04BE4D": "Set the high bit for each newly written value.",
+        "04BE53": "Queue the per-addition command.",
+        "04BE57": "Return through the same submit tail."
+      }
+    },
+    {
+      "at": "04BE59",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter combat only after a full-value check.",
+      "notes": {
+        "04BE59": "Set phase two.",
+        "04BE5D": "Clear both action bytes.",
+        "04BE61": "Request player release through $0A7B.",
+        "04BE65": "Submit on the final fill visit too."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase two selects combat after observing masked HP 32.",
+      "refs": [
+        "04BE5B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Arrival step. Reset to zero on combat admission.",
+      "refs": [
+        "04B7A9",
+        "04B8AA",
+        "04B8E2",
+        "04B8F6",
+        "04BE5D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substep cleared along with the initial action.",
+      "refs": [
+        "04BE5F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker sampled before advancement on both waits.",
+      "refs": [
+        "04B8DC",
+        "04B8F0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Seven-bit HP plus high display bit, zero initially, then $81 through $A0.",
+      "refs": [
+        "04BE44",
+        "04BE4F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ground support on bit two.",
+      "refs": [
+        "04B881"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Twenty checks suppressed after initialization. Later reloaded with two at each health test.",
+      "refs": [
+        "04B875",
+        "04B879",
+        "04B8FA",
+        "04BE3C",
+        "04BE42"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B7B4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B871",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 6."
+    },
+    {
+      "at": "04B7B6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8A4",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 8."
+    },
+    {
+      "at": "04B7B8",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8CF",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 10."
+    },
+    {
+      "at": "04B7BA",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8DC",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 12."
+    },
+    {
+      "at": "04B7BC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F0",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 14."
+    },
+    {
+      "at": "04B7BE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B903",
+      "use": "04B7AB",
+      "meaning": "Agile arrival step 16."
+    },
+    {
+      "at": "04B872",
+      "width": 3,
+      "target": "00D919",
+      "use": "04B871",
+      "meaning": "Subtract acceleration from velocity and apply both axes."
+    },
+    {
+      "at": "04B87E",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04B87D",
+      "meaning": "Run terrain contact only with an already zero count."
+    },
+    {
+      "at": "04B89E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC81",
+      "use": "04B89D",
+      "meaning": "Append integer Y and advance the byte cursor twice."
+    },
+    {
+      "at": "04B8A1",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B8A0",
+      "meaning": "Submit the body. The supported path bypasses the writer after storing $FFFF."
+    },
+    {
+      "at": "04B8E7",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04B8E6",
+      "meaning": "Select animation one."
+    },
+    {
+      "at": "04B8EA",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04B8E9",
+      "meaning": "Tick even on the visit that selects animation one."
+    },
+    {
+      "at": "04B8ED",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B8EC",
+      "meaning": "Submit and return long."
+    },
+    {
+      "at": "04B8FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04B8FC",
+      "meaning": "Tick the animation."
+    },
+    {
+      "at": "04B900",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B8FF",
+      "meaning": "Submit the body."
+    },
+    {
+      "at": "04B904",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE3C",
+      "use": "04B903",
+      "meaning": "Enter the common two-visit HP step."
+    },
+    {
+      "at": "04BE54",
+      "width": 3,
+      "target": "00851E",
+      "use": "04BE53",
+      "meaning": "Queue the per-addition command."
+    },
+    {
+      "at": "04BE62",
+      "width": 3,
+      "target": "08DD02",
+      "use": "04BE61",
+      "meaning": "Request player release through $0A7B."
+    },
+    {
+      "at": "04BE66",
+      "width": 3,
+      "target": "00D859",
+      "use": "04BE65",
+      "meaning": "Submit on the final fill visit too."
+    }
+  ]
+}

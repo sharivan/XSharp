@@ -1,0 +1,772 @@
+{
+  "id": "x1-shared-809390",
+  "game": "X1",
+  "title": "Staged map palette change and the two scrolling palette sequences",
+  "summary": "X1 USA v1.0, $80:9390 at headerless file offset $001390. Scan 1024 map words from the end. Zero is skipped. Each other word gains two palette banks, with a possible spill into priority. In the worker output for resource $14 exactly 205 nonzero words change from palette two to four and 819 zeros remain untouched. The caller queues the changed buffer for VRAM word $5800. It drives two related scroll and color records using offsets zero and four, with phase two completing on dispatch 130 in the isolated uninterrupted test.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "XSharpShared/Graphics/Snes/SnesTileRenderer.cs",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "808CB1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatcher with D zero, DBR $86, M8/X8.",
+      "notes": {
+        "808CB1": "Even byte offset from $3A.",
+        "808CB3": "Call the setup, motion or subsequent route.",
+        "808CB6": "Save DBR around the common buffer copy.",
+        "808CC2": "Copy $01C0 bytes from $7F:D000 to $7F:D200 after the handler returns.",
+        "808CC7": "Restore the data bank."
+      }
+    },
+    {
+      "at": "808CE1",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase zero. The transient clear in x1-shared-80891b includes both records.",
+      "notes": {
+        "808CE3": "Choose phase two for the next dispatch.",
+        "808CED": "Clear both forthcoming state records.",
+        "808CFB": "Seed the word countdown to 1440.",
+        "808D03": "Both initial horizontal offsets are minus 128.",
+        "808D0A": "Both initial vertical offsets are 48.",
+        "808D26": "The last list in $80:935D stages resource $14 and queues it for VRAM word $5000.",
+        "808D29": "Request clear bit one, targeting $5800.",
+        "808D2C": "Separate scheduler handoff before the edit."
+      }
+    },
+    {
+      "at": "808D2F",
+      "count": 41,
+      "m": 8,
+      "x": 8,
+      "role": "Only literal call to the staged map edit. Use the same color program twice, changing its destination on the second call.",
+      "notes": {
+        "808D2F": "Process the staging buffer in place.",
+        "808D34": "Queue $0800 bytes from $7F:0000 to VRAM word $5800 via direct list $0A.",
+        "808D39": "Program $C4 copies 32 words to index $20.",
+        "808D3F": "Maximum ordinary subtraction is 31.",
+        "808D43": "Darken only the first 16 words, indices $20..$2F.",
+        "808D4A": "Displace the same program by 32 colors to index $40.",
+        "808D54": "Darken indices $40..$4F.",
+        "808D5F": "Wait after changing the two layer-enable shadows.",
+        "808D74": "First record begins with delay one.",
+        "808D79": "Second delay is 20.",
+        "808D7C": "First record selects scroll pair zero.",
+        "808D81": "Second selects the pair at displacement four.",
+        "808D8A": "Request the palette refresh after clearing color index one.",
+        "808D8F": "Submit the command byte and proceed to the transition."
+      }
+    },
+    {
+      "at": "809390",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The map edit itself. Binary arithmetic, D zero scratch. The long accesses are independent of DBR. No incoming flags select a branch.",
+      "notes": {
+        "809390": "Widen accumulator and both indexes.",
+        "809392": "Last word starts at byte offset 2046.",
+        "809395": "Read the complete map descriptor.",
+        "809399": "Only an entirely zero descriptor skips the store.",
+        "80939B": "Save the original word.",
+        "80939D": "Extract palette bits 10..12.",
+        "8093A1": "Add two banks with carry clear. A field of six or seven now includes bit 13.",
+        "8093A4": "Keep the unmasked sum.",
+        "8093A8": "Preserve the tile, existing priority and both flips.",
+        "8093AB": "OR in the new palette and any new priority bit.",
+        "8093AD": "Only write nonzero source words.",
+        "8093B3": "Visit offset zero before terminating at X = $FFFE.",
+        "8093B5": "Truncate both indices. X = $FE, Y retains its low byte.",
+        "8093B7": "M8/X8. B:A contains the resulting word at offset zero. N set, Z clear. C and V clear if any addition ran, otherwise unchanged."
+      }
+    },
+    {
+      "at": "808A87",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Directory lookup in the existing direct list reader.",
+      "notes": {
+        "808A89": "Here Y = $0A selects $86:9987."
+      }
+    },
+    {
+      "at": "808D95",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase two runs both records before checking for completion.",
+      "notes": {
+        "808D97": "Decrement the shared word before all comparisons.",
+        "808DA0": "Index zero at $0588 or above.",
+        "808DA6": "Index one in $056B..$0587.",
+        "808DAC": "Index two in $054C..$056A.",
+        "808DB2": "Index three in $0531..$054B.",
+        "808DB5": "Index four below $0531. Trigger the stop requests only on equality with $0530.",
+        "808DBA": "Increment the word at record one +$11.",
+        "808DBD": "Increment the corresponding word for record two.",
+        "808DC0": "Publish only a byte. The second record uses the same row index.",
+        "808DC9": "First D = $0BA8.",
+        "808DD0": "Then D = $0E68.",
+        "808DD6": "Return to direct page zero.",
+        "808DD9": "Require phase $0A in the first record.",
+        "808DDE": "Also require phase $0A in the second.",
+        "808DE5": "Only now advance the outer task to phase four."
+      }
+    },
+    {
+      "at": "808DE8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local phase offset. D points to one of two scrolling records.",
+      "notes": {
+        "808DEA": "The six even offsets select setup, delay, approach, finish, darkening and idle."
+      }
+    },
+    {
+      "at": "808DF9",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Local zero initializes the scroll pair and captures velocity and color steps for this cycle.",
+      "notes": {
+        "808DFB": "Next phase two.",
+        "808DFF": "Subtract 31 on entry.",
+        "808E01": "Refresh from the original program first.",
+        "808E06": "Zero the horizontal fractional byte and low integer byte.",
+        "808E08": "Likewise for vertical.",
+        "808E11": "Publish X = -128 pixels.",
+        "808E19": "Publish Y = 48 pixels.",
+        "808E1C": "Only the low byte of this word contributes through the byte index transfers.",
+        "808E23": "Read the horizontal 8.8 step at four times the row index.",
+        "808E28": "Signed vertical step from the same row.",
+        "808E2D": "Acceleration at twice the index.",
+        "808E37": "The five subtraction steps are 2, 2, 3, 3, 4.",
+        "808E3A": "Keep this step until the next local setup."
+      }
+    },
+    {
+      "at": "808E3D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Local two, initial delay.",
+      "notes": {
+        "808E3D": "Count down only after initialization.",
+        "808E43": "On zero choose phase four.",
+        "808E45": "Reduce the stored subtraction once without applying it yet.",
+        "808E49": "Reload delay one."
+      }
+    },
+    {
+      "at": "808E4C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Local four updates the palette on expiry and advances motion on every visit.",
+      "notes": {
+        "808E4E": "A nonzero delay still allows motion.",
+        "808E57": "Subtract the stored step.",
+        "808E5B": "Clamp negative amounts to zero.",
+        "808E5F": "Reload the base palette and apply the new amount."
+      }
+    },
+    {
+      "at": "808E62",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Scroll arithmetic in 16.8 fixed point. The high bytes receive the carry of the fraction and low integer word.",
+      "notes": {
+        "808E62": "Clear carry and widen A.",
+        "808E67": "Start with a negative sign extension.",
+        "808E6C": "Apply acceleration before vertical movement.",
+        "808E70": "Clamp the vertical step to zero when it reaches a nonnegative value.",
+        "808E7B": "Add vertical 8.8 step.",
+        "808E83": "Propagate sign and carry into the high integer byte.",
+        "808E8C": "Add positive horizontal step with carry cleared.",
+        "808E94": "Carry into high integer byte.",
+        "808E9E": "Write vertical scroll first.",
+        "808EA3": "Negative horizontal offset continues approach.",
+        "808EA7": "On reaching zero or later choose local phase six.",
+        "808EAD": "Both integer components snap to zero.",
+        "808EB3": "Write horizontal scroll."
+      }
+    },
+    {
+      "at": "808EB9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Local six concludes the approach. Its usual delay is one. Local $0A enters only the RTS.",
+      "notes": {
+        "808EBB": "A nonzero delay reenters motion instead.",
+        "808EC4": "Decrease stored amount without reapplying the palette.",
+        "808EC6": "Wait for a strictly negative result.",
+        "808ECA": "The low byte of the stop request decides whether to repeat.",
+        "808ED0": "Choose eight to darken again, or $0A to hold.",
+        "808ED6": "Terminal phase does no more work."
+      }
+    },
+    {
+      "at": "808ED7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Local eight darkens the first half of the program row.",
+      "notes": {
+        "808EDA": "Increase by two, without saturating.",
+        "808EE2": "At 31 or above arm a restart before applying this amount.",
+        "808EEA": "Next phase zero. The final amount can be 32.",
+        "808EEC": "Tail-call the palette refresh even on the last step."
+      }
+    },
+    {
+      "at": "809416",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Record-aware palette refresh. Its final JMP returns through the common darkening routine.",
+      "notes": {
+        "80941A": "First record has offset zero.",
+        "80941C": "Second uses an extra 32 colors.",
+        "809420": "Always reload all 32 source words before subtracting.",
+        "809424": "First implied byte offset $40.",
+        "80942A": "Second implied byte offset $80.",
+        "80942E": "Publish the record's subtraction amount in low RAM.",
+        "809431": "Pass X as a byte displacement."
+      }
+    },
+    {
+      "at": "8093B8",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Common 16-color subtraction. Byte X and Y, binary arithmetic. All amounts observed in the bounded setup and pair run are between zero and 32.",
+      "notes": {
+        "8093B8": "Save the incoming record page or zero.",
+        "8093BC": "Use low WRAM for temporaries.",
+        "8093C1": "Read just the amount byte.",
+        "8093C4": "Red subtraction term.",
+        "8093C9": "Blue term shifted left ten.",
+        "8093D0": "Green term shifted left five.",
+        "8093D2": "Count 32 bytes, decrementing twice per word.",
+        "8093D4": "Load one 15-bit color.",
+        "8093DB": "Subtract from red.",
+        "8093DF": "Clamp red on a negative result.",
+        "8093EB": "Repeat for green.",
+        "8093FB": "Repeat for blue.",
+        "809402": "Recombine only the three clamped components. Bit 15 is discarded.",
+        "809406": "Write this color in place.",
+        "80940D": "Continue until Y is zero.",
+        "809411": "Increment the pending palette byte once per call, with byte wrap.",
+        "809414": "Restore D, setting N and Z from it.",
+        "809415": "M8/X8. X advanced by $20, Y zero, B:A last output, C/V from the last blue subtraction."
+      }
+    },
+    {
+      "at": "828021",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Program lookup from x1-service-828011.",
+      "notes": {
+        "828021": "Y = $C4 aliases the second row of the earlier program $2E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$003A",
+      "size": 1,
+      "meaning": "Outer phase. Setup 0, pair update 2, following route 4.",
+      "refs": [
+        "808CB1",
+        "808CE3",
+        "808DE5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D7",
+      "size": 2,
+      "meaning": "Pair countdown initialized to $05A0. Stop requests occur only at $0530 after decrement.",
+      "refs": [
+        "808CFE",
+        "808D97",
+        "808DB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA8",
+      "size": 1,
+      "meaning": "Row index 0 through 4 shared by both records.",
+      "refs": [
+        "808DC0",
+        "808E1C",
+        "808E34"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 8,
+      "meaning": "Two pairs of signed X and Y scroll words, selected by offsets zero and four.",
+      "refs": [
+        "808D03",
+        "808D0C",
+        "808E9E",
+        "808EB3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Original map descriptor and shifted palette sum during the edit. Other routines reuse these bytes.",
+      "refs": [
+        "80939B",
+        "8093A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E1",
+      "size": 1,
+      "meaning": "Component subtraction amount. The record helper supplies this from +$03.",
+      "refs": [
+        "808D3F",
+        "80942E",
+        "8093BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette update. INC alone can wrap from $FF to zero.",
+      "refs": [
+        "809411"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 64,
+      "meaning": "Program destination for the first record. Only its first 32 bytes get the subtraction.",
+      "refs": [
+        "808D39",
+        "808D41",
+        "809406"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0380",
+      "size": 64,
+      "meaning": "Same two halves for the second record.",
+      "refs": [
+        "808D46",
+        "808D4A",
+        "808D52",
+        "809406"
+      ]
+    },
+    {
+      "base": "Staged map",
+      "offset": "$7F:0000",
+      "size": 2048,
+      "meaning": "32 by 32 little-endian descriptors. Tile bits 0..9, palette 10..12, priority 13 and flips 14..15.",
+      "refs": [
+        "809395",
+        "80939D",
+        "8093A8",
+        "8093AD"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local even phase.",
+      "refs": [
+        "808DE8",
+        "808DFB",
+        "808E43",
+        "808EA7",
+        "808ED0",
+        "808EEA"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Color subtraction step latched during setup.",
+      "refs": [
+        "808E3A",
+        "808E57",
+        "808EC4"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Current color subtraction amount.",
+      "refs": [
+        "808DFF",
+        "808E45",
+        "808E5D",
+        "808ED4",
+        "808EDC",
+        "80942C"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 offset, fraction first.",
+      "refs": [
+        "808E0F",
+        "808E8E",
+        "808E96"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 offset, fraction first.",
+      "refs": [
+        "808E17",
+        "808E7D",
+        "808E86"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Scroll pair byte displacement, also selects which colors to refresh.",
+      "refs": [
+        "808D7C",
+        "808D81",
+        "809418"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Delay counter, one or twenty initially.",
+      "refs": [
+        "808D74",
+        "808D79",
+        "808E3D",
+        "808E4C",
+        "808EB9"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Stop request. Word increment, low byte tested.",
+      "refs": [
+        "808DBA",
+        "808DBD",
+        "808ECA"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 step.",
+      "refs": [
+        "808E26",
+        "808E8C"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 step.",
+      "refs": [
+        "808E2B",
+        "808E6A",
+        "808E76"
+      ]
+    },
+    {
+      "base": "D = $0BA8 or $0E68",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration in the same units.",
+      "refs": [
+        "808E30",
+        "808E6C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808CC9",
+      "width": 2,
+      "bank": "80",
+      "target": "808CE1",
+      "use": "808CB3",
+      "meaning": "Outer phase 0."
+    },
+    {
+      "at": "808CCB",
+      "width": 2,
+      "bank": "80",
+      "target": "808D95",
+      "use": "808CB3",
+      "meaning": "Outer phase 2."
+    },
+    {
+      "at": "808CCD",
+      "width": 2,
+      "bank": "80",
+      "target": "808EEF",
+      "use": "808CB3",
+      "meaning": "Outer phase 4."
+    },
+    {
+      "at": "808DED",
+      "width": 2,
+      "bank": "80",
+      "target": "808DF9",
+      "use": "808DEA",
+      "meaning": "Record phase 0."
+    },
+    {
+      "at": "808DEF",
+      "width": 2,
+      "bank": "80",
+      "target": "808E3D",
+      "use": "808DEA",
+      "meaning": "Record phase 2."
+    },
+    {
+      "at": "808DF1",
+      "width": 2,
+      "bank": "80",
+      "target": "808E4C",
+      "use": "808DEA",
+      "meaning": "Record phase 4."
+    },
+    {
+      "at": "808DF3",
+      "width": 2,
+      "bank": "80",
+      "target": "808EB9",
+      "use": "808DEA",
+      "meaning": "Record phase 6."
+    },
+    {
+      "at": "808DF5",
+      "width": 2,
+      "bank": "80",
+      "target": "808ED7",
+      "use": "808DEA",
+      "meaning": "Record phase 8."
+    },
+    {
+      "at": "808DF7",
+      "width": 2,
+      "bank": "80",
+      "target": "808ED6",
+      "use": "808DEA",
+      "meaning": "Record phase 10."
+    },
+    {
+      "at": "808CEE",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "808CED",
+      "meaning": "Clear records."
+    },
+    {
+      "at": "808D27",
+      "width": 2,
+      "bank": "80",
+      "target": "80935D",
+      "use": "808D26",
+      "meaning": "Stage the source."
+    },
+    {
+      "at": "808D30",
+      "width": 2,
+      "bank": "80",
+      "target": "809390",
+      "use": "808D2F",
+      "meaning": "Edit 1024 map words."
+    },
+    {
+      "at": "808D35",
+      "width": 2,
+      "bank": "80",
+      "target": "808A87",
+      "use": "808D34",
+      "meaning": "Queue edited map."
+    },
+    {
+      "at": "808D3A",
+      "width": 3,
+      "target": "828011",
+      "use": "808D39",
+      "meaning": "Load first palette."
+    },
+    {
+      "at": "808D44",
+      "width": 2,
+      "bank": "80",
+      "target": "8093B8",
+      "use": "808D43",
+      "meaning": "Darken first half."
+    },
+    {
+      "at": "808D4B",
+      "width": 3,
+      "target": "828000",
+      "use": "808D4A",
+      "meaning": "Load second palette."
+    },
+    {
+      "at": "808D55",
+      "width": 2,
+      "bank": "80",
+      "target": "8093B8",
+      "use": "808D54",
+      "meaning": "Darken its first half."
+    },
+    {
+      "at": "808DCA",
+      "width": 2,
+      "bank": "80",
+      "target": "808DE8",
+      "use": "808DC9",
+      "meaning": "Dispatch first record."
+    },
+    {
+      "at": "808DD1",
+      "width": 2,
+      "bank": "80",
+      "target": "808DE8",
+      "use": "808DD0",
+      "meaning": "Dispatch second record."
+    },
+    {
+      "at": "808E02",
+      "width": 2,
+      "bank": "80",
+      "target": "809416",
+      "use": "808E01",
+      "meaning": "Refresh on setup."
+    },
+    {
+      "at": "808E60",
+      "width": 2,
+      "bank": "80",
+      "target": "809416",
+      "use": "808E5F",
+      "meaning": "Refresh during approach."
+    },
+    {
+      "at": "808EED",
+      "width": 2,
+      "bank": "80",
+      "target": "809416",
+      "use": "808EEC",
+      "meaning": "Refresh as the cycle closes."
+    },
+    {
+      "at": "809421",
+      "width": 3,
+      "target": "828000",
+      "use": "809420",
+      "meaning": "Displaced palette program."
+    },
+    {
+      "at": "809432",
+      "width": 2,
+      "bank": "80",
+      "target": "8093B8",
+      "use": "809431",
+      "meaning": "Subtract after refreshing."
+    },
+    {
+      "at": "808E24",
+      "width": 2,
+      "bank": "86",
+      "target": "86887C",
+      "use": "808E23",
+      "meaning": "Five pairs of horizontal and vertical 8.8 steps."
+    },
+    {
+      "at": "808E2E",
+      "width": 2,
+      "bank": "86",
+      "target": "868890",
+      "use": "808E2D",
+      "meaning": "Five vertical acceleration words."
+    },
+    {
+      "at": "808E38",
+      "width": 2,
+      "bank": "86",
+      "target": "86889A",
+      "use": "808E37",
+      "meaning": "Five color step bytes."
+    },
+    {
+      "at": "8698CF",
+      "width": 2,
+      "bank": "86",
+      "target": "869987",
+      "use": "808A89",
+      "meaning": "Direct list for selector $0A."
+    },
+    {
+      "at": "86998B",
+      "width": 3,
+      "target": "7F0000",
+      "use": "808D34",
+      "meaning": "Long source encoded by the selected direct list."
+    },
+    {
+      "at": "8681F7",
+      "width": 2,
+      "bank": "86",
+      "target": "8683AB",
+      "use": "828021",
+      "meaning": "Program $C4."
+    }
+  ],
+  "gaps": [
+    "Regression case. Exercise all eight palette indices and a zero descriptor. Six and seven set priority in the synthetic test. Neither appears in the $14 worker output. Confirm 205 writes and the two requests to VRAM words $5000 then $5800 with the same source range.",
+    "SnesTileRenderer.Background decodes priority separately before choosing the palette and supports per-pixel fixed-color subtraction. This sequence edits the map before transfer and changes 16 shadow colors per record before composition. Compare the source lifetime, separate palette halves and scroll offsets. A pixel filter alone does not verify those state changes.",
+    "The isolated paired update issues the two stop requests on visit 112. The second record then stops, the first restarts once and both hold phase $0A on visit 130. These are handler visits with uninterrupted state. Check frame alignment, scheduler activity, transfer drains and any skip path in a live trace. X2 and X3 equivalents remain unconfirmed."
+  ]
+}

@@ -1,0 +1,559 @@
+{
+  "id": "x2-shared-00885b",
+  "title": "Restoring the default IRQ target after two opening phases or a skip",
+  "game": "X2",
+  "summary": "Entry `$00:885B` at file offset `$00085B` in the unheadered image. This far wrapper calls the short body at $00:885F and returns by RTL. Under DBR=$06 it restores the low word of the copied jump, stores $81 in the interrupt shadow, writes $81 to NMITIMEN and only then sets I. The documented $7E:23C0 loop is the destination if the default jump is taken. This review concerns the callers and sequencing. A first long call at $07:8214 completes a three-state sequence and registers a new task. A second at $07:816E follows the $6C actor signal and a 126-visit delay. A Start edge can instead reach the near body directly and replace the task stack. The normal callers have D=0, DBR=$06, M8/X8 and decimal mode clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-7e23c0.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "tools/parity/test_native_relocation.py",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "X2NormalNmiWorkPlanner excludes interrupt entry and vectoring. CameraIntro checks a managed Start condition and hands off to a destination checkpoint. It has no three-state transform or stack replacement. These components do not demonstrate equivalence to this opening path.",
+    "The isolated phase regression starts with the real constants, uses binary arithmetic and drives $07:818F with no intervening writer. The first transition is on visit 49, the second on 76, and task registration on 84. These counts measure admitted calls. Capture actual IRQ, pending $1FDB and scheduler timing before converting them into frame numbers.",
+    "Test the completion delay with the guard intercepted, then the real guard with the yield intercepted. A clear Start bit returns by RTL. A set bit replaces S with $013F and jumps to dispatch. The tests inject no interrupts in the interval between the vector write and SEI. The X3 default target at the same WRAM address has a different body as documented in x2-service-7e23c0."
+  ],
+  "blocks": [
+    {
+      "at": "00885B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far entry. The caller has a bank byte on the stack.",
+      "notes": {
+        "00885B": "Add a near return address for the common body.",
+        "00885E": "Return to bank $07 after that body consumes its own address."
+      }
+    },
+    {
+      "at": "00885F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared short body from x2-service-07d081. All data operands are absolute. D and the index widths are preserved.",
+      "notes": {
+        "00885F": "Force word A independent of entry M.",
+        "008861": "The bank byte at $1FF6 remains $7E for a normal boot.",
+        "008864": "Replace only the two destination address bytes.",
+        "008867": "Force M8. B now contains $23.",
+        "00886B": "Set the shadow before touching hardware.",
+        "00886E": "Read $00C3, OR $80 and write $4200. This enables NMI and automatic controller reads, with both timer selections clear.",
+        "008872": "Mask CPU IRQ acceptance after the hardware store.",
+        "008873": "A=$81 with N set and Z clear. C and V survive. X and Y do not change."
+      }
+    },
+    {
+      "at": "07800E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initial conditions for the earlier call. The following vector patch is covered in x2-service-7e23c0.",
+      "notes": {
+        "078010": "Start the first of three independent byte accumulators.",
+        "07801A": "Its third companion starts at $B4.",
+        "07801D": "Select the first handler.",
+        "078020": "Clear the fourth transform parameter.",
+        "078025": "Low byte of the initial $00000611 increment.",
+        "078031": "Write zero to the high byte. The first four bytes now hold $00000611."
+      }
+    },
+    {
+      "at": "0780C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admission gate set after the opening setup.",
+      "notes": {
+        "0780CA": "Enable the phase updates."
+      }
+    },
+    {
+      "at": "0780E8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Call point after the transform work. The later actor path is covered in x2-actor-6c.",
+      "notes": {
+        "0780E8": "Post an upload request for the interrupt path.",
+        "0780EB": "Advance the three-state sequence once.",
+        "0780EE": "Commit the three pairs of integer scroll values.",
+        "0780F2": "Wait once and allow Start to abandon the sequence.",
+        "0780F9": "Repeat the wait until the request clears.",
+        "0780FE": "An active sequence goes back for the next transform."
+      }
+    },
+    {
+      "at": "07818F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on a compact index. The ROM has no range check here.",
+      "notes": {
+        "07818F": "Zero disables the update.",
+        "078198": "Form a doubled index.",
+        "078199": "Select one of the three program-bank words."
+      }
+    },
+    {
+      "at": "078173",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared update for the first two states.",
+      "notes": {
+        "078173": "Independent additions each start with clear carry.",
+        "078177": "First increment is two modulo 256.",
+        "078180": "Second increment is six.",
+        "078189": "Third increment is one."
+      }
+    },
+    {
+      "at": "0781A2",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "State zero. The signed transition tests the third byte of the updated increment.",
+      "notes": {
+        "0781A2": "Advance all three transform parameters.",
+        "0781A5": "Raise the fourth parameter by four, saturating at $90.",
+        "0781AE": "Add $0000FEFB to the first long accumulator, propagating carry into its high word.",
+        "0781BE": "Add the current long increment to the second accumulator.",
+        "0781D7": "Reduce the increment by $20 after using it.",
+        "0781E5": "Store the high word with propagated borrow.",
+        "0781EB": "Read only byte two of the increment. $0611 minus 49 times $20 reaches -15.",
+        "0781F1": "First negative test moves to state one."
+      }
+    },
+    {
+      "at": "07822D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "State-zero fourth parameter.",
+      "notes": {
+        "078233": "Clamp at $90 after 36 updates from zero."
+      }
+    },
+    {
+      "at": "0781F5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State one. All three bytes must wrap together.",
+      "notes": {
+        "0781F5": "Keep advancing until the tested OR is zero.",
+        "078201": "At visit 75 the bytes are $FE,$FA,$FF. At visit 76 all reach zero.",
+        "078205": "Set the remaining budget to eight.",
+        "078208": "First decrement occurs on the next visit."
+      }
+    },
+    {
+      "at": "07820C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "State two and its first far return path.",
+      "notes": {
+        "07820C": "Predecrement an eight-bit timer.",
+        "078211": "On expiry withdraw the pending transfer.",
+        "078214": "First far call restores the default target.",
+        "078218": "Write $81 to $4200 again through the common helper.",
+        "07821E": "Next task starts at $00:931A.",
+        "078221": "Slot offset $10 identifies the task record at $0040.",
+        "078223": "Register the word entry and set state and delay to one.",
+        "078229": "Disable the bank-$07 phase dispatcher."
+      }
+    },
+    {
+      "at": "07814D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Later completion after $0D54 became nonzero. Reuse the actor study for how the signal is produced.",
+      "notes": {
+        "07814F": "Start a separate delay of 126 visits.",
+        "078152": "Allow Start to escape on every visit.",
+        "078159": "Count the last visit too.",
+        "07815B": "Return to the nested opening selector.",
+        "078165": "Both selector bytes now equal four.",
+        "07816E": "Second far call. This path does not register the task again."
+      }
+    },
+    {
+      "at": "008837",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Taken Start edge after the yield in $8832. This direct JSR bypasses the far wrapper.",
+      "notes": {
+        "008839": "Bit four of the high edge byte.",
+        "00883B": "Clear returns to the sequence through $885A.",
+        "00883D": "Queue ($F1,0), set the task selector and clear four nested bytes.",
+        "008840": "Restore the IRQ configuration through the near body.",
+        "008845": "Read the first initial stack word using DBR=$06.",
+        "008848": "Replace S with $013F, abandoning nested return addresses.",
+        "00884D": "Repeat the selector writes for the new dispatch.",
+        "008857": "Continue at task selection with no return through the old call chain."
+      }
+    },
+    {
+      "at": "00885A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Guard bypass.",
+      "notes": {
+        "00885A": "Return normally with no restoration."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1FF4",
+      "size": 2,
+      "meaning": "Only the address part of the JML operand. The opcode and bank stay intact.",
+      "refs": [
+        "008861",
+        "008864"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "NMITIMEN shadow written before the hardware helper.",
+      "refs": [
+        "00886B",
+        "00886E",
+        "078218"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A58",
+      "size": 3,
+      "meaning": "Transform arguments incremented independently by 2, 6 and 1 in states zero and one.",
+      "refs": [
+        "078010",
+        "078015",
+        "07801A",
+        "078179",
+        "078182",
+        "07818B",
+        "078201"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A5B",
+      "size": 1,
+      "meaning": "Fourth byte saturating at $90 during state zero.",
+      "refs": [
+        "078020",
+        "078233",
+        "078239"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A5C",
+      "size": 1,
+      "meaning": "State 0 to 1 on underflow, 1 to 2 on simultaneous zero.",
+      "refs": [
+        "07801D",
+        "078194",
+        "0781F1",
+        "078208"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A5D",
+      "size": 1,
+      "meaning": "Eight remaining accepted calls once state two begins.",
+      "refs": [
+        "078205",
+        "07820C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A5E",
+      "size": 1,
+      "meaning": "Gate tested both at dispatch and after the upload wait.",
+      "refs": [
+        "0780CA",
+        "07818F",
+        "0780FB",
+        "078229"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09E8",
+      "size": 8,
+      "meaning": "Two consecutive four-byte accumulators. The first changes by a positive long constant. The second integrates the changing long step.",
+      "refs": [
+        "0781B1",
+        "0781BA",
+        "0781C5",
+        "0781CF"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:F100",
+      "size": 4,
+      "meaning": "Little-endian increment initialized to $611, then reduced by $20 per state-zero update.",
+      "refs": [
+        "078025",
+        "07802B",
+        "078031",
+        "0781DA",
+        "0781E5",
+        "0781EB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FDB",
+      "size": 1,
+      "meaning": "Upload request incremented before the dispatcher. Expiry explicitly clears it.",
+      "refs": [
+        "0780E8",
+        "0780F6",
+        "078211"
+      ]
+    },
+    {
+      "base": "Task one",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "State 1, delay 1, then entry word $931A written by the $81AC task registration call.",
+      "refs": [
+        "07821E",
+        "078221",
+        "078223"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A5F",
+      "size": 1,
+      "meaning": "Independent post-signal wait.",
+      "refs": [
+        "07814F",
+        "078156"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$38",
+      "size": 5,
+      "meaning": "No skip leaves 0,4,4,0,0 after completion. Skip forces 2,0,0,0,0.",
+      "refs": [
+        "07815B",
+        "078160",
+        "078165",
+        "078168",
+        "07816B",
+        "00884D",
+        "00884F",
+        "008851",
+        "008853",
+        "008855"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Start edge mask $10.",
+      "refs": [
+        "008837",
+        "008839"
+      ]
+    },
+    {
+      "base": "DBR=$06",
+      "offset": "$8067",
+      "size": 2,
+      "meaning": "First task stack initializer.",
+      "refs": [
+        "008845",
+        "008848"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008862",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "008861",
+      "meaning": "Restored low word points to the default copied IRQ loop with the boot bank retained."
+    },
+    {
+      "at": "07819C",
+      "width": 2,
+      "bank": "07",
+      "target": "0781A2",
+      "use": "078199",
+      "meaning": "Apply the signed step and change the three parameters."
+    },
+    {
+      "at": "07819E",
+      "width": 2,
+      "bank": "07",
+      "target": "0781F5",
+      "use": "078199",
+      "meaning": "Wait for simultaneous zero."
+    },
+    {
+      "at": "0781A0",
+      "width": 2,
+      "bank": "07",
+      "target": "07820C",
+      "use": "078199",
+      "meaning": "Consume the final eight updates."
+    },
+    {
+      "at": "07821F",
+      "width": 2,
+      "bank": "00",
+      "target": "00931A",
+      "use": "07821E",
+      "meaning": "Entry word supplied to the scheduler for slot one."
+    },
+    {
+      "at": "00885C",
+      "width": 2,
+      "bank": "00",
+      "target": "00885F",
+      "use": "00885B",
+      "meaning": "Add a near return address for the common body."
+    },
+    {
+      "at": "00886F",
+      "width": 3,
+      "target": "08E47B",
+      "use": "00886E",
+      "meaning": "Read $00C3, OR $80 and write $4200. This enables NMI and automatic controller reads, with both timer selections clear."
+    },
+    {
+      "at": "0780EC",
+      "width": 2,
+      "bank": "07",
+      "target": "07818F",
+      "use": "0780EB",
+      "meaning": "Advance the three-state sequence once."
+    },
+    {
+      "at": "0780EF",
+      "width": 3,
+      "target": "008DF4",
+      "use": "0780EE",
+      "meaning": "Commit the three pairs of integer scroll values."
+    },
+    {
+      "at": "0780F3",
+      "width": 3,
+      "target": "008832",
+      "use": "0780F2",
+      "meaning": "Wait once and allow Start to abandon the sequence."
+    },
+    {
+      "at": "0781A3",
+      "width": 2,
+      "bank": "07",
+      "target": "078173",
+      "use": "0781A2",
+      "meaning": "Advance all three transform parameters."
+    },
+    {
+      "at": "0781A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07822D",
+      "use": "0781A5",
+      "meaning": "Raise the fourth parameter by four, saturating at $90."
+    },
+    {
+      "at": "0781F6",
+      "width": 2,
+      "bank": "07",
+      "target": "078173",
+      "use": "0781F5",
+      "meaning": "Keep advancing until the tested OR is zero."
+    },
+    {
+      "at": "078215",
+      "width": 3,
+      "target": "00885B",
+      "use": "078214",
+      "meaning": "First far call restores the default target."
+    },
+    {
+      "at": "078219",
+      "width": 3,
+      "target": "08E47B",
+      "use": "078218",
+      "meaning": "Write $81 to $4200 again through the common helper."
+    },
+    {
+      "at": "078224",
+      "width": 3,
+      "target": "0081AC",
+      "use": "078223",
+      "meaning": "Register the word entry and set state and delay to one."
+    },
+    {
+      "at": "078153",
+      "width": 3,
+      "target": "008832",
+      "use": "078152",
+      "meaning": "Allow Start to escape on every visit."
+    },
+    {
+      "at": "07816F",
+      "width": 3,
+      "target": "00885B",
+      "use": "07816E",
+      "meaning": "Second far call. This path does not register the task again."
+    },
+    {
+      "at": "00883E",
+      "width": 2,
+      "bank": "00",
+      "target": "008883",
+      "use": "00883D",
+      "meaning": "Queue ($F1,0), set the task selector and clear four nested bytes."
+    },
+    {
+      "at": "008841",
+      "width": 2,
+      "bank": "00",
+      "target": "00885F",
+      "use": "008840",
+      "meaning": "Restore the IRQ configuration through the near body."
+    },
+    {
+      "at": "008858",
+      "width": 2,
+      "bank": "00",
+      "target": "00881D",
+      "use": "008857",
+      "meaning": "Continue at task selection with no return through the old call chain."
+    }
+  ]
+}

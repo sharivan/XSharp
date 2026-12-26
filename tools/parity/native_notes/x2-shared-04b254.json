@@ -1,0 +1,459 @@
+{
+  "id": "x2-shared-04b254",
+  "title": "Magna Centipede pull helper, resistance and two post-publication checks",
+  "game": "X2",
+  "summary": "Entry `$04:B254` at file offset `$023254` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $34 body or its indicated companion. The body requests a role-two actor with a fixed target. The helper starts at the player integer words and moves from the next helper visit. It publishes the new player coordinates before checking either HP, the player protection byte, both distance results or timeout. The first distance compares the freshly published integers against the same source. The second uses the stored target and must be strictly below eight. Success sets body bit seven before the helper schedules removal.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-shared-04b538.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/review/magna-centipede/Capture.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/MagnaCentipedeCapture.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeCaptureControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeAnimation.cs",
+    "XSharp.Tests/X2MagnaCentipedeCaptureTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "XSharp/Engine/Entities/PlayerMagnaCapture.cs",
+    "tools/parity/test_x2_bank04_pull.py"
+  ],
+  "gaps": [
+    "Use stage 5 with the body at (7616,1467), left-facing and upright, the player at (7636,1424), no input, HP 32 and 16 respectively. Count the first Grab visit as zero. The request on 89 targets (7640,1424). With the helper in a later slot its first visit that same scan copies the player. On 90 the actual $7E:2683 bridge submits commands $0D,$15,$15. The fixture supplies normalized words (1024,0) and distance zeros at the device boundary. The body sees the result at 91. In an earlier slot the first helper visit is 90, projection occurs on 91 and the body consumes the reply in that same scan. These CPU probes do not measure Cx4 rounding.",
+    "With the role at (80,110), target (84,110), the same device replies and player fractions $25,$5B, the player receives (84,110) while retaining both fractions. This happens even when masked body or player HP is zero or $0A60 is nonzero. That rejection issues no distance commands. Injecting eight at the first distance exits without spending time. A timer of one exits after the first distance, and a timer of two admits a second comparison. Separate tests use responses 0, 7, 8 and $FFFF. A nonzero first distance in this setup is a synthetic fault control.",
+    "At (20,20) with supplied vector (614,819), both direction bits and resistance $0178, integer player X becomes 23 and a prior fraction $C7 survives. Left alone and zero resistance produces a 65536-subpixel subtraction, because the high extension byte decrements even when negating zero. Right or no key with zero speed leaves the projection unchanged. Whether left with speed zero occurs in normal play remains open.",
+    "MagnaCentipedeCaptureControl.Pull uses one target comparison, preserves right priority and decrements before testing arrival. Its left term vanishes at resistance zero. MagnaCentipedeCapture.Handle checks CanPull before applying movement and copies the entire Position including fractions. The conditional high-byte case and the order of the final native publication are distinct from the managed behavior."
+  ],
+  "blocks": [
+    {
+      "at": "04B317",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Body-side helper request.",
+      "notes": {
+        "04B317": "Find a free 64-byte slot, returning X16 and Z on success."
+      }
+    },
+    {
+      "at": "04B31B",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Position target for role two.",
+      "notes": {
+        "04B31B": "Failed allocation returns with no new role.",
+        "04B31D": "Reserve the record.",
+        "04B322": "Store ID $34.",
+        "04B327": "Select role two.",
+        "04B32A": "Widen A and clear carry for X addition.",
+        "04B32D": "Set the back pointer from D.",
+        "04B333": "Word BIT takes V from bit six of body +$33.",
+        "04B337": "Right-facing negates the 24-pixel offset.",
+        "04B33C": "Publish the target X integer.",
+        "04B342": "The same BIT operand supplies inversion in N.",
+        "04B346": "Inversion changes −43 to +43.",
+        "04B34C": "Publish target Y.",
+        "04B34F": "Restore M8/X8 on both paths."
+      }
+    },
+    {
+      "at": "04B224",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing role-two dispatch.",
+      "notes": {
+        "04B224": "Load the lifetime byte.",
+        "04B226": "Jump through three bank-local pointers."
+      }
+    },
+    {
+      "at": "04B22F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First helper visit.",
+      "notes": {
+        "04B231": "Select active lifetime.",
+        "04B235": "Install a separate 120-visit countdown.",
+        "04B23B": "Cache target X before replacing it.",
+        "04B23F": "Cache target Y.",
+        "04B241": "Copy player integer words to the helper with A16.",
+        "04B246": "Return before projecting any displacement."
+      }
+    },
+    {
+      "at": "04B735",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Common initialization for both invisible roles.",
+      "notes": {
+        "04B735": "Read player integer X.",
+        "04B738": "No fraction is initialized.",
+        "04B73A": "Read player integer Y.",
+        "04B73D": "Preserve any residual Y fraction."
+      }
+    },
+    {
+      "at": "04B247",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Active pull visit through publication, countdown and arrival.",
+      "notes": {
+        "04B247": "Obtain the vector to the fixed target.",
+        "04B24A": "Integrate signed velocity into both axes.",
+        "04B24E": "Apply the player resistance term after movement.",
+        "04B251": "Publish the role integers through the reviewed $B538 helper.",
+        "04B254": "Widen the index only.",
+        "04B256": "Load the body pointer.",
+        "04B25B": "Ignore the HP status bit.",
+        "04B25F": "A zero body HP retires immediately.",
+        "04B266": "The identical player HP mask can also retire the role.",
+        "04B26B": "A nonzero player protection byte rejects after publication.",
+        "04B26D": "Query current player distance, normally zero after $B538.",
+        "04B270": "Carry set rejects without decrement.",
+        "04B272": "Now spend one count.",
+        "04B274": "Expiry wins over arrival.",
+        "04B276": "Query remaining target distance.",
+        "04B279": "Carry set keeps lifetime two.",
+        "04B282": "Preserve lower body flags while setting bit seven.",
+        "04B284": "Notify the body on success.",
+        "04B28B": "Schedule lifetime four on all terminal paths.",
+        "04B28D": "Return to the slot scan."
+      }
+    },
+    {
+      "at": "04B4EE",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Signed command inputs and conversion of the returned vertical word.",
+      "notes": {
+        "04B4F2": "Stage fixed X in scratch.",
+        "04B4F7": "Stage fixed Y.",
+        "04B4FE": "Compute target minus current X.",
+        "04B509": "Publish target minus current Y.",
+        "04B50F": "Request length 1024.",
+        "04B514": "Clear three extension bytes independently.",
+        "04B51F": "Select command $0D.",
+        "04B521": "Upload through the relocated Cx4 bridge.",
+        "04B52A": "Keep horizontal word unchanged.",
+        "04B52F": "Negate returned downward Y for the upward-positive integrator.",
+        "04B533": "Store the resulting signed word."
+      }
+    },
+    {
+      "at": "04B547",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Target distance.",
+      "notes": {
+        "04B54C": "Subtract current integer X from target X.",
+        "04B550": "Convert a negative result to magnitude.",
+        "04B554": "Write the first word.",
+        "04B55A": "Repeat for Y.",
+        "04B562": "Write the second word.",
+        "04B56F": "Select command $15 with A=two.",
+        "04B571": "Call the relocated bridge.",
+        "04B57A": "Carry set means the unsigned result is at least eight.",
+        "04B57D": "Restore A8 without disturbing carry."
+      }
+    },
+    {
+      "at": "04B580",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Held horizontal input applied to the 24-bit coordinate.",
+      "notes": {
+        "04B582": "Load the resistance word.",
+        "04B588": "Clear the extension word.",
+        "04B58B": "Read the held direction bits.",
+        "04B591": "Right wins even with both held.",
+        "04B596": "Return when neither key is held.",
+        "04B59B": "Negate the low word for left.",
+        "04B5A2": "Set the high extension to $FF even for a zero low word.",
+        "04B5A8": "Add the low word at the position fraction.",
+        "04B5B1": "Include the low-word carry and the sign byte.",
+        "04B5B4": "Commit the top X byte."
+      }
+    },
+    {
+      "at": "04B5B9",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Post-copy player distance.",
+      "notes": {
+        "04B5BB": "Use the player X integer just published by $B538.",
+        "04B5C3": "Convert negative differences to magnitudes.",
+        "04B5C7": "Write X.",
+        "04B5CA": "Read the corresponding player Y.",
+        "04B5D2": "Negate only a negative difference.",
+        "04B5D6": "Write Y.",
+        "04B5E3": "Select command $15.",
+        "04B5E5": "Upload and poll.",
+        "04B5EE": "Return carry set for eight or greater.",
+        "04B5F1": "Restore byte width and retain comparison carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation byte sampled by two A16 BIT instructions beginning at +$32.",
+      "refs": [
+        "04B333",
+        "04B342"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Helper arrival sets bit seven.",
+      "refs": [
+        "04B27F",
+        "04B284"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Pull lifetime zero initializes, two moves, four releases the record on a later visit.",
+      "refs": [
+        "04B224",
+        "04B231",
+        "04B28B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and integer coordinates. Held input adjusts all 24 bits.",
+      "refs": [
+        "04B5A5",
+        "04B5AB",
+        "04B5B4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw body pointer used for the HP gate and arrival reply.",
+      "refs": [
+        "04B32D",
+        "04B256",
+        "04B27D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward speeds from device response.",
+      "refs": [
+        "04B52A",
+        "04B533"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Stored target integer X and Y.",
+      "refs": [
+        "04B23B",
+        "04B23F",
+        "04B4F0",
+        "04B4F5",
+        "04B549",
+        "04B557"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 2",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Countdown initialized to 120, distinct from the body timer.",
+      "refs": [
+        "04B235",
+        "04B272"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "04B735",
+        "04B5BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "04B73A",
+        "04B5CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP in the low seven bits.",
+      "refs": [
+        "04B261"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "A nonzero value rejects the pull after publication.",
+      "refs": [
+        "04B268"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A34",
+      "size": 2,
+      "meaning": "Horizontal resistance magnitude.",
+      "refs": [
+        "04B582"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0F",
+      "size": 2,
+      "meaning": "Held input, bit zero right and bit one left.",
+      "refs": [
+        "04B58B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B229",
+      "width": 2,
+      "bank": "04",
+      "target": "04B22F",
+      "use": "04B226",
+      "meaning": "Pull role lifetime offset $00."
+    },
+    {
+      "at": "04B22B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B247",
+      "use": "04B226",
+      "meaning": "Pull role lifetime offset $02."
+    },
+    {
+      "at": "04B22D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B226",
+      "meaning": "Pull role lifetime offset $04."
+    },
+    {
+      "at": "04B318",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04B317",
+      "meaning": "Find a free 64-byte slot, returning X16 and Z on success."
+    },
+    {
+      "at": "04B242",
+      "width": 2,
+      "bank": "04",
+      "target": "04B735",
+      "use": "04B241",
+      "meaning": "Copy player integer words to the helper with A16."
+    },
+    {
+      "at": "04B248",
+      "width": 2,
+      "bank": "04",
+      "target": "04B4EE",
+      "use": "04B247",
+      "meaning": "Obtain the vector to the fixed target."
+    },
+    {
+      "at": "04B24B",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04B24A",
+      "meaning": "Integrate signed velocity into both axes."
+    },
+    {
+      "at": "04B24F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B580",
+      "use": "04B24E",
+      "meaning": "Apply the player resistance term after movement."
+    },
+    {
+      "at": "04B252",
+      "width": 2,
+      "bank": "04",
+      "target": "04B538",
+      "use": "04B251",
+      "meaning": "Publish the role integers through the reviewed $B538 helper."
+    },
+    {
+      "at": "04B26E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5B9",
+      "use": "04B26D",
+      "meaning": "Query current player distance, normally zero after $B538."
+    },
+    {
+      "at": "04B277",
+      "width": 2,
+      "bank": "04",
+      "target": "04B547",
+      "use": "04B276",
+      "meaning": "Query remaining target distance."
+    },
+    {
+      "at": "04B522",
+      "width": 3,
+      "target": "7E2683",
+      "use": "04B521",
+      "meaning": "Upload through the relocated Cx4 bridge."
+    },
+    {
+      "at": "04B572",
+      "width": 3,
+      "target": "7E2683",
+      "use": "04B571",
+      "meaning": "Call the relocated bridge."
+    },
+    {
+      "at": "04B5E6",
+      "width": 3,
+      "target": "7E2683",
+      "use": "04B5E5",
+      "meaning": "Upload and poll."
+    }
+  ]
+}

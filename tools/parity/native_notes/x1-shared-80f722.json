@@ -1,0 +1,171 @@
+{
+  "id": "x1-shared-80f722",
+  "game": "X1",
+  "title": "Ordinary Cutter bridge, suspended flight and the pending refill byte",
+  "summary": "X1 USA v1.0, $80:F722 at headerless file offset $007722. Weapon actor $0D enters $82:83B0 through a near pointer and a long call. On a normal catch, its refund updates the packed energy byte before the equipped HUD normalizes it. A separate small-ammo pickup can suspend an in-flight blade after movement 17. The pass that clears the gates has already skipped the weapon update.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomerang-cutter.md",
+    "docs/parity/native-code/x1/x1-shared-828538.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-pool-f336-01.md",
+    "docs/parity/native-code/x1/x1-shared-80d90b.md",
+    "docs/parity/native-code/x1/x1-shared-819ffa.md",
+    "tools/parity/test_x1_bank83_weapons.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "docs/parity/x1-boomerang-cutter/README.md",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "tools/parity/test_x1_scene_bridges.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch. The normal scan enters at $D439, a permitted restricted update at $D443. D is a $40-byte slot in $1228..13E8, DBR $86, M8/X8 and binary mode.",
+      "notes": {
+        "80D43D": "Save previous integer X.",
+        "80D441": "Save previous integer Y.",
+        "80D447": "Clear bit seven of the submission byte.",
+        "80D449": "Read actor ID $0D. The equipped offset at $0BDB is separately $0E.",
+        "80D44D": "Index the program-bank table by $1A, keeping the original near return address."
+      }
+    },
+    {
+      "at": "80F722",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary blade only. See x1-boomerang-cutter for motion and x1-shared-828538 for transport.",
+      "notes": {
+        "80F722": "Call the ordinary controller with D unchanged.",
+        "80F726": "Return near to the slot scan after the controller returns long."
+      }
+    },
+    {
+      "at": "8284D3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Catch tail from x1-boomerang-cutter. Enter with M8/X8 after the position displacement.",
+      "notes": {
+        "8284D5": "Any nonzero contact count skips both energy writes.",
+        "8284D7": "Increment the entire high byte. A clean $5C becomes $5D.",
+        "8284DC": "Mark pending, giving $DD in the full-entry control. There is no cap in this handler."
+      }
+    },
+    {
+      "at": "80D960",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Corresponding equipped HUD refresh from x1-shared-80d90b. D zero, M8/X16 with high accumulator byte already zero.",
+      "notes": {
+        "80D963": "Y receives the selected byte offset. Only when equipped does $0E select $1F94.",
+        "80D967": "N set admits the pending update."
+      }
+    },
+    {
+      "at": "80D96C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Active HUD refresh.",
+      "notes": {
+        "80D96E": "After masking flags, compare the whole units with 28.",
+        "80D974": "The HUD replaces a full or overfull high byte with $5C. The low fraction survives."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pool selector, distinct from weapon equipment byte.",
+      "refs": [
+        "80D449"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission bit cleared for each dispatched update.",
+      "refs": [
+        "80D447"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous integer X.",
+      "refs": [
+        "80D43D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y.",
+      "refs": [
+        "80D441"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Nonzero suppresses the refund.",
+      "refs": [
+        "8284D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped byte offset. Cutter uses $0E.",
+      "refs": [
+        "80D960"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F94",
+      "size": 1,
+      "meaning": "Cutter energy high byte. The low six bits hold units and bit seven requests refresh. This is $1F86 plus $0E.",
+      "refs": [
+        "8284D7",
+        "8284DC",
+        "80D964",
+        "80D974"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F722",
+      "use": "80D44D",
+      "meaning": "ID $0D near pointer."
+    },
+    {
+      "at": "80F723",
+      "width": 3,
+      "target": "8283B0",
+      "use": "80F722",
+      "meaning": "Long destination shared with x1-boomerang-cutter."
+    }
+  ],
+  "gaps": [
+    "test_refill_freezes_the_weapon_after_movement_seventeen prepares a small ammo pickup on flat support and a moving blade. Set player X=222 before the pass at $80:D233. Movement 17 puts the blade at X=204.5. Item contact follows the weapon scan and selects a two-point refill with 27 units equipped. Subsequent restricted passes hold the positive-status weapon. The fourth adds one point, hits the cap and selects cleanup. The fifth clears all seven gates after skipping the blade again. This probe stops at $81:E0EF before invoking the external release helper.",
+    "test_catch_writes_a_pending_29_and_the_equipped_hud_clamps_it is independent. With 28 units before movement 18, the catch writes $5D then $DD to $1F94. Selecting offset $0E and refreshing via $80:D90B gives $5C. Selecting zero leaves the pending $DD intact. The independent $5B80 control yields $DC80 then $5C80. The low fraction is untouched. No uninterrupted pickup-to-catch playthrough or alternate-equipment reachability is inferred.",
+    "X1BoomerangCutterWeapon.OnThink calls TrySetWeaponEnergy with a 28-unit maximum at catch. The equipped full-integer result agrees after the native HUD refresh. The transient register values and isolated fractional control distinguish the operations. A visible difference would require a reader before normalization. The ordinary Cutter is X1-specific."
+  ]
+}

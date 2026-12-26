@@ -1,0 +1,499 @@
+{
+  "id": "x1-shared-849ff2",
+  "game": "X1",
+  "title": "Stage 05 checkpoint actor and the distinct player wait action $46",
+  "summary": "X1 USA v1.0, $84:9FF2 at headerless file offset $021FF2. Actor $48 requests player action $46 on contact before three pool reset calls. Action $46 shares the $1E controller but indexes a different movement row when unsupported. After grounding, only $46 skips the test that would reinitialize the action on loss of support. This extends x1-checkpoint-loader, x1-shared-84a2a7 and the $1E setup in x1-pool-f3cf-3f.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-shared-84a2a7.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-3f.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Players/X1PlayerWaitControl.cs",
+    "XSharp/Engine/Players/X1CapsulePlayerData.g.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C0D6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $48 secondary phase zero, after the contact test.",
+      "notes": {
+        "87C0D8": "Zero low byte skips the hold, checkpoint and pool changes.",
+        "87C0DC": "Advance to phase two.",
+        "87C0DE": "Set player +$64.",
+        "87C0E3": "Stage $05 checkpoint two.",
+        "87C0E6": "Request $46.",
+        "87C0EA": "Reset main actors except the current direct page.",
+        "87C0ED": "Clear projectile slots.",
+        "87C0F1": "Selective weapon and charge-effect reset.",
+        "87C0FC": "Remember integer Y.",
+        "87C100": "Player attribute update on either path."
+      }
+    },
+    {
+      "at": "849FE6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $1E by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "849FE6": "A low = $1E. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "849FE8": "Absolute player action.",
+        "849FEB": "Clear substate. Also copy the action into player +$6E."
+      }
+    },
+    {
+      "at": "849FF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $46 by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "849FF2": "A low = $46. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "849FF4": "Absolute player action.",
+        "849FF7": "Clear substate. Also copy the action into player +$6E."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8 after common preparation. M8/X8, DBR $86.",
+      "notes": {
+        "81829E": "Even byte offset in the player action table."
+      }
+    },
+    {
+      "at": "818B4D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player substate dispatcher.",
+      "notes": {
+        "818B4F": "Byte offset in program bank $81."
+      }
+    },
+    {
+      "at": "818B58",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Entry with combined contact snapshot.",
+      "notes": {
+        "818B5A": "Save the ground selector.",
+        "818B5E": "Bit two admits the immediate grounded path.",
+        "818B68": "Select $28. No displacement on this visit.",
+        "818B6C": "Index motion using the original action number."
+      }
+    },
+    {
+      "at": "818B6F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Floor already present.",
+      "notes": {
+        "818B71": "Enter substate four.",
+        "818B73": "Clear the airborne byte.",
+        "818B77": "Select $22."
+      }
+    },
+    {
+      "at": "818B7C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne test.",
+      "notes": {
+        "818B80": "Move only if floor is still absent.",
+        "818B8A": "Landing selects $22 and retains the speed words."
+      }
+    },
+    {
+      "at": "818B8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Motion.",
+      "notes": {
+        "818B8F": "Subtract +$1F from X speed and +$1E from upward speed, then integrate. No pose advance."
+      }
+    },
+    {
+      "at": "818B94",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded wait.",
+      "notes": {
+        "818B98": "Action $46 bypasses contact entirely.",
+        "818BA0": "Action $1E without floor returns to setup on the next dispatch.",
+        "818BA2": "Advance pose even if resetting."
+      }
+    },
+    {
+      "at": "81992A",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Shared movement setup in x1-airborne-movement. A remains a byte through the multiply.",
+      "notes": {
+        "819931": "Three times the action byte offset. $5A for $1E and $D2 for $46.",
+        "819937": "X magnitude zero or $0100.",
+        "81993A": "Word BIT exposes +$69 bit six as V. Negate on V clear.",
+        "819944": "Upward speed zero or one subpixel.",
+        "81994B": "Gravity $40 or zero. +$1F is not initialized here.",
+        "819950": "Comparison after setting motion. It neither selects the row nor limits the action index."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Actor secondary phase.",
+      "refs": [
+        "87C0DC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Low contact latch.",
+      "refs": [
+        "87C0D6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Actor Y on the accepted path.",
+      "refs": [
+        "87C0FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint two.",
+      "refs": [
+        "87C0E3"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substate.",
+      "refs": [
+        "849FE8",
+        "849FF4",
+        "849FF7",
+        "81829C",
+        "818B4D",
+        "818B94",
+        "818BA0"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward vertical speeds, in 1/256 pixel increments.",
+      "refs": [
+        "819942",
+        "819947",
+        "818B8F"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity and independent preexisting X deceleration.",
+      "refs": [
+        "81994E",
+        "818B8F"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne latch.",
+      "refs": [
+        "818B73",
+        "818B86"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Combined contact snapshot. Bit two means support.",
+      "refs": [
+        "818B5C",
+        "818B7C",
+        "818B9A"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Actor-selected mode two.",
+      "refs": [
+        "87C0DE"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit six determines sign.",
+      "refs": [
+        "81993A"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Both wait setters write their action here. Other scene requests need not do so.",
+      "refs": [
+        "849FEE",
+        "849FFA"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Ground selector.",
+      "refs": [
+        "818B5A"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$0044",
+      "size": 2,
+      "meaning": "Selector $22. Add the word to the group base for $AF:A378. Initial duration 80, marker $00 and image $00.",
+      "refs": [
+        "818B68",
+        "818B77",
+        "818B8A"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$0050",
+      "size": 2,
+      "meaning": "Selector $28. Add the word to the group base for $AF:A3D7. Initial duration 4, marker $82 and image $1B.",
+      "refs": [
+        "818B68",
+        "818B77",
+        "818B8A"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$0044",
+      "size": 2,
+      "meaning": "Selector $22. Add the word to the group base for $AF:A378. Initial duration 80, marker $00 and image $00.",
+      "refs": [
+        "818B68",
+        "818B77",
+        "818B8A"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$0050",
+      "size": 2,
+      "meaning": "Selector $28. Add the word to the group base for $AF:A3D7. Initial duration 4, marker $82 and image $1B.",
+      "refs": [
+        "818B68",
+        "818B77",
+        "818B8A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182E7",
+      "width": 2,
+      "bank": "81",
+      "target": "818B4D",
+      "use": "81829E",
+      "meaning": "Player action $46."
+    },
+    {
+      "at": "818B52",
+      "width": 2,
+      "bank": "81",
+      "target": "818B58",
+      "use": "818B4F",
+      "meaning": "Offset $00. Test support."
+    },
+    {
+      "at": "818B54",
+      "width": 2,
+      "bank": "81",
+      "target": "818B7C",
+      "use": "818B4F",
+      "meaning": "Offset $02. Airborne."
+    },
+    {
+      "at": "818B56",
+      "width": 2,
+      "bank": "81",
+      "target": "818B94",
+      "use": "818B4F",
+      "meaning": "Offset $04. Grounded."
+    },
+    {
+      "at": "8182BF",
+      "width": 2,
+      "bank": "81",
+      "target": "818B4D",
+      "use": "81829E",
+      "meaning": "Player action $1E reuses this same controller."
+    },
+    {
+      "at": "87C0E7",
+      "width": 3,
+      "target": "849FF2",
+      "use": "87C0E6",
+      "meaning": "Request $46."
+    },
+    {
+      "at": "87C0EB",
+      "width": 2,
+      "bank": "87",
+      "target": "87C35F",
+      "use": "87C0EA",
+      "meaning": "Reset main actors except the current direct page."
+    },
+    {
+      "at": "87C0EE",
+      "width": 3,
+      "target": "84A28B",
+      "use": "87C0ED",
+      "meaning": "Clear projectile slots."
+    },
+    {
+      "at": "87C0F2",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "87C0F1",
+      "meaning": "Selective weapon and charge-effect reset."
+    },
+    {
+      "at": "87C101",
+      "width": 2,
+      "bank": "87",
+      "target": "87C242",
+      "use": "87C100",
+      "meaning": "Player attribute update on either path."
+    },
+    {
+      "at": "818B69",
+      "width": 3,
+      "target": "848F07",
+      "use": "818B68",
+      "meaning": "Select $28. No displacement on this visit."
+    },
+    {
+      "at": "818B6D",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818B6C",
+      "meaning": "Index motion using the original action number."
+    },
+    {
+      "at": "818B78",
+      "width": 3,
+      "target": "848F07",
+      "use": "818B77",
+      "meaning": "Select $22."
+    },
+    {
+      "at": "818B8B",
+      "width": 3,
+      "target": "848F07",
+      "use": "818B8A",
+      "meaning": "Landing selects $22 and retains the speed words."
+    },
+    {
+      "at": "818B90",
+      "width": 3,
+      "target": "828174",
+      "use": "818B8F",
+      "meaning": "Subtract +$1F from X speed and +$1E from upward speed, then integrate. No pose advance."
+    },
+    {
+      "at": "818BA3",
+      "width": 3,
+      "target": "848EEA",
+      "use": "818BA2",
+      "meaning": "Advance pose even if resetting."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "818B68",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "target": "AFA210",
+      "use": "818B68",
+      "meaning": "Group $18. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With +$1F zero and no floor, compare each facing. The first update for $46 selects the air pose. The second adds or subtracts one pixel horizontally and subtracts one subpixel from Y. Action $1E instead adds 64 subpixels to Y and leaves X fixed. After a landing followed by floor loss only $1E clears +$03.",
+    "X1PlayerWaitControl explicitly models $1E. Its zero air speeds, gravity of 64 and Reinitialize path should not be assumed for $46. The BaseEngine actor switch has no matching X1 $48 branch between $47 and $49. Separate actor providers or packaged events need verification.",
+    "The stage contact tests inject the latch. It remains to measure whether $46 ever enters unsupported in normal play, the actual +$1F at entry and subsequent action release or checkpoint persistence. The movement bytes are effective operands on that branch, with no assertion that a designer intended a $46 movement record. X2 and X3 wait behavior is outside this evidence."
+  ],
+  "dataReads": [
+    {
+      "at": "86B9B1",
+      "firstIndex": 90,
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "count": 1,
+      "stride": 5,
+      "meaning": "Action $1E. $86:BA0B..0F gives zero speeds and $40 gravity."
+    },
+    {
+      "at": "86B9B1",
+      "firstIndex": 210,
+      "uses": [
+        "819937",
+        "819944",
+        "81994B"
+      ],
+      "count": 1,
+      "stride": 5,
+      "meaning": "Action $46. $86:BA83..87 gives $0100, $0001, $00. Only these five bytes are read. This is beyond the separate charge table at $BA71."
+    }
+  ]
+}

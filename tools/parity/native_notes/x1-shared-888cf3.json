@@ -1,0 +1,182 @@
+{
+  "id": "x1-shared-888cf3",
+  "game": "X1",
+  "title": "Sting Chameleon defeat return, pose clock and rematch exit",
+  "summary": "X1 USA v1.0, $88:8CF3 at headerless file offset $040CF3. Sting Chameleon uses stage $02, event 74, actor $0A. The same actor has a rematch route via stage $0B event 23. The hit scan at $88:8744 accepts the normal pellet at (8144,415) with HP 1. The initial $23/80, cursor $AF:B62D and clock 4 are queued through $09E0 on the hit. Both $0BD8 and $1F0C remain zero in this fixture. Unlike Octopus and Kuwanger, this caller advances even when $1F15 is set. Four visits after the hit the cursor is $B630. At eight it is $B633, with frame byte $85, marker $80 and clock 127. At 60 the clock is 75. A phase at least $14 blocks both animation and submission, unlike Mandrill.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-shared-88877b.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-84a76d.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md",
+    "XSharp.Bosses.X1/Chameleon.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp.Bosses.X1/X1FortressMusicReturn.cs",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "tools/parity/test_x1_boss_victory.py"
+  ],
+  "blocks": [
+    {
+      "at": "88853E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the body offset that reaches this return.",
+      "notes": {
+        "88853E": "DBR $86, M8/X8 and D at the actor record. The primary action is already an even displacement.",
+        "888540": "Read the word at offset six in the program bank. The combat caller uses offset four."
+      }
+    },
+    {
+      "at": "888CF3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat status and distinct room exits.",
+      "notes": {
+        "888CF3": "The shared controller dispatches by direct-page byte +$03 and returns A8 with N reflecting completion.",
+        "888CF7": "A nonnegative result keeps this actor active. A negative result takes the release path.",
+        "888CF9": "Reread stage after the common return.",
+        "888CFE": "Unsigned stages below nine bypass rematch work.",
+        "888D02": "Request selector $1C at the CPU command interface.",
+        "888D0A": "Submit the second control request through the short command queue.",
+        "888D10": "Write $17 to the main-screen shadow.",
+        "888D13": "Clear the paired sub-screen shadow.",
+        "888D16": "Zero CGADSUB before CGWSEL.",
+        "888D19": "Zero CGWSEL. The test checks write order only.",
+        "888D1C": "Tail-call retirement with D still pointing to the same boss. No display entry follows."
+      }
+    },
+    {
+      "at": "888D20",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting branch and cutoff.",
+      "notes": {
+        "888D20": "Read the shared phase after the common controller has already updated it.",
+        "888D24": "Unsigned phase $14 or later suppresses this display attempt.",
+        "888D26": "Advance on every eligible waiting visit, regardless of $1F15.",
+        "888D2A": "Tail-call the visibility and queue service. It receives the current actor direct page."
+      }
+    },
+    {
+      "at": "888D2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting without presentation.",
+      "notes": {
+        "888D2E": "Return with the record retained. This branch does not queue or retire the actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary action offset. The fatal branch selects six.",
+      "refs": [
+        "88853E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Main and sub-screen shadow bytes restored on the rematch path.",
+      "refs": [
+        "888D10",
+        "888D13"
+      ]
+    },
+    {
+      "base": "PPU registers",
+      "offset": "$2130..$2131",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB, written in descending order on rematch completion.",
+      "refs": [
+        "888D16",
+        "888D19"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Unsigned stage ID. Stage $09 or higher enables the extra release work.",
+      "refs": [
+        "888CF9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even displacement into the shared phase directory. Values from $14 hide the record.",
+      "refs": [
+        "888D20"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "888549",
+      "width": 2,
+      "bank": "88",
+      "target": "888CF3",
+      "use": "888540",
+      "meaning": "Action $06 enters the shared defeat caller."
+    },
+    {
+      "at": "888CF4",
+      "width": 3,
+      "target": "84A66D",
+      "use": "888CF3",
+      "meaning": "Advance one shared defeat step and return a signed byte."
+    },
+    {
+      "at": "888D03",
+      "width": 3,
+      "target": "8087A2",
+      "use": "888D02",
+      "meaning": "Rematch command call. The tests observe its selector at the interface."
+    },
+    {
+      "at": "888D0B",
+      "width": 3,
+      "target": "80887F",
+      "use": "888D0A",
+      "meaning": "Short control request follows that call."
+    },
+    {
+      "at": "888D1D",
+      "width": 3,
+      "target": "828398",
+      "use": "888D1C",
+      "meaning": "Shared actor retirement."
+    },
+    {
+      "at": "888D27",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888D26",
+      "meaning": "Pose tick only when the phase has not reached $14."
+    },
+    {
+      "at": "888D2B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "888D2A",
+      "meaning": "Actor visibility and queue insertion."
+    }
+  ],
+  "gaps": [
+    "Chameleon.OnThink advances its local animation while exploding. Compare the first 60 visits, the later visibility cutoff and the stage $0B color-math cleanup. The managed comment uses a different address from this revision.",
+    "Run test_x1_boss_victory.py with the X1 USA image. Age zero is the hit on the first vulnerable check. The entered room uses the stage foreground and a fixed camera. A second launch starts from 24 HP and a third misses by 128 pixels. These are isolated actor dispatches.",
+    "For a live player, visit 1 starts a 60-count hold. Visit 61 restores $0BAA and stops before the external read at $84:9FBF. The signed terminal return, rematch selector and player handoff use separate states with +$03=$16 and timer 1. Rematch tests set the stage byte in the defeated actor and capture $80:87A2 at its interface. They do not run a second room or a device transfer.",
+    "The player dispatch at $81:8258 consumes a positive $1F23 on its next admitted call. For an airborne player the following visit selects substate 2, with first gravity one visit later. Compare the order to PlayerX1Victory.AwaitLanding. No timing in rendered frames or other-game equivalence is inferred."
+  ]
+}

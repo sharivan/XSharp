@@ -1,0 +1,519 @@
+{
+  "id": "x3-shared-04dcc5",
+  "game": "X3",
+  "title": "Weapon transfer lists on menu return and the fortress pilot handoff",
+  "summary": "$04:DCC5 (headerless file offset $025CC5). The unchanged-weapon entry queues directory byte offset $7E + weapon. The changed route at $04:DCD4 (file $025CD4) uses $3E + weapon. Both skip a zero weapon and reach $04:DCE1 (file $025CE1), which also admits the base weapon directly. At the pilot handoff $03:BB84 (file $01BB84) uses the changed list in isolation. All four pass Y to the existing $00:872F producer. M8/X8, DBR=$06 and binary arithmetic. Menu D=$1ED8 or D=the current pilot record, preserved through page-zero queue work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-61.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-shared-049c31.md",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp/Engine/NativePauseMenu.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D63E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Menu close after earlier character and action checks.",
+      "notes": {
+        "00D641": "Compare equipped offset and current cursor.",
+        "00D649": "For valid even cursors, offsets $16 through $1E also retain the current weapon.",
+        "00D64B": "Request the unchanged list and common tail."
+      }
+    },
+    {
+      "at": "00D651",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Commit the changed offset only after player cleanup.",
+      "notes": {
+        "00D657": "The old weapon remains visible during cleanup.",
+        "00D65D": "The next helper sees the new offset.",
+        "00D664": "Zero bypasses both weapon list lookups."
+      }
+    },
+    {
+      "at": "00D66A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Nonzero changed offset and the ensuing shared palette step.",
+      "notes": {
+        "00D66A": "Use the changed graphics list.",
+        "00D674": "The palette uses its own $40 bias.",
+        "00D677": "Palette work after the changed-weapon queue path."
+      }
+    },
+    {
+      "at": "04DCC5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Unchanged selection.",
+      "notes": {
+        "04DCC8": "Skip the first transfer when no special weapon is equipped.",
+        "04DCCB": "Byte offsets $02..$14 in steps of two map to $80..$92.",
+        "04DCD2": "Skip the alternative list."
+      }
+    },
+    {
+      "at": "04DCD4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Changed selection and character priority.",
+      "notes": {
+        "04DCDA": "The same offsets map to $40..$52 here.",
+        "04DCE1": "Common entry also used directly after a change to zero.",
+        "04DCE6": "The nonzero character selector has priority even in action $2C.",
+        "04DCEC": "Do not test the action after this request."
+      }
+    },
+    {
+      "at": "04DCEE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Action fallback followed by an independent flag.",
+      "notes": {
+        "04DCF1": "X action $2C adds the $5E request.",
+        "04DCFE": "Test bit three even if neither earlier request ran.",
+        "04DD04": "Append offset $60 when selected.",
+        "04DD08": "Without the last request, low A=$1F5D and Z is set by the immediate BIT. After a final request the producer determines status and registers. Widths and D survive either route."
+      }
+    },
+    {
+      "at": "05A47D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Pilot stage and task controls.",
+      "notes": {
+        "05A482": "Only stage nine reaches the local task test.",
+        "05A487": "A busy task defers both the queue and the two counter resets."
+      }
+    },
+    {
+      "at": "05A48A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Ready fortress encounter.",
+      "notes": {
+        "05A48A": "Request the weapon list before pilot initialization.",
+        "05A48E": "Reset both counters even with no equipped weapon."
+      }
+    },
+    {
+      "at": "03BB84",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Far entry used from bank five.",
+      "notes": {
+        "03BB84": "A near call into $BB88 requires the extra RTL at $BB87."
+      }
+    },
+    {
+      "at": "03BB88",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shorter path with no common tail.",
+      "notes": {
+        "03BB88": "Force M8/X8.",
+        "03BB8D": "For zero return low A=0 and Z set. Neither counter is touched by this callee.",
+        "03BB90": "Same bias as $04:DCD4. There is no range check.",
+        "03BB97": "Return directly after the optional request. X holds the final cursor after a request. Y holds the terminator offset unless cursor carry cuts the list short."
+      }
+    },
+    {
+      "at": "00873B",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Reader inside the established page-zero producer.",
+      "notes": {
+        "00873D": "One word at $06:97AD plus byte Y. A nonempty descriptor is seven bytes. The append cursor advances eight bytes per queued command.",
+        "008744": "Read the old byte cursor at $A4."
+      }
+    },
+    {
+      "at": "008793",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Completion or cursor wrap on an unsplit command.",
+      "notes": {
+        "008794": "Carry is clear on this route. Increment the byte cursor by eight.",
+        "008797": "Carry ends this request before reading the next descriptor. A later caller can immediately append from the wrapped cursor.",
+        "00879B": "Publish X even when zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Current cursor in even byte offsets.",
+      "refs": [
+        "00D641",
+        "00D65B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Current weapon. The selector biases differ by $40.",
+      "refs": [
+        "00D65D",
+        "04DCC5",
+        "04DCD4",
+        "03BB8A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Nonzero selects the $5C list.",
+      "refs": [
+        "04DCE1",
+        "04DCE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Only action $2C on the zero-character path adds $5E.",
+      "refs": [
+        "04DCEE",
+        "04DCF1",
+        "04DCF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit three appends $60 regardless of earlier lists.",
+      "refs": [
+        "04DCFB",
+        "04DCFE",
+        "04DD02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Pilot admission waits for zero.",
+      "refs": [
+        "05A484",
+        "05A487"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$A4",
+      "size": 1,
+      "meaning": "Producer cursor. A wrap truncates the current list.",
+      "refs": [
+        "008744",
+        "008797",
+        "00879B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D64C",
+      "width": 3,
+      "target": "04DCC5",
+      "use": "00D64B",
+      "meaning": "Unchanged."
+    },
+    {
+      "at": "00D658",
+      "width": 3,
+      "target": "04B097",
+      "use": "00D657",
+      "meaning": "Cleanup."
+    },
+    {
+      "at": "00D665",
+      "width": 3,
+      "target": "04DCE1",
+      "use": "00D664",
+      "meaning": "Common entry."
+    },
+    {
+      "at": "00D66B",
+      "width": 3,
+      "target": "04DCD4",
+      "use": "00D66A",
+      "meaning": "Changed."
+    },
+    {
+      "at": "00D678",
+      "width": 3,
+      "target": "01804A",
+      "use": "00D677",
+      "meaning": "Palette."
+    },
+    {
+      "at": "05A48B",
+      "width": 3,
+      "target": "03BB84",
+      "use": "05A48A",
+      "meaning": "Pilot route."
+    },
+    {
+      "at": "03BB85",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB88",
+      "use": "03BB84",
+      "meaning": "Short form."
+    },
+    {
+      "at": "04DCCF",
+      "width": 3,
+      "target": "00872F",
+      "use": "04DCCE",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "04DCDE",
+      "width": 3,
+      "target": "00872F",
+      "use": "04DCDD",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "04DCE9",
+      "width": 3,
+      "target": "00872F",
+      "use": "04DCE8",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "04DCF8",
+      "width": 3,
+      "target": "00872F",
+      "use": "04DCF7",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "04DD05",
+      "width": 3,
+      "target": "00872F",
+      "use": "04DD04",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "03BB94",
+      "width": 3,
+      "target": "00872F",
+      "use": "03BB93",
+      "meaning": "Queue the list addressed by Y."
+    },
+    {
+      "at": "0697ED",
+      "width": 2,
+      "bank": "06",
+      "target": "06998D",
+      "use": "00873D",
+      "meaning": "Y=$40. 6 queue commands."
+    },
+    {
+      "at": "0697EF",
+      "width": 2,
+      "bank": "06",
+      "target": "0699B8",
+      "use": "00873D",
+      "meaning": "Y=$42. 2 queue commands."
+    },
+    {
+      "at": "0697F1",
+      "width": 2,
+      "bank": "06",
+      "target": "0699C7",
+      "use": "00873D",
+      "meaning": "Y=$44. 4 queue commands."
+    },
+    {
+      "at": "0697F3",
+      "width": 2,
+      "bank": "06",
+      "target": "0699E4",
+      "use": "00873D",
+      "meaning": "Y=$46. 2 queue commands."
+    },
+    {
+      "at": "0697F5",
+      "width": 2,
+      "bank": "06",
+      "target": "0699F3",
+      "use": "00873D",
+      "meaning": "Y=$48. 3 queue commands."
+    },
+    {
+      "at": "0697F7",
+      "width": 2,
+      "bank": "06",
+      "target": "069A09",
+      "use": "00873D",
+      "meaning": "Y=$4A. 3 queue commands."
+    },
+    {
+      "at": "0697F9",
+      "width": 2,
+      "bank": "06",
+      "target": "069A1F",
+      "use": "00873D",
+      "meaning": "Y=$4C. 2 queue commands."
+    },
+    {
+      "at": "0697FB",
+      "width": 2,
+      "bank": "06",
+      "target": "069A2E",
+      "use": "00873D",
+      "meaning": "Y=$4E. 5 queue commands."
+    },
+    {
+      "at": "0697FD",
+      "width": 2,
+      "bank": "06",
+      "target": "069A52",
+      "use": "00873D",
+      "meaning": "Y=$50. 2 queue commands."
+    },
+    {
+      "at": "0697FF",
+      "width": 2,
+      "bank": "06",
+      "target": "069A61",
+      "use": "00873D",
+      "meaning": "Y=$52. 2 queue commands."
+    },
+    {
+      "at": "06982D",
+      "width": 2,
+      "bank": "06",
+      "target": "0699A9",
+      "use": "00873D",
+      "meaning": "Y=$80. 2 queue commands."
+    },
+    {
+      "at": "06982F",
+      "width": 2,
+      "bank": "06",
+      "target": "0699B8",
+      "use": "00873D",
+      "meaning": "Y=$82. 2 queue commands."
+    },
+    {
+      "at": "069831",
+      "width": 2,
+      "bank": "06",
+      "target": "0699D5",
+      "use": "00873D",
+      "meaning": "Y=$84. 2 queue commands."
+    },
+    {
+      "at": "069833",
+      "width": 2,
+      "bank": "06",
+      "target": "0699E4",
+      "use": "00873D",
+      "meaning": "Y=$86. 2 queue commands."
+    },
+    {
+      "at": "069835",
+      "width": 2,
+      "bank": "06",
+      "target": "0699FA",
+      "use": "00873D",
+      "meaning": "Y=$88. 2 queue commands."
+    },
+    {
+      "at": "069837",
+      "width": 2,
+      "bank": "06",
+      "target": "069A10",
+      "use": "00873D",
+      "meaning": "Y=$8A. 2 queue commands."
+    },
+    {
+      "at": "069839",
+      "width": 2,
+      "bank": "06",
+      "target": "069A1F",
+      "use": "00873D",
+      "meaning": "Y=$8C. 2 queue commands."
+    },
+    {
+      "at": "06983B",
+      "width": 2,
+      "bank": "06",
+      "target": "069A43",
+      "use": "00873D",
+      "meaning": "Y=$8E. 2 queue commands."
+    },
+    {
+      "at": "06983D",
+      "width": 2,
+      "bank": "06",
+      "target": "069A52",
+      "use": "00873D",
+      "meaning": "Y=$90. 2 queue commands."
+    },
+    {
+      "at": "06983F",
+      "width": 2,
+      "bank": "06",
+      "target": "069AAB",
+      "use": "00873D",
+      "meaning": "Y=$92. 1 queue command."
+    },
+    {
+      "at": "069809",
+      "width": 2,
+      "bank": "06",
+      "target": "069AB3",
+      "use": "00873D",
+      "meaning": "Y=$5C. 3 queue commands."
+    },
+    {
+      "at": "06980B",
+      "width": 2,
+      "bank": "06",
+      "target": "069AC9",
+      "use": "00873D",
+      "meaning": "Y=$5E. 2 queue commands."
+    },
+    {
+      "at": "06980D",
+      "width": 2,
+      "bank": "06",
+      "target": "069AD8",
+      "use": "00873D",
+      "meaning": "Y=$60. 2 queue commands."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare the full changed and unchanged directories for the ten nonzero even candidates, observing the actual descriptor pointer and queue delta. Check the final $5C versus $5E priority plus independent $60. Run the stage-nine wait, release and non-nine bypass. The pilot path appends no menu tail. Seed cursor $F8 with weapon $02. The first of six changed commands ends the list at zero. Character and flag requests may then overwrite earlier commands at the start of the queue.",
+    "NativePauseMenu invokes TrySelectWeapon with a managed slot and can retain foreign weapons. VileMkII.Precache loads the rider and vehicle banks separately. These choices do not validate which player transfers are repeated on a stage-nine pilot handoff or whether a repeated weapon selection costs the same work.",
+    "The $14 candidate has a directory entry even though the menu clears its usual availability flag during opening. No live reachability, transfer completion or in-game saturation frequency is inferred from these CPU tests."
+  ]
+}

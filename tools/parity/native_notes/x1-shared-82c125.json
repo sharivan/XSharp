@@ -1,0 +1,422 @@
+{
+  "id": "x1-shared-82c125",
+  "game": "X1",
+  "title": "Linked head, four eight-tick turning arcs and a signed half-step",
+  "summary": "X1 USA v1.0, $82:C125 at headerless file offset $014125. Action four chooses one of four 16-byte rows or returns to pursuit without turning. The initial vector is loaded on setup and used for seven moves. The next fourteen vectors last eight moves each. A high-bit terminator changes orientation and schedules pursuit without another move. Without a terrain interruption, that gives 119 integrations in 120 post-setup visits.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-event-12.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_bank82_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "82BE13",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked head $23, active lifecycle in x1-event-14. D is the regular actor, DBR $86, binary mode, M8 and X8.",
+      "notes": {
+        "82BE13": "Even byte offset, not an ordinal.",
+        "82BE15": "The selected action returns to $82:BE18 before terrain and movement history."
+      }
+    },
+    {
+      "at": "82C125",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Turning action.",
+      "notes": {
+        "82C127": "Zero latch enters setup.",
+        "82C129": "Byte countdown even though action two used a word here.",
+        "82C12B": "Nonzero continues the current rate.",
+        "82C12F": "Reload eight and select the next byte.",
+        "82C135": "Return Z set for a valid vector. A high-bit sentinel returns Z clear.",
+        "82C13A": "SEP leaves Z unchanged. Valid vectors move immediately.",
+        "82C13E": "A terminator selects action two.",
+        "82C144": "Toggle orientation bit six.",
+        "82C14A": "Restore pose zero without moving."
+      }
+    },
+    {
+      "at": "82C14F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal turn tick.",
+      "notes": {
+        "82C14F": "Integrate signed rates without acceleration.",
+        "82C153": "Advance the pose."
+      }
+    },
+    {
+      "at": "82C158",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initial side check.",
+      "notes": {
+        "82C158": "Mark setup complete.",
+        "82C15C": "Default orientation toward the right, including an X tie.",
+        "82C165": "Strictly left player changes target to zero.",
+        "82C169": "A different target enters arc selection immediately.",
+        "82C16E": "For the same direction try the opposite orientation.",
+        "82C173": "STZ preserves Z from the force marker load.",
+        "82C175": "An earlier boundary violation can force this turn.",
+        "82C179": "Otherwise choose pursuit without an arc."
+      }
+    },
+    {
+      "at": "82C17E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Arc row selection.",
+      "notes": {
+        "82C182": "Only the low seven parameter bits matter.",
+        "82C187": "Lower Y threshold for the parameter.",
+        "82C18D": "Second threshold.",
+        "82C195": "Test the entire HP byte, including any high flag.",
+        "82C19B": "Below 36 keeps both thresholds.",
+        "82C19D": "Otherwise replace the second with $7F00.",
+        "82C1A7": "Right target starts in row zero. Left target starts at byte 32.",
+        "82C1B0": "A player strictly below the head skips this first test.",
+        "82C1B5": "Below the first threshold also skips it.",
+        "82C1BC": "Select the adjacent row sixteen bytes later."
+      }
+    },
+    {
+      "at": "82C1C0",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Fallback and first rate.",
+      "notes": {
+        "82C1C1": "Row zero can still take its neighbor.",
+        "82C1C5": "Only row offsets zero and 32 need the second test. A is still the head's integer Y for those cases.",
+        "82C1CA": "Y at or beyond the second threshold adds sixteen.",
+        "82C1CC": "Save the row start.",
+        "82C1CE": "Load the initial vector without integrating it.",
+        "82C1D5": "Arm eight.",
+        "82C1D9": "Initialize pose zero."
+      }
+    },
+    {
+      "at": "82C255",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Short helper, M16 and X8.",
+      "notes": {
+        "82C255": "Byte index.",
+        "82C257": "Read a word even at the final byte of the fourth row.",
+        "82C25A": "Discard the overlapping high byte.",
+        "82C260": "High bit terminates without changing stored velocities.",
+        "82C262": "Four bytes per signed vector.",
+        "82C265": "Rightward word.",
+        "82C269": "CLC preserved N. Copy the sign to carry before rotating.",
+        "82C26C": "Arithmetic right shift, rounding a negative odd value down.",
+        "82C26F": "Upward word.",
+        "82C276": "The same signed halving.",
+        "82C279": "Return Z set for a valid pair."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $30 at $AF:BAB9",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:BAEF. Initial duration 12, marker $00 and image $00.",
+      "refs": [
+        "82C14A",
+        "82C1D9"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte.",
+      "refs": [
+        "82BE13",
+        "82C13E",
+        "82C179"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Setup latch.",
+      "refs": [
+        "82C125",
+        "82C140",
+        "82C158",
+        "82C17B"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer head X.",
+      "refs": [
+        "82C161"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer head Y.",
+      "refs": [
+        "82C1AB"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Room parameter.",
+      "refs": [
+        "82C180"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Rightward subpixel rate.",
+      "refs": [
+        "82C26D"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward subpixel rate.",
+      "refs": [
+        "82C277"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Whole HP byte for the threshold test.",
+      "refs": [
+        "82C193"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation bit six.",
+      "refs": [
+        "82C142",
+        "82C146",
+        "82C167"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Current vector countdown.",
+      "refs": [
+        "82C129",
+        "82C12F",
+        "82C1D5"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Byte index across the four rows.",
+      "refs": [
+        "82C131",
+        "82C1CC",
+        "82C255"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Force marker consumed on the same-side path.",
+      "refs": [
+        "82C171",
+        "82C173"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X, unsigned integer.",
+      "refs": [
+        "82C15E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player Y, unsigned integer.",
+      "refs": [
+        "82C1AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "First threshold.",
+      "refs": [
+        "82C18A",
+        "82C1B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Second threshold, subject to HP replacement.",
+      "refs": [
+        "82C190",
+        "82C1A0",
+        "82C1C7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BEA3",
+      "width": 2,
+      "bank": "82",
+      "target": "82C125",
+      "use": "82BE15",
+      "meaning": "Action 4."
+    },
+    {
+      "at": "82C136",
+      "width": 2,
+      "bank": "82",
+      "target": "82C255",
+      "use": "82C135",
+      "meaning": "Return Z set for a valid vector. A high-bit sentinel returns Z clear."
+    },
+    {
+      "at": "82C14B",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C14A",
+      "meaning": "Restore pose zero without moving."
+    },
+    {
+      "at": "82C150",
+      "width": 3,
+      "target": "82820A",
+      "use": "82C14F",
+      "meaning": "Integrate signed rates without acceleration."
+    },
+    {
+      "at": "82C154",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82C153",
+      "meaning": "Advance the pose."
+    },
+    {
+      "at": "82C1CF",
+      "width": 2,
+      "bank": "82",
+      "target": "82C255",
+      "use": "82C1CE",
+      "meaning": "Load the initial vector without integrating it."
+    },
+    {
+      "at": "82C1DA",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C1D9",
+      "meaning": "Initialize pose zero."
+    },
+    {
+      "at": "AFA090",
+      "width": 3,
+      "target": "AFBAB9",
+      "use": "82C14A",
+      "meaning": "Group $30. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Isolate all four arc choices starting at (6400,640). The two right targets move +216 horizontal subpixels over the turn, the left targets -280. A forced same-side turn at Y 576 and HP 35 chooses row 48, while HP 36 selects row 32. The original parameter-one stage fixture turns from visit 265 to 385 inclusive. The parameter-zero fixture instead reaches the floor before its sentinel and selects action six.",
+    "No dedicated implementation of this stage 01 linked head was found in the reviewed level paths. The asymmetric result comes from signed halving of odd components and the shortened first vector. Independent rounding toward zero or spending eight steps on the first vector changes the endpoint and movement history.",
+    "The complete arc fixtures stop at the action return before terrain and player contact. The two original placements retain terrain, with the camera center held at the placement. No full encounter, damage chronology, follower rendering or cross-title equivalence is asserted."
+  ],
+  "dataReads": [
+    {
+      "at": "86CCB6",
+      "use": "82C187",
+      "count": 2,
+      "stride": 2,
+      "meaning": "First Y thresholds 512 and 928."
+    },
+    {
+      "at": "86CCBA",
+      "use": "82C18D",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Second Y thresholds 576 and 1120 before the HP substitution."
+    },
+    {
+      "at": "86CC62",
+      "use": "82C257",
+      "count": 64,
+      "stride": 1,
+      "meaning": "Four rows with fifteen direction bytes and one $FF terminator each. Overlapping word loads also read $86:CCA2. That byte is not another direction."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "82C265",
+        "82C26F"
+      ],
+      "count": 8,
+      "stride": 4,
+      "meaning": "Vector indices 0 through 7. The four turn rows omit headings eight and 24."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "82C265",
+        "82C26F"
+      ],
+      "count": 15,
+      "stride": 4,
+      "meaning": "Vector indices 9 through 23. The four turn rows omit headings eight and 24.",
+      "firstIndex": 36
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "82C265",
+        "82C26F"
+      ],
+      "count": 7,
+      "stride": 4,
+      "meaning": "Vector indices 25 through 31. The four turn rows omit headings eight and 24.",
+      "firstIndex": 100
+    }
+  ]
+}

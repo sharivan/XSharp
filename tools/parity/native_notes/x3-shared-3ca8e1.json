@@ -1,0 +1,543 @@
+{
+  "id": "x3-shared-3ca8e1",
+  "game": "X3",
+  "title": "Hell Crusher consumes the launch marker even when all eight projectile records are occupied",
+  "summary": "$3C:A8E1 (headerless file offset $1E28E1). The loaded-room cases separate a failed projectile request from a successful drill that later cannot acquire a link. In the first horizontal or vertical attack, freeing a slot immediately after a refused launch produced neither a retry nor a normal return during 640 visits. If only the second, raised horizontal launch fails, the vertical drill and tracks still carry the body through the cycle. The arm remains extended. DBR=$06, binary mode and eight-bit A and indexes apply at both call sites. D=$0D58 for the arm with Y=0 or $0D18 for the body with Y=1 in these fixtures.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-shared-3ca2da.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-39b4d5.md",
+    "docs/parity/native-code/x3/x3-shared-3ca9db.md",
+    "docs/parity/native-code/x3/x3-actor-25.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherArt.cs",
+    "XSharp.Tests/X3HellCrusherTests.cs",
+    "tools/parity/test_x3_hell_crusher.py"
+  ],
+  "blocks": [
+    {
+      "at": "3CA8E1",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Axis-independent reservation followed by the success-only writes.",
+      "notes": {
+        "3CA8E1": "Widen indexes. The input Y is a byte axis.",
+        "3CA8E7": "Z clear skips all slot initialization and both link stores. Carry is not the test.",
+        "3CA8E9": "On success increment the low byte of the vacant word.",
+        "3CA8EE": "Only the success path requests ID $2F.",
+        "3CA906": "Twice the incoming axis becomes the projectile initializer offset.",
+        "3CA90A": "Four times the axis selects two muzzle words in bank six.",
+        "3CA913": "Write integer coordinates only.",
+        "3CA921": "Copy the body link.",
+        "3CA928": "Publish the horizontal slot address."
+      }
+    },
+    {
+      "at": "3CA92E",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Vertical success and shared success result.",
+      "notes": {
+        "3CA92F": "Publish the vertical slot address.",
+        "3CA933": "The horizontal store joins here.",
+        "3CA935": "Z set on success."
+      }
+    },
+    {
+      "at": "3CA937",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Failure join.",
+      "notes": {
+        "3CA937": "Failure enters M8 X16. Success has already selected X8. SEP truncates X and Y without changing NZ.",
+        "3CA939": "On failure B:A=$1501, X=$18 and Y remains the axis. No write here to the completion signal."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Projectile allocation at $02:D8DE, file $0158DE.",
+      "notes": {
+        "02D8DE": "Always switch to word widths.",
+        "02D8E3": "A zero word is required, so even status zero with a nonzero high byte is occupied.",
+        "02D8EA": "Records are $40 bytes apart.",
+        "02D8EE": "After the eighth failure X=$1518 and C is set by equality.",
+        "02D8F5": "Only the low byte changes. A=1, B=$15, Z=N=V=0 in the measured failures."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Positive control.",
+      "notes": {
+        "02D8FC": "Seed +$28 with three in the first free slot.",
+        "02D8FF": "Explicitly set Z, leave X16."
+      }
+    },
+    {
+      "at": "00DC59",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Projectiles run before the independent enemy sweep.",
+      "notes": {
+        "00DC61": "The dispatcher reads only the low status byte. The controlled $0100 reservations occupy the allocator but execute no dummy controller.",
+        "00DC65": "A newly accepted drill runs here on the following visit.",
+        "00DC73": "Same exclusive end as the allocator."
+      }
+    },
+    {
+      "at": "3CA44D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Arm dispatch.",
+      "notes": {
+        "3CA44F": "Use raw +$35 to select a handler in program bank $3C.",
+        "3CA452": "Always advance the arm script after the handler, including a failed request and the wait state."
+      }
+    },
+    {
+      "at": "3CA45D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Horizontal marker and return.",
+      "notes": {
+        "3CA45F": "Zero returns, negative switches to the wait pose. A positive marker attempts one allocation.",
+        "3CA465": "Y zero selects the side drill.",
+        "3CA468": "Overwrite A on either result. Command $34 follows the attempt."
+      }
+    },
+    {
+      "at": "3CA46F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Next negative marker.",
+      "notes": {
+        "3CA471": "Switch to wait substep two even without a drill.",
+        "3CA475": "Selector seven will advance once in this pass."
+      }
+    },
+    {
+      "at": "3CA47A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Arm wait.",
+      "notes": {
+        "3CA480": "Neither one nor three nor five nor four substitutes for two.",
+        "3CA48A": "Only the equal branch leaves the wait."
+      }
+    },
+    {
+      "at": "3CA2CD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Ordinary horizontal body wait.",
+      "notes": {
+        "3CA2D1": "With signal one this returns without changing body action six or the idle countdown."
+      }
+    },
+    {
+      "at": "3CA2DA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Vertical dispatch.",
+      "notes": {
+        "3CA2DA": "Action eight uses its own +$35 table."
+      }
+    },
+    {
+      "at": "3CA2EE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Vertical marker and return.",
+      "notes": {
+        "3CA2F2": "Only one requests a launch here. Other nonzero markers choose the wait selector.",
+        "3CA2F8": "Command $34 precedes this attempt.",
+        "3CA2FE": "Y one selects the vertical drill.",
+        "3CA301": "Ignore the allocator result and advance the current script."
+      }
+    },
+    {
+      "at": "3CA303",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Vertical wait setup.",
+      "notes": {
+        "3CA305": "Select step two even when the vertical pointer is still zero.",
+        "3CA309": "Install selector two.",
+        "3CA30D": "Advance once before the next dispatch."
+      }
+    },
+    {
+      "at": "3CA312",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Vertical wait.",
+      "notes": {
+        "3CA318": "When the signal differs from two, exit without advancing script or counters.",
+        "3CA31F": "Only equality arms the lift at 304 upward."
+      }
+    },
+    {
+      "at": "3CA5AB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Raised exception, final track alignment.",
+      "notes": {
+        "3CA5B4": "Tracks return to the attached state.",
+        "3CA5B8": "This writer can produce five without a side drill."
+      }
+    },
+    {
+      "at": "3CA355",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Raised exception, body step six.",
+      "notes": {
+        "3CA359": "Only the body consumes five as the instruction to lower.",
+        "3CA365": "Reverse Y velocity and advance to step eight."
+      }
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Pose countdown.",
+      "notes": {
+        "04B94E": "Count down only on a call to this service.",
+        "04B95A": "Increment the script cursor by three.",
+        "04B95F": "A positive old marker goes directly to the next row. A negative one takes the relative word.",
+        "04B963": "The wait row has displacement -3 at its successor, selecting itself."
+      }
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Script installation and shared row reader.",
+      "notes": {
+        "04B96E": "Both launchers use set $B5.",
+        "04B97C": "The three-byte record at $3F:821F points to $3F:AEC6.",
+        "04B994": "Read a word offset at twice the selector.",
+        "04B996": "Selectors 1,2,6,7 reach $AEED, $AF0D, $AF3C, $AF4D.",
+        "04B99E": "Install duration.",
+        "04B9A4": "Install the marker tested on the next actor dispatch.",
+        "04B9A9": "Install the image byte.",
+        "04B9AD": "Set bit seven after storing the image.",
+        "04B9B0": "Restore the caller widths and flags."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return.",
+      "notes": {
+        "04B9B1": "The calls from these handlers use byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation requires both bytes zero. The projectile dispatcher reads only the first byte.",
+      "refs": [
+        "02D8E3",
+        "00DC61",
+        "3CA8E9"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Seed written only on a successful scan.",
+      "refs": [
+        "02D8FC"
+      ]
+    },
+    {
+      "base": "Arm or body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. The launch row has duration one and marker one on both axes.",
+      "refs": [
+        "3CA45D",
+        "3CA2EE",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Arm or body",
+      "offset": "+$13",
+      "size": 3,
+      "meaning": "Duration byte and current script row pointer.",
+      "refs": [
+        "04B94E",
+        "04B958",
+        "04B998",
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Arm or body",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image index in the low seven bits, with bit seven set on a row load.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Arm or body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Separate substeps. Both enter two when the marker changes even if the preceding request failed.",
+      "refs": [
+        "3CA44D",
+        "3CA471",
+        "3CA2DA",
+        "3CA305"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Idle delay. A nonzero horizontal signal skips the write of one.",
+      "refs": [
+        "3CA2D7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Completion and coordination signal. The failure branch performs no write.",
+      "refs": [
+        "3CA47A",
+        "3CA312",
+        "3CA355",
+        "3CA5B8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDC0",
+      "size": 4,
+      "meaning": "Two nullable words for horizontal and vertical slots, preserved on failure.",
+      "refs": [
+        "3CA928",
+        "3CA92F",
+        "3CA8E7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA457",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA45D",
+      "use": "3CA44F",
+      "meaning": "Marker check."
+    },
+    {
+      "at": "3CA459",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA47A",
+      "use": "3CA44F",
+      "meaning": "Wait for signal two."
+    },
+    {
+      "at": "3CA45B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA493",
+      "use": "3CA44F",
+      "meaning": "Retract and await track acknowledgment."
+    },
+    {
+      "at": "3CA2E0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA2EE",
+      "use": "3CA2DC",
+      "meaning": "Step zero checks the launch marker."
+    },
+    {
+      "at": "3CA2E2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA312",
+      "use": "3CA2DC",
+      "meaning": "Step two waits without advancing the script."
+    },
+    {
+      "at": "3F821F",
+      "width": 3,
+      "target": "3FAEC6",
+      "use": "04B97C",
+      "meaning": "Set $B5 pose table."
+    },
+    {
+      "at": "3CA8E4",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3CA8E3",
+      "meaning": "Eight-slot allocator."
+    },
+    {
+      "at": "00DC66",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCA9",
+      "use": "00DC65",
+      "meaning": "Projectile dispatcher."
+    },
+    {
+      "at": "3CA453",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CA452",
+      "meaning": "Advance after arm substep."
+    },
+    {
+      "at": "3CA466",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8E1",
+      "use": "3CA465",
+      "meaning": "Horizontal request."
+    },
+    {
+      "at": "3CA46B",
+      "width": 3,
+      "target": "01802B",
+      "use": "3CA46A",
+      "meaning": "Post-request command."
+    },
+    {
+      "at": "3CA476",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CA475",
+      "meaning": "Install selector seven."
+    },
+    {
+      "at": "3CA485",
+      "width": 3,
+      "target": "01802B",
+      "use": "3CA484",
+      "meaning": "Return command."
+    },
+    {
+      "at": "3CA48F",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CA48E",
+      "meaning": "Install selector eight."
+    },
+    {
+      "at": "3CA2F9",
+      "width": 3,
+      "target": "01802B",
+      "use": "3CA2F8",
+      "meaning": "Pre-request command."
+    },
+    {
+      "at": "3CA2FF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8E1",
+      "use": "3CA2FE",
+      "meaning": "Vertical request."
+    },
+    {
+      "at": "3CA30A",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CA309",
+      "meaning": "Install selector two."
+    },
+    {
+      "at": "3CA30E",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CA30D",
+      "meaning": "Advance after marker test."
+    },
+    {
+      "at": "3CA5AC",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "3CA5AB",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "3CA5B0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA70E",
+      "use": "3CA5AF",
+      "meaning": "Compare track X with body."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_drill_capacity.py uses the stage 7 marker at $3C:EB77 and both loaded layers from test_x3_hell_crusher.py. Supply task completion, run 167 enemy sweeps, set body +$39=1, clear $1E89 and allow all 40 effects. Camera (4096,1280). Visit one expires idle. Set $09CB and $09CC to each visit modulo 256, clear $09D3 and run $00:DC59, $00:DCC0, $00:DB07. Reserve $1318 through $14D8 by writing $0100 to each heading word. Single-request checks with $0001 or $0241 instead also preserve the old links and signal. On all three failed launches, $3C:A8E7 sees B:A=$1501 X=$1518 P=$21. The caller resumes at $3C:A468 or $3C:A301 with X=$18 and P=$31.",
+    "Full bank. For the ordinary horizontal and vertical attacks independently, keep all slots reserved through 640 or clear $14D8 before the next projectile sweep after the failed request. In both versions only one request occurs, both links stay zero and body +$39 stays zero. Body (4239.25,1424) and arm (4237,1424) remain stationary. Compare marker, duration and low-seven-bit image in that order below. The fixture omits unrelated enemies, player updates, damage, camera and hardware. It establishes bounded waits in this setup. An interrupted actor or an unrelated writer of the signal can change the outcome.",
+    "Player (4160,1415). Arm selector six reaches row $3F:AF45 on 19 with ($01,$01,$0F). The failed launch on 20 advances to $AF48 ($80,$05,$0F). Visit 21 installs selector seven $AF4D ($80,$FE,$10), arm action/substep (2,2). The counter reloads $FF on 275 and 530 without changing the row. Body action six and signal one persist. Freeing the last slot before the actor sweep on 20 instead creates the horizontal drill at (4222,1435).",
+    "Player (4160,1350). Body selector one reaches $3F:AF05 on 33 with ($01,$01,$09). The failed launch on 34 advances to $AF08 ($80,$03,$09). Visit 35 installs selector two $AF0D ($80,$FE,$0A). Body action/substep (8,2) and signal zero persist. Unlike the arm wait, +$13 stays $FE. Freeing the last slot before the actor sweep on 34 creates the vertical drill at (4220,1374).",
+    "One initial vacancy. At player Y=1350 allow only $1318. The vertical launch on 34 succeeds. On 136 the raised arm at (4237,1361) fails to launch while the body is at (4239.25,1360.875). The earlier body pass updates the existing top drill palette at $1329. Signal three and the vertical pointer survive. Visit 137 shows arm image $10 and marker $80. Track alignment writes five on 459, which enables lowering on 460. The vertical return clears the top pointer and signals four on 583. The body enters idle on 616 while the arm still waits at (4237,1361) in (2,2). Opening $14D8 before the launch on 136 instead spawns at (4222,1372).",
+    "XSharp. In the reviewed HellCrusher.Launch source, the failure branch calls Signal(vertical), setting horizontalReady or verticalReady immediately. On the matched request this is the first discrepancy in failure handling on 20, 34 or 136. Native code returns with Z clear and no completion write. AdvanceArm can then begin retraction in the managed path. Compare the next pose as well as the body result, because a normal return to idle on 616 can conceal the raised-arm discrepancy. This is a source comparison, not a replay of the Windows build."
+  ],
+  "dataReads": [
+    {
+      "at": "06C4C4",
+      "uses": [
+        "3CA910",
+        "3CA919"
+      ],
+      "count": 2,
+      "stride": 4,
+      "meaning": "Signed word pairs (-15,11) from the arm and (-19,-50) from the body."
+    },
+    {
+      "at": "3F8000",
+      "firstIndex": 543,
+      "uses": [
+        "04B97C",
+        "04B984"
+      ],
+      "count": 1,
+      "stride": 3,
+      "meaning": "Set $B5, low word and bank."
+    }
+  ]
+}

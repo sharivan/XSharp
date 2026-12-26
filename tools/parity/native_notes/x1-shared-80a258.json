@@ -1,0 +1,443 @@
+{
+  "id": "x1-shared-80a258",
+  "game": "X1",
+  "title": "Moving scene record and the four random draws after each successful allocation",
+  "summary": "X1 USA v1.0, $80:A258 at headerless file offset $002258. The second companion submits a pointer to $0E68 before moving, then samples its updated integer position for new small records. With the transient clear, 720 updates move it from (112,112) to (89.5,202). A 60-visit stationary period follows. Only clock residues zero modulo four attempt allocation. Only a successful reservation consumes four random draws and emits a command. The next main-loop call scans the same pool immediately.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-actor-08.md",
+    "docs/parity/native-code/x1/x1-actor-death-rogumer-cannon.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "XSharp/Engine/Entities/Effects/X1SmallExplosionEffect.cs",
+    "XSharp.Tests/X1ExplosionSlotTests.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A051",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One of the five short calls in x1-shared-80891b. The outer dispatcher and its companions are in program bank $80.",
+      "notes": {
+        "80A051": "After the first record and immediately before $80:A2CD."
+      }
+    },
+    {
+      "at": "80A258",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 dispatch under DBR $86. Binary arithmetic. The preceding D = $1428 is discarded.",
+      "notes": {
+        "80A25B": "D = $0E68 throughout this routine.",
+        "80A25C": "Byte offset at $0E69.",
+        "80A25E": "Jump to one of four handlers. No active byte or range check."
+      }
+    },
+    {
+      "at": "80A269",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Setup, counted as visit one.",
+      "notes": {
+        "80A26B": "Choose motion on the following visit.",
+        "80A26F": "Display attributes $2B.",
+        "80A275": "Pose group $AD.",
+        "80A279": "Selector seven starts on a negative marker. There is no animation tick here.",
+        "80A27F": "Queue displacement four means $09E0 with count $EA.",
+        "80A286": "Integer X starts at 112. The fraction comes from the transient reset.",
+        "80A28B": "Same integer Y.",
+        "80A290": "Horizontal 8.8 step $FFF8, minus 8/256 pixel.",
+        "80A295": "Vertical 8.8 step $FFE0, subtracted to move down 32/256 pixel.",
+        "80A29A": "720 updates use the word at +$0C.",
+        "80A29E": "Test and submit the initial position once."
+      }
+    },
+    {
+      "at": "80A2A3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Motion. Gate the pointer at the pre-move origin. The consumer can see the later coordinates.",
+      "notes": {
+        "80A2A3": "Visibility rejection does not suppress movement or child creation.",
+        "80A2A7": "Add X velocity and subtract Y velocity at 16.8 precision.",
+        "80A2AD": "Spend one full word count.",
+        "80A2B1": "SEP retained the word decrement's Z flag.",
+        "80A2B5": "At zero enter phase four.",
+        "80A2B9": "Only the low byte becomes 60. The high byte is already zero.",
+        "80A2BB": "Even the final moving visit may create a child."
+      }
+    },
+    {
+      "at": "80A2BF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary phase four.",
+      "notes": {
+        "80A2BF": "Continue submitting for 60 visits.",
+        "80A2C3": "Byte countdown, no motion or child creation.",
+        "80A2C9": "Switch to the terminal handler on visit 781 with uninterrupted updates."
+      }
+    },
+    {
+      "at": "80A2CC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six.",
+      "notes": {
+        "80A2CC": "Idle with D = $0E68, M8/X8 and N/Z clear from the index load. No general register result is consumed."
+      }
+    },
+    {
+      "at": "80A316",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Local producer at file offset $002316. The existing x1-actor-death-rogumer-cannon listing describes the shared vacancy search.",
+      "notes": {
+        "80A319": "Gate by the low two bits of the scheduler counter.",
+        "80A31B": "Skip allocation on three residues.",
+        "80A31D": "Search the first zero word at $1928 + 32*n for n = 0..30. Returns M8/X16. Z set on success.",
+        "80A321": "A full pool skips all four draws and the command. The exit resets index width."
+      }
+    },
+    {
+      "at": "80A323",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Successful allocation. X is the absolute low-WRAM address of the selected record. D remains the moving parent.",
+      "notes": {
+        "80A323": "Increment only the low activity byte, leaving child phase zero.",
+        "80A326": "First draw.",
+        "80A32D": "Keep twice its low bit in absolute scratch.",
+        "80A335": "Six times the bit gives selector zero or six.",
+        "80A33A": "Second draw. Use five low bits from the result.",
+        "80A346": "Parent integer Y minus 0..31 modulo 65536.",
+        "80A348": "Do not touch the retained fractional byte.",
+        "80A34B": "Third draw.",
+        "80A352": "Magnitude bits 1..5. Bit zero enters C.",
+        "80A353": "Even leaves the offset positive. Odd negates it. Magnitude zero has two encodings.",
+        "80A35A": "Add to the parent's updated integer X.",
+        "80A35F": "Truncate X after both word writes.",
+        "80A361": "Fourth draw.",
+        "80A368": "Command in $93..$96.",
+        "80A36A": "Issue once with parameter zero.",
+        "80A36E": "M8/X8 on all exits. The command path can leave N/Z from its restored index. No caller branches on the result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Local phase 0, 2, 4, 6.",
+      "refs": [
+        "80A25C",
+        "80A26B",
+        "80A2B5",
+        "80A2C9"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal 16.8 position. Only the integer word is sampled by the child.",
+      "refs": [
+        "80A286",
+        "80A2A7",
+        "80A35A"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical 16.8 position, low byte first.",
+      "refs": [
+        "80A28B",
+        "80A2A7",
+        "80A346"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Motion count, then a byte timer in the same storage.",
+      "refs": [
+        "80A29A",
+        "80A2AD",
+        "80A2B9",
+        "80A2C3"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue displacement four.",
+      "refs": [
+        "80A27F",
+        "80A29E"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group.",
+      "refs": [
+        "80A275",
+        "80A279"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed.",
+      "refs": [
+        "80A290",
+        "80A2A7"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed.",
+      "refs": [
+        "80A295",
+        "80A2A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9B",
+      "size": 1,
+      "meaning": "One attempt per admitted movement visit. Clock zero is eligible.",
+      "refs": [
+        "80A316",
+        "80A319"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared generator state. Each draw updates the high byte to the high byte of three times the old word modulo 65536, then adds that high byte to the old low byte modulo 256. That sum supplies the sampled low bits.",
+      "refs": [
+        "80A326",
+        "80A33A",
+        "80A34B",
+        "80A361"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch holding two times the first sampled bit.",
+      "refs": [
+        "80A32D",
+        "80A332"
+      ]
+    },
+    {
+      "base": "Child at X16",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and phase word. Success reserves the slot by setting the low byte to one.",
+      "refs": [
+        "80A323"
+      ]
+    },
+    {
+      "base": "Child at X16",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X.",
+      "refs": [
+        "80A35C"
+      ]
+    },
+    {
+      "base": "Child at X16",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y.",
+      "refs": [
+        "80A348"
+      ]
+    },
+    {
+      "base": "Child at X16",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pose selector zero or six, consumed in the scene-specific pool scan.",
+      "refs": [
+        "80A335"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:E933. Initial duration 16, marker $80 and image $20.",
+      "refs": [
+        "80A279"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A052",
+      "width": 2,
+      "bank": "80",
+      "target": "80A258",
+      "use": "80A051",
+      "meaning": "Call the companion."
+    },
+    {
+      "at": "80A261",
+      "width": 2,
+      "bank": "80",
+      "target": "80A269",
+      "use": "80A25E",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80A263",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2A3",
+      "use": "80A25E",
+      "meaning": "Offset $02. Movement."
+    },
+    {
+      "at": "80A265",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2BF",
+      "use": "80A25E",
+      "meaning": "Offset $04. Hold."
+    },
+    {
+      "at": "80A267",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2CC",
+      "use": "80A25E",
+      "meaning": "Offset $06. Idle."
+    },
+    {
+      "at": "80A27A",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A279",
+      "meaning": "Choose pose."
+    },
+    {
+      "at": "80A29F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A29E",
+      "meaning": "Initial pointer."
+    },
+    {
+      "at": "80A2A4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A2A3",
+      "meaning": "Pre-move pointer."
+    },
+    {
+      "at": "80A2A8",
+      "width": 3,
+      "target": "82820A",
+      "use": "80A2A7",
+      "meaning": "Two-axis motion."
+    },
+    {
+      "at": "80A2BC",
+      "width": 2,
+      "bank": "80",
+      "target": "80A316",
+      "use": "80A2BB",
+      "meaning": "Attempt allocation."
+    },
+    {
+      "at": "80A2C0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A2BF",
+      "meaning": "Stationary pointer."
+    },
+    {
+      "at": "80A31E",
+      "width": 3,
+      "target": "8282D3",
+      "use": "80A31D",
+      "meaning": "Find vacancy."
+    },
+    {
+      "at": "80A327",
+      "width": 3,
+      "target": "849086",
+      "use": "80A326",
+      "meaning": "Selector draw."
+    },
+    {
+      "at": "80A33B",
+      "width": 3,
+      "target": "849086",
+      "use": "80A33A",
+      "meaning": "Vertical draw."
+    },
+    {
+      "at": "80A34C",
+      "width": 3,
+      "target": "849086",
+      "use": "80A34B",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "80A362",
+      "width": 3,
+      "target": "849086",
+      "use": "80A361",
+      "meaning": "Command draw."
+    },
+    {
+      "at": "80A36B",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A36A",
+      "meaning": "Zero-parameter command."
+    },
+    {
+      "at": "AFA207",
+      "width": 3,
+      "target": "AFE88C",
+      "use": "80A279",
+      "meaning": "Group $AD. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With D = $0E68, integer parent (100,130), clock zero, first slot vacant and generator $1A2B, the four draws produce selector six, child (119,126), command $93 and final state $466C. Repeat with the pool full. Neither generator nor command cursor should advance.",
+    "FindFreeX1SmallEffectSlot supports a 31-slot search before random draws. X1ExplosionSlotTests verifies a separate generic explosion still queues its command on failure. This scene suppresses the command on failure and initializes a different pose group. Keep these allocation contracts separate.",
+    "At one clock increment per uninterrupted update there are 180 eligible movement visits. Measure scheduler omissions and competing allocations before treating that as the number of live spawns. The same algorithm has not been established for X2 or X3."
+  ]
+}

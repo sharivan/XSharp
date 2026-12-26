@@ -1,0 +1,683 @@
+{
+  "id": "x1-shared-83e813",
+  "game": "X1",
+  "title": "Stage 09 Vile armor, camera equality and independent window reservations",
+  "summary": "X1 USA v1.0, $83:E813 at headerless file offset $01E813. The $67/00 event at $85:9E5B starts an encounter at (2864,1422). Normal entry locks player action and writes requested bounds 2688. The active wait compares current camera X to the effective left bound, then attempts a window and two portraits. The sign of the window flag controls release. This links the missing setup, response tail $83:E8B8, pose restart $83:E925 and control release $83:E939 in one dispatch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-66.md",
+    "docs/parity/native-code/x1/x1-actor-3c.md",
+    "docs/parity/native-code/x1/x1-shared-83cbb2.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-shared-88db7e.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "$80:D546 saves the current integer position before this regular-actor lookup. D selects one of fifteen records. M8/X8 and DBR $86.",
+      "notes": {
+        "80D556": "Read actor ID.",
+        "80D558": "ASL selects a 16-bit table entry.",
+        "80D55A": "Read from program bank $80."
+      }
+    },
+    {
+      "at": "80FBCA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selected bridge.",
+      "notes": {
+        "80FBCA": "Call actor $67 with the same D.",
+        "80FBCE": "Return to the regular actor sweep."
+      }
+    },
+    {
+      "at": "83E7E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 at D = $0E68, binary mode, DBR $86. Separate the regular-actor phase from the even action.",
+      "notes": {
+        "83E7E1": "Load primary phase.",
+        "83E7E3": "Jump within program bank $83."
+      }
+    },
+    {
+      "at": "83E7EC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Re-entry tests from x1-actor-66.",
+      "notes": {
+        "83E7EF": "Already three skips every allocation.",
+        "83E7F5": "Only two takes the extra spawn path.",
+        "83E7FC": "Request the left bound.",
+        "83E7FF": "Same right bound.",
+        "83E804": "Try $66/08.",
+        "83E807": "Request $69 through its separate helper.",
+        "83E80B": "Release this slot."
+      }
+    },
+    {
+      "at": "83E80F",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary first visit, also taken for encounter state one.",
+      "notes": {
+        "83E80F": "Initialize the common actor fields.",
+        "83E815": "Set priority value four.",
+        "83E817": "Hold flag four.",
+        "83E819": "Clear facing override.",
+        "83E81F": "Body damage six.",
+        "83E823": "127 HP.",
+        "83E825": "Save recoil baseline.",
+        "83E829": "Receiver row three.",
+        "83E82D": "No recoil.",
+        "83E834": "Use the $86:CF3B descriptor shared by the Intro actor.",
+        "83E836": "Clear recoil speed.",
+        "83E838": "Clear saved motion word.",
+        "83E83D": "Gravity 64, horizontal decrement zero.",
+        "83E842": "Request left 2688.",
+        "83E845": "Request right 2688.",
+        "83E84A": "Player action $1E, step zero, mirror to $0C16.",
+        "83E850": "Camera wait.",
+        "83E852": "Copy $1A to the encounter latch.",
+        "83E855": "Try one actor $66 with parameter eight in the regular pool.",
+        "83E85A": "Tail-call group $52 selector two."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 09 actor $67. M8/X8, DBR $86, binary mode and D at the actor. Return to the response pass in x1-shared-83cbb2.",
+      "notes": {
+        "83E866": "Even action byte. X is a byte offset.",
+        "83E868": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "83E8E2",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initial wait. A match advances the substate before any allocation. A failed attempt is not retried.",
+      "notes": {
+        "83E8E4": "Nonzero goes straight to the sign check.",
+        "83E8E8": "Actual horizontal scroll.",
+        "83E8EB": "Compare the effective bound, even if the requested value differs.",
+        "83E8EE": "Narrow A without disturbing Z.",
+        "83E8F0": "Mismatch waits.",
+        "83E8F4": "Commit substate two.",
+        "83E8F6": "Unlock the encounter latch.",
+        "83E8FE": "Encounter state one skips window, portraits, facing and pose refresh.",
+        "83E902": "First byte argument.",
+        "83E907": "Second argument.",
+        "83E90C": "Third argument.",
+        "83E911": "Fourth argument.",
+        "83E916": "Window selector $11.",
+        "83E919": "Try effect $2A. Only success sets $1F2C bit seven.",
+        "83E91F": "Face the player right regardless of window success.",
+        "83E922": "Ask for portraits in the regular actor pool.",
+        "83E927": "Restart group $52 selector two even after exhausted pools.",
+        "83E92B": "Defer the sign test to the next visit."
+      }
+    },
+    {
+      "at": "83EF00",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Two portrait requests in x1-actor-3c. X16 holds a slot address on success. Y16 walks the parameters backward.",
+      "notes": {
+        "83EF02": "Start at offset one.",
+        "83EF05": "Scan the regular actor pool.",
+        "83EF09": "Stop after the first failure.",
+        "83EF10": "ID $3C.",
+        "83EF13": "Read seven then four from DBR $86.",
+        "83EF16": "Write the variant.",
+        "83EF1A": "Repeat once.",
+        "83EF1C": "Narrow indexes."
+      }
+    },
+    {
+      "at": "83E92C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Closing the window or a skipped allocation.",
+      "notes": {
+        "83E92F": "Only the sign bit keeps waiting.",
+        "83E933": "Publish encounter state one.",
+        "83E936": "Mirror it.",
+        "83E939": "Clear hold flag.",
+        "83E93B": "Release the player before the call.",
+        "83E941": "Observe CPU request $1E at the call boundary.",
+        "83E947": "Commit action zero with reset substate."
+      }
+    },
+    {
+      "at": "83E94A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Window remains busy.",
+      "notes": {
+        "83E94A": "No state change."
+      }
+    },
+    {
+      "at": "83E8B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Every active action rejoins this suffix after recoil in x1-shared-83cbb2.",
+      "notes": {
+        "83E8B2": "Strip the direction bits.",
+        "83E8B4": "Apply current override.",
+        "83E8BB": "Copy player +$87 bit zero into C.",
+        "83E8BC": "Skip body checks on one.",
+        "83E8BE": "Check contact with the player.",
+        "83E8C2": "Run terrain even while the panel is active."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:C632. Initial duration 8, marker $80 and image $00.",
+      "refs": [
+        "83E85A",
+        "83E927"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase.",
+      "refs": [
+        "83E7E1"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "83E850",
+        "83E866"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Wait substate.",
+      "refs": [
+        "83E8E2",
+        "83E8F4"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Presentation flags.",
+      "refs": [
+        "83E8B0",
+        "83E8B6"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal accelerations.",
+      "refs": [
+        "83E83D"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor.",
+      "refs": [
+        "83E834"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body damage.",
+      "refs": [
+        "83E81F"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP.",
+      "refs": [
+        "83E823"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row.",
+      "refs": [
+        "83E829"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Encounter hold flag.",
+      "refs": [
+        "83E817",
+        "83E939"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Recoil state.",
+      "refs": [
+        "83E82D"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing override.",
+      "refs": [
+        "83E819",
+        "83E8B4"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Recoil speed.",
+      "refs": [
+        "83E836"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved motion.",
+      "refs": [
+        "83E838"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "HP baseline.",
+      "refs": [
+        "83E825"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "83E8E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 2,
+      "meaning": "Effective left limit.",
+      "refs": [
+        "83E8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested left.",
+      "refs": [
+        "83E7FC",
+        "83E842"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested right.",
+      "refs": [
+        "83E7FF",
+        "83E845"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Encounter latch.",
+      "refs": [
+        "83E852",
+        "83E8F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Bit seven of the panel flag.",
+      "refs": [
+        "83E92C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter state.",
+      "refs": [
+        "83E7EC",
+        "83E8F9",
+        "83E933"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "State mirror.",
+      "refs": [
+        "83E936"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Player facing.",
+      "refs": [
+        "83E91F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2F",
+      "size": 1,
+      "meaning": "Player body suppression.",
+      "refs": [
+        "83E8B8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Window parameter copied to +$04.",
+      "refs": [
+        "83E902"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Window parameter copied to +$05.",
+      "refs": [
+        "83E907"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Window parameter copied to +$07.",
+      "refs": [
+        "83E90C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 1,
+      "meaning": "Window parameter copied to +$08.",
+      "refs": [
+        "83E911"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Window parameter copied to +$06.",
+      "refs": [
+        "83E916"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F9C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBCA",
+      "use": "80D55A",
+      "meaning": "Actor $67."
+    },
+    {
+      "at": "83E7E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83E7EC",
+      "use": "83E7E3",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83E7E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83E85E",
+      "use": "83E7E3",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "83E7EA",
+      "width": 2,
+      "bank": "83",
+      "target": "83EE51",
+      "use": "83E7E3",
+      "meaning": "Offset $04. Later phase outside this probe."
+    },
+    {
+      "at": "83E832",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF3B",
+      "use": "83E831",
+      "meaning": "Body and terrain descriptor in DBR $86."
+    },
+    {
+      "at": "83E8E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83E8E2",
+      "use": "83E868",
+      "meaning": "Action $1A. Wait for the camera and the window."
+    },
+    {
+      "at": "80FBCB",
+      "width": 3,
+      "target": "83E7E1",
+      "use": "80FBCA",
+      "meaning": "Call actor $67 with the same D."
+    },
+    {
+      "at": "83E805",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF1F",
+      "use": "83E804",
+      "meaning": "Try $66/08."
+    },
+    {
+      "at": "83E808",
+      "width": 3,
+      "target": "88D808",
+      "use": "83E807",
+      "meaning": "Request $69 through its separate helper."
+    },
+    {
+      "at": "83E80C",
+      "width": 3,
+      "target": "828398",
+      "use": "83E80B",
+      "meaning": "Release this slot."
+    },
+    {
+      "at": "83E810",
+      "width": 3,
+      "target": "82827D",
+      "use": "83E80F",
+      "meaning": "Initialize the common actor fields."
+    },
+    {
+      "at": "83E84B",
+      "width": 3,
+      "target": "849FE6",
+      "use": "83E84A",
+      "meaning": "Player action $1E, step zero, mirror to $0C16."
+    },
+    {
+      "at": "83E856",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF1F",
+      "use": "83E855",
+      "meaning": "Try one actor $66 with parameter eight in the regular pool."
+    },
+    {
+      "at": "83E85B",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E85A",
+      "meaning": "Tail-call group $52 selector two."
+    },
+    {
+      "at": "83E91A",
+      "width": 3,
+      "target": "83F74A",
+      "use": "83E919",
+      "meaning": "Try effect $2A. Only success sets $1F2C bit seven."
+    },
+    {
+      "at": "83E923",
+      "width": 2,
+      "bank": "83",
+      "target": "83EF00",
+      "use": "83E922",
+      "meaning": "Ask for portraits in the regular actor pool."
+    },
+    {
+      "at": "83E928",
+      "width": 3,
+      "target": "848F07",
+      "use": "83E927",
+      "meaning": "Restart group $52 selector two even after exhausted pools."
+    },
+    {
+      "at": "83EF06",
+      "width": 3,
+      "target": "828321",
+      "use": "83EF05",
+      "meaning": "Scan the regular actor pool."
+    },
+    {
+      "at": "83E93C",
+      "width": 3,
+      "target": "849FFE",
+      "use": "83E93B",
+      "meaning": "Release the player before the call."
+    },
+    {
+      "at": "83E942",
+      "width": 3,
+      "target": "8087A2",
+      "use": "83E941",
+      "meaning": "Observe CPU request $1E at the call boundary."
+    },
+    {
+      "at": "83E948",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83E947",
+      "meaning": "Commit action zero with reset substate."
+    },
+    {
+      "at": "83E8BF",
+      "width": 3,
+      "target": "849B03",
+      "use": "83E8BE",
+      "meaning": "Check contact with the player."
+    },
+    {
+      "at": "83E8C3",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83E8C2",
+      "meaning": "Run terrain even while the panel is active."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "83E85A",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Event index 48 of stage 09. Camera X 2736 versus effective left 2735 holds. Changing only the latter to 2736 proceeds despite requested 2688. $1F2C changes from five to $85 on successful window creation. Restoring five is sufficient to release the player on the next visit. Bit zero in $0C2F suppresses $84:9B03 but preserves the $84:91BE terrain call.",
+    "The first regular slot goes to $66/08. One more gives only portrait $3C/07 and two more include $3C/04. Exhausting the effect pool still allows both portraits. Exhausting the regular pool still allows a window. State one skips new UI work. State two requests $66/08 and calls $88:D808, while state three releases without either call.",
+    "BaseEngine.AddRideArmorVile instantiates RideArmorVile. Its class has an empty constructor and no state machine. FortressBoss supplies common encounter resources. The checked classes do not expose this per-event camera equality or partial reservation protocol. Compare the stage scheduler before assigning host behavior. The probe supplies camera state and clears the window sign externally, leaving window lifetime, other actor updates and device timing open."
+  ],
+  "dataReads": [
+    {
+      "at": "86D800",
+      "use": "83EF13",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Portrait variants $04 and $07. The higher address is consumed first."
+    }
+  ]
+}

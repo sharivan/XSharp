@@ -1,0 +1,500 @@
+{
+  "id": "x1-shared-83a232",
+  "game": "X1",
+  "title": "Charged Boomerang Cutter, setup and optional trail allocation",
+  "summary": "X1 USA v1.0, $83:A232 at headerless file offset $01A232. Each initialized blade adds one to $0C25. The lead alone submits two pose requests at launch and reserves up to three siblings in quarter-turn order. Every initialized blade then attempts one independent trail allocation. This report connects $83:A232, $83:A25E and $83:A29C around the existing vector and sibling loops in x1-boomerang-cutter. The probe starts after player admission with $0BDD already one.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomerang-cutter.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "XSharp/Engine/NativeBoomerangCutter.cs",
+    "XSharp/Engine/Entities/Effects/X1BoomerangCutterTrail.cs",
+    "tools/parity/test_x1_bank83_weapons.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D44D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal weapon pass at $80:D439, M8/X8 after the position snapshot. D selects one of eight $40-byte slots. DBR $86, binary mode.",
+      "notes": {
+        "80D44D": "Selector $16 doubles to byte offset $2C."
+      }
+    },
+    {
+      "at": "80F74F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local bridge.",
+      "notes": {
+        "80F74F": "Enter the charged cutter with D still selecting the blade."
+      }
+    },
+    {
+      "at": "83A1DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch reused from x1-boomerang-cutter to verify the five state destinations.",
+      "notes": {
+        "83A1DB": "Even primary byte.",
+        "83A1DD": "Both deletion states share $83:A387."
+      }
+    },
+    {
+      "at": "83A1EA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Setup before the ten-visit heading seed at $83:A20A.",
+      "notes": {
+        "83A1EC": "Activate for the next weapon pass.",
+        "83A1EE": "Count a blade on its own setup visit.",
+        "83A1F4": "Keep player bits 4 through 6.",
+        "83A1F6": "Set bits 1 and 2. Bit 6 selects the horizontal direction.",
+        "83A1FA": "Clear the primary interruption field.",
+        "83A200": "Base displacement for the main image.",
+        "83A204": "Use resource index $FF.",
+        "83A208": "Pose group $97. Next seed heading as (offset + 8 right or 24 left) modulo 32."
+      }
+    },
+    {
+      "at": "83A232",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "M16/X8 after setting both velocity words. The initial coordinates have integer precision.",
+      "notes": {
+        "83A232": "Descriptor at $86:C01C.",
+        "83A237": "Bank $85 request directory relative to $ADA7.",
+        "83A23C": "Read player integer X.",
+        "83A23F": "Keep the slot fraction at +$04.",
+        "83A245": "All three X samples start equal.",
+        "83A247": "Read player integer Y.",
+        "83A24A": "Keep the slot fraction at +$07.",
+        "83A250": "All three Y samples start equal.",
+        "83A256": "Load selector zero. The nonzero-offset test at $83:A25C skips both requests and sibling allocation."
+      }
+    },
+    {
+      "at": "83A25E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Zero-offset lead only. These calls build CPU queue records.",
+      "notes": {
+        "83A25E": "Consume the pending main image marker.",
+        "83A264": "Temporarily select the child's displacement.",
+        "83A268": "Save the consumed main marker.",
+        "83A26A": "Child image index is eight higher.",
+        "83A26C": "Arm a second request.",
+        "83A270": "Consume the child marker.",
+        "83A276": "Restore main displacement.",
+        "83A279": "Restore the saved main marker. The loop at $83:A27B then tries offsets 24, 16 and 8 until the first failure."
+      }
+    },
+    {
+      "at": "83A29C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "All blades converge here. X may already be wide after a sibling search. The trail allocator sets both widths itself.",
+      "notes": {
+        "83A29C": "Search $0C98 through $0DF8 by $20. A zero first word returns Z set with M8/X16.",
+        "83A2A0": "Failure skips only the child stores.",
+        "83A2A2": "Claim the effect with positive status.",
+        "83A2A7": "Type three in the $80:F777 directory.",
+        "83A2AC": "Copy orientation.",
+        "83A2B1": "TDC supplies the owner slot address.",
+        "83A2B2": "Word pointer in the trail, independent of DBR."
+      }
+    },
+    {
+      "at": "83A2B5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success enters M16/X16. Failure enters M8/X16. Both narrow immediately.",
+      "notes": {
+        "83A2B5": "Restore byte widths.",
+        "83A2B7": "Submit the blade for camera-relative presentation, even if the trail pool is full."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $97 at $AF:E13A",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:E13E. Initial duration 1, marker $00 and image $00.",
+      "refs": [
+        "83A256"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state.",
+      "refs": [
+        "83A1DB",
+        "83A1EC"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83A23F"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83A24A"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource selector.",
+      "refs": [
+        "83A204"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation and attribute bits.",
+      "refs": [
+        "83A1F8",
+        "83A2AA"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group.",
+      "refs": [
+        "83A208"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image marker. High bit arms a request.",
+      "refs": [
+        "83A266",
+        "83A26E",
+        "83A279"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Main or trail displacement.",
+      "refs": [
+        "83A200",
+        "83A264",
+        "83A276"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor address.",
+      "refs": [
+        "83A235"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Recent integer X.",
+      "refs": [
+        "83A241"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$2A",
+      "size": 2,
+      "meaning": "Middle X.",
+      "refs": [
+        "83A243"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Oldest X.",
+      "refs": [
+        "83A245"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared interruption field.",
+      "refs": [
+        "83A1FA"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Request directory.",
+      "refs": [
+        "83A23A"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Recent Y.",
+      "refs": [
+        "83A24C"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Middle Y.",
+      "refs": [
+        "83A24E"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Oldest Y.",
+      "refs": [
+        "83A250"
+      ]
+    },
+    {
+      "base": "X = free effect slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Effect occupancy.",
+      "refs": [
+        "83A2A2"
+      ]
+    },
+    {
+      "base": "X = free effect slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect type.",
+      "refs": [
+        "83A2A7"
+      ]
+    },
+    {
+      "base": "X = free effect slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Blade pointer.",
+      "refs": [
+        "83A2B2"
+      ]
+    },
+    {
+      "base": "X = free effect slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied attributes.",
+      "refs": [
+        "83A2AC"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C01C",
+      "size": 4,
+      "meaning": "Signed center offsets (0,0) followed by half extents (16,16).",
+      "refs": [
+        "83A232",
+        "83A235"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "83A23C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "83A247"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "83A1F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C25",
+      "size": 1,
+      "meaning": "Initialized charged blades on this path.",
+      "refs": [
+        "83A1EE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F750",
+      "width": 3,
+      "target": "83A1DB",
+      "use": "80F74F",
+      "meaning": "Enter the charged cutter with D still selecting the blade."
+    },
+    {
+      "at": "83A257",
+      "width": 3,
+      "target": "848F07",
+      "use": "83A256",
+      "meaning": "Load selector zero. The nonzero-offset test at $83:A25C skips both requests and sibling allocation."
+    },
+    {
+      "at": "83A25F",
+      "width": 3,
+      "target": "848FCA",
+      "use": "83A25E",
+      "meaning": "Consume the pending main image marker."
+    },
+    {
+      "at": "83A271",
+      "width": 3,
+      "target": "848FCA",
+      "use": "83A270",
+      "meaning": "Consume the child marker."
+    },
+    {
+      "at": "83A29D",
+      "width": 3,
+      "target": "8282ED",
+      "use": "83A29C",
+      "meaning": "Search $0C98 through $0DF8 by $20. A zero first word returns Z set with M8/X16."
+    },
+    {
+      "at": "83A2B8",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A2B7",
+      "meaning": "Submit the blade for camera-relative presentation, even if the trail pool is full."
+    },
+    {
+      "at": "80F6D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F74F",
+      "use": "80D44D",
+      "meaning": "Weapon selector $16."
+    },
+    {
+      "at": "83A1E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83A1EA",
+      "use": "83A1DD",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83A1E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83A2C1",
+      "use": "83A1DD",
+      "meaning": "Offset $02. Motion dispatch."
+    },
+    {
+      "at": "83A1E4",
+      "width": 2,
+      "bank": "83",
+      "target": "83A387",
+      "use": "83A1DD",
+      "meaning": "Offset $04. Remove."
+    },
+    {
+      "at": "83A1E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83A2BB",
+      "use": "83A1DD",
+      "meaning": "Offset $06. Resume and move."
+    },
+    {
+      "at": "83A1E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83A387",
+      "use": "83A1DD",
+      "meaning": "Offset $08. Remove."
+    },
+    {
+      "at": "83A233",
+      "width": 2,
+      "bank": "86",
+      "target": "86C01C",
+      "use": "83A232",
+      "meaning": "Contact descriptor in DBR."
+    },
+    {
+      "at": "83A238",
+      "width": 2,
+      "bank": "85",
+      "target": "85ADA7",
+      "use": "83A237",
+      "meaning": "Transfer directory read under DBR $85 in $84:8FCA."
+    },
+    {
+      "at": "AFA1C5",
+      "width": 3,
+      "target": "AFE13A",
+      "use": "83A256",
+      "meaning": "Group $97. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With all later slots free, the first sweep creates four blades and four child records. The heading offsets are 0, 24, 16 and 8. Setup calls the request helper twice, advancing $00A3 by 32. Running only the lead with one free weapon slot and no free effect slot leaves $0BDD at two and $0C25 at one, with the lead still submitted.",
+    "NativeBoomerangCutter.FireCutter uses the same offset order and optional eight-slot pool. SpawnCutterTrail uses a separate twelve-slot pool. The managed loop creates siblings together, while native activation depends on their slot positions in the current sweep. With the lead in slot one and slot zero free, the first sweep leaves $0BDD at four and $0C25 at three. The earlier sibling at $1228 initializes on the second sweep with timer ten, one visit behind all other blades.",
+    "The pending request queue starts empty. DMA, prior admission and wall direction selection are outside this test. The counter name describes only the observed path. Other weapons also use $0C25."
+  ]
+}

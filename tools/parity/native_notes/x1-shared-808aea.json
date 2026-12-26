@@ -1,0 +1,864 @@
+{
+  "id": "x1-shared-808aea",
+  "game": "X1",
+  "title": "Seven-byte transfer parser and the exact bank-end exception",
+  "summary": "X1 USA v1.0, $80:8AEA at headerless file offset $000AEA. An even byte count in A, a stream offset in Y and a cleared carry enter this helper. A transfer ending exactly at $10000 remains one command. Only a nonzero overrun returns carry set. The caller can then append a second descriptor starting at $8000 in the next bank, with its VRAM word destination advanced by the rounded-up first half in words. Both the queued path and a separate immediate path use this arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "docs/parity/native-code/x1/x1-shared-80935d.md",
+    "docs/parity/native-code/x1/x1-shared-809390.md",
+    "docs/parity/native-code/x1/x1-shared-808be4.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "EnemyExtractor/PlayerWeaponExtractor.X1WeaponAtlas.cs",
+    "EnemyExtractor/X1CapsuleArtExporter.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "808A7B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call entry in x1-pool-f336-12. The byte index width matters for the immediate operands in the reader.",
+      "notes": {
+        "808A7D": "Save the caller's direct page.",
+        "808A81": "Install D zero.",
+        "808A82": "Use Y as a byte offset, without doubling.",
+        "808A85": "Restore D. The short entry has already forced M8/X8."
+      }
+    },
+    {
+      "at": "808A87",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Queued reader. D zero, DBR $86, X8, binary arithmetic. The prior x1-shared-80935d review stops at the call.",
+      "notes": {
+        "808A89": "Load the stream pointer from the directory with a word read.",
+        "808A8E": "Reset Y to byte zero of this stream.",
+        "808A90": "Start X at the published descriptor end.",
+        "808A92": "Force word A and clear carry before every count.",
+        "808A96": "Only bit zero of the low byte matters. BIT immediate preserves carry.",
+        "808A99": "An odd marker exits without an allocation.",
+        "808A9B": "Even count in A with Y still pointing at the count."
+      }
+    },
+    {
+      "at": "808A9E",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "First descriptor, irrespective of carry.",
+      "notes": {
+        "808AA0": "Byte count of first span.",
+        "808AA5": "Destination is a VRAM word address.",
+        "808AAA": "Source low word.",
+        "808AB1": "Read just the source bank byte.",
+        "808AB6": "VMAIN $80. No instruction since the helper changed carry.",
+        "808AB9": "Carry clear skips the second descriptor."
+      }
+    },
+    {
+      "at": "808ABB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Split continuation.",
+      "notes": {
+        "808ABD": "Advance X by eight. There is no carry check at this increment.",
+        "808AC0": "Clear carry, including on cursor wrap.",
+        "808AC4": "Remaining count.",
+        "808AC9": "Destination following the first span.",
+        "808ACF": "Always restart at $8000.",
+        "808AD6": "Advance the bank modulo 256 without changing carry.",
+        "808ADC": "Same increment mode."
+      }
+    },
+    {
+      "at": "808ADF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common end.",
+      "notes": {
+        "808AE0": "Add eight to the last descriptor start.",
+        "808AE3": "Continue unless this addition wrapped.",
+        "808AE7": "Publish X on either an odd marker or wrap.",
+        "808AE9": "M8/X8. C is clear for marker termination, set for final cursor wrap."
+      }
+    },
+    {
+      "at": "808AEA",
+      "count": 27,
+      "m": 16,
+      "x": 8,
+      "role": "Shared parser. File offset $000AEA. M16/X8, D zero, DBR $86 and decimal clear. It relies on C = 0 from the reader. No status save.",
+      "notes": {
+        "808AEA": "Save the initial byte count.",
+        "808AEE": "Word at Y + 2, little endian.",
+        "808AF4": "Source low word at Y + 4.",
+        "808AFA": "The final word load at Y + 6 reads the bank and the following stream byte.",
+        "808AFC": "Both bytes are stored. Only $1A is later used as a bank.",
+        "808AFE": "Y now points to the next count, seven bytes beyond the original one.",
+        "808B01": "Add the count to the source low word. There is no internal CLC.",
+        "808B03": "No bank carry means no split.",
+        "808B05": "A zero low result also means no split, even on carry.",
+        "808B07": "Save the overrun as the second count.",
+        "808B0C": "With carry still set, complement plus original count plus one yields $10000 minus the source low word.",
+        "808B0E": "Replace the first count.",
+        "808B10": "Divide by two. The low bit becomes carry.",
+        "808B11": "Add to destination including that carry. Odd first lengths round up in words.",
+        "808B13": "Store the low 16 bits, also returned in A.",
+        "808B15": "Signal a second span regardless of the destination carry.",
+        "808B16": "X unchanged. M16/X8. N/Z/V reflect the final destination addition."
+      }
+    },
+    {
+      "at": "808B17",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Unsplit return.",
+      "notes": {
+        "808B17": "Force carry clear. Leave $02 and $1C untouched.",
+        "808B18": "A and N/Z/V reflect the source addition. Y has advanced even for the exact bank-end case."
+      }
+    },
+    {
+      "at": "808B19",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative immediate DMA path. M8/X8, D zero and DBR $86 for this isolated entry. No direct caller was established.",
+      "notes": {
+        "808B19": "Sample the byte once.",
+        "808B1C": "A nonzero value branches to this BNE itself without rereading $00C3.",
+        "808B1E": "Same directory, here read in two byte operations.",
+        "808B2A": "Set VMAIN $80 once.",
+        "808B34": "Channel zero targets $2118 and $2119 in mode one.",
+        "808B39": "Clear carry before each word count.",
+        "808B40": "Same odd-marker exit.",
+        "808B42": "Call the same helper."
+      }
+    },
+    {
+      "at": "808B45",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Immediate first span.",
+      "notes": {
+        "808B47": "Length to DAS0.",
+        "808B4C": "Destination to VMADD.",
+        "808B51": "Source address to A1T0.",
+        "808B58": "Source bank to A1B0.",
+        "808B5D": "Start channel zero.",
+        "808B60": "Read the next count if unsplit."
+      }
+    },
+    {
+      "at": "808B62",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate second span.",
+      "notes": {
+        "808B66": "Length and destination come from the same split scratch.",
+        "808B71": "Source $8000.",
+        "808B79": "Next bank.",
+        "808B7E": "Request the additional transfer.",
+        "808B81": "Loop without publishing a queue end."
+      }
+    },
+    {
+      "at": "808B83",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Immediate completion.",
+      "notes": {
+        "808B83": "Return with byte registers and carry clear after the odd test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "First byte count. Initially the complete count.",
+      "refs": [
+        "808AEA",
+        "808B01",
+        "808B0E",
+        "808A9E",
+        "808B45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Second byte count, valid only on a carry-set return.",
+      "refs": [
+        "808B07",
+        "808AC2",
+        "808B64"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Base stream pointer in the current data bank.",
+      "refs": [
+        "808A8C",
+        "808A94",
+        "808AEE",
+        "808B21"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "First VRAM destination word.",
+      "refs": [
+        "808AF0",
+        "808B11",
+        "808AA3",
+        "808B4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0018",
+      "size": 3,
+      "meaning": "First source address. Low word then bank.",
+      "refs": [
+        "808AF6",
+        "808AFC",
+        "808AAA",
+        "808AB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$001B",
+      "size": 1,
+      "meaning": "Incidental high byte of the bank load. It is the next count low byte in normal records.",
+      "refs": [
+        "808AFA",
+        "808AFC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$001C",
+      "size": 2,
+      "meaning": "Second destination if split.",
+      "refs": [
+        "808B13",
+        "808AC7",
+        "808B69"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Published end of the $0500 descriptor queue. A zero end suppresses the consumer.",
+      "refs": [
+        "808A90",
+        "808AE7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500",
+      "size": 256,
+      "meaning": "Mode at +0, word destination at +1, byte count at +3 and long source at +5. Each split consumes two slots.",
+      "refs": [
+        "808AA0",
+        "808AA5",
+        "808AAA",
+        "808AB1",
+        "808AB6",
+        "808AC4",
+        "808AC9",
+        "808ACF",
+        "808AD7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Immediate path guard. Its meaning and live precondition remain open.",
+      "refs": [
+        "808B19",
+        "808B1C"
+      ]
+    },
+    {
+      "base": "Stream at ($10),Y",
+      "offset": "+$00",
+      "size": 7,
+      "meaning": "Even count word, VRAM word then long source. An odd first byte instead terminates the list despite the word read.",
+      "refs": [
+        "808A94",
+        "808A96",
+        "808AEE",
+        "808AF4",
+        "808AFA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808A83",
+      "width": 2,
+      "bank": "80",
+      "target": "808A87",
+      "use": "808A82",
+      "meaning": "Short producer."
+    },
+    {
+      "at": "808A9C",
+      "width": 2,
+      "bank": "80",
+      "target": "808AEA",
+      "use": "808A9B",
+      "meaning": "Queued parser call."
+    },
+    {
+      "at": "808B43",
+      "width": 2,
+      "bank": "80",
+      "target": "808AEA",
+      "use": "808B42",
+      "meaning": "Immediate parser call."
+    },
+    {
+      "at": "8698C5",
+      "width": 2,
+      "bank": "86",
+      "target": "869965",
+      "use": "808A89",
+      "meaning": "Offset $00. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698C7",
+      "width": 2,
+      "bank": "86",
+      "target": "86996D",
+      "use": "808A89",
+      "meaning": "Offset $02. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698C9",
+      "width": 2,
+      "bank": "86",
+      "target": "86996E",
+      "use": "808A89",
+      "meaning": "Offset $04. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698CB",
+      "width": 2,
+      "bank": "86",
+      "target": "86997E",
+      "use": "808A89",
+      "meaning": "Offset $06. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698CD",
+      "width": 2,
+      "bank": "86",
+      "target": "869986",
+      "use": "808A89",
+      "meaning": "Offset $08. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698CF",
+      "width": 2,
+      "bank": "86",
+      "target": "869987",
+      "use": "808A89",
+      "meaning": "Offset $0A. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698D1",
+      "width": 2,
+      "bank": "86",
+      "target": "86997D",
+      "use": "808A89",
+      "meaning": "Offset $0C. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698D3",
+      "width": 2,
+      "bank": "86",
+      "target": "86998F",
+      "use": "808A89",
+      "meaning": "Offset $0E. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698D5",
+      "width": 2,
+      "bank": "86",
+      "target": "869997",
+      "use": "808A89",
+      "meaning": "Offset $10. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698D7",
+      "width": 2,
+      "bank": "86",
+      "target": "86999F",
+      "use": "808A89",
+      "meaning": "Offset $12. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698D9",
+      "width": 2,
+      "bank": "86",
+      "target": "8699A7",
+      "use": "808A89",
+      "meaning": "Offset $14. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698DB",
+      "width": 2,
+      "bank": "86",
+      "target": "8699AF",
+      "use": "808A89",
+      "meaning": "Offset $16. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698DD",
+      "width": 2,
+      "bank": "86",
+      "target": "8699BE",
+      "use": "808A89",
+      "meaning": "Offset $18. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698DF",
+      "width": 2,
+      "bank": "86",
+      "target": "8699C6",
+      "use": "808A89",
+      "meaning": "Offset $1A. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698E1",
+      "width": 2,
+      "bank": "86",
+      "target": "8699C8",
+      "use": "808A89",
+      "meaning": "Offset $1C. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698E3",
+      "width": 2,
+      "bank": "86",
+      "target": "8699C7",
+      "use": "808A89",
+      "meaning": "Offset $1E. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698E5",
+      "width": 2,
+      "bank": "86",
+      "target": "8699C9",
+      "use": "808A89",
+      "meaning": "Offset $20. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "8698E7",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D1",
+      "use": "808A89",
+      "meaning": "Offset $22. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "8698E9",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $24. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698EB",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $26. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698ED",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $28. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698EF",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $2A. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698F1",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $2C. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698F3",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $2E. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698F5",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $30. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698F7",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $32. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698F9",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $34. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698FB",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $36. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698FD",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $38. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "8698FF",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $3A. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869901",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $3C. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869903",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $3E. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869905",
+      "width": 2,
+      "bank": "86",
+      "target": "8699D2",
+      "use": "808A89",
+      "meaning": "Offset $40. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869907",
+      "width": 2,
+      "bank": "86",
+      "target": "8699E1",
+      "use": "808A89",
+      "meaning": "Offset $42. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869909",
+      "width": 2,
+      "bank": "86",
+      "target": "8699F0",
+      "use": "808A89",
+      "meaning": "Offset $44. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "86990B",
+      "width": 2,
+      "bank": "86",
+      "target": "8699FF",
+      "use": "808A89",
+      "meaning": "Offset $46. 6 records, first odd count at +$2A."
+    },
+    {
+      "at": "86990D",
+      "width": 2,
+      "bank": "86",
+      "target": "869A2A",
+      "use": "808A89",
+      "meaning": "Offset $48. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "86990F",
+      "width": 2,
+      "bank": "86",
+      "target": "869A39",
+      "use": "808A89",
+      "meaning": "Offset $4A. 2 records, first odd count at +$0E."
+    },
+    {
+      "at": "869911",
+      "width": 2,
+      "bank": "86",
+      "target": "869A48",
+      "use": "808A89",
+      "meaning": "Offset $4C. 4 records, first odd count at +$1C."
+    },
+    {
+      "at": "869913",
+      "width": 2,
+      "bank": "86",
+      "target": "869A65",
+      "use": "808A89",
+      "meaning": "Offset $4E. 4 records, first odd count at +$1C."
+    },
+    {
+      "at": "869915",
+      "width": 2,
+      "bank": "86",
+      "target": "869A82",
+      "use": "808A89",
+      "meaning": "Offset $50. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869917",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $52. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869919",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $54. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86991B",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $56. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86991D",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $58. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86991F",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $5A. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869921",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $5C. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869923",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $5E. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869925",
+      "width": 2,
+      "bank": "86",
+      "target": "869A83",
+      "use": "808A89",
+      "meaning": "Offset $60. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869927",
+      "width": 2,
+      "bank": "86",
+      "target": "869A8B",
+      "use": "808A89",
+      "meaning": "Offset $62. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869929",
+      "width": 2,
+      "bank": "86",
+      "target": "869A93",
+      "use": "808A89",
+      "meaning": "Offset $64. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86992B",
+      "width": 2,
+      "bank": "86",
+      "target": "869A9B",
+      "use": "808A89",
+      "meaning": "Offset $66. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86992D",
+      "width": 2,
+      "bank": "86",
+      "target": "869AA3",
+      "use": "808A89",
+      "meaning": "Offset $68. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "86992F",
+      "width": 2,
+      "bank": "86",
+      "target": "869AAB",
+      "use": "808A89",
+      "meaning": "Offset $6A. 1 records, first odd count at +$07."
+    },
+    {
+      "at": "869931",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $6C. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869933",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $6E. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869935",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $70. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869937",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $72. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869939",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $74. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "86993B",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $76. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "86993D",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $78. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "86993F",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $7A. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869941",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $7C. 0 records, first odd count at +$00."
+    },
+    {
+      "at": "869943",
+      "width": 2,
+      "bank": "86",
+      "target": "869AB3",
+      "use": "808A89",
+      "meaning": "Offset $7E. 0 records, first odd count at +$00."
+    }
+  ],
+  "gaps": [
+    "Regression case. With an even $0020 count, source $FFE0 returns Z set and C clear. Source $FFE1 splits 31 and one, advancing the destination by 16 words. Exercise a synthetic stream in mirrored scratch RAM to check both the queued descriptors and the immediate port order. The second path has no proven runtime caller.",
+    "The 64 even directory offsets $00..$7E identify 34 distinct list starts and 43 unique records. All source offsets are even. Only $68 and $6A reach the bank end exactly, with $0720 bytes from $AB:F8E0. No nonzero overrun occurs in this set. Offset $80 points to the rectangle directory at $86:9AB4. No common end marker equality or implicit eight-byte stride should be assumed.",
+    "The 47 parser bytes match X2 $00:8776 and X3 $00:879E. Their queued readers use DBR $06, the directories $06:9664 and $06:97AD and end byte $A4. X1 uses $86:98C5 and $A3.",
+    "ExportX1WeaponAtlas and X1CapsuleArtExporter.PrepareCrystal agree on seven-byte records and odd termination. They read complete source spans directly. This works for their reviewed ordinary selectors. An emulator of the runtime needs the independent carry and cursor rules even when the current directory does not exercise the split.",
+    "Confirm any other providers of transfer records and whether the immediate branch is reachable. No data transfer, hardware contention or timing has been measured here."
+  ]
+}

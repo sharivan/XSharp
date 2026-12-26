@@ -1,0 +1,489 @@
+{
+  "id": "x1-shared-82bca9",
+  "game": "X1",
+  "title": "Bee Blader wreck scatter, downward crush and landing order",
+  "summary": "X1 USA v1.0, $82:BCA9 at headerless file offset $013CA9. The crash sequence $82:BD3B calls $82:BCA9 before motion and $82:BCCD (file $013CCD) after terrain and platform processing. The first tests one timing mask and submits a scattered effect. The second temporarily installs a wide collision rectangle and requests 31 damage on a descending grounded overlap. The return condition for the wreck's own landing is a separate bit test after both calls.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1b.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-25.md",
+    "docs/parity/native-code/x1/x1-shared-82bbd1.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-service-849a24.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "XSharp.Bosses.X1/BeeBlader.cs",
+    "XSharp.Bosses.X1/BeeBladerMotion.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "82BAC3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crash stage in x1-event-1b. M8/X8, D on the $22 enemy, DBR $86 and binary arithmetic.",
+      "notes": {
+        "82BAC3": "Use mask three for the deck approach.",
+        "82BAC8": "Branch on the wreck's floor bit after the shared sequence."
+      }
+    },
+    {
+      "at": "82BB24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crash stage in x1-event-1b. M8/X8, D on the $22 enemy, DBR $86 and binary arithmetic.",
+      "notes": {
+        "82BB24": "Use mask seven after the first impact.",
+        "82BB29": "Branch on the wreck's floor bit after the shared sequence."
+      }
+    },
+    {
+      "at": "82BB4A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crash stage in x1-event-1b. M8/X8, D on the $22 enemy, DBR $86 and binary arithmetic.",
+      "notes": {
+        "82BB4A": "Use mask seven after the first impact.",
+        "82BB4F": "Branch on the wreck's floor bit after the shared sequence."
+      }
+    },
+    {
+      "at": "82BD3B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common ordering for all three calls.",
+      "notes": {
+        "82BD3B": "Use the pre-motion coordinates and the incoming mask.",
+        "82BD3E": "Integrate before saturating stored velocity.",
+        "82BD41": "Refresh terrain contact.",
+        "82BD45": "Apply platform and player interactions before the crush check.",
+        "82BD49": "Test the resulting player position and contact bits.",
+        "82BD4E": "Return A low zero or four and set Z on no wreck floor contact."
+      }
+    },
+    {
+      "at": "82BCA9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter parameters. Existing scattered allocator in x1-service-84a4ab.",
+      "notes": {
+        "82BCA9": "Save the low mask before widening A. The byte at $0009 is untouched here.",
+        "82BCB1": "X base minus 32.",
+        "82BCB7": "Y base minus 16.",
+        "82BCBD": "X mask 63.",
+        "82BCC3": "Y mask 31.",
+        "82BCC8": "Invoke the gated variant after narrowing A. Callee saves and restores P, including N/Z clear from the last word literal.",
+        "82BCCC": "No result register is used by the caller. The allocator may clobber indexes."
+      }
+    },
+    {
+      "at": "84A4C6",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Concrete use of these staged words.",
+      "notes": {
+        "84A4CC": "Admit only when the tick byte AND mask is zero.",
+        "84A4CF": "Skip every draw and submission on a rejected tick.",
+        "84A4D1": "First draw selects a command from $93 through $96.",
+        "84A4DA": "Publish to the CPU command queue before any allocation attempt.",
+        "84A4E0": "Second draw gives X displacement in 0..63.",
+        "84A4F4": "Final X lies from actor X minus 32 through X plus 31 modulo 65536.",
+        "84A4F7": "Third draw gives Y displacement in 0..31.",
+        "84A50B": "Final Y lies from actor Y minus 16 through Y plus 15 modulo 65536.",
+        "84A511": "Replace X displacement with assembly eight and subtype five.",
+        "84A514": "Attempt the shared type-two effect even if all 31 slots are occupied."
+      }
+    },
+    {
+      "at": "84A519",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scatter return.",
+      "notes": {
+        "84A519": "Return with the caller's P."
+      }
+    },
+    {
+      "at": "82BBBC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Displacement precedes the stored-speed clamp.",
+      "notes": {
+        "82BBBC": "Subtract byte gravity from upward speed and move by the resulting signed amount.",
+        "82BBC7": "Signed-difference branch using N. In the ordinary speed range it skips the clamp at or above minus $0500.",
+        "82BBCC": "Write the floor of minus five pixels per update after movement."
+      }
+    },
+    {
+      "at": "82BCCD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Crush gates and temporary rectangle, M8/X8 on entry.",
+      "notes": {
+        "82BCD0": "Accept player bit two from either contact byte.",
+        "82BCD5": "No contact returns without modifying the descriptor.",
+        "82BCDB": "The upward-positive velocity word must be negative. Zero fails.",
+        "82BCDF": "Save both bytes of the original descriptor.",
+        "82BCE3": "Install the $86:CC2C rectangle.",
+        "82BCE7": "Player record is the other participant."
+      }
+    },
+    {
+      "at": "82BCEA",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "The overlap routine returns M8/X16 at this site.",
+      "notes": {
+        "82BCEA": "Shared descriptor test. Carry set for overlap.",
+        "82BCF1": "Restore the original pointer before testing carry on both paths.",
+        "82BCF3": "REP and PLA leave the overlap carry intact.",
+        "82BCFA": "Remove the pending HUD bit from current health.",
+        "82BCFC": "Skip damage for zero health.",
+        "82BD00": "Pass raw damage 31.",
+        "82BD03": "Damage, armor and death transitions belong to the common player handler.",
+        "82BD07": "Join paths with different incoming widths and force M8/X8. No common flag result is needed."
+      }
+    },
+    {
+      "at": "849F2A",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Damage route from x1-life-cycle. On this call the requested amount is nonzero.",
+      "notes": {
+        "849F2D": "Increment the player damage latch.",
+        "849F37": "Choose hurt action $0E.",
+        "849F48": "Body upgrade bit two halves the request, rounded upward.",
+        "849F51": "An odd request of 31 becomes 16.",
+        "849F5A": "Subtract from health without its pending bit.",
+        "849F62": "A positive remainder keeps the hurt action.",
+        "849F69": "Zero or negative remainder selects death action $0C.",
+        "849F74": "Mark the new health byte pending even if HP reached zero."
+      }
+    },
+    {
+      "at": "849F78",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Damage return.",
+      "notes": {
+        "849F78": "Caller status restored."
+      }
+    },
+    {
+      "at": "819E04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Known player descriptor writer in x1-service-849a24. Other poses can select other boxes.",
+      "notes": {
+        "819E09": "The probes use this real descriptor to test inclusive edges."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Wreck integer X before motion.",
+      "refs": [
+        "84A4EA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Wreck integer Y before motion.",
+      "refs": [
+        "84A501"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 8.8 units.",
+      "refs": [
+        "82BBC2",
+        "82BBCC",
+        "82BCD9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Saved and restored collision pointer.",
+      "refs": [
+        "82BCDD",
+        "82BCE3",
+        "82BCF1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Wreck floor contact bit two, returned after the crush check.",
+      "refs": [
+        "82BD4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Signed bases replaced by integer effect X and Y.",
+      "refs": [
+        "82BCB1",
+        "82BCB7",
+        "84A4F4",
+        "84A50B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Axis masks replaced by displacements. The first word finally becomes $0508.",
+      "refs": [
+        "82BCBD",
+        "82BCC3",
+        "84A4E7",
+        "84A4FE",
+        "84A511"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Timing mask three or seven.",
+      "refs": [
+        "82BCA9",
+        "84A4CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global timing byte.",
+      "refs": [
+        "84A4C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD3",
+      "size": 2,
+      "meaning": "Player floor bit in either contact byte.",
+      "refs": [
+        "82BCCD",
+        "82BCD0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Raw damage 31.",
+      "refs": [
+        "82BD00",
+        "849F3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven bits HP and high bit HUD refresh.",
+      "refs": [
+        "82BCF7",
+        "849F54",
+        "849F5D",
+        "849F64",
+        "849F74"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Body upgrade mask four.",
+      "refs": [
+        "849F45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Player action and substate.",
+      "refs": [
+        "849F37",
+        "849F3A",
+        "849F69",
+        "849F6F"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CC2C",
+      "size": 4,
+      "meaning": "Offsets (0, 10), extents (40, 8). The test player box at $A552 has offsets (0, -1), extents (6, 14).",
+      "refs": [
+        "82BCE0",
+        "82BCEA",
+        "819E06"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BAC6",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BAC5",
+      "meaning": "First approach."
+    },
+    {
+      "at": "82BB27",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB26",
+      "meaning": "Next landing."
+    },
+    {
+      "at": "82BB4D",
+      "width": 2,
+      "bank": "82",
+      "target": "82BD3B",
+      "use": "82BB4C",
+      "meaning": "Settlement."
+    },
+    {
+      "at": "82BD3C",
+      "width": 2,
+      "bank": "82",
+      "target": "82BCA9",
+      "use": "82BD3B",
+      "meaning": "Scatter."
+    },
+    {
+      "at": "82BD3F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BBBC",
+      "use": "82BD3E",
+      "meaning": "Movement."
+    },
+    {
+      "at": "82BD42",
+      "width": 3,
+      "target": "8491BE",
+      "use": "82BD41",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "82BD46",
+      "width": 3,
+      "target": "84AB77",
+      "use": "82BD45",
+      "meaning": "Interactions."
+    },
+    {
+      "at": "82BD4A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BCCD",
+      "use": "82BD49",
+      "meaning": "Crush."
+    },
+    {
+      "at": "82BCC9",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "82BCC8",
+      "meaning": "Scattered variant."
+    },
+    {
+      "at": "84A4D2",
+      "width": 3,
+      "target": "849086",
+      "use": "84A4D1",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "84A4DB",
+      "width": 3,
+      "target": "8088A2",
+      "use": "84A4DA",
+      "meaning": "CPU command."
+    },
+    {
+      "at": "84A515",
+      "width": 3,
+      "target": "84A462",
+      "use": "84A514",
+      "meaning": "Effect allocation."
+    },
+    {
+      "at": "82BBBD",
+      "width": 3,
+      "target": "8281E8",
+      "use": "82BBBC",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "82BCEB",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82BCEA",
+      "meaning": "Overlap."
+    },
+    {
+      "at": "82BD04",
+      "width": 3,
+      "target": "849F2A",
+      "use": "82BD03",
+      "meaning": "Damage."
+    },
+    {
+      "at": "82BCE1",
+      "width": 2,
+      "bank": "86",
+      "target": "86CC2C",
+      "use": "82BCE0",
+      "meaning": "Temporary wreck descriptor."
+    },
+    {
+      "at": "819E07",
+      "width": 2,
+      "bank": "86",
+      "target": "86A552",
+      "use": "819E06",
+      "meaning": "Example player descriptor."
+    }
+  ],
+  "gaps": [
+    "Regression case. On tick four only mask three admits. With a full small pool all three draws and the command still occur. For a player using $86:A552 check inclusive X distance 46 and relative Y from minus 11 through 33. At 31 HP the unarmored path kills. At 32 HP it leaves one and action $0E. Body protection shifts that boundary to 16 and 17.",
+    "BeeBladerMotion.WreckExplosion matches the two periods and displacement masks, although its comment cites Rev 1. BeeBlader.OnThink calls player.Die on the matching managed crash condition. This skips the native raw-damage and armor calculation. The 32-HP and armor fixtures expose a policy difference under synthetic conditions. Check whether the introductory stage can supply those conditions without nonstandard inventory.",
+    "The tests isolate terrain and platform calls when checking ordering. Record the two actual contact bytes, pre-bounce velocity, sampled HP and presentation timing during both introductory encounters. No corresponding X2 or X3 encounter is assumed."
+  ]
+}

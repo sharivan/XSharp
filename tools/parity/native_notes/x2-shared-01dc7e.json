@@ -1,0 +1,274 @@
+{
+  "id": "x2-shared-01dc7e",
+  "title": "Sub-tank descriptor selected after every outer phase",
+  "game": "X2",
+  "summary": "Entry `$01:DC7E` at file offset `$00DC7E` in the unheadered image. The item dispatcher at $01:DA9E executes this local call at $01:DAA3 even if the selected phase released the slot. D points to a 48-byte item. A must be a byte, DBR=$06 resolves the selected word, and X is widened for the pointer store. With +$28 zero the routine writes $E357, a centered rectangle with half extents six and eight. Any nonzero value selects $E282, half extents sixteen and six. The following contact test uses the previously selected descriptor. An ownership rejection or terminal phase can leave this word nonzero in an inactive record.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "Item.GetHitbox specifies half extents 16 and 6 for a live collection carrier. The ordinary SubTankItem path delegates to its inherited box. Verify the actual default bounds and carrier lifetime against the native six-by-eight half extents and raw +$28 test. The descriptor branch alone does not establish which pickup types can acquire a carrier.",
+    "Probe all 256 attachment bytes and run the ordinary, already-owned and released branches. Follow descriptor selection with $01:DBD7 against a synthetic point on both inclusive corners and one pixel beyond each axis. Zero effective player health and the $1F1D inhibit byte block the contact call.",
+    "Initialization clears +$28 before descriptor selection. Duplicate and phase-four cleanup leave +$28 unchanged in these tests. Check reuse and the first live contact after a transition to establish whether a stale pointer can influence gameplay."
+  ],
+  "blocks": [
+    {
+      "at": "01DA9E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing outer dispatcher and the unconditional post-phase call.",
+      "notes": {
+        "01DA9E": "Read the outer phase in byte X.",
+        "01DAA0": "Call one of three bank-one destinations.",
+        "01DAA3": "Refresh +$20 after the selected phase returns.",
+        "01DAA6": "Return long without restoring the old pointer."
+      }
+    },
+    {
+      "at": "01DAAD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate branch from the existing ownership survey.",
+      "notes": {
+        "01DAB0": "Intersect the item mask with the ownership byte.",
+        "01DAB2": "A new item enters setup.",
+        "01DAB4": "Clear the live header. The caller still invokes $DC7E."
+      }
+    },
+    {
+      "at": "01DAB9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initial setup specifies which descriptor will be selected on return.",
+      "notes": {
+        "01DABB": "Select phase two.",
+        "01DAC1": "Force the first descriptor to the ordinary item rectangle.",
+        "01DAC7": "Initialize both local countdown bytes to $FF.",
+        "01DACD": "Replace the earlier +$18 clear with the bank-$7F source.",
+        "01DAD6": "Use bits four and five of the player attribute and add bit two.",
+        "01DADE": "Merge the low bit of the second bank-$7F input.",
+        "01DAE0": "Test camera admission before the new descriptor is posted.",
+        "01DAE6": "Select sheet $96.",
+        "01DAEA": "Assign animation zero. Control returns to the shared descriptor update."
+      }
+    },
+    {
+      "at": "01DC76",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing final phase.",
+      "notes": {
+        "01DC76": "Clear the item controller.",
+        "01DC79": "Retire this slot and return before the descriptor call."
+      }
+    },
+    {
+      "at": "01DC7E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Any nonzero attachment flag.",
+      "notes": {
+        "01DC7E": "Select word indexes without changing A width.",
+        "01DC80": "Read exactly one byte under D.",
+        "01DC82": "Zero selects the default descriptor.",
+        "01DC87": "Store the same pointer used by attached recovery items.",
+        "01DC89": "Leave the zero case untouched."
+      }
+    },
+    {
+      "at": "01DC8B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Ordinary descriptor and common return.",
+      "notes": {
+        "01DC8B": "Select the centered sub-tank rectangle.",
+        "01DC8E": "Store low byte and high byte.",
+        "01DC90": "Narrow both indexes, discarding their high bytes.",
+        "01DC92": "A still holds the flag. N set and Z clear follow either word LDX. C and V are unchanged."
+      }
+    },
+    {
+      "at": "01DBD7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Existing contact route on a subsequent visit.",
+      "notes": {
+        "01DBD7": "Apply player gates, then test the current descriptor through $08:D865.",
+        "01DBDB": "A miss bypasses the acquisition transition.",
+        "01DBE3": "A hit posts six to both local state and global controller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase zero, two or four.",
+      "refs": [
+        "01DA9E",
+        "01DABB"
+      ]
+    },
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Active state and substate. Contact selects six and zero.",
+      "refs": [
+        "01DBDF",
+        "01DBE1"
+      ]
+    },
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attribute assembled before admission.",
+      "refs": [
+        "01DAD6",
+        "01DADE"
+      ]
+    },
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "First cleared and then assigned from $7F:828C.",
+      "refs": [
+        "01DABF",
+        "01DAC9",
+        "01DACD"
+      ]
+    },
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Rectangle pointer in the ordinary data bank, replaced even after cleanup.",
+      "refs": [
+        "01DC87",
+        "01DC8E",
+        "01DBD7"
+      ]
+    },
+    {
+      "base": "Sub-tank at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Any nonzero value selects the attached rectangle.",
+      "refs": [
+        "01DAC1",
+        "01DC80"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Contact sets six. Phase four clears it.",
+      "refs": [
+        "01DBE3",
+        "01DC76"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01DAA7",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAAD",
+      "use": "01DAA0",
+      "meaning": "Initial ownership test."
+    },
+    {
+      "at": "01DAA9",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAEF",
+      "use": "01DAA0",
+      "meaning": "Active item dispatcher."
+    },
+    {
+      "at": "01DAAB",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC76",
+      "use": "01DAA0",
+      "meaning": "Release and clear the global controller."
+    },
+    {
+      "at": "01DC85",
+      "width": 2,
+      "bank": "06",
+      "target": "06E282",
+      "use": "01DC84",
+      "meaning": "Bank-six attached rectangle, centered with half extents 16 and 6."
+    },
+    {
+      "at": "01DC8C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E357",
+      "use": "01DC8B",
+      "meaning": "Bank-six ordinary rectangle, centered with half extents 6 and 8."
+    },
+    {
+      "at": "01DAA4",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC7E",
+      "use": "01DAA3",
+      "meaning": "Refresh +$20 after the selected phase returns."
+    },
+    {
+      "at": "01DAB5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01DAB4",
+      "meaning": "Clear the live header. The caller still invokes $DC7E."
+    },
+    {
+      "at": "01DAE1",
+      "width": 3,
+      "target": "00D859",
+      "use": "01DAE0",
+      "meaning": "Test camera admission before the new descriptor is posted."
+    },
+    {
+      "at": "01DAEB",
+      "width": 3,
+      "target": "08C690",
+      "use": "01DAEA",
+      "meaning": "Assign animation zero. Control returns to the shared descriptor update."
+    },
+    {
+      "at": "01DC7A",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01DC79",
+      "meaning": "Retire this slot and return before the descriptor call."
+    },
+    {
+      "at": "01DBD8",
+      "width": 3,
+      "target": "01D40B",
+      "use": "01DBD7",
+      "meaning": "Apply player gates, then test the current descriptor through $08:D865."
+    }
+  ]
+}

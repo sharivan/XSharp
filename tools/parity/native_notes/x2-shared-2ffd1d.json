@@ -1,0 +1,135 @@
+{
+  "id": "x2-shared-2ffd1d",
+  "title": "The seven-step scene palette signals completion only on the seventh copy",
+  "game": "X2",
+  "summary": "Entry `$2F:FD1D` at file offset `$17FD1D` in the unheadered image. At $00:A69D the third successful launch check clears $1F55, sets $1F56 to 75 and selects offset six. The following iteration enters this long service with D=0, DBR=$06 and M8/X8. Only a decrement to zero copies a row. It reloads four before reading a byte offset from $06:DDDB and copying 32 bytes from $05:D3E0 plus the offset to $0340. Publication writes $A1=1, then advances the index. The first publication issues a zero-argument command. The seventh returns A.low=1 with Z clear. All other returns have A.low=0 with Z set. The caller consumes Z and disables further palette calls.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "Relative to the first countdown visit as one, copies occur at 75, 79, 83, 87, 91, 95 and 99. The integrated scene observes 207 through 231 in steps of four. Each publication is compared in memory with its indexed source. There is exactly one ($1D,0) CPU request. The test clears $A1 before each visit and checks that visit 232 leaves it clear.",
+    "PaletteAnimation.OnThink and ApplyFrame consume a configured definition and clock. Compare the logical first and last publication times before using those semantics here. This service posts a pending flag even on its terminal return. X2NormalNmiWorkPlanner can charge for a pending palette separately. The measured 32-byte CPU copy does not imply a 32-byte device transfer.",
+    "An initial countdown of zero wraps to 255. The caller stops the state at seven, with no guard inside this helper against an additional index. Confirm whether other consumers can replace the pending row before NMI. Row contents and visible colors are deliberately left to the supplied image."
+  ],
+  "blocks": [
+    {
+      "at": "2FFD1D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Timer, row copy and terminal return.",
+      "notes": {
+        "2FFD1D": "Decrement the full byte first.",
+        "2FFD20": "Nonzero takes the return-zero path.",
+        "2FFD24": "Next interval is four even on the last copy.",
+        "2FFD27": "Save D. The pointer is built relative to the same D.",
+        "2FFD2A": "Low byte of the long pointer.",
+        "2FFD2E": "High byte selects $D3E0.",
+        "2FFD32": "Bank $05, independent of DBR.",
+        "2FFD37": "Read 0, 32, 64, 96, 64, 32, 0 by byte index.",
+        "2FFD3C": "Read a byte through the long pointer plus Y.",
+        "2FFD3E": "Store sequentially into the low WRAM palette shadow.",
+        "2FFD43": "Stop after 32 byte writes.",
+        "2FFD47": "Restore D before publication.",
+        "2FFD4A": "Post a pending palette update.",
+        "2FFD4D": "Increment after the row.",
+        "2FFD55": "Index seven alone falls through.",
+        "2FFD57": "Return one, C set from CMP, N=Z=0."
+      }
+    },
+    {
+      "at": "2FFD5A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First-copy request and common zero result.",
+      "notes": {
+        "2FFD5A": "A still contains the incremented step.",
+        "2FFD5C": "Bypass for all later copies.",
+        "2FFD60": "Issue command $1D with argument zero through the long writer.",
+        "2FFD64": "Return zero on a wait or nonterminal copy."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Countdown initialized at 75 then reloaded with four.",
+      "refs": [
+        "2FFD1D",
+        "2FFD24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Zero-based table index until incremented for completion tests.",
+      "refs": [
+        "2FFD34",
+        "2FFD4D",
+        "2FFD50",
+        "2FFD53",
+        "2FFD5A"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$10",
+      "size": 3,
+      "meaning": "Long source pointer to $05:D3E0. Y supplies the row and byte.",
+      "refs": [
+        "2FFD2A",
+        "2FFD2E",
+        "2FFD32",
+        "2FFD3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 32,
+      "meaning": "Destination row for every publication.",
+      "refs": [
+        "2FFD3E",
+        "2FFD43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette pending, set before count and command.",
+      "refs": [
+        "2FFD4A",
+        "2FFD4D",
+        "2FFD60"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFD61",
+      "width": 3,
+      "target": "008549",
+      "use": "2FFD60",
+      "meaning": "Issue command $1D with argument zero through the long writer."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DDDB",
+      "use": "2FFD37",
+      "count": 7,
+      "stride": 1,
+      "meaning": "One byte offset per publication, four distinct rows in ascending then descending order."
+    }
+  ]
+}

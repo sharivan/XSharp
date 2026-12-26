@@ -1,0 +1,863 @@
+{
+  "id": "x3-shared-0384b1",
+  "game": "X3",
+  "title": "Stage Select helmet panel, cursor lag and three ownership tests",
+  "summary": "$03:84B1 (headerless file offset $0184B1). X3 Stage Select processes its helmet panel before applying input and publishing the new cursor. It temporarily changes D from $1E58 to $0DD8. On a stable ordinary stage it requests four transfers, then three ownership-dependent messages 17 admitted calls apart. The first test uses the Heart Tank mask. The next two use per-stage combinations of Sub Tank, ride, armor and chip flags. The selector bytes alone do not establish visible wording or duration. DBR=$06, M8/X8, decimal clear.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-actor-4e.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C446",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Panel work precedes cursor input.",
+      "notes": {
+        "00C446": "Process the previously published cursor.",
+        "00C44A": "The input helper returns Z clear for confirmation.",
+        "00C454": "An unchanged cursor still reaches publication at $C487."
+      }
+    },
+    {
+      "at": "00C481",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Caller publishes one cursor byte to two menu records.",
+      "notes": {
+        "00C485": "Cache the cursor after any redirection.",
+        "00C48A": "$0E0E is $0DD8+$36. The panel observes this on a later call."
+      }
+    },
+    {
+      "at": "0384B1",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Helmet-gated page switch.",
+      "notes": {
+        "0384B4": "Immediate BIT examines only the helmet bit. Absent leaves A=$1FD1, Z set, N from A, C/V and indexes untouched.",
+        "0384BC": "Use the dedicated panel record.",
+        "0384BF": "Program-bank table, four even phase offsets. No range check.",
+        "0384C2": "Restore caller D. N/Z reflect this PLD on the enabled path, normally both clear. A, X, Y, C and V are path dependent. DBR and widths survive."
+      }
+    },
+    {
+      "at": "0384CC",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Phase zero.",
+      "notes": {
+        "0384CC": "Initialize the current offset to zero.",
+        "0384D4": "Cache $FF to force the first comparison to fail.",
+        "0384D8": "Advance to phase two.",
+        "0384DF": "Write three consecutive palette shadow words.",
+        "0384F2": "Set the palette update request."
+      }
+    },
+    {
+      "at": "0384F6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Phase two observes the cache and any pending delay.",
+      "notes": {
+        "0384FA": "A changed cursor starts a fresh four-transfer sequence immediately.",
+        "0384FE": "Row zero with a stable cursor is idle.",
+        "038500": "Decrement only while another row is pending.",
+        "038506": "Schedule phase six for the next call. A delay of 16 therefore spaces message requests 17 visits apart."
+      }
+    },
+    {
+      "at": "038509",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Restart from row zero.",
+      "notes": {
+        "038509": "Cache the new offset.",
+        "038511": "Counter three produces four calls because zero is also processed.",
+        "038515": "Phase four."
+      }
+    },
+    {
+      "at": "038518",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Phase four executes one transfer per visit.",
+      "notes": {
+        "03851A": "Set the panel gate without affecting other bits.",
+        "03851F": "Absolute $0030+X clears $0060. X=$30.",
+        "038528": "Temporarily install D=0.",
+        "03852C": "Request $47, $46, $45, $44 in descending order. Each appends 64 bytes from an empty queue in the probe.",
+        "038533": "Continue while the decremented byte is nonnegative. No cursor check during the series.",
+        "038537": "After zero wraps to $FF schedule phase six."
+      }
+    },
+    {
+      "at": "03853A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase six gate.",
+      "notes": {
+        "03853D": "A nonzero $1EC1 bypasses dispatch and clears the panel gate, keeping phase six."
+      }
+    },
+    {
+      "at": "038542",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Recheck cursor after the four transfers.",
+      "notes": {
+        "038545": "Taken and fallthrough both reach $8547. This test has no control-flow effect.",
+        "03854B": "Only an unchanged cursor can dispatch a row.",
+        "038555": "A changed offset restarts the four calls.",
+        "03855B": "Clear gate on the restart visit."
+      }
+    },
+    {
+      "at": "03855D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Distinguish ordinary, special and fortress cursor entries.",
+      "notes": {
+        "03855D": "Ten supported offsets, spaced nine bytes apart. Index by the raw cursor.",
+        "038564": "$80 at offset $12 clears the gate and remains in phase six.",
+        "038566": "$FF at $3F returns to phase two before clearing the gate."
+      }
+    },
+    {
+      "at": "038568",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Compute the ordinary stage triplet, then choose row zero unless a later row is pending.",
+      "notes": {
+        "03856A": "Ensure the gate is set.",
+        "038576": "Y = 3×(stage − 1). Production stage IDs are one through eight.",
+        "03857D": "Two selects the final row.",
+        "038581": "One selects the middle row.",
+        "038586": "Test the matching bit of $1FD4.",
+        "03858B": "Set bit seven on the adjusted selector and start the normal message service.",
+        "03858F": "This particular post-call helper is only RTS.",
+        "038592": "Advance the row and reload 16."
+      }
+    },
+    {
+      "at": "03859A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Second row.",
+      "notes": {
+        "03859D": "Test the ride or Sub Tank flag assigned to this stage.",
+        "0385A6": "Advance to two. Reload 16 again."
+      }
+    },
+    {
+      "at": "0385AE",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Third row and common wait transition.",
+      "notes": {
+        "0385B1": "Test the assigned armor or chip flag.",
+        "0385BA": "Clear the pending row and delay. A stable cursor now idles.",
+        "0385C0": "All successful message paths return to phase two."
+      }
+    },
+    {
+      "at": "0385C3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Fortress and other gate clears.",
+      "notes": {
+        "0385C5": "Only the fortress branch falls through this phase assignment.",
+        "0385C9": "Clear bit six only.",
+        "0385CC": "The local callback is an empty RTS."
+      }
+    },
+    {
+      "at": "0385D0",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "First empty callback.",
+      "notes": {
+        "0385D0": "No extra work."
+      }
+    },
+    {
+      "at": "0385D1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Second empty callback.",
+      "notes": {
+        "0385D1": "No extra work."
+      }
+    },
+    {
+      "at": "0385D2",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "First row, Heart Tank.",
+      "notes": {
+        "0385D2": "Save the base message selector.",
+        "0385D3": "Reload stage ID using the cursor offset still in X.",
+        "0385F2": "Stage 1 falls through to $1FD4 & $01. Any unsupported ID outside 2..8 would also fall through."
+      }
+    },
+    {
+      "at": "0385F9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 2.",
+      "notes": {
+        "0385F9": "Test $1FD4 & $02."
+      }
+    },
+    {
+      "at": "038600",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 3.",
+      "notes": {
+        "038600": "Test $1FD4 & $04."
+      }
+    },
+    {
+      "at": "038607",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 4.",
+      "notes": {
+        "038607": "Test $1FD4 & $08."
+      }
+    },
+    {
+      "at": "03860E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 5.",
+      "notes": {
+        "03860E": "Test $1FD4 & $10."
+      }
+    },
+    {
+      "at": "038615",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 6.",
+      "notes": {
+        "038615": "Test $1FD4 & $20."
+      }
+    },
+    {
+      "at": "03861C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 7.",
+      "notes": {
+        "03861C": "Test $1FD4 & $40."
+      }
+    },
+    {
+      "at": "038623",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Stage eight and common missing-item path.",
+      "notes": {
+        "038623": "Stage 8 checks $1FD4 & $80.",
+        "038628": "BIT supplies Z for this branch.",
+        "03862B": "Increment the saved selector only for a missing item. N/Z then reflect the adjusted byte."
+      }
+    },
+    {
+      "at": "03862D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Already owned.",
+      "notes": {
+        "03862D": "Return the base selector unchanged. N/Z reflect PLA."
+      }
+    },
+    {
+      "at": "03862F",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Second row, ride or Sub Tank.",
+      "notes": {
+        "03862F": "Save the base message selector.",
+        "038630": "Reload stage ID using the cursor offset still in X.",
+        "03864F": "Stage 1 falls through to $1FD7 & $01. Any unsupported ID outside 2..8 would also fall through."
+      }
+    },
+    {
+      "at": "038656",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 2.",
+      "notes": {
+        "038656": "Test $1FD1 & $10."
+      }
+    },
+    {
+      "at": "03865D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 3.",
+      "notes": {
+        "03865D": "Test $1FD7 & $08."
+      }
+    },
+    {
+      "at": "038664",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 4.",
+      "notes": {
+        "038664": "Test $1FD7 & $02."
+      }
+    },
+    {
+      "at": "03866B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 5.",
+      "notes": {
+        "03866B": "Test $1FD1 & $20."
+      }
+    },
+    {
+      "at": "038672",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 6.",
+      "notes": {
+        "038672": "Test $1FD7 & $04."
+      }
+    },
+    {
+      "at": "038679",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 7.",
+      "notes": {
+        "038679": "Test $1FD1 & $40."
+      }
+    },
+    {
+      "at": "038680",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Stage eight and common missing-item path.",
+      "notes": {
+        "038680": "Stage 8 checks $1FD1 & $80.",
+        "038685": "BIT supplies Z for this branch.",
+        "038688": "Increment the saved selector only for a missing item. N/Z then reflect the adjusted byte."
+      }
+    },
+    {
+      "at": "03868A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Already owned.",
+      "notes": {
+        "03868A": "Return the base selector unchanged. N/Z reflect PLA."
+      }
+    },
+    {
+      "at": "03868C",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Third row, chip or armor.",
+      "notes": {
+        "03868C": "Save the base message selector.",
+        "03868D": "Reload stage ID using the cursor offset still in X.",
+        "0386AC": "Stage 1 falls through to $1FD7 & $10. Any unsupported ID outside 2..8 would also fall through."
+      }
+    },
+    {
+      "at": "0386B3",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 2.",
+      "notes": {
+        "0386B3": "Test $1FD1 & $08."
+      }
+    },
+    {
+      "at": "0386BA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 3.",
+      "notes": {
+        "0386BA": "Test $1FD7 & $20."
+      }
+    },
+    {
+      "at": "0386C1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 4.",
+      "notes": {
+        "0386C1": "Test $1FD7 & $80."
+      }
+    },
+    {
+      "at": "0386C8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 5.",
+      "notes": {
+        "0386C8": "Test $1FD1 & $04."
+      }
+    },
+    {
+      "at": "0386CF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 6.",
+      "notes": {
+        "0386CF": "Test $1FD7 & $40."
+      }
+    },
+    {
+      "at": "0386D6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage 7.",
+      "notes": {
+        "0386D6": "Test $1FD1 & $01."
+      }
+    },
+    {
+      "at": "0386DD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Stage eight and common missing-item path.",
+      "notes": {
+        "0386DD": "Stage 8 checks $1FD1 & $02.",
+        "0386E2": "BIT supplies Z for this branch.",
+        "0386E5": "Increment the saved selector only for a missing item. N/Z then reflect the adjusted byte."
+      }
+    },
+    {
+      "at": "0386E7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Already owned.",
+      "notes": {
+        "0386E7": "Return the base selector unchanged. N/Z reflect PLA."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Panel $0DD8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase. Changing ownership alone does not force a completed sequence to repeat.",
+      "refs": [
+        "0384BD",
+        "0384D8",
+        "038506",
+        "038515",
+        "038537",
+        "0385C0"
+      ]
+    },
+    {
+      "base": "Panel $0DD8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Transfer index three down through zero.",
+      "refs": [
+        "038511",
+        "038522",
+        "038531",
+        "038555"
+      ]
+    },
+    {
+      "base": "Panel $0DD8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Current and cached cursor offsets. The current byte has absolute address $0E0E.",
+      "refs": [
+        "00C48A",
+        "0384CC",
+        "0384D4",
+        "0384F6",
+        "0384F8",
+        "038547",
+        "03854D"
+      ]
+    },
+    {
+      "base": "Panel $0DD8",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Pending row and delay. Row zero doubles as idle while in phase two.",
+      "refs": [
+        "0384FC",
+        "038500",
+        "038579",
+        "038592",
+        "038596",
+        "0385A6",
+        "0385AA",
+        "0385BA",
+        "0385BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Bit six set through transfer and message work. An ordinary final message leaves it set.",
+      "refs": [
+        "03851A",
+        "03856A",
+        "0385C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EC1",
+      "size": 1,
+      "meaning": "Nonzero gate checked only at phase six in this controller.",
+      "refs": [
+        "03853A",
+        "03853D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three shadow palette words initialized once per phase-zero entry.",
+      "refs": [
+        "0384DF",
+        "0384E5",
+        "0384EB",
+        "0384F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Heart Tank mask in stage order.",
+      "refs": [
+        "0385F2",
+        "0385F9",
+        "038600",
+        "038607",
+        "03860E",
+        "038615",
+        "03861C",
+        "038623"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Armor in the low nibble and Sub Tank event flags in the high nibble. Bit zero also gates the entire controller.",
+      "refs": [
+        "0384B1",
+        "038656",
+        "03866B",
+        "038679",
+        "038680",
+        "0386B3",
+        "0386C8",
+        "0386D6",
+        "0386DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ride in the low nibble and chip in the high nibble.",
+      "refs": [
+        "03864F",
+        "03865D",
+        "038664",
+        "038672",
+        "0386AC",
+        "0386BA",
+        "0386C1",
+        "0386CF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0384C4",
+      "width": 2,
+      "bank": "03",
+      "target": "0384CC",
+      "use": "0384BF",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "0384C6",
+      "width": 2,
+      "bank": "03",
+      "target": "0384F6",
+      "use": "0384BF",
+      "meaning": "Observe cursor or wait."
+    },
+    {
+      "at": "0384C8",
+      "width": 2,
+      "bank": "03",
+      "target": "038518",
+      "use": "0384BF",
+      "meaning": "Four paired-byte transfers."
+    },
+    {
+      "at": "0384CA",
+      "width": 2,
+      "bank": "03",
+      "target": "03853A",
+      "use": "0384BF",
+      "meaning": "Dispatch the next information row."
+    },
+    {
+      "at": "00C447",
+      "width": 3,
+      "target": "0384B1",
+      "use": "00C446",
+      "meaning": "Panel."
+    },
+    {
+      "at": "00C44B",
+      "width": 3,
+      "target": "038000",
+      "use": "00C44A",
+      "meaning": "Input."
+    },
+    {
+      "at": "03852D",
+      "width": 3,
+      "target": "00868D",
+      "use": "03852C",
+      "meaning": "Paired-byte transfer."
+    },
+    {
+      "at": "038540",
+      "width": 2,
+      "bank": "03",
+      "target": "0385C7",
+      "use": "03853F",
+      "meaning": "Gate clear."
+    },
+    {
+      "at": "038587",
+      "width": 2,
+      "bank": "03",
+      "target": "0385D2",
+      "use": "038586",
+      "meaning": "Heart Tank."
+    },
+    {
+      "at": "03858C",
+      "width": 3,
+      "target": "00E97B",
+      "use": "03858B",
+      "meaning": "Message one."
+    },
+    {
+      "at": "038590",
+      "width": 2,
+      "bank": "03",
+      "target": "0385D0",
+      "use": "03858F",
+      "meaning": "Empty completion."
+    },
+    {
+      "at": "03859E",
+      "width": 2,
+      "bank": "03",
+      "target": "03862F",
+      "use": "03859D",
+      "meaning": "Ride or Sub Tank."
+    },
+    {
+      "at": "0385A3",
+      "width": 3,
+      "target": "00E97B",
+      "use": "0385A2",
+      "meaning": "Message two."
+    },
+    {
+      "at": "0385B2",
+      "width": 2,
+      "bank": "03",
+      "target": "03868C",
+      "use": "0385B1",
+      "meaning": "Chip or armor."
+    },
+    {
+      "at": "0385B7",
+      "width": 3,
+      "target": "00E97B",
+      "use": "0385B6",
+      "meaning": "Message three."
+    },
+    {
+      "at": "0385CD",
+      "width": 2,
+      "bank": "03",
+      "target": "0385D1",
+      "use": "0385CC",
+      "meaning": "Empty gate callback."
+    }
+  ],
+  "gaps": [
+    "Regression. Without changing the cursor, calls 3 through 6 request transfers, then 7, 24 and 41 start messages. Check both outcomes of each of the 24 ownership tests and the two special choices. Stage 7 row three tests the same helmet bit as the wrapper, so its missing case requires a direct synthetic helper call.",
+    "GameManager can load StageSelectionLevelId. NativePauseMenu.GetNativePauseView encodes helmet as bit 3 and derives a compact capacity. This panel tests native helmet bit 0 and the individual stage bits of $1FD4. Preserve the ownership identity and translate masks explicitly before comparing the three rows.",
+    "The timing assumes admitted controller calls with no scene gate and a drained transfer queue between ticks. Compare the message lifecycle and visible overlap with a Stage Select capture. This note includes selector IDs and CPU work only."
+  ],
+  "dataReads": [
+    {
+      "at": "069C7E",
+      "uses": [
+        "038583",
+        "03859A",
+        "0385AE"
+      ],
+      "count": 8,
+      "stride": 3,
+      "meaning": "Eight triplets, ordered by stage ID. The selected byte is incremented on absence, then ORed with $80."
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $00 selects $01.",
+      "firstIndex": 0
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $09 selects $02.",
+      "firstIndex": 9
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $12 selects $80.",
+      "firstIndex": 18
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $1B selects $03.",
+      "firstIndex": 27
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $24 selects $04.",
+      "firstIndex": 36
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $2D selects $05.",
+      "firstIndex": 45
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $36 selects $06.",
+      "firstIndex": 54
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $3F selects $FF.",
+      "firstIndex": 63
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $48 selects $07.",
+      "firstIndex": 72
+    },
+    {
+      "at": "069C0C",
+      "use": "03855D",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Cursor $51 selects $08.",
+      "firstIndex": 81
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "id": "x3-shared-03afba",
+  "game": "X3",
+  "title": "Actor $64 dialogue requests with a higher, wider window",
+  "summary": "$03:AFBA (headerless file offset $01AFBA). With byte A and indexes, $03:AFBA stages the message selector and four geometry bytes, then tail-jumps to the shared $2A factory at $02:FCC8. The target half-extents are 96 by 32 about (128,48), distinct from the capsule defaults 88 by 48 about (128,80). No retry is requested. Even on exhaustion the factory clears $1F3F bit 0. Its final TRB returns Z from the old bit 0, not from allocation. A low returns 1, N=0 and X is the low byte of the selected slot or $18 after exhaustion. Y and the caller’s D and DBR survive. Carry is unsuitable as a result because an immediate vacancy can preserve the caller’s carry. These paths use DBR=$06 for the low WRAM mirror.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-64.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03AFBA",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "The actor’s direct page is never used in the wrapper. All five scratch stores are absolute bytes.",
+      "notes": {
+        "03AFBA": "Save the selector before A is overwritten.",
+        "03AFBF": "Center X is $80.",
+        "03AFC4": "Center Y is $30.",
+        "03AFC9": "Target half-width is $60.",
+        "03AFCE": "Target half-height is $20.",
+        "03AFD1": "Reuse the caller’s long return. The capsule geometry setup at $02:FCB1 is skipped."
+      }
+    },
+    {
+      "at": "3FED33",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Actor $64, D on the main body. First request gate.",
+      "notes": {
+        "3FED38": "Player action must be $66.",
+        "3FED3F": "Only substep eight enters the first request."
+      }
+    },
+    {
+      "at": "3FED42",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The first request advances the body before admission.",
+      "notes": {
+        "3FED44": "The two increments select the waiting state.",
+        "3FED4A": "Shared command with A=$F6 and Y=1.",
+        "3FED4E": "Message $50.",
+        "3FED50": "The following RTL never tests a status flag."
+      }
+    },
+    {
+      "at": "3FED55",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "First wait reads the shared sign.",
+      "notes": {
+        "3FED58": "A negative global value keeps this state even if the request itself failed.",
+        "3FED60": "When the sign clears the next phase starts with a 90-count delay."
+      }
+    },
+    {
+      "at": "3FEDCD",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Second request at the end of the actor’s later 60-count wait.",
+      "notes": {
+        "3FEDCF": "Nonzero after the decrement skips both the advance and the request.",
+        "3FEDD3": "Advance independently of the allocation outcome.",
+        "3FEDD7": "Clear the player flag first.",
+        "3FEDDA": "Message $18.",
+        "3FEDDC": "No test of Z or C before the submission tail."
+      }
+    },
+    {
+      "at": "3FEDE4",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Second wait also uses bit 7.",
+      "notes": {
+        "3FEDE7": "While set, keep submitting without advancing.",
+        "3FEDEF": "Once clear, start another 90-count delay."
+      }
+    },
+    {
+      "at": "03AFA8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Another local request with selector $3C.",
+      "notes": {
+        "03AFA8": "This literal goes to $0008.",
+        "03AFAA": "Use the same geometry. The next load does not branch on admission."
+      }
+    },
+    {
+      "at": "03B6BD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Another local request with selector $00.",
+      "notes": {
+        "03B6BD": "This literal goes to $0008.",
+        "03B6BF": "Use the same geometry. The next load does not branch on admission."
+      }
+    },
+    {
+      "at": "03B803",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Another local request with selector $01.",
+      "notes": {
+        "03B803": "This literal goes to $0008.",
+        "03B805": "Use the same geometry. The next load does not branch on admission."
+      }
+    },
+    {
+      "at": "02FCC8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Common factory in bank $02.",
+      "notes": {
+        "02FCC8": "Search for a free word. X returns wide on both paths."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Forty candidates, in ascending $20-byte steps.",
+      "notes": {
+        "02D85B": "First small record.",
+        "02D85E": "Test +$00 and +$01 together.",
+        "02D861": "A zero word is available. This scan does not initialize the rest.",
+        "02D869": "Exclusive upper bound $1D18.",
+        "02D870": "Failure returns Z=0 and X=$1D18."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Vacancy return.",
+      "notes": {
+        "02D8C1": "Set byte A and Z while retaining word X."
+      }
+    },
+    {
+      "at": "02FCCC",
+      "m": 8,
+      "x": 16,
+      "count": 21,
+      "role": "Commit the request only if the allocator returned Z=1.",
+      "notes": {
+        "02FCCC": "Skip the entire creation path on failure.",
+        "02FCCE": "Activate the free slot without clearing +$02.",
+        "02FCD3": "Assign small-object ID $2A.",
+        "02FCD6": "Acquire the shared scene count.",
+        "02FCDC": "Back up the original main-screen mask for the later partial window save.",
+        "02FCE2": "Temporarily hide BG3.",
+        "02FCE7": "Set the sign tested by both actor waits.",
+        "02FCED": "Copy X center into +$04.",
+        "02FCF3": "Copy Y center into +$05.",
+        "02FCF9": "Store half-width at +$07.",
+        "02FCFF": "Store half-height at +$08.",
+        "02FD05": "Insert the message byte between center and extent."
+      }
+    },
+    {
+      "at": "02FD08",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Both paths end here.",
+      "notes": {
+        "02FD08": "Narrow both indexes.",
+        "02FD0C": "Clear bit zero only. Z reports whether it was already clear.",
+        "02FD0F": "Return to the original JSL site."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000, $0002, $0004, $0006, $0008",
+      "size": 1,
+      "meaning": "Five separate byte parameters in the order X, Y, half-width, half-height, message. Odd addresses remain untouched.",
+      "refs": [
+        "03AFBF",
+        "03AFC4",
+        "03AFC9",
+        "03AFCE",
+        "03AFBA"
+      ]
+    },
+    {
+      "base": "Actor $64 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset advanced by two before requesting either message.",
+      "refs": [
+        "3FED42",
+        "3FEDD1"
+      ]
+    },
+    {
+      "base": "Actor $64 at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown outside the allocation and opening loops.",
+      "refs": [
+        "3FED60",
+        "3FEDCD",
+        "3FEDEF"
+      ]
+    },
+    {
+      "base": "Small pool at $1818 + $20*i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity and mode must both be zero. A first-byte-only vacancy does not qualify.",
+      "refs": [
+        "02D85E",
+        "02FCCE"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$04",
+      "size": 5,
+      "meaning": "Bytes $80 $30 selector $60 $20, covering both center coordinates, the message ID and both target extents.",
+      "refs": [
+        "02FCED",
+        "02FCF3",
+        "02FD05",
+        "02FCF9",
+        "02FCFF"
+      ]
+    },
+    {
+      "base": "Allocated slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector $2A in the small-record table.",
+      "refs": [
+        "02FCD3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Scene count incremented on admission only.",
+      "refs": [
+        "02FCD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Busy bit 7 set on success and preserved on failure. Both paths clear bit zero.",
+      "refs": [
+        "02FCE7",
+        "02FD0C",
+        "3FED55",
+        "3FEDE4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Layer mask saved and then stripped of bit 2.",
+      "refs": [
+        "02FCD9",
+        "02FCE2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD4B",
+      "size": 1,
+      "meaning": "Shared snapshot of the mask before any local change.",
+      "refs": [
+        "02FCDC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AFAB",
+      "width": 3,
+      "target": "03AFBA",
+      "use": "03AFAA",
+      "meaning": "Additional call with selector $3C."
+    },
+    {
+      "at": "03B6C0",
+      "width": 3,
+      "target": "03AFBA",
+      "use": "03B6BF",
+      "meaning": "Additional call with selector $00."
+    },
+    {
+      "at": "03B806",
+      "width": 3,
+      "target": "03AFBA",
+      "use": "03B805",
+      "meaning": "Additional call with selector $01."
+    },
+    {
+      "at": "3FED51",
+      "width": 3,
+      "target": "03AFBA",
+      "use": "3FED50",
+      "meaning": "Actor $64 initial window."
+    },
+    {
+      "at": "3FEDDD",
+      "width": 3,
+      "target": "03AFBA",
+      "use": "3FEDDC",
+      "meaning": "Actor $64 second window."
+    },
+    {
+      "at": "03AFD2",
+      "width": 3,
+      "target": "02FCC8",
+      "use": "03AFD1",
+      "meaning": "Factory entry after the default geometry."
+    },
+    {
+      "at": "02FCC9",
+      "width": 3,
+      "target": "02D859",
+      "use": "02FCC8",
+      "meaning": "Return via Z, with a word X address on success."
+    }
+  ],
+  "gaps": [
+    "Regression. At $03:AFBA use A=$50 and prefill the odd scratch bytes. Leave +$00 zero but +$01 nonzero at $1818. The next vacant record receives $80 $30 $50 $60 $20. Fill all forty words and repeat with message $18 and $1F3F=$01. No record, count, layer mask or backup changes, but $1F3F becomes zero.",
+    "The existing $2A controller implies 96 opening increments and a comparison-only 97th visit with fresh zero extents. With no continuation, a fully open window can pass the one-change test on close visit 33 at width 63 and height zero if resources are ready. X3CapsuleDialogueWindowControl fixes the capsule geometry. Reuse its phase logic only after accounting for the different center and extents. Live contention, interruption and display cadence remain unmeasured."
+  ]
+}

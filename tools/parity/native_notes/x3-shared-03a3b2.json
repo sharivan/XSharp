@@ -1,0 +1,547 @@
+{
+  "id": "x3-shared-03a3b2",
+  "game": "X3",
+  "title": "Ride Armor double tap, Dash button and drill arbitration",
+  "summary": "$03:A3B2 (headerless file offset $01A3B2). The edge helpers run in order at D=$0CC8 with DBR=$06 and M8/X8. The second starts at $03:A419 (file $01A419). A normal matching tap immediately changes the action and blocks a simultaneous Dash edge. In drill action $1A step two it sets a request while leaving the action unchanged, so the second helper can override the mode. The continuation predicate at $03:A60D (file $01A60D) then tests different held controls. This distinction changes the next step after releasing Dash while still holding the movement direction.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Both edge handlers precede the current action table lookup.",
+      "notes": {
+        "0394D3": "Read directional edges first.",
+        "0394D6": "The button sees any changes made by the preceding call.",
+        "0394D9": "Check the charge state next.",
+        "0394DE": "A nonzero destruction phase skips the main action.",
+        "0394EA": "Only the resulting action selects the routine."
+      }
+    },
+    {
+      "at": "03A3B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Shared early return.",
+      "notes": {
+        "03A3B1": "Branches from both helpers reuse the RTS at the end of the pilot-copy routine."
+      }
+    },
+    {
+      "at": "03A3B2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Tap helper first gate.",
+      "notes": {
+        "03A3B6": "Bit two of +$4C freezes even the tap countdown."
+      }
+    },
+    {
+      "at": "03A3B9",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Arm a new directional window.",
+      "notes": {
+        "03A3BB": "Reject a nonzero destruction phase.",
+        "03A3C1": "Reject +$0B bit one.",
+        "03A3C5": "An armed window keeps its original direction mask.",
+        "03A3C9": "Keep only Left and Right edges. Both bits are permitted.",
+        "03A3CF": "Arm without spending a tick here.",
+        "03A3D3": "Twelve subsequent admitted visits, including the visit that starts with one remaining."
+      }
+    },
+    {
+      "at": "03A3D6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Test overlap with the saved direction.",
+      "notes": {
+        "03A3DA": "An unrelated edge consumes one tick without replacing the remembered direction.",
+        "03A3DF": "Z clear from the action classifier rejects this request.",
+        "03A3E1": "V set distinguishes drill action $1A.",
+        "03A3E5": "Ordinary double tap clears button mode.",
+        "03A3E9": "Jump to the setter. The successful ordinary path skips DEC, leaving the window armed."
+      }
+    },
+    {
+      "at": "03A3EC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Drill tap and normal timeout.",
+      "notes": {
+        "03A3F0": "Only step two accepts the pending drill dash.",
+        "03A3F8": "Set the request after clearing button mode. Action and step survive this helper.",
+        "03A3FA": "The drill path does consume a tick, including a successful request.",
+        "03A3FE": "Clear the armed flag at zero. The remembered direction itself is left intact."
+      }
+    },
+    {
+      "at": "03A401",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Action classification at $03:A401, file $01A401.",
+      "notes": {
+        "03A405": "Action $02, $04 or $0A exits with Z set and V clear.",
+        "03A411": "Only $1A goes to the special return. Any unmatched action leaves Z clear.",
+        "03A413": "Clear V without changing Z. A is the action. N/C are from the final CMP."
+      }
+    },
+    {
+      "at": "03A416",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Drill return.",
+      "notes": {
+        "03A416": "Set V without changing the successful equality result."
+      }
+    },
+    {
+      "at": "03A419",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Independent Dash button edge.",
+      "notes": {
+        "03A41B": "Same three gates in a different order.",
+        "03A42B": "Use bit seven of the low edge byte.",
+        "03A42F": "Reclassify the live action. An ordinary tap has already changed it to $0E.",
+        "03A438": "Ordinary button dash sets bit three.",
+        "03A43C": "Write action $0E and step zero."
+      }
+    },
+    {
+      "at": "03A43F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Button override for drill.",
+      "notes": {
+        "03A443": "Again require step two.",
+        "03A447": "Set button mode even if the tap helper just cleared it.",
+        "03A44B": "Set request bit four. Z reflects its previous state. Both edge handlers preserve B, Y, widths, D and DBR. A, X and arithmetic flags depend on the path."
+      }
+    },
+    {
+      "at": "039E48",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Drill step dispatcher.",
+      "notes": {
+        "039E4A": "Byte offsets into six bank-local words."
+      }
+    },
+    {
+      "at": "039E86",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Step two steering and ground gate after the existing release test.",
+      "notes": {
+        "039E88": "Skip movement while inhibited.",
+        "039E8E": "The flooded path also bypasses activation.",
+        "039E92": "Update facing from the held direction.",
+        "039E9B": "Require bit two of the combined terrain flags. Without it action $18 takes precedence."
+      }
+    },
+    {
+      "at": "03A389",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Directional facing at $03:A389, file $01A389.",
+      "notes": {
+        "03A38B": "Test Left first, including when both directions are held.",
+        "03A391": "Clear orientation bit six. INC also guarantees a nonzero result."
+      }
+    },
+    {
+      "at": "03A395",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Right or no direction.",
+      "notes": {
+        "03A397": "With neither direction, leave the prior orientation alone.",
+        "03A39B": "Right sets bit six."
+      }
+    },
+    {
+      "at": "039EA2",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Consume the drill request.",
+      "notes": {
+        "039EAA": "Switch to step eight.",
+        "039EAE": "Y=0 selects magnitude $0400 and count 64 in $A78E.",
+        "039EB3": "Clear only the request. The chosen continuation mode survives.",
+        "039EBA": "Install the dash script."
+      }
+    },
+    {
+      "at": "039F36",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Next eligible drill dash update.",
+      "notes": {
+        "039F36": "Apply horizontal speed before sampling continued input.",
+        "039F3D": "Z set returns to step two without decrementing the duration.",
+        "039F41": "Otherwise remain in the dash until expiry."
+      }
+    },
+    {
+      "at": "03A60D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Directional continuation.",
+      "notes": {
+        "03A611": "Set bit three chooses the separate button path.",
+        "03A617": "Facing right requires held mask one. Left requires two.",
+        "03A61B": "Z clear continues. BIT also takes N/V from +$37. The opposite direction alone cannot continue."
+      }
+    },
+    {
+      "at": "03A61E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Button continuation.",
+      "notes": {
+        "03A622": "Choose the opposite direction mask.",
+        "03A628": "An opposing direction blocks continuation even if Dash is still held.",
+        "03A62C": "Otherwise require bit seven of the low held byte. Immediate BIT changes Z only."
+      }
+    },
+    {
+      "at": "03A62F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Opposition.",
+      "notes": {
+        "03A62F": "Force Z set. Both continuation modes preserve C, B, X, Y, D, DBR and widths."
+      }
+    },
+    {
+      "at": "039BB9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ordinary dash also consumes this Z result.",
+      "notes": {
+        "039BBB": "Side contacts bypass the held-input test.",
+        "039BC0": "Z clear continues into movement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and step. Drill accepts only action $1A step two.",
+      "refs": [
+        "03A401",
+        "03A3EC",
+        "03A43F",
+        "039EAA",
+        "039F45"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one inhibits both helpers, bit three selects button continuation, bit four requests a drill dash.",
+      "refs": [
+        "03A3BF",
+        "03A3E5",
+        "03A3F8",
+        "03A438",
+        "03A447",
+        "03A44B",
+        "039EB3",
+        "03A60F"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Tap counter then remembered directional mask.",
+      "refs": [
+        "03A3CD",
+        "03A3D3",
+        "03A3D6",
+        "03A3FA"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Armed byte. A successful ordinary double tap bypasses the timeout.",
+      "refs": [
+        "03A3C3",
+        "03A3CF",
+        "03A3FE"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "03A391",
+        "03A39B",
+        "03A615",
+        "03A620"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Held low byte contains Dash. High byte contains horizontal directions.",
+      "refs": [
+        "03A389",
+        "03A61B",
+        "03A626",
+        "03A62A"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Edge low byte contains Dash. High byte arms and matches a directional tap.",
+      "refs": [
+        "03A3C7",
+        "03A3D8",
+        "03A429"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Nonzero destruction phase inhibits both helpers.",
+      "refs": [
+        "03A3B9",
+        "03A419"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit two inhibits both helpers, including the timeout.",
+      "refs": [
+        "03A3B2",
+        "03A423"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Dash duration consumed only after a successful held check in the drill path.",
+      "refs": [
+        "039EAE",
+        "039F3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039524",
+      "width": 2,
+      "bank": "03",
+      "target": "039B56",
+      "use": "0394EA",
+      "meaning": "Action $0E, ordinary dash handler."
+    },
+    {
+      "at": "039530",
+      "width": 2,
+      "bank": "03",
+      "target": "039E48",
+      "use": "0394EA",
+      "meaning": "Action $1A, drill step dispatcher."
+    },
+    {
+      "at": "039E4F",
+      "width": 2,
+      "bank": "03",
+      "target": "039E6F",
+      "use": "039E4A",
+      "meaning": "Step two can consume the request."
+    },
+    {
+      "at": "039E55",
+      "width": 2,
+      "bank": "03",
+      "target": "039F10",
+      "use": "039E4A",
+      "meaning": "Step eight tests continued input after integration."
+    },
+    {
+      "at": "0394D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A3B2",
+      "use": "0394D3",
+      "meaning": "Direction edges."
+    },
+    {
+      "at": "0394D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A419",
+      "use": "0394D6",
+      "meaning": "Dash edge."
+    },
+    {
+      "at": "0394DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A74D",
+      "use": "0394D9",
+      "meaning": "Charge controller."
+    },
+    {
+      "at": "0394E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7BF",
+      "use": "0394E0",
+      "meaning": "Water sample."
+    },
+    {
+      "at": "0394E6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7D9",
+      "use": "0394E5",
+      "meaning": "Flood update."
+    },
+    {
+      "at": "03A3DD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A401",
+      "use": "03A3DC",
+      "meaning": "Tap classification."
+    },
+    {
+      "at": "03A3EA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03A3E9",
+      "meaning": "Action setter."
+    },
+    {
+      "at": "03A430",
+      "width": 2,
+      "bank": "03",
+      "target": "03A401",
+      "use": "03A42F",
+      "meaning": "Button classification."
+    },
+    {
+      "at": "03A43D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03A43C",
+      "meaning": "Action setter."
+    },
+    {
+      "at": "039E93",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "039E92",
+      "meaning": "Steer."
+    },
+    {
+      "at": "039EA0",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039E9F",
+      "meaning": "Lost ground."
+    },
+    {
+      "at": "039EAF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039EAE",
+      "meaning": "Signed velocity and duration."
+    },
+    {
+      "at": "039EB8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039EB7",
+      "meaning": "Pilot selector."
+    },
+    {
+      "at": "039EBB",
+      "width": 3,
+      "target": "04B967",
+      "use": "039EBA",
+      "meaning": "Install script."
+    },
+    {
+      "at": "039F37",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039F36",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "039F3B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039F3A",
+      "meaning": "Continue drill dash."
+    },
+    {
+      "at": "039BBE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039BBD",
+      "meaning": "Continue ordinary dash."
+    }
+  ],
+  "gaps": [
+    "Regression. Match the original edge on the twelfth eligible call despite an intervening direction. Run both helpers with simultaneous inputs in ordinary and drill actions. Hold Right and Shot, then release Dash on the first drill movement. Both cases advance by four pixels, but the combined case exits to step two while tap alone stays in step eight.",
+    "ChimeraRideArmor.CheckDashCommand decrements tapTimer before testing the action. It sets buttonDash = !doubleTap in the drilling branch, so a simultaneous trigger takes directional continuation in XSharp. Native drill processing lets the second helper set button mode. Compare the next movement and script when Dash is released immediately. Also check an ordinary successful tap at timer one, since the CPU leaves that window armed.",
+    "Tests supply independently controlled held and edge words. Confirm the simultaneous edge with a mapped-input recording, including the order of terrain, recoil and charge state updates."
+  ]
+}

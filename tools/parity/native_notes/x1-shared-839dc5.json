@@ -1,0 +1,589 @@
+{
+  "id": "x1-shared-839dc5",
+  "game": "X1",
+  "title": "Charged Rolling Shield position after contact, blink and release",
+  "summary": "X1 USA v1.0, $83:9DC5 at headerless file offset $019DC5. Both the active and retracting handlers jump to this six-instruction copy plus RTS. It writes only the integer player coordinates. Earlier contact and visibility checks therefore see the previous shield position. The last retract visit still writes position even when it has already cleared the slot. The context extends x1-rolling-shield with the second caller and the startup and release clocks.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-rolling-shield.md",
+    "docs/parity/native-code/x1/x1-shared-84a2a7.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "XSharp/Engine/Entities/Weapons/X1RollingShieldWeapon.cs",
+    "XSharp/Engine/Players/X1RollingShieldControl.cs",
+    "XSharp.Tests/RollingShieldTests.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "839C53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon $12 in the player pool. D on a $40-byte weapon, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "839C55": "Offset six resumes active state. Four and eight share retraction.",
+        "839C58": "All states reach the resource service, even after release."
+      }
+    },
+    {
+      "at": "839C66",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization.",
+      "notes": {
+        "839C68": "Next visit takes the active handler.",
+        "839C6E": "Set player protection latch to $FF.",
+        "839C75": "Temporarily block opposing-record checks.",
+        "839C79": "Clear both saved inner bytes.",
+        "839C84": "Latch the player flag group once.",
+        "839C90": "Set script group $8E.",
+        "839C96": "Increment charged ownership without copying position."
+      }
+    },
+    {
+      "at": "839C9A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resume path.",
+      "notes": {
+        "839CA0": "Restore saved offset and entry marker.",
+        "839CA6": "Enable the contact helper and fall through."
+      }
+    },
+    {
+      "at": "839CA8",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Active caller from x1-rolling-shield.",
+      "notes": {
+        "839CAA": "Inner clock before all retraction gates.",
+        "839CB3": "Use half extents 20 for the opposing-slot test.",
+        "839CBA": "Mounted state $2C requests retraction.",
+        "839CBF": "So does any departure latch.",
+        "839CC6": "Reject exactly four.",
+        "839CCD": "Ignore the pending health bit.",
+        "839CCF": "The scan still uses the previous shield coordinates.",
+        "839CD3": "Negative result is a blocking overlap.",
+        "839CD7": "Schedule outer offset eight and inner zero.",
+        "839CE1": "Restore the larger half extents 24.",
+        "839CE5": "Save the selected inner pair even on a request to retract.",
+        "839CF3": "Skip presentation on odd ticks when blinking.",
+        "839CF5": "Queue the slot address if the old origin is in range.",
+        "839CF9": "The integer copy still runs on a skipped submission."
+      }
+    },
+    {
+      "at": "839D00",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First inner visit.",
+      "notes": {
+        "839D06": "Disable blinking.",
+        "839D08": "Allow contact immediately.",
+        "839D0C": "Start group $8E selector zero. The 15 rows before its sign marker consume 35 advances."
+      }
+    },
+    {
+      "at": "839D11",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Later startup visits.",
+      "notes": {
+        "839D13": "Test the marker before advancing.",
+        "839D17": "Queue the sustained phase for the following visit.",
+        "839D1B": "Advance even after the transition."
+      }
+    },
+    {
+      "at": "839D20",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Sustained.",
+      "notes": {
+        "839D28": "Two-count pulse divider.",
+        "839D2A": "Enable blinking.",
+        "839D32": "Initial selector offset $0186.",
+        "839D36": "Pose one is installed once. No $848EEA step in this handler.",
+        "839D3F": "A multiple of 16 on the global clock submits a CPU request.",
+        "839D43": "Request $64.",
+        "839D47": "Decrement the divider even on the first visit."
+      }
+    },
+    {
+      "at": "839DA2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Control update. No transfer payload is retained.",
+      "notes": {
+        "839DA4": "Skip on the first count.",
+        "839DA8": "Reload two.",
+        "839DAE": "Pass current byte offset in Y16.",
+        "839DB6": "Compare the next offset to $018E.",
+        "839DBB": "Unsigned lower continues.",
+        "839DC0": "Wrap to $0184. Five selections in ten visits."
+      }
+    },
+    {
+      "at": "839D4A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second caller, either outer four or eight.",
+      "notes": {
+        "839D4C": "Inner state zero or two.",
+        "839D51": "After release skip presentation.",
+        "839D53": "While live present every visit.",
+        "839D57": "Always copy the position afterward."
+      }
+    },
+    {
+      "at": "839D5E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retraction entry.",
+      "notes": {
+        "839D60": "Select inner offset two.",
+        "839D64": "Stop blinking.",
+        "839D6A": "Submit the restoration request with X $30 and Y $46.",
+        "839D70": "Pose two begins. Five unmarked two-tick rows precede the marker."
+      }
+    },
+    {
+      "at": "839D75",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Retraction completion.",
+      "notes": {
+        "839D77": "Only an already negative marker completes.",
+        "839D7B": "Decrement player shot count.",
+        "839D7E": "Decrement charged ownership.",
+        "839D81": "Clear protection.",
+        "839D84": "Clear words at slot +$00, +$02, +$0E and +$2C."
+      }
+    },
+    {
+      "at": "839D89",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retraction in progress.",
+      "notes": {
+        "839D89": "Advance one tick without clearing the slot."
+      }
+    },
+    {
+      "at": "839DC5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared tail.",
+      "notes": {
+        "839DC7": "Word read of player integer X.",
+        "839DCA": "Leave the shield fraction at +$04 unchanged.",
+        "839DCC": "Word read of player integer Y.",
+        "839DCF": "Leave +$07 unchanged.",
+        "839DD1": "M8. N/Z reflect the 16-bit Y, C and V are unchanged.",
+        "839DD3": "Short return to $9C58 with B:A = Y. D, DBR and both indexes unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary, phase and entry marker.",
+      "refs": [
+        "839C68",
+        "839CA0",
+        "839CA4",
+        "839CD7",
+        "839D60"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Fraction and integer word for X then Y. Only the integer fields are replaced.",
+      "refs": [
+        "839DCA",
+        "839DCF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker for startup and release.",
+      "refs": [
+        "839D11",
+        "839D75"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor. $BFB2 for opposing slots then $BFAE.",
+      "refs": [
+        "839CAF",
+        "839CB3",
+        "839CDD",
+        "839CE1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Opposing-slot gate.",
+      "refs": [
+        "839C75",
+        "839CA6",
+        "839D08",
+        "839D62"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Blink when nonzero.",
+      "refs": [
+        "839CEB",
+        "839D06",
+        "839D2A",
+        "839D64"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved phase and entry marker.",
+      "refs": [
+        "839C9E",
+        "839CA2",
+        "839CE5",
+        "839CE9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Request byte offset. Cycle $0186, $0188, $018A, $018C, $0184.",
+      "refs": [
+        "839D2E",
+        "839D32",
+        "839DAC",
+        "839DB9",
+        "839DC0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Pulse divider.",
+      "refs": [
+        "839D28",
+        "839DA2",
+        "839DA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Current player integer X.",
+      "refs": [
+        "839DC7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Current player integer Y.",
+      "refs": [
+        "839DCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C25",
+      "size": 1,
+      "meaning": "Charged ownership.",
+      "refs": [
+        "839C96",
+        "839D7E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C30",
+      "size": 1,
+      "meaning": "Protection latch.",
+      "refs": [
+        "839C6E",
+        "839D81"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global tick controls blink and periodic CPU request.",
+      "refs": [
+        "839CEF",
+        "839D3A"
+      ]
+    },
+    {
+      "base": "Group $8E at $AF:DDC4",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:DDCA. Initial duration 5, marker $00 and image $00.",
+      "refs": [
+        "839D0C",
+        "839D36",
+        "839D70"
+      ]
+    },
+    {
+      "base": "Group $8E at $AF:DDC4",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:DDFC. Initial duration 16, marker $80 and image $0A.",
+      "refs": [
+        "839D0C",
+        "839D36",
+        "839D70"
+      ]
+    },
+    {
+      "base": "Group $8E at $AF:DDC4",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:DE01. Initial duration 2, marker $00 and image $09.",
+      "refs": [
+        "839D0C",
+        "839D36",
+        "839D70"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "839C5C",
+      "width": 2,
+      "bank": "83",
+      "target": "839C66",
+      "use": "839C55",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "839C5E",
+      "width": 2,
+      "bank": "83",
+      "target": "839CA8",
+      "use": "839C55",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "839C60",
+      "width": 2,
+      "bank": "83",
+      "target": "839D4A",
+      "use": "839C55",
+      "meaning": "Offset $04. Retract."
+    },
+    {
+      "at": "839C62",
+      "width": 2,
+      "bank": "83",
+      "target": "839C9A",
+      "use": "839C55",
+      "meaning": "Offset $06. Resume."
+    },
+    {
+      "at": "839C64",
+      "width": 2,
+      "bank": "83",
+      "target": "839D4A",
+      "use": "839C55",
+      "meaning": "Offset $08. Retract."
+    },
+    {
+      "at": "839CFC",
+      "width": 2,
+      "bank": "83",
+      "target": "839D00",
+      "use": "839CAA",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "839CFE",
+      "width": 2,
+      "bank": "83",
+      "target": "839D20",
+      "use": "839CAA",
+      "meaning": "Offset $02. Sustain."
+    },
+    {
+      "at": "839D5A",
+      "width": 2,
+      "bank": "83",
+      "target": "839D5E",
+      "use": "839D4C",
+      "meaning": "Offset $00. Select."
+    },
+    {
+      "at": "839D5C",
+      "width": 2,
+      "bank": "83",
+      "target": "839D75",
+      "use": "839D4C",
+      "meaning": "Offset $02. Wait for marker."
+    },
+    {
+      "at": "839C59",
+      "width": 3,
+      "target": "848FCA",
+      "use": "839C58",
+      "meaning": "All states reach the resource service, even after release."
+    },
+    {
+      "at": "839CD0",
+      "width": 3,
+      "target": "849BC8",
+      "use": "839CCF",
+      "meaning": "The scan still uses the previous shield coordinates."
+    },
+    {
+      "at": "839CF6",
+      "width": 3,
+      "target": "8280B4",
+      "use": "839CF5",
+      "meaning": "Queue the slot address if the old origin is in range."
+    },
+    {
+      "at": "839CFA",
+      "width": 2,
+      "bank": "83",
+      "target": "839DC5",
+      "use": "839CF9",
+      "meaning": "The integer copy still runs on a skipped submission."
+    },
+    {
+      "at": "839D0D",
+      "width": 3,
+      "target": "848F07",
+      "use": "839D0C",
+      "meaning": "Start group $8E selector zero. The 15 rows before its sign marker consume 35 advances."
+    },
+    {
+      "at": "839D1C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "839D1B",
+      "meaning": "Advance even after the transition."
+    },
+    {
+      "at": "839D37",
+      "width": 3,
+      "target": "848F07",
+      "use": "839D36",
+      "meaning": "Pose one is installed once. No $848EEA step in this handler."
+    },
+    {
+      "at": "839D44",
+      "width": 3,
+      "target": "8088CD",
+      "use": "839D43",
+      "meaning": "Request $64."
+    },
+    {
+      "at": "839D48",
+      "width": 2,
+      "bank": "83",
+      "target": "839DA2",
+      "use": "839D47",
+      "meaning": "Decrement the divider even on the first visit."
+    },
+    {
+      "at": "839DAF",
+      "width": 3,
+      "target": "828011",
+      "use": "839DAE",
+      "meaning": "Pass current byte offset in Y16."
+    },
+    {
+      "at": "839D54",
+      "width": 3,
+      "target": "8280B4",
+      "use": "839D53",
+      "meaning": "While live present every visit."
+    },
+    {
+      "at": "839D58",
+      "width": 2,
+      "bank": "83",
+      "target": "839DC5",
+      "use": "839D57",
+      "meaning": "Always copy the position afterward."
+    },
+    {
+      "at": "839D6B",
+      "width": 3,
+      "target": "828000",
+      "use": "839D6A",
+      "meaning": "Submit the restoration request with X $30 and Y $46."
+    },
+    {
+      "at": "839D71",
+      "width": 3,
+      "target": "848F07",
+      "use": "839D70",
+      "meaning": "Pose two begins. Five unmarked two-tick rows precede the marker."
+    },
+    {
+      "at": "839D85",
+      "width": 3,
+      "target": "8283A3",
+      "use": "839D84",
+      "meaning": "Clear words at slot +$00, +$02, +$0E and +$2C."
+    },
+    {
+      "at": "839D8A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "839D89",
+      "meaning": "Advance one tick without clearing the slot."
+    },
+    {
+      "at": "AFA1AA",
+      "width": 3,
+      "target": "AFDDC4",
+      "use": "839D0C",
+      "meaning": "Group $8E. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Count initialization as visit one with a clean slot and all retraction gates open. Visit 37 installs a negative marker, 38 queues inner two and 39 enables blinking. The first pulse is on visit 40. Retraction entered with inner zero releases on its twelfth visit. Change the player coordinates on that visit and check the inactive slot still receives both words.",
+    "X1RollingShieldWeapon.OnThink assigns the full player Origin before calling Step and immediately kills the weapon when the owner is dying. This differs from the integer post-scan writes and the zero-HP request for a phased release here. X1RollingShieldControl.Step switches selectors on a negative marker. Verify which managed pass first enables blinking and which old center is used for collision.",
+    "The tests stop before the outer resource service and model CPU control only. Observe player and weapon scheduling, propagation to the renderer and whether owner cleanup can supersede retraction. No X2 or X3 weapon mapping is inferred."
+  ]
+}

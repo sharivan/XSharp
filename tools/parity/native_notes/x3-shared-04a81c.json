@@ -1,0 +1,482 @@
+{
+  "id": "x3-shared-04a81c",
+  "game": "X3",
+  "title": "Helmet map admission from checkpoint recovery and the stage-seven callback",
+  "summary": "$04:A81C (headerless file offset $02281C). Player completion can request action $78 when $1FD1 bit zero is present and $1FE1 bit one is clear. $04:DC40 (file $025C40) consumes a one-shot override before checking stage and checkpoint. An admitted request schedules a bank-zero task and prepares BG3 and a palette. The alternate wrapper at $04:A805 (file $022805) sets that override and supplies player D. The ordinary path already has D=$09D8. DBR=$06, binary arithmetic, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0384b1.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-event-11.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "XSharp/Engine/PlayerArmor.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleOverlayControl.cs",
+    "XSharp/Engine/NativePauseMenu.cs"
+  ],
+  "blocks": [
+    {
+      "at": "049230",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Checkpoint completion.",
+      "notes": {
+        "049232": "Only a negative marker takes this path.",
+        "049236": "Clear bit seven and use its old value to choose whether to resolve the checkpoint.",
+        "04923C": "If set, install selector $50 and skip resolution."
+      }
+    },
+    {
+      "at": "049241",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Alternate predecessor and shared continuation.",
+      "notes": {
+        "049241": "Resolve the current checkpoint. The existing checkpoint review does not establish this branch for point six.",
+        "049245": "Reuse the enclosing near return."
+      }
+    },
+    {
+      "at": "13C410",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Separate bank-$13 completion branch.",
+      "notes": {
+        "13C417": "Decrement the old gate counters before the stage callback.",
+        "13C420": "The stage-seven callback can re-increment these bytes."
+      }
+    },
+    {
+      "at": "13C5BD",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Only the reviewed stage-seven table key.",
+      "notes": {
+        "13C5C0": "Stage seven selects zero from $06:CD01.",
+        "13C5C5": "Double the key to obtain a word offset. The first entry is $C5DB."
+      }
+    },
+    {
+      "at": "13C5DB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Stage seven.",
+      "notes": {
+        "13C5E1": "$0A55 is player +$7D. This and the two encounter counters increment again in the wrapper.",
+        "13C5E4": "Pass control to $04:A805 with the original actor D."
+      }
+    },
+    {
+      "at": "04A805",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Forced player callback.",
+      "notes": {
+        "04A807": "Set $1F5F bit four before testing eligibility.",
+        "04A80E": "Change D to $09D8.",
+        "04A815": "Increment all three bytes before admission.",
+        "04A81A": "Restore the original D after an action request or idle fallback."
+      }
+    },
+    {
+      "at": "04A81C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Claim action $78.",
+      "notes": {
+        "04A823": "Require helmet ownership.",
+        "04A82A": "An already-set latch skips the helper. Either early bypass leaves the override bit untouched.",
+        "04A830": "The helper returns C clear on admission.",
+        "04A834": "Set the latch before changing player action.",
+        "04A839": "Write action $78 and substate zero. No clearing of the gate counters here."
+      }
+    },
+    {
+      "at": "04A83C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Idle fallback.",
+      "notes": {
+        "04A848": "Only stage $0B, checkpoint three preserves all three counters here.",
+        "04A850": "Also reset the player gate on other stages.",
+        "04A852": "The established idle request clears +$55, +$2F, +$02 and +$03."
+      }
+    },
+    {
+      "at": "04DC40",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Stage service and forced route.",
+      "notes": {
+        "04DC45": "Consume the old bit four in all calls, including refusals.",
+        "04DC4D": "Skip the ordinary stage-zero and checkpoint checks. Still require a nonzero directory value."
+      }
+    },
+    {
+      "at": "04DC4F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Normal route and shared resource setup.",
+      "notes": {
+        "04DC52": "Stage zero is excluded without the override.",
+        "04DC57": "Only checkpoint zero normally passes.",
+        "04DC59": "Stages one through eight use $9A, $9C, ... $A8. The remaining reviewed stages nine through fourteen read zero. Index zero yields $10 when forced.",
+        "04DC5C": "Store even a zero lookup result. Earlier refusals never touch $F2.",
+        "04DC63": "Remove BG3 from the main screen.",
+        "04DC6B": "Schedule task $00:B51C through the existing page-zero installer. No wait or task-free test.",
+        "04DC80": "Stage one uses horizontal mirror $FFF8."
+      }
+    },
+    {
+      "at": "04DC85",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Horizontal mirror and palette.",
+      "notes": {
+        "04DC85": "Other accepted stages start at zero.",
+        "04DC8D": "Read the unbiased list at Y=$0156, pointer $06:8679, before restoring P."
+      }
+    },
+    {
+      "at": "04DC92",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Admitted.",
+      "notes": {
+        "04DC92": "Clear C, preserving the other incoming flags and widths. D and DBR restored. A/X/Y scratch."
+      }
+    },
+    {
+      "at": "04DC94",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rejected.",
+      "notes": {
+        "04DC94": "Restore P first."
+      }
+    },
+    {
+      "at": "04DC95",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Refusal return.",
+      "notes": {
+        "04DC95": "Set C. The caller checks no other flag."
+      }
+    },
+    {
+      "at": "00B51C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Beginning of the scheduled task.",
+      "notes": {
+        "00B522": "Read the shared selector when the task actually starts.",
+        "00B524": "The eight ordinary selectors address words at $06:F45D through $06:F46B.",
+        "00B527": "Later changes to $F2 before this load can change the task result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Helmet bit zero.",
+      "refs": [
+        "04A81E",
+        "04A821"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE1",
+      "size": 1,
+      "meaning": "Bit one blocks repeated admission.",
+      "refs": [
+        "04A825",
+        "04A828",
+        "04A834"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "One-shot override in bit four. The wrapper can leave it set on a skipped service.",
+      "refs": [
+        "04A807",
+        "04DC45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Current stage.",
+      "refs": [
+        "04A83C",
+        "04DC4F",
+        "04DC72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Current checkpoint.",
+      "refs": [
+        "04A843",
+        "04DC54"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "Shared transfer selector, read later by the scheduled task.",
+      "refs": [
+        "04DC5C",
+        "00B522"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "Horizontal BG3 mirror.",
+      "refs": [
+        "04DC80",
+        "04DC85"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$7D",
+      "size": 1,
+      "meaning": "Gate counter, also absolute $0A55.",
+      "refs": [
+        "13C5E1",
+        "04A815",
+        "04A850"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F45",
+      "size": 1,
+      "meaning": "Encounter counter.",
+      "refs": [
+        "13C417",
+        "13C5DB",
+        "04A80F",
+        "04A84A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Companion counter.",
+      "refs": [
+        "13C41D",
+        "13C5DE",
+        "04A812",
+        "04A84D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04923D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04923C",
+      "meaning": "Animation."
+    },
+    {
+      "at": "049242",
+      "width": 3,
+      "target": "00E5EC",
+      "use": "049241",
+      "meaning": "Resolve checkpoint."
+    },
+    {
+      "at": "049246",
+      "width": 2,
+      "bank": "04",
+      "target": "04A81C",
+      "use": "049245",
+      "meaning": "Continuation."
+    },
+    {
+      "at": "13C421",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5BD",
+      "use": "13C420",
+      "meaning": "Stage callback."
+    },
+    {
+      "at": "13C5E5",
+      "width": 3,
+      "target": "04A805",
+      "use": "13C5E4",
+      "meaning": "Override."
+    },
+    {
+      "at": "04A818",
+      "width": 2,
+      "bank": "04",
+      "target": "04A81C",
+      "use": "04A817",
+      "meaning": "Admission."
+    },
+    {
+      "at": "04A82D",
+      "width": 3,
+      "target": "04DC40",
+      "use": "04A82C",
+      "meaning": "Stage service."
+    },
+    {
+      "at": "04A83A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A839",
+      "meaning": "Request $78."
+    },
+    {
+      "at": "04A853",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "04A852",
+      "meaning": "Request idle."
+    },
+    {
+      "at": "04DC6C",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "04DC6B",
+      "meaning": "Install task."
+    },
+    {
+      "at": "04DC8E",
+      "width": 3,
+      "target": "01805B",
+      "use": "04DC8D",
+      "meaning": "Palette."
+    },
+    {
+      "at": "13C5C8",
+      "width": 2,
+      "bank": "13",
+      "target": "13C5DB",
+      "use": "13C5C5",
+      "meaning": "Stage-seven key zero."
+    },
+    {
+      "at": "06F45D",
+      "width": 2,
+      "bank": "06",
+      "target": "06F65A",
+      "use": "00B524",
+      "meaning": "Stage 1 when $F2 still holds $9A."
+    },
+    {
+      "at": "06F45F",
+      "width": 2,
+      "bank": "06",
+      "target": "06F660",
+      "use": "00B524",
+      "meaning": "Stage 2 when $F2 still holds $9C."
+    },
+    {
+      "at": "06F461",
+      "width": 2,
+      "bank": "06",
+      "target": "06F666",
+      "use": "00B524",
+      "meaning": "Stage 3 when $F2 still holds $9E."
+    },
+    {
+      "at": "06F463",
+      "width": 2,
+      "bank": "06",
+      "target": "06F66C",
+      "use": "00B524",
+      "meaning": "Stage 4 when $F2 still holds $A0."
+    },
+    {
+      "at": "06F465",
+      "width": 2,
+      "bank": "06",
+      "target": "06F672",
+      "use": "00B524",
+      "meaning": "Stage 5 when $F2 still holds $A2."
+    },
+    {
+      "at": "06F467",
+      "width": 2,
+      "bank": "06",
+      "target": "06F678",
+      "use": "00B524",
+      "meaning": "Stage 6 when $F2 still holds $A4."
+    },
+    {
+      "at": "06F469",
+      "width": 2,
+      "bank": "06",
+      "target": "06F67E",
+      "use": "00B524",
+      "meaning": "Stage 7 when $F2 still holds $A6."
+    },
+    {
+      "at": "06F46B",
+      "width": 2,
+      "bank": "06",
+      "target": "06F684",
+      "use": "00B524",
+      "meaning": "Stage 8 when $F2 still holds $A8."
+    }
+  ],
+  "gaps": [
+    "Regression. Test all fifteen stage indexes with and without the override and with nonzero checkpoint. Distinguish early bypass, directory zero and successful installation. Verify the stage-seven callback re-enters with player D, the two counter increments, and the stage $0B checkpoint-three exception.",
+    "X3ArmorCapsuleOverlayControl associates upgrade zero with the helmet, while NativePauseMenu translates helmet ownership to bit three. PlayerArmor updates equipment and helmet recovery on installation. These paths alone do not establish the forced return into action $78 with its independent map latch.",
+    "The stage-zero override result is an isolated service input. It is excluded from the subsequent eight-stage marker review. The initial producer, transfer completion and later writes to the shared selector need a scheduler trace."
+  ],
+  "dataReads": [
+    {
+      "at": "068934",
+      "use": "04DC59",
+      "count": 15,
+      "stride": 1,
+      "meaning": "Selector lookup for the fifteen reviewed stage values, including forced stage zero."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C5C0",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Only stage seven leads through the first callback word here.",
+      "firstIndex": 7
+    }
+  ]
+}

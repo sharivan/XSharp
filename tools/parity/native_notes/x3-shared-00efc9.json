@@ -1,0 +1,378 @@
+{
+  "id": "x3-shared-00efc9",
+  "game": "X3",
+  "title": "Stage-end display inputs, work clear and two sixteen-byte presentation lists",
+  "summary": "$00:EFC9 (headerless file offset $006FC9). The existing screen dispatcher enters step zero at $00:EF27 with D=$1E58, DBR=$06, binary M8/X8. The work clear resets the local fields and preserves the persistent inventory above $1F75. One call to the shared random routine and five byte scans precede sixteen iterations in descending cell order. The short display call writes local choices for $00:F322 and a second list at $7E:FFCB..FFDA. This review concerns the normal presentation path and CPU traffic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-actor-46.md",
+    "docs/parity/native-code/x3/x3-actor-47.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x2/x2-shared-00f013.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/BizHawkImport.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00EF27",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Existing step-zero handoff.",
+      "notes": {
+        "00EF27": "Clear $09D8 through $1F75, including this screen record. Current D remains $1E58.",
+        "00EF2A": "Activate the screen.",
+        "00EF34": "Schedule step two before preparing the presentation.",
+        "00EF3E": "The return is followed by a fresh immediate load. No output flag controls the next operation."
+      }
+    },
+    {
+      "at": "00EFC9",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "Read live inventory and initialize presentation scratch.",
+      "notes": {
+        "00EFC9": "Use the parts and tank byte independently of current health capacity.",
+        "00EFCE": "Read heart ownership.",
+        "00EFD5": "Start on the eighth weapon high byte.",
+        "00EFDC": "Consume the ownership bit of each high byte.",
+        "00EFE0": "Stride two, including index zero.",
+        "00EFE6": "Keep the complemented ownership byte.",
+        "00EFEF": "A nonzero progress latch modifies the previously cleared scratch.",
+        "00EFF1": "One shared random-state advance per display initialization.",
+        "00EFF9": "BIT reads the sign of the progression byte.",
+        "00F008": "Another status flag from that byte.",
+        "00F00D": "Only the low six outcome bits contribute here.",
+        "00F014": "The ride and chip flags are merged with the cleared byte. The caller’s reset matters for both TSB destinations."
+      }
+    },
+    {
+      "at": "00F016",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Byte scan for parts and tanks.",
+      "notes": {
+        "00F016": "Eight iterations regardless of the number of set bits.",
+        "00F01A": "Read one working byte.",
+        "00F01C": "Shift one bit into carry. Increment Y only for a set bit.",
+        "00F029": "Merge the single parity bit into the presentation status."
+      }
+    },
+    {
+      "at": "00F02B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Byte scan for hearts.",
+      "notes": {
+        "00F02B": "Eight iterations regardless of the number of set bits.",
+        "00F02F": "Read one working byte.",
+        "00F031": "Shift one bit into carry. Increment Y only for a set bit.",
+        "00F03F": "Merge the single parity bit into the presentation status."
+      }
+    },
+    {
+      "at": "00F041",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Byte scan for weapons.",
+      "notes": {
+        "00F041": "Eight iterations regardless of the number of set bits.",
+        "00F045": "Read one working byte.",
+        "00F047": "Shift one bit into carry. Increment Y only for a set bit.",
+        "00F056": "Merge the single parity bit into the presentation status."
+      }
+    },
+    {
+      "at": "00F058",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Byte scan for outcomes.",
+      "notes": {
+        "00F058": "Eight iterations regardless of the number of set bits.",
+        "00F05C": "Read one working byte.",
+        "00F05E": "Shift one bit into carry. Increment Y only for a set bit.",
+        "00F06E": "Merge the single parity bit into the presentation status."
+      }
+    },
+    {
+      "at": "00F070",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Byte scan for ride and chip flags.",
+      "notes": {
+        "00F070": "Eight iterations regardless of the number of set bits.",
+        "00F074": "Read one working byte.",
+        "00F076": "Shift one bit into carry. Increment Y only for a set bit.",
+        "00F087": "Merge the single parity bit into the presentation status."
+      }
+    },
+    {
+      "at": "00F089",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Prepare the five working bytes for cell lookup.",
+      "notes": {
+        "00F08D": "Use the shared variant for this one display.",
+        "00F095": "The following five byte operations update only local scratch.",
+        "00F0B3": "The original inventory bytes remain intact."
+      }
+    },
+    {
+      "at": "00F0B5",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Six conditional readers per cell and two output arrays.",
+      "notes": {
+        "00F0B5": "Begin at cell fifteen.",
+        "00F0B7": "Reset the local index at the beginning of each iteration.",
+        "00F0B9": "Each of the six short reads uses DBR=$06 and the current cell number.",
+        "00F0BC": "A zero mask skips this field, including the rotation.",
+        "00F0C3": "For an active field the compare supplies carry to the local byte.",
+        "00F0C5": "Second field.",
+        "00F0D1": "Third field.",
+        "00F0DD": "Fourth field.",
+        "00F0E9": "Fifth field.",
+        "00F0F5": "Sixth field.",
+        "00F103": "Store the local choice at $1E64+X.",
+        "00F10D": "The sixteen groups each contain eight label alternatives. The active screen repeats this lookup.",
+        "00F110": "Store the selected display index in the long WRAM array.",
+        "00F115": "Include cell zero.",
+        "00F117": "RTS with X=$FF, N set and Z clear. Y is the final table offset and A low the corresponding label. C/V reflect the final offset addition. D, DBR and widths unchanged."
+      }
+    },
+    {
+      "at": "00F387",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Active grid consumer.",
+      "notes": {
+        "00F389": "The grid reads the local choice, not the long WRAM byte.",
+        "00F399": "Resolve it again using the cell index."
+      }
+    },
+    {
+      "at": "00EDF3",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Separate screen initialization.",
+      "notes": {
+        "00EDF5": "This other screen copies the long array into its own sixteen-byte work list.",
+        "00EDFC": "Again the order is descending."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Ordinary parts in the low nibble and sub-tanks in the high nibble.",
+      "refs": [
+        "00EFC9",
+        "00EFCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD4",
+      "size": 1,
+      "meaning": "Heart Tank ownership flags.",
+      "refs": [
+        "00EFCE",
+        "00EFD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBC + 2*i",
+      "size": 1,
+      "meaning": "Ownership bit six, i from seven to zero.",
+      "refs": [
+        "00EFD5",
+        "00EFD7",
+        "00EFDC",
+        "00EFE0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Nonzero progression latch.",
+      "refs": [
+        "00EFE8",
+        "00EFEB",
+        "00EFEF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Two high progression bits read separately.",
+      "refs": [
+        "00EFF9",
+        "00F002",
+        "00F005"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ride models and enhancement chips.",
+      "refs": [
+        "00F011",
+        "00F014"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Six encounter-outcome flags.",
+      "refs": [
+        "00F00A",
+        "00F00D",
+        "00F00F"
+      ]
+    },
+    {
+      "base": "Screen D=$1E58",
+      "offset": "+$0C",
+      "size": 16,
+      "meaning": "Local choices consumed by the normal grid updater.",
+      "refs": [
+        "00F103",
+        "00F389"
+      ]
+    },
+    {
+      "base": "Screen D=$1E58",
+      "offset": "+$1C",
+      "size": 6,
+      "meaning": "Presentation scratch. The last two bytes depend on the preceding clear.",
+      "refs": [
+        "00EFCC",
+        "00EFD1",
+        "00EFE6",
+        "00EFF7",
+        "00F014",
+        "00F00F"
+      ]
+    },
+    {
+      "base": "Screen D=$1E58",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Temporary variant, then one local choice at a time.",
+      "refs": [
+        "00F08D",
+        "00F095",
+        "00F0B7",
+        "00F101"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFCB",
+      "size": 16,
+      "meaning": "Separate retained display indices, ending at $FFDA.",
+      "refs": [
+        "00F110",
+        "00EDF5",
+        "00EDF9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EF28",
+      "width": 2,
+      "bank": "00",
+      "target": "008841",
+      "use": "00EF27",
+      "meaning": "Work clear."
+    },
+    {
+      "at": "00EF3F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EFC9",
+      "use": "00EF3E",
+      "meaning": "Presentation setup."
+    },
+    {
+      "at": "00EFF2",
+      "width": 3,
+      "target": "04BE35",
+      "use": "00EFF1",
+      "meaning": "Advance shared random state once."
+    }
+  ],
+  "gaps": [
+    "Regression. Run step zero from a dirty screen record with representative progression flags. Check one random call, eight weapon reads, five fixed-length byte scans, both descending write spans and unchanged source inventory. Pass the result to the real grid reader and compare its animation selections in memory. The test exports no display strings.",
+    "BizHawkStart and BizHawkImport read X3 armor and ride flags at $1FD1 and $1FD7. The display additionally reads heart ownership, eligible weapon bits and several encounter outcomes. Compare screen inputs against the original WRAM snapshot before reducing these to a managed inventory model.",
+    "X2 $00:F013 also constructs sixteen cells using one random advance. Its extra hunter-record call and different inventory addresses do not occur here. The X1PasswordScreen model uses twelve cells. This review makes no claim about restoration, acceptance of entered data or the final rendered screen."
+  ],
+  "dataReads": [
+    {
+      "at": "06B6A9",
+      "use": "00F0B9",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    },
+    {
+      "at": "06B6B9",
+      "use": "00F0C5",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    },
+    {
+      "at": "06B6C9",
+      "use": "00F0D1",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    },
+    {
+      "at": "06B6D9",
+      "use": "00F0DD",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    },
+    {
+      "at": "06B6E9",
+      "use": "00F0E9",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    },
+    {
+      "at": "06B6F9",
+      "use": "00F0F5",
+      "count": 16,
+      "stride": 1,
+      "meaning": "One conditional field per cell for all sixteen cells."
+    }
+  ]
+}

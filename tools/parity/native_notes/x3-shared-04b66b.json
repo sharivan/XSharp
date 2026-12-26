@@ -1,0 +1,341 @@
+{
+  "id": "x3-shared-04b66b",
+  "game": "X3",
+  "title": "Isolated effect $10/$11 constructor and eight-dispatch lifetime",
+  "summary": "$04:B66B (headerless file offset $02366B). This is a cross-title candidate from the existing X1 test, with a synthetic call at D=$09D8, DBR=$06, binary arithmetic and M8/X8. No literal $B66B word was found in X3 program bank $04, including the operands of direct JSR and JMP instructions. The preceding function ends in RTS. The isolated entry selects a zero-header slot and makes its status $FF. A clean record at (128,128) survives through dispatch seven and is cleared on dispatch eight in both the ordinary and restricted passes. Invocation by an X3 gameplay state remains unproven.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0e.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "docs/parity/native-code/x1/x1-shared-819e0e.md",
+    "docs/parity/native-code/x2/x2-shared-08c375.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "XSharp/Engine/Demos/X3SmallEffectImport.cs",
+    "XSharp/Engine/Entities/Effects/X3SmallExplosionEffect.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04B668",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Boundary of the preceding contact selector.",
+      "notes": {
+        "04B66A": "No fallthrough into the constructor."
+      }
+    },
+    {
+      "at": "04B66B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Synthetic entry.",
+      "notes": {
+        "04B66B": "Ask for a free small slot. The allocator leaves A narrow and X wide."
+      }
+    },
+    {
+      "at": "04B66F",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Constructor after allocation.",
+      "notes": {
+        "04B66F": "On exhaustion A low is one, Z clear. The common SEP also accepts that M8 path.",
+        "04B671": "Decrement only the low zero byte, making the new slot eligible for restricted dispatch.",
+        "04B67A": "Write argument $11 after ID $10.",
+        "04B67F": "Copy every attribute bit.",
+        "04B686": "Copy integer positions only. Both fraction bytes survive.",
+        "04B690": "M8/X8. Success leaves B:A equal to the Y word and N/Z from that load. X holds the slot low byte or $18 on failure. Y low, D and DBR survive."
+      }
+    },
+    {
+      "at": "02D859",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Allocator, forty 32-byte records.",
+      "notes": {
+        "02D85E": "Require both status and phase zero.",
+        "02D869": "Stop at the exclusive bound $1D18.",
+        "02D870": "Failure returns A low one."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Free record.",
+      "notes": {
+        "02D8C1": "Return Z set, M8/X16."
+      }
+    },
+    {
+      "at": "00DB0D",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Ordinary admission after setting D to the slot.",
+      "notes": {
+        "00DB11": "All nonzero status values can dispatch.",
+        "00DB1B": "Double $10 to index the $F527 directory at offset $20."
+      }
+    },
+    {
+      "at": "00DB32",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Restricted admission.",
+      "notes": {
+        "00DB38": "Negative status takes the active path. A positive one skips this controller.",
+        "00DB42": "Same table and veneer as the ordinary pass."
+      }
+    },
+    {
+      "at": "00F5FF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "ID $10 bridge.",
+      "notes": {
+        "00F5FF": "D remains the selected slot."
+      }
+    },
+    {
+      "at": "02F263",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First visit to the shared controller.",
+      "notes": {
+        "02F265": "Further visits use the slot action at +$02.",
+        "02F26B": "Clear the argument immediately after reading it.",
+        "02F26F": "Argument $11 produces Y=$44.",
+        "02F275": "The first byte at $06:D922 is $FF. Skip the slot attribute remap and leave +$18 unchanged."
+      }
+    },
+    {
+      "at": "02F296",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Descriptor suffix and selector.",
+      "notes": {
+        "02F299": "Zero priority byte.",
+        "02F29E": "Assembly $0B.",
+        "02F2A3": "Selector nine reaches $3F:87D0. Initialize the first duration and pending image. This path does not submit."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active dispatch.",
+      "notes": {
+        "02F2A7": "The constructor leaves this byte unchanged. Use zero only for a clean record."
+      }
+    },
+    {
+      "at": "02F2CE",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Test the previous animation marker.",
+      "notes": {
+        "02F2D2": "A negative marker at entry goes directly to retirement. The last record still has two remaining ticks."
+      }
+    },
+    {
+      "at": "02F2D6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Visits two through seven for the fixture.",
+      "notes": {
+        "02F2D6": "Load new records on visits three, five and seven.",
+        "02F2DA": "Submit even after loading marker $80 on visit seven."
+      }
+    },
+    {
+      "at": "02D928",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Visit eight for the fixture.",
+      "notes": {
+        "02D92A": "Zero status and phase together.",
+        "02D92E": "Clear visibility and marker. The duration and animation pointer remain."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and phase must be zero on allocation. $00FF becomes $01FF on first dispatch.",
+      "refs": [
+        "02D85E",
+        "04B671",
+        "02F267",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action inherited from prior contents. The standard retirement clears it.",
+      "refs": [
+        "02F2A7",
+        "02D92C"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X of source record.",
+      "refs": [
+        "04B684",
+        "04B686"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y of source record.",
+      "refs": [
+        "04B689",
+        "04B68B"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10 and argument $11. Argument cleared during initialization.",
+      "refs": [
+        "04B676",
+        "04B67A",
+        "02F26B"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous marker controls retirement, regardless of remaining duration.",
+      "refs": [
+        "02F2CE",
+        "02F2D0"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Original attribute survives argument $11.",
+      "refs": [
+        "04B67D",
+        "04B67F",
+        "02F275"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $0B.",
+      "refs": [
+        "02F29E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B66C",
+      "width": 3,
+      "target": "02D859",
+      "use": "04B66B",
+      "meaning": "Allocator."
+    },
+    {
+      "at": "00F600",
+      "width": 3,
+      "target": "02F263",
+      "use": "00F5FF",
+      "meaning": "Effect controller."
+    },
+    {
+      "at": "02F2A4",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F2A3",
+      "meaning": "Animation selection."
+    },
+    {
+      "at": "02F2D3",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F2D2",
+      "meaning": "Slot release."
+    },
+    {
+      "at": "02F2D7",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F2D6",
+      "meaning": "Duration step."
+    },
+    {
+      "at": "02F2DB",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F2DA",
+      "meaning": "Submission."
+    },
+    {
+      "at": "00F547",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5FF",
+      "use": "00DB1B",
+      "meaning": "Ordinary ID $10. Restricted dispatch uses the same entry."
+    },
+    {
+      "at": "02F2AC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2CE",
+      "use": "02F2A9",
+      "meaning": "Action zero on a clean slot."
+    }
+  ],
+  "gaps": [
+    "Regression. Place a phase-only occupied record before a free one. Check all eight stores and preserved fractions and action without running that inherited action. On a separate clean slot, count the ordinary and restricted visits and require six submission calls before removal. The existing X1 test already checks the last free slot and exhaustion.",
+    "The X1 $81:9E0E trace reaches removal on restricted visit six. Starting X2 $08:C3C9 with a clean record, $00:D008 and $00:D02D both select assembly $32, first marker $80 and duration 16. On visit two, $03:EB2C transfers to $00:DB5C without a single submission or duration step. The X3 marker becomes negative only on visit seven.",
+    "RestoreX3SmallEffects scans the matching pool. X3SmallExplosionEffect.TryRead requires status one and ID two. It cannot restore this negative-status $10/$11 record as that explosion. Find a real creator or runtime trace before adding an X3 gameplay effect on the strength of the isolated comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "06D8DE",
+      "uses": [
+        "02F270",
+        "02F29B",
+        "02F2A0",
+        "02F296"
+      ],
+      "count": 1,
+      "stride": 4,
+      "firstIndex": 68,
+      "meaning": "Argument $11. Skip remapping, choose assembly $0B and selector nine, set +$12 zero."
+    }
+  ]
+}

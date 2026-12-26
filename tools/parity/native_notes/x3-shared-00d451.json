@@ -1,0 +1,152 @@
+{
+  "id": "x3-shared-00d451",
+  "game": "X3",
+  "title": "Pause life digit and the inherited carry from equipment icons",
+  "summary": "$00:D451 (headerless file offset $005451). The direct life counter enters from $00:CC61 at M8/X8 with D zero, DBR=$06 and decimal mode clear. The first byte addition consumes incoming carry. The only verified caller has already drawn the base weapon and every owned special icon. Their final lower-row additions clear carry for this revision, so the usual low-byte indices equal $56 and $66 plus the displayed lives. Blank-screen port writes precede the exit display.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00d1eb.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CC5E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Call order after the direct bars.",
+      "notes": {
+        "00CC5E": "Always draws at least the base icon.",
+        "00CC61": "The JSR does not alter carry.",
+        "00CC64": "The fixed exit refresh ignores returned A."
+      }
+    },
+    {
+      "at": "00D29D",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Existing last arithmetic of the icon writer.",
+      "notes": {
+        "00D2A0": "The saved second word plus fifteen gives a lower-left word with C clear for every reviewed entry.",
+        "00D2A6": "INC A affects N/Z only."
+      }
+    },
+    {
+      "at": "00D237",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing equipment loop termination.",
+      "notes": {
+        "00D239": "DEX and BPL retain carry. A final unowned slot only tested BIT and branched, also preserving C."
+      }
+    },
+    {
+      "at": "00D451",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Top and bottom halves of a single digit.",
+      "notes": {
+        "00D453": "VMAIN increments after each high byte.",
+        "00D45B": "Set destination word $58B5 in one word store.",
+        "00D460": "Raw lives byte. No range check or decrement.",
+        "00D463": "No preceding CLC in this routine. Upper index = lives + $56 + incoming carry, modulo 256.",
+        "00D468": "Keep this result as a single stack byte.",
+        "00D46B": "Upper attribute $30.",
+        "00D473": "Lower destination is 32 words later.",
+        "00D478": "Pull the wrapped upper index.",
+        "00D479": "This time clear carry before adding.",
+        "00D47C": "Lower index = upper plus sixteen, modulo 256.",
+        "00D481": "Second attribute is also $30.",
+        "00D484": "B:A=$5830. N/Z clear. C and V describe the lower addition. D, DBR, X, Y and widths unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Displayed count. A noncanonical value wraps without changing this byte.",
+      "refs": [
+        "00D460",
+        "00D463"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "Increment on high byte.",
+      "refs": [
+        "00D453"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Explicit top and bottom addresses.",
+      "refs": [
+        "00D45B",
+        "00D473"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Low index then fixed high attribute, twice.",
+      "refs": [
+        "00D465",
+        "00D46B",
+        "00D47C",
+        "00D481"
+      ]
+    },
+    {
+      "base": "Task stack",
+      "offset": "S+1",
+      "size": 1,
+      "meaning": "Upper result held across a word-width destination write.",
+      "refs": [
+        "00D468",
+        "00D478"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CC5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1EB",
+      "use": "00CC5E",
+      "meaning": "Last icon addition sets the normal carry."
+    },
+    {
+      "at": "00CC62",
+      "width": 2,
+      "bank": "00",
+      "target": "00D451",
+      "use": "00CC61",
+      "meaning": "Life pair."
+    },
+    {
+      "at": "00CC65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D23C",
+      "use": "00CC64",
+      "meaning": "Exit follows."
+    }
+  ],
+  "gaps": [
+    "Regression. Run $CC5E with carry initially set and only the base or one of the ten candidate weapons. All eleven endings supply zero carry to the first life addition. Direct-entry tests use both carries, lives 0..9 and synthetic overflow values.",
+    "NativePauseMenu.GetNativePauseView clamps Player.Lives to 0..9 and X3PauseMenuRaster.Draw writes the same destinations and normal indices. The standalone carry dependency and out-of-range inputs do not establish a visible difference on the ordinary menu route. PPU completion remains untested."
+  ]
+}

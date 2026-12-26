@@ -1,0 +1,792 @@
+{
+  "id": "x2-shared-02c289",
+  "title": "Rightod hunting timer, direction words and weather transitions",
+  "game": "X2",
+  "summary": "Entry `$02:C289` at file offset `$014289` in the unheadered image. The pursuit path in x2-actor-rightod calls the current weather step at $02:C25E before testing attachment. A busy attachment byte $1F60, zero player HP after masking, or failed overlap all continue at $02:C289. This routine reuses the stored player position even when HP is zero. The eight-bit countdown triggers a new velocity on the first hunting visit, then every fifteen moving visits. A and indexes are bytes on entry, D selects the type 3 ID $27 slot, DBR=$06 and decimal is clear. Absolute scratch is shared with the direction resolver. Collision descriptors and script choices change at distinct boundaries.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rightod.md",
+    "docs/parity/native-code/x2/x2-actor-sky-farmer.md",
+    "docs/parity/native-code/x2/x2-actor-weather-seed.md",
+    "docs/parity/native-code/x2/x2-shared-08dd85.md",
+    "docs/enemies/native/review/X2-Rightod.md",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Rightod.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RightodMotion.cs",
+    "XSharp.Tests/X2RightodReviewTests.cs",
+    "tools/parity/test_x2_bank02_actors.py"
+  ],
+  "gaps": [
+    "The probe maps stage 2, activates Sky Farmer event 74 ($29:DCFD) at (3384,296) and uses camera (3284,221), player (3424,360), weather three and ordinary enemy dispatches numbered from zero. The $24 capsule releases on 39. On 62 it hits terrain and produces $27 in $0D98. The same pass initializes the body at (3420,419). The 55 opening advances complete on 119. Select (3548,419) before 120 to get eastward 384 subpixels per visit. The next aims occur on 135, 150, 165 and 180 even through the charge and discharge programs.",
+    "Weather three produces $CA24 on 155. Switching to one on 156 restores $CA1A on 191. Switching to two on 192 selects action six but still moves that visit. Visit 193 sets upward speed 1024 without movement. Contact at (3529,404) on 221 starts folding while retaining $FD40 in the upward word. Visit 261 closes the box to $CA2E. Restore weather one on 300 to restart the opening. Terrain and scripts here come from the image. Weather, camera and player samples are inputs.",
+    "rightod_target_samples forks the first hunting visit. With both HP=16 and $1F60=0, a centered player admits attachment with no motion. Either HP=$00 or $80 skips that overlap. The stored centered target then produces northward 384 subpixels, and a target 128 pixels east yields eastward 384. Rightod.UpdateController passes a null target if the player is unavailable or dying. RightodMotion.Step then chooses zero on the aim tick. This is a conditional difference if the enemy pass is admitted in that player state. Death-state scheduling, full scene physics and pixel timing remain open.",
+    "All 32 directions match the folded quarter-wave values in RightodMotion.Aim in the isolated test. The signed reduction subtracts an arithmetic quarter, so -361 becomes -270 and +361 becomes +271. Confirm that the host uses the same stored last position during an unavailable-target transition before changing target lifetime."
+  ],
+  "blocks": [
+    {
+      "at": "02C1F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Free-body action dispatcher.",
+      "notes": {
+        "02C1F6": "Use an even offset into four words.",
+        "02C1F8": "Tail dispatch from the outer controller. Each handler returns to $02:C1CA."
+      }
+    },
+    {
+      "at": "02C203",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening substeps.",
+      "notes": {
+        "02C205": "Index the three opening words with +$03."
+      }
+    },
+    {
+      "at": "02C20E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Start uncharged and closed.",
+      "notes": {
+        "02C210": "Initialize script $19.",
+        "02C214": "Clear the charged form latch.",
+        "02C218": "Post the weather wait for the next visit."
+      }
+    },
+    {
+      "at": "02C21B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold while weather is two.",
+      "notes": {
+        "02C220": "Equality holds the animation without advancing.",
+        "02C224": "All other values request advancement starting next visit."
+      }
+    },
+    {
+      "at": "02C227",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Opening marker switches to hunting.",
+      "notes": {
+        "02C227": "Advance the opening script.",
+        "02C22D": "N clear waits another visit.",
+        "02C231": "Select the uncharged $06:CA1A descriptor.",
+        "02C239": "One schedules the first aim on the next nonattached visit.",
+        "02C23B": "Set the active-form byte.",
+        "02C23F": "Initialize the uncharged flying script.",
+        "02C245": "Advance to action two and substep zero."
+      }
+    },
+    {
+      "at": "02C25C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "In-corridor dispatch before the previously reviewed latch check.",
+      "notes": {
+        "02C25E": "Even offset chooses a weather substep. It can change action before returning to the current hunting visit."
+      }
+    },
+    {
+      "at": "02C289",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Moving visit. Only a successful latch skips this countdown after weather processing.",
+      "notes": {
+        "02C289": "Decrement before testing. An uninitialized zero wraps to 255.",
+        "02C28B": "Reuse both existing velocity words while the new timer is nonzero.",
+        "02C28F": "Install fifteen on a new aim.",
+        "02C291": "Resolve one of 32 directions from the slot to the stored player coordinates.",
+        "02C296": "Two shifts turn the result into an unsigned byte offset from 0 through 124.",
+        "02C298": "Read two signed words using byte X.",
+        "02C29A": "Load horizontal speed.",
+        "02C29D": "Subtract the signed arithmetic quarter while preserving X.",
+        "02C2A2": "Load upward speed, positive toward smaller Y.",
+        "02C2A5": "Apply the same asymmetric signed rounding.",
+        "02C2AC": "Add horizontal and subtract upward velocity in 1/256-pixel units. Both old and fresh vectors move."
+      }
+    },
+    {
+      "at": "02C2BB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Weather sample and non-rain response.",
+      "notes": {
+        "02C2BB": "Advance the current flight animation before reading weather.",
+        "02C2C4": "Two requests dormancy or a prior discharge.",
+        "02C2C8": "Three requests the charged form.",
+        "02C2CC": "Other values keep an uncharged body unchanged.",
+        "02C2D0": "A charged body schedules discharge for the next visit."
+      }
+    },
+    {
+      "at": "02C2D3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rain admission.",
+      "notes": {
+        "02C2D5": "Already charged returns to the ordinary overlap check.",
+        "02C2D9": "Post substep two to charge."
+      }
+    },
+    {
+      "at": "02C2DC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dormant weather while hunting.",
+      "notes": {
+        "02C2DE": "Discharge a charged body before a later dormant test.",
+        "02C2E2": "Schedule the drop. The current callback still returns through overlap and possibly motion.",
+        "02C2E6": "Shared no-change return for the weather and marker tests."
+      }
+    },
+    {
+      "at": "02C2E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charge start.",
+      "notes": {
+        "02C2E9": "Initialize script $16 and advance by two to substep four."
+      }
+    },
+    {
+      "at": "02C2EC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Charge completion.",
+      "notes": {
+        "02C2EC": "Advance the charge script.",
+        "02C2F2": "Hold until a negative marker.",
+        "02C2F6": "Start the charged script $0C.",
+        "02C2FC": "Commit the charged descriptor and substep zero."
+      }
+    },
+    {
+      "at": "02C2FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Discharge start.",
+      "notes": {
+        "02C301": "Initialize script $1B and advance to substep eight."
+      }
+    },
+    {
+      "at": "02C304",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Discharge completion.",
+      "notes": {
+        "02C304": "Advance the discharge script.",
+        "02C30A": "Wait for a negative marker.",
+        "02C30E": "Resume script $12.",
+        "02C314": "Restore the uncharged descriptor and substep zero."
+      }
+    },
+    {
+      "at": "02C317",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded fold and rest substeps.",
+      "notes": {
+        "02C319": "Dispatch among three local words."
+      }
+    },
+    {
+      "at": "02C322",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Begin the fold.",
+      "notes": {
+        "02C324": "Initialize script $14.",
+        "02C32A": "Schedule substep two without advancing the script yet."
+      }
+    },
+    {
+      "at": "02C32D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to the resting descriptor.",
+      "notes": {
+        "02C32D": "Advance script $14.",
+        "02C333": "N clear continues waiting.",
+        "02C337": "Write the closed $06:CA2E descriptor pointer.",
+        "02C33D": "Clear the active-form field.",
+        "02C341": "Switch to the weather wait."
+      }
+    },
+    {
+      "at": "02C344",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wake on any value except two.",
+      "notes": {
+        "02C349": "Remain in the stationary folded pose.",
+        "02C34D": "Restart action zero and clear its substep."
+      }
+    },
+    {
+      "at": "02C352",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the return to ground without moving.",
+      "notes": {
+        "02C354": "Substep one and every other nonzero value test terrain.",
+        "02C358": "Zero horizontal speed.",
+        "02C35D": "Post upward speed 1024.",
+        "02C365": "Gravity 64 subpixels. Horizontal acceleration is zero.",
+        "02C369": "Select the uncharged flying script.",
+        "02C36D": "Advance to substep one, a simple nonzero latch."
+      }
+    },
+    {
+      "at": "02C370",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Probe current position before a vertical step.",
+      "notes": {
+        "02C370": "Resolve live foreground contact.",
+        "02C378": "Only bit two selects the floor response.",
+        "02C37C": "Start fold action four without zeroing the old vertical speed word."
+      }
+    },
+    {
+      "at": "02C381",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne movement.",
+      "notes": {
+        "02C381": "Subtract the gravity byte before integrating both position axes."
+      }
+    },
+    {
+      "at": "02C59A",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Component reduction with word A and preserved index.",
+      "notes": {
+        "02C59A": "Save the signed original in absolute scratch.",
+        "02C59D": "Save just its sign bit at $0002.",
+        "02C5A7": "Reinsert the sign after the first logical shift.",
+        "02C5AB": "Repeat to obtain the arithmetic quarter, rounded toward negative infinity.",
+        "02C5B5": "Subtract the quarter from the original with carry set. Return the signed result in A."
+      }
+    },
+    {
+      "at": "02C5DA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared start for both form changes.",
+      "notes": {
+        "02C5DA": "Use the caller’s byte script ID.",
+        "02C5DE": "Advance the substep by one word-table entry."
+      }
+    },
+    {
+      "at": "02C5E3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Commit charged form.",
+      "notes": {
+        "02C5E3": "Accept the returned substep from A.",
+        "02C5E7": "Set the charged flag.",
+        "02C5EB": "Write $06:CA24 as separate low and high bytes."
+      }
+    },
+    {
+      "at": "02C5F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit ordinary form.",
+      "notes": {
+        "02C5F2": "Accept the returned substep from A.",
+        "02C5F4": "Clear the charge flag.",
+        "02C5F8": "Restore $06:CA1A as two byte writes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rightod",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Free-body action 0 opening, 2 hunting, 4 folding and 6 falling.",
+      "refs": [
+        "02C1F6",
+        "02C245",
+        "02C2E2",
+        "02C34D",
+        "02C37C"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep for local word tables, a simple latch during descent.",
+      "refs": [
+        "02C203",
+        "02C218",
+        "02C224",
+        "02C25C",
+        "02C317",
+        "02C354",
+        "02C36D"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative animation marker ends opening, form changes and folding.",
+      "refs": [
+        "02C22B",
+        "02C2F0",
+        "02C308",
+        "02C331"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity word.",
+      "refs": [
+        "02C2A0",
+        "02C358"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity word.",
+      "refs": [
+        "02C2A8",
+        "02C35D"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity followed by horizontal acceleration.",
+      "refs": [
+        "02C361",
+        "02C365"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor in bank $06. Closed $CA2E, active $CA1A, charged $CA24.",
+      "refs": [
+        "02C231",
+        "02C235",
+        "02C337",
+        "02C33B",
+        "02C5EB",
+        "02C5EF",
+        "02C5F8",
+        "02C5FC"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Current contact bit two gates folding.",
+      "refs": [
+        "02C374"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set on opening and cleared when folded. Further interpretation is pending.",
+      "refs": [
+        "02C23B",
+        "02C33D"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Aim countdown. Initial one, repeat fifteen.",
+      "refs": [
+        "02C239",
+        "02C289",
+        "02C28F"
+      ]
+    },
+    {
+      "base": "Rightod",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Charged state committed on the script marker.",
+      "refs": [
+        "02C214",
+        "02C2CA",
+        "02C2D3",
+        "02C2DC",
+        "02C5E7",
+        "02C5F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed input restored for the final subtraction.",
+      "refs": [
+        "02C59A",
+        "02C5A3",
+        "02C5B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Original sign bit, then arithmetic quarter.",
+      "refs": [
+        "02C5A0",
+        "02C5A7",
+        "02C5AB",
+        "02C5AE",
+        "02C5B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather. Two parks the actor, three charges it, other values request ordinary activity.",
+      "refs": [
+        "02C21B",
+        "02C2BF",
+        "02C344"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02C1FB",
+      "width": 2,
+      "bank": "02",
+      "target": "02C203",
+      "use": "02C1F8",
+      "meaning": "Open from the seed."
+    },
+    {
+      "at": "02C1FD",
+      "width": 2,
+      "bank": "02",
+      "target": "02C24A",
+      "use": "02C1F8",
+      "meaning": "Hunt in the corridor."
+    },
+    {
+      "at": "02C1FF",
+      "width": 2,
+      "bank": "02",
+      "target": "02C317",
+      "use": "02C1F8",
+      "meaning": "Fold and wait for weather."
+    },
+    {
+      "at": "02C201",
+      "width": 2,
+      "bank": "02",
+      "target": "02C352",
+      "use": "02C1F8",
+      "meaning": "Drop back to terrain."
+    },
+    {
+      "at": "02C208",
+      "width": 2,
+      "bank": "02",
+      "target": "02C20E",
+      "use": "02C205",
+      "meaning": "Start closed."
+    },
+    {
+      "at": "02C20A",
+      "width": 2,
+      "bank": "02",
+      "target": "02C21B",
+      "use": "02C205",
+      "meaning": "Wait for a weather change."
+    },
+    {
+      "at": "02C20C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C227",
+      "use": "02C205",
+      "meaning": "Advance through the opening marker."
+    },
+    {
+      "at": "02C2B1",
+      "width": 2,
+      "bank": "02",
+      "target": "02C2BB",
+      "use": "02C25E",
+      "meaning": "Poll weather."
+    },
+    {
+      "at": "02C2B3",
+      "width": 2,
+      "bank": "02",
+      "target": "02C2E7",
+      "use": "02C25E",
+      "meaning": "Start charge."
+    },
+    {
+      "at": "02C2B5",
+      "width": 2,
+      "bank": "02",
+      "target": "02C2EC",
+      "use": "02C25E",
+      "meaning": "Complete charge on marker."
+    },
+    {
+      "at": "02C2B7",
+      "width": 2,
+      "bank": "02",
+      "target": "02C2FF",
+      "use": "02C25E",
+      "meaning": "Start discharge."
+    },
+    {
+      "at": "02C2B9",
+      "width": 2,
+      "bank": "02",
+      "target": "02C304",
+      "use": "02C25E",
+      "meaning": "Complete discharge on marker."
+    },
+    {
+      "at": "02C31C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C322",
+      "use": "02C319",
+      "meaning": "Start folding."
+    },
+    {
+      "at": "02C31E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C32D",
+      "use": "02C319",
+      "meaning": "Commit the closed body."
+    },
+    {
+      "at": "02C320",
+      "width": 2,
+      "bank": "02",
+      "target": "02C344",
+      "use": "02C319",
+      "meaning": "Wait until weather changes."
+    },
+    {
+      "at": "02C211",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C210",
+      "meaning": "Initialize script $19."
+    },
+    {
+      "at": "02C228",
+      "width": 3,
+      "target": "08C673",
+      "use": "02C227",
+      "meaning": "Advance the opening script."
+    },
+    {
+      "at": "02C240",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C23F",
+      "meaning": "Initialize the uncharged flying script."
+    },
+    {
+      "at": "02C292",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "02C291",
+      "meaning": "Resolve one of 32 directions from the slot to the stored player coordinates."
+    },
+    {
+      "at": "02C29E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C59A",
+      "use": "02C29D",
+      "meaning": "Subtract the signed arithmetic quarter while preserving X."
+    },
+    {
+      "at": "02C2A6",
+      "width": 2,
+      "bank": "02",
+      "target": "02C59A",
+      "use": "02C2A5",
+      "meaning": "Apply the same asymmetric signed rounding."
+    },
+    {
+      "at": "02C2AD",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "02C2AC",
+      "meaning": "Add horizontal and subtract upward velocity in 1/256-pixel units. Both old and fresh vectors move."
+    },
+    {
+      "at": "02C2BC",
+      "width": 3,
+      "target": "08C673",
+      "use": "02C2BB",
+      "meaning": "Advance the current flight animation before reading weather."
+    },
+    {
+      "at": "02C2EA",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5DA",
+      "use": "02C2E9",
+      "meaning": "Initialize script $16 and advance by two to substep four."
+    },
+    {
+      "at": "02C2ED",
+      "width": 3,
+      "target": "08C673",
+      "use": "02C2EC",
+      "meaning": "Advance the charge script."
+    },
+    {
+      "at": "02C2F7",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C2F6",
+      "meaning": "Start the charged script $0C."
+    },
+    {
+      "at": "02C2FD",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5E3",
+      "use": "02C2FC",
+      "meaning": "Commit the charged descriptor and substep zero."
+    },
+    {
+      "at": "02C302",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5DA",
+      "use": "02C301",
+      "meaning": "Initialize script $1B and advance to substep eight."
+    },
+    {
+      "at": "02C305",
+      "width": 3,
+      "target": "08C673",
+      "use": "02C304",
+      "meaning": "Advance the discharge script."
+    },
+    {
+      "at": "02C30F",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C30E",
+      "meaning": "Resume script $12."
+    },
+    {
+      "at": "02C315",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5F2",
+      "use": "02C314",
+      "meaning": "Restore the uncharged descriptor and substep zero."
+    },
+    {
+      "at": "02C325",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C324",
+      "meaning": "Initialize script $14."
+    },
+    {
+      "at": "02C32E",
+      "width": 3,
+      "target": "08C673",
+      "use": "02C32D",
+      "meaning": "Advance script $14."
+    },
+    {
+      "at": "02C36A",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C369",
+      "meaning": "Select the uncharged flying script."
+    },
+    {
+      "at": "02C371",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "02C370",
+      "meaning": "Resolve live foreground contact."
+    },
+    {
+      "at": "02C382",
+      "width": 3,
+      "target": "00D98D",
+      "use": "02C381",
+      "meaning": "Subtract the gravity byte before integrating both position axes."
+    },
+    {
+      "at": "02C5DB",
+      "width": 3,
+      "target": "08C690",
+      "use": "02C5DA",
+      "meaning": "Use the caller’s byte script ID."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06F324",
+      "uses": [
+        "02C29A",
+        "02C2A2"
+      ],
+      "stride": 4,
+      "count": 32,
+      "meaning": "Signed horizontal and upward words at offsets 4*code and 4*code+2 for all 32 directions from north clockwise."
+    }
+  ]
+}

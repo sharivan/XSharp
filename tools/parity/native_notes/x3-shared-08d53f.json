@@ -1,0 +1,587 @@
+{
+  "id": "x3-shared-08d53f",
+  "game": "X3",
+  "title": "Stage 00 checkpoint 5, paired window channels and a moving argument origin",
+  "summary": "$08:D53F (headerless file offset $04553F). The two byte-width checkpoint callers use D zero and DBR=$06. The wrapper temporarily sets D=$1518 for a three-state service after the BG2 update. Starting with $1519 zero, visits one and two prepare and configure channels four and three. Visit three fills one pair of boundary pages. Visit four fills the other pair if scheduler parity changed and enables both records. The type zero ID $09 controller has related angle arithmetic. This service takes its anchors from the current scroll, increments its own origin only on observed X changes and has no local retirement path.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-009619.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-09.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08D53F",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Fixed record in bank-zero WRAM.",
+      "notes": {
+        "08D541": "Stack the caller’s direct page as a word.",
+        "08D545": "Use $1518 regardless of caller D.",
+        "08D548": "X must be byte width. The byte is an unguarded offset, already doubled.",
+        "08D54A": "Program-bank word at $08:D54F + X.",
+        "08D54D": "Restore D and set N/Z from that word. D zero gives N clear and Z set.",
+        "08D54E": "M8 and X8, DBR preserved. A, X and Y depend on the state."
+      }
+    },
+    {
+      "at": "08D555",
+      "m": 8,
+      "x": 8,
+      "count": 41,
+      "role": "State zero. Seed both buffers and capture the post-scroll origin.",
+      "notes": {
+        "08D555": "Clear the active-update delay.",
+        "08D559": "MVN changes DBR. Save it before copying.",
+        "08D563": "Move fourteen bytes from $06:D4E3 to $00:08E6. Both seven-byte records start inactive.",
+        "08D56D": "Initialize the even left page to $FF.",
+        "08D571": "Initialize the odd left page to $FF.",
+        "08D578": "Right pages start at zero.",
+        "08D582": "128 word pairs per page in descending index order.",
+        "08D587": "Separate initial X snapshot. The steady path below does not read it.",
+        "08D58A": "Fixed X anchor at initial BG2 X plus 400.",
+        "08D593": "Fixed Y anchor at initial BG2 Y plus 96. C/V from this sum survive the state.",
+        "08D59B": "A word store sets the later byte count input to 96.",
+        "08D5A0": "Working X starts at the initial scroll.",
+        "08D5A2": "Previous scroll also starts here.",
+        "08D5A8": "Fixed-color shadows 30, 30 and 19. The display routine supplies component bits.",
+        "08D5B5": "Select state two. A low two, X=$FE and Y=$F4 after the narrowing."
+      }
+    },
+    {
+      "at": "08D5B8",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "State two. Configure the second window while disabling live records.",
+      "notes": {
+        "08D5BE": "Disable channels four, three and two. The last record lies outside the earlier copy.",
+        "08D5C3": "Window two left edge $FF.",
+        "08D5C6": "Window two right edge zero.",
+        "08D5CE": "Set bit seven of the OBJ and color-window shadow. Other bits survive.",
+        "08D5D1": "Initial angle zero.",
+        "08D5D5": "Initial delta minus one.",
+        "08D5D9": "Select state four for the next visit.",
+        "08D5E3": "Window mask for the main screen.",
+        "08D5E6": "The sub screen receives the same mask.",
+        "08D5EE": "Color-window selection and corresponding shadow.",
+        "08D5F6": "Set color math here and at $00CA. A low $42, X two and Y unchanged. C and V survive."
+      }
+    },
+    {
+      "at": "08D5FA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "State four. Both active paths refresh the boundary data first.",
+      "notes": {
+        "08D5FA": "Advance the phase.",
+        "08D5FD": "Prepare arguments and run the WRAM command wrapper.",
+        "08D600": "Select parity, stage the headers and reverse-copy both streams.",
+        "08D605": "The second and later active visits turn on the two channel records.",
+        "08D607": "The first active visit sets only the delay byte. A low zero."
+      }
+    },
+    {
+      "at": "08D60A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Subsequent active visits.",
+      "notes": {
+        "08D60C": "Channel four drives $2128.",
+        "08D60F": "Channel three drives $2129. A low one. The adjacent channel two remains untouched here."
+      }
+    },
+    {
+      "at": "08D613",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Wrap the byte phase before the two tests.",
+      "notes": {
+        "08D618": "V records the signed byte addition. The following compare supplies C.",
+        "08D620": "Split at bit seven of the result.",
+        "08D624": "For $80 through $9F negate the step. With the initialized delta the negative turning point is $9F, or minus 97."
+      }
+    },
+    {
+      "at": "08D628",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Nonnegative phase and shared reversal.",
+      "notes": {
+        "08D62A": "Below $60 continue. At $60 through $7F reverse.",
+        "08D630": "Two’s complement modulo 256. Do not clamp the phase.",
+        "08D633": "Uninterrupted motion visits both endpoints, with 193 updates between successive turns."
+      }
+    },
+    {
+      "at": "08D634",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Set up the final three argument slots.",
+      "notes": {
+        "08D634": "Save the comparison flags for return through the copy.",
+        "08D63B": "Zero-extend the angle. The adjacent signed delta is discarded.",
+        "08D642": "Store angle minus 16 as a word. The next helper clears the third byte.",
+        "08D649": "Store angle plus 16. These are word operations, so $FF becomes $00EF and $010F.",
+        "08D64C": "Seventh argument is zero.",
+        "08D652": "Recover the byte-width caller status."
+      }
+    },
+    {
+      "at": "08D653",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Parameter wrapper return.",
+      "notes": {
+        "08D653": "Both widths are bytes."
+      }
+    },
+    {
+      "at": "08D654",
+      "m": 16,
+      "x": 8,
+      "count": 26,
+      "role": "Prepare scroll and anchor words, clear high bytes and dispatch.",
+      "notes": {
+        "08D65D": "No observed change leaves the working X untouched.",
+        "08D65F": "Remember the actual scroll even if it decreased or wrapped.",
+        "08D661": "Add one to the working X for any difference, independent of magnitude or direction.",
+        "08D665": "First argument is the working X.",
+        "08D66B": "Second argument is the live Y scroll.",
+        "08D670": "Third and fourth arguments are the initial anchors.",
+        "08D67C": "Zero the third byte of all seven arguments, from $7F94 down through $7F82.",
+        "08D686": "Selector $22 in Y. X has underflowed to $FD.",
+        "08D688": "The copied $7E:26A3 vector uses A low two and Y low $22. It does not submit X."
+      }
+    },
+    {
+      "at": "08D68D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Even scheduling pass.",
+      "notes": {
+        "08D694": "Test only bit zero of the scheduler counter, independently of the local delay.",
+        "08D6A2": "Copy the two four-byte list headers from $06:D4F1 to $00:0972. DBR becomes zero.",
+        "08D6A9": "Double the low count modulo 256. The initialized value gives $C0.",
+        "08D6AD": "Read $00:68C0 down through $00:6801.",
+        "08D6B0": "Write forward from $7F:E000.",
+        "08D6B4": "The right stream uses the same descending Y in the next device page.",
+        "08D6BD": "With a zero initial Y this do-while would copy 256 pairs."
+      }
+    },
+    {
+      "at": "08D6C1",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "Odd pass and common return.",
+      "notes": {
+        "08D6CC": "Use the $06:D4F9 headers for $7F:E200 and $7F:E300.",
+        "08D6DA": "Left stream to the odd page.",
+        "08D6E1": "Right stream to the odd page. The last 64 bytes of each page retain their initialization.",
+        "08D6E9": "Restore DBR after the block move.",
+        "08D6EA": "Restore the phase comparison status. The normal copy finishes with B=$FF, X=$C0 and Y zero."
+      }
+    },
+    {
+      "at": "08D6EB",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Stream return.",
+      "notes": {
+        "08D6EB": "The next byte begins the unrelated type one ID $19 handler."
+      }
+    },
+    {
+      "at": "00919D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Checkpoint substep four.",
+      "notes": {
+        "00919D": "Stage the columns first and advance X if its divider expires.",
+        "0091A0": "The fixed-record service sees any newly advanced X.",
+        "0091A7": "The gate is tested after the window update."
+      }
+    },
+    {
+      "at": "0091AE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Checkpoint substep six.",
+      "notes": {
+        "0091B1": "Same ordering after the outer substep changes.",
+        "0091B7": "Compare the older wait value after both services.",
+        "0091BE": "Only this caller steps the wait."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offsets zero, two and four. The last state has no internal exit.",
+      "refs": [
+        "08D548",
+        "08D5B5",
+        "08D5D9"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Monotonic working X modulo 65536 followed by the actual last sampled X.",
+      "refs": [
+        "08D5A0",
+        "08D5A2",
+        "08D65B",
+        "08D65F",
+        "08D661"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Initial horizontal snapshot separate from both changing words.",
+      "refs": [
+        "08D587"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Phase byte followed by a signed direction byte. Both are read on the initial word load but only the phase survives masking.",
+      "refs": [
+        "08D5D1",
+        "08D5D5",
+        "08D618",
+        "08D631",
+        "08D63B"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$28",
+      "size": 4,
+      "meaning": "Fixed initial scroll plus (400, 96), as two words.",
+      "refs": [
+        "08D58D",
+        "08D596",
+        "08D670",
+        "08D675"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Word 96. Twice its low byte sets the copy length for each edge.",
+      "refs": [
+        "08D59B",
+        "08D6A7",
+        "08D6D1"
+      ]
+    },
+    {
+      "base": "WRAM record $1518",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Delay latch, initialized zero then set to one after filling the first active pair.",
+      "refs": [
+        "08D555",
+        "08D603",
+        "08D607"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 4,
+      "meaning": "BG2 X and Y words, updated by the earlier checkpoint service or the surrounding stage.",
+      "refs": [
+        "08D584",
+        "08D58F",
+        "08D658",
+        "08D668"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 6,
+      "meaning": "OBJ and color-window selection, color-window mode, color math, then three fixed-color components.",
+      "refs": [
+        "08D5A8",
+        "08D5AB",
+        "08D5B0",
+        "08D5CE",
+        "08D5EB",
+        "08D5F3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08E6",
+      "size": 14,
+      "meaning": "Two seven-byte indirect HDMA descriptors. Mode $40, targets $28 and $29, table addresses $00:0922 and $00:0926, data bank $7F.",
+      "refs": [
+        "08D563",
+        "08D60C",
+        "08D60F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0972",
+      "size": 8,
+      "meaning": "Two lists of control $F0, an indirect pointer word and a zero terminator. The guarded 80-byte copy at $7E:2326 places them $50 bytes lower at $0922 and $0926.",
+      "refs": [
+        "08D6A2",
+        "08D6CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Scheduler-pass parity selects the pair of destination pages independently on every active visit.",
+      "refs": [
+        "08D691",
+        "08D694"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$7F80",
+      "size": 21,
+      "meaning": "Seven slots with two payload bytes and a zero third byte. The command uses the separate long-address wrapper.",
+      "refs": [
+        "08D642",
+        "08D649",
+        "08D64C",
+        "08D665",
+        "08D66B",
+        "08D670",
+        "08D675",
+        "08D67C"
+      ]
+    },
+    {
+      "base": "Device bank $00",
+      "offset": "$6800",
+      "size": 512,
+      "meaning": "Two input pages addressed with byte Y after MVN. Only indices one through 192 are read on the initialized path.",
+      "refs": [
+        "08D6AD",
+        "08D6B4",
+        "08D6D7",
+        "08D6DE"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000",
+      "size": 1024,
+      "meaning": "Left and right 256-byte pages in even and odd pairs. The CPU copies 192 pairs. Each $F0 control encodes 112 HDMA lines with per-line updates.",
+      "refs": [
+        "08D56D",
+        "08D571",
+        "08D578",
+        "08D57C",
+        "08D6B0",
+        "08D6B7",
+        "08D6DA",
+        "08D6E1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00919E",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "00919D",
+      "meaning": "Substep four scroll."
+    },
+    {
+      "at": "0091A1",
+      "width": 3,
+      "target": "08D53F",
+      "use": "0091A0",
+      "meaning": "Before checking status."
+    },
+    {
+      "at": "0091AF",
+      "width": 2,
+      "bank": "00",
+      "target": "009619",
+      "use": "0091AE",
+      "meaning": "Substep six scroll."
+    },
+    {
+      "at": "0091B2",
+      "width": 3,
+      "target": "08D53F",
+      "use": "0091B1",
+      "meaning": "Before checking the wait."
+    },
+    {
+      "at": "08D5FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08D613",
+      "use": "08D5FA",
+      "meaning": "Angle."
+    },
+    {
+      "at": "08D5FE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D634",
+      "use": "08D5FD",
+      "meaning": "Arguments."
+    },
+    {
+      "at": "08D601",
+      "width": 2,
+      "bank": "08",
+      "target": "08D68D",
+      "use": "08D600",
+      "meaning": "Streams."
+    },
+    {
+      "at": "08D650",
+      "width": 2,
+      "bank": "08",
+      "target": "08D654",
+      "use": "08D64F",
+      "meaning": "Prepare and submit."
+    },
+    {
+      "at": "08D689",
+      "width": 3,
+      "target": "7E26A3",
+      "use": "08D688",
+      "meaning": "Copied command wrapper."
+    },
+    {
+      "at": "08D54F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D555",
+      "use": "08D54A",
+      "meaning": "Seed inactive records."
+    },
+    {
+      "at": "08D551",
+      "width": 2,
+      "bank": "08",
+      "target": "08D5B8",
+      "use": "08D54A",
+      "meaning": "Set masks and prepare direction."
+    },
+    {
+      "at": "08D553",
+      "width": 2,
+      "bank": "08",
+      "target": "08D5FA",
+      "use": "08D54A",
+      "meaning": "Repeated updates."
+    },
+    {
+      "at": "06D4E6",
+      "width": 3,
+      "target": "000922",
+      "use": "08D563",
+      "meaning": "Active table address for channel 4."
+    },
+    {
+      "at": "06D4ED",
+      "width": 3,
+      "target": "000926",
+      "use": "08D563",
+      "meaning": "Active table address for channel 3."
+    },
+    {
+      "at": "06D4F2",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE000",
+      "use": "08D6A2",
+      "meaning": "Bank supplied by the indirect HDMA descriptor."
+    },
+    {
+      "at": "06D4F6",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE100",
+      "use": "08D6A2",
+      "meaning": "Bank supplied by the indirect HDMA descriptor."
+    },
+    {
+      "at": "06D4FA",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE200",
+      "use": "08D6CC",
+      "meaning": "Bank supplied by the indirect HDMA descriptor."
+    },
+    {
+      "at": "06D4FE",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE300",
+      "use": "08D6CC",
+      "meaning": "Bank supplied by the indirect HDMA descriptor."
+    }
+  ],
+  "gaps": [
+    "Regression. Run both checkpoint callers through state four with the copied command service and synthetic device inputs. Exercise the $01FF to zero wrap, verify $1518+$1A reaches $0200, and check both angle turns, buffer parity, first-update delay and guarded copy into the two live table addresses.",
+    "X3StageOpening.ReadRemaining only recognizes stage five checkpoint zero. That clock cannot reconstruct this stage zero controller. A resume path needs the independent angle, delay, scroll snapshot and both buffers, even when the outer wait is unchanged.",
+    "Confirm the initial $1519 value, eventual cleanup and the availability of each device result in a live scene. A nonzero $1F75 lets the display service overwrite parts of $0972..$0979 before transfer. The tests isolate that consumer with the gate clear. Device timing, chip output and the visible boundary remain unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "06D4E3",
+      "use": "08D563",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Two inactive descriptors for channels four and three."
+    },
+    {
+      "at": "06D4F1",
+      "use": "08D6A2",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Even-pass headers and terminators."
+    },
+    {
+      "at": "06D4F9",
+      "use": "08D6CC",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Odd-pass headers and terminators."
+    }
+  ]
+}

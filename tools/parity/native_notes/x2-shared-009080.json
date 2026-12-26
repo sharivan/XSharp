@@ -1,0 +1,331 @@
+{
+  "id": "x2-shared-009080",
+  "title": "Menu player initialization, forced second pass and cursor position",
+  "game": "X2",
+  "summary": "Entry `$00:9080` at file offset `$001080` in the unheadered image. Menu displacement zero at $00:9043 selects $904E. The display, pool and HDMA reset leads here with D=0, DBR=$06, M8/X8. Three clears precede the palettes. The first call to $08:9428 starts with player phase zero on stage zero. The caller then clears two action bytes while keeping the updated phase, stores 4 and 30 at +$2B and +$27 and runs the same entry again. It fixes the resulting player position to (32,166) before creating actor $6C at $9122. The menu uses the player as a positionable object. At $9176 selection input can change its vertical coordinate. These instructions return to byte widths after the coordinate writes. No entry flags are consumed by this continuation.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "tools/parity/native_notes/x2-shared-009248.json",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp.Gameplay.X2/X2PlayerAnimationControl.cs",
+    "XSharp.Gameplay.X2/X2PlayerAnimationClock.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_bank00_title.py"
+  ],
+  "gaps": [
+    "Regression runs both native player updates with device status ready, a zero Cx4 window, synthetic waits and intercepted external loader, palette and label calls. In the empty scene, phase two after the first update accompanies action $5A, substate zero, script $A49E and position (128,384). After the second it accompanies action zero, substate two and script $A4D1. Both transforms precede the menu position override. The four following actor passes leave class $6C in phase four with argument one.",
+    "After the second update, player fields +$02, +$10, +$16, +$18 and +$31 match the five idle/default-page values tested by X2PlayerAnimationControl.ImportInitialState. The first update differs at +$02. A field match alone is insufficient to identify playable state. The animation clock checks its own script and the menu is still active. Confirm the startup importer and its enclosing mode checks before treating a menu snapshot as an idle player.",
+    "The $1F22 control byte is four during the display call, then eight before text and transfers. The regression uses a synthetic Cx4 result surface. The positions and flags are CPU state, with no measurement of sprite visibility or actual transfer latency."
+  ],
+  "blocks": [
+    {
+      "at": "009080",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize memory and request palettes before creating the menu player.",
+      "notes": {
+        "009080": "Clear the long bank-$7F region ending immediately before the demo header.",
+        "009083": "Clear $7E:E800..EBFF and leave DBR=$06.",
+        "009086": "Clear $7E:2800..A5FF and again leave DBR=$06.",
+        "00908D": "Partial palette with X=$10 and Y=0.",
+        "009093": "Full descriptor $12.",
+        "00909B": "Partial palette with X=$30 and Y=$40.",
+        "0090A1": "Submit list $20.",
+        "0090A4": "Wait one scheduler count."
+      }
+    },
+    {
+      "at": "0090A7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Two successive calls to the player controller.",
+      "notes": {
+        "0090A7": "Phase byte zero selects initialization.",
+        "0090AC": "Set bit four in player +$7E without clearing other bits.",
+        "0090AF": "Select stage zero and checkpoint zero.",
+        "0090B5": "First player update. The prior menu path reset the low pool.",
+        "0090B9": "Clear +2 and +3 only. Preserve the phase set by the preceding call.",
+        "0090C1": "Set +$2B to four.",
+        "0090C6": "Set +$27 to 30.",
+        "0090C9": "Second update uses the new phase and forced action.",
+        "0090CF": "Write $40 to +$69, then reuse A for the attribute mask.",
+        "0090D4": "Store $72 at +$11.",
+        "0090D7": "Zero +$2F."
+      }
+    },
+    {
+      "at": "0090DA",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Position override, presentation and handoff to actor $6C.",
+      "notes": {
+        "0090DA": "Use A16 while leaving indexes narrow.",
+        "0090DF": "Set the horizontal position word to 32.",
+        "0090E5": "Set the vertical position word to 166.",
+        "0090E8": "Clear $0A0E and $0A0F.",
+        "0090EB": "Overlap the preceding word. This clears $0A10 too, but leaves $0A11 untouched.",
+        "0090EE": "Reset both camera integer words.",
+        "0090F4": "Restore M8 before display setup.",
+        "0090F8": "Select four in the first control.",
+        "0090FD": "Select four in the second control.",
+        "009100": "Pack the display with both controls set.",
+        "009103": "Clear two count bytes at stride two.",
+        "00910B": "First control changes to eight.",
+        "009110": "Queue text selector four.",
+        "009115": "Queue text selector $10.",
+        "009118": "Request forced blank.",
+        "00911C": "Run the long palette and transfer sequence.",
+        "00911F": "Repeat only its prefix before $9122 creates the menu actor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase, action and action substate. Only the last two are forced to zero between calls.",
+      "refs": [
+        "0090A7",
+        "0090B5",
+        "0090B9",
+        "0090BC",
+        "0090C9"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit four is set by TSB before either update.",
+      "refs": [
+        "0090AC"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Byte set to 30 before the second call.",
+      "refs": [
+        "0090C6"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Byte set to four before the second call.",
+      "refs": [
+        "0090C1"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte $72.",
+      "refs": [
+        "0090D4"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Byte $40 immediately after the second player call.",
+      "refs": [
+        "0090CF"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for the menu display.",
+      "refs": [
+        "0090DF"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for the default choice.",
+      "refs": [
+        "0090E5"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$36",
+      "size": 3,
+      "meaning": "Three input bytes cleared by two overlapping word writes.",
+      "refs": [
+        "0090E8",
+        "0090EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 2,
+      "meaning": "Display controls during and after the packing call.",
+      "refs": [
+        "0090F8",
+        "0090FD",
+        "009100",
+        "00910B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage selection forced to zero.",
+      "refs": [
+        "0090AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint selection forced to zero.",
+      "refs": [
+        "0090B2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009081",
+      "width": 2,
+      "bank": "00",
+      "target": "00ADD3",
+      "use": "009080",
+      "meaning": "Clear the long bank-$7F region ending immediately before the demo header."
+    },
+    {
+      "at": "009084",
+      "width": 2,
+      "bank": "00",
+      "target": "009306",
+      "use": "009083",
+      "meaning": "Clear $7E:E800..EBFF and leave DBR=$06."
+    },
+    {
+      "at": "009087",
+      "width": 2,
+      "bank": "00",
+      "target": "0092F2",
+      "use": "009086",
+      "meaning": "Clear $7E:2800..A5FF and again leave DBR=$06."
+    },
+    {
+      "at": "00908E",
+      "width": 3,
+      "target": "018000",
+      "use": "00908D",
+      "meaning": "Partial palette with X=$10 and Y=0."
+    },
+    {
+      "at": "009094",
+      "width": 3,
+      "target": "018011",
+      "use": "009093",
+      "meaning": "Full descriptor $12."
+    },
+    {
+      "at": "00909C",
+      "width": 3,
+      "target": "018000",
+      "use": "00909B",
+      "meaning": "Partial palette with X=$30 and Y=$40."
+    },
+    {
+      "at": "0090A2",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "0090A1",
+      "meaning": "Submit list $20."
+    },
+    {
+      "at": "0090A5",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0090A4",
+      "meaning": "Wait one scheduler count."
+    },
+    {
+      "at": "0090B6",
+      "width": 3,
+      "target": "089428",
+      "use": "0090B5",
+      "meaning": "First player update. The prior menu path reset the low pool."
+    },
+    {
+      "at": "0090CA",
+      "width": 3,
+      "target": "089428",
+      "use": "0090C9",
+      "meaning": "Second update uses the new phase and forced action."
+    },
+    {
+      "at": "009101",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "009100",
+      "meaning": "Pack the display with both controls set."
+    },
+    {
+      "at": "009111",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009110",
+      "meaning": "Queue text selector four."
+    },
+    {
+      "at": "009116",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "009115",
+      "meaning": "Queue text selector $10."
+    },
+    {
+      "at": "009119",
+      "width": 3,
+      "target": "08E461",
+      "use": "009118",
+      "meaning": "Request forced blank."
+    },
+    {
+      "at": "00911D",
+      "width": 2,
+      "bank": "00",
+      "target": "009248",
+      "use": "00911C",
+      "meaning": "Run the long palette and transfer sequence."
+    },
+    {
+      "at": "009120",
+      "width": 2,
+      "bank": "00",
+      "target": "009255",
+      "use": "00911F",
+      "meaning": "Repeat only its prefix before $9122 creates the menu actor."
+    }
+  ]
+}

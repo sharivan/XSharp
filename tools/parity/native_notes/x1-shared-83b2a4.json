@@ -1,0 +1,576 @@
+{
+  "id": "x1-shared-83b2a4",
+  "game": "X1",
+  "title": "Armored Armadillo, admission, map request and odd-tick HP fill",
+  "summary": "X1 USA v1.0, $83:B2A4 at headerless file offset $01B2A4. The first accepted visit spends one delay count immediately. Activation on visit 60 issues four rock bursts and runs stage program zero. The two original placements reach the same relative positions and states through visit 480 with identical inputs. On a first odd tick, filling starts at visit 213 and the first combat action is selected at 285. This connects admission and the missing HP update to the intervening script and terrain logic in x1-service-83b9c8.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-83b3c7.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-22.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/native_layouts.py",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_armadillo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B144",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 03 record $85:8D95 and stage $0B record $85:A2F3 both use selector $14. The $80:F91B word leads to $80:FA2B. D selects a regular actor, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "83B144": "Even primary state.",
+        "83B146": "State zero checks admission. State two handles the remaining entrance sequence."
+      }
+    },
+    {
+      "at": "83B151",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "One-time gate on the secondary byte.",
+      "notes": {
+        "83B153": "Subsequent visits bypass admission.",
+        "83B155": "Detect stage bit $40 below stage nine. A prior clear increments $1F23 and returns Z clear.",
+        "83B159": "Admit on Z set, including the fortress rematch.",
+        "83B15B": "Discard the regular actor."
+      }
+    },
+    {
+      "at": "83B15F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lock player, start shake and count from sixty.",
+      "notes": {
+        "83B15F": "The secondary byte is a latch during this delay.",
+        "83B161": "Select player action $1E.",
+        "83B167": "Set the delay.",
+        "83B16B": "Start vertical camera request with the same duration.",
+        "83B172": "Zero skips the optional command.",
+        "83B176": "Enqueue a control command only.",
+        "83B17A": "First execution leaves 59.",
+        "83B17C": "Zero proceeds without waiting another visit."
+      }
+    },
+    {
+      "at": "83B17F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and choose ball mode.",
+      "notes": {
+        "83B17F": "Regular initialization sets primary two, resource fields and zero motion.",
+        "83B183": "Keep X16 through this activation. The helper at $83:B9C8 saves and restores status.",
+        "83B185": "Byte offset into the transfer request directory.",
+        "83B188": "Use the zero-offset setup of the palette request service.",
+        "83B18C": "Attributes for resource $5D.",
+        "83B190": "Clear the body-mode bit.",
+        "83B196": "Save bits one to three for the combat update.",
+        "83B198": "Armor initially present.",
+        "83B19A": "Clear protection.",
+        "83B19C": "Clear immunity.",
+        "83B19E": "Clear push count.",
+        "83B1A0": "Select initial drop on the following visit.",
+        "83B1A4": "Select ball group $63 and selector zero."
+      }
+    },
+    {
+      "at": "83B1A7",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Rock bursts at four integer offsets. Each request preserves M16/X16. A full effect pool shortens an individual burst.",
+      "notes": {
+        "83B1AB": "Start with the current Y.",
+        "83B1B7": "Rock burst at (-8,0).",
+        "83B1C3": "Rock burst at (+8,0).",
+        "83B1CF": "Rock burst at (+8,+8).",
+        "83B1DB": "Rock burst at (-8,+8).",
+        "83B1DE": "Round contact and terrain descriptor at $86:C945.",
+        "83B1E7": "Gravity 64 subpixels per visit squared.",
+        "83B1EB": "Set the terrain flag byte.",
+        "83B1F3": "Contact damage six.",
+        "83B1F7": "Execute stage-local map program zero at its encoded origin.",
+        "83B1FB": "Return M8/X16 to the short bridge."
+      }
+    },
+    {
+      "at": "83B1FC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent entrance visits. The phase bodies are in x1-service-83b9c8 and x1-armored-armadillo.",
+      "notes": {
+        "83B1FE": "Call the current phase by byte offset.",
+        "83B201": "Finish through the shared camera-relative presentation service."
+      }
+    },
+    {
+      "at": "83B294",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Fill entry from the phase table. Test the script marker before advancing.",
+      "notes": {
+        "83B296": "Only a marker already set at entry permits the parity test.",
+        "83B298": "Advance once, then return without filling."
+      }
+    },
+    {
+      "at": "83B29D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Fill the low seven bits. The high bit indicates pending health processing.",
+      "notes": {
+        "83B29D": "Current gameplay count.",
+        "83B2A2": "Even values do nothing.",
+        "83B2A6": "Queue command $0C with zero lateral parameter.",
+        "83B2AA": "Increment the full HP byte.",
+        "83B2B0": "Reassert its high bit.",
+        "83B2B4": "Compare the low seven bits with 32.",
+        "83B2B6": "Below target leaves the current phase.",
+        "83B2BA": "Select the final entrance step.",
+        "83B2BE": "Ten visits until combat selection.",
+        "83B2C2": "Restore idle via request zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state.",
+      "refs": [
+        "83B144",
+        "83B17F"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Delay latch then entrance offset.",
+      "refs": [
+        "83B151",
+        "83B15F",
+        "83B1A0",
+        "83B1FC",
+        "83B2BA"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B1AE",
+        "83B1BA",
+        "83B1D2"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83B1A9",
+        "83B1C6"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script control. High bit gates filling.",
+      "refs": [
+        "83B294"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base attributes.",
+      "refs": [
+        "83B192"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity.",
+      "refs": [
+        "83B1E7"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact and terrain descriptor.",
+      "refs": [
+        "83B1E1"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage.",
+      "refs": [
+        "83B1F3"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP and pending flag.",
+      "refs": [
+        "83B2AA",
+        "83B2AE",
+        "83B2B0"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain flag.",
+      "refs": [
+        "83B1EB"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Armor-loss flag.",
+      "refs": [
+        "83B198"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Delay then ready count.",
+      "refs": [
+        "83B167",
+        "83B17A",
+        "83B2BE"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved attribute mask.",
+      "refs": [
+        "83B196"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Protection flags.",
+      "refs": [
+        "83B19A"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Immunity count.",
+      "refs": [
+        "83B19C"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Push visits.",
+      "refs": [
+        "83B19E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Burst X.",
+      "refs": [
+        "83B1B4",
+        "83B1C0",
+        "83B1D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Burst Y.",
+      "refs": [
+        "83B1AB",
+        "83B1CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Gameplay count, only bit zero used.",
+      "refs": [
+        "83B29D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Optional command gate.",
+      "refs": [
+        "83B16F"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C945",
+      "size": 10,
+      "meaning": "Two centered boxes with half sizes 15 and 13. The terrain half also ends in five.",
+      "refs": [
+        "83B1DE",
+        "83B1E1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B156",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "83B155",
+      "meaning": "Detect stage bit $40 below stage nine. A prior clear increments $1F23 and returns Z clear."
+    },
+    {
+      "at": "83B15C",
+      "width": 3,
+      "target": "828398",
+      "use": "83B15B",
+      "meaning": "Discard the regular actor."
+    },
+    {
+      "at": "83B162",
+      "width": 3,
+      "target": "849FE6",
+      "use": "83B161",
+      "meaning": "Select player action $1E."
+    },
+    {
+      "at": "83B16C",
+      "width": 3,
+      "target": "84A333",
+      "use": "83B16B",
+      "meaning": "Start vertical camera request with the same duration."
+    },
+    {
+      "at": "83B177",
+      "width": 3,
+      "target": "8087A2",
+      "use": "83B176",
+      "meaning": "Enqueue a control command only."
+    },
+    {
+      "at": "83B180",
+      "width": 3,
+      "target": "82827D",
+      "use": "83B17F",
+      "meaning": "Regular initialization sets primary two, resource fields and zero motion."
+    },
+    {
+      "at": "83B189",
+      "width": 3,
+      "target": "828011",
+      "use": "83B188",
+      "meaning": "Use the zero-offset setup of the palette request service."
+    },
+    {
+      "at": "83B1A5",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B1A4",
+      "meaning": "Select ball group $63 and selector zero."
+    },
+    {
+      "at": "83B1B8",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B1B7",
+      "meaning": "Rock burst at (-8,0)."
+    },
+    {
+      "at": "83B1C4",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B1C3",
+      "meaning": "Rock burst at (+8,0)."
+    },
+    {
+      "at": "83B1D0",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B1CF",
+      "meaning": "Rock burst at (+8,+8)."
+    },
+    {
+      "at": "83B1DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B1DB",
+      "meaning": "Rock burst at (-8,+8)."
+    },
+    {
+      "at": "83B1F8",
+      "width": 3,
+      "target": "848000",
+      "use": "83B1F7",
+      "meaning": "Execute stage-local map program zero at its encoded origin."
+    },
+    {
+      "at": "83B202",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83B201",
+      "meaning": "Finish through the shared camera-relative presentation service."
+    },
+    {
+      "at": "83B299",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B298",
+      "meaning": "Advance once, then return without filling."
+    },
+    {
+      "at": "83B2A7",
+      "width": 3,
+      "target": "8088CD",
+      "use": "83B2A6",
+      "meaning": "Queue command $0C with zero lateral parameter."
+    },
+    {
+      "at": "83B2C3",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B2C2",
+      "meaning": "Restore idle via request zero."
+    },
+    {
+      "at": "83B149",
+      "width": 2,
+      "bank": "83",
+      "target": "83B151",
+      "use": "83B146",
+      "meaning": "Offset $00. Admission and delay."
+    },
+    {
+      "at": "83B14B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B1FC",
+      "use": "83B146",
+      "meaning": "Offset $02. Entrance."
+    },
+    {
+      "at": "83B14D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B2E8",
+      "use": "83B146",
+      "meaning": "Offset $04. Active."
+    },
+    {
+      "at": "83B14F",
+      "width": 2,
+      "bank": "83",
+      "target": "83B908",
+      "use": "83B146",
+      "meaning": "Offset $06. Defeat."
+    },
+    {
+      "at": "83B205",
+      "width": 2,
+      "bank": "83",
+      "target": "83B20F",
+      "use": "83B1FE",
+      "meaning": "Offset $00. Drop."
+    },
+    {
+      "at": "83B207",
+      "width": 2,
+      "bank": "83",
+      "target": "83B23D",
+      "use": "83B1FE",
+      "meaning": "Offset $02. Rebound."
+    },
+    {
+      "at": "83B209",
+      "width": 2,
+      "bank": "83",
+      "target": "83B277",
+      "use": "83B1FE",
+      "meaning": "Offset $04. Settle."
+    },
+    {
+      "at": "83B20B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B294",
+      "use": "83B1FE",
+      "meaning": "Offset $06. Fill."
+    },
+    {
+      "at": "83B20D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B2C6",
+      "use": "83B1FE",
+      "meaning": "Offset $08. Ready."
+    },
+    {
+      "at": "83B1DF",
+      "width": 2,
+      "bank": "86",
+      "target": "86C945",
+      "use": "83B1DE",
+      "meaning": "Round descriptor."
+    }
+  ],
+  "gaps": [
+    "Regression case. From (5328,2568) and (464,520), first floor contact is visit 95. The next floor is at 127 and fill setup at 152 publishes the actor address in $1F0E. The pose reaches its sign marker at 212. With visit one odd, HP rises on odd visits 213 through 275, then ten ready visits select combat. Reversing the parity yields 214 through 276 and selects combat at 286.",
+    "ArmoredArmadilloControl.EnterRoom spends the admission tick and tests odd ticks after pose age 60. Armadillo.OnThink uses FrameCounter parity for this input. The stage fixtures have only 32 rebound updates, so they never reach the delayed selector change discussed in x1-service-83b9c8. The recorded equality between stages does not test a longer descent.",
+    "The camera stays at a fixed origin. The fixture suppresses player contact, sets no optional control request, starts with free effect slots and retains all allocations. The four bursts consume 36 draws on visit 60. Four foreground bytes are written by the map service in the stage 03 test. Camera delivery, audio and effect updates are separate."
+  ]
+}

@@ -1,0 +1,556 @@
+{
+  "id": "x3-shared-02d5da",
+  "game": "X3",
+  "title": "Drill Waying range, shared draw queues and contact on a full queue",
+  "summary": "$02:D5DA (headerless file offset $0155DA). All six reviewed JSL sites pass B:A=$0140 with byte A and indexes and D on the current projectile. DBR=$06 supplies the low WRAM mirror. Only the low margin m survives. In binary arithmetic, each unsigned word (position − camera + m) modulo 65536 must be below 256 + 2m. Both axes use $0004, even though $0002 holds a shorter limit. For m=64 the ordinary signed interval is [−64,320) on each axis. Rejection clears +$0E and returns C=1. Acceptance stores $81 before the queue capacity test. Thus $81 can enable the later hub contact checks even if the pointer was dropped. No lifetime or screen-pixel conclusion follows from that byte.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-drill-waying.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-1c.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/enemies/native/review/X3-DrillWaying.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWaying.cs",
+    "XSharp/Engine/Entities/Weapons/X3WeaponArea.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02D5DA",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Normalize the input, store two limits and use the longer one twice.",
+      "notes": {
+        "02D5DA": "Widen A. B is initially one at these six sites.",
+        "02D5DC": "Discard B. Incoming carry is not used.",
+        "02D5DF": "m in scratch word zero.",
+        "02D5E4": "Add 224 to twice the low byte.",
+        "02D5E7": "For $40 this produces $0160. Neither compare below reads this word.",
+        "02D5EB": "Add another 32.",
+        "02D5EE": "For $40 the shared threshold is $0180.",
+        "02D5F2": "Use only the integer position, not +$04.",
+        "02D5F4": "Subtract camera X.",
+        "02D5F7": "Do not include the subtraction carry in the bias.",
+        "02D5FB": "Unsigned comparison of the wrapped sum.",
+        "02D5FE": "Reject X at or above the threshold. Y is not examined.",
+        "02D601": "The second integer coordinate is at +$08.",
+        "02D603": "Subtract camera Y.",
+        "02D60A": "Use $0004 again, allowing the extra 32 lines.",
+        "02D60D": "Strictly below the limit enters the common submission route.",
+        "02D60F": "Otherwise take the same exit as an X rejection."
+      }
+    },
+    {
+      "at": "02D631",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Rejected coordinate.",
+      "notes": {
+        "02D631": "Narrow A without changing the comparison flags.",
+        "02D633": "Clear only the submission byte, retaining +$0F.",
+        "02D635": "Return with C set, N/Z from the rejecting CMP and A low from the rejected sum. X and Y are unchanged."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Accepted coordinates enter the shared queue selector.",
+      "notes": {
+        "02D65F": "Set the visibility marker before checking capacity.",
+        "02D661": "Force byte registers for the priority table.",
+        "02D663": "Priority is a byte displacement, not an ordinal.",
+        "02D665": "Use any nonnegative displacement as supplied.",
+        "02D667": "Replace a negative priority with offset $0A.",
+        "02D669": "Tail-dispatch through PBR. No local bound or evenness test exists."
+      }
+    },
+    {
+      "at": "02D68E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The $0C priority has a separate no-append exit.",
+      "notes": {
+        "02D68E": "Return directly with +$0E still set."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Queue for the hub.",
+      "notes": {
+        "02D6CE": "Read the count at $00EC.",
+        "02D6D3": "On count >=32 keep +$0E=$81. RTL returns C set and N/Z from CMP.",
+        "02D6D5": "Double an index below 32. This always clears C.",
+        "02D6D9": "Read the current 16-bit D, not the object’s X coordinate.",
+        "02D6DA": "Write the slot address at $0800 + old count × 2.",
+        "02D6DF": "Increase the count after the store. N and Z are both clear for results 1 through 32.",
+        "02D6E2": "On success B:A holds D, X is the doubled old count and C is clear. Y is preserved."
+      }
+    },
+    {
+      "at": "02D6E3",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Queue for the bit and shaft.",
+      "notes": {
+        "02D6E3": "Read the count at $00ED.",
+        "02D6E8": "On count >=32 keep +$0E=$81. RTL returns C set and N/Z from CMP.",
+        "02D6EA": "Double an index below 32. This always clears C.",
+        "02D6EE": "Read the current 16-bit D, not the object’s X coordinate.",
+        "02D6EF": "Write the slot address at $0840 + old count × 2.",
+        "02D6F4": "Increase the count after the store. N and Z are both clear for results 1 through 32.",
+        "02D6F7": "On success B:A holds D, X is the doubled old count and C is clear. Y is preserved."
+      }
+    },
+    {
+      "at": "08C2AB",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Hub priority at initialization.",
+      "notes": {
+        "08C2AD": "Store byte displacement $06 in this part’s +$12."
+      }
+    },
+    {
+      "at": "08C2D3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bit priority at initialization.",
+      "notes": {
+        "08C2D5": "Store byte displacement $08 in this part’s +$12."
+      }
+    },
+    {
+      "at": "08C2FC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shaft priority at initialization.",
+      "notes": {
+        "08C2FE": "Store byte displacement $08 in this part’s +$12."
+      }
+    },
+    {
+      "at": "08C367",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "The hub stores its marker before the state-specific movement.",
+      "notes": {
+        "08C369": "Transfer one into B.",
+        "08C36A": "Set low margin 64.",
+        "08C36C": "The return carry is not used to decide whether movement runs.",
+        "08C372": "Dispatch the phase before the player test.",
+        "08C375": "Player contact reads +$0E.",
+        "08C385": "Weapon scanning also checks +$0E after its other gates."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Player contact after the HP check.",
+      "notes": {
+        "04CB3C": "Reject when the byte is zero. There is no queue count read here."
+      }
+    },
+    {
+      "at": "04CB82",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Weapon contact after HP and immunity.",
+      "notes": {
+        "04CB84": "If zero bypass the entire scan."
+      }
+    },
+    {
+      "at": "08C430",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Bit handling.",
+      "notes": {
+        "08C435": "Use $0140 before the phase read.",
+        "08C43D": "Phase six skips the animation call, independently of the submission result."
+      }
+    },
+    {
+      "at": "08C53C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shaft substeps.",
+      "notes": {
+        "08C53C": "Load the existing even byte offset."
+      }
+    },
+    {
+      "at": "08C56A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Shaft step zero.",
+      "notes": {
+        "08C56F": "Use $0140 while still at the initial extension.",
+        "08C57B": "Test the linked hub Y minus 59 only after the range request."
+      }
+    },
+    {
+      "at": "08C595",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Shaft step two.",
+      "notes": {
+        "08C59A": "This step requests submission and immediately returns."
+      }
+    },
+    {
+      "at": "08C59F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Shaft step four.",
+      "notes": {
+        "08C5A4": "Use the same bounds during extension.",
+        "08C5AC": "The animation and counter are independent of capacity."
+      }
+    },
+    {
+      "at": "08C607",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Shaft step six reaches this point after its burst request.",
+      "notes": {
+        "08C607": "The conditional redraw reads the base signal.",
+        "08C613": "Check for terminal signal two separately.",
+        "08C619": "Queue mode four only on the terminal signal."
+      }
+    },
+    {
+      "at": "08C749",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Redraw is conditional on the base, not the hub.",
+      "notes": {
+        "08C74B": "Use the base slot pointer at +$3C.",
+        "08C74D": "Read its signal byte.",
+        "08C754": "Only signal one takes the last submission site."
+      }
+    },
+    {
+      "at": "08C757",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Redraw with the same margin.",
+      "notes": {
+        "08C75C": "A permitted redraw still has both coordinate and capacity checks."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero-extended low margin.",
+      "refs": [
+        "02D5DF",
+        "02D5F8",
+        "02D607"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "224 + twice the margin, computed but unused on this route.",
+      "refs": [
+        "02D5E7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "256 + twice the margin. Both axes use this threshold.",
+      "refs": [
+        "02D5EE",
+        "02D5FB",
+        "02D60A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X integer.",
+      "refs": [
+        "02D5F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y integer.",
+      "refs": [
+        "02D603"
+      ]
+    },
+    {
+      "base": "Part at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "World X integer before the part’s next movement.",
+      "refs": [
+        "02D5F2"
+      ]
+    },
+    {
+      "base": "Part at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y integer.",
+      "refs": [
+        "02D601"
+      ]
+    },
+    {
+      "base": "Part at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Range marker. Either $00 or $81 at this exit, independently of a full queue.",
+      "refs": [
+        "02D633",
+        "02D65F",
+        "04CB3A",
+        "04CB82"
+      ]
+    },
+    {
+      "base": "Part at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority. The hub uses six, the bit and shaft eight.",
+      "refs": [
+        "08C2AD",
+        "08C2D5",
+        "08C2FE",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Part at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Base pointer used for the redraw gate.",
+      "refs": [
+        "08C74B",
+        "08C74D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EC",
+      "size": 2,
+      "meaning": "Two independent byte counts, hub then bit/shaft. Each saturates at 32 on ordinary appends.",
+      "refs": [
+        "02D6CE",
+        "02D6DF",
+        "02D6E3",
+        "02D6F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0800",
+      "size": 64,
+      "meaning": "Up to 32 hub-priority addresses, little-endian.",
+      "refs": [
+        "02D6DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0840",
+      "size": 64,
+      "meaning": "Up to 32 bit/shaft-priority addresses, little-endian.",
+      "refs": [
+        "02D6EF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68F",
+      "use": "02D669",
+      "meaning": "Offset zero, queue $0740."
+    },
+    {
+      "at": "02D66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6A4",
+      "use": "02D669",
+      "meaning": "Offset two, queue $0780."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Offset four, queue $07C0."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Offset six, hub queue."
+    },
+    {
+      "at": "02D674",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "use": "02D669",
+      "meaning": "Offset eight, bit and shaft queue."
+    },
+    {
+      "at": "02D676",
+      "width": 2,
+      "bank": "02",
+      "target": "02D67A",
+      "use": "02D669",
+      "meaning": "Offset $0A, including negative priorities, queue $0700."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "Offset $0C, return only."
+    },
+    {
+      "at": "08C562",
+      "width": 2,
+      "bank": "08",
+      "target": "08C56A",
+      "use": "08C53E",
+      "meaning": "Initial shaft."
+    },
+    {
+      "at": "08C564",
+      "width": 2,
+      "bank": "08",
+      "target": "08C595",
+      "use": "08C53E",
+      "meaning": "Held shaft."
+    },
+    {
+      "at": "08C566",
+      "width": 2,
+      "bank": "08",
+      "target": "08C59F",
+      "use": "08C53E",
+      "meaning": "Extending shaft."
+    },
+    {
+      "at": "08C568",
+      "width": 2,
+      "bank": "08",
+      "target": "08C5D9",
+      "use": "08C53E",
+      "meaning": "Broken shaft, submit conditionally after the burst."
+    },
+    {
+      "at": "08C36D",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C36C",
+      "meaning": "Hub passes margin $40."
+    },
+    {
+      "at": "08C436",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C435",
+      "meaning": "Bit passes margin $40."
+    },
+    {
+      "at": "08C570",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C56F",
+      "meaning": "Shaft at rest passes margin $40."
+    },
+    {
+      "at": "08C59B",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C59A",
+      "meaning": "Shaft holding passes margin $40."
+    },
+    {
+      "at": "08C5A5",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C5A4",
+      "meaning": "Shaft extension passes margin $40."
+    },
+    {
+      "at": "08C75D",
+      "width": 3,
+      "target": "02D5DA",
+      "use": "08C75C",
+      "meaning": "Signal-one redraw passes margin $40."
+    },
+    {
+      "at": "08C608",
+      "width": 2,
+      "bank": "08",
+      "target": "08C749",
+      "use": "08C607",
+      "meaning": "Conditional redraw helper."
+    },
+    {
+      "at": "08C376",
+      "width": 3,
+      "target": "04CB31",
+      "use": "08C375",
+      "meaning": "Player contact after movement."
+    },
+    {
+      "at": "08C386",
+      "width": 3,
+      "target": "04CB74",
+      "use": "08C385",
+      "meaning": "Weapon contact after movement."
+    }
+  ],
+  "gaps": [
+    "Regression. Use margin $40 and test −65, −64, 319 and 320 on each axis with the other centered. Repeat an accepted Y=319 with queue counts 31 and 32. Only the first call appends D. Both leave +$0E=$81. Vary B independently of the margin.",
+    "DrillWayingHubTestsItsOwnSubmissionBeforeMotion already checks the ordinary contact boundaries. DrillWayingPart.InHubWindow uses the configured dimensions plus 32 lines vertically, so the constants agree for a 256 by 224 camera. UpdateController starts the bit and shaft visible without the same explicit range test there. Check queue saturation, slot scheduling, camera extensions and renderer culling independently before asserting a visual mismatch."
+  ]
+}

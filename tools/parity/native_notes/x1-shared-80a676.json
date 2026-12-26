@@ -1,0 +1,1206 @@
+{
+  "id": "x1-shared-80a676",
+  "game": "X1",
+  "title": "Opening scene, two text workers and progress-gated camera changes",
+  "summary": "X1 USA v1.0, $80:A676 at headerless file offset $002676. A scene with D=$0E68 runs two layouts, $23 then $24, under the same outer call. $80:A6BF (file $0026BF) starts camera work after layout $23. $80:A89D (file $00289D) returns from loading layout $24. Fourteen substates use exact text milestones and local timers. Any nonzero held input can select exit after a substep. A final update and a yield precede cleanup. The scripted route reaches exit on the second task's first progress increment, before text termination resets progress.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-8092a2.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-45.md",
+    "docs/parity/native-code/x1/x1-shared-80bad7.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-80e709.md",
+    "docs/parity/native-code/x1/x1-shared-80e9d8.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "XSharp/Engine/Demos/BizHawkImport.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "tools/parity/test_x1_bank80_scenes.py"
+  ],
+  "blocks": [
+    {
+      "at": "808C64",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Outer task in x1-shared-8092a2. D zero, DBR $86, binary arithmetic and byte widths.",
+      "notes": {
+        "808C66": "Offset two enters the scene.",
+        "808C69": "The post-dispatch Start test only runs after the nested loop returns.",
+        "808C75": "Outer input can cause a separate request.",
+        "808C7A": "Switch to the next major state."
+      }
+    },
+    {
+      "at": "808C8D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Previous phase establishes the zeroed scene record.",
+      "notes": {
+        "808C8F": "Select offset two.",
+        "808C9A": "Reset first destination.",
+        "808C9F": "Reset second destination.",
+        "808CA2": "Reset display.",
+        "808CA5": "Clear actor and camera storage, including $0E68.",
+        "808CA8": "Disable HDMA.",
+        "808CAB": "Return through display clearing."
+      }
+    },
+    {
+      "at": "808CAE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Scene entry.",
+      "notes": {
+        "808CAE": "Retain the return to $8C69."
+      }
+    },
+    {
+      "at": "80A64E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Loop from x1-pool-f3cf-3d.",
+      "notes": {
+        "80A651": "D now points to scene state.",
+        "80A652": "Increment once before each dispatch.",
+        "80A657": "Primary phase zero, two or four.",
+        "80A65C": "Completion alone bypasses the yield.",
+        "80A65E": "Temporarily use D zero while yielding."
+      }
+    },
+    {
+      "at": "80A663",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Completed.",
+      "notes": {
+        "80A666": "Restore D zero explicitly."
+      }
+    },
+    {
+      "at": "80A66E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Setup phase.",
+      "notes": {
+        "80A670": "Select phase two for the next iteration.",
+        "80A675": "Use global D."
+      }
+    },
+    {
+      "at": "80A676",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Load the first scene.",
+      "notes": {
+        "80A678": "Mode nine.",
+        "80A680": "Both bars receive phase four.",
+        "80A688": "Palette selector $0174 needs Y16.",
+        "80A690": "Palette selector $12 with Y8.",
+        "80A696": "Common list.",
+        "80A699": "Yield.",
+        "80A69E": "Scene list.",
+        "80A6A1": "Yield.",
+        "80A6A9": "Layout $23 in x1-shared-80bad7.",
+        "80A6B1": "Foreground X starts at 256.",
+        "80A6BA": "Other integer coordinates start at zero."
+      }
+    },
+    {
+      "at": "80A6BF",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the layers, object worker and resource request.",
+      "notes": {
+        "80A6C2": "Initial foreground work.",
+        "80A6C5": "Initial background work.",
+        "80A6D0": "Hold foreground coordinates.",
+        "80A6D5": "Hold background coordinates.",
+        "80A6DA": "Main mask four.",
+        "80A6DE": "Sub mask sixteen.",
+        "80A6E6": "Color operation $41.",
+        "80A6EE": "Group zero.",
+        "80A6F6": "Register object worker in slot $40.",
+        "80A6F9": "Yield at least once.",
+        "80A6FF": "Continue while the slot is active.",
+        "80A703": "Select $9D.",
+        "80A709": "Schedule resource work.",
+        "80A70E": "Queue CPU command $80.",
+        "80A711": "Raise brightness.",
+        "80A717": "Restore the scene page."
+      }
+    },
+    {
+      "at": "80A719",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase two.",
+      "notes": {
+        "80A71E": "Save integer foreground X.",
+        "80A724": "Save integer foreground Y.",
+        "80A72B": "Raw even byte offset into fourteen local words.",
+        "80A731": "Combine both held bytes after the substep.",
+        "80A734": "All sixteen bits participate.",
+        "80A738": "Any held input selects primary phase four.",
+        "80A73E": "Append CPU command $F6 with parameter four.",
+        "80A742": "Update even on the visit selecting exit."
+      }
+    },
+    {
+      "at": "80A761",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substep zero.",
+      "notes": {
+        "80A763": "Offset $16 comes next, skipping the middle of the table.",
+        "80A767": "Launch text selector $8F.",
+        "80A76B": "Attempt one allocation of short ID $3D. The separate actor's dependence on progress seven through eleven is in x1-pool-f3cf-3d."
+      }
+    },
+    {
+      "at": "80A76E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Progress equals 2.",
+      "notes": {
+        "80A773": "An overshoot also waits.",
+        "80A777": "Select offset $18.",
+        "80A77B": "Append CPU request $89."
+      }
+    },
+    {
+      "at": "80A780",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Progress equals 3.",
+      "notes": {
+        "80A785": "An overshoot also waits.",
+        "80A789": "Select offset $1A.",
+        "80A78D": "Append CPU request $89."
+      }
+    },
+    {
+      "at": "80A792",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Progress equals 4.",
+      "notes": {
+        "80A797": "An overshoot also waits.",
+        "80A79B": "Select offset $0E.",
+        "80A79F": "Append CPU request $89."
+      }
+    },
+    {
+      "at": "80A7A4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Offset fourteen.",
+      "notes": {
+        "80A7A9": "Wait for five.",
+        "80A7B0": "Fade to blank under global D.",
+        "80A7BA": "Set bit two of the display request."
+      }
+    },
+    {
+      "at": "80A7BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offset sixteen.",
+      "notes": {
+        "80A7C0": "Return to offset two.",
+        "80A7C4": "Set brightness fifteen directly."
+      }
+    },
+    {
+      "at": "80A7C8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two.",
+      "notes": {
+        "80A7CD": "Only progress six advances.",
+        "80A7D5": "Enable bit zero of the main mask.",
+        "80A7DA": "Thirty visits per request.",
+        "80A7DC": "Reset relative selector."
+      }
+    },
+    {
+      "at": "80A7DF",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four.",
+      "notes": {
+        "80A7E1": "Decrement before testing.",
+        "80A7E5": "Reload thirty even on the fourth request.",
+        "80A7EB": "Discard the adjacent counter.",
+        "80A7F3": "Wide selector $0176 plus zero, two, four or six.",
+        "80A801": "Carry clear repeats until the relative selector reaches eight."
+      }
+    },
+    {
+      "at": "80A808",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six.",
+      "notes": {
+        "80A80D": "Progress must equal nine on every movement visit.",
+        "80A814": "Clear carry, enter word mode.",
+        "80A81F": "Subtract eight.",
+        "80A827": "SEP preserves comparison Z. Exact X=128 advances after sixteen steps from 256."
+      }
+    },
+    {
+      "at": "80A82E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight.",
+      "notes": {
+        "80A833": "Wait for progress twelve.",
+        "80A844": "Switch color operation to $84.",
+        "80A84F": "Seed all three counters with 31.",
+        "80A854": "Append CPU request $86.",
+        "80A85A": "Append transfer list at byte offset $18."
+      }
+    },
+    {
+      "at": "80A85F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset ten.",
+      "notes": {
+        "80A868": "Decrement all three but branch only on the last result.",
+        "80A86C": "Select offset twelve."
+      }
+    },
+    {
+      "at": "80A86F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve.",
+      "notes": {
+        "80A874": "Progress thirteen is the last increment of the first text task.",
+        "80A87B": "Fade to blank under global D.",
+        "80A881": "Write next substep under scene D.",
+        "80A886": "Return to global D.",
+        "80A889": "Palette request.",
+        "80A88F": "Scene-specific list.",
+        "80A892": "Yield.",
+        "80A89A": "Load layout $24."
+      }
+    },
+    {
+      "at": "80A89D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the second layout.",
+      "notes": {
+        "80A89F": "Reset foreground X.",
+        "80A8A2": "Reset foreground Y.",
+        "80A8AA": "Reinitialize foreground only.",
+        "80A8B0": "Restore scene D.",
+        "80A8B3": "Set display request bit two."
+      }
+    },
+    {
+      "at": "80A8B7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eighteen, shared with x1-shared-80e709.",
+      "notes": {
+        "80A8BD": "Brightness fifteen.",
+        "80A8C7": "Color operation $20.",
+        "80A8D5": "Initial pulse delta is positive one.",
+        "80A8D9": "Launch selector $90, resetting $1F35.",
+        "80A8DF": "Enable the optional next-cell write immediately afterward."
+      }
+    },
+    {
+      "at": "80A8E3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twenty.",
+      "notes": {
+        "80A8E6": "Check counter modulo 32.",
+        "80A8EC": "Append request $85 even if this is the final visit.",
+        "80A8F5": "Continue unless progress equals one.",
+        "80A8F9": "Select exit without pulsing."
+      }
+    },
+    {
+      "at": "80A8FC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse.",
+      "notes": {
+        "80A900": "Carry clear on even ticks skips arithmetic.",
+        "80A908": "Only the first channel changes.",
+        "80A90B": "Reverse at zero.",
+        "80A90F": "Also reverse at fifteen.",
+        "80A916": "Negate delta in byte arithmetic.",
+        "80A918": "Apply foreground before the regular combined update."
+      }
+    },
+    {
+      "at": "80A91B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase four from x1-shared-808147.",
+      "notes": {
+        "80A91B": "Mark complete under scene D.",
+        "80A922": "Fade with global D.",
+        "80A927": "Outer substate four.",
+        "80A92C": "Cancel slot $60 by clearing its first word. The task pointer survives.",
+        "80A92F": "Restore scene D for the completion test."
+      }
+    },
+    {
+      "at": "80A931",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Combined pass.",
+      "notes": {
+        "80A933": "Short slots.",
+        "80A936": "Foreground camera.",
+        "80A939": "Background camera.",
+        "80A940": "Prepare display with global D.",
+        "80A943": "Restore scene D."
+      }
+    },
+    {
+      "at": "80A945",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return.",
+      "notes": {
+        "80A945": "Byte widths restored by PLP."
+      }
+    },
+    {
+      "at": "80A946",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Loop yield.",
+      "notes": {
+        "80A94B": "Yield under global D.",
+        "80A94E": "Restore scene D."
+      }
+    },
+    {
+      "at": "80E98B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Progress producer inside task $80:E6C7. D zero.",
+      "notes": {
+        "80E98B": "Increment the global counter.",
+        "80E98E": "Yield, making this counter value observable.",
+        "80E991": "Resume interpreting."
+      }
+    },
+    {
+      "at": "80E83C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Task termination.",
+      "notes": {
+        "80E83C": "Clear status.",
+        "80E83F": "Reset progress, including the final value one or thirteen.",
+        "80E844": "Set the adjacent byte to one.",
+        "80E847": "Return to scheduler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase.",
+      "refs": [
+        "80A655",
+        "80A670",
+        "80A738",
+        "80A8F9"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset.",
+      "refs": [
+        "80A729",
+        "80A763",
+        "80A79B",
+        "80A7C0",
+        "80A881"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Palette offset then signed pulse delta.",
+      "refs": [
+        "80A7DC",
+        "80A7F9",
+        "80A8D5",
+        "80A906",
+        "80A916"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Palette timer.",
+      "refs": [
+        "80A7DA",
+        "80A7DF",
+        "80A7E5"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Completion latch.",
+      "refs": [
+        "80A65A",
+        "80A91B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0039",
+      "size": 1,
+      "meaning": "Outer substate.",
+      "refs": [
+        "808C64",
+        "808C69",
+        "808C8F",
+        "80A927"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object worker.",
+      "refs": [
+        "80A6FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Text worker.",
+      "refs": [
+        "80E83C",
+        "80A92C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Held input.",
+      "refs": [
+        "80A72E",
+        "80A731"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three color channels.",
+      "refs": [
+        "80A849",
+        "80A84C",
+        "80A84F",
+        "80A868",
+        "80A908"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Loop counter.",
+      "refs": [
+        "80A652",
+        "80A8E3",
+        "80A8FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Foreground X.",
+      "refs": [
+        "80A6B1",
+        "80A71B",
+        "80A81F",
+        "80A89F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Optional next-cell write.",
+      "refs": [
+        "80A8DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Live task progress.",
+      "refs": [
+        "80E98B",
+        "80E83F",
+        "80A76E",
+        "80A780",
+        "80A792",
+        "80A7A4",
+        "80A7C8",
+        "80A808",
+        "80A82E",
+        "80A86F",
+        "80A8F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Layout index.",
+      "refs": [
+        "80A6A6",
+        "80A6F3",
+        "80A897"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808C85",
+      "width": 2,
+      "bank": "80",
+      "target": "808C8D",
+      "use": "808C66",
+      "meaning": "Offset $00. Reset."
+    },
+    {
+      "at": "808C87",
+      "width": 2,
+      "bank": "80",
+      "target": "808CAE",
+      "use": "808C66",
+      "meaning": "Offset $02. Scene."
+    },
+    {
+      "at": "808C89",
+      "width": 2,
+      "bank": "80",
+      "target": "808CB1",
+      "use": "808C66",
+      "meaning": "Offset $04. Later sequence."
+    },
+    {
+      "at": "808C8B",
+      "width": 2,
+      "bank": "80",
+      "target": "809074",
+      "use": "808C66",
+      "meaning": "Offset $06. Attract transition."
+    },
+    {
+      "at": "80A668",
+      "width": 2,
+      "bank": "80",
+      "target": "80A66E",
+      "use": "80A657",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80A66A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A719",
+      "use": "80A657",
+      "meaning": "Offset $02. Update."
+    },
+    {
+      "at": "80A66C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A91B",
+      "use": "80A657",
+      "meaning": "Offset $04. Finish."
+    },
+    {
+      "at": "80A745",
+      "width": 2,
+      "bank": "80",
+      "target": "80A761",
+      "use": "80A72B",
+      "meaning": "Offset $00. First text."
+    },
+    {
+      "at": "80A747",
+      "width": 2,
+      "bank": "80",
+      "target": "80A7C8",
+      "use": "80A72B",
+      "meaning": "Offset $02. Wait for six."
+    },
+    {
+      "at": "80A749",
+      "width": 2,
+      "bank": "80",
+      "target": "80A7DF",
+      "use": "80A72B",
+      "meaning": "Offset $04. Palette timers."
+    },
+    {
+      "at": "80A74B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A808",
+      "use": "80A72B",
+      "meaning": "Offset $06. Pan."
+    },
+    {
+      "at": "80A74D",
+      "width": 2,
+      "bank": "80",
+      "target": "80A82E",
+      "use": "80A72B",
+      "meaning": "Offset $08. Wait for twelve."
+    },
+    {
+      "at": "80A74F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A85F",
+      "use": "80A72B",
+      "meaning": "Offset $0A. Color countdown."
+    },
+    {
+      "at": "80A751",
+      "width": 2,
+      "bank": "80",
+      "target": "80A86F",
+      "use": "80A72B",
+      "meaning": "Offset $0C. Second layout."
+    },
+    {
+      "at": "80A753",
+      "width": 2,
+      "bank": "80",
+      "target": "80A7A4",
+      "use": "80A72B",
+      "meaning": "Offset $0E. Wait for five."
+    },
+    {
+      "at": "80A755",
+      "width": 2,
+      "bank": "80",
+      "target": "80A7BE",
+      "use": "80A72B",
+      "meaning": "Offset $10. Restore brightness."
+    },
+    {
+      "at": "80A757",
+      "width": 2,
+      "bank": "80",
+      "target": "80A8B7",
+      "use": "80A72B",
+      "meaning": "Offset $12. Second text."
+    },
+    {
+      "at": "80A759",
+      "width": 2,
+      "bank": "80",
+      "target": "80A8E3",
+      "use": "80A72B",
+      "meaning": "Offset $14. Pulse."
+    },
+    {
+      "at": "80A75B",
+      "width": 2,
+      "bank": "80",
+      "target": "80A76E",
+      "use": "80A72B",
+      "meaning": "Offset $16. Wait for two."
+    },
+    {
+      "at": "80A75D",
+      "width": 2,
+      "bank": "80",
+      "target": "80A780",
+      "use": "80A72B",
+      "meaning": "Offset $18. Wait for three."
+    },
+    {
+      "at": "80A75F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A792",
+      "use": "80A72B",
+      "meaning": "Offset $1A. Wait for four."
+    },
+    {
+      "at": "808C76",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "808C75",
+      "meaning": "Outer input can cause a separate request."
+    },
+    {
+      "at": "808C9B",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808C9A",
+      "meaning": "Reset first destination."
+    },
+    {
+      "at": "808CA0",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808C9F",
+      "meaning": "Reset second destination."
+    },
+    {
+      "at": "808CA3",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "808CA2",
+      "meaning": "Reset display."
+    },
+    {
+      "at": "808CA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "808CA5",
+      "meaning": "Clear actor and camera storage, including $0E68."
+    },
+    {
+      "at": "808CA9",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "808CA8",
+      "meaning": "Disable HDMA."
+    },
+    {
+      "at": "808CAC",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "808CAB",
+      "meaning": "Return through display clearing."
+    },
+    {
+      "at": "808CAF",
+      "width": 2,
+      "bank": "80",
+      "target": "80A64E",
+      "use": "808CAE",
+      "meaning": "Retain the return to $8C69."
+    },
+    {
+      "at": "80A65F",
+      "width": 2,
+      "bank": "80",
+      "target": "80A946",
+      "use": "80A65E",
+      "meaning": "Temporarily use D zero while yielding."
+    },
+    {
+      "at": "80A689",
+      "width": 3,
+      "target": "828011",
+      "use": "80A688",
+      "meaning": "Palette selector $0174 needs Y16."
+    },
+    {
+      "at": "80A691",
+      "width": 3,
+      "target": "828011",
+      "use": "80A690",
+      "meaning": "Palette selector $12 with Y8."
+    },
+    {
+      "at": "80A697",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A696",
+      "meaning": "Common list."
+    },
+    {
+      "at": "80A69A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A699",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80A69F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A69E",
+      "meaning": "Scene list."
+    },
+    {
+      "at": "80A6A2",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A6A1",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80A6AA",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80A6A9",
+      "meaning": "Layout $23 in x1-shared-80bad7."
+    },
+    {
+      "at": "80A6C3",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "80A6C2",
+      "meaning": "Initial foreground work."
+    },
+    {
+      "at": "80A6C6",
+      "width": 2,
+      "bank": "80",
+      "target": "80B58D",
+      "use": "80A6C5",
+      "meaning": "Initial background work."
+    },
+    {
+      "at": "80A6F7",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80A6F6",
+      "meaning": "Register object worker in slot $40."
+    },
+    {
+      "at": "80A6FA",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A6F9",
+      "meaning": "Yield at least once."
+    },
+    {
+      "at": "80A70A",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80A709",
+      "meaning": "Schedule resource work."
+    },
+    {
+      "at": "80A70F",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80A70E",
+      "meaning": "Queue CPU command $80."
+    },
+    {
+      "at": "80A712",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80A711",
+      "meaning": "Raise brightness."
+    },
+    {
+      "at": "80A73F",
+      "width": 3,
+      "target": "80887F",
+      "use": "80A73E",
+      "meaning": "Append CPU command $F6 with parameter four."
+    },
+    {
+      "at": "80A743",
+      "width": 2,
+      "bank": "80",
+      "target": "80A931",
+      "use": "80A742",
+      "meaning": "Update even on the visit selecting exit."
+    },
+    {
+      "at": "80A768",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A767",
+      "meaning": "Launch text selector $8F."
+    },
+    {
+      "at": "80A76C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A950",
+      "use": "80A76B",
+      "meaning": "Attempt one allocation of short ID $3D. The separate actor's dependence on progress seven through eleven is in x1-pool-f3cf-3d."
+    },
+    {
+      "at": "80A77C",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A77B",
+      "meaning": "Append CPU request $89."
+    },
+    {
+      "at": "80A78E",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A78D",
+      "meaning": "Append CPU request $89."
+    },
+    {
+      "at": "80A7A0",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A79F",
+      "meaning": "Append CPU request $89."
+    },
+    {
+      "at": "80A7B1",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80A7B0",
+      "meaning": "Fade to blank under global D."
+    },
+    {
+      "at": "80A7F4",
+      "width": 3,
+      "target": "828011",
+      "use": "80A7F3",
+      "meaning": "Wide selector $0176 plus zero, two, four or six."
+    },
+    {
+      "at": "80A855",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A854",
+      "meaning": "Append CPU request $86."
+    },
+    {
+      "at": "80A85B",
+      "width": 3,
+      "target": "808A7B",
+      "use": "80A85A",
+      "meaning": "Append transfer list at byte offset $18."
+    },
+    {
+      "at": "80A87C",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80A87B",
+      "meaning": "Fade to blank under global D."
+    },
+    {
+      "at": "80A88A",
+      "width": 3,
+      "target": "828011",
+      "use": "80A889",
+      "meaning": "Palette request."
+    },
+    {
+      "at": "80A890",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A88F",
+      "meaning": "Scene-specific list."
+    },
+    {
+      "at": "80A893",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A892",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80A89B",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "80A89A",
+      "meaning": "Load layout $24."
+    },
+    {
+      "at": "80A8AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "80A8AA",
+      "meaning": "Reinitialize foreground only."
+    },
+    {
+      "at": "80A8DA",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A8D9",
+      "meaning": "Launch selector $90, resetting $1F35."
+    },
+    {
+      "at": "80A8ED",
+      "width": 3,
+      "target": "8088CD",
+      "use": "80A8EC",
+      "meaning": "Append request $85 even if this is the final visit."
+    },
+    {
+      "at": "80A919",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80A918",
+      "meaning": "Apply foreground before the regular combined update."
+    },
+    {
+      "at": "80A923",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80A922",
+      "meaning": "Fade with global D."
+    },
+    {
+      "at": "80A92D",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80A92C",
+      "meaning": "Cancel slot $60 by clearing its first word. The task pointer survives."
+    },
+    {
+      "at": "80A934",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "80A933",
+      "meaning": "Short slots."
+    },
+    {
+      "at": "80A937",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80A936",
+      "meaning": "Foreground camera."
+    },
+    {
+      "at": "80A93A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEF1",
+      "use": "80A939",
+      "meaning": "Background camera."
+    },
+    {
+      "at": "80A941",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80A940",
+      "meaning": "Prepare display with global D."
+    },
+    {
+      "at": "80A94C",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A94B",
+      "meaning": "Yield under global D."
+    },
+    {
+      "at": "80E98F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E98E",
+      "meaning": "Yield, making this counter value observable."
+    },
+    {
+      "at": "80E992",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E991",
+      "meaning": "Resume interpreting."
+    },
+    {
+      "at": "80E848",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "80E847",
+      "meaning": "Return to scheduler."
+    }
+  ],
+  "gaps": [
+    "Regression case. Inject milestones at explicit loop yields, including overshoots. Check four 30-visit palette waits, sixteen eight-pixel steps, the 31-visit color descent and an entire 60-visit pulse. Each single held bit must allow the current substep to finish before selecting exit. Independently run both actual text tasks with empty queues and no input. The first emits thirteen progress increments and requests 2599 total wait units. The second emits one increment and requests 3673. Their last increments each precede a single yield and termination.",
+    "X1CapsuleDialogueTextControl models increment and termination through Visible. The scene uses exact values, including the short terminal windows. Its second task also enables the provisional write in x1-shared-80e709. A campaign importer treating $0E68 as ordinary enemy storage, as in BizHawkImport's gameplay scan, would miss the scene page and nested substate.",
+    "Wait totals count one for $8100 and the byte delay for $810C with zero meaning 256. Queue consumption is assumed between waits. The scene test isolates resource loads, display preparation, scheduler waits and closing fades. The producer test is independent, so true interleaving and screen duration remain open. Neither test establishes the X2 or X3 opening path."
+  ]
+}

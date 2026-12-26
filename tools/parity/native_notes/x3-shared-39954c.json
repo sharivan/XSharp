@@ -1,0 +1,570 @@
+{
+  "id": "x3-shared-39954c",
+  "game": "X3",
+  "title": "Worm Seeker-R chain retirement, effect gates and item outcome",
+  "summary": "$39:954C (headerless file offset $1C954C). A lethal head hit is visible to all five followers in the same sweep. The common worker suppresses sixty later follower visits. Their repeated requests are filtered inside $04:D6FB. Each record retires on the first positive head marker. The head itself requires the negative marker. test_x3_miniboss_defeat.py supplies the original stage-eight foreground and a centered one-HP hit after the complete chain has allocated. Timing is in enemy visits from t=0.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-27.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-shared-05b050.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "399259",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Head setup in slot $0D18, M8/X8, DBR=$06, native decimal clear.",
+      "notes": {
+        "399259": "The 60-count entrance expires on the 61st room visit.",
+        "399266": "Set three receives eight admissions from here."
+      }
+    },
+    {
+      "at": "39926B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First active pass after resource retirement.",
+      "notes": {
+        "399270": "Record loads HP 64 and receiver $21.",
+        "399277": "Store 32 once. It remains 32 across both the controlled survival and the death checks."
+      }
+    },
+    {
+      "at": "3996B7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Attempt the first segment only at path index eight with a clear latch.",
+      "notes": {
+        "3996BB": "A previous attempt blocks this case.",
+        "3996C4": "First allocation at room visit 84. M16 on call and M8 on return."
+      }
+    },
+    {
+      "at": "3996C7",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Post-search latch.",
+      "notes": {
+        "3996C7": "The byte increment is unconditional even on exhaustion. A newly freed slot cannot cause a retry here."
+      }
+    },
+    {
+      "at": "399654",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Each dependent request comes from its predecessor.",
+      "notes": {
+        "399656": "Only a nonzero predecessor link arms this trigger.",
+        "399660": "After subtracting five the comparison requires eight. Each new link follows after 13 visits.",
+        "39966B": "Ordinal five takes the exit without allocating.",
+        "399672": "For earlier ordinals clear the link even on failure."
+      }
+    },
+    {
+      "at": "3996CC",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Shared helper, M16 on the head call or M8 from a follower.",
+      "notes": {
+        "3996CC": "The main allocator returns M8/X16 and Z indicates success."
+      }
+    },
+    {
+      "at": "3996D2",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Initialize the next link only on success.",
+      "notes": {
+        "3996D2": "A later free slot cannot rescue either already-consumed request.",
+        "3996E4": "Ordinals one through five at $0D58, $0D98, $0DD8, $0E18 and $0E58.",
+        "3996FA": "All five inherit the original head address.",
+        "3996FE": "Keep the direct predecessor separately.",
+        "399711": "Both widths return to eight."
+      }
+    },
+    {
+      "at": "399362",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Action and submission precede the head damage check.",
+      "notes": {
+        "39936B": "The head and four already visible segments reach queues on t=0.",
+        "399372": "Segments now in offset eight skip the combat calls.",
+        "399374": "Column zero costs three HP on this head.",
+        "399378": "Lethal result from HP three or one. HP four is the survival control."
+      }
+    },
+    {
+      "at": "399381",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Nonlethal branch.",
+      "notes": {
+        "399381": "96-count flash with the same receiver row."
+      }
+    },
+    {
+      "at": "399390",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Head hit.",
+      "notes": {
+        "399392": "Both $1F45 and $1F4F receive $7F.",
+        "39939A": "The later records read mode four immediately.",
+        "3993A0": "The marker low byte is zero until hiding."
+      }
+    },
+    {
+      "at": "39952D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Segment follows the head until the lethal visit.",
+      "notes": {
+        "399531": "Read mode from the common head link, not the direct predecessor.",
+        "399536": "Every live link sees mode four before its timer setup on t=0."
+      }
+    },
+    {
+      "at": "399541",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "All five start the same countdown.",
+      "notes": {
+        "399541": "Store 40, change to action eight and return without a decrement."
+      }
+    },
+    {
+      "at": "39954C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Segment retirement path.",
+      "notes": {
+        "39954E": "Nine remain on t=31. The restricted pass prevents this decrement on t=32..91.",
+        "399550": "Keep the timer at one after it first reaches zero on t=100.",
+        "399567": "Filter mask $1F permits the allocation path only every 32 clock ticks.",
+        "39956A": "Five calls on each of 483 visits. Only 75 reach the allocator in this fixture.",
+        "399572": "A nonzero byte is enough. At 582 the main slot has already set it to one.",
+        "399579": "Remove all five in this pass before checking their usual queue eligibility."
+      }
+    },
+    {
+      "at": "04D6FB",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "The filter is inside the requested helper.",
+      "notes": {
+        "04D701": "The independent command path uses the 16-visit clock gate.",
+        "04D716": "AND for flags only. Test the byte supplied in $0008.",
+        "04D719": "On a nonzero masked result skip placement.",
+        "04D721": "Mask $0010 supplies either zero or 16 for the first displacement.",
+        "04D738": "Same two choices for the second displacement.",
+        "04D751": "Only visits 128,160,...,576 from this caller reach the allocator."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Small-record request after both displacement calculations.",
+      "notes": {
+        "04D6B3": "The prior smoke sweep may have freed headers.",
+        "04D6B9": "All five calls at each admitted clock find space here.",
+        "04D6CA": "The packed word $0508 selects group eight and subtype five."
+      }
+    },
+    {
+      "at": "3994C1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Head defeat dispatcher.",
+      "notes": {
+        "3994C1": "Three even offsets indexed by the head byte formerly zero."
+      }
+    },
+    {
+      "at": "3994CD",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "First defeat visit.",
+      "notes": {
+        "3994DC": "Use subtype one during the worker.",
+        "3994E0": "30 future decrements. No immediate player hold after the hit."
+      }
+    },
+    {
+      "at": "3994EB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Read before subtracting.",
+      "notes": {
+        "3994EB": "t=31 reaches zero but does not yet enter the worker."
+      }
+    },
+    {
+      "at": "3994F3",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Common worker from t=32.",
+      "notes": {
+        "3994F7": "Unlike the segment test, this load requires a negative result.",
+        "3994F9": "On 674 enter the release tail without another visit."
+      }
+    },
+    {
+      "at": "3994FC",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Tail on t=674.",
+      "notes": {
+        "399502": "Row one of the item service. The specific control reaches $04:D61A.",
+        "39950C": "Post $80 before clearing encounter bits and the record.",
+        "39951A": "Palette row $1C with 16-bit indexes.",
+        "399523": "The next state is already in the fall-through path.",
+        "399528": "Retire the head without a stage victory signal."
+      }
+    },
+    {
+      "at": "04D5E5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Item row one for the sampled RNG history.",
+      "notes": {
+        "04D5EA": "The resulting RNG word is $5105.",
+        "04D5F0": "Row starts with zero then 60. The supplied low byte five borrows on the second subtraction.",
+        "04D5FA": "Use program-bank word one."
+      }
+    },
+    {
+      "at": "04D61A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Selected local item subtype.",
+      "notes": {
+        "04D61A": "Pass two to the item creator."
+      }
+    },
+    {
+      "at": "04D626",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Item creation with a free first record.",
+      "notes": {
+        "04D62B": "Search the separate $30-byte pool.",
+        "04D636": "ID two, subtype two in $1518.",
+        "04D648": "The actual head origin at retirement is (2759,829)."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Head",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "64 before the injected pellet. The live three-damage case preserves bit seven in the result.",
+      "refs": [
+        "399274",
+        "399374"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CFFC",
+      "size": 1,
+      "meaning": "32 on the sole setup store. This test does not assign HUD meaning to the value.",
+      "refs": [
+        "399277"
+      ]
+    },
+    {
+      "base": "Head",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Time-zero marker. On visit 582 its new positive value is observed by all five followers.",
+      "refs": [
+        "3993A0",
+        "399572",
+        "3994F7"
+      ]
+    },
+    {
+      "base": "Head",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Word guard read before the first request, low byte increment afterward.",
+      "refs": [
+        "3996B9",
+        "3996C7"
+      ]
+    },
+    {
+      "base": "Follower",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "One-based ordinal from the predecessor. Five blocks the next request.",
+      "refs": [
+        "3996E4",
+        "399667",
+        "399669"
+      ]
+    },
+    {
+      "base": "Follower",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Head link shared by every record. Used for both mode and terminal tests.",
+      "refs": [
+        "3996FA",
+        "39952F",
+        "399570"
+      ]
+    },
+    {
+      "base": "Follower",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Separate predecessor link consumed after the next allocation attempt.",
+      "refs": [
+        "3996FE",
+        "399654",
+        "399672"
+      ]
+    },
+    {
+      "base": "Follower",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "After path movement this becomes a 40-count timer. The zero branch writes it back to one.",
+      "refs": [
+        "399545",
+        "39954C",
+        "399550"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Request mask controls the actual small record search.",
+      "refs": [
+        "399567",
+        "04D716"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Two independent clock tests use low four and low five bits in this case.",
+      "refs": [
+        "04D6FE",
+        "04D713"
+      ]
+    },
+    {
+      "base": "Item record",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "A successful control writes $02/$02 in ID and subtype bytes.",
+      "refs": [
+        "04D636",
+        "04D63C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3993AB",
+      "width": 2,
+      "bank": "39",
+      "target": "39952D",
+      "use": "399364",
+      "meaning": "Segment action six."
+    },
+    {
+      "at": "3993AD",
+      "width": 2,
+      "bank": "39",
+      "target": "39954C",
+      "use": "399364",
+      "meaning": "Segment action eight."
+    },
+    {
+      "at": "3994C7",
+      "width": 2,
+      "bank": "39",
+      "target": "3994CD",
+      "use": "3994C3",
+      "meaning": "Delay setup."
+    },
+    {
+      "at": "3994C9",
+      "width": 2,
+      "bank": "39",
+      "target": "3994EB",
+      "use": "3994C3",
+      "meaning": "Wait and poll."
+    },
+    {
+      "at": "3994CB",
+      "width": 2,
+      "bank": "39",
+      "target": "399523",
+      "use": "3994C3",
+      "meaning": "Remove head."
+    },
+    {
+      "at": "04D5FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D61A",
+      "use": "04D5FA",
+      "meaning": "Row-one selected item entry in this replay."
+    },
+    {
+      "at": "399267",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "399266",
+      "meaning": "Request set three."
+    },
+    {
+      "at": "3996C5",
+      "width": 2,
+      "bank": "39",
+      "target": "3996CC",
+      "use": "3996C4",
+      "meaning": "Head allocation."
+    },
+    {
+      "at": "39966E",
+      "width": 2,
+      "bank": "39",
+      "target": "3996CC",
+      "use": "39966D",
+      "meaning": "Next allocation."
+    },
+    {
+      "at": "3996CF",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "3996CE",
+      "meaning": "Find a free enemy header."
+    },
+    {
+      "at": "399375",
+      "width": 3,
+      "target": "04CB74",
+      "use": "399374",
+      "meaning": "Scan eligible weapons."
+    },
+    {
+      "at": "39956B",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "39956A",
+      "meaning": "Apply the time gate."
+    },
+    {
+      "at": "39957A",
+      "width": 3,
+      "target": "02D928",
+      "use": "399579",
+      "meaning": "Release follower."
+    },
+    {
+      "at": "04D752",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "04D751",
+      "meaning": "Apply actual allocation."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Find a free small record."
+    },
+    {
+      "at": "3994F4",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "3994F3",
+      "meaning": "Run terminal worker."
+    },
+    {
+      "at": "399503",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "399502",
+      "meaning": "Choose item."
+    },
+    {
+      "at": "39950D",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39950C",
+      "meaning": "Restore control."
+    },
+    {
+      "at": "399529",
+      "width": 3,
+      "target": "02D928",
+      "use": "399528",
+      "meaning": "Retire head."
+    },
+    {
+      "at": "04D62C",
+      "width": 3,
+      "target": "02D83F",
+      "use": "04D62B",
+      "meaning": "Find an item slot."
+    }
+  ],
+  "gaps": [
+    "Regression. Use original foreground row eight, placement #49 (2768,880), camera (2560,768), player (2610,927), DBR=$06 and $09D6=$0D37. Admit set three from visit 61. After the eight grants the head enters combat on 69. Run the enemy and small effect sweeps through 138 with pending player requests. The five records start on 84,97,110,123,136. A separate last-slot control fills every header, then frees one immediately after the failed request. No retry occurs at the same trigger. Re-arming the isolated guard permits one last-slot creation. Ordinals three and five differ in whether the predecessor link survives a full pool.",
+    "Hit. Restart $09CC=t and supply a centered column-zero pellet with HP one. The head has already submitted when $04:CF5C executes. Each later segment sees phase four. The first four are visible at that time and the fifth is still at room Y=19, outside the submission range. Actual packed pointers in order are $0F:BDC2, $0F:BF1C and three instances of $0F:BFE9. The first post-hit visit repeats those five pointers. The test keeps the CX4 index fixed at zero and observes the CPU writes.",
+    "Clock. t=32 first worker pass, t=33 player request $98, t=93 job post and hold $9E. The measured status schedule is replayed before the actor. Periodic bursts 94..580, moving smoke 96..336, last head submission 581, hide 582, restored status 614 and final result 674. The follower countdown skips t=32..91 because the worker restricts the later entries on the same pass. At 92 it resumes with eight remaining. All five retire at 582. Across t=100..582 inclusive the 2,415 service calls contain 150 command-gate entries and 75 successful small allocations. The last group is at 576.",
+    "End. With no unrelated RNG steps, no combat after t=0 and a free first item slot, t=674 yields a type-two subtype-two item. The next supplied player visit resumes at $00/02. No $1F36 signal. This is one deterministic history. It does not predict the normal item across seeds, door state, possible pickup or the timing of a rendered image.",
+    "XSharp. There is no named Worm Seeker-R registration in the reviewed X3 boss and enemy registries. The segment mark, frozen interval and filtered spawns are independent of the primary retirement counter. The engine integration should compare the real primary and child update order and item capacity before assuming the same visible effects."
+  ],
+  "dataReads": [
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Rows zero and one, eight weights each. The sampled path reads the first two bytes in the second row."
+    }
+  ]
+}

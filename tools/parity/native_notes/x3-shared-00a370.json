@@ -1,0 +1,457 @@
+{
+  "id": "x3-shared-00a370",
+  "game": "X3",
+  "title": "Pause snapshot, two restore gates and stale list entries",
+  "summary": "$00:A370 (headerless file offset $002370). Pause saves the twelve-byte control block before display submission, followed by six arrays of 32 word pointers. The adjacent $00:A38F restores both ranges from bank $7F. The four middle arrays can drive a position rewrite even with zero live counts. The two restore callers disagree about bit zero of $1F37. The snapshot uses explicit banks, independently of D. Ordinary calls use D zero and DBR=$06. X2 uses the same 396-byte layout. X1 saves ten control bytes and the same number of pointer bytes, shifting its pointer backup two bytes earlier.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x1/x1-shared-809ec3.md",
+    "tools/parity/test_x1_shared_services.py",
+    "XSharp/Engine/NativePauseMenu.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00A33D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Snapshot before display consumption.",
+      "notes": {
+        "00A33F": "Entry control becomes one.",
+        "00A345": "Copy live counts and pointers before the display pass.",
+        "00A348": "This call can clear the saved counts in live memory.",
+        "00A34D": "Only then append the second command."
+      }
+    },
+    {
+      "at": "00A370",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Save two discontiguous live spans to one contiguous snapshot.",
+      "notes": {
+        "00A370": "Save DBR because each MVN sets it to the destination bank.",
+        "00A37C": "Twelve bytes $00:E2..ED to $7F:B400..B40B. The count is A plus one.",
+        "00A388": "384 bytes $00:0700..087F to $7F:B40C..B58B, regardless of the six counts.",
+        "00A38B": "Narrow both indexes, discarding their high bytes.",
+        "00A38D": "The restored data bank determines N/Z. C and V survive.",
+        "00A38E": "B:A=$FFFF, X=$80, Y=$8C. M and index width are eight. D is unchanged."
+      }
+    },
+    {
+      "at": "00A38F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Existing inverse copy.",
+      "notes": {
+        "00A39B": "Restore the control bytes before the list storage.",
+        "00A3A7": "Restore all 192 pointer words. No dereference inside the copy.",
+        "00A3AD": "Same status contract as save. B:A=$FFFF, X=$8C, Y=$80."
+      }
+    },
+    {
+      "at": "00DD59",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Display bridge.",
+      "notes": {
+        "00DD59": "The same call follows a restore on either path."
+      }
+    },
+    {
+      "at": "038E3C",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Existing submission tail.",
+      "notes": {
+        "038E40": "Retain the current reservation as the previous word.",
+        "038E42": "Clear the current reservation.",
+        "038E44": "Begin clearing $E7 and the count bytes.",
+        "038E4A": "Overlapping last word ends at $ED. The saved $E6 is outside this clear."
+      }
+    },
+    {
+      "at": "008DB7",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "First restore gate.",
+      "notes": {
+        "008DBA": "Bit seven alone admits restore. Bit zero has no local test.",
+        "008DC1": "Copy before testing bit six.",
+        "008DC7": "Skip the extra list pass when bit six is clear.",
+        "008DCC": "Display submission.",
+        "008DCF": "Clear the control byte.",
+        "008DD4": "Restore the independent pre-pause byte from $D6.",
+        "008DDB": "Common brightness return."
+      }
+    },
+    {
+      "at": "008DDE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "First gate still active.",
+      "notes": {
+        "008DDE": "Continue the pause handler."
+      }
+    },
+    {
+      "at": "009C9A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Second restore gate.",
+      "notes": {
+        "009C9D": "Require bit seven.",
+        "009CA3": "With bit zero clear proceed to restore.",
+        "009CA7": "Otherwise select phase $0A.",
+        "009CAB": "Mirror that selection and return without touching the snapshot."
+      }
+    },
+    {
+      "at": "009CAF",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Second restore path.",
+      "notes": {
+        "009CB4": "Restore before the bit-six test.",
+        "009CBC": "Only called if bit six is set.",
+        "009CBF": "Consume the restored lists.",
+        "009CC7": "Restore the separately saved control.",
+        "009CCF": "Stage two uses its own brightness path."
+      }
+    },
+    {
+      "at": "009CD8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Stage two.",
+      "notes": {
+        "009CD8": "Restore toward $1F5B."
+      }
+    },
+    {
+      "at": "009CDB",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Second gate still active.",
+      "notes": {
+        "009CDB": "Continue the pause handler."
+      }
+    },
+    {
+      "at": "00A4FD",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Existing optional refresh path.",
+      "notes": {
+        "00A500": "A nonzero player byte skips palette refresh but still reaches the pointer pass.",
+        "00A525": "Clear only bit two.",
+        "00A528": "Process the restored lists."
+      }
+    },
+    {
+      "at": "00A3EE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First restored middle list.",
+      "notes": {
+        "00A3F3": "Camera X plus 384 modulo 65536.",
+        "00A3F8": "Start from the last word, independent of $E9.",
+        "00A408": "Accept offsets from $10D8 through $1317."
+      }
+    },
+    {
+      "at": "00A40A",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Also accept the lower interval.",
+      "notes": {
+        "00A412": "Lower interval is $0B48 through $0CC7.",
+        "00A417": "Write only integer X at the selected offset plus five. The test does not require alignment or a live slot.",
+        "00A41C": "All 32 entries. The existing palette review follows the next three arrays."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D zero",
+      "offset": "$E2",
+      "size": 6,
+      "meaning": "Previous and current reservation words, then two further display-control bytes.",
+      "refs": [
+        "00A373",
+        "00A37C",
+        "00A395",
+        "00A39B",
+        "038E40",
+        "038E42"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E8",
+      "size": 6,
+      "meaning": "Six counts. Save, restore and the optional position pass do not bound their loops by these counts.",
+      "refs": [
+        "00A37C",
+        "00A39B",
+        "038E44",
+        "038E4A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0700",
+      "size": 384,
+      "meaning": "Six 64-byte pointer arrays. The optional pass examines only $0740, $0780, $07C0 and $0800.",
+      "refs": [
+        "00A37F",
+        "00A388",
+        "00A3A1",
+        "00A3A7",
+        "00A3FB"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B400",
+      "size": 12,
+      "meaning": "Saved controls, ending one byte before the pointer backup.",
+      "refs": [
+        "00A376",
+        "00A37C",
+        "00A392",
+        "00A39B"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B40C",
+      "size": 384,
+      "meaning": "Pointers through $B58B. A slot can change independently of the saved address.",
+      "refs": [
+        "00A382",
+        "00A388",
+        "00A39E",
+        "00A3A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Bit seven admits a return. Bit zero diverts only the second gate. Bit six requests optional refresh.",
+      "refs": [
+        "00A33F",
+        "008DB7",
+        "008DC4",
+        "009C9A",
+        "009C9F",
+        "009CB7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F71",
+      "size": 1,
+      "meaning": "Set before either restore.",
+      "refs": [
+        "008DBE",
+        "009CB1"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$D6",
+      "size": 1,
+      "meaning": "Separate control backup, outside both MVNs.",
+      "refs": [
+        "008DD2",
+        "009CC5"
+      ]
+    },
+    {
+      "base": "Listed object",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X rewritten from camera plus 384. Fractional +$04 survives.",
+      "refs": [
+        "00A3F0",
+        "00A3F3",
+        "00A417"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A346",
+      "width": 2,
+      "bank": "00",
+      "target": "00A370",
+      "use": "00A345",
+      "meaning": "Save."
+    },
+    {
+      "at": "00DD5A",
+      "width": 3,
+      "target": "038DA0",
+      "use": "00DD59",
+      "meaning": "Display path."
+    },
+    {
+      "at": "00A529",
+      "width": 2,
+      "bank": "00",
+      "target": "00A3EE",
+      "use": "00A528",
+      "meaning": "List pass."
+    },
+    {
+      "at": "008DDC",
+      "width": 2,
+      "bank": "00",
+      "target": "008625",
+      "use": "008DDB",
+      "meaning": "Brightness return."
+    },
+    {
+      "at": "009CD6",
+      "width": 2,
+      "bank": "00",
+      "target": "008625",
+      "use": "009CD5",
+      "meaning": "Brightness return."
+    },
+    {
+      "at": "009CD9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A5A6",
+      "use": "009CD8",
+      "meaning": "Stage-two return."
+    },
+    {
+      "at": "008DDF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5CE",
+      "use": "008DDE",
+      "meaning": "Pause handler."
+    },
+    {
+      "at": "009CDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5CE",
+      "use": "009CDB",
+      "meaning": "Pause handler."
+    },
+    {
+      "at": "008DC2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A38F",
+      "use": "008DC1",
+      "meaning": "Restore."
+    },
+    {
+      "at": "009CB5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A38F",
+      "use": "009CB4",
+      "meaning": "Restore."
+    },
+    {
+      "at": "008DCA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4FD",
+      "use": "008DC9",
+      "meaning": "Optional refresh."
+    },
+    {
+      "at": "009CBD",
+      "width": 2,
+      "bank": "00",
+      "target": "00A4FD",
+      "use": "009CBC",
+      "meaning": "Optional refresh."
+    },
+    {
+      "at": "00A349",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00A348",
+      "meaning": "Submit lists."
+    },
+    {
+      "at": "008DCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008DCC",
+      "meaning": "Submit lists."
+    },
+    {
+      "at": "009CC0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "009CBF",
+      "meaning": "Submit lists."
+    },
+    {
+      "at": "00A374",
+      "width": 2,
+      "bank": "00",
+      "target": "0000E2",
+      "use": "00A373",
+      "meaning": "Header."
+    },
+    {
+      "at": "00A377",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB400",
+      "use": "00A376",
+      "meaning": "Saved header."
+    },
+    {
+      "at": "00A380",
+      "width": 2,
+      "bank": "00",
+      "target": "000700",
+      "use": "00A37F",
+      "meaning": "Arrays."
+    },
+    {
+      "at": "00A383",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB40C",
+      "use": "00A382",
+      "meaning": "Saved arrays."
+    }
+  ],
+  "gaps": [
+    "Regression. Round-trip every byte and guard each boundary. Compare $80, $81, $C0 and $C1 at the two gates. Seed all counts zero but stale words in the four middle arrays. A camera X of $FE90 still produces $0010 at eligible pointers plus five when bit six is set. Verify that the first and sixth arrays never trigger this rewrite.",
+    "CaptureNativePauseMenuSnapshot records the managed controller, pages, video frames and other menu state. That save-state payload does not model the twelve live controls and 192 slot addresses consumed here. Compare object visibility and integer positions at pause return, including reused or retired records. A stale address in a synthetic list does not establish that it occurs in play."
+  ]
+}

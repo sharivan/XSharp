@@ -1,0 +1,197 @@
+{
+  "id": "x3-shared-03bb75",
+  "game": "X3",
+  "title": "Intro fixed scene assembly switch and first pending image",
+  "summary": "$03:BB75 (headerless file offset $01BB75). The projectile overlap response sets a 120-visit wait, replaces the assembly and transfer table through the near call, then selects animation $1C before attempting effect allocation. D=$0CC8 throughout, DBR=$06 except for the internal animation bank. The setter itself leaves both cache keys alone. This entry specializes the fixed-slot intro branch from $03:AA94.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "XSharp/Engine/Entities/Logical/X3IntroPulse.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hangerter.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03AA94",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Successful overlap response with M8/X8.",
+      "notes": {
+        "03AA96": "Action two advances to four.",
+        "03AA9C": "Set assembly and pointer before loading the selector.",
+        "03AAA1": "Read index $1C in the newly selected family.",
+        "03AAA9": "The separate effect allocation can still fail after these field updates."
+      }
+    },
+    {
+      "at": "03BB75",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Install three bytes.",
+      "notes": {
+        "03BB75": "Force M8/X8. Any high index bytes are lost.",
+        "03BB79": "Assembly $33 resolves through $3F:8099.",
+        "03BB81": "Complete the short pointer $D334. The later image producer supplies bank $05.",
+        "03BB83": "Return low A=$D3, N set, Z clear. C/V, B, low indexes, D and DBR preserved."
+      }
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Existing animation selector on this route.",
+      "notes": {
+        "04B97B": "Use index three times the assembly, here $99.",
+        "04B980": "Table base low word $D09E.",
+        "04B989": "DBR now $3F.",
+        "04B993": "Twice the selector gives $38.",
+        "04B996": "Relative $0128 plus $D09E yields $D1C6. ASL on the masked selector cleared carry.",
+        "04B99E": "Duration three.",
+        "04B9A4": "Marker zero.",
+        "04B9AD": "Image five becomes $85 pending.",
+        "04B9B0": "Restore caller status after DBR."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long return.",
+      "notes": {
+        "04B9B1": "Both widths restored to eight for this route."
+      }
+    },
+    {
+      "at": "04BCCC",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Subsequent image lookup when refresh admits this pending image.",
+      "notes": {
+        "04BCCD": "With masked image five, Y is ten.",
+        "04BCCF": "Read a relative word through the newly installed pointer in DBR=$05.",
+        "04BCD3": "X=$D3B8. The later command count depends on the transfer record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "03AA94",
+        "03AA96"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker installed by the selector.",
+      "refs": [
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration, independent of scene wait.",
+      "refs": [
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected animation cursor.",
+      "refs": [
+        "04B980",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "New assembly.",
+      "refs": [
+        "03BB79",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image with bit seven pending.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer table low and high byte.",
+      "refs": [
+        "03BB7D",
+        "03BB81",
+        "04BCCF"
+      ]
+    },
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "120-visit delay set before either selector operation.",
+      "refs": [
+        "03AA9A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AA9D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BB75",
+      "use": "03AA9C",
+      "meaning": "Assembly setup."
+    },
+    {
+      "at": "03AAA2",
+      "width": 3,
+      "target": "04B967",
+      "use": "03AAA1",
+      "meaning": "Animation selection."
+    },
+    {
+      "at": "03AAAA",
+      "width": 3,
+      "target": "02D859",
+      "use": "03AAA9",
+      "meaning": "Effect allocation."
+    },
+    {
+      "at": "3F8099",
+      "width": 3,
+      "target": "3FD09E",
+      "use": "04B97C",
+      "meaning": "Assembly $33 animation base."
+    }
+  ],
+  "gaps": [
+    "Regression. Start with unrelated cache bytes, verify the setter in both width modes, then execute $03:AA94 through the selection and stop at allocation. Check action four, wait 120, pointer, duration, marker and pending image.",
+    "X3IntroSignal and X3IntroPulse coordinate a separate camera threshold and stage color effect. Hangerter tracks its own linked actor and cargo. Neither entry demonstrates this fixed-slot overlap transition. Verify actual scene updates and whether the image refresh keys trigger a transfer before the next timer decrement."
+  ]
+}

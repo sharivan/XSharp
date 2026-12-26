@@ -1,0 +1,239 @@
+{
+  "id": "x3-shared-02dff7",
+  "game": "X3",
+  "title": "Two palette snapshots and different refill bounds for Vile and Doppler",
+  "summary": "$02:DFF7 (headerless file offset $015FF7). The same long call saves 112 and 32 palette words in bank $7F before the two bosses initialize their targets to $7FFF. The helper does not touch D, the targets or the completion mask. PHP, REP and PLP restore P including the incoming widths, and PHB and PLB restore DBR after MVN. The full accumulator ends at $FFFF. Before PLP, X=$04C0 and Y=$CD00. The byte-index callers therefore observe A=$FF with hidden B=$FF, X=$C0 and Y=0. Later both restore the first target from $7F:CB60 but rebuild the second from live $00:0480. Vile skips word zero when whitening that live row. Doppler includes it.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-63.md",
+    "docs/parity/native-code/x3/x3-actor-48.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/bosses/X3.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02DFF7",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Save two disjoint intervals. MVN uses A+1 bytes, increments X and Y, and sets DBR to the destination bank.",
+      "notes": {
+        "02DFF7": "Save the original flags and width bits.",
+        "02DFF8": "Use 16-bit A, X and Y for both moves.",
+        "02DFFA": "The destination bank must not escape this helper.",
+        "02DFFB": "First source is low WRAM at $00:0320.",
+        "02DFFE": "First backup begins at $7F:CB60.",
+        "02E001": "$DF + 1 bytes, 112 words.",
+        "02E004": "Copy through $00:03FF to $7F:CC3F. DBR becomes $7F.",
+        "02E007": "Skip the live middle $80 bytes.",
+        "02E00A": "Leave the same gap in the backup.",
+        "02E00D": "$3F + 1 bytes, 32 words.",
+        "02E010": "Copy through $00:04BF to $7F:CCFF. The explicit source bank is still zero.",
+        "02E013": "Restore DBR.",
+        "02E014": "Restore P. Setting the X flag clears both high index bytes."
+      }
+    },
+    {
+      "at": "02E015",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return with the original widths shown for both callers.",
+      "notes": {
+        "02E015": "No success or progress flag is produced."
+      }
+    },
+    {
+      "at": "05AF30",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Vile Mk-II builds the same two targets with descending word stores.",
+      "notes": {
+        "05AF30": "Save before touching either target.",
+        "05AF36": "Offset $DE is the last word in the larger set.",
+        "05AF3C": "Write $7FFF to the first target row.",
+        "05AF42": "BPL includes the word at offset zero.",
+        "05AF44": "Start the smaller row at offset $3E.",
+        "05AF47": "Write $7FFF to the second target row.",
+        "05AF4D": "Include the first word here too.",
+        "05AF4F": "Narrow only A for Vile.",
+        "05AF51": "Clear both completion bits in the caller.",
+        "05AF54": "Join the caller-specific update path."
+      }
+    },
+    {
+      "at": "13DA80",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Dr. Doppler builds the same two targets with descending word stores.",
+      "notes": {
+        "13DA80": "Save before touching either target.",
+        "13DA86": "Offset $DE is the last word in the larger set.",
+        "13DA8C": "Write $7FFF to the first target row.",
+        "13DA92": "BPL includes the word at offset zero.",
+        "13DA94": "Start the smaller row at offset $3E.",
+        "13DA97": "Write $7FFF to the second target row.",
+        "13DA9D": "Include the first word here too.",
+        "13DA9F": "Narrow both register groups for Doppler.",
+        "13DAA1": "Clear both completion bits in the caller.",
+        "13DAA4": "Join the caller-specific update path."
+      }
+    },
+    {
+      "at": "05AF8C",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Vile Mk-II after the phase-four transfer wait. The two source banks differ.",
+      "notes": {
+        "05AF8C": "Use word counts and offsets again.",
+        "05AF8F": "The first backup is read here.",
+        "05AF98": "Restore the first target row from $7F:CB60.",
+        "05AF9B": "Live low WRAM is the second source.",
+        "05AFA4": "Copy $00:0480 to $7F:CAC0. The second backup at $7F:CCC0 is not the source.",
+        "05AFA7": "Restore DBR before accessing $0480,X.",
+        "05AFA8": "Keep A wide but narrow X and Y.",
+        "05AFAF": "Descending word stores from $04BE.",
+        "05AFB4": "BNE stops at X=0. This leaves $0480..0481 unchanged after 31 stores.",
+        "05AFB6": "Narrow A for the update flag.",
+        "05AFBA": "Request palette upload."
+      }
+    },
+    {
+      "at": "13DAE7",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Dr. Doppler after the phase-four transfer wait. The two source banks differ.",
+      "notes": {
+        "13DAE7": "Use word counts and offsets again.",
+        "13DAEA": "The first backup is read here.",
+        "13DAF3": "Restore the first target row from $7F:CB60.",
+        "13DAF6": "Live low WRAM is the second source.",
+        "13DAFF": "Copy $00:0480 to $7F:CAC0. The second backup at $7F:CCC0 is not the source.",
+        "13DB02": "Restore DBR before accessing $0480,X.",
+        "13DB03": "Keep A wide but narrow X and Y.",
+        "13DB0A": "Descending word stores from $04BE.",
+        "13DB0F": "BPL includes X=0. This writes $0480..0481 in store 32.",
+        "13DB11": "Narrow A for the update flag.",
+        "13DB15": "Request palette upload."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM mirror in bank $00",
+      "offset": "$0320",
+      "size": 224,
+      "meaning": "First live range. The forward copy includes $03FF.",
+      "refs": [
+        "02DFFB",
+        "02E004"
+      ]
+    },
+    {
+      "base": "WRAM mirror in bank $00",
+      "offset": "$0480",
+      "size": 64,
+      "meaning": "Second live range. Also the later source for the second target before whitening.",
+      "refs": [
+        "02E007",
+        "02E010",
+        "05AFA4",
+        "13DAFF",
+        "05AFAF",
+        "13DB0A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CB60",
+      "size": 224,
+      "meaning": "First saved range. Later used to refill the first target.",
+      "refs": [
+        "02DFFE",
+        "02E004",
+        "05AF98",
+        "13DAF3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CCC0",
+      "size": 64,
+      "meaning": "Second saved range. A later reader is not established in either of the two refill paths.",
+      "refs": [
+        "02E00A",
+        "02E010"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C960",
+      "size": 224,
+      "meaning": "First target range used by $02:E016 with X=$0020.",
+      "refs": [
+        "05AF3C",
+        "13DA8C",
+        "05AF98",
+        "13DAF3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CAC0",
+      "size": 64,
+      "meaning": "Second target range used by $02:E016 with X=$0180.",
+      "refs": [
+        "05AF47",
+        "13DA97",
+        "05AFA4",
+        "13DAFF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Two completion bits reset by the callers. The snapshot alone does not advance either channel.",
+      "refs": [
+        "05AF51",
+        "13DAA1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Set after rebuilding the live palette range.",
+      "refs": [
+        "05AFBA",
+        "13DB15"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05AF31",
+      "width": 3,
+      "target": "02DFF7",
+      "use": "05AF30",
+      "meaning": "Save the current colors for Vile Mk-II."
+    },
+    {
+      "at": "13DA81",
+      "width": 3,
+      "target": "02DFF7",
+      "use": "13DA80",
+      "meaning": "Save the current colors for Dr. Doppler."
+    }
+  ],
+  "gaps": [
+    "Regression boundary. Give the backup and live $0480 rows distinct sentinels after the first call. Both second targets must use the live row. With a first word other than $7FFF, Vile preserves that word and Doppler overwrites it. Check the gap and both bytes outside each range.",
+    "See the existing $02:E016 service and the actor notes for the equality test, $09CB modulo eight and separate resource wait. XSharp VileMkII uses a per-sprite 1 − Timer / 256 white blend during Wreck. VileMkIIControl times the two phases independently of these rows. Dr. Doppler is recorded as absent in docs/bosses/X3.md. The exact visible consequence of preserving word zero needs a capture, including the palette loaded before the refill."
+  ]
+}

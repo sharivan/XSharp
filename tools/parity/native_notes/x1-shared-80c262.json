@@ -1,0 +1,464 @@
+{
+  "id": "x1-shared-80c262",
+  "game": "X1",
+  "title": "Stage information panel, priority clear and delayed single-cell updates",
+  "summary": "X1 USA v1.0, $80:C262 at headerless file offset $004262. After the stage-select handler, the caller processes the panel with D still at $1E48. A refresh takes one whole visit and uses selector $36 to overwrite a ten-by-ten rectangle. A pending stage stream survives this pass. On later visits each ordinary cell consumes three ticks. A row break immediately spends one tick of the next interval. The final $FF does not disable the local state or advance its pointer. It leaves an unsigned wait of 255.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-shared-818000.md",
+    "docs/parity/native-code/x1/x1-shared-80c2ff.md",
+    "docs/parity/native-code/x1/x1-shared-808be4.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "tools/parity/native_notes/x1-shared-8089e1.json",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80BCD1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 and DBR $86. Stage selection in x1-stage-route.",
+      "notes": {
+        "80BCD5": "D = $1E48 through both local calls.",
+        "80BCE0": "The phase may change before the panel pass.",
+        "80BCE3": "Process requests before restoring D or composing display output."
+      }
+    },
+    {
+      "at": "80BCF7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First phase.",
+      "notes": {
+        "80BD01": "No pending rectangle.",
+        "80BD03": "No active stream.",
+        "80BD05": "Reset the stream index."
+      }
+    },
+    {
+      "at": "80BE4A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Navigation in x1-shared-818000.",
+      "notes": {
+        "80BE4A": "Clear this visit's movement indicator.",
+        "80BE4C": "Read cursor motion.",
+        "80BE5D": "Apply confirmation if requested.",
+        "80BE60": "Translate logical movement into panel state.",
+        "80BE63": "An actor update still intervenes before the panel pass."
+      }
+    },
+    {
+      "at": "80C0C9",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Only the part of the existing navigation listing that writes the fields read here.",
+      "notes": {
+        "80C0CB": "No movement leaves this producer idle.",
+        "80C0D1": "Only page four selects the stage stream.",
+        "80C0D3": "Request a full rectangle first.",
+        "80C0D5": "Cancel any previous stream.",
+        "80C0DC": "Cell = four times row plus column.",
+        "80C0E2": "Negative entries do not request a new stream.",
+        "80C0E6": "Exclude the fortress cell too.",
+        "80C0E9": "The remaining IDs one through eight yield zero through seven.",
+        "80C0EB": "Positive means initialize on a later visit.",
+        "80C0EF": "Temporary timer one is overwritten by initialization."
+      }
+    },
+    {
+      "at": "80C24A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Page switch in x1-shared-808be4. Separate $0500 rectangle work precedes cancellation.",
+      "notes": {
+        "80C257": "Change the page.",
+        "80C25F": "Cancel even if the stream had reached its terminator."
+      }
+    },
+    {
+      "at": "80C032",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End of the change to page 0.",
+      "notes": {
+        "80C036": "Queue the rectangle pass. Multiple increments still request one pass."
+      }
+    },
+    {
+      "at": "80C088",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End of the change to page 2.",
+      "notes": {
+        "80C088": "Queue the rectangle pass. Multiple increments still request one pass."
+      }
+    },
+    {
+      "at": "80C0B8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "End of the change to page 4.",
+      "notes": {
+        "80C0B8": "Queue the rectangle pass. Multiple increments still request one pass."
+      }
+    },
+    {
+      "at": "80C262",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First priority. D = $1E48, byte registers, DBR $86. Arithmetic assumes decimal clear.",
+      "notes": {
+        "80C264": "Any nonzero value selects this pass.",
+        "80C26A": "Temporarily switch to page zero for the inline writer.",
+        "80C26D": "Ten packets of ten words each, from VRAM word $092B through the row at $0A4B.",
+        "80C270": "Restore controller D, setting N/Z from $1E48.",
+        "80C271": "Clear only the refresh request. Preserve +$16 and the timer.",
+        "80C273": "No stream byte can be processed in the same pass."
+      }
+    },
+    {
+      "at": "80C274",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "No pending rectangle.",
+      "notes": {
+        "80C276": "Test state before looking at the timer.",
+        "80C278": "Zero returns Z set without any change."
+      }
+    },
+    {
+      "at": "80C279",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization and common countdown.",
+      "notes": {
+        "80C279": "Negative values resume the existing stream.",
+        "80C27D": "Positive values become $81.",
+        "80C281": "Reload three before any decrement.",
+        "80C285": "Double the zero-based stream index in eight bits.",
+        "80C289": "Word pointer in DBR. No local bounds check.",
+        "80C28C": "+$1D is also the cached destination on page zero.",
+        "80C292": "Start at row nine.",
+        "80C296": "Column eleven, including after a row break.",
+        "80C298": "Spend one tick even after setup or a row change.",
+        "80C29C": "If nonzero, N/Z reflect the remaining count."
+      }
+    },
+    {
+      "at": "80C29D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Control values.",
+      "notes": {
+        "80C29D": "Read exactly one byte through the relative word in DBR.",
+        "80C2A1": "$FF jumps straight to DEC with zero in the timer. It wraps to $FF, leaving the pointer and active state intact.",
+        "80C2A5": "Every other value except $FE is an ordinary cell.",
+        "80C2A9": "Consume the row break with a word increment.",
+        "80C2AF": "Reload three.",
+        "80C2B1": "Next row.",
+        "80C2B3": "Reset column eleven and immediately decrement three to two."
+      }
+    },
+    {
+      "at": "80C2B5",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "One cell. No direct page change, so all queue accesses are absolute.",
+      "notes": {
+        "80C2B5": "Resume at the global inline end.",
+        "80C2B8": "Write the data low byte before the header.",
+        "80C2BD": "Fixed high byte $2C.",
+        "80C2C7": "Zero-extended column in global scratch.",
+        "80C2CF": "Five shifts give row times 32.",
+        "80C2D9": "VRAM word address $0800 + 32 times row + column.",
+        "80C2DC": "Word store into the header.",
+        "80C2E3": "Two inline bytes.",
+        "80C2E8": "VMAIN $80.",
+        "80C2EF": "Publish the end plus six modulo 256. Absolute indexed writes do not wrap at the queue boundary.",
+        "80C2F4": "Advance the DBR-relative pointer by one as a word.",
+        "80C2FA": "Reset to three. The next call starts counting.",
+        "80C2FC": "Next column. N/Z from this increment, C/V from cursor addition. M8/X8 and D = $1E48 on return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E48",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Page zero, two or four.",
+      "refs": [
+        "80C0CD",
+        "80C257"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Column on the four-by-four board.",
+      "refs": [
+        "80C0DC"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Row on the board.",
+      "refs": [
+        "80C0D7"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Movement request.",
+      "refs": [
+        "80BE4A",
+        "80C0C9"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Zero inactive, positive pending setup, negative active. The terminator never clears it.",
+      "refs": [
+        "80BD03",
+        "80C0D5",
+        "80C0EB",
+        "80C25F",
+        "80C274",
+        "80C27D"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Stage minus one, range zero through seven on the reviewed path.",
+      "refs": [
+        "80C0E9",
+        "80C283"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Full refresh has priority over activity. The service consumes all nonzero requests together.",
+      "refs": [
+        "80C036",
+        "80C088",
+        "80C0B8",
+        "80C0D3",
+        "80C262",
+        "80C271"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Countdown. Three per cell. Row break returns two, end marker returns 255.",
+      "refs": [
+        "80C0EF",
+        "80C281",
+        "80C298",
+        "80C2AF",
+        "80C2FA"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Panel column begins at eleven.",
+      "refs": [
+        "80C296",
+        "80C2C2",
+        "80C2FC"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Panel row begins at nine. Nine row breaks in each reviewed stream.",
+      "refs": [
+        "80C292",
+        "80C2B1",
+        "80C2CA"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Current stream pointer in bank $86. The high byte has a different role on page zero.",
+      "refs": [
+        "80C034",
+        "80C28C",
+        "80C29D",
+        "80C2A9",
+        "80C2F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Panel column used for address addition.",
+      "refs": [
+        "80C2C7",
+        "80C2D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte end of the inline queue.",
+      "refs": [
+        "80C2B5",
+        "80C2EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 256,
+      "meaning": "Each emitted cell contributes a six-byte packet. No publication on a wait or control byte.",
+      "refs": [
+        "80C2B8",
+        "80C2BD",
+        "80C2DC",
+        "80C2E3",
+        "80C2E8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80BCE4",
+      "width": 2,
+      "bank": "80",
+      "target": "80C262",
+      "use": "80BCE3",
+      "meaning": "Panel after phase dispatch."
+    },
+    {
+      "at": "80BE61",
+      "width": 2,
+      "bank": "80",
+      "target": "80C0C9",
+      "use": "80BE60",
+      "meaning": "Movement producer."
+    },
+    {
+      "at": "80C26E",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80C26D",
+      "meaning": "Rectangle request."
+    },
+    {
+      "at": "869C17",
+      "width": 2,
+      "bank": "86",
+      "target": "869C27",
+      "use": "80C289",
+      "meaning": "Stage 1. 67 cells, nine row breaks, first $FF at $86:9C73 on stream visit 222, excluding the priority clear."
+    },
+    {
+      "at": "869C19",
+      "width": 2,
+      "bank": "86",
+      "target": "869C74",
+      "use": "80C289",
+      "meaning": "Stage 2. 73 cells, nine row breaks, first $FF at $86:9CC6 on stream visit 240, excluding the priority clear."
+    },
+    {
+      "at": "869C1B",
+      "width": 2,
+      "bank": "86",
+      "target": "869CC7",
+      "use": "80C289",
+      "meaning": "Stage 3. 71 cells, nine row breaks, first $FF at $86:9D17 on stream visit 234, excluding the priority clear."
+    },
+    {
+      "at": "869C1D",
+      "width": 2,
+      "bank": "86",
+      "target": "869D18",
+      "use": "80C289",
+      "meaning": "Stage 4. 67 cells, nine row breaks, first $FF at $86:9D64 on stream visit 222, excluding the priority clear."
+    },
+    {
+      "at": "869C1F",
+      "width": 2,
+      "bank": "86",
+      "target": "869D65",
+      "use": "80C289",
+      "meaning": "Stage 5. 63 cells, nine row breaks, first $FF at $86:9DAD on stream visit 210, excluding the priority clear."
+    },
+    {
+      "at": "869C21",
+      "width": 2,
+      "bank": "86",
+      "target": "869DAE",
+      "use": "80C289",
+      "meaning": "Stage 6. 71 cells, nine row breaks, first $FF at $86:9DFE on stream visit 234, excluding the priority clear."
+    },
+    {
+      "at": "869C23",
+      "width": 2,
+      "bank": "86",
+      "target": "869DFF",
+      "use": "80C289",
+      "meaning": "Stage 7. 72 cells, nine row breaks, first $FF at $86:9E50 on stream visit 237, excluding the priority clear."
+    },
+    {
+      "at": "869C25",
+      "width": 2,
+      "bank": "86",
+      "target": "869E51",
+      "use": "80C289",
+      "meaning": "Stage 8. 65 cells, nine row breaks, first $FF at $86:9E9B on stream visit 216, excluding the priority clear."
+    }
+  ],
+  "gaps": [
+    "Regression case. A movement on page four schedules the 240-byte refresh before the first character. Count the initialization visit as tick one. With a fresh queue after each pass, each of the eight streams reaches ten rows. The first end marker takes three times the cell count plus 21 visits, accounting for nine immediately decremented row breaks. A further 255 visits read the same end marker again.",
+    "CampaignGameManager.StageSelectionLevelId and NativeStageExitRules govern the managed destination and eligibility. X1PauseMenuRaster.Put applies complete word updates immediately for a different menu. These APIs do not establish equivalent delayed stage information, interruption, or queue publication behavior.",
+    "The source bytes were inspected as control data without exporting text or tiles. Confirm interrupt drain order, actual cancellations on fast movement, and the interpretation of the rectangle on a live display. No comparable X2 or X3 stage-panel timing has been verified."
+  ],
+  "dataReads": [
+    {
+      "at": "869B93",
+      "use": "80C0DF",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Board IDs. The eight regular entries select streams. Seven negative entries and one nine do not."
+    }
+  ]
+}

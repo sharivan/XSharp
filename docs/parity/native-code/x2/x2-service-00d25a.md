@@ -607,41 +607,45 @@ Install the C4 code in WRAM, descending one byte at a time.
 
 Source address of the first relative branch in the copied code.
 
+Executed from `7E:2680` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CCF2   8   8   BRL $00:CD07      ; BRL displacement $0012 reaches $00:CD07 at the ROM source and $7E:2695 when executed from $7E:2680.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CCF2  7E:2680   8   8   BRL $00:CD07      ; BRL displacement $0012 reaches $00:CD07 at the ROM source and $7E:2695 when executed from $7E:2680.
 ```
 
 ### 00:CD07
 
 C4 command submission at source $00:CD07, running at $7E:2695.
 
+Executed from `7E:2695` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CD07   8   8   PHA               ; Keep the caller's byte A until the first register write.
-00:CD08   8   8   LDA $007F5E
-00:CD0C   8   8   AND #$40
-00:CD0E   8   8   BNE $00:CD08      ; Wait for bit 6 of $00:7F5E to clear.
-00:CD10   8   8   LDA $0000C3
-00:CD14   8   8   AND #$01          ; Retain bit zero only from the saved interrupt-control value.
-00:CD16   8   8   STA $004200       ; Temporarily write the masked value to $00:4200.
-00:CD1A   8   8   PLA
-00:CD1B   8   8   STA $007F4D       ; Send the preserved A to $00:7F4D.
-00:CD1F   8   8   LDA #$00
-00:CD21   8   8   STA $007F4E       ; Clear $00:7F4E.
-00:CD25   8   8   TXA
-00:CD26   8   8   STA $007F48       ; Send X to $00:7F48.
-00:CD2A   8   8   LDA $007F5E
-00:CD2E   8   8   AND #$40
-00:CD30   8   8   BNE $00:CD2A      ; Wait again for bit 6 to clear.
-00:CD32   8   8   TYA
-00:CD33   8   8   STA $007F4F       ; Send Y to $00:7F4F.
-00:CD37   8   8   LDA $007F5E
-00:CD3B   8   8   AND #$40
-00:CD3D   8   8   BNE $00:CD37      ; Poll bit 6 once more before returning.
-00:CD3F   8   8   LDA $0000C3       ; Reload the full saved control byte.
-00:CD43   8   8   STA $4200         ; Restore $4200 through the current data bank, assumed to map the register window.
-00:CD46   8   8   RTL               ; Return to the bank that called WRAM. The routine did not change register widths.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CD07  7E:2695   8   8   PHA               ; Keep the caller's byte A until the first register write.
+00:CD08  7E:2696   8   8   LDA $007F5E
+00:CD0C  7E:269A   8   8   AND #$40
+00:CD0E  7E:269C   8   8   BNE $00:CD08      ; Wait for bit 6 of $00:7F5E to clear.
+00:CD10  7E:269E   8   8   LDA $0000C3
+00:CD14  7E:26A2   8   8   AND #$01          ; Retain bit zero only from the saved interrupt-control value.
+00:CD16  7E:26A4   8   8   STA $004200       ; Temporarily write the masked value to $00:4200.
+00:CD1A  7E:26A8   8   8   PLA
+00:CD1B  7E:26A9   8   8   STA $007F4D       ; Send the preserved A to $00:7F4D.
+00:CD1F  7E:26AD   8   8   LDA #$00
+00:CD21  7E:26AF   8   8   STA $007F4E       ; Clear $00:7F4E.
+00:CD25  7E:26B3   8   8   TXA
+00:CD26  7E:26B4   8   8   STA $007F48       ; Send X to $00:7F48.
+00:CD2A  7E:26B8   8   8   LDA $007F5E
+00:CD2E  7E:26BC   8   8   AND #$40
+00:CD30  7E:26BE   8   8   BNE $00:CD2A      ; Wait again for bit 6 to clear.
+00:CD32  7E:26C0   8   8   TYA
+00:CD33  7E:26C1   8   8   STA $007F4F       ; Send Y to $00:7F4F.
+00:CD37  7E:26C5   8   8   LDA $007F5E
+00:CD3B  7E:26C9   8   8   AND #$40
+00:CD3D  7E:26CB   8   8   BNE $00:CD37      ; Poll bit 6 once more before returning.
+00:CD3F  7E:26CD   8   8   LDA $0000C3       ; Reload the full saved control byte.
+00:CD43  7E:26D1   8   8   STA $4200         ; Restore $4200 through the current data bank, assumed to map the register window.
+00:CD46  7E:26D4   8   8   RTL               ; Return to the bank that called WRAM. The routine did not change register widths.
 ```
 
 ### 00:D6D0

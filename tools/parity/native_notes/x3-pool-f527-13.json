@@ -518,13 +518,22 @@
     },
     {
       "at": "0497C6",
-      "count": 7,
+      "count": 1,
       "m": 8,
       "x": 16,
-      "role": "Normalize the upstream service after a wide-index call.",
+      "role": "Wide-index entry to the recurring player service.",
       "notes": {
-        "0497C6": "$07:FD20 explicitly sets M8/X8.",
-        "0497CA": "Advance the generator.",
+        "0497C6": "$07:FD20 forces M8/X8 on both wide-index and byte-index entry."
+      }
+    },
+    {
+      "at": "0497CA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continuation after the small effect attempt.",
+      "notes": {
+        "0497CA": "Advance the generator. test_x3_bank07.py test_scripted_player_continuation_always_uses_byte_indexes checks both entry widths and all three allocation paths at this PC.",
         "0497D0": "Nonzero skips the optional driver request."
       }
     }

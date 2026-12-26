@@ -1,0 +1,354 @@
+{
+  "id": "x3-shared-13d17e",
+  "game": "X3",
+  "title": "Press Disposer nozzle expiry patches eight live cells before four independent debris requests",
+  "summary": "$13:D17E (headerless file offset $09D17E). At expiry the child sends request 3, patches the open nozzle, attempts $2B/$0D once and $2B/$0C three times, then schedules retirement regardless of capacity. The patch itself supplies the scratch bytes subsequently used as effect attributes. D is the nozzle actor, DBR=$06 and M8/X8 before the patch. Stage $0A uses the background grid in bank $7E.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-5a.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-shared-13cfe6.md",
+    "tools/parity/native_layouts.py",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/PressDisposerPart.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13CA89",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Nozzle destruction clock.",
+      "notes": {
+        "13CA89": "Decrement first. Starting at zero wraps to $FF and takes the nonfinal path.",
+        "13CA8F": "Publish the cancellation request before writing tiles.",
+        "13CA93": "The stage patch selector is $0E, separate from all four effect subtypes.",
+        "13CA9B": "Run retirement even when the fourth attempt returned carry set."
+      }
+    },
+    {
+      "at": "13CA9F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Separate nonfinal branch.",
+      "notes": {
+        "13CAA4": "Seed two masks of 15, two offsets of 8 and an interval mask of 7.",
+        "13CABA": "Use the ordinary repeated burst service until expiry."
+      }
+    },
+    {
+      "at": "13D002",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Fixed background patch anchor.",
+      "notes": {
+        "13D007": "X=$0F90 corresponds to 144 pixels into the background room.",
+        "13D00D": "Y=$0538 lies eight pixels inside the 16-pixel row beginning at $0530.",
+        "13D015": "Transfer selector $0E to A low. B is zero after masking.",
+        "13D016": "The generic patcher restores the record D and DBR, leaving absolute scratch $0000..03 updated."
+      }
+    },
+    {
+      "at": "02C41A",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Stage and patch lookup after doubling the selector.",
+      "notes": {
+        "02C41F": "Use bank $05 for the directory and data.",
+        "02C42F": "Add relative offset $0082 to byte index $001C.",
+        "02C433": "The resulting directory word at $05:E7D7 selects $EEA6."
+      }
+    },
+    {
+      "at": "02C4C2",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Cell write loop.",
+      "notes": {
+        "02C4C4": "At scene 7 these two rows begin at $7E:B472 and $7E:B492.",
+        "02C4C8": "Check display work after changing the in-memory map.",
+        "02C4D3": "The selected axis is horizontal, so the repeated step updates scratch $0000.",
+        "02C4D6": "Increment after the last cell too. Final X scratch is $0FD0."
+      }
+    },
+    {
+      "at": "13D17E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Four independent requests.",
+      "notes": {
+        "13D180": "First vacancy receives subtype $0D.",
+        "13D186": "The remaining three calls each reload $0C.",
+        "13D192": "There is no short circuit. Only the final carry escapes.",
+        "13D196": "Return M8/X8. Y, D and DBR survive. Last success gives A low=$0C, X low of its slot and C clear. Last failure gives A low=1, X low=$18 and C set."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shared $2B constructor.",
+      "notes": {
+        "02D9C0": "Save status, including widths. The calling LDA gives N=Z=0.",
+        "02D9C5": "Publish subtype and ID before attempting allocation.",
+        "02D9CD": "Forty 32-byte slots begin at $1818. An occupied header in either byte prevents reuse."
+      }
+    },
+    {
+      "at": "02D9D3",
+      "m": 8,
+      "x": 16,
+      "count": 26,
+      "role": "Successful constructor.",
+      "notes": {
+        "02D9D8": "Inherit parent +$16 and +$18.",
+        "02D9E2": "Scratch low byte $D0 becomes effect +$12.",
+        "02D9F7": "The two high bits of $0F are clear. XOR therefore preserves the full nozzle attribute.",
+        "02DA03": "The effect position is the nozzle integer position, independent of the patch anchor.",
+        "02DA12": "Replace both scratch bytes with the selected slot word."
+      }
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Success return.",
+      "notes": {
+        "02DA16": "Restore the caller widths first, then clear carry."
+      }
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Failure restore.",
+      "notes": {
+        "02DA18": "Scratch still contains $2B0C after the final unsuccessful call."
+      }
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Failure return.",
+      "notes": {
+        "02DA19": "Set carry explicitly after restoring status."
+      }
+    },
+    {
+      "at": "13CEB7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Child retirement.",
+      "notes": {
+        "13CEB9": "Set main phase 4 and clear both nested states.",
+        "13CEC1": "Start retirement at offset 4. Carry still describes only the final effect."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Nozzle",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown, final path on one to zero.",
+      "refs": [
+        "13CA89"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Publish request 3 to the core.",
+      "refs": [
+        "13CA8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Fixed patch origin X and Y.",
+      "refs": [
+        "13D007",
+        "13D00D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Final X scratch consumed as two bytes by the effect service.",
+      "refs": [
+        "02C4D9",
+        "02D9E2",
+        "02D9F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Subtype and ID until success stores the allocated slot.",
+      "refs": [
+        "02D9C5",
+        "02D9CA",
+        "02DA12"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and subtype $0D or $0C.",
+      "refs": [
+        "02D9EB",
+        "02D9F1"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Inherited attributes and byte $D0 from the completed patch.",
+      "refs": [
+        "02D9E5",
+        "02D9FB"
+      ]
+    },
+    {
+      "base": "Nozzle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Child retirement starts at 4.",
+      "refs": [
+        "13CEC1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13CA96",
+      "width": 2,
+      "bank": "13",
+      "target": "13D002",
+      "use": "13CA95",
+      "meaning": "Patch at the fixed anchor."
+    },
+    {
+      "at": "13CA99",
+      "width": 2,
+      "bank": "13",
+      "target": "13D17E",
+      "use": "13CA98",
+      "meaning": "Four effect calls."
+    },
+    {
+      "at": "13CA9C",
+      "width": 2,
+      "bank": "13",
+      "target": "13CEB7",
+      "use": "13CA9B",
+      "meaning": "Retire the nozzle."
+    },
+    {
+      "at": "13CABB",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "13CABA",
+      "meaning": "Earlier destruction burst."
+    },
+    {
+      "at": "13D017",
+      "width": 3,
+      "target": "02C411",
+      "use": "13D016",
+      "meaning": "Generic patcher."
+    },
+    {
+      "at": "02C4C9",
+      "width": 2,
+      "bank": "02",
+      "target": "02C4EF",
+      "use": "02C4C8",
+      "meaning": "Display selection."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Effect pool allocator."
+    },
+    {
+      "at": "13D181",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "13D180",
+      "meaning": "Effect ID $2B."
+    },
+    {
+      "at": "13D187",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "13D186",
+      "meaning": "Effect ID $2B."
+    },
+    {
+      "at": "13D18D",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "13D18C",
+      "meaning": "Effect ID $2B."
+    },
+    {
+      "at": "13D193",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "13D192",
+      "meaning": "Effect ID $2B."
+    },
+    {
+      "at": "05E7D7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EEA6",
+      "use": "02C433",
+      "meaning": "Background patch $0E. Two $88 commands with Y offsets 0 and 16 address the cells at $05:F01C and $05:F024."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks13_3f.py loads the original stage 10 background, supplies chamber scroll and the terminal nozzle visit, checks both rows and slot fields, then varies free capacity from zero through four. The fixture proves the in-memory patch, independently of the display queue or rendered scene.",
+    "PressDisposer.SetNozzle uses the same eight open IDs and the same eight original closed IDs in this room. PressDisposerPart emits repeated bursts in Breaking and returns in Broken. Its nozzle branch does not express these four terminal $2B requests. Trace any generic effect handling and controller ordering before treating their omission as visible."
+  ],
+  "dataReads": [
+    {
+      "at": "05E739",
+      "use": "02C42F",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage displacement.",
+      "firstIndex": 20
+    },
+    {
+      "at": "05E739",
+      "use": "02C433",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Local patch pointer.",
+      "firstIndex": 158
+    }
+  ]
+}

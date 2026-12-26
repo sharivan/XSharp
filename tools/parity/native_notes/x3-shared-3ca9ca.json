@@ -1,0 +1,290 @@
+{
+  "id": "x3-shared-3ca9ca",
+  "game": "X3",
+  "title": "Hidden Hell Crusher repeatedly resets the track offsets and overwrites one pointer byte",
+  "summary": "$3C:A9CA (headerless file offset $1E29CA). The shared defeat worker can return with +$03=4. Each such return clears mask 2 of $00C1, writes fixed offsets and fills 33 command bytes. Inclusive iteration reaches $7F:CDC0, also used as the horizontal projectile pointer low byte. On the next visit the attribute merger reads the altered pointer before inspecting +$3B. D stays on the body and DBR=$06 provides the low WRAM mirror.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-3fe34a.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-07afba.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CA217",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Lethal transition from active body.",
+      "notes": {
+        "3CA221": "Select defeat for the next enemy visit.",
+        "3CA229": "Clear the local state and shared worker fields."
+      }
+    },
+    {
+      "at": "3CAA15",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Attribute merge return with no vertical pointer.",
+      "notes": {
+        "3CAA15": "The zero-pointer branch reaches SEP with both widths still 16, unlike the successful vertical copy which reaches it in M8/X16."
+      }
+    },
+    {
+      "at": "3CA5BD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Defeat dispatcher.",
+      "notes": {
+        "3CA5BD": "Merge the two drill attributes before the state check.",
+        "3CA5C0": "Reassert the right camera limit of $1000 by byte writes.",
+        "3CA5CA": "Even offsets 0/2/4 to start, advance or release."
+      }
+    },
+    {
+      "at": "3CA5D4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Begin local defeat.",
+      "notes": {
+        "3CA5E6": "Release a pending impact restraint only when the owner latch is set.",
+        "3CA5F4": "Thirty decrement visits precede the shared worker.",
+        "3CA5F8": "Merge saved attributes into the owner."
+      }
+    },
+    {
+      "at": "3CA5FF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Local delay.",
+      "notes": {
+        "3CA601": "The test precedes the decrement so zero is consumed on the next visit."
+      }
+    },
+    {
+      "at": "3CA607",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "After the shared worker.",
+      "notes": {
+        "3CA60D": "Compare the post-call step against 4 each time.",
+        "3CA613": "Clear bit 1 even if the worker skipped its conditional clear.",
+        "3CA616": "Reset offsets on every hidden visit.",
+        "3CA61D": "Descending byte stores from $7F:CDC0 through $7F:CDA0 inclusive.",
+        "3CA626": "N from the result flag starts local teardown."
+      }
+    },
+    {
+      "at": "3CA629",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Local completion.",
+      "notes": {
+        "3CA62B": "Select the release entry before issuing requests.",
+        "3CA62F": "Weighted selector group 1.",
+        "3CA635": "Request $1F at the CPU boundary.",
+        "3CA639": "Release player control.",
+        "3CA641": "Restore both saved limits after the dispatcher rewrote the upper bound.",
+        "3CA65C": "X=$00A0 and Y=$001C for the palette request.",
+        "3CA66C": "Re-enable the previously cleared bit before releasing the slot."
+      }
+    },
+    {
+      "at": "3CA9CA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Hidden offsets.",
+      "notes": {
+        "3CA9CF": "Overwrite horizontal offset regardless of track motion.",
+        "3CA9D5": "Vertical $FF80 is $0100 above the initial $FE80 word modulo 65536.",
+        "3CA9D8": "Return with A=$FF80 and N set, Z clear, C and V unchanged. X, Y, D and DBR are untouched."
+      }
+    },
+    {
+      "at": "3FE258",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shared exit from the hidden phase.",
+      "notes": {
+        "3FE25B": "A nonnegative task status keeps the offset reset and command fill active.",
+        "3FE25F": "Negative status arms sixty visits.",
+        "3FE265": "Clear the hidden step before the local branch can test it again."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Local defeat state independent of shared offsets +$02/+03.",
+      "refs": [
+        "3CA5C8",
+        "3CA5EC",
+        "3CA62B"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Worker result. Bit 7 selects final cleanup.",
+      "refs": [
+        "3CA624",
+        "3CA626"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Final delay after observing a negative task status.",
+      "refs": [
+        "3FE25F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Mask 2 disabled while hidden, enabled on exit.",
+      "refs": [
+        "3CA613",
+        "3CA66C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA2",
+      "size": 4,
+      "meaning": "Overwritten offset pair $FA00,$FF80.",
+      "refs": [
+        "3CA9CF",
+        "3CA9D5"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA0",
+      "size": 33,
+      "meaning": "Release commands. Last address aliases the low byte of the first pointer.",
+      "refs": [
+        "3CA619",
+        "3CA61D",
+        "3CA622"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD92",
+      "size": 4,
+      "meaning": "Original horizontal scroll limits copied back to $1E6E/$1E70.",
+      "refs": [
+        "3CA641",
+        "3CA645",
+        "3CA648",
+        "3CA64C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA5CE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA5D4",
+      "use": "3CA5CA",
+      "meaning": "Setup."
+    },
+    {
+      "at": "3CA5D0",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA5FF",
+      "use": "3CA5CA",
+      "meaning": "Delay and worker."
+    },
+    {
+      "at": "3CA5D2",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA66F",
+      "use": "3CA5CA",
+      "meaning": "Release directly."
+    },
+    {
+      "at": "3CA5BE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA9DB",
+      "use": "3CA5BD",
+      "meaning": "Attribute merge."
+    },
+    {
+      "at": "3CA608",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "3CA607",
+      "meaning": "Shared defeat worker."
+    },
+    {
+      "at": "3CA617",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA9CA",
+      "use": "3CA616",
+      "meaning": "Offset reset."
+    },
+    {
+      "at": "3CA630",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "3CA62F",
+      "meaning": "Weighted group."
+    },
+    {
+      "at": "3CA636",
+      "width": 3,
+      "target": "0084BC",
+      "use": "3CA635",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "3CA63A",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3CA639",
+      "meaning": "Release player."
+    },
+    {
+      "at": "3CA65D",
+      "width": 3,
+      "target": "01804A",
+      "use": "3CA65C",
+      "meaning": "Palette request."
+    },
+    {
+      "at": "3CA670",
+      "width": 3,
+      "target": "02D928",
+      "use": "3CA66F",
+      "meaning": "Release ordinary slot."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py supplies status 5 followed by $FF to the actual local worker. The 33 descending writes turn $0000 into $0001 or $1318 into $1301. A subsequent hidden visit with owner attribute $27 therefore writes mask value 6 at $0012 or $1312 respectively. This establishes the addressing effect in controlled memory, without establishing the lifetime or meaning of any overwritten value in play.",
+    "The status change stops the fill immediately. After sixty more local visits the two sentinel camera limits return, the slot is freed and mask 2 is set. Only the final $00:84BC request is intercepted for this run. The separately tested task schedule is in test_x3_banks3c_3f.py.",
+    "XSharp. HellCrusher.AdvanceDefeat hides and kills its two referenced drills on the hide signal. OnDeath restores the camera constraints. The CPU repeats the writes and its pointer alias has no direct equivalent in those references. Check scene composition and whether the scratch bytes survive until any later consumer."
+  ]
+}

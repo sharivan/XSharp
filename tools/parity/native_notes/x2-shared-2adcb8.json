@@ -1,0 +1,459 @@
+{
+  "id": "x2-shared-2adcb8",
+  "title": "Sigma Virus hit response, temporary damage row and mosaic clock",
+  "game": "X2",
+  "summary": "Entry `$2A:DCB8` at file offset `$155CB8` in the unheadered image. The active $5E handler checks contacts at $2A:D1D6 and immediately runs this countdown at $2A:D1D9. A nonzero result from $08:D79A installs receiver row five, initializes $088F to 30 and schedules the health palette through $2A:DD14 (file $155D14). The same visit consumes one count. Only the transition from one to zero restores row $1C. The outer handler calls $2A:DCC7 (file $155CC7) after mode dispatch. That independent clock consumes $0891 only when $09CB is divisible by four. Registers are byte-wide with D on the body and DBR=$06. The palette helper widens A only for three word copies and returns with N/Z from the byte increment of $00A1. The countdown and mosaic helpers return short without preserving flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-fishern.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-shared-2add04.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-04.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/bosses/X2.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Weapons/X2ShoryukenWeapon.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank2a_services.py"
+  ],
+  "gaps": [
+    "test_dcb8_shoryuken_reenters_damage_row_five_on_even_ticks runs the actual $01:8C34 weapon and the $2A:D1D6 response tail. With player action $42, zero vertical speed, fixed integer origins (128,128), no player body descriptor and $0895 cleared, the native weapon descriptor is $06:B690 and the receiver uses $06:DADE. The initial row $1C gives damage two at $06:F79D. Row five gives damage eight at $06:F434. The even visits starting at tick zero leave 62,54,46,38,30,22,14,6,0 masked health. Odd visits inhibit the weapon scan for this slot. The last hit sets mode four and $1F72=$FF. The experiment holds the two actors together. Verify natural overlap, vertical velocity and action duration before inferring a possible fight outcome.",
+    "A separate synthetic column-two contact on the expiry visit still reads row five and deals zero damage. The counter restores row $1C only afterward, so the next eligible scan deals one. Boss.OnDamaged requests the generic invincibility interval. X2ShoryukenWeapon exposes native column four but a global exclusion would lose repeated hits on row five. SigmaVirus has no local implementation and is absent from the X2 boss module. Separate the receiver table, weapon eligibility and presentation clocks.",
+    "For health zero through 64 a controlled scan result verifies the seven thresholds and retained flags. The copied palette data consist of three words from each eight-byte record. The receipts exclude the final two bytes of each row. The actual relocated NMI publishes the full 512-byte request and the $2106 byte. X2NormalNmiWorkPlanner accepts a palette-pending input. Its caller must account for byte wrap of $00A1. A repeated scheduler byte divisible by four can advance mosaic twice on two calls. Check scheduler and NMI interleaving independently of $09CC."
+  ],
+  "blocks": [
+    {
+      "at": "2AD127",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization after the $1F72 write in x2-actor-fishern.",
+      "notes": {
+        "2AD129": "Save low X.",
+        "2AD12E": "Save low Y.",
+        "2AD133": "Initial TM shadow.",
+        "2AD138": "Enable the contact gate.",
+        "2AD13C": "Start at 64 health.",
+        "2AD140": "Contact value two.",
+        "2AD144": "Initial receiver row 28.",
+        "2AD14E": "Low descriptor byte.",
+        "2AD152": "Complete the near pointer $06:DADE.",
+        "2AD156": "Repeat the contact value.",
+        "2AD15A": "Use palette row zero during setup.",
+        "2AD15F": "Inhibit the later scan until another state clears $0895."
+      }
+    },
+    {
+      "at": "2AD1D6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active tail immediately after the scene and mask work.",
+      "notes": {
+        "2AD1D6": "Contact and hit response come first.",
+        "2AD1D9": "Spend one response count even on an accepted hit."
+      }
+    },
+    {
+      "at": "2ADC56",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Response path already identified in x2-actor-fishern, now followed into both publishers.",
+      "notes": {
+        "2ADC59": "A nonzero guard skips both checks.",
+        "2ADC5B": "Attempt player contact.",
+        "2ADC5F": "Scan eligible weapons.",
+        "2ADC63": "Zero stops before changing the response row.",
+        "2ADC65": "Preserve the scan result including N.",
+        "2ADC68": "Switch to receiver row five.",
+        "2ADC6C": "Seed 30 before the same-visit decrement.",
+        "2ADC71": "Ignore the hit marker in health bit seven.",
+        "2ADC75": "At least 53 gives index zero.",
+        "2ADC7A": "45..52 gives one.",
+        "2ADC7F": "33..44 gives two.",
+        "2ADC84": "25..32 gives three.",
+        "2ADC89": "17..24 gives four.",
+        "2ADC8E": "9..16 gives five.",
+        "2ADC92": "0..8 gives six.",
+        "2ADC94": "Publish three health-dependent words.",
+        "2ADC99": "Reload eight mosaic values.",
+        "2ADC9E": "Queue a spatial control request.",
+        "2ADCA2": "Restore the scan result before the lethal test."
+      }
+    },
+    {
+      "at": "2ADCA3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Preserved scan sign determines the mode change.",
+      "notes": {
+        "2ADCA3": "Nonnegative returns without a change.",
+        "2ADCA7": "Negative selects defeat mode.",
+        "2ADCA9": "Reset action and substep.",
+        "2ADCAF": "Inhibit ordinary contact.",
+        "2ADCB4": "Write the negative global observed by Fishern."
+      }
+    },
+    {
+      "at": "2ADCB8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver row countdown.",
+      "notes": {
+        "2ADCBB": "Already zero stays zero without forcing a row.",
+        "2ADCBD": "Spend one count.",
+        "2ADCC0": "A positive remainder leaves row five in place.",
+        "2ADCC4": "Restore row 28 on the one-to-zero transition."
+      }
+    },
+    {
+      "at": "2AD0D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer handler after selected mode.",
+      "notes": {
+        "2AD0D9": "Run the mosaic counter after the active or defeat handler."
+      }
+    },
+    {
+      "at": "2ADCC7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Independent mosaic phase.",
+      "notes": {
+        "2ADCCA": "Stop at zero.",
+        "2ADCCC": "Read the scheduler byte, distinct from the gameplay tick.",
+        "2ADCD1": "Consume a value only for a multiple of four.",
+        "2ADCD6": "Post-decrement index seven down to zero.",
+        "2ADCD9": "Read the next byte from DBR $06.",
+        "2ADCDC": "MOSAIC shadow, published at runtime $7E:213A."
+      }
+    },
+    {
+      "at": "2ADD14",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Palette writer for the seven health tiers.",
+      "notes": {
+        "2ADD14": "Triple shift computes eight times A modulo 256.",
+        "2ADD17": "Byte index into eight-byte records.",
+        "2ADD18": "Only A widens.",
+        "2ADD1A": "Word zero of the selected record.",
+        "2ADD20": "Word one.",
+        "2ADD26": "Word two. The fourth word is never loaded here.",
+        "2ADD2C": "Return to byte A.",
+        "2ADD2E": "Increment the pending full-transfer byte with wrap."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary mode and two subordinate bytes. Negative response selects 4,0,0.",
+      "refs": [
+        "2ADCA7",
+        "2ADCA9",
+        "2ADCAB"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Initial admission flag.",
+      "refs": [
+        "2AD138"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near collision descriptor $06:DADE.",
+      "refs": [
+        "2AD14E",
+        "2AD152"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount two.",
+      "refs": [
+        "2AD140",
+        "2AD156"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starting health 64. Mask the high hit bit before classifying.",
+      "refs": [
+        "2AD13C",
+        "2ADC6F",
+        "2ADC71"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row $1C switches to five until the timer expires.",
+      "refs": [
+        "2AD144",
+        "2ADC68",
+        "2ADCC4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088F",
+      "size": 1,
+      "meaning": "Timer seeded to 30 before its first decrement.",
+      "refs": [
+        "2ADC6C",
+        "2ADCB8",
+        "2ADCBD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0891",
+      "size": 1,
+      "meaning": "Number of pending mosaic values read in reverse order.",
+      "refs": [
+        "2ADC99",
+        "2ADCC7",
+        "2ADCD3",
+        "2ADCD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0895",
+      "size": 1,
+      "meaning": "Global contact gate.",
+      "refs": [
+        "2AD15F",
+        "2ADC56"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Shared scheduler clock used by the independent mosaic gate.",
+      "refs": [
+        "2ADCCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAC",
+      "size": 1,
+      "meaning": "MOSAIC shadow. The high nibble selects size, bit one of the low nibble enables BG2.",
+      "refs": [
+        "2ADCDC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three WRAM palette words.",
+      "refs": [
+        "2ADD1D",
+        "2ADD23",
+        "2ADD29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Full 512-byte palette DMA request when nonzero.",
+      "refs": [
+        "2ADD2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Negative defeat signal for other actors.",
+      "refs": [
+        "2ADCB4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AD15B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD14",
+      "use": "2AD15A",
+      "meaning": "Use palette row zero during setup."
+    },
+    {
+      "at": "2AD1D7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADC56",
+      "use": "2AD1D6",
+      "meaning": "Contact and hit response come first."
+    },
+    {
+      "at": "2AD1DA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADCB8",
+      "use": "2AD1D9",
+      "meaning": "Spend one response count even on an accepted hit."
+    },
+    {
+      "at": "2ADC5C",
+      "width": 3,
+      "target": "08D752",
+      "use": "2ADC5B",
+      "meaning": "Attempt player contact."
+    },
+    {
+      "at": "2ADC60",
+      "width": 3,
+      "target": "08D79A",
+      "use": "2ADC5F",
+      "meaning": "Scan eligible weapons."
+    },
+    {
+      "at": "2ADC95",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD14",
+      "use": "2ADC94",
+      "meaning": "Publish three health-dependent words."
+    },
+    {
+      "at": "2ADC9F",
+      "width": 3,
+      "target": "00851E",
+      "use": "2ADC9E",
+      "meaning": "Queue a spatial control request."
+    },
+    {
+      "at": "2AD0DA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADCC7",
+      "use": "2AD0D9",
+      "meaning": "Run the mosaic counter after the active or defeat handler."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DB1B",
+      "use": "2ADCD9",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Mosaic shadow values selected by the descending counter."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 0,
+      "meaning": "Three words read for masked health 53..64."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 8,
+      "meaning": "Three words read for masked health 45..52."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 16,
+      "meaning": "Three words read for masked health 33..44."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 24,
+      "meaning": "Three words read for masked health 25..32."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 32,
+      "meaning": "Three words read for masked health 17..24."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 40,
+      "meaning": "Three words read for masked health 9..16."
+    },
+    {
+      "at": "06DAE3",
+      "uses": [
+        "2ADD1A",
+        "2ADD20",
+        "2ADD26"
+      ],
+      "count": 1,
+      "stride": 6,
+      "firstIndex": 48,
+      "meaning": "Three words read for masked health 0..8."
+    }
+  ]
+}

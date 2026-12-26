@@ -1,0 +1,656 @@
+{
+  "id": "x1-shared-838969",
+  "game": "X1",
+  "title": "Ride Armor dash continuation and punch movement",
+  "summary": "X1 USA v1.0, $83:8969 at headerless file offset $018969. The same flag-producing helper governs the ordinary dash and dash punch. A failed hold ends an ordinary dash before movement. During a punch it suppresses horizontal movement only. Both use the same signed byte countdown, but the two callers decrement at different points. See x1-shared-83875b for how the source bit is selected.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-19.md",
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/RideArmorTests.cs",
+    "tools/parity/native_notes/x1-shared-83875b.json",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "8380E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed vehicle action dispatch from x1-ride-armor. M8/X8, DBR $86, D = $0E18 and binary arithmetic.",
+      "notes": {
+        "8380E3": "Offsets $0E, $10 and $12."
+      }
+    },
+    {
+      "at": "8383BB",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Dash entry and exit chord.",
+      "notes": {
+        "8383BD": "A punch can resume this action with the entry marker already set.",
+        "8383C6": "Retain $0400 for a subsequent jump.",
+        "8383C8": "Word BIT takes V from +$33 bit six.",
+        "8383CF": "Velocity plus four facing right and minus four facing left.",
+        "8383D3": "Reset effect request counter.",
+        "8383D7": "Start at 64.",
+        "8383DB": "Submit CPU request $3B.",
+        "8383E6": "Body selector six.",
+        "8383EA": "The terrain-gated effect precedes even a release.",
+        "8383ED": "Exit chord first.",
+        "8383F4": "Choose dismount."
+      }
+    },
+    {
+      "at": "8383F7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Control gates.",
+      "notes": {
+        "8383FB": "Recoil skips movement and countdown but still advances the script.",
+        "8383FF": "New jump before a new shot.",
+        "838405": "Jump with the current magnitude."
+      }
+    },
+    {
+      "at": "838408",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attack.",
+      "notes": {
+        "838408": "High edge byte bit six.",
+        "83840E": "Dash punch."
+      }
+    },
+    {
+      "at": "838411",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Floor.",
+      "notes": {
+        "838415": "Require bit two.",
+        "838419": "Select falling."
+      }
+    },
+    {
+      "at": "83841C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wall and continued input.",
+      "notes": {
+        "83841E": "Either side bit ends the dash before checking held input.",
+        "838420": "Require Z clear.",
+        "838427": "Dash end, clearing the entry marker."
+      }
+    },
+    {
+      "at": "83842A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Post-motion test.",
+      "notes": {
+        "83842A": "Integrate signed speed into three-byte X.",
+        "83842E": "64 to 63 on the first movement.",
+        "838430": "Zero still permits one further movement. Zero to $FF selects $10 without the script tick.",
+        "838432": "Other movement visits advance one pose unit."
+      }
+    },
+    {
+      "at": "838437",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Dash end.",
+      "notes": {
+        "83843F": "Low byte of walk magnitude.",
+        "838443": "High byte. Does not store velocity here.",
+        "83844C": "Pose seven.",
+        "838450": "Check exit before the terminal marker."
+      }
+    },
+    {
+      "at": "83845A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End marker.",
+      "notes": {
+        "83845E": "Recoil goes straight to advance.",
+        "838466": "Closed marker selects standing."
+      }
+    },
+    {
+      "at": "838469",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Jump during recovery.",
+      "notes": {
+        "838471": "Jump takes priority."
+      }
+    },
+    {
+      "at": "838474",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Punch during recovery.",
+      "notes": {
+        "83847A": "New shot selects ordinary punch."
+      }
+    },
+    {
+      "at": "83847D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Direction during recovery.",
+      "notes": {
+        "838485": "Any horizontal direction selects walk without a turn here."
+      }
+    },
+    {
+      "at": "838488",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery wait.",
+      "notes": {
+        "838488": "Advance and return."
+      }
+    },
+    {
+      "at": "83848D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Dash punch in x1-pool-f6a5-19.",
+      "notes": {
+        "838495": "Request $1A once.",
+        "8384A3": "Body selector eight.",
+        "8384A7": "Decrement before all ground, contact and recoil tests. Zero wraps to $FF.",
+        "8384B1": "No floor selects fall even during recoil."
+      }
+    },
+    {
+      "at": "8384B4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Return from punch or continue.",
+      "notes": {
+        "8384B8": "Recoil bypasses both wall and marker tests.",
+        "8384BE": "A wall ends the punch.",
+        "8384C2": "So does a negative script marker.",
+        "8384C8": "A remaining count of zero resumes the dash, a negative byte selects recovery.",
+        "8384CC": "Store only the offset. +$03 stays set even for $10, bypassing entry setup."
+      }
+    },
+    {
+      "at": "8384CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Punch still active.",
+      "notes": {
+        "8384CF": "Use the same predicate as dash.",
+        "8384D2": "An input miss suppresses motion without ending the punch.",
+        "8384D4": "Only Z clear integrates.",
+        "8384D8": "Advance either way."
+      }
+    },
+    {
+      "at": "838969",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Direction mode.",
+      "notes": {
+        "83896B": "Bit three distinguishes the two request sources.",
+        "838973": "V from +$33. Right selects mask one and left mask two.",
+        "838977": "Return Z clear when the facing direction is held. Holding both qualifies.",
+        "838979": "No writes. Final BIT supplies N/V from +$37. C unchanged."
+      }
+    },
+    {
+      "at": "83897A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Button mode.",
+      "notes": {
+        "83897E": "Right selects opposite mask two and left mask one.",
+        "838982": "Any opposite direction vetoes the button.",
+        "838988": "Otherwise return Z clear exactly when low held byte bit seven is set. Immediate BIT leaves N/V unchanged.",
+        "83898A": "C unchanged. A low retains the button byte."
+      }
+    },
+    {
+      "at": "83898B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite direction.",
+      "notes": {
+        "83898B": "Return Z set, N clear and A low zero even if Dash is held."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E18",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and entry marker. The punch exit stores the low byte only.",
+      "refs": [
+        "8383BB",
+        "8383BF",
+        "838437",
+        "8384CC"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Mask two for recoil and eight for button mode.",
+      "refs": [
+        "8383F7",
+        "83845A",
+        "8384B4",
+        "838969"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker, negative on the terminal row.",
+      "refs": [
+        "838460",
+        "8384C0"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed, initialized at dash entry.",
+      "refs": [
+        "8383CF",
+        "83842A",
+        "8384D4"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor mask four and side mask three.",
+      "refs": [
+        "838411",
+        "83841C",
+        "8384A9",
+        "8384BA"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Countdown, tested for sign after decrement.",
+      "refs": [
+        "8383D7",
+        "83842E",
+        "8384A7",
+        "8384C6"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing right when bit six is set.",
+      "refs": [
+        "8383C8",
+        "838971",
+        "83897C"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Air speed magnitude. $0400 during dash, $0178 on ordinary recovery entry.",
+      "refs": [
+        "8383C6",
+        "83843F",
+        "838443"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Low byte bit seven for Dash. High byte bits zero and one for Right and Left.",
+      "refs": [
+        "838977",
+        "838982",
+        "838986"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "New jump and shot on masks $80 and $40.",
+      "refs": [
+        "8383FD",
+        "838469"
+      ]
+    },
+    {
+      "base": "Group $4A at $AF:C2CE",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:C37C. Initial duration 4, marker $00 and image $14.",
+      "refs": [
+        "8383E6",
+        "83844C",
+        "8384A3"
+      ]
+    },
+    {
+      "base": "Group $4A at $AF:C2CE",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:C38A. Initial duration 4, marker $00 and image $15.",
+      "refs": [
+        "8383E6",
+        "83844C",
+        "8384A3"
+      ]
+    },
+    {
+      "base": "Group $4A at $AF:C2CE",
+      "offset": "+$0010",
+      "size": 2,
+      "meaning": "Selector $08. Add the word to the group base for $AF:C395. Initial duration 4, marker $40 and image $17.",
+      "refs": [
+        "8383E6",
+        "83844C",
+        "8384A3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83811D",
+      "width": 2,
+      "bank": "83",
+      "target": "8383BB",
+      "use": "8380E3",
+      "meaning": "Action $0E. Dash."
+    },
+    {
+      "at": "83811F",
+      "width": 2,
+      "bank": "83",
+      "target": "838437",
+      "use": "8380E3",
+      "meaning": "Action $10. Recovery."
+    },
+    {
+      "at": "838121",
+      "width": 2,
+      "bank": "83",
+      "target": "83848D",
+      "use": "8380E3",
+      "meaning": "Action $12. Dash punch."
+    },
+    {
+      "at": "8383DC",
+      "width": 3,
+      "target": "8088CD",
+      "use": "8383DB",
+      "meaning": "Submit CPU request $3B."
+    },
+    {
+      "at": "8383E2",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "8383E1",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "8383E7",
+      "width": 3,
+      "target": "848F07",
+      "use": "8383E6",
+      "meaning": "Body selector six."
+    },
+    {
+      "at": "8383EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "8383EA",
+      "meaning": "The terrain-gated effect precedes even a release."
+    },
+    {
+      "at": "8383EE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "8383ED",
+      "meaning": "Exit chord first."
+    },
+    {
+      "at": "8383F5",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8383F4",
+      "meaning": "Choose dismount."
+    },
+    {
+      "at": "838406",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838405",
+      "meaning": "Jump with the current magnitude."
+    },
+    {
+      "at": "83840F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83840E",
+      "meaning": "Dash punch."
+    },
+    {
+      "at": "83841A",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838419",
+      "meaning": "Select falling."
+    },
+    {
+      "at": "838421",
+      "width": 2,
+      "bank": "83",
+      "target": "838969",
+      "use": "838420",
+      "meaning": "Require Z clear."
+    },
+    {
+      "at": "838428",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838427",
+      "meaning": "Dash end, clearing the entry marker."
+    },
+    {
+      "at": "83842B",
+      "width": 3,
+      "target": "82823E",
+      "use": "83842A",
+      "meaning": "Integrate signed speed into three-byte X."
+    },
+    {
+      "at": "838433",
+      "width": 3,
+      "target": "848EEA",
+      "use": "838432",
+      "meaning": "Other movement visits advance one pose unit."
+    },
+    {
+      "at": "838448",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "838447",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "83844D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83844C",
+      "meaning": "Pose seven."
+    },
+    {
+      "at": "838451",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "838450",
+      "meaning": "Check exit before the terminal marker."
+    },
+    {
+      "at": "838458",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838457",
+      "meaning": "Commit action."
+    },
+    {
+      "at": "838467",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838466",
+      "meaning": "Closed marker selects standing."
+    },
+    {
+      "at": "838472",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838471",
+      "meaning": "Jump takes priority."
+    },
+    {
+      "at": "83847B",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83847A",
+      "meaning": "New shot selects ordinary punch."
+    },
+    {
+      "at": "838486",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838485",
+      "meaning": "Any horizontal direction selects walk without a turn here."
+    },
+    {
+      "at": "838489",
+      "width": 3,
+      "target": "848EEA",
+      "use": "838488",
+      "meaning": "Advance and return."
+    },
+    {
+      "at": "838496",
+      "width": 2,
+      "bank": "83",
+      "target": "838933",
+      "use": "838495",
+      "meaning": "Request $1A once."
+    },
+    {
+      "at": "83849F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "83849E",
+      "meaning": "Rider selector."
+    },
+    {
+      "at": "8384A4",
+      "width": 3,
+      "target": "848F07",
+      "use": "8384A3",
+      "meaning": "Body selector eight."
+    },
+    {
+      "at": "8384B2",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "8384B1",
+      "meaning": "No floor selects fall even during recoil."
+    },
+    {
+      "at": "8384D0",
+      "width": 2,
+      "bank": "83",
+      "target": "838969",
+      "use": "8384CF",
+      "meaning": "Use the same predicate as dash."
+    },
+    {
+      "at": "8384D5",
+      "width": 3,
+      "target": "82823E",
+      "use": "8384D4",
+      "meaning": "Only Z clear integrates."
+    },
+    {
+      "at": "8384D9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8384D8",
+      "meaning": "Advance either way."
+    },
+    {
+      "at": "AFA0DE",
+      "width": 3,
+      "target": "AFC2CE",
+      "use": "8383E6",
+      "meaning": "Group $4A. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. A dash on level ground with uninterrupted input makes 65 moves and only 64 ordinary script advances. Release Dash on an unmarked punch and check that X stays put while the countdown and script advance. A wall with an old count of one selects offset $0E with zero remaining. Old zero produces $FF and offset $10 with the entry marker still set.",
+    "RideArmorControl.Step matches the 65 ordinary moves exercised in RideArmorTests. Its DashPunch case calls Move on every grounded punch that passes the wall and marker tests, saturates the countdown at zero and chooses DashEnd on zero. Native input can suppress the move, and an exact zero after decrement resumes Dash. The native direct store into $02 can also bypass resetting the jump magnitude.",
+    "The tests isolate the terrain-gated request at $83:CDB3 during the long hold. Measure the actual action marker, wall bits and dash counter across the final punch visit in a live encounter. No X2 or X3 vehicle rule is inferred."
+  ]
+}

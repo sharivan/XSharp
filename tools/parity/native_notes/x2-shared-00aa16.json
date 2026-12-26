@@ -1,0 +1,290 @@
+{
+  "id": "x2-shared-00aa16",
+  "title": "Two short-lived effects and a thirty-visit wait before the weapon demonstration",
+  "game": "X2",
+  "summary": "Entry `$00:AA16` at file offset `$002A16` in the unheadered image. The state-six color descent reaches $00:AA0D with a negative +$35. That call writes +$34=30 and selects state eight. On the next visit $AA16 selects state ten with substate zero. The first two substate visits create effects immediately. Only after the second effect is the counter reloaded and decremented on later visits. D=$0D18, DBR=$06, M8/X8 and binary mode. For the first effect, arms bit $02 in $1FD0 chooses parameter $33 over $32. The next effect always uses $34, followed by spatial request $1D at the same integer X. Thirty more visits select the previously reviewed player sequence at offset twelve.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "docs/parity/native-code/x2/x2-shared-00acff.md",
+    "docs/parity/native-code/x2/x2-shared-00abcc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-shared-00c4ec.md",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/PlayerArmorGraphics.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "The isolated phase test covers masks zero, two, four and fifteen. A source X=128 and comparison X=130 produce argument $FF. The integrated path skips no phases and supplies ready status, empty device count and zero polar displacements. Visit 116 changes to offset eight, 117 to ten, 118 and 119 create the two effects and 149 selects offset twelve. At 125 there are still 22 active effect records, at 126 there are 21 and at 129 there are 20. No complete-pool failure occurs in this test.",
+    "The forced saturated-pool test shows a distinct contract from the existing conditional type $42 producer. $AA5C writes at the exhausted X=$1D18. The stores extend through $1D30 into the next record region and leave the supplied guards intact. The release and placement of any displaced objects would need a live scene. The normal count observed here is below the forty-slot limit.",
+    "BaseEngine.BeginBossVictory schedules a delayed player departure in its non-walk branch. That timer cannot establish the number of visits to these post-stage handlers. In particular, the first +$34=30 store is overwritten before use. The forced arm selection follows BizHawkStart.DecodeArmor. In the ArmorParts enum the arms have value four. Compare the post-stage admission, skip inputs and task interleaving separately."
+  ],
+  "blocks": [
+    {
+      "at": "00AA0D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing exit from the color descent.",
+      "notes": {
+        "00AA0D": "The value 30 is written here and again at $AA4A.",
+        "00AA13": "Select offset eight."
+      }
+    },
+    {
+      "at": "00AA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One visit to change phases.",
+      "notes": {
+        "00AA18": "Offset ten selects the next dispatcher.",
+        "00AA1A": "Clear the substate even if its previous byte was nonzero."
+      }
+    },
+    {
+      "at": "00AA1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second-level table.",
+      "notes": {
+        "00AA1D": "Use the substate directly.",
+        "00AA1F": "Three short handlers addressed by byte offset."
+      }
+    },
+    {
+      "at": "00AA28",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First effect selection.",
+      "notes": {
+        "00AA28": "Read the live armor byte again.",
+        "00AA2B": "Test the arms bit.",
+        "00AA2D": "Set selects $33.",
+        "00AA31": "Without arms, use $32."
+      }
+    },
+    {
+      "at": "00AA33",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Create one effect then return.",
+      "notes": {
+        "00AA33": "Arms present.",
+        "00AA35": "Pass the selected parameter in A.",
+        "00AA3A": "Do not decrement the existing count."
+      }
+    },
+    {
+      "at": "00AA3D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second effect visit.",
+      "notes": {
+        "00AA3F": "Always request parameter $34.",
+        "00AA44": "Issue command $1D with the signed X displacement argument.",
+        "00AA4A": "Restart the counter from thirty.",
+        "00AA4E": "Select the decrement substate."
+      }
+    },
+    {
+      "at": "00AA51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Existing handoff to the player sequence.",
+      "notes": {
+        "00AA51": "Predecrement once per later visit.",
+        "00AA53": "Retain offset ten while nonzero.",
+        "00AA57": "Next visit selects the player sequence.",
+        "00AA59": "Start its substate at zero."
+      }
+    },
+    {
+      "at": "00AA5C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Store the effect even when the allocator reports failure.",
+      "notes": {
+        "00AA5C": "Preserve byte A and use word indexes.",
+        "00AA5E": "Save parameter across allocation.",
+        "00AA5F": "Search the effect pool.",
+        "00AA63": "No result test before incrementing the destination byte.",
+        "00AA68": "Effect type $10.",
+        "00AA6C": "Restore parameter into the effect.",
+        "00AA71": "Fixed attribute $3D.",
+        "00AA77": "Clear initialization byte.",
+        "00AA7C": "Clear dispatch and substate together. The next dispatch after initialization tests the animation sign.",
+        "00AA81": "Copy integer X.",
+        "00AA86": "Copy integer Y.",
+        "00AA89": "This allocator wrapper restores both byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Even phase and nested byte offset.",
+      "refs": [
+        "00AA13",
+        "00AA18",
+        "00AA1A",
+        "00AA1D",
+        "00AA3A",
+        "00AA4E",
+        "00AA57",
+        "00AA59"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Thirty written twice. Only the second write precedes a local decrement.",
+      "refs": [
+        "00AA0F",
+        "00AA4A",
+        "00AA51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit one chooses the first effect.",
+      "refs": [
+        "00AA28",
+        "00AA2B"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Enable byte, initialization byte and zero selector word.",
+      "refs": [
+        "00AA63",
+        "00AA77",
+        "00AA7C"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type $10 then parameter $32, $33 or $34.",
+      "refs": [
+        "00AA68",
+        "00AA6C"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute $3D.",
+      "refs": [
+        "00AA71"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Tile page cleared before initialization.",
+      "refs": [
+        "00AA74"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X at spawn.",
+      "refs": [
+        "00AA7F",
+        "00AA81"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y at spawn.",
+      "refs": [
+        "00AA84",
+        "00AA86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00AA22",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA28",
+      "use": "00AA1F",
+      "meaning": "First effect."
+    },
+    {
+      "at": "00AA24",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA3D",
+      "use": "00AA1F",
+      "meaning": "Second effect and spatial command."
+    },
+    {
+      "at": "00AA26",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA51",
+      "use": "00AA1F",
+      "meaning": "Wait and advance."
+    },
+    {
+      "at": "00AA36",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA5C",
+      "use": "00AA35",
+      "meaning": "Pass the selected parameter in A."
+    },
+    {
+      "at": "00AA40",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA5C",
+      "use": "00AA3F",
+      "meaning": "Always request parameter $34."
+    },
+    {
+      "at": "00AA45",
+      "width": 3,
+      "target": "00851E",
+      "use": "00AA44",
+      "meaning": "Issue command $1D with the signed X displacement argument."
+    },
+    {
+      "at": "00AA60",
+      "width": 3,
+      "target": "00DA97",
+      "use": "00AA5F",
+      "meaning": "Search the effect pool."
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "id": "x2-shared-15f95a",
+  "title": "Stage 03/5 HDMA producers and the nine-byte overlap with the command ring",
+  "game": "X2",
+  "summary": "Entry `$15:F95A` at file offset `$0AF95A` in the unheadered image. The second setup visit at $00:A3A1 installs a direct TM list on channel seven, fills fifteen fixed-color bytes at $15:F9C7 (file $0AF9C7), then stages an indirect COLDATA list on channel six at $15:F9A0 (file $0AF9A0). Later $00:A513 selects direct COLDATA at $15:F979 (file $0AF979). The callers use D=0, DBR=$06 and M8/X8. The copy routines save DBR, widen both registers, copy forward with A+1 as length, restore DBR via PLB and force M8/X8 for RTL. C and V survive. A ends $FFFF, X and Y retain the low bytes of the next source and destination. N and Z reflect the restored bank. For the fill, A.low=$E0, X=$FF, N=1 and Z=0. The direct replacement is 73 bytes long. Eighty bytes are published from $0952, leaving only 64 slots from $0962. The last nine writes land at $09A2..09AA with both ring cursors unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression runs reset relocation and the actual $7E:2156 and $7E:2314 publishers. Isolated channels seven and six set HDMAEN to $C0. Channel six changes from $12:0912, a low-WRAM mirror with indirect bank $7F, to $00:0912 direct. The indirect list has 56, thirteen times 8 and 1 line per entry, then zero. The TM list has spans 56, 104, 56 and 1, then zero.",
+    "With the TM staging area intact, the live direct list begins with 32 descriptors totaling 213 lines through value $F8. Its next two bytes at $0952 are count 56 and value zero. The uncropped ROM list instead has count one and value $FA there. A zero COLDATA byte selects no RGB components. SnesHdmaTable.Decode would report a zero register byte if given the live stream. It neither resolves indirect pointers nor interprets component enables. Verify the actual display register and row boundaries before comparing pixels.",
+    "Inject write/read offsets $0A/$04, a ready control port and an initial $AA sentinel in every ring byte. The copied tail changes the pair consumed by $7E:23C3 at offset four. The reader then advances to six. No cursor collision or visible effect in a live scene is assumed. X2NormalNmiWorkPlanner assumes HDMA disabled and accepts a separate pending-command input. Capture both cursors and the timing of the transfer at the scene change."
+  ],
+  "blocks": [
+    {
+      "at": "00A3A1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second visit to stage 03 checkpoint five.",
+      "notes": {
+        "00A3A1": "Install channel seven and the first table.",
+        "00A3A5": "Fill all fifteen indirect sources before publishing their pointers.",
+        "00A3A9": "Install the first channel-six configuration."
+      }
+    },
+    {
+      "at": "00A508",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Later scene gate after the vertical camera approach.",
+      "notes": {
+        "00A508": "Player byte +$2B.",
+        "00A50D": "Wait for bit two.",
+        "00A511": "Seed 60 visits.",
+        "00A513": "Overwrite channel six with the direct version.",
+        "00A519": "Continue in phase four."
+      }
+    },
+    {
+      "at": "15F95A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First channel record and direct main-screen layer masks.",
+      "notes": {
+        "15F95A": "Widen A, X and Y.",
+        "15F95C": "Save caller DBR before either block move.",
+        "15F966": "Seven bytes at $08D1 set direct mode zero, TM and $00:0902.",
+        "15F972": "Nine bytes at $0952. The NMI copy puts them at $0902.",
+        "15F975": "Restore the incoming bank.",
+        "15F976": "Keep the low bytes of the incremented indexes."
+      }
+    },
+    {
+      "at": "15F979",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Direct replacement at the later gate.",
+      "notes": {
+        "15F979": "Clear the CGWSEL shadow.",
+        "15F97E": "Set the CGADSUB shadow to $84.",
+        "15F98D": "Seven bytes at $08D8 select mode zero, COLDATA and $00:0912.",
+        "15F996": "Last index $48 gives 73 bytes.",
+        "15F999": "Start at $0962. The first 64 fit in the publication. The tail reaches $09AA.",
+        "15F99C": "Undo the MVN bank change."
+      }
+    },
+    {
+      "at": "15F9A0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Indirect configuration used during the earlier fade.",
+      "notes": {
+        "15F9A0": "Clear the CGWSEL shadow.",
+        "15F9A5": "Set the CGADSUB shadow to three.",
+        "15F9B4": "Descriptor at $08D8 sends to COLDATA via bank $7F. Table address is $12:0912.",
+        "15F9C0": "Copy 46 bytes to $0962. The last byte terminates the list.",
+        "15F9C3": "Restore DBR."
+      }
+    },
+    {
+      "at": "15F9C7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fill indirect targets from the last toward the first.",
+      "notes": {
+        "15F9C7": "Index fourteen through zero.",
+        "15F9C9": "Select all three color components with intensity zero.",
+        "15F9CB": "One long indexed byte write per visit.",
+        "15F9D0": "Exit after X underflows to $FF."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows. The corresponding writes are at relocated $7E:2101 and $7E:2106.",
+      "refs": [
+        "15F979",
+        "15F97E",
+        "15F9A0",
+        "15F9A5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 7,
+      "meaning": "Channel seven enable byte and six register bytes in order DMAP, BBAD, A1TL, A1TH, A1B, DASB.",
+      "refs": [
+        "15F966"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D8",
+      "size": 7,
+      "meaning": "Same channel record layout for channel six, initially indirect and later direct.",
+      "refs": [
+        "15F98D",
+        "15F9B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 9,
+      "meaning": "First direct list. Preserved during channel-six replacement. Also sits immediately after the 64 published bytes of channel six.",
+      "refs": [
+        "15F972",
+        "15F999"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0962",
+      "size": 64,
+      "meaning": "Second staging slot within the published area. The first setup uses 46 bytes.",
+      "refs": [
+        "15F999",
+        "15F9C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2",
+      "size": 9,
+      "meaning": "Remainder of the 73-byte copy overwrites four complete command pairs and the first byte of a fifth.",
+      "refs": [
+        "15F999"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$E200",
+      "size": 15,
+      "meaning": "One separately addressable fixed-color command per indirect list element.",
+      "refs": [
+        "15F9CB",
+        "15F9C0"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "$D5",
+      "size": 1,
+      "meaning": "Switch from substate two to four after the replacement.",
+      "refs": [
+        "00A519"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "$E0",
+      "size": 1,
+      "meaning": "Delay for the next gate.",
+      "refs": [
+        "00A511"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two admits the transition.",
+      "refs": [
+        "00A508",
+        "00A50D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06DD20",
+      "width": 3,
+      "target": "000902",
+      "use": "15F966",
+      "meaning": "Published channel-seven table."
+    },
+    {
+      "at": "06DD27",
+      "width": 3,
+      "target": "000912",
+      "use": "15F98D",
+      "meaning": "Published channel-six direct table."
+    },
+    {
+      "at": "06DD2E",
+      "width": 3,
+      "target": "120912",
+      "use": "15F9B4",
+      "meaning": "Published channel-six indirect table, in a low-WRAM mirror."
+    },
+    {
+      "at": "06DD99",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE200",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 0 for 56 lines."
+    },
+    {
+      "at": "06DD9C",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE201",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 1 for 8 lines."
+    },
+    {
+      "at": "06DD9F",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE202",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 2 for 8 lines."
+    },
+    {
+      "at": "06DDA2",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE203",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 3 for 8 lines."
+    },
+    {
+      "at": "06DDA5",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE204",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 4 for 8 lines."
+    },
+    {
+      "at": "06DDA8",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE205",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 5 for 8 lines."
+    },
+    {
+      "at": "06DDAB",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE206",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 6 for 8 lines."
+    },
+    {
+      "at": "06DDAE",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE207",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 7 for 8 lines."
+    },
+    {
+      "at": "06DDB1",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE208",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 8 for 8 lines."
+    },
+    {
+      "at": "06DDB4",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE209",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 9 for 8 lines."
+    },
+    {
+      "at": "06DDB7",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE20A",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 10 for 8 lines."
+    },
+    {
+      "at": "06DDBA",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE20B",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 11 for 8 lines."
+    },
+    {
+      "at": "06DDBD",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE20C",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 12 for 8 lines."
+    },
+    {
+      "at": "06DDC0",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE20D",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 13 for 8 lines."
+    },
+    {
+      "at": "06DDC3",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE20E",
+      "use": "15F9C0",
+      "meaning": "Indirect fixed-color source 14 for 1 line."
+    },
+    {
+      "at": "00A3A2",
+      "width": 3,
+      "target": "15F95A",
+      "use": "00A3A1",
+      "meaning": "Install channel seven and the first table."
+    },
+    {
+      "at": "00A3A6",
+      "width": 3,
+      "target": "15F9C7",
+      "use": "00A3A5",
+      "meaning": "Fill all fifteen indirect sources before publishing their pointers."
+    },
+    {
+      "at": "00A3AA",
+      "width": 3,
+      "target": "15F9A0",
+      "use": "00A3A9",
+      "meaning": "Install the first channel-six configuration."
+    },
+    {
+      "at": "00A514",
+      "width": 3,
+      "target": "15F979",
+      "use": "00A513",
+      "meaning": "Overwrite channel six with the direct version."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DD1D",
+      "use": "15F966",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Direct channel seven."
+    },
+    {
+      "at": "06DD24",
+      "use": "15F98D",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Direct channel six."
+    },
+    {
+      "at": "06DD2B",
+      "use": "15F9B4",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Indirect channel six."
+    },
+    {
+      "at": "06DD46",
+      "use": "15F972",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Four direct masks and a terminator."
+    },
+    {
+      "at": "06DD4F",
+      "use": "15F999",
+      "count": 73,
+      "stride": 1,
+      "meaning": "Thirty-six pairs and one terminator. Includes the nine bytes beyond the published range."
+    },
+    {
+      "at": "06DD98",
+      "use": "15F9C0",
+      "count": 46,
+      "stride": 1,
+      "meaning": "Fifteen count and pointer triples with a zero terminator."
+    }
+  ]
+}

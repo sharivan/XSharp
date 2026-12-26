@@ -1,0 +1,192 @@
+{
+  "id": "x2-shared-07be83",
+  "title": "Crystal Snail restores the exposed body before the optional second animation",
+  "game": "X2",
+  "summary": "Entry `$07:BE83` at file offset `$03BE83` in the unheadered image. Four paths reach this helper with D on the $1D body, DBR=$06 and byte A and indexes. The routine selects assembly $2E, loads script eight through $08:C690, restores +$18 from +$36 and selects contact descriptor $06:C61E. The two tail jumps finish there. The return at $07:BA0E can replace script eight in the air. The return at $07:BB0D always replaces it with nine. Final B:A is $C61E at the helper return, followed by byte A mode. The animation loader may change X and Y.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "CrystalSnailControl selects the final script from Grounded when opening. The CPU writes the script-eight pointer even if the caller immediately installs nine. A host collapsing the intermediate assignment should compare pending uploads and the frame marker before assuming the same observable result.",
+    "Use real animation loads on both tail callers and both returning paths. Inspect the selector writes in absolute scratch, the final timer and pointer and the restored descriptor. With DBR=$06 at the caller, the observed script pointer words are $CA77 and $CA91. The test does not model VRAM transfer completion."
+  ],
+  "blocks": [
+    {
+      "at": "07B555",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction tail.",
+      "notes": {
+        "07B555": "Return through the descriptor reset."
+      }
+    },
+    {
+      "at": "07B775",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hide exit.",
+      "notes": {
+        "07B77B": "Clear shelter.",
+        "07B77D": "Finish with the exposed descriptor."
+      }
+    },
+    {
+      "at": "07BA03",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary opening.",
+      "notes": {
+        "07BA09": "Clear shelter before selecting the body.",
+        "07BA0B": "Restore the standard pose first.",
+        "07BA12": "Grounded retains eight.",
+        "07BA16": "Airborne replaces it with nine."
+      }
+    },
+    {
+      "at": "07BB02",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Special attack opening.",
+      "notes": {
+        "07BB08": "Clear shelter.",
+        "07BB0A": "Restore the standard body.",
+        "07BB0F": "Always replace its pose with script nine."
+      }
+    },
+    {
+      "at": "07BE83",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore assembly, script, resource byte and descriptor.",
+      "notes": {
+        "07BE85": "Select the body assembly before the animation call.",
+        "07BE89": "Load script eight.",
+        "07BE8F": "Restore the saved graphics selector.",
+        "07BE91": "Widen A only.",
+        "07BE93": "Load the exposed shape pointer.",
+        "07BE98": "Narrow A without changing the word flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Snail body at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $2E for the exposed body.",
+      "refs": [
+        "07BE85"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved resource selector.",
+      "refs": [
+        "07BE8D"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Restored resource byte.",
+      "refs": [
+        "07BE8F"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body descriptor pointer in DBR $06.",
+      "refs": [
+        "07BE96"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two suppresses a second animation at the ordinary caller.",
+      "refs": [
+        "07BA0E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BE94",
+      "width": 2,
+      "bank": "06",
+      "target": "06C61E",
+      "use": "07BE93",
+      "meaning": "Exposed terrain and contact descriptor."
+    },
+    {
+      "at": "07B556",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE83",
+      "use": "07B555",
+      "meaning": "Return through the descriptor reset."
+    },
+    {
+      "at": "07B77E",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE83",
+      "use": "07B77D",
+      "meaning": "Finish with the exposed descriptor."
+    },
+    {
+      "at": "07BA0C",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE83",
+      "use": "07BA0B",
+      "meaning": "Restore the standard pose first."
+    },
+    {
+      "at": "07BA17",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BA16",
+      "meaning": "Airborne replaces it with nine."
+    },
+    {
+      "at": "07BB0B",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE83",
+      "use": "07BB0A",
+      "meaning": "Restore the standard body."
+    },
+    {
+      "at": "07BB10",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BB0F",
+      "meaning": "Always replace its pose with script nine."
+    },
+    {
+      "at": "07BE8A",
+      "width": 3,
+      "target": "08C690",
+      "use": "07BE89",
+      "meaning": "Load script eight."
+    }
+  ]
+}

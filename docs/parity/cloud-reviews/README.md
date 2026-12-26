@@ -1,12 +1,85 @@
 # Shared routines to review after the December 26 handoff
 
+The [review ledger](status.md) records the current result for every assignment.
+For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
+and [machine-readable cases](engine-findings.json).
+The Windows task owns [engine feedback](engine-feedback.md). Cloud records
+the last revision read and answers in [engine replies](engine-replies.md).
+See the [Linux playback receipts](linux-movies.json) and [paired movie checks](engine-replies.md#linux-reproduction-check-december-26) before comparing an initial display.
+See the [full recording checks](engine-replies.md#full-length-linux-recordings-december-26) and [WRAM and trace hashes](linux-wram.json) for the sixteen compatible recordings.
+See the [X2 water comparison](engine-replies.md#x2-stage-03-water-in-the-recorded-scene) and its [layer controls](linux-x2-water.json) for the HUD and world-sprite colors.
+Use the [X1 water and light controls](linux-x1-light.md) to separate a wet player pixel from a sprite protected against fixed-color subtraction.
+Compare [X3 stage 01 after the second door and after a life](linux-x3-checkpoint.md) for the palette, checkpoint and visible layer timing.
+For X3, the [stage 04 layer probes](linux-x3-water.md) trace the first interior line, the drain and the last TM write.
+The [DMA histories](../native-stage-tails/README.md) trace writes to the
+source bytes beyond the decompressed stage output.
+Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
+For subsequent work, consult the [additional probes](follow-ups.md), the
+[remaining direct transfers](frontier.md), the [per-bank audit](banks.md)
+and the [largest unexplained intervals](gaps.md).
+The [CPU observations](execution.md) distinguish executed instructions, matching
+register widths and the outcomes of conditional branches. Use the candidate runs
+in [execution.json](execution.json) to locate tested paths without a listing.
+The rows below preserve the original classifications for reproducible comparisons.
+
+See [X1 water and powered sections](../native-x1-stage-composition/README.md) for layer masks, color operands and ordered window samples.
+Check [X1 checkpoint admission](../native-camera-preload/README.md) for the order of the initial 44 scans and the two splitter records at the vertical edges.
+The [post-Sigma scene scroll](../native-x1-scene-scroll/README.md) separates the text worker settings from the caller's clock.
+For the [X1 stage 01 columns](../native-x1-stage01-columns/README.md), compare the eight map words and the 32-pixel offset before checking the linked children.
+See the [actor headers](../native-actor-headers/README.md) for the first type 3 initializer and its resource keys.
+The [palette cycles](../native-palette-cycles/README.md) distinguish event selectors from directory entries and compare the exported programs.
+The [HDMA review](../native-hdma-tables/README.md) traces the sources and channel enables for windows, colors and screen transitions.
+For maps and terrain, see the [auxiliary X1 descriptors](../native-aux-maps/README.md)
+and the [palette changes at stage boundaries](../native-stage-palettes/README.md).
+The [crossing examples](../native-stage-palettes/differences.json) give the first
+differing WRAM word, the event location and the rows overwritten by the native code.
+When checking a rendering or editor mismatch, trace the [load set and scatter commands](../native-object-programs/README.md)
+to their [worker input and output sizes](../native-resource-streams/README.md).
+For inline and direct screen updates, check the
+[screen transfer directories](../native-screen-transfers/README.md).
+For background changes, see the [dynamic tile lists and checkpoint comparisons](../native-tile-programs/README.md).
+For initial loading, check the [stage job sizes and source offsets](../native-stage-jobs/README.md).
+For title playback, see [attract input counts and reader admission](../native-attract-inputs/README.md).
+For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
+For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
+For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
+In X2 check the [Bubble Crab waterline](../native-crab-waterline/README.md) and [searchlight acquisition](../native-searchlight-bounds/README.md).
+For X3 see [the timing of ice motion](../native-ice-handoff/README.md) on the two stage 02 slopes.
+For X1 defeat effects, check [late smoke and scatter allocation](../native-boss-scatter/README.md).
+For X2 opening contacts, check the [Pararoid corner and floor probes](../native-pararoid-surfaces/README.md).
+For X3 swimming, compare [Frog renewal and surface acceleration](../native-frog-swim/README.md).
+For X1 and X2 scripted events, compare [rescue admission, rocket transfer and Pararoid retirement](../native-event-gates/README.md).
+For all three games, compare [spike damage by surface and equipment](../native-spike-profiles/README.md).
+For X3 mounted movement, see [landing edges and dash jumps](../native-kangaroo-inputs/README.md).
+For X2 hit priority, see [Hanged Reploid support and head overlap](../native-hanged-reploid/README.md).
+For X3 movement decisions, see [Kangaroo turns from idle](../native-kangaroo-turns/README.md).
+For X3 player damage, compare [nonlethal wall and floor spikes](../native-spike-damage/README.md).
+For X1 impacts, check [Armored Armadillo decisions and shake requests](../native-armadillo-visits/README.md).
+For X3 ride armor, see [Kangaroo drill release under damage](../native-kangaroo-release/README.md).
+For X1 controller visits, compare [cutter contact, trail positions and sled displacement](../native-weapon-timing/README.md).
+For X1 item timing, inspect [placed pickups and sub-tank persistence](../native-x1-pickups/README.md).
+For X1 contacts, compare [Launch Octopus and the intro stun shot](../native-player-contacts/README.md).
+For X2 and X3 controllers, compare [defeat timing and Snow Rider movement](../native-actor-comparison/README.md).
+For X2 and X3, follow [CX4 input counts and CPU writes](../native-cx4-inputs/README.md).
+For linked actors, inspect [CF-0 role commands and the matching X3 data](../native-linked-roles/README.md).
+For a frame address, see [timed actor scripts](../native-animation-graph/README.md),
+[sprite assembly selectors](../native-sprite-assemblies/README.md)
+and the [pose transfer queues](../native-pose-programs/README.md).
+For the four Sea Canthller exit attempts see the [item selector](../native-code/x2/x2-shared-07dc0b.md)
+and the [corrected interpretation of the capture](../../enemies/native/review/X2-SeaCanthller.md).
+For changes to the level, follow [map commands from the stage directory to DMA](../native-map-programs/README.md).
+For collision data, start with the [level package comparison](../native-layouts/README.md)
+and [material probes](../native-materials/README.md).
+For CPU port writes and the extent of opaque payloads, see the
+[transfer directory and handshake tests](../native-port-transfers/README.md).
+
 Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.
 
 Start from the indicated caller, check the runtime bank, direct page and M/X widths, and follow both return paths where applicable. Check whether a new listing already answers the question before creating another one. Include branch conditions, registers and flags on entry and return, structure offsets, pointer sources, and a minimal regression case. Label hypotheses and any behavior that still needs a live measurement.
 
 ## Working independently
 
-- Record the base commit and game revision. See the [repository rules](../../../AGENTS.md).
+- Record the base commit and game revision. See the [XSharp repository rules](https://github.com/sharivan/XSharp/blob/research/snes-trilogy-native-routines/AGENTS.md).
 - For a review in isolation, use one report per game and address. Propose changes to the canonical notes separately. Do not hand-edit the generated call indexes, range catalogs or aggregate coverage.
 - With the three configured test images, run `python -B tools/parity/annotated_routines.py` and `python -B tools/parity/test_annotated_routines.py` from the repository root to check the base. An address with a listing can still lack a behavioral test.
 - Apply accepted findings to the local implementation with regression tests before claiming runtime equivalence. Sync the reviewed documentation to HunterBaseStudio after consolidation.

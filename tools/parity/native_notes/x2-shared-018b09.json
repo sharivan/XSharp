@@ -1,0 +1,577 @@
+{
+  "id": "x2-shared-018b09",
+  "title": "Full-charge launch still runs the camera test before the first movement",
+  "game": "X2",
+  "summary": "Entry `$01:8B09` at file offset `$008B09` in the unheadered image. The ID-three weapon wrapper at $00:F968 enters $01:8AC7 with D in the weapon pool, DBR=$06, M8/X8 and binary arithmetic. Preparation returns through $8C07 with word A. Flight returns with byte A. In both cases $8B09 updates the tile queue and preserves that width until $00:D859, whose two exits return byte A. A failed cull selects routine eight, state four and gate four. Both results then derive the hitbox from the low nibble of +$0F. First flight sets velocity and animation with no displacement. The culling decision still happens on this visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "XSharp.Gameplay.X2/NativeBuster.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "XSharp.Tests/X2BusterControlTests.cs",
+    "tools/parity/test_x2_bank01_buster.py"
+  ],
+  "gaps": [
+    "Use pose two, facing right, player (100,100) and slot fractions (128,64). Initialization is visit zero and step five leaves state two, substate zero. Set camera X to 157 or 158 at step six. Integer X=125 is exactly 32 or 33 pixels left of the camera. In the former case the weapon survives at X=125.5 and moves to 133.5 on step seven. In the latter case step six schedules cleanup with state pair (4,1) and the next pass releases a stationary slot. Both cases use $06:B68C on step six. The test checks A widths at $8B09, $8B0D and $8B11 in both facing directions.",
+    "X2BusterControl.Step returns from the first ID-three flight setup before InBounds. This preserves a live, damaging shot in the X=158 fixture. Its next movement can bring it back into range. The controller also initializes a speed before launch while the first native visit leaves the old word untouched. Use the paired camera test separately from the existing in-bounds movie-state comparisons. The synthetic camera change isolates this branch. Its frequency during ordinary play and the timing of entity removal still need a stage replay.",
+    "The independent reflected and impact fixtures preserve both slot fractions. From their first respective dispatches counted as one, selector three retires on visit 15 and selector two on visit nine. The reflected wait ticks before tile submission and culling. The impact wait culls and submits tiles before the tick, so a new pending image may survive this visit. On impact visit seven +$17 bit seven is set with no queue increment. The ID-one comparison has already cleared that bit and queued 16 bytes. The test resets queue cursors between visits and makes no device-side timing claim."
+  ],
+  "blocks": [
+    {
+      "at": "018AC7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing outer dispatch establishes the five phase words.",
+      "notes": {
+        "018AC9": "Call one handler through the byte offset at +$01.",
+        "018ACC": "No common tile call after this return."
+      }
+    },
+    {
+      "at": "018AFE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six resumes active dispatch.",
+      "notes": {
+        "018AFE": "Resume routine two.",
+        "018B02": "Clear the receiver gate without resetting the nested phase.",
+        "018B06": "Preparation returns with word A and flight with byte A."
+      }
+    },
+    {
+      "at": "018B09",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Preparation return shown with word A. Flight uses byte A at the same long calls.",
+      "notes": {
+        "018B09": "Run the tile service before culling. Its PHP and PLP preserve the incoming width.",
+        "018B0D": "Cull and submit. Both visible and rejected paths return byte A."
+      }
+    },
+    {
+      "at": "018B11",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Active visibility gate and hitbox tail.",
+      "notes": {
+        "018B13": "Nonzero bypasses cleanup setup.",
+        "018B17": "Select routine eight.",
+        "018B1B": "Select immediate release on the following visit.",
+        "018B1D": "Suppress receiver scans before leaving this update.",
+        "018B1F": "Refresh the descriptor even after a failed cull."
+      }
+    },
+    {
+      "at": "018B45",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Flight setup defers movement.",
+      "notes": {
+        "018B47": "A live substate moves immediately.",
+        "018B4B": "Re-enable receiver checks.",
+        "018B52": "Use +$11 bit six to choose the sign.",
+        "018B59": "Store eight pixels per update in 8.8.",
+        "018B5F": "Select pose one and leave its timer unconsumed.",
+        "018B63": "Return to $8B09 without moving."
+      }
+    },
+    {
+      "at": "018B64",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Later flight updates.",
+      "notes": {
+        "018B64": "Integrate signed horizontal velocity only.",
+        "018B68": "Tick before returning to tile processing."
+      }
+    },
+    {
+      "at": "018B6D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Impact state table.",
+      "notes": {
+        "018B6F": "Offsets zero, two and four select setup, wait and release."
+      }
+    },
+    {
+      "at": "018B78",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Impact setup.",
+      "notes": {
+        "018B78": "Copy integer contact coordinates to the slot.",
+        "018B84": "Increment the receiver gate.",
+        "018B8A": "Submit at the contact point.",
+        "018B90": "Start impact selector two.",
+        "018B94": "Process that selector before returning."
+      }
+    },
+    {
+      "at": "018B99",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Impact wait.",
+      "notes": {
+        "018B9B": "A negative marker schedules cleanup.",
+        "018BA1": "Submit before the tile update.",
+        "018BA5": "Consume the old pending pose.",
+        "018BA9": "Advance last, possibly leaving a new pending pose."
+      }
+    },
+    {
+      "at": "018BAE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release both counters.",
+      "notes": {
+        "018BAE": "Decrement the total.",
+        "018BB1": "Decrement the charged counter.",
+        "018BB4": "Clear the slot header and return with no tile call."
+      }
+    },
+    {
+      "at": "018BB9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reflection processes tiles before culling.",
+      "notes": {
+        "018BBB": "Dispatch the reflected burst.",
+        "018BBE": "Consume pending pose changes.",
+        "018BC2": "Submit the resulting record."
+      }
+    },
+    {
+      "at": "018BCB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reflected burst setup.",
+      "notes": {
+        "018BCB": "Retain fractional bytes while copying the integer contact.",
+        "018BD9": "Advance to state two.",
+        "018BDB": "Increment the receiver gate.",
+        "018BDF": "Start selector three."
+      }
+    },
+    {
+      "at": "018BE4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reflection marker exit.",
+      "notes": {
+        "018BE6": "A nonnegative record advances normally.",
+        "018BEA": "Switch to routine eight.",
+        "018BEE": "State four releases directly on the next visit."
+      }
+    },
+    {
+      "at": "018BF1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reflection wait.",
+      "notes": {
+        "018BF1": "Advance before the common reflected tile and display calls."
+      }
+    },
+    {
+      "at": "018BF6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Four-byte descriptor selection.",
+      "notes": {
+        "018BF6": "Widen A and clear carry.",
+        "018BFA": "Keep only the low nibble of the flags.",
+        "018BFF": "Add four times that index to $06:B688.",
+        "018C02": "Publish the box after the culling decision.",
+        "018C04": "Return in byte mode."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Routine, nested state and setup latch.",
+      "refs": [
+        "018AC7",
+        "018B00",
+        "018B04",
+        "018B17",
+        "018B1B",
+        "018B45",
+        "018B49"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, changed on flight updates after setup.",
+      "refs": [
+        "018B64",
+        "018B7C",
+        "018BCF"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the contact with fraction preserved.",
+      "refs": [
+        "018B80",
+        "018BD3"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Result of display culling, tested even at launch.",
+      "refs": [
+        "018B0D",
+        "018B11"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven marks the end, low nibble selects the box.",
+      "refs": [
+        "018B99",
+        "018BE4",
+        "018BF8",
+        "018BFA"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Tile request bit sampled before the impact animation tick.",
+      "refs": [
+        "018B09",
+        "018BA5",
+        "018BA9"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, first installed during launch.",
+      "refs": [
+        "018B59",
+        "018B64"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Display-independent DBR-relative descriptor pointer.",
+      "refs": [
+        "018BFF",
+        "018C02"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver gate. A failed cull sets four.",
+      "refs": [
+        "018B02",
+        "018B1D",
+        "018B4B",
+        "018B84",
+        "018BDB"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Integer X and Y captured by the contact handler.",
+      "refs": [
+        "018B7A",
+        "018B7E",
+        "018BCD",
+        "018BD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Total shot count.",
+      "refs": [
+        "018BAE",
+        "018BB4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Shared charged-shot count.",
+      "refs": [
+        "018BB1",
+        "018BB4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "018ACD",
+      "width": 2,
+      "bank": "01",
+      "target": "018AD7",
+      "use": "018AC9",
+      "meaning": "Setup."
+    },
+    {
+      "at": "018ACF",
+      "width": 2,
+      "bank": "01",
+      "target": "018B04",
+      "use": "018AC9",
+      "meaning": "Active."
+    },
+    {
+      "at": "018AD1",
+      "width": 2,
+      "bank": "01",
+      "target": "018BB9",
+      "use": "018AC9",
+      "meaning": "Reflection."
+    },
+    {
+      "at": "018AD3",
+      "width": 2,
+      "bank": "01",
+      "target": "018AFE",
+      "use": "018AC9",
+      "meaning": "Resume after lethal contact."
+    },
+    {
+      "at": "018AD5",
+      "width": 2,
+      "bank": "01",
+      "target": "018B6D",
+      "use": "018AC9",
+      "meaning": "Impact or release."
+    },
+    {
+      "at": "018B22",
+      "width": 2,
+      "bank": "01",
+      "target": "018B26",
+      "use": "018B06",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "018B24",
+      "width": 2,
+      "bank": "01",
+      "target": "018B45",
+      "use": "018B06",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "018B72",
+      "width": 2,
+      "bank": "01",
+      "target": "018B78",
+      "use": "018B6F",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "018B74",
+      "width": 2,
+      "bank": "01",
+      "target": "018B99",
+      "use": "018B6F",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "018B76",
+      "width": 2,
+      "bank": "01",
+      "target": "018BAE",
+      "use": "018B6F",
+      "meaning": "Release."
+    },
+    {
+      "at": "018BC7",
+      "width": 2,
+      "bank": "01",
+      "target": "018BCB",
+      "use": "018BBB",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "018BC9",
+      "width": 2,
+      "bank": "01",
+      "target": "018BE4",
+      "use": "018BBB",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "018C00",
+      "width": 2,
+      "bank": "06",
+      "target": "06B688",
+      "use": "018BFF",
+      "meaning": "Add four times that index to $06:B688."
+    },
+    {
+      "at": "018B0A",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018B09",
+      "meaning": "Run the tile service before culling. Its PHP and PLP preserve the incoming width."
+    },
+    {
+      "at": "018B0E",
+      "width": 3,
+      "target": "00D859",
+      "use": "018B0D",
+      "meaning": "Cull and submit. Both visible and rejected paths return byte A."
+    },
+    {
+      "at": "018B20",
+      "width": 2,
+      "bank": "01",
+      "target": "018BF6",
+      "use": "018B1F",
+      "meaning": "Refresh the descriptor even after a failed cull."
+    },
+    {
+      "at": "018B60",
+      "width": 3,
+      "target": "08C690",
+      "use": "018B5F",
+      "meaning": "Select pose one and leave its timer unconsumed."
+    },
+    {
+      "at": "018B65",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "018B64",
+      "meaning": "Integrate signed horizontal velocity only."
+    },
+    {
+      "at": "018B69",
+      "width": 3,
+      "target": "08C673",
+      "use": "018B68",
+      "meaning": "Tick before returning to tile processing."
+    },
+    {
+      "at": "018B8B",
+      "width": 3,
+      "target": "00D859",
+      "use": "018B8A",
+      "meaning": "Submit at the contact point."
+    },
+    {
+      "at": "018B91",
+      "width": 3,
+      "target": "08C690",
+      "use": "018B90",
+      "meaning": "Start impact selector two."
+    },
+    {
+      "at": "018B95",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018B94",
+      "meaning": "Process that selector before returning."
+    },
+    {
+      "at": "018BA2",
+      "width": 3,
+      "target": "00D859",
+      "use": "018BA1",
+      "meaning": "Submit before the tile update."
+    },
+    {
+      "at": "018BA6",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018BA5",
+      "meaning": "Consume the old pending pose."
+    },
+    {
+      "at": "018BAA",
+      "width": 3,
+      "target": "08C673",
+      "use": "018BA9",
+      "meaning": "Advance last, possibly leaving a new pending pose."
+    },
+    {
+      "at": "018BB5",
+      "width": 3,
+      "target": "00DB67",
+      "use": "018BB4",
+      "meaning": "Clear the slot header and return with no tile call."
+    },
+    {
+      "at": "018BBF",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018BBE",
+      "meaning": "Consume pending pose changes."
+    },
+    {
+      "at": "018BC3",
+      "width": 3,
+      "target": "00D859",
+      "use": "018BC2",
+      "meaning": "Submit the resulting record."
+    },
+    {
+      "at": "018BE0",
+      "width": 3,
+      "target": "08C690",
+      "use": "018BDF",
+      "meaning": "Start selector three."
+    },
+    {
+      "at": "018BF2",
+      "width": 3,
+      "target": "08C673",
+      "use": "018BF1",
+      "meaning": "Advance before the common reflected tile and display calls."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "title": "D-Rex, the stage 0B controller and its linked enemy",
-  "summary": "X1 USA 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $0B is package 11. Row 88 matches the D-Rex inventory at (4576,640) with type 3, ID $62, subtype zero and flags four. The controller replaces those coordinates, runs two setup waits and tries to allocate a separate enemy $61. The current record and the new record point to one another. Main phase two dispatches seven actions until the linked record reports substate $10. The original $85A2BB stream contains 89 events. Record 88 is the last, at $85A565 in group $8F. The packed X word $91E0 contains X $11E0 and flags four. Its Y word is $0280. ID $61 has no direct type 3 placement in the supplied X1 inventory. The partner uses six rows of sixteen action choices and three rows of repeat choices. In uninterrupted selection the sixth choice must be action $0C. Its repeat table allows one to three initial projectile requests, with a separate follow-up per successful continuing projectile.",
+  "summary": "X1 USA 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage $0B is package 11. Row 88 matches the D-Rex inventory at (4576,640) with type 3, ID $62, subtype zero and flags four. The controller replaces those coordinates, runs two setup waits and tries to allocate a separate enemy $61. The current record and the new record point to one another. Main phase two dispatches seven actions until the linked record reports substate $10. The original $85A2BB stream contains 89 events. Record 88 is the last, at $85A565 in group $8F. The packed X word $91E0 contains X $11E0 and flags four. Its Y word is $0280. ID $61 has no direct type 3 placement in the supplied X1 inventory. The partner uses six rows of sixteen action choices and three rows of repeat choices. In uninterrupted selection the sixth choice must be action $0C. Its repeat table allows one to three initial projectile requests, with a separate follow-up per successful continuing projectile. The $88:BF48 controller at file $043F48 runs on t0. In the controlled room both background requests finish in 34 scans. The linked target can take a fatal hit while the HUD pointer still refers to this owner.",
   "sources": [
     "docs/bosses/X1.md",
     "EnemyExtractor/RomImage.cs",
@@ -9,15 +9,19 @@
     "XSharp/Engine/Entities/Enemies/Bosses/DRex/DRex.cs",
     "docs/levels/entity-proximity-activation.md",
     "MegaEDXCore/MegaEDX/MMXCore.cs",
-    "XSharp/Engine/BaseEngine.cs"
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x1_fortress_victory.py",
+    "docs/parity/native-code/x1/x1-actor-61.md",
+    "docs/parity/native-code/x1/x1-actor-5d.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md"
   ],
   "gaps": [
-    "The package and dispatch establish a placement and a handler. Camera admission, actual child slot availability and the duration of external waits were not observed. A failed allocation bypasses +$35 initialization and this caller still enters the active phase. Slot contents and consequences on that path need a trace.",
+    "The controlled admission tests the full pool with inert occupied headers. There is no retry after the sole allocation. A zero pointer reads scratch byte $0002. A stale pointer also follows its raw +$02 value. Neither control establishes the contents during actual play or an observed erroneous defeat.",
     "The catalog supplies the D-Rex name for $62. BaseEngine.AddDRex creates a DRex, registers its defeat event and assigns Boss. The reviewed DRex.cs is an empty FortressBoss subclass. Those paths do not establish either native controller, the paired allocation or its synchronization in XSharp.",
     "The normal controller uses a byte accumulator and index at dispatch. Program-bank words and long operands are checked separately. The data tables at $86D5B3 and $86D613 assume the usual data bank $86. Counts of selector values describe table entries, without assuming a distribution of random states.",
     "The fixed-point attack begins by clearing $1F40. The reviewed code clears $1F41 later, at the start of the final rise. The owner checks for a nonzero level, with no edge test. Establish the prior byte and update order before assuming the same wait on repeated attacks.",
-    "Damage is conditional on weapon status, overlap and active flags. The 30-byte row boundaries use the next distinct relative offset in this revision. No weapon-name mapping or observed hit count is inferred. The +$34 gates, carry tests and output calls do not establish rendered frames.",
-    "Each background rise takes one setup visit and sixteen movement visits if it keeps control of Y. That gives 17 service visits per request. Skipped passes or other writers can change the number of controller or display updates."
+    "The launch controls demonstrate one damage from a centered pellet, a 48-pixel miss, and an early hit while the HUD still refers to the parent. The row bounds use the next distinct relative offset. Other weapons and visual timing remain unverified.",
+    "Visits run from $80:D267, D=0 before the walkers, M8/X8 and DBR $86. The stage 11 fixture seeds the four matching camera limits, uses player +$64=4 to isolate terrain and starts at clock zero. It runs the background updates in order and observes only selector bytes at the CPU command worker. Interrupts, live camera entry, queued work and screen time remain outside the count."
   ],
   "id": "x1-actor-62",
   "game": "X1",
@@ -86,6 +90,7 @@
       "x": 8,
       "role": "Advance only after the first request is idle.",
       "notes": {
+        "88BFB4": "The first rise starts at Y=408 on t0 and returns to 152 on t16. The owner tests this result on t17.",
         "88BFB7": "A nonzero global byte defers work.",
         "88BFBF": "Replace the low and high bytes of the previous $02D2 with $03D2.",
         "88BFC7": "Issue the next request and return."
@@ -98,6 +103,7 @@
       "x": 8,
       "role": "Finish setup once the same gate clears again.",
       "notes": {
+        "88BFCC": "The second rise ends at Y=152 on t33, allowing the single allocation on t34.",
         "88BFCF": "The busy path shares the preceding RTL.",
         "88BFD3": "Select main phase two, reset its substate and set bit one.",
         "88BFE3": "Increment the global byte after the two local services."
@@ -110,7 +116,8 @@
       "x": 8,
       "role": "Active phase precondition.",
       "notes": {
-        "88BFEA": "Nonzero continues the action dispatch. Zero sets phase four and clears the substate."
+        "88BFEA": "Nonzero continues the action dispatch. Zero sets phase four and clears the substate.",
+        "88BFEC": "The scan probes show the switch on t247 with the child later, t246 with the child earlier."
       }
     },
     {
@@ -179,7 +186,8 @@
       "notes": {
         "88C2B5": "Test the global low five bits each visit.",
         "88C2C1": "The 255th decrement selects substate four. The final call still builds the same request.",
-        "88C2CC": "Write the four scratch words -32, -16, 63 and 31, followed by byte seven."
+        "88C2CC": "Write the four scratch words -32, -16, 63 and 31, followed by byte seven.",
+        "88C2E8": "The two 255-visit burst streams overlap on t297..543. Each admitted attempt consumes three random draws before capacity is checked."
       }
     },
     {
@@ -190,7 +198,8 @@
       "role": "Gate final release.",
       "notes": {
         "88C2EF": "Remain in substate four while the stage byte is zero.",
-        "88C2F3": "Replace the entire register with $15 before the release jump."
+        "88C2F3": "Replace the entire register with $15 before the release jump.",
+        "88C2F6": "At t737 the parent exits. The child supplies the stage and player handoff on t798 and retires on the next regular scan."
       }
     },
     {
@@ -222,7 +231,7 @@
       "notes": {
         "88C314": "Failure skips both pointer stores. The caller continues setup.",
         "88C31B": "Publish ID $61 with a nonzero status.",
-        "88C31E": "Store the child address as a word in this record.",
+        "88C31E": "Store the child address as a word in this record. A later child initializes on t34. With $62 in the second slot and $61 first, initialization waits until t35.",
         "88C323": "TDC supplied the reciprocal pointer. Only integer X and Y follow."
       }
     },
@@ -234,6 +243,7 @@
       "role": "Inspect the linked substate.",
       "notes": {
         "88C3A8": "Load the raw sixteen-bit link.",
+        "88C3AA": "A failed allocation with a zero link makes this read $0002. Writing $10 there in isolation selects defeat even though no $61 exists.",
         "88C3AD": "Compare the linked +$02 byte to $10. SEP narrows the index without changing Z."
       }
     },
@@ -381,7 +391,7 @@
       "role": "Begin the health fill.",
       "notes": {
         "88C0D7": "Zero the health byte.",
-        "88C0DC": "Publish this slot address at $1F0E.",
+        "88C0DC": "Publish this slot address at $1F0E. The owner remains the gauge source on t245, before the late child substitution at $88:B866.",
         "88C0E7": "Bit seven suppresses the early service throughout filling."
       }
     },

@@ -1,0 +1,552 @@
+{
+  "id": "x1-shared-84a038",
+  "game": "X1",
+  "title": "Arm Parts award, forced input and delayed action $40 release",
+  "summary": "X1 USA v1.0, $84:A038 at headerless file offset $022038. The stage-nine award path calls this player setter only when bit one of $1F99 is clear at the end of the actor's delay. Action $40 then replaces held input with +$8C before each player dispatch. Substate two sets bit six in +$8C after that input merge, not before it. Offset four services pending shot requests for 59 visits before releasing the scene. This connects the conditional reward in x1-actor-66 to x1-service-819588 and x1-shared-819fd7.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-66.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-shared-819fd7.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-service-81942b.md",
+    "docs/parity/native-code/x1/x1-service-819536.md",
+    "docs/parity/native-code/x1/x1-buster-charge.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "XSharp/Engine/Players/X1ArmorCapsuleAcquisitionControl.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "88D672",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $66 phase $0E, DBR $86, M8/X8.",
+      "notes": {
+        "88D674": "Substate dispatcher."
+      }
+    },
+    {
+      "at": "88D78C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offset ten in x1-actor-66.",
+      "notes": {
+        "88D78E": "Negative marker admits the countdown.",
+        "88D792": "Advance to offset twelve.",
+        "88D798": "Command $F6 with Y three.",
+        "88D79E": "Seed 60 before allocation.",
+        "88D7A0": "Attempt an auxiliary $42 effect. Failure does not cancel the timer."
+      }
+    },
+    {
+      "at": "88D7A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal.",
+      "notes": {
+        "88D7A6": "Stall while negative.",
+        "88D7AD": "Write one to both scene bytes before ticking."
+      }
+    },
+    {
+      "at": "88D7B5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve. Recheck ownership on expiry.",
+      "notes": {
+        "88D7B5": "Predecrement.",
+        "88D7BC": "Arm Parts bit.",
+        "88D7C0": "Already owned. Clear the action, its substate and player +$6E.",
+        "88D7C4": "Release both scene bytes now."
+      }
+    },
+    {
+      "at": "88D7CC",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Grant and common finish.",
+      "notes": {
+        "88D7CE": "Set ownership without changing other equipment bits.",
+        "88D7D1": "Increment the arms slot active byte. No saturation.",
+        "88D7DA": "Clear the phase and two slot parameters.",
+        "88D7DF": "Standard family.",
+        "88D7E2": "Request action $40. Keep both scene bytes for the player handler to release.",
+        "88D7E8": "Retire actor.",
+        "88D7EC": "Command $1A.",
+        "88D7F2": "Overwrite A=$03 without loading Y.",
+        "88D7F4": "Command $F5 with inherited Y.",
+        "88D7FA": "Encounter three.",
+        "88D7FF": "Checkpoint two."
+      }
+    },
+    {
+      "at": "849FFE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate release.",
+      "notes": {
+        "849FFE": "Clear action.",
+        "84A004": "Also clear player +$6E."
+      }
+    },
+    {
+      "at": "84A038",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $40 by long call. M8/X8 with actor D and DBR $86. PBR changes for this call, D and DBR do not.",
+      "notes": {
+        "84A038": "A low = $40. N and Z clear. C, V, hidden B and both indices are unchanged on RTL.",
+        "84A03A": "Absolute player action.",
+        "84A03D": "Clear substate. Leave player +$6E unchanged."
+      }
+    },
+    {
+      "at": "818154",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Input merge from x1-shared-819fd7 with player D=$0BA8.",
+      "notes": {
+        "81815A": "Discard the normal held high byte only for $40.",
+        "81815E": "OR the previous forced byte into held input."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player D=$0BA8 after common preparation. M8/X8, DBR $86.",
+      "notes": {
+        "81829E": "Even byte offset in the player action table."
+      }
+    },
+    {
+      "at": "818FB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player substate dispatcher.",
+      "notes": {
+        "818FB6": "Byte offset in program bank $81."
+      }
+    },
+    {
+      "at": "818FBF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Player visit one.",
+      "notes": {
+        "818FC1": "Select offset two.",
+        "818FC5": "Clear +$6E after +$30. +$8C is untouched here.",
+        "818FCC": "Standard family word $A597.",
+        "818FD2": "200 subsequent visits at offset two.",
+        "818FD4": "Choose group zero or $18 using helmet bit zero and reset three armor record phases.",
+        "818FD9": "Start selector $22."
+      }
+    },
+    {
+      "at": "818FDE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player visits 2 through 201.",
+      "notes": {
+        "818FDE": "Predecrement. The nonzero route has no pose tick.",
+        "818FE4": "Select offset four.",
+        "818FE8": "Delay 60.",
+        "818FEA": "Clear the entire forced input byte on visit 201, after the merge."
+      }
+    },
+    {
+      "at": "818FED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pending.",
+      "notes": {
+        "818FEF": "OR in Shot bit six. No immediate second input merge."
+      }
+    },
+    {
+      "at": "818FF2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Player visits 202 through 261.",
+      "notes": {
+        "818FF2": "Decrement before considering the pending shot.",
+        "818FF6": "Release both scene bytes.",
+        "818FFC": "Request idle without firing or ticking on the final visit."
+      }
+    },
+    {
+      "at": "818FFF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal offset four.",
+      "notes": {
+        "818FFF": "Only a nonzero pending request calls the direct-pose helper.",
+        "819005": "Use base zero. A failed quota check still clears +$59.",
+        "81900A": "Tick or resume selector $22 according to +$50."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Actor phase $0E substate.",
+      "refs": [
+        "88D672",
+        "88D792"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Actor's own 60-update countdown.",
+      "refs": [
+        "88D79E",
+        "88D7B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Equipment. Arm Parts bit one.",
+      "refs": [
+        "88D7B9",
+        "88D7CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Scene gate. Cleared immediately for prior ownership, otherwise by action $40.",
+      "refs": [
+        "88D7AD",
+        "88D7C4",
+        "818FF6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Companion scene gate.",
+      "refs": [
+        "88D7AA",
+        "88D7C7",
+        "818FF9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C38",
+      "size": 2,
+      "meaning": "Arms slot occupancy and phase.",
+      "refs": [
+        "88D7D1",
+        "88D7DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C42",
+      "size": 2,
+      "meaning": "Arms slot parameters cleared on grant.",
+      "refs": [
+        "88D7D4",
+        "88D7D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C48",
+      "size": 1,
+      "meaning": "Arms family byte.",
+      "refs": [
+        "88D7DF",
+        "818FD4"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substate.",
+      "refs": [
+        "84A03A",
+        "84A03D",
+        "818154",
+        "81829C",
+        "818FB4",
+        "818FC1",
+        "818FE4"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Protection input cleared on setup.",
+      "refs": [
+        "818FC3"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Standard-family word.",
+      "refs": [
+        "818FCC"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held high byte.",
+      "refs": [
+        "81815A",
+        "81815E"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Pending shot request.",
+      "refs": [
+        "818FFF",
+        "819005"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Cleared by direct release or action setup.",
+      "refs": [
+        "84A004",
+        "818FC5"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Countdown. 200 then 60.",
+      "refs": [
+        "818FD2",
+        "818FDE",
+        "818FE8",
+        "818FF2"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$8C",
+      "size": 1,
+      "meaning": "Held override. Bit six added by offset two.",
+      "refs": [
+        "81815C",
+        "818FEA",
+        "818FEF"
+      ]
+    },
+    {
+      "base": "Group $00 at $AF:A210",
+      "offset": "+$0044",
+      "size": 2,
+      "meaning": "Selector $22. Add the word to the group base for $AF:A378. Initial duration 80, marker $00 and image $00.",
+      "refs": [
+        "818FD9"
+      ]
+    },
+    {
+      "base": "Group $18 at $AF:A210",
+      "offset": "+$0044",
+      "size": 2,
+      "meaning": "Selector $22. Add the word to the group base for $AF:A378. Initial duration 80, marker $00 and image $00.",
+      "refs": [
+        "818FD9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182E1",
+      "width": 2,
+      "bank": "81",
+      "target": "818FB4",
+      "use": "81829E",
+      "meaning": "Player action $40."
+    },
+    {
+      "at": "818FB9",
+      "width": 2,
+      "bank": "81",
+      "target": "818FBF",
+      "use": "818FB6",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "818FBB",
+      "width": 2,
+      "bank": "81",
+      "target": "818FDE",
+      "use": "818FB6",
+      "meaning": "Offset $02. Force Shot."
+    },
+    {
+      "at": "818FBD",
+      "width": 2,
+      "bank": "81",
+      "target": "818FF2",
+      "use": "818FB6",
+      "meaning": "Offset $04. Release and service pending requests."
+    },
+    {
+      "at": "88D681",
+      "width": 2,
+      "bank": "88",
+      "target": "88D78C",
+      "use": "88D674",
+      "meaning": "Offset ten."
+    },
+    {
+      "at": "88D683",
+      "width": 2,
+      "bank": "88",
+      "target": "88D7B5",
+      "use": "88D674",
+      "meaning": "Offset twelve."
+    },
+    {
+      "at": "88D799",
+      "width": 3,
+      "target": "80887F",
+      "use": "88D798",
+      "meaning": "Command $F6 with Y three."
+    },
+    {
+      "at": "88D7A1",
+      "width": 2,
+      "bank": "88",
+      "target": "88D827",
+      "use": "88D7A0",
+      "meaning": "Attempt an auxiliary $42 effect. Failure does not cancel the timer."
+    },
+    {
+      "at": "88D7B1",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88D7B0",
+      "meaning": "Pose advance."
+    },
+    {
+      "at": "88D7C1",
+      "width": 3,
+      "target": "849FFE",
+      "use": "88D7C0",
+      "meaning": "Already owned. Clear the action, its substate and player +$6E."
+    },
+    {
+      "at": "88D7E3",
+      "width": 3,
+      "target": "84A038",
+      "use": "88D7E2",
+      "meaning": "Request action $40. Keep both scene bytes for the player handler to release."
+    },
+    {
+      "at": "88D7ED",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88D7EC",
+      "meaning": "Command $1A."
+    },
+    {
+      "at": "88D7F5",
+      "width": 3,
+      "target": "80887F",
+      "use": "88D7F4",
+      "meaning": "Command $F5 with inherited Y."
+    },
+    {
+      "at": "818FD5",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818FD4",
+      "meaning": "Choose group zero or $18 using helmet bit zero and reset three armor record phases."
+    },
+    {
+      "at": "818FDA",
+      "width": 3,
+      "target": "848F07",
+      "use": "818FD9",
+      "meaning": "Start selector $22."
+    },
+    {
+      "at": "818FFD",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818FFC",
+      "meaning": "Request idle without firing or ticking on the final visit."
+    },
+    {
+      "at": "819006",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "819005",
+      "meaning": "Use base zero. A failed quota check still clears +$59."
+    },
+    {
+      "at": "81900B",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "81900A",
+      "meaning": "Tick or resume selector $22 according to +$50."
+    },
+    {
+      "at": "AFA000",
+      "width": 3,
+      "target": "AFA210",
+      "use": "818FD9",
+      "meaning": "Group $00. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA048",
+      "width": 3,
+      "target": "AFA210",
+      "use": "818FD9",
+      "meaning": "Group $18. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Toggle ownership after arming but before the actor's final countdown visit. An existing arm skips $40 and clears both scene bytes immediately. On a grant with +$8C initially zero, held Shot appears at the input merge on player visits 3 through 201 inclusive. Visit 202 sees zero again. A request denied on 260 is consumed, but a new one on 261 survives the idle transition.",
+    "BaseEngine.AddVile forwards the position without the subtype, and Vile.cs supplies no local grant controller. The acquisition and walkout timers in X1ArmorCapsuleAcquisitionControl describe ordinary capsules. They do not describe this action's 200-visit override followed by a 60-visit release.",
+    "The probes separate input merge and action dispatch and inject pending requests. Record the full charge path with its admission gates, initial +$8C and the real interleaving of actor and player updates before predicting a projectile or exact transition frame. No X2 or X3 reward timing is asserted."
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "id": "x1-shared-83b6d2",
+  "game": "X1",
+  "title": "Armored Armadillo, volley admission, muzzle effect and failed shot cost",
+  "summary": "X1 USA v1.0, $83:B6D2 at headerless file offset $01B6D2. A fresh nonzero positive control decrements the volley count before testing the hostile projectile pool. Only a successful projectile request can request a muzzle effect, and the CPU command follows both allocation paths. The threat test runs even if the final turn already selected waiting. The count table extends the script evidence in x1-service-83b9c8.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-83b3c7.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/test_x1_armadillo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B2E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $14 active dispatch in x1-armored-armadillo. D at the boss, DBR $86, binary mode and M8/X8. The selected action returns to the weapon response pass.",
+      "notes": {
+        "83B2E8": "Even byte offset.",
+        "83B2EA": "Action 2."
+      }
+    },
+    {
+      "at": "83B69D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Volley dispatch.",
+      "notes": {
+        "83B69D": "Even substate byte.",
+        "83B69F": "Call paths for setup, active fire and guard."
+      }
+    },
+    {
+      "at": "83B6AC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count lookup after setting the active substate. Existing x1-service-83b9c8 maps request six to body selector 12 or exposed selector five.",
+      "notes": {
+        "83B6AC": "Draw the number of attempts.",
+        "83B6B0": "Mask to 16 entries.",
+        "83B6B3": "Index the count table.",
+        "83B6B6": "Store three, four or five attempts.",
+        "83B6BA": "Initialize the volley pose."
+      }
+    },
+    {
+      "at": "83B6BE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 at the pose latch. The allocator returns X16 on both exits.",
+      "notes": {
+        "83B6BE": "Advance the pose once.",
+        "83B6C4": "Old marker without a new image skips to the threat scan.",
+        "83B6C8": "Clear the pending bit.",
+        "83B6CC": "A negative control is the turn marker.",
+        "83B6CE": "Zero sends no shot.",
+        "83B6D0": "Spend one attempted shot.",
+        "83B6D2": "Search eight $40-byte hostile projectile slots starting at $1428.",
+        "83B6D6": "Failure skips both slot initializations."
+      }
+    },
+    {
+      "at": "83B6D8",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Success, M8/X16.",
+      "notes": {
+        "83B6D8": "Activate the projectile.",
+        "83B6DD": "Hostile selector four.",
+        "83B6E0": "Parameter zero chooses straight motion.",
+        "83B6E5": "Copy only facing.",
+        "83B6EB": "Move facing into carry.",
+        "83B6F1": "Right gives +15. Left gives -15.",
+        "83B6F9": "Store integer X while keeping the old slot fraction.",
+        "83B6FF": "Fourteen pixels above the boss.",
+        "83B702": "Preserve the old Y fraction too.",
+        "83B705": "Search the separate $1928 effect pool, returning M8/X16."
+      }
+    },
+    {
+      "at": "83B709",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The effect is optional and anchored on the boss.",
+      "notes": {
+        "83B709": "No effect leaves the projectile intact.",
+        "83B710": "Effect type $10.",
+        "83B715": "Parameter $0F.",
+        "83B71A": "Copy all attributes, unlike the projectile.",
+        "83B721": "Copy integer boss X.",
+        "83B726": "Copy integer boss Y."
+      }
+    },
+    {
+      "at": "83B729",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Success enters M16/X16 and either failure M8/X16.",
+      "notes": {
+        "83B729": "Restore both byte widths.",
+        "83B72D": "Queue command $33 even with no projectile.",
+        "83B731": "Continue into the existing threat scan."
+      }
+    },
+    {
+      "at": "80D4FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The later hostile sweep uses a separate directory. D now selects a projectile.",
+      "notes": {
+        "80D4FD": "Doubled type four selects the bridge at $80:F808."
+      }
+    },
+    {
+      "at": "80F808",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile bridge.",
+      "notes": {
+        "80F808": "Initialize and move immediately, as reviewed in x1-service-83b9c8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "83B2E8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Volley substate.",
+      "refs": [
+        "83B69D"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer boss X.",
+      "refs": [
+        "83B6F7",
+        "83B71F"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer boss Y.",
+      "refs": [
+        "83B6FC",
+        "83B724"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Control byte.",
+      "refs": [
+        "83B6CA"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes including direction bit six.",
+      "refs": [
+        "83B6E3",
+        "83B718"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending image marker.",
+      "refs": [
+        "83B6C2",
+        "83B6C8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Requests left.",
+      "refs": [
+        "83B6B6",
+        "83B6D0"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy.",
+      "refs": [
+        "83B6D8"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B6F9"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83B702"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type four.",
+      "refs": [
+        "83B6DD"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero.",
+      "refs": [
+        "83B6E0"
+      ]
+    },
+    {
+      "base": "X = hostile projectile",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction bit only.",
+      "refs": [
+        "83B6E7"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Effect occupancy.",
+      "refs": [
+        "83B70B"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B721"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83B726"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $10.",
+      "refs": [
+        "83B710"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $0F.",
+      "refs": [
+        "83B715"
+      ]
+    },
+    {
+      "base": "X = effect",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "All boss attributes.",
+      "refs": [
+        "83B71A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B3DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83B69D",
+      "use": "83B2EA",
+      "meaning": "Combat action 2."
+    },
+    {
+      "at": "83B6AD",
+      "width": 3,
+      "target": "849086",
+      "use": "83B6AC",
+      "meaning": "Draw the number of attempts."
+    },
+    {
+      "at": "83B6BB",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B6BA",
+      "meaning": "Initialize the volley pose."
+    },
+    {
+      "at": "83B6BF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B6BE",
+      "meaning": "Advance the pose once."
+    },
+    {
+      "at": "83B6D3",
+      "width": 3,
+      "target": "828358",
+      "use": "83B6D2",
+      "meaning": "Search eight $40-byte hostile projectile slots starting at $1428."
+    },
+    {
+      "at": "83B706",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83B705",
+      "meaning": "Search the separate $1928 effect pool, returning M8/X16."
+    },
+    {
+      "at": "83B72E",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B72D",
+      "meaning": "Queue command $33 even with no projectile."
+    },
+    {
+      "at": "80F809",
+      "width": 3,
+      "target": "83B93B",
+      "use": "80F808",
+      "meaning": "Initialize and move immediately, as reviewed in x1-service-83b9c8."
+    },
+    {
+      "at": "83B6A2",
+      "width": 2,
+      "bank": "83",
+      "target": "83B6A8",
+      "use": "83B69F",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83B6A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83B6BE",
+      "use": "83B69F",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "83B6A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83B75C",
+      "use": "83B69F",
+      "meaning": "Offset $04. Guard."
+    },
+    {
+      "at": "80F79B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F808",
+      "use": "80D4FD",
+      "meaning": "Straight and radial shots use the same bridge."
+    }
+  ],
+  "gaps": [
+    "Regression case. With count roll three and no available hostile slots, both armor variants request at ages 24, 64 and 104, then turn at 28, 68 and 108. No effect lookup runs. All three commands remain. A valid new threat on age 108 with guard draw four overrides the selection of waiting and enters volley guard with zero attempts and 30 ticks.",
+    "From (128,112), a rightward shot is at (143,98) before its own first pass and (146,98) after it. The leftward positions are (113,98) and (110,98). Fractions 91 and 123 survive. The effect uses (128,112) independently of direction. Filling its pool leaves the projectile and command unchanged.",
+    "ArmoredArmadilloControl.Fire clamps the admitted count separately from Fired. Armadillo.CheckWeapons plays the cue on Fired and ArmadilloShot.Fire attempts the effect after reservation. Those source paths match the order. The probe invokes the projectile bridge explicitly, without establishing the live managed first-update frame or the duration of the effect."
+  ],
+  "dataReads": [
+    {
+      "at": "86C970",
+      "use": "83B6B3",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Attempts per volley. Sequence 4, 5, 4, 3 repeats except the last entry gives five."
+    }
+  ]
+}

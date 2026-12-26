@@ -1,0 +1,214 @@
+{
+  "id": "x2-shared-03ec25",
+  "title": "Type $10 offset $16 follows a record through a stored low-memory pointer",
+  "game": "X2",
+  "summary": "Entry `$03:EC25` at file offset `$01EC25` in the unheadered image. For the four armor effects created at $00:ABD6 the initial type $10 pass at $03:EAC3 uses parameters $2E through $31. Its next pass dispatches offset $16 via a bank-$03 word table to $EC25. D is the effect record, DBR=$06, M8/X8. A zero +$03 copies integer coordinates from the low-memory pointer at +$0C and advances once before a draw attempt. A nonzero byte removes the record immediately. The live animation flags can already be negative when this handler follows the pointer. The separate offset-zero handler would retire on that sign.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-shared-00c4ec.md",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/PlayerArmorGraphics.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "A full nibble yields four active effects. After setup each parameter is cleared and the four selectors are 1, 2, 4, 3. The pointers are $2F:D4F1, D4F6, D500 and D4FB. The regression moves the parent from (128,127) to (144,125) and checks all four records after one more pass. Setting only the first +$03 to one triggers $00:DB5C on its next visit.",
+    "The same initialization code maps the two later launches from $AA5C to selectors 5 or 6, then 7. Those use offset zero. The metadata receipt covers precisely seven rows at $06:E8A7..E8C2, four bytes each. No global end of this descriptor table is implied.",
+    "RenderNativePlayerArmor composites named layers for ordinary player poses. This update follows an arbitrary low-memory parent supplied in the slot, with a separate lifetime and no local validity check. Confirm release ownership and the actual OAM order before connecting ordinary player rendering to this scene."
+  ],
+  "blocks": [
+    {
+      "at": "03EAC9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the type $10 descriptor lookup to identify the input records.",
+      "notes": {
+        "03EAC9": "Read the byte parameter before consuming it.",
+        "03EACB": "Clear the original parameter.",
+        "03EACF": "Y is four times the parameter in byte mode.",
+        "03EAD0": "First byte of each row is the resource index."
+      }
+    },
+    {
+      "at": "03EAF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Read remaining fields in reverse order.",
+      "notes": {
+        "03EAF2": "Draw group four for the armor effects.",
+        "03EAF7": "All seven reviewed rows select sheet $9D.",
+        "03EAFC": "Animation selector comes from the third byte.",
+        "03EAFF": "Start the selected animation on the first visit."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing byte-offset dispatch.",
+      "notes": {
+        "03EB03": "The two callers select zero or $16.",
+        "03EB05": "Word pointers in program bank $03."
+      }
+    },
+    {
+      "at": "03EC25",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Follow both coordinates before drawing.",
+      "notes": {
+        "03EC25": "Check the local release byte before touching the parent.",
+        "03EC27": "Any nonzero value goes directly to removal.",
+        "03EC29": "Both register widths become sixteen.",
+        "03EC2B": "Read the stored parent pointer.",
+        "03EC2D": "Copy X via DBR plus parent offset five.",
+        "03EC32": "Copy Y via offset eight.",
+        "03EC37": "Restore byte modes.",
+        "03EC39": "Advance once without testing the previous sign.",
+        "03EC3D": "Use the tighter draw window and return long."
+      }
+    },
+    {
+      "at": "03EC41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate retirement.",
+      "notes": {
+        "03EC41": "Clear through the common helper, skipping both the parent read and advancement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descriptor ordinal consumed by the initialization pass.",
+      "refs": [
+        "03EAC9",
+        "03EACB"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Byte selector then release byte.",
+      "refs": [
+        "03EB03",
+        "03EC25"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent base. $0D18 for the scene armor records.",
+      "refs": [
+        "03EC2B"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied without a fraction.",
+      "refs": [
+        "03EC2D",
+        "03EC30"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied without a fraction.",
+      "refs": [
+        "03EC32",
+        "03EC35"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw group selected by the fourth descriptor byte.",
+      "refs": [
+        "03EAF2",
+        "03EAF5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03EB1E",
+      "width": 2,
+      "bank": "03",
+      "target": "03EC25",
+      "use": "03EB05",
+      "meaning": "Byte offset $16, parent-following effect."
+    },
+    {
+      "at": "03EB08",
+      "width": 2,
+      "bank": "03",
+      "target": "03EB28",
+      "use": "03EB05",
+      "meaning": "Offset zero tests the prior marker before advancement."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "Start the selected animation on the first visit."
+    },
+    {
+      "at": "03EC3A",
+      "width": 3,
+      "target": "08C673",
+      "use": "03EC39",
+      "meaning": "Advance once without testing the previous sign."
+    },
+    {
+      "at": "03EC3E",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EC3D",
+      "meaning": "Use the tighter draw window and return long."
+    },
+    {
+      "at": "03EC42",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EC41",
+      "meaning": "Clear through the common helper, skipping both the parent read and advancement."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E7EF",
+      "uses": [
+        "03EAD0",
+        "03EAF7",
+        "03EAFC",
+        "03EAF2"
+      ],
+      "count": 7,
+      "stride": 4,
+      "firstIndex": 184,
+      "meaning": "Seven type $10 descriptors indexed with Y=$B8,$BC,...,$D0. Fields are resource, sheet, selector and draw group."
+    }
+  ]
+}

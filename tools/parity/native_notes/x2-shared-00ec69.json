@@ -1,0 +1,283 @@
+{
+  "id": "x2-shared-00ec69",
+  "title": "Options binding labels select the highest set bit or a ninth fallback",
+  "game": "X2",
+  "summary": "Entry `$00:EC69` at file offset `$006C69` in the unheadered image. The two calls at $00:EA78 and $EBF7 append six rows with D=0, DBR=$06, M8/X8 and binary arithmetic. Each row reads one mask byte at $7E:FFC0 plus its ordinal. The shared entry at $00:ECCA (file $006CCA) shifts from bit seven until carry or eight attempts. The index is the number of leading zero bits from zero through eight. Six times this index selects a six-byte entry in bank $06. One short descriptor contains the six selected low bytes alternating with constant high byte $34. The display writer only identifies the first set bit, whereas the separate gameplay mapper tests the whole requested mask.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_scene_services.py",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp.Tests/GamepadSettingsTests.cs",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank00_options.py"
+  ],
+  "gaps": [
+    "Regression checks all 256 inputs, including multibit masks and zero. With an empty queue the six records occupy 96 bytes. The relocated short reader receives six lengths of twelve, at source offsets 4,20,36,52,68,84 from $0600. The CPU test checks the byte layout against the local image without recording the graphics payload.",
+    "Forcing the byte cursor to $F8 places the last eight bytes at $0700..0707 even though the published cursor becomes eight. Each absolute indexed store has a distinct base and only the final cursor update wraps. The observed normal redraw starts at zero. Live overlap with other queue producers is unconfirmed.",
+    "GamepadSettings accepts device buttons through 127 and renders a device-specific label through SettingsRows. The native screen has exactly eight nonempty display choices plus a fallback. A display label does not prove whether the gameplay mapper recognizes a multibit chord or how a host controller was bound."
+  ],
+  "blocks": [
+    {
+      "at": "00EC69",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 0.",
+      "notes": {
+        "00EC69": "Use M16 for the destination word.",
+        "00EC6E": "Stage VRAM word $0933.",
+        "00EC72": "Read the mask in M8.",
+        "00EC76": "Append one short row."
+      }
+    },
+    {
+      "at": "00EC79",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 1.",
+      "notes": {
+        "00EC79": "Use M16 for the destination word.",
+        "00EC7E": "Stage VRAM word $0953.",
+        "00EC82": "Read the mask in M8.",
+        "00EC86": "Append one short row."
+      }
+    },
+    {
+      "at": "00EC89",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 2.",
+      "notes": {
+        "00EC89": "Use M16 for the destination word.",
+        "00EC8E": "Stage VRAM word $0973.",
+        "00EC92": "Read the mask in M8.",
+        "00EC96": "Append one short row."
+      }
+    },
+    {
+      "at": "00EC99",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 3.",
+      "notes": {
+        "00EC99": "Use M16 for the destination word.",
+        "00EC9E": "Stage VRAM word $0993.",
+        "00ECA2": "Read the mask in M8.",
+        "00ECA6": "Append one short row."
+      }
+    },
+    {
+      "at": "00ECA9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 4.",
+      "notes": {
+        "00ECA9": "Use M16 for the destination word.",
+        "00ECAE": "Stage VRAM word $09B3.",
+        "00ECB2": "Read the mask in M8.",
+        "00ECB6": "Append one short row."
+      }
+    },
+    {
+      "at": "00ECB9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Binding row 5.",
+      "notes": {
+        "00ECB9": "Use M16 for the destination word.",
+        "00ECBE": "Stage VRAM word $09D3.",
+        "00ECC2": "Read the mask in M8.",
+        "00ECC6": "Append one short row."
+      }
+    },
+    {
+      "at": "00ECCA",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first high bit, expand six entries and advance the byte cursor.",
+      "notes": {
+        "00ECCA": "Y counts failed tests.",
+        "00ECCC": "Move the next high bit into carry.",
+        "00ECCD": "The first set bit wins.",
+        "00ECD0": "Zero reaches Y=8 after the eighth miss.",
+        "00ECD5": "Save the ordinal for multiplication by three.",
+        "00ECD9": "2i+i.",
+        "00ECDB": "Multiply by two for a six-byte stride.",
+        "00ECDD": "Use the old byte end throughout the append.",
+        "00ECE1": "Increment mode $90.",
+        "00ECE6": "Low byte of destination.",
+        "00ECEB": "High byte of destination.",
+        "00ECF0": "Twelve bytes follow.",
+        "00ECF3": "Six separate reads use the same index.",
+        "00ED11": "Last selected low byte.",
+        "00ED17": "Constant high byte for all six words.",
+        "00ED28": "Last indexed write precedes publication.",
+        "00ED2E": "Add sixteen to the old end with C cleared.",
+        "00ED30": "Store the wrapped byte. N/Z describe it and C reports carry out."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC0",
+      "size": 6,
+      "meaning": "One mask per assignment.",
+      "refs": [
+        "00EC72",
+        "00EC82",
+        "00EC92",
+        "00ECA2",
+        "00ECB2",
+        "00ECC2"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Destination starts at $0933, increasing by 32 per row.",
+      "refs": [
+        "00EC6E",
+        "00EC7E",
+        "00EC8E",
+        "00EC9E",
+        "00ECAE",
+        "00ECBE",
+        "00ECE4",
+        "00ECE9"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Leading-zero count used in the stride computation.",
+      "refs": [
+        "00ECD5",
+        "00ECD9"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Queue end read twice and published after the final write.",
+      "refs": [
+        "00ECDD",
+        "00ED2B",
+        "00ED30"
+      ]
+    },
+    {
+      "base": "Short queue",
+      "offset": "$0600+X",
+      "size": 4,
+      "meaning": "Increment mode, destination word and byte count.",
+      "refs": [
+        "00ECE1",
+        "00ECE6",
+        "00ECEB",
+        "00ECF0"
+      ]
+    },
+    {
+      "base": "Short queue",
+      "offset": "$0604+X",
+      "size": 12,
+      "meaning": "Six low bytes alternating with $34.",
+      "refs": [
+        "00ECF6",
+        "00ECFC",
+        "00ED02",
+        "00ED08",
+        "00ED0E",
+        "00ED14",
+        "00ED19",
+        "00ED28"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EC77",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00EC76",
+      "meaning": "Append one short row."
+    },
+    {
+      "at": "00EC87",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00EC86",
+      "meaning": "Append one short row."
+    },
+    {
+      "at": "00EC97",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00EC96",
+      "meaning": "Append one short row."
+    },
+    {
+      "at": "00ECA7",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00ECA6",
+      "meaning": "Append one short row."
+    },
+    {
+      "at": "00ECB7",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00ECB6",
+      "meaning": "Append one short row."
+    },
+    {
+      "at": "00ECC7",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECCA",
+      "use": "00ECC6",
+      "meaning": "Append one short row."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B43E",
+      "uses": [
+        "00ECF3",
+        "00ECF9",
+        "00ECFF",
+        "00ED05",
+        "00ED0B",
+        "00ED11"
+      ],
+      "count": 9,
+      "stride": 6,
+      "meaning": "One six-byte option label per leading-zero count including the empty-mask index eight."
+    }
+  ]
+}

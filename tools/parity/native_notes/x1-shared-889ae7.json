@@ -1,0 +1,380 @@
+{
+  "id": "x1-shared-889ae7",
+  "game": "X1",
+  "title": "Mine cart floor response, landing effect and rebound threshold",
+  "summary": "X1 USA v1.0, $88:9AE7 at headerless file offset $041AE7. A grounded descent offers one $10/$0A effect before requesting vertical camera shake. Neither request depends on the rebound threshold. A quarter of the negated stored speed selects the next substate. At -$0300 the cart bounces. At -$02FF it enters rail initialization with its old speed still in memory. A descent without floor contact integrates before limiting the stored speed.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f6a5-1b.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-shared-819e0e.md",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharp.Tests/MineCartMomentumTests.cs",
+    "tools/parity/native_notes/x1-shared-889aad.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "889818",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Cart $2B direct page, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "88981A": "Dispatch the previous response.",
+        "88981D": "Resolve terrain after the state."
+      }
+    },
+    {
+      "at": "8899BC",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Descent from x1-pool-f6a5-1b.",
+      "notes": {
+        "8899BC": "Side hit can change the primary phase. Continue this subroutine regardless.",
+        "8899BF": "Advance pose.",
+        "8899C7": "No bit two, integrate.",
+        "8899C9": "Attempt a landing effect.",
+        "8899CE": "Ask for vertical shake, duration eight, amplitude three, period one.",
+        "8899D4": "Stored upward 8.8 word.",
+        "8899D9": "Negate modulo 65536.",
+        "8899DB": "Two logical shifts give the unsigned quarter.",
+        "8899E1": "Use carry from the word compare despite M8.",
+        "8899E5": "Below $C0, set secondary two and clear the substep and airborne latch. No local velocity write."
+      }
+    },
+    {
+      "at": "8899EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Larger rebound.",
+      "notes": {
+        "8899EC": "Store low byte.",
+        "8899EF": "After XBA, high byte.",
+        "8899F3": "Select ascent."
+      }
+    },
+    {
+      "at": "8899F6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "No floor response.",
+      "notes": {
+        "8899F6": "Subtract acceleration, integrate and update fractions.",
+        "889A01": "Branch by sign of $FD00 minus current upward speed. This is a sign test without overflow correction.",
+        "889A03": "Clamp the stored speed only, after movement."
+      }
+    },
+    {
+      "at": "889AE7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect request.",
+      "notes": {
+        "889AE7": "Find the first small slot with zero first word."
+      }
+    },
+    {
+      "at": "889AEB",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator returns M8/X16.",
+      "notes": {
+        "889AEB": "Failure skips all stores.",
+        "889AF2": "Small $10.",
+        "889AF7": "Subtype $0A.",
+        "889AFC": "OR $30 into the direction mirror.",
+        "889B05": "Integer Y only.",
+        "889B0A": "Integer X only.",
+        "889B11": "Return M8/X8, D and DBR unchanged. Success N and Z reflect the X coordinate word. Failure low A one, C set, N and Z clear. A and X scratch."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child D, byte widths.",
+      "notes": {
+        "80F4A7": "Small $10 controller."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Small $10 setup as in x1-actor-64.",
+      "notes": {
+        "82EDA8": "Subtype ten selects byte offset 40.",
+        "82EDA9": "Resource $46.",
+        "82EDB5": "Retain bits four through six.",
+        "82EDC4": "Queue offset two.",
+        "82EDC9": "Group $43.",
+        "82EDCE": "Start selector two. No movement."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Next child visits.",
+      "notes": {
+        "82EDD4": "Assume clean secondary byte."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prior signed marker.",
+      "notes": {
+        "82EDE3": "Release before tick."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative marker.",
+      "notes": {
+        "82EDE7": "Advance.",
+        "82EDEF": "Subtype $0A takes the narrow path.",
+        "82EDF1": "Normal presentation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Descent six, rail two or ascent four.",
+      "refs": [
+        "889818",
+        "8899E5",
+        "8899E7",
+        "8899F3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Stored upward speed.",
+      "refs": [
+        "8899D4",
+        "8899EC",
+        "8899EF",
+        "8899FF",
+        "889A03"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous terrain response bits.",
+      "refs": [
+        "8899C3",
+        "8899C5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction bit six.",
+      "refs": [
+        "889AFA"
+      ]
+    },
+    {
+      "base": "Child X or D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "889B0A"
+      ]
+    },
+    {
+      "base": "Child X or D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "889B05"
+      ]
+    },
+    {
+      "base": "Child X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Small ID and subtype.",
+      "refs": [
+        "889AF2",
+        "889AF7",
+        "82EDA4"
+      ]
+    },
+    {
+      "base": "Child X or D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction and attribute bits.",
+      "refs": [
+        "889AFE",
+        "82EDB5"
+      ]
+    },
+    {
+      "base": "Group $43 at $AF:C166",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:C183. Initial duration 3, marker $00 and image $02.",
+      "refs": [
+        "82EDCE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "889891",
+      "width": 2,
+      "bank": "88",
+      "target": "8899BC",
+      "use": "88981A",
+      "meaning": "Descent."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Clean secondary zero."
+    },
+    {
+      "at": "88981E",
+      "width": 3,
+      "target": "8491BE",
+      "use": "88981D",
+      "meaning": "Resolve terrain after the state."
+    },
+    {
+      "at": "8899BD",
+      "width": 2,
+      "bank": "88",
+      "target": "889A67",
+      "use": "8899BC",
+      "meaning": "Side hit can change the primary phase. Continue this subroutine regardless."
+    },
+    {
+      "at": "8899C0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8899BF",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "8899CA",
+      "width": 2,
+      "bank": "88",
+      "target": "889AE7",
+      "use": "8899C9",
+      "meaning": "Attempt a landing effect."
+    },
+    {
+      "at": "8899CF",
+      "width": 3,
+      "target": "84A333",
+      "use": "8899CE",
+      "meaning": "Ask for vertical shake, duration eight, amplitude three, period one."
+    },
+    {
+      "at": "8899F7",
+      "width": 3,
+      "target": "828174",
+      "use": "8899F6",
+      "meaning": "Subtract acceleration, integrate and update fractions."
+    },
+    {
+      "at": "889AE8",
+      "width": 3,
+      "target": "8282D3",
+      "use": "889AE7",
+      "meaning": "Find the first small slot with zero first word."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Small $10 controller."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Start selector two. No movement."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Release before tick."
+    },
+    {
+      "at": "82EDE8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EDE7",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82EDF2",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82EDF1",
+      "meaning": "Normal presentation."
+    },
+    {
+      "at": "AFA0C9",
+      "width": 3,
+      "target": "AFC166",
+      "use": "82EDCE",
+      "meaning": "Group $43. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Compare $FD01 and $FD00 with floor bit set under both pool outcomes. Check the effect at the original integer position, leaving stale fractions. A clean child has presentation opportunities on visits 2..13 and releases on 14. With no floor, upward -768 and gravity 13 move the cart down 781 subpixels before the clamp restores -768.",
+    "MineCart.OnThink clamps vertical speed before MoveOnRail and uses the same $C0 threshold. The native integrated displacement can exceed the cap. The managed landing branch also resets vy on the smaller response and has no corresponding $10/$0A allocation or eight-visit shake in this method.",
+    "Injecting simultaneous side $34 and floor bits leaves primary four but replaces the zero crash substate with two or four. Establish whether the terrain producer can submit these bits together in the authored stage. Tests model prior responses and clean small secondary state, not a complete rail simulation. X1 only."
+  ],
+  "dataReads": [
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 40,
+      "count": 1,
+      "stride": 4,
+      "meaning": "DBR $86. Resource, group, selector and queue offset for subtype ten."
+    }
+  ]
+}

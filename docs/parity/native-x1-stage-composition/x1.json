@@ -1,0 +1,1305 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "scope": "CPU probes and conditional PPU projections",
+  "controlOrder": [
+    "TM",
+    "TS",
+    "CGWSEL",
+    "CGADSUB"
+  ],
+  "sources": {
+    "markers": [
+      {
+        "stage": "00",
+        "event": 0,
+        "family": 1,
+        "id": "19",
+        "x": 128,
+        "y": 368,
+        "address": "85:82E3",
+        "fileOffset": "0282E3"
+      },
+      {
+        "stage": "00",
+        "event": 53,
+        "family": 1,
+        "id": "19",
+        "x": 3688,
+        "y": 352,
+        "address": "85:8481",
+        "fileOffset": "028481"
+      },
+      {
+        "stage": "00",
+        "event": 86,
+        "family": 1,
+        "id": "19",
+        "x": 6768,
+        "y": 368,
+        "address": "85:8583",
+        "fileOffset": "028583"
+      },
+      {
+        "stage": "01",
+        "event": 1,
+        "family": 1,
+        "id": "27",
+        "x": 128,
+        "y": 352,
+        "address": "85:85B2",
+        "fileOffset": "0285B2"
+      },
+      {
+        "stage": "01",
+        "event": 2,
+        "family": 1,
+        "id": "19",
+        "x": 128,
+        "y": 432,
+        "address": "85:85B9",
+        "fileOffset": "0285B9"
+      },
+      {
+        "stage": "01",
+        "event": 28,
+        "family": 1,
+        "id": "27",
+        "x": 4128,
+        "y": 352,
+        "address": "85:8688",
+        "fileOffset": "028688"
+      },
+      {
+        "stage": "01",
+        "event": 29,
+        "family": 1,
+        "id": "19",
+        "x": 4160,
+        "y": 400,
+        "address": "85:8690",
+        "fileOffset": "028690"
+      },
+      {
+        "stage": "01",
+        "event": 63,
+        "family": 1,
+        "id": "19",
+        "x": 7296,
+        "y": 640,
+        "address": "85:879B",
+        "fileOffset": "02879B"
+      },
+      {
+        "stage": "06",
+        "event": 2,
+        "family": 2,
+        "id": "21",
+        "x": 304,
+        "y": 895,
+        "address": "85:94E4",
+        "fileOffset": "0294E4"
+      },
+      {
+        "stage": "06",
+        "event": 45,
+        "family": 2,
+        "id": "21",
+        "x": 3598,
+        "y": 939,
+        "address": "85:9631",
+        "fileOffset": "029631"
+      },
+      {
+        "stage": "06",
+        "event": 56,
+        "family": 2,
+        "id": "10",
+        "x": 4541,
+        "y": 1034,
+        "address": "85:9688",
+        "fileOffset": "029688"
+      },
+      {
+        "stage": "06",
+        "event": 58,
+        "family": 2,
+        "id": "10",
+        "x": 4631,
+        "y": 1002,
+        "address": "85:9698",
+        "fileOffset": "029698"
+      }
+    ],
+    "crossings": [
+      {
+        "stage": "02",
+        "event": 50,
+        "address": "85:8944",
+        "fileOffset": "028944",
+        "x": 5184,
+        "y": 384,
+        "visits": [
+          {
+            "playerX": 5183,
+            "action": null,
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          },
+          {
+            "playerX": 5184,
+            "action": "81:FA66",
+            "controls": [
+              "13",
+              "10",
+              "02",
+              "4B"
+            ]
+          },
+          {
+            "playerX": 5183,
+            "action": "81:FA7D",
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "02",
+        "event": 64,
+        "address": "85:89B4",
+        "fileOffset": "0289B4",
+        "x": 6976,
+        "y": 384,
+        "visits": [
+          {
+            "playerX": 6975,
+            "action": null,
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          },
+          {
+            "playerX": 6976,
+            "action": "81:FA7D",
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          },
+          {
+            "playerX": 6975,
+            "action": "81:FA66",
+            "controls": [
+              "13",
+              "10",
+              "02",
+              "4B"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "0B",
+        "event": 59,
+        "address": "85:A486",
+        "fileOffset": "02A486",
+        "x": 2816,
+        "y": 624,
+        "visits": [
+          {
+            "playerX": 2815,
+            "action": null,
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          },
+          {
+            "playerX": 2816,
+            "action": "81:FC3B",
+            "controls": [
+              "17",
+              "00",
+              "00",
+              "00"
+            ]
+          },
+          {
+            "playerX": 2815,
+            "action": "81:FC24",
+            "controls": [
+              "17",
+              "15",
+              "02",
+              "7F"
+            ]
+          }
+        ]
+      }
+    ],
+    "cameraLock": {
+      "stage": "0B",
+      "event": 42,
+      "address": "85:A400",
+      "fileOffset": "02A400",
+      "x": [
+        1664,
+        1712
+      ],
+      "y": [
+        656,
+        704
+      ],
+      "controls": [
+        "17",
+        "15",
+        "02",
+        "7F"
+      ]
+    }
+  },
+  "water": {
+    "marker": {
+      "address": "82:F033",
+      "fileOffset": "017033"
+    },
+    "controller": {
+      "address": "82:FCA9",
+      "fileOffset": "017CA9"
+    },
+    "camera": [
+      16,
+      287
+    ],
+    "initialBg3Y": 111,
+    "firstWet": 128,
+    "paletteBefore": "412B",
+    "wetColor": "5565",
+    "controls": [
+      "17",
+      "13",
+      "02",
+      "7F"
+    ],
+    "sweepCount": 513,
+    "heights": [
+      {
+        "cameraY": 0,
+        "bg3Y": 0,
+        "firstWet": null
+      },
+      {
+        "cameraY": 176,
+        "bg3Y": 0,
+        "firstWet": null
+      },
+      {
+        "cameraY": 191,
+        "bg3Y": 15,
+        "firstWet": null
+      },
+      {
+        "cameraY": 192,
+        "bg3Y": 16,
+        "firstWet": 223
+      },
+      {
+        "cameraY": 256,
+        "bg3Y": 80,
+        "firstWet": 159
+      },
+      {
+        "cameraY": 287,
+        "bg3Y": 111,
+        "firstWet": 128
+      },
+      {
+        "cameraY": 328,
+        "bg3Y": 152,
+        "firstWet": 87
+      },
+      {
+        "cameraY": 414,
+        "bg3Y": 238,
+        "firstWet": 1
+      },
+      {
+        "cameraY": 415,
+        "bg3Y": 239,
+        "firstWet": 0
+      },
+      {
+        "cameraY": 431,
+        "bg3Y": 255,
+        "firstWet": 0
+      },
+      {
+        "cameraY": 432,
+        "bg3Y": 256,
+        "firstWet": 0
+      },
+      {
+        "cameraY": 512,
+        "bg3Y": 256,
+        "firstWet": 0
+      }
+    ],
+    "cases": [
+      {
+        "camera": [
+          176,
+          256
+        ],
+        "player": [
+          200,
+          288
+        ],
+        "actor": {
+          "x": 128,
+          "y": 155,
+          "group": "2E",
+          "image": 5,
+          "raw17": "85",
+          "marker": "00",
+          "tick": 16,
+          "frame": "AF:BA17"
+        },
+        "oam": {
+          "index": 16,
+          "x": 119,
+          "y": 156,
+          "size": 8,
+          "tile": "72",
+          "attribute": "28",
+          "palette": 4,
+          "priority": 2
+        },
+        "firstWet": 159,
+        "samples": [
+          {
+            "x": 125,
+            "y": 158,
+            "local": [
+              6,
+              2
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "OBJ",
+            "projected": "20A5"
+          },
+          {
+            "x": 125,
+            "y": 159,
+            "local": [
+              6,
+              3
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "BG3",
+            "projected": "3905"
+          },
+          {
+            "x": 125,
+            "y": 160,
+            "local": [
+              6,
+              4
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "BG3",
+            "projected": "3905"
+          }
+        ]
+      },
+      {
+        "camera": [
+          176,
+          287
+        ],
+        "player": [
+          200,
+          319
+        ],
+        "actor": {
+          "x": 128,
+          "y": 124,
+          "group": "2E",
+          "image": 5,
+          "raw17": "85",
+          "marker": "00",
+          "tick": 16,
+          "frame": "AF:BA17"
+        },
+        "oam": {
+          "index": 16,
+          "x": 119,
+          "y": 125,
+          "size": 8,
+          "tile": "72",
+          "attribute": "28",
+          "palette": 4,
+          "priority": 2
+        },
+        "firstWet": 128,
+        "samples": [
+          {
+            "x": 125,
+            "y": 127,
+            "local": [
+              6,
+              2
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "OBJ",
+            "projected": "20A5"
+          },
+          {
+            "x": 125,
+            "y": 128,
+            "local": [
+              6,
+              3
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "BG3",
+            "projected": "3905"
+          },
+          {
+            "x": 125,
+            "y": 129,
+            "local": [
+              6,
+              4
+            ],
+            "resource": "2C",
+            "tileWord": "6720",
+            "index": 15,
+            "cgram": "CF",
+            "bgr555": "20A5",
+            "main": "BG3",
+            "projected": "3905"
+          }
+        ]
+      },
+      {
+        "camera": [
+          176,
+          328
+        ],
+        "player": [
+          200,
+          360
+        ],
+        "actor": {
+          "x": 128,
+          "y": 83,
+          "group": "2E",
+          "image": 5,
+          "raw17": "85",
+          "marker": "00",
+          "tick": 16,
+          "frame": "AF:BA17"
+        },
+        "oam": {
+          "index": 0,
+          "x": 8,
+          "y": 80,
+          "size": 16,
+          "tile": "86",
+          "attribute": "34",
+          "palette": 2,
+          "priority": 3
+        },
+        "firstWet": 87,
+        "samples": [
+          {
+            "x": 10,
+            "y": 86,
+            "local": [
+              2,
+              6
+            ],
+            "resource": "0A",
+            "tileWord": "6860",
+            "index": 1,
+            "cgram": "A1",
+            "bgr555": "7FFF",
+            "main": "OBJ",
+            "projected": "7FFF"
+          },
+          {
+            "x": 10,
+            "y": 87,
+            "local": [
+              2,
+              7
+            ],
+            "resource": "0A",
+            "tileWord": "6860",
+            "index": 1,
+            "cgram": "A1",
+            "bgr555": "7FFF",
+            "main": "BG3",
+            "projected": "6AB2"
+          }
+        ]
+      }
+    ]
+  },
+  "lighting": {
+    "producer": {
+      "address": "87:FDC7",
+      "fileOffset": "03FDC7"
+    },
+    "effect": {
+      "address": "87:F5FF",
+      "fileOffset": "03F5FF"
+    },
+    "actor": {
+      "address": "87:A45F",
+      "fileOffset": "03A45F"
+    },
+    "publisher": {
+      "address": "80:83D9",
+      "fileOffset": "0003D9"
+    },
+    "left": {
+      "camera": [
+        1303,
+        512
+      ],
+      "player": [
+        1431,
+        544
+      ],
+      "event": 2,
+      "actors": [
+        24
+      ],
+      "sampleLine": 56,
+      "sequence": [
+        {
+          "visit": 1,
+          "actors": [
+            {
+              "x": 223,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9B7",
+              "phase": 2,
+              "direction": 0,
+              "owner": "40",
+              "vertex": 247
+            }
+          ],
+          "calls": [
+            "87:A6A1"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "00",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a32fa84c231cc97a6c583a50280576ebb2ef8a4927547d4433a85a0cf3d7fc89"
+            }
+          ]
+        },
+        {
+          "visit": 2,
+          "actors": [
+            {
+              "x": 217,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 2,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 0,
+              "owner": "40",
+              "vertex": 247
+            }
+          ],
+          "calls": [
+            "87:A740"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a32fa84c231cc97a6c583a50280576ebb2ef8a4927547d4433a85a0cf3d7fc89"
+            }
+          ]
+        },
+        {
+          "visit": 3,
+          "actors": [
+            {
+              "x": 211,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 1,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 0,
+              "owner": "40",
+              "vertex": 235
+            }
+          ],
+          "calls": [
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a32fa84c231cc97a6c583a50280576ebb2ef8a4927547d4433a85a0cf3d7fc89"
+            }
+          ]
+        },
+        {
+          "visit": 4,
+          "actors": [
+            {
+              "x": 205,
+              "y": 56,
+              "group": "56",
+              "image": 1,
+              "raw17": "81",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9BA",
+              "phase": 4,
+              "direction": 0,
+              "owner": "40",
+              "vertex": 229
+            }
+          ],
+          "calls": [
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                229,
+                255
+              ],
+              "sha256": "e90f8a70856c548a73778bd532418dad801850037fd36c7c9842e19f98d5b003"
+            }
+          ]
+        }
+      ],
+      "samples": {
+        "oam": {
+          "index": 16,
+          "x": 207,
+          "y": 47,
+          "size": 16,
+          "tile": "00",
+          "attribute": "29",
+          "palette": 4,
+          "priority": 2
+        },
+        "obj": {
+          "x": 219,
+          "y": 56,
+          "local": [
+            12,
+            9
+          ],
+          "resource": "55",
+          "tileWord": "7110",
+          "index": 12,
+          "cgram": "CC",
+          "bgr555": "737C",
+          "projected": "737C"
+        },
+        "backdrop": [
+          {
+            "x": 234,
+            "y": 56,
+            "bgr555": "0C40",
+            "projected": "0000"
+          },
+          {
+            "x": 235,
+            "y": 56,
+            "bgr555": "0C40",
+            "projected": "0C40"
+          }
+        ]
+      }
+    },
+    "right": {
+      "camera": [
+        1494,
+        512
+      ],
+      "player": [
+        1622,
+        544
+      ],
+      "event": 2,
+      "actors": [
+        24
+      ],
+      "sampleLine": 56,
+      "sequence": [
+        {
+          "visit": 1,
+          "actors": [
+            {
+              "x": 32,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9B7",
+              "phase": 2,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 264
+            }
+          ],
+          "calls": [
+            "87:A6A1"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "00",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                0,
+                20
+              ],
+              "sha256": "c63759d017b9e1d3112697b4f8829db2de8496c0b0144ee5e1cc74cc6f01bc9d"
+            }
+          ]
+        },
+        {
+          "visit": 2,
+          "actors": [
+            {
+              "x": 38,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 2,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 264
+            }
+          ],
+          "calls": [
+            "87:A740"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                0,
+                20
+              ],
+              "sha256": "c63759d017b9e1d3112697b4f8829db2de8496c0b0144ee5e1cc74cc6f01bc9d"
+            }
+          ]
+        },
+        {
+          "visit": 3,
+          "actors": [
+            {
+              "x": 44,
+              "y": 56,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 1,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 276
+            }
+          ],
+          "calls": [
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                0,
+                20
+              ],
+              "sha256": "c63759d017b9e1d3112697b4f8829db2de8496c0b0144ee5e1cc74cc6f01bc9d"
+            }
+          ]
+        },
+        {
+          "visit": 4,
+          "actors": [
+            {
+              "x": 50,
+              "y": 56,
+              "group": "56",
+              "image": 1,
+              "raw17": "81",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9BA",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 282
+            }
+          ],
+          "calls": [
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "C0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 32,
+              "last": 80,
+              "sample": [
+                0,
+                26
+              ],
+              "sha256": "4a5d34b4adb27fc3be51905bc6478e19ef4279f238f2f99cd24ccb3d8b866b74"
+            }
+          ]
+        }
+      ],
+      "samples": {}
+    },
+    "pair": {
+      "camera": [
+        6585,
+        768
+      ],
+      "player": [
+        6713,
+        800
+      ],
+      "event": 45,
+      "actors": [
+        86,
+        87
+      ],
+      "sampleLine": 110,
+      "sequence": [
+        {
+          "visit": 1,
+          "actors": [
+            {
+              "x": 52,
+              "y": 110,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9B7",
+              "phase": 2,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 284
+            },
+            {
+              "x": 223,
+              "y": 112,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9B7",
+              "phase": 2,
+              "direction": 0,
+              "owner": "80",
+              "vertex": 247
+            }
+          ],
+          "calls": [
+            "87:A6A1",
+            "87:A6A1"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "00",
+            "AF"
+          ],
+          "hdma": "F0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 86,
+              "last": 134,
+              "sample": [
+                0,
+                40
+              ],
+              "sha256": "2b871fd4914d8deb3ad36fe3bbe7861b526f71275bd4f419704518d209ed0a9d"
+            },
+            {
+              "source": "7F:D5FA",
+              "rows": 49,
+              "first": 88,
+              "last": 136,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a00504433901ca6743ec6b52a10e2ce5fb51eda45a1db85bd1b7219f487e2995"
+            }
+          ]
+        },
+        {
+          "visit": 2,
+          "actors": [
+            {
+              "x": 58,
+              "y": 110,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 2,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 284
+            },
+            {
+              "x": 217,
+              "y": 112,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 2,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 0,
+              "owner": "80",
+              "vertex": 247
+            }
+          ],
+          "calls": [
+            "87:A740",
+            "87:A740"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "F0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 88,
+              "last": 136,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a00504433901ca6743ec6b52a10e2ce5fb51eda45a1db85bd1b7219f487e2995"
+            },
+            {
+              "source": "7F:D7F8",
+              "rows": 49,
+              "first": 88,
+              "last": 136,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a00504433901ca6743ec6b52a10e2ce5fb51eda45a1db85bd1b7219f487e2995"
+            }
+          ]
+        },
+        {
+          "visit": 3,
+          "actors": [
+            {
+              "x": 64,
+              "y": 110,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 1,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 296
+            },
+            {
+              "x": 211,
+              "y": 112,
+              "group": "56",
+              "image": 0,
+              "raw17": "80",
+              "marker": "00",
+              "tick": 1,
+              "frame": "AF:C9B7",
+              "phase": 4,
+              "direction": 0,
+              "owner": "80",
+              "vertex": 235
+            }
+          ],
+          "calls": [
+            "87:A74D",
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "F0",
+          "edges": [
+            {
+              "source": "7F:D1FE",
+              "rows": 49,
+              "first": 86,
+              "last": 134,
+              "sample": [
+                0,
+                40
+              ],
+              "sha256": "2b871fd4914d8deb3ad36fe3bbe7861b526f71275bd4f419704518d209ed0a9d"
+            },
+            {
+              "source": "7F:D5FA",
+              "rows": 49,
+              "first": 88,
+              "last": 136,
+              "sample": [
+                235,
+                255
+              ],
+              "sha256": "a00504433901ca6743ec6b52a10e2ce5fb51eda45a1db85bd1b7219f487e2995"
+            }
+          ]
+        },
+        {
+          "visit": 4,
+          "actors": [
+            {
+              "x": 70,
+              "y": 110,
+              "group": "56",
+              "image": 1,
+              "raw17": "81",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9BA",
+              "phase": 4,
+              "direction": 1,
+              "owner": "40",
+              "vertex": 302
+            },
+            {
+              "x": 205,
+              "y": 112,
+              "group": "56",
+              "image": 1,
+              "raw17": "81",
+              "marker": "00",
+              "tick": 3,
+              "frame": "AF:C9BA",
+              "phase": 4,
+              "direction": 0,
+              "owner": "80",
+              "vertex": 229
+            }
+          ],
+          "calls": [
+            "87:A74D",
+            "87:A74D"
+          ],
+          "controls": [
+            "17",
+            "00",
+            "20",
+            "AF"
+          ],
+          "hdma": "F0",
+          "edges": [
+            {
+              "source": "7F:D3FC",
+              "rows": 49,
+              "first": 86,
+              "last": 134,
+              "sample": [
+                0,
+                46
+              ],
+              "sha256": "ad3eb554e9c5809f203817003ebfedb3d32f9f29f9883ea3cd69dfe64949076b"
+            },
+            {
+              "source": "7F:D7F8",
+              "rows": 49,
+              "first": 88,
+              "last": 136,
+              "sample": [
+                229,
+                255
+              ],
+              "sha256": "7f13e177f4ef00402e3ed339a69b5a86c4513c9f16cf5fb08786632988d35471"
+            }
+          ]
+        }
+      ],
+      "samples": {}
+    }
+  }
+}

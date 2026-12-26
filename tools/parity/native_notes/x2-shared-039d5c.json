@@ -1,0 +1,230 @@
+{
+  "id": "x2-shared-039d5c",
+  "title": "Rideroid G fist contact descriptors, equality edges and body restoration",
+  "game": "X2",
+  "summary": "Entry `$03:9D5C` at file offset `$019D5C` in the unheadered image. X2 USA type 3 ID $2F with D at the pilot, DBR=$06, M8, X8 and binary arithmetic. Punch, AirPunch and DashPunch call this secondary contact check before advancing their scripts. Bit 6 of the current flags enables a short-lived four-damage descriptor at $06:CDA8 plus ((flags & $30) >> 2). The signed center offset mirrors with facing. The routine tests player contact and then writes the fixed body pointer $CD9E and contact power three, even after a miss or an inhibited check.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-21.md",
+    "docs/parity/native-code/x2/x2-shared-038128.md",
+    "docs/parity/native-code/x2/x2-shared-038634.md",
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGAnimation.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-18.md",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharpShared/Math/Fixed/Interval.cs",
+    "tools/parity/test_x2_bank03_rideroid.py"
+  ],
+  "gaps": [
+    "fist_overlap_samples sets the pilot at (100,100), player HP 16, standing descriptor $06:A153 with (0,−1,6,14) and both actor directions. For flags $40, $50 and $60 the bank-$06 rows hold (−6,4,9,7), (−35,4,9,7) and (−37,4,13,7). The test sweeps both axes and all corners in 534 cases. A hit requires |dx − side × reach| ≤ 15 for reaches 6 and 35 or ≤ 19 for reach 37, and |dy − 5| ≤ 21. Offsets are relative to the pilot origin. The carry from $08:D902 and $08:D949 accepts equality even though INC follows each subtraction.",
+    "With the first descriptor and right facing, player offsets (21,5) and (22,5) give a hit and a miss. On the hit, $0A7B=$8E precedes $09FF=12 then $8C and the command at $03:9D7C. A preexisting $0A62=1 skips the overlap call. An inactive marker preserves the initial body power two. Ground Punch uses the three rows for 3, 3 and 6 visits, then six visits without a fist before selecting Pause on visit 19. The possible fourth offset is outside this observed script.",
+    "RideroidGMotion.ShowFist selects the same reaches. RideroidG.UpdateController builds a box of width twice the radius and height 14. Box.IsOverlaping uses the default left and top inclusive, right and bottom exclusive sides. The equality cases distinguish that policy from the native test at integral positions. Results concern the isolated fist only, before the ordinary body pass, movement in airborne or dashing actions and any later player tick."
+  ],
+  "blocks": [
+    {
+      "at": "03984B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active pilot dispatch anchoring the action words.",
+      "notes": {
+        "03984B": "Read the even action offset.",
+        "03984D": "Call its bank $03 handler. Body submission follows at $03:9850 even if the handler just selected another action."
+      }
+    },
+    {
+      "at": "0399FF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ground Punch entry and end check.",
+      "notes": {
+        "0399FF": "Test the phase latch.",
+        "039A07": "Install pose two on first entry.",
+        "039A0D": "Nonnegative marker permits a contact test.",
+        "039A11": "Completion selects Pause."
+      }
+    },
+    {
+      "at": "039A14",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground Punch call site.",
+      "notes": {
+        "039A14": "Test fist contact first.",
+        "039A17": "Advance pose two after the test."
+      }
+    },
+    {
+      "at": "039B14",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "AirPunch call site.",
+      "notes": {
+        "039B14": "Test the same fist before the arc step."
+      }
+    },
+    {
+      "at": "039BB0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "DashPunch call site.",
+      "notes": {
+        "039BB0": "Test the fist before horizontal movement."
+      }
+    },
+    {
+      "at": "039D5C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional descriptor swap and unconditional restoration for an active marker.",
+      "notes": {
+        "039D5C": "BIT copies the pose bit into V.",
+        "039D5E": "Inactive returns with all body fields intact.",
+        "039D60": "Clear carry and widen A.",
+        "039D64": "Isolate bits 4 and 5.",
+        "039D68": "The second shift leaves carry clear and a byte offset divisible by four.",
+        "039D69": "Add the base of the bank-$06 descriptor sequence.",
+        "039D6C": "Install the temporary contact pointer.",
+        "039D72": "Assign power four before checking the player.",
+        "039D74": "Use the ordinary contact gate and inclusive box routine.",
+        "039D78": "A zero result skips the command.",
+        "039D7C": "Queue command $34 on a successful contact.",
+        "039D82": "Restore the low byte of the fixed body descriptor.",
+        "039D86": "Restore the high byte.",
+        "039D8A": "Set power three even after a miss."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Ground Punch entry latch.",
+      "refs": [
+        "0399FF",
+        "039A03"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Animation flags, bit 7 end, bit 6 fist and bits 4 and 5 row.",
+      "refs": [
+        "039A0B",
+        "039D5C",
+        "039D62",
+        "039D64"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$20",
+      "size": 2,
+      "meaning": "Bank-$06 collision descriptor pointer.",
+      "refs": [
+        "039D6C",
+        "039D82",
+        "039D86"
+      ]
+    },
+    {
+      "base": "Type 3 ID $2F",
+      "offset": "$26",
+      "size": 1,
+      "meaning": "Four for the fist, three afterward.",
+      "refs": [
+        "039D72",
+        "039D8A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0398C7",
+      "width": 2,
+      "bank": "03",
+      "target": "0399FF",
+      "use": "03984D",
+      "meaning": "Action $08 at $03:99FF."
+    },
+    {
+      "at": "039D6A",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDA8",
+      "use": "039D69",
+      "meaning": "Immediate bank-$06 fist descriptor base before marker indexing."
+    },
+    {
+      "at": "039A08",
+      "width": 3,
+      "target": "08C690",
+      "use": "039A07",
+      "meaning": "Install pose two on first entry."
+    },
+    {
+      "at": "039A12",
+      "width": 2,
+      "bank": "03",
+      "target": "039E2E",
+      "use": "039A11",
+      "meaning": "Completion selects Pause."
+    },
+    {
+      "at": "039A15",
+      "width": 2,
+      "bank": "03",
+      "target": "039D5C",
+      "use": "039A14",
+      "meaning": "Test fist contact first."
+    },
+    {
+      "at": "039A18",
+      "width": 3,
+      "target": "08C673",
+      "use": "039A17",
+      "meaning": "Advance pose two after the test."
+    },
+    {
+      "at": "039B15",
+      "width": 2,
+      "bank": "03",
+      "target": "039D5C",
+      "use": "039B14",
+      "meaning": "Test the same fist before the arc step."
+    },
+    {
+      "at": "039BB1",
+      "width": 2,
+      "bank": "03",
+      "target": "039D5C",
+      "use": "039BB0",
+      "meaning": "Test the fist before horizontal movement."
+    },
+    {
+      "at": "039D75",
+      "width": 3,
+      "target": "08D752",
+      "use": "039D74",
+      "meaning": "Use the ordinary contact gate and inclusive box routine."
+    },
+    {
+      "at": "039D7D",
+      "width": 3,
+      "target": "00851E",
+      "use": "039D7C",
+      "meaning": "Queue command $34 on a successful contact."
+    }
+  ]
+}

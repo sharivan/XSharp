@@ -1,0 +1,275 @@
+{
+  "id": "x2-shared-00f418",
+  "title": "Sixteen stage-end display slots and the shared selector override",
+  "game": "X2",
+  "summary": "Entry `$00:F418` at file offset `$007418` in the unheadered image. The active branch at $00:EF56 calls this long service with D=0, byte A and indexes, DBR=$06 and binary arithmetic. It saves P and D and walks $1818 through $19F8 in steps of 32, even if every +$00 byte is zero. The local call reloads an animation and tests camera admission for each slot. A zero +$01 enables first-use initialization. A nonzero $1E99 selects a common override. Normal cells reuse the local choices produced by $00:F013. The outer return restores D and status, leaves full B:A=$1A18 and does not save X or Y. Narrowing indexes can discard their high bytes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharp/Engine/Entities/HUD/X1PasswordHUD.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "X1IntroPassword creates twelve X1PasswordSlotHUD entities for the first title. The X2 call visits sixteen fixed cells in ascending order, reassigns the animation each pass and shares the ordinary object queues. A cached X1 figure with a running per-slot clock would miss this reassignment.",
+    "With cleared priority bytes and origin zero the probe observes sixteen pointers in ascending order through $0740. Seed the count at 31 to verify that only the first post fits while all sixteen selectors are still reloaded. Test all eight local choices at all positions, then use a hooked override to check call arguments without dereferencing an artificial selector.",
+    "The grid coordinates and posts were checked before hardware rendering. The writer of $1E99 and its valid override range need further traces. No local bounds check protects stale indices in a slot with +$01 already set."
+  ],
+  "blocks": [
+    {
+      "at": "00F418",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Full slot scan with a temporary direct page.",
+      "notes": {
+        "00F418": "Save original status, including operand widths.",
+        "00F419": "Save caller D once for the whole scan.",
+        "00F41C": "Select the first 32-byte record.",
+        "00F420": "Each local visit begins with byte A, X and Y.",
+        "00F422": "Initialize when needed, select the figure and attempt a queue post.",
+        "00F427": "The callee leaves D on the current record.",
+        "00F428": "Ignore carry from the admission path.",
+        "00F42C": "Compare the next address against the exclusive end.",
+        "00F42F": "The unsigned branch runs exactly sixteen times through $F422.",
+        "00F432": "Restore status after PLD so the address comparison and restored D do not determine final flags."
+      }
+    },
+    {
+      "at": "00F433",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active controller.",
+      "notes": {
+        "00F433": "RTL next reaches the caller of the two fixed controls at $00:EF5A."
+      }
+    },
+    {
+      "at": "00F434",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "First-use cell setup.",
+      "notes": {
+        "00F434": "Only +$01 gates initialization. +$00 is not tested.",
+        "00F438": "Change zero to one.",
+        "00F43A": "Clear +$18.",
+        "00F43E": "Assign sheet $55 before requesting the animation.",
+        "00F444": "Find the byte offset within the first sixteen slots.",
+        "00F44B": "Five right shifts divide the word by 32.",
+        "00F44E": "Store the logical index as a byte.",
+        "00F452": "Begin with zero complete groups of four."
+      }
+    },
+    {
+      "at": "00F454",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Row and column arithmetic, then the override path.",
+      "notes": {
+        "00F454": "Accumulate one row after each successful subtraction.",
+        "00F459": "C set means four more cells fit.",
+        "00F45C": "Undo the final underflow. X gets the column from zero through three.",
+        "00F45F": "Select the X coordinate in bank six.",
+        "00F464": "Zero-extend to a word.",
+        "00F468": "Select the Y coordinate using the row.",
+        "00F46D": "The high coordinate byte is cleared. +$07 still holds the row.",
+        "00F46F": "Every visit tests the global override byte.",
+        "00F476": "Any nonzero override forces attribute $38.",
+        "00F478": "Take the selector directly from $1E98.",
+        "00F47B": "Skip both normal lookups."
+      }
+    },
+    {
+      "at": "00F47D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the local choice and issue both services in order.",
+      "notes": {
+        "00F47D": "Reuse +$0B on later visits.",
+        "00F47F": "Read scene offset $0C plus the logical cell.",
+        "00F482": "Use absolute scratch at zero despite the slot D.",
+        "00F48B": "Add eight times the logical index to the choice in byte arithmetic.",
+        "00F48F": "Resolve the per-position selector.",
+        "00F493": "The selector also indexes an attribute table.",
+        "00F498": "Post the merged attribute to the current record.",
+        "00F49A": "Pass the selector in low A.",
+        "00F49B": "Assign the animation immediately, including the initial timer.",
+        "00F49F": "Test the narrow camera gate and append a pointer if space remains.",
+        "00F4A3": "Return locally even when the queue rejected the post."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero requests initialization. A normal visit leaves one.",
+      "refs": [
+        "00F434",
+        "00F438"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Word X increases from 56 by 48 per column.",
+      "refs": [
+        "00F462",
+        "00F464"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Integer row retained beside the Y coordinate.",
+      "refs": [
+        "00F450",
+        "00F454",
+        "00F466"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Word Y increases from 35 by 40 per row.",
+      "refs": [
+        "00F46B",
+        "00F46D"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Cell index zero through fifteen.",
+      "refs": [
+        "00F44E",
+        "00F47D",
+        "00F485"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte from the normal lookup or fixed $38.",
+      "refs": [
+        "00F476",
+        "00F498"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation sheet identifier.",
+      "refs": [
+        "00F43E",
+        "00F49B"
+      ]
+    },
+    {
+      "base": "Slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared only on the first visit here.",
+      "refs": [
+        "00F43A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Current choice, at an absolute address independent of D.",
+      "refs": [
+        "00F482",
+        "00F48B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E64",
+      "size": 16,
+      "meaning": "Scene offset $0C through $1B. One choice per cell.",
+      "refs": [
+        "00F47F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E98",
+      "size": 2,
+      "meaning": "Override selector followed by enable byte.",
+      "refs": [
+        "00F478",
+        "00F46F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F423",
+      "width": 2,
+      "bank": "00",
+      "target": "00F434",
+      "use": "00F422",
+      "meaning": "Initialize when needed, select the figure and attempt a queue post."
+    },
+    {
+      "at": "00F49C",
+      "width": 3,
+      "target": "08C690",
+      "use": "00F49B",
+      "meaning": "Assign the animation immediately, including the initial timer."
+    },
+    {
+      "at": "00F4A0",
+      "width": 3,
+      "target": "00D859",
+      "use": "00F49F",
+      "meaning": "Test the narrow camera gate and append a pointer if space remains."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B4DD",
+      "use": "00F45F",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four unsigned X positions, addressed by the final remainder."
+    },
+    {
+      "at": "06B4E1",
+      "use": "00F468",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four unsigned Y positions, addressed by the row count."
+    },
+    {
+      "at": "06B4E5",
+      "use": "00F493",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Attributes indexed by the resolved selector."
+    },
+    {
+      "at": "06B4ED",
+      "use": "00F48F",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Same sixteen rows as the earlier presentation writer. All 128 indexed reads are exercised using synthetic cell choices."
+    }
+  ]
+}

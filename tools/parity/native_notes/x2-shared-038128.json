@@ -1,0 +1,880 @@
+{
+  "id": "x2-shared-038128",
+  "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+  "game": "X2",
+  "summary": "Entry `$03:8128` at file offset `$018128` in the unheadered image. The action words at $03:810C, $03:8120, $03:8122 and $03:8124 dispatch offsets $00, $14, $16 and $18 to idle, mounting, exit or settling, and fall. D=$0CC8, DBR=$06, decimal clear, byte A and indices at entry and ordinary return. The type-three $2F argument 1 placement at $29:E975 (stage 6 index 11) or $29:F169 (stage 8 index 24) creates an empty vehicle when the singleton is free. At $03:97F4 the player comparison carries through TSB into ADC, producing event X+32 for a player to the left and X−31 for equality or right. Y starts at event Y−16. The original pilot record then retires.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-shared-038ab1.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "tools/parity/test_x2_bank03_rabbit.py"
+  ],
+  "gaps": [
+    "The mapped stage 6 event is at (1088,872). With player X aligned after creation and Y fixed at 856, the armor at X=1057 or 1120 enters fall on visit 2, settles at Y=868 on 13, selects idle on 30, boards on 32 and selects action 2 on 62. Visit zero initializes the armor. At stage 8 event (800,1696), X=832 settles at Y=1684 and boards on 28. X=769 settles at Y=1700 and misses the stationary player at Y=1680. The tests seed the dispatch slot and foreground, without simulating a complete level run.",
+    "For shape pair $06:B2BA and $06:A153, the idle callback accepts player minus armor X in [−32,12] with facing $40 and [−12,32] with facing $00, and Y in [−19,21] on either side. The test sweeps each axis with the other fixed at zero. It checks rejection by each status gate and acceptance of HP $81. A successful visit mirrors player position twice, first during boarding and again after terrain.",
+    "RideroidG maps argument 1 to ArmorOnly, zero contact damage and the generic controller. The analyzed player path requires persistent vehicle state, rider input and a later ejection. XSharp has separate X1 RideArmorControl and X3 ChimeraRideArmor controllers. Their impulses and timers require their own evidence. The meaning of each player equipment byte and final pose presentation is still open."
+  ],
+  "blocks": [
+    {
+      "at": "038128",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Unoccupied initialization.",
+      "notes": {
+        "03812A": "Any nonzero substate proceeds to eligibility.",
+        "03812C": "The first visit only arms the substate and the empty shape.",
+        "038133": "Choose the DB-relative shape for an unoccupied armor.",
+        "038139": "Select script nine on the source."
+      }
+    },
+    {
+      "at": "03813E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Support before boarding.",
+      "notes": {
+        "038142": "Prior ground contact bit two permits the overlap test.",
+        "038146": "Unsupported armor selects action $18 and clears substate."
+      }
+    },
+    {
+      "at": "038149",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Ordered admission gates and handoff.",
+      "notes": {
+        "03814B": "A terminal armor cannot be boarded.",
+        "03814F": "Bit one rejects a hurt armor.",
+        "038154": "Reject the nonzero shared player gate before geometry.",
+        "038158": "X addresses the player while D stays on the armor.",
+        "03815B": "Test the pair of DB-relative shape records.",
+        "03815F": "Return to narrow indices without disturbing C.",
+        "038161": "Carry clear means no overlap.",
+        "038166": "Any nonzero transition byte inhibits this handoff.",
+        "03816B": "Allow a sign-latched player with positive health.",
+        "038172": "The second player gate is checked after geometry and HP.",
+        "038176": "Select boarding with a fresh substate.",
+        "03817F": "Use the occupied armor shape from now on.",
+        "038181": "Clear a player word.",
+        "038188": "Supply rider pose nine through the common pose writer.",
+        "03818B": "Install the player command, contact data and immediate coordinate mirror."
+      }
+    },
+    {
+      "at": "0384CC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Boarding action and negative script marker.",
+      "notes": {
+        "0384CE": "Keep the pose and script setup to the first visit.",
+        "0384D4": "Request pose nine again.",
+        "0384D7": "Start the source animation with the surviving selector.",
+        "0384DD": "A nonnegative marker proceeds to the optional effect.",
+        "0384E1": "Preserve the collision latch when the blink timer is active.",
+        "0384E7": "Switch to action two. Its initialization waits for another visit."
+      }
+    },
+    {
+      "at": "0384EC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Optional boarding effect.",
+      "notes": {
+        "0384EC": "Bit zero selects an effect before advancing the animation.",
+        "0384EF": "Try a type-one ID $10 child with argument $13.",
+        "0384F2": "Advance the armor script."
+      }
+    },
+    {
+      "at": "0384F7",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Exit and unmounted settling share action $16.",
+      "notes": {
+        "0384F9": "After initialization rejoin the support and animation check.",
+        "0384FD": "Increment the local contact inhibit.",
+        "038501": "Reset both saved velocities.",
+        "038508": "Save gravity $40 and no X acceleration.",
+        "038510": "A live knockback retains its motion.",
+        "038519": "Otherwise prepare an initial $01DC upward word.",
+        "038524": "An empty armor skips the ejection.",
+        "03852A": "A mounted hurt armor ejects without zeroing its active motion.",
+        "03852E": "A normal mounted exit stops vertical velocity and acceleration.",
+        "038534": "Restore the player and remove the mounted bit.",
+        "03853B": "With ground support proceed to the settling animation.",
+        "03853F": "Airborne exit goes to free fall immediately."
+      }
+    },
+    {
+      "at": "038542",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Settling animation and motion.",
+      "notes": {
+        "038544": "Start script ten.",
+        "03854C": "Clear vertical velocity only under support.",
+        "038554": "A negative marker returns to empty idle with substate zero.",
+        "03855E": "Leave integration to the hurt callback while its bit is set.",
+        "038560": "Otherwise apply both accelerations and integrate.",
+        "038564": "Advance the current animation even on the transition visit."
+      }
+    },
+    {
+      "at": "038569",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Fall entry and first priority exit.",
+      "notes": {
+        "03856B": "Initialize once per fall entry.",
+        "038571": "Clear both velocities and set gravity $40.",
+        "03857E": "Grant forty hover updates.",
+        "038580": "Increment the fall latch.",
+        "038588": "For a rider also choose pose three.",
+        "03858D": "Start script three on the armor.",
+        "038593": "The empty source has no controller exit.",
+        "038595": "Held Up and a new B edge yield nonzero.",
+        "03859C": "This exit wins even over simultaneous ground contact."
+      }
+    },
+    {
+      "at": "03859F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Empty landing.",
+      "notes": {
+        "0385A3": "Airborne motion continues at $03:85BF.",
+        "0385A7": "A rider takes the distinct landing action.",
+        "0385A9": "Clear the fall latch on the empty path.",
+        "0385B1": "Send the camera request with A=10, X=2 and Y=1.",
+        "0385B7": "Return through unmounted settling."
+      }
+    },
+    {
+      "at": "0385BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Occupied landing.",
+      "notes": {
+        "0385BC": "Select action $0A before attack or hover."
+      }
+    },
+    {
+      "at": "0385BF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Air attack gate.",
+      "notes": {
+        "0385C3": "Hurt bit suppresses this integration entirely.",
+        "0385C9": "An empty armor has no powered steering.",
+        "0385CF": "Test the new high-byte attack edge.",
+        "0385D3": "Select air attack $0C before directional steering."
+      }
+    },
+    {
+      "at": "0385D6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Hover budget and terminal velocity.",
+      "notes": {
+        "0385D6": "Default to zero horizontal speed on this mounted visit.",
+        "0385DA": "Apply a signed speed only if a horizontal direction is held.",
+        "0385E1": "Released B spends no hover budget.",
+        "0385E5": "Zero leaves the normal falling path active.",
+        "0385E9": "Use the pre-decrement fuel every fourth eligible update.",
+        "0385ED": "Try a small effect with argument $12.",
+        "0385F0": "Spend one of forty updates.",
+        "0385F7": "Reset upward velocity to $0100 before gravity, giving $00C0 afterward.",
+        "038602": "Test N of $FA80 minus the current upward word.",
+        "038604": "Clamp before integration, allowing $FA40 afterward with gravity $40.",
+        "038606": "Integrate the velocity words with wide A on entry.",
+        "03860A": "Both the hurt bypass and the integrated path return byte A."
+      }
+    },
+    {
+      "at": "038739",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Command the mounted player and mirror immediately.",
+      "notes": {
+        "03873B": "Queue command $AC at player +$A3. The player dispatch consumes action $2C later.",
+        "038740": "Reset bit zero in the player state byte.",
+        "038748": "Set all three player gate bytes to $80.",
+        "038757": "Reset temporary player state including the paired bytes at $0A66.",
+        "038765": "Enable the rider display.",
+        "03876A": "Send ordinary command three.",
+        "038775": "Equipment bit zero selects $6B instead of $6A.",
+        "038778": "Publish the selected display byte.",
+        "03877D": "Set the same $6C value in three companion records.",
+        "038786": "Clear each paired companion byte.",
+        "03878F": "Widen A, X and Y and clear carry for the selector addition.",
+        "038797": "Y becomes $0100 plus the low player selector.",
+        "03879B": "Prepare the corresponding resource request.",
+        "0387A2": "Install player word $9B46 without assigning an unverified bank.",
+        "0387A8": "Use the occupied player shape.",
+        "0387AF": "Set mount bit six.",
+        "0387B1": "Tail to the immediate mirror before the ordinary terrain pass."
+      }
+    },
+    {
+      "at": "0387B4",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Shared exit and emergency ejection.",
+      "notes": {
+        "0387B6": "Queue player command $86.",
+        "0387BE": "Clear all three gates set on boarding.",
+        "0387C9": "Restore display even during a blink.",
+        "0387CE": "Restore the three companion values to $5D.",
+        "0387E7": "Only a speed magnitude exactly $0178 keeps the smaller player word.",
+        "0387EC": "All other values select $0375.",
+        "0387EF": "Store this separate player motion parameter.",
+        "0387F2": "Clear X velocity and launch with upward velocity $0553.",
+        "0387FE": "Restore player shape $A153.",
+        "038804": "Restore the separate player word $9609.",
+        "038810": "Equipment bit zero selects $18 instead of zero.",
+        "038814": "Restore the player display index.",
+        "03881C": "Restore gravity $40 with zero horizontal acceleration.",
+        "03881F": "Release the mount while preserving terminal or hurt bits."
+      }
+    },
+    {
+      "at": "038822",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit chord returns Z.",
+      "notes": {
+        "038824": "Lack of held Up returns Z set.",
+        "03882A": "With Up held, a new B press clears Z."
+      }
+    },
+    {
+      "at": "03884E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed movement only under directional input.",
+      "notes": {
+        "03884E": "Update facing and test horizontal direction.",
+        "038851": "Z set leaves the caller’s zero horizontal velocity.",
+        "038857": "Word BIT reads the facing bit through +$33.",
+        "03885B": "Negate the stored speed for facing zero.",
+        "03885F": "Commit the signed movement word."
+      }
+    },
+    {
+      "at": "03887C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Left first.",
+      "notes": {
+        "038880": "Only try Right when Left is clear.",
+        "038882": "STZ leaves the direction test flags unchanged."
+      }
+    },
+    {
+      "at": "038885",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Right or neither.",
+      "notes": {
+        "038887": "No direction returns Z set.",
+        "03888B": "Right sets facing $40 and leaves Z clear."
+      }
+    },
+    {
+      "at": "038BFF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Optional type-one boarding child.",
+      "notes": {
+        "038BFF": "Request a small record, returning wide X."
+      }
+    },
+    {
+      "at": "038C03",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Use the wide allocator result and restore byte indices.",
+      "notes": {
+        "038C03": "Pool exhaustion leaves no child writes.",
+        "038C05": "Mark the child active and install ID $10.",
+        "038C11": "Merge facing with the source attribute.",
+        "038C16": "Use argument $13.",
+        "038C1B": "Copy position with wide A and indices.",
+        "038C21": "Restore byte indices even on failure."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Action and substate. Even action offsets select bank-three callbacks.",
+      "refs": [
+        "038128",
+        "03812C",
+        "038176",
+        "038178",
+        "0384E7",
+        "038556"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Script sign marks completion. Low bit selects the boarding child.",
+      "refs": [
+        "0384DB",
+        "0384EC",
+        "038552"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Hurt, mount and terminal flags.",
+      "refs": [
+        "038149",
+        "038522",
+        "03855A",
+        "038582",
+        "0387AF",
+        "03881F"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$1A",
+      "size": 6,
+      "meaning": "Signed horizontal and upward velocities, gravity and X acceleration.",
+      "refs": [
+        "038514",
+        "038519",
+        "03851E",
+        "038571",
+        "0385F7",
+        "038604",
+        "03885F"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$20",
+      "size": 2,
+      "meaning": "DB-relative contact and terrain shape.",
+      "refs": [
+        "038133",
+        "03817F"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$26",
+      "size": 1,
+      "meaning": "Remaining blink prevents early contact rearming.",
+      "refs": [
+        "0384DF"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Prior terrain support bit two.",
+      "refs": [
+        "03813E",
+        "038537",
+        "038548",
+        "03859F"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2F",
+      "size": 1,
+      "meaning": "Fall latch incremented on entry and cleared by empty landing.",
+      "refs": [
+        "038580",
+        "0385A9"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$30",
+      "size": 1,
+      "meaning": "Collision inhibit incremented on exit and cleared after a normal mount.",
+      "refs": [
+        "0384E3",
+        "0384FD"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing byte, tested via V by the word BIT at +$32.",
+      "refs": [
+        "038857",
+        "038882",
+        "03888B",
+        "038C0F"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$34",
+      "size": 2,
+      "meaning": "Speed magnitude used by steering and ejection.",
+      "refs": [
+        "0387E5",
+        "038855"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$37",
+      "size": 1,
+      "meaning": "Held high byte with Up, Left, Right and B.",
+      "refs": [
+        "0385DD",
+        "038822",
+        "03887C"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Pressed high byte with the B and attack edges.",
+      "refs": [
+        "0385CB",
+        "038828"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$41",
+      "size": 6,
+      "meaning": "Saved motion defaults for the exit state.",
+      "refs": [
+        "038501",
+        "038503",
+        "038508"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$4A",
+      "size": 1,
+      "meaning": "Remaining hover visits.",
+      "refs": [
+        "03857E",
+        "0385E3",
+        "0385F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F2",
+      "size": 6,
+      "meaning": "Player X and Y velocities followed by gravity and X acceleration.",
+      "refs": [
+        "0387F2",
+        "0387F8",
+        "038817",
+        "03881C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F8",
+      "size": 2,
+      "meaning": "Mounted or ordinary player descriptor.",
+      "refs": [
+        "0387A8",
+        "0387FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP magnitude in bits zero through six.",
+      "refs": [
+        "038168"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Player gate also folded into $0A62 by $08:9443 before targeting.",
+      "refs": [
+        "038748",
+        "0387BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A09",
+      "size": 2,
+      "meaning": "Player state word paired with the contact shape changes.",
+      "refs": [
+        "0387A2",
+        "038804"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A34",
+      "size": 2,
+      "meaning": "Player movement parameter selected by the departing speed class.",
+      "refs": [
+        "0387EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "Independent gate tested after the masked player HP.",
+      "refs": [
+        "03816F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending player command.",
+      "refs": [
+        "03873B",
+        "0387B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Gate tested before shape overlap.",
+      "refs": [
+        "038151"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Transition gate tested after shape overlap.",
+      "refs": [
+        "038163"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Bit zero selects alternate display values.",
+      "refs": [
+        "038770",
+        "03880B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038131",
+      "width": 2,
+      "bank": "06",
+      "target": "06B2BA",
+      "use": "038130",
+      "meaning": "Empty armor shape."
+    },
+    {
+      "at": "03817D",
+      "width": 2,
+      "bank": "06",
+      "target": "06B2B0",
+      "use": "03817C",
+      "meaning": "Occupied armor shape."
+    },
+    {
+      "at": "0387A6",
+      "width": 2,
+      "bank": "06",
+      "target": "06B2C4",
+      "use": "0387A5",
+      "meaning": "Mounted rider shape."
+    },
+    {
+      "at": "0387FC",
+      "width": 2,
+      "bank": "06",
+      "target": "06A153",
+      "use": "0387FB",
+      "meaning": "Ordinary player shape."
+    },
+    {
+      "at": "03813A",
+      "width": 3,
+      "target": "08C690",
+      "use": "038139",
+      "meaning": "Select script nine on the source."
+    },
+    {
+      "at": "038147",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038146",
+      "meaning": "Unsupported armor selects action $18 and clears substate."
+    },
+    {
+      "at": "03815C",
+      "width": 3,
+      "target": "08D865",
+      "use": "03815B",
+      "meaning": "Test the pair of DB-relative shape records."
+    },
+    {
+      "at": "038189",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038188",
+      "meaning": "Supply rider pose nine through the common pose writer."
+    },
+    {
+      "at": "03818C",
+      "width": 2,
+      "bank": "03",
+      "target": "038739",
+      "use": "03818B",
+      "meaning": "Install the player command, contact data and immediate coordinate mirror."
+    },
+    {
+      "at": "0384D5",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "0384D4",
+      "meaning": "Request pose nine again."
+    },
+    {
+      "at": "0384D8",
+      "width": 3,
+      "target": "08C690",
+      "use": "0384D7",
+      "meaning": "Start the source animation with the surviving selector."
+    },
+    {
+      "at": "0384F0",
+      "width": 2,
+      "bank": "03",
+      "target": "038BFF",
+      "use": "0384EF",
+      "meaning": "Try a type-one ID $10 child with argument $13."
+    },
+    {
+      "at": "0384F3",
+      "width": 3,
+      "target": "08C673",
+      "use": "0384F2",
+      "meaning": "Advance the armor script."
+    },
+    {
+      "at": "038535",
+      "width": 2,
+      "bank": "03",
+      "target": "0387B4",
+      "use": "038534",
+      "meaning": "Restore the player and remove the mounted bit."
+    },
+    {
+      "at": "038540",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03853F",
+      "meaning": "Airborne exit goes to free fall immediately."
+    },
+    {
+      "at": "038545",
+      "width": 3,
+      "target": "08C690",
+      "use": "038544",
+      "meaning": "Start script ten."
+    },
+    {
+      "at": "038561",
+      "width": 3,
+      "target": "00D919",
+      "use": "038560",
+      "meaning": "Otherwise apply both accelerations and integrate."
+    },
+    {
+      "at": "038565",
+      "width": 3,
+      "target": "08C673",
+      "use": "038564",
+      "meaning": "Advance the current animation even on the transition visit."
+    },
+    {
+      "at": "038589",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038588",
+      "meaning": "For a rider also choose pose three."
+    },
+    {
+      "at": "03858E",
+      "width": 3,
+      "target": "08C690",
+      "use": "03858D",
+      "meaning": "Start script three on the armor."
+    },
+    {
+      "at": "038596",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "038595",
+      "meaning": "Held Up and a new B edge yield nonzero."
+    },
+    {
+      "at": "03859D",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03859C",
+      "meaning": "This exit wins even over simultaneous ground contact."
+    },
+    {
+      "at": "0385B2",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "0385B1",
+      "meaning": "Send the camera request with A=10, X=2 and Y=1."
+    },
+    {
+      "at": "0385B8",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0385B7",
+      "meaning": "Return through unmounted settling."
+    },
+    {
+      "at": "0385BD",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0385BC",
+      "meaning": "Select action $0A before attack or hover."
+    },
+    {
+      "at": "0385D4",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0385D3",
+      "meaning": "Select air attack $0C before directional steering."
+    },
+    {
+      "at": "0385DB",
+      "width": 2,
+      "bank": "03",
+      "target": "03884E",
+      "use": "0385DA",
+      "meaning": "Apply a signed speed only if a horizontal direction is held."
+    },
+    {
+      "at": "0385EE",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "0385ED",
+      "meaning": "Try a small effect with argument $12."
+    },
+    {
+      "at": "038607",
+      "width": 3,
+      "target": "00D919",
+      "use": "038606",
+      "meaning": "Integrate the velocity words with wide A on entry."
+    },
+    {
+      "at": "03876B",
+      "width": 3,
+      "target": "008549",
+      "use": "03876A",
+      "meaning": "Send ordinary command three."
+    },
+    {
+      "at": "03879C",
+      "width": 3,
+      "target": "018011",
+      "use": "03879B",
+      "meaning": "Prepare the corresponding resource request."
+    },
+    {
+      "at": "0387B2",
+      "width": 2,
+      "bank": "03",
+      "target": "03888E",
+      "use": "0387B1",
+      "meaning": "Tail to the immediate mirror before the ordinary terrain pass."
+    },
+    {
+      "at": "03884F",
+      "width": 2,
+      "bank": "03",
+      "target": "03887C",
+      "use": "03884E",
+      "meaning": "Update facing and test horizontal direction."
+    },
+    {
+      "at": "038C00",
+      "width": 3,
+      "target": "00DA97",
+      "use": "038BFF",
+      "meaning": "Request a small record, returning wide X."
+    },
+    {
+      "at": "038C1C",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "038C1B",
+      "meaning": "Copy position with wide A and indices."
+    }
+  ]
+}

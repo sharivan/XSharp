@@ -1,0 +1,259 @@
+{
+  "id": "x2-shared-038b11",
+  "title": "Mounted destruction begins with nine effects and a two-effect continuation",
+  "game": "X2",
+  "summary": "Entry `$03:8B11` at file offset `$018B11` in the unheadered image. The Rideroid G defeat handler at $03:9C9B selects a thirty-call countdown for a mounted actor and runs three batches on its entry visit. Entry $03:8B11 requests nine ID $2B slots, parameters $38 through $40. Entry $03:8B02 (file $018B02) requests two ID $37 slots, parameters zero and one, through the same allocation loop. The separate last batch uses $03:8B7C. D stays on the source, DBR=$06, A is a byte, and the helpers widen indexes for allocation. The alternate singleton sequence at $03:89E5 omits the two ID $37 requests.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-actor-4f.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RideroidG.OnBreak uses an extra update before the mounted thirty-count delay and the on-foot one-count delay. Its visible destruction branch decrements the counter and calls Break. Check the three independent allocation groups and random consumption separately. The X2DebrisMotion initializer does not accept the $38 through $40 range.",
+    "Seed zero through nineteen free headers. The first failed search aborts its own loop only. A later caller still issues the next batch, so a full pool incurs three unsuccessful scans and one intercepted CPU request $29. Nineteen free slots cause 38 velocity draws before any independent child updates.",
+    "The tests fix the pool at handler entry and supply a command-return hook. They do not infer natural free-slot counts or a rendered effect lifetime. Fresh allocation writes coordinates and accelerations directly. Later child initialization is a separate execution phase."
+  ],
+  "blocks": [
+    {
+      "at": "039C9B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Previously reviewed death entry and group order.",
+      "notes": {
+        "039C9D": "Later calls select the separate countdown.",
+        "039CA3": "Default to a one-call delay.",
+        "039CA7": "Bit six clear skips all three batches.",
+        "039CAB": "Mounted delay is thirty. This visit does not decrement it.",
+        "039CAD": "First attempt nine ID $2B allocations.",
+        "039CB0": "Then request the two ID $37 records.",
+        "039CB3": "Finish with the eight alternating records."
+      }
+    },
+    {
+      "at": "038B02",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second batch enters the shared loop with its own parameter and count.",
+      "notes": {
+        "038B04": "Parameter zero in absolute low WRAM.",
+        "038B09": "Override the previous family with ID $37.",
+        "038B0C": "Y=1 yields two attempts if space remains.",
+        "038B0F": "Skip the CPU request and first-batch setup."
+      }
+    },
+    {
+      "at": "038B11",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First batch setup.",
+      "notes": {
+        "038B11": "Keep byte A and widen both indexes.",
+        "038B15": "Submit CPU request $29 once before attempting allocation.",
+        "038B1B": "Seed the subtype byte at $38.",
+        "038B20": "Select ID $2B.",
+        "038B23": "Count nine attempts with a signed inclusive word loop."
+      }
+    },
+    {
+      "at": "038B26",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Shared child writes and independent velocity draws.",
+      "notes": {
+        "038B26": "Scan the forty type-one headers and leave X as a word.",
+        "038B2A": "A failed allocation aborts this batch before consuming random values.",
+        "038B2C": "Increment the first free status byte.",
+        "038B32": "Copy the family ID from absolute scratch.",
+        "038B38": "Copy the current parameter before incrementing it.",
+        "038B40": "Derive the attribute from parent +$33 OR $30.",
+        "038B4A": "Set vertical acceleration 48 after zeroing horizontal acceleration.",
+        "038B4F": "Clear the link as a word in these two groups.",
+        "038B52": "Copy the two integer position words to the child.",
+        "038B56": "Save the remaining count while Y indexes velocity tables.",
+        "038B57": "Draw the horizontal velocity offset.",
+        "038B5F": "Use bits one and two as an even word-table offset.",
+        "038B65": "Draw a fresh offset for upward speed.",
+        "038B70": "Store the second word independently.",
+        "038B77": "Continue through Y=0. Completing the loop underflows Y to $FFFF.",
+        "038B79": "Restore byte indexes on both exits. A full batch leaves N set, Y=$FF."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Mounted marker in bit six.",
+      "refs": [
+        "039CA5"
+      ]
+    },
+    {
+      "base": "Parent at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Delay one or thirty. No decrement in this block.",
+      "refs": [
+        "039CA3",
+        "039CAB"
+      ]
+    },
+    {
+      "base": "Parent at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Source attribute before forcing bits four and five.",
+      "refs": [
+        "038B3E",
+        "038B40"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Next parameter and selected ID.",
+      "refs": [
+        "038B04",
+        "038B09",
+        "038B1B",
+        "038B20",
+        "038B3B"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Family and raw parameter. No high-bit forcing.",
+      "refs": [
+        "038B32",
+        "038B38"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link cleared by the shared loop.",
+      "refs": [
+        "038B4F"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source attribute OR $30.",
+      "refs": [
+        "038B42"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward 8.8 velocities.",
+      "refs": [
+        "038B62",
+        "038B70"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration 48 and horizontal acceleration zero.",
+      "refs": [
+        "038B45",
+        "038B4A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039CAE",
+      "width": 2,
+      "bank": "03",
+      "target": "038B11",
+      "use": "039CAD",
+      "meaning": "First attempt nine ID $2B allocations."
+    },
+    {
+      "at": "039CB1",
+      "width": 2,
+      "bank": "03",
+      "target": "038B02",
+      "use": "039CB0",
+      "meaning": "Then request the two ID $37 records."
+    },
+    {
+      "at": "039CB4",
+      "width": 2,
+      "bank": "03",
+      "target": "038B7C",
+      "use": "039CB3",
+      "meaning": "Finish with the eight alternating records."
+    },
+    {
+      "at": "038B16",
+      "width": 3,
+      "target": "00851E",
+      "use": "038B15",
+      "meaning": "Submit CPU request $29 once before attempting allocation."
+    },
+    {
+      "at": "038B27",
+      "width": 3,
+      "target": "00DA97",
+      "use": "038B26",
+      "meaning": "Scan the forty type-one headers and leave X as a word."
+    },
+    {
+      "at": "038B53",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "038B52",
+      "meaning": "Copy the two integer position words to the child."
+    },
+    {
+      "at": "038B58",
+      "width": 3,
+      "target": "08CB42",
+      "use": "038B57",
+      "meaning": "Draw the horizontal velocity offset."
+    },
+    {
+      "at": "038B66",
+      "width": 3,
+      "target": "08CB42",
+      "use": "038B65",
+      "meaning": "Draw a fresh offset for upward speed."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B2C8",
+      "use": "038B5F",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Horizontal velocity choices for both batches in signed 8.8 units."
+    },
+    {
+      "at": "06B2D0",
+      "use": "038B6D",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Upward velocity choices indexed using a second random draw."
+    }
+  ]
+}

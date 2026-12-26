@@ -1,0 +1,301 @@
+{
+  "id": "x1-shared-8090c3",
+  "game": "X1",
+  "title": "Stage-entry vertical sweep through equality and one overshoot",
+  "summary": "X1 USA v1.0, $80:90C3 at headerless file offset $0010C3. The setup path stores target Y and temporarily writes target minus 256. Subsequent visits to $80:90DB (file $0010DB) add 32 before the signed-result test. Equality still scans a row. A ninth step overshoots, restores the target and schedules the next phase without another scan. Under unchanged X and no external writes, the eight preceding scans request ten columns each.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "XSharp/Engine/Levels/CameraEventScanner.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "tools/parity/native_notes/x1-shared-809e36.json",
+    "tools/parity/test_x1_bank80_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "8090A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Task D zero, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "8090A9": "Offset zero is stage entry."
+      }
+    },
+    {
+      "at": "8090B2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "First dispatch in x1-event-dispatch and x1-proximity.",
+      "notes": {
+        "8090B4": "Subsequent visits branch directly to the vertical step.",
+        "8090B6": "Increment once before loading.",
+        "8090BB": "Any nonzero $1F82 skips the workspace clear.",
+        "8090BD": "Clear occupancy.",
+        "8090C0": "Stage resource loader and event index construction. Returns here after $80:DB87.",
+        "8090C8": "Save foreground target Y.",
+        "8090CE": "Current Y = target - 256.",
+        "8090D5": "Previous Y = target - 288. Both wrap as words.",
+        "8090DA": "Return without scanning at the initial position."
+      }
+    },
+    {
+      "at": "80DB70",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Occupancy reset.",
+      "notes": {
+        "80DB75": "DBR temporarily $7E.",
+        "80DB7B": "Zero 512 words descending from $FE00 to $FA02.",
+        "80DB85": "Restore DBR."
+      }
+    },
+    {
+      "at": "8090DB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical step.",
+      "notes": {
+        "8090DB": "Select word A and clear C.",
+        "8090E3": "Write before comparison.",
+        "8090E8": "Equal takes the same scan as a negative difference.",
+        "8090EA": "Positive after excluding zero. BMI/BPL uses N from the 16-bit subtraction. No overflow correction.",
+        "8090EE": "Tail-call the ordinary camera scan in byte mode."
+      }
+    },
+    {
+      "at": "8090F1",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Positive difference.",
+      "notes": {
+        "8090F3": "Undo the overshoot.",
+        "8090F6": "Synchronize previous Y.",
+        "8090FD": "Next subphase two.",
+        "8090FF": "Schedule a separate task and return through the registration helper."
+      }
+    },
+    {
+      "at": "8089BD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Task wrapper.",
+      "notes": {
+        "8089BF": "Slot offset $40, record $0070.",
+        "8089C6": "Register $89C9. State $0101 at $0070, entry at $0072. X = $40, low A one. The tail consumes the original short return."
+      }
+    },
+    {
+      "at": "80DCA8",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical branch of x1-event-dispatch. Unchanged X columns reach here without the horizontal pass.",
+      "notes": {
+        "80DCAE": "Zero delta would skip all rows.",
+        "80DCB0": "Positive delta selects the lower edge.",
+        "80DCB9": "Negative delta uses Y minus 32."
+      }
+    },
+    {
+      "at": "80DCC2",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Expected downward scan here.",
+      "notes": {
+        "80DCC9": "Row top = current Y plus 240.",
+        "80DCCE": "Height 32.",
+        "80DCD7": "First X = current X minus 32.",
+        "80DCDC": "Ten columns.",
+        "80DCDE": "Offer one column to the event lookup.",
+        "80DCE7": "Step 32 pixels."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$003B",
+      "size": 2,
+      "meaning": "Subphase and setup latch.",
+      "refs": [
+        "8090A7",
+        "8090B2",
+        "8090B6",
+        "8090FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0070",
+      "size": 4,
+      "meaning": "Registration record.",
+      "refs": [
+        "8089BF",
+        "8089C6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D7",
+      "size": 2,
+      "meaning": "Saved target Y.",
+      "refs": [
+        "8090C8",
+        "8090E6",
+        "8090F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Foreground X.",
+      "refs": [
+        "80DCD0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Current Y.",
+      "refs": [
+        "8090C5",
+        "8090CE",
+        "8090E3",
+        "8090F3",
+        "80DCC2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Previous Y.",
+      "refs": [
+        "8090D5",
+        "8090F6",
+        "80DCAB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F82",
+      "size": 1,
+      "meaning": "Nonzero preserves workspace.",
+      "refs": [
+        "8090B8",
+        "8090BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Column X, row Y, height and remaining count, four words.",
+      "refs": [
+        "80DCC9",
+        "80DCCE",
+        "80DCD7",
+        "80DCDC"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FA02",
+      "size": 1024,
+      "meaning": "Conditional reset range.",
+      "refs": [
+        "80DB7B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8090AC",
+      "width": 2,
+      "bank": "80",
+      "target": "8090B2",
+      "use": "8090A9",
+      "meaning": "Offset $00. Load and sweep."
+    },
+    {
+      "at": "8090AE",
+      "width": 2,
+      "bank": "80",
+      "target": "809102",
+      "use": "8090A9",
+      "meaning": "Offset $02. Update."
+    },
+    {
+      "at": "8090B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80917C",
+      "use": "8090A9",
+      "meaning": "Offset $04. Later update."
+    },
+    {
+      "at": "8090BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB70",
+      "use": "8090BD",
+      "meaning": "Clear occupancy."
+    },
+    {
+      "at": "8090C1",
+      "width": 2,
+      "bank": "80",
+      "target": "809DB4",
+      "use": "8090C0",
+      "meaning": "Stage resource loader and event index construction. Returns here after $80:DB87."
+    },
+    {
+      "at": "8090EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "8090EE",
+      "meaning": "Tail-call the ordinary camera scan in byte mode."
+    },
+    {
+      "at": "809100",
+      "width": 2,
+      "bank": "80",
+      "target": "8089BD",
+      "use": "8090FF",
+      "meaning": "Schedule a separate task and return through the registration helper."
+    },
+    {
+      "at": "8089C7",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "8089C6",
+      "meaning": "Register $89C9. State $0101 at $0070, entry at $0072. X = $40, low A one. The tail consumes the original short return."
+    },
+    {
+      "at": "80DCDF",
+      "width": 2,
+      "bank": "80",
+      "target": "80DCF1",
+      "use": "80DCDE",
+      "meaning": "Offer one column to the event lookup."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed matching foreground X and previous X, including wraparound Y targets zero and $7FF0. For steps one through eight capture row tops target +16, +48, ..., +240, with ten X positions each. Step nine must restore both Y words, set $3B to two and publish $89C9 without calling the scan.",
+    "CameraEventScanner.Step uses the same ten-column arithmetic for downward motion. Its uninitialized branch constructs a single 288-pixel band per column starting at Y minus 32. At final Y the standalone initial band spans [-32,256) relative to the target, whereas these eight native rows span [16,272). CameraEventSpawner.Scan supplies camera positions and RestartScan resets the scanner. Check which path feeds initial candidates before assuming identical admission timing.",
+    "The probes supply final loader output and intercept the individual column lookup to measure requests. Actual occupancy, column filtering, background transfer and changes by other tasks remain separate. A difference between requests and host initial bands does not by itself prove missing actors or an X2/X3 discrepancy."
+  ]
+}

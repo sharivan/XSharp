@@ -1,0 +1,437 @@
+{
+  "id": "x1-shared-8387bb",
+  "game": "X1",
+  "title": "Ride Armor activation range and post-contact clamps",
+  "summary": "X1 USA v1.0, $83:87BB at headerless file offset $0187BB. The active handler starts by calling $83:8948 (file $018948) and ends with a jump to $83:87BB. The first rejects a slot outside a camera-relative rectangle immediately. The second can move occupied X after rider synchronization, then compares Y to the lower stage lock and schedules a separate retirement state. Three rectangles are involved when the intermediate presentation request also runs.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-19.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/RideArmorTests.cs",
+    "tools/parity/native_notes/x1-shared-83875b.json",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "838016",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Normal fixed slot from x1-ride-armor, D = $0E18, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "838018": "Primary offsets zero, two and four.",
+        "83801D": "Clear the pending damage bit after every primary result.",
+        "838025": "Recombine facing with the six low bits of the current flags."
+      }
+    },
+    {
+      "at": "83806C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active primary offset two.",
+      "notes": {
+        "83806C": "Check the slot before action processing.",
+        "83806F": "Carry clear enters normal logic.",
+        "838071": "Otherwise clear activity immediately and skip the remaining active code."
+      }
+    },
+    {
+      "at": "838948",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First rectangle.",
+      "notes": {
+        "83894D": "Relative integer X.",
+        "838954": "Unsigned word test of X minus camera X plus 128, modulo 65536.",
+        "838957": "Outside minus 128 through 383 returns C set without reading Y.",
+        "83895C": "Relative integer Y.",
+        "838963": "Accept minus 128 through 351.",
+        "838966": "Return M8/X8 with B:A holding the last biased word. Preserve C, N and Z from its CMP.",
+        "838968": "X and Y registers, D, DBR and memory unchanged."
+      }
+    },
+    {
+      "at": "8380E6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "End of active primary offset two.",
+      "notes": {
+        "8380E6": "Run the recoil override.",
+        "8380E9": "Resolve terrain.",
+        "8380F1": "Synchronize occupied rider before either final clamp.",
+        "8380F4": "Update rider visibility.",
+        "8380F7": "Advance overheat.",
+        "8380FE": "Destruction flag skips submission.",
+        "838103": "An odd cooldown skips it too.",
+        "838105": "Use the smaller presentation rectangle.",
+        "838109": "Run the destruction handler before the lock comparison.",
+        "83810C": "Tail jump. The final RTS returns to $801B."
+      }
+    },
+    {
+      "at": "838747",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Existing occupied copy.",
+      "notes": {
+        "83874B": "Write integer X as it stands before the clamp.",
+        "838750": "Likewise integer Y.",
+        "838757": "Facing follows."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Second rectangle, presentation from x1-service-8280b4.",
+      "notes": {
+        "82809B": "Relative X plus 96 must be below 448.",
+        "8280AA": "Relative Y plus 80 must be below 384.",
+        "8280AD": "If visible submit the slot address. Consumption can still see a later coordinate.",
+        "8280B1": "Outside this smaller range writes zero visibility without retiring the slot."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Visible route.",
+      "notes": {
+        "8280DD": "Publish visibility first.",
+        "8280E7": "Selector two from initialization."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed-slot presentation list.",
+      "notes": {
+        "828125": "Capacity 32.",
+        "82812C": "Store D as a slot pointer.",
+        "828131": "Increment after admission."
+      }
+    },
+    {
+      "at": "8387BB",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Stage locks. Signed decisions below refer to N after word CMP without overflow correction.",
+      "notes": {
+        "8387BD": "Word BIT at +$09 uses +$0A bit six for V.",
+        "8387BF": "An empty slot skips both X tests.",
+        "8387C8": "Right lock plus 256.",
+        "8387D4": "For ordinary coordinates allow X plus 16 strictly below that boundary.",
+        "8387DD": "Otherwise set integer X to right lock plus 240, even on equality.",
+        "8387E5": "Compare corrected X minus 16 to the left lock.",
+        "8387F1": "If less, set X to the left lock plus 16. This second comparison wins on incompatible limits.",
+        "8387FA": "Lower lock plus 224, regardless of rider.",
+        "838803": "Compare Y minus 32.",
+        "838806": "Below the bound numerically returns unchanged. The ordinary threshold is lower lock plus 256.",
+        "83880B": "Store a word. Primary offset becomes four and action offset zero. Activity byte and entry marker are untouched.",
+        "83880D": "M8/X8. N and Z follow the final CMP or LDA. C reflects CMP, V still reflects the preceding ADC."
+      }
+    },
+    {
+      "at": "838600",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset four on a later dispatch.",
+      "notes": {
+        "838600": "Clear the slot.",
+        "838604": "Return to postprocessing."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E18",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Status, primary, action and entry marker.",
+      "refs": [
+        "838016",
+        "838071",
+        "83880B",
+        "838600"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Clamp preserves fraction.",
+      "refs": [
+        "83894B",
+        "838749",
+        "8387CB",
+        "8387DD",
+        "8387F1"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. No write in the lock test.",
+      "refs": [
+        "83895A",
+        "83874E",
+        "8387FD"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Occupied mask $40 and destruction mask four.",
+      "refs": [
+        "8380ED",
+        "8380FA",
+        "8387BD"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission visibility.",
+      "refs": [
+        "8280B1",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "D = $0E18",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "List selector.",
+      "refs": [
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Right bound, then bottom bound.",
+      "refs": [
+        "8387C8",
+        "8387D1",
+        "8387FA",
+        "838803"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "83894D",
+        "828094"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "83895C",
+        "8280A3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 2,
+      "meaning": "Left lock.",
+      "refs": [
+        "8387E5",
+        "8387EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Right lock.",
+      "refs": [
+        "8387C1",
+        "8387D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5C",
+      "size": 2,
+      "meaning": "Bottom lock.",
+      "refs": [
+        "8387F3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Rider X before clamp.",
+      "refs": [
+        "83874B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Presentation count.",
+      "refs": [
+        "828120",
+        "828131"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A0",
+      "size": 64,
+      "meaning": "Queue two holds pointers.",
+      "refs": [
+        "82812C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "838028",
+      "width": 2,
+      "bank": "83",
+      "target": "83802E",
+      "use": "838018",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "83802A",
+      "width": 2,
+      "bank": "83",
+      "target": "83806C",
+      "use": "838018",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "83802C",
+      "width": 2,
+      "bank": "83",
+      "target": "838600",
+      "use": "838018",
+      "meaning": "Offset $04. Retire."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "bank": "82",
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Queue two."
+    },
+    {
+      "at": "83806D",
+      "width": 2,
+      "bank": "83",
+      "target": "838948",
+      "use": "83806C",
+      "meaning": "Check the slot before action processing."
+    },
+    {
+      "at": "838072",
+      "width": 3,
+      "target": "828398",
+      "use": "838071",
+      "meaning": "Otherwise clear activity immediately and skip the remaining active code."
+    },
+    {
+      "at": "8380E7",
+      "width": 2,
+      "bank": "83",
+      "target": "8388C4",
+      "use": "8380E6",
+      "meaning": "Run the recoil override."
+    },
+    {
+      "at": "8380EA",
+      "width": 3,
+      "target": "8491BE",
+      "use": "8380E9",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "8380F2",
+      "width": 2,
+      "bank": "83",
+      "target": "838747",
+      "use": "8380F1",
+      "meaning": "Synchronize occupied rider before either final clamp."
+    },
+    {
+      "at": "8380F5",
+      "width": 2,
+      "bank": "83",
+      "target": "838810",
+      "use": "8380F4",
+      "meaning": "Update rider visibility."
+    },
+    {
+      "at": "8380F8",
+      "width": 2,
+      "bank": "83",
+      "target": "838824",
+      "use": "8380F7",
+      "meaning": "Advance overheat."
+    },
+    {
+      "at": "838106",
+      "width": 3,
+      "target": "82808F",
+      "use": "838105",
+      "meaning": "Use the smaller presentation rectangle."
+    },
+    {
+      "at": "83810A",
+      "width": 2,
+      "bank": "83",
+      "target": "83884C",
+      "use": "838109",
+      "meaning": "Run the destruction handler before the lock comparison."
+    },
+    {
+      "at": "83810D",
+      "width": 2,
+      "bank": "83",
+      "target": "8387BB",
+      "use": "83810C",
+      "meaning": "Tail jump. The final RTS returns to $801B."
+    },
+    {
+      "at": "838601",
+      "width": 3,
+      "target": "828398",
+      "use": "838600",
+      "meaning": "Clear the slot."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start mounted with X 241 and both horizontal locks at zero. At the active tail the rider receives 241 and the vehicle ends at 240. With a bottom lock of zero, Y 255 survives while 256 schedules primary four. Keep the camera near enough that the earlier rectangle admits both. Repeat with the occupied bit clear and confirm the horizontal clamp is bypassed.",
+    "RideArmor.OnThink tests the same 128-pixel camera margins, but also calls Kill on the lower-stage test before Control.Step. The native lower test comes after the action and can leave an active record until a later primary dispatch. Check the managed MaxCameraPos.Y coordinate convention and whether another engine layer supplies the same horizontal clamp.",
+    "Tests can intercept terrain before checking ordering. Capture the rider and vehicle together before and after the later player update to establish how long any difference lasts. The integer tests do not determine how a fractional camera is sampled. These limits belong to the X1 fixed slot."
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "id": "x2-shared-009248",
+  "title": "Opening palette sequence, queue rewind and paired VRAM writes",
+  "game": "X2",
+  "summary": "Entry `$00:9248` at file offset `$001248` in the unheadered image. Called by $00:8BB4 and $00:911C in D=0, DBR=$06 and M8/X8. The $9255 prefix and the $9251 far adapter share the tail at $9266, where transfer selector $12 ends in a yield and RTS at $9274. $9275 submits list $28, then subtracts eight from the current byte cursor modulo 256 without checking the result. With interrupts masked to the auto-read bit, $92BB reads the same 1024 words twice from $7F:0000. It preserves each low byte, replaces three high-byte palette bits and submits the pairs to different word destinations. A third area receives 1024 copies of word $0020. NMI is re-enabled before list $78. The outer entry tail-jumps to a one-count suspension. No claim is made about the bytes actually available when the scheduler resumes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-078000.md",
+    "docs/parity/native-code/x2/x2-shared-0087af.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp.Gameplay.X2/X2SpriteGraphicsControl.cs",
+    "tools/parity/test_x2_bank00_playback.py"
+  ],
+  "gaps": [
+    "Regression uses synthetic input containing every high byte, checks both destination words and verifies (high & $E3) | mask for masks 8 and 12. $92BB returns M8/X16, X=$0800, Y=0, N=0, Z=1. Its ORA does not restrict arbitrary callers to the three replaced bits. The tested short caller returns to M8/X8 before its final list.",
+    "With the list and scheduler calls intercepted, selector $12 advances $A4 from eight to sixteen and $9275 rewinds to eight. The eight bytes still exist. Isolated cursor values 0, 7, 8 and 255 confirm a raw subtraction. Measure the actual cursor around $AFB6 and interrupts to establish which queued entry is removed in live use.",
+    "X2NormalNmiWorkPlanner accepts already formed upload lengths. X2SpriteGraphicsControl exposes queued transfers with destination words. Direct port transformations, cursor rewinds and masking in this branch are separate CPU work. No pixels or elapsed host frame counts are inferred."
+  ],
+  "blocks": [
+    {
+      "at": "009248",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary setup.",
+      "notes": {
+        "009248": "Run the longer prefix and its shared tail.",
+        "00924B": "Submit the two modified copies and the plain fill.",
+        "00924E": "Yield once more, returning through the original near caller."
+      }
+    },
+    {
+      "at": "009251",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far adapter used at $00:934F.",
+      "notes": {
+        "009251": "Skip the first palette and list pair.",
+        "009254": "Return long after the common yield."
+      }
+    },
+    {
+      "at": "009255",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Long prefix and shared palette request.",
+      "notes": {
+        "009257": "Palette descriptor $12.",
+        "00925B": "One scheduler count.",
+        "009260": "Submit list $26.",
+        "009263": "One scheduler count.",
+        "009266": "The short adapter joins here.",
+        "009268": "Palette $2E precedes transfer selector $12 at $926C."
+      }
+    },
+    {
+      "at": "009274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return from the yield at $9271.",
+      "notes": {
+        "009274": "RTS to $924B, the independent caller at $911F or the far adapter at $9254."
+      }
+    },
+    {
+      "at": "009275",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Modify the queue cursor and issue three distinct CPU transfers.",
+      "notes": {
+        "009277": "Submit list $28 before reading the cursor.",
+        "00927A": "No incoming borrow.",
+        "00927E": "Subtract a single eight-byte entry size with no lower bound.",
+        "009283": "Publish NMITIMEN bit zero only.",
+        "009287": "Word indexes, byte data.",
+        "00928E": "Write mask eight at VRAM word $5000.",
+        "009296": "Write mask twelve at word $5800.",
+        "009299": "1024 plain words to follow.",
+        "00929E": "Word address $3800. Reuse VMAIN from the previous call.",
+        "0092A6": "Write $20 low and zero high before decrementing X.",
+        "0092AF": "Return to narrow indexes.",
+        "0092B1": "Force NMI enabled.",
+        "0092B7": "Submit list $78 after the direct stores."
+      }
+    },
+    {
+      "at": "0092BB",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Two-byte transform used twice with distinct masks.",
+      "notes": {
+        "0092BB": "Save the byte supplied in A.",
+        "0092BF": "Increment after the high port.",
+        "0092C2": "Y16 supplies the destination word.",
+        "0092C5": "1024 source words.",
+        "0092C8": "Both calls start from the same long base.",
+        "0092CB": "Forward the low byte unchanged.",
+        "0092D2": "Read the high byte.",
+        "0092D6": "Clear bits 2..4 then OR the full saved mask.",
+        "0092DA": "Submit the transformed high byte.",
+        "0092E0": "X advances twice per word until Y reaches zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte cursor rewound after list $28. The data behind it is untouched.",
+      "refs": [
+        "00927B",
+        "009280"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Unmasked high-byte replacement supplied by the caller.",
+      "refs": [
+        "0092BB",
+        "0092D8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:0000",
+      "size": 2048,
+      "meaning": "Transient source, traversed in steps of two for both mask variants.",
+      "refs": [
+        "0092CB",
+        "0092D2"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2115",
+      "size": 1,
+      "meaning": "VMAIN, increment after high byte.",
+      "refs": [
+        "0092BF"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "VRAM word address, passed as Y for transformed regions and written in halves for the fill.",
+      "refs": [
+        "0092C2",
+        "00929E",
+        "0092A1"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Low and high word ports, two 1024-word transformations plus the 1024-word fill.",
+      "refs": [
+        "0092CF",
+        "0092DA",
+        "0092A6",
+        "0092A9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009249",
+      "width": 2,
+      "bank": "00",
+      "target": "009255",
+      "use": "009248",
+      "meaning": "Run the longer prefix and its shared tail."
+    },
+    {
+      "at": "00924C",
+      "width": 2,
+      "bank": "00",
+      "target": "009275",
+      "use": "00924B",
+      "meaning": "Submit the two modified copies and the plain fill."
+    },
+    {
+      "at": "00924F",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00924E",
+      "meaning": "Yield once more, returning through the original near caller."
+    },
+    {
+      "at": "009252",
+      "width": 2,
+      "bank": "00",
+      "target": "009266",
+      "use": "009251",
+      "meaning": "Skip the first palette and list pair."
+    },
+    {
+      "at": "009258",
+      "width": 3,
+      "target": "018011",
+      "use": "009257",
+      "meaning": "Palette descriptor $12."
+    },
+    {
+      "at": "00925C",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00925B",
+      "meaning": "One scheduler count."
+    },
+    {
+      "at": "009261",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009260",
+      "meaning": "Submit list $26."
+    },
+    {
+      "at": "009264",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009263",
+      "meaning": "One scheduler count."
+    },
+    {
+      "at": "009269",
+      "width": 3,
+      "target": "018011",
+      "use": "009268",
+      "meaning": "Palette $2E precedes transfer selector $12 at $926C."
+    },
+    {
+      "at": "009278",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "009277",
+      "meaning": "Submit list $28 before reading the cursor."
+    },
+    {
+      "at": "009284",
+      "width": 3,
+      "target": "08E484",
+      "use": "009283",
+      "meaning": "Publish NMITIMEN bit zero only."
+    },
+    {
+      "at": "00928F",
+      "width": 2,
+      "bank": "00",
+      "target": "0092BB",
+      "use": "00928E",
+      "meaning": "Write mask eight at VRAM word $5000."
+    },
+    {
+      "at": "009297",
+      "width": 2,
+      "bank": "00",
+      "target": "0092BB",
+      "use": "009296",
+      "meaning": "Write mask twelve at word $5800."
+    },
+    {
+      "at": "0092B2",
+      "width": 3,
+      "target": "08E47B",
+      "use": "0092B1",
+      "meaning": "Force NMI enabled."
+    },
+    {
+      "at": "0092B8",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "0092B7",
+      "meaning": "Submit list $78 after the direct stores."
+    }
+  ]
+}

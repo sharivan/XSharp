@@ -1,0 +1,510 @@
+{
+  "id": "x2-shared-00a702",
+  "title": "An expanding and contracting pair of indirect window pages",
+  "game": "X2",
+  "summary": "Entry `$00:A702` at file offset `$002702` in the unheadered image. The $05/7 continuation dispatches six byte offsets with D=0, DBR=$06, M8/X8 and binary arithmetic. A nonzero $1F54 starts an expansion with 20 calls at heights $02 through $4E in steps of four. The following durations are 50, 360 and 28 substate visits. The return sweep uses $52 through $06 in steps of minus four, then clears the brightness shadow and sets $1F54 to $FF. The row writer uses absolute scratch and long destinations. For each reviewed height h, let k be 112 minus floor(h/2). Pages $7F:E000 and $7F:E100 receive $FF and zero respectively at offsets zero through k. The next h offsets have the opposite values. A final exterior run replaces the last provisional interior byte and runs through offset 225. The tail at offsets 226 through 255 is untouched.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "X2GigaWindowControl.Step computes separate player-centered window rows with its own radius and extended-window logic. This scene instead overwrites fixed $7F pages based on height alone. The two indirect byte streams use pointer lists described in x2-shared-00a6ed. Direct HDMA decoding alone cannot resolve their data.",
+    "Check all 21 distinct heights, the twice-written boundary and 30 untouched bytes per page. Check that allocation requests use roles $02, $06 and $0C in that order. The isolated sequence from the first admitted gate through the brightness clear takes 479 dispatches, then one more selects the next group. The sequence test stops before the object and packing calls. No frame-time inference follows.",
+    "The arithmetic assumes the even heights produced here and binary mode. DEC on a zero countdown wraps at eight or sixteen bits, verified independently. The row loop uses signed BPL and has no arbitrary-height validation. Capture actual NMI interleaving and allocation results before asserting which of the 256 indirect entries are visible."
+  ],
+  "blocks": [
+    {
+      "at": "00A250",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing outer selector for the mode-six sequence.",
+      "notes": {
+        "00A252": "D2 zero selects the group that loaded stage five."
+      }
+    },
+    {
+      "at": "00A25B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the setup, the active phase or the handoff.",
+      "notes": {
+        "00A25D": "Use the D3 byte offset into the program-bank table."
+      }
+    },
+    {
+      "at": "00A2A7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "All six handlers return before object processing.",
+      "notes": {
+        "00A2A7": "Load D4 as a byte offset.",
+        "00A2A9": "JSR through the third table.",
+        "00A2AC": "Object pass can post $1F54 after this visit has tested it.",
+        "00A2AF": "Tail-call display packing, retaining the original caller address."
+      }
+    },
+    {
+      "at": "00A2BE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until the signal is nonzero.",
+      "notes": {
+        "00A2C1": "Return with substate zero until a writer posts.",
+        "00A2C5": "Use two as the first height.",
+        "00A2C9": "Arm the increasing pass without writing rows on this call."
+      }
+    },
+    {
+      "at": "00A2CC",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Twenty increasing heights. The terminal value is checked after adding.",
+      "notes": {
+        "00A2CE": "Build both pages from the current byte in A.",
+        "00A2D1": "Reload the height. The writer returns A zero.",
+        "00A2D6": "Store height plus four.",
+        "00A2DA": "Continue unless the new value is exactly $52.",
+        "00A2DE": "Try role $02 through the allocator described in x2-shared-00a6ed.",
+        "00A2E3": "Try role $06 independently of prior success.",
+        "00A2E8": "Try role $0C without a local retry.",
+        "00A2ED": "Replace the height with a 50-visit byte timer.",
+        "00A2F1": "Select the first wait."
+      }
+    },
+    {
+      "at": "00A2F4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First byte wait.",
+      "notes": {
+        "00A2F4": "Decrement only $E0.",
+        "00A2FA": "Post one when the byte reaches zero.",
+        "00A302": "Write 360 to $E0 and $E1 as a word.",
+        "00A308": "Select the long wait."
+      }
+    },
+    {
+      "at": "00A30B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Word wait. Restoring byte A does not change Z.",
+      "notes": {
+        "00A30D": "Decrement both bytes, including when the low byte is zero.",
+        "00A311": "Wait for the whole word to reach zero.",
+        "00A315": "Replace the signal with $FF.",
+        "00A31A": "Install 28 in the low byte. The high byte just reached zero.",
+        "00A31E": "Select the short wait."
+      }
+    },
+    {
+      "at": "00A321",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second byte wait.",
+      "notes": {
+        "00A323": "On nonzero, continue waiting.",
+        "00A327": "The first descending height is $52, four greater than the last ascending height.",
+        "00A32B": "Select the descending pass."
+      }
+    },
+    {
+      "at": "00A32E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Twenty decreasing heights. The last writer receives six.",
+      "notes": {
+        "00A330": "Rebuild both pages from the current height.",
+        "00A338": "Subtract four after the writer returns.",
+        "00A33C": "Only exact equality with two completes the sweep.",
+        "00A33E": "Clear the brightness shadow before the phase change.",
+        "00A343": "Replace the original admission signal with $FF.",
+        "00A348": "Select the handoff for the next dispatch.",
+        "00A34A": "Clear the inner offset."
+      }
+    },
+    {
+      "at": "00A34D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Next call selects the second group.",
+      "notes": {
+        "00A34F": "Write two to D2.",
+        "00A351": "Reset both inner offsets."
+      }
+    },
+    {
+      "at": "00A702",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "The row writer enters with byte A, X and Y.",
+      "notes": {
+        "00A702": "Save h, the requested interior height.",
+        "00A705": "Unsigned shift produces floor(h/2).",
+        "00A70C": "Compute k = 112 minus the half height.",
+        "00A70F": "Save k. Every tested height keeps it nonnegative.",
+        "00A714": "Exterior first-page byte is $FF.",
+        "00A717": "Exterior second-page byte is zero.",
+        "00A71F": "First paired run starts at zero and writes k+1 bytes per page.",
+        "00A724": "Interior first-page byte is zero.",
+        "00A729": "Interior second-page byte is $FF.",
+        "00A72F": "Start at k+1.",
+        "00A733": "Write h+1 bytes to each page. One byte per page will be replaced.",
+        "00A738": "Restore the first exterior value.",
+        "00A73B": "Restore the second exterior value.",
+        "00A743": "Compute k+1+h. C clears for these heights. V reflects the signed crossing at 128.",
+        "00A746": "This position is exactly the last interior write.",
+        "00A747": "Fall through for the last k+1 bytes. No new return address."
+      }
+    },
+    {
+      "at": "00A74A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Three paired runs. The first two RTS instructions reached dynamically return inside the writer.",
+      "notes": {
+        "00A74A": "Save offset X and loop argument Y for the second page.",
+        "00A74F": "First-page writes always include the starting offset.",
+        "00A755": "Branch while signed Y is nonnegative after DEY.",
+        "00A758": "Restore the original offset after restoring Y.",
+        "00A75C": "Write the second page at identical offsets.",
+        "00A762": "The final DEY gives Y=$FF, N set and Z clear for the reviewed counts.",
+        "00A764": "The fallthrough run returns to the original caller with A=0, X=$E2 and Y=$FF. C and V are from the last ADC."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page $0000",
+      "offset": "$D2",
+      "size": 1,
+      "meaning": "Outer group offset.",
+      "refs": [
+        "00A250",
+        "00A34F"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$D3",
+      "size": 1,
+      "meaning": "Setup, active or handoff offset.",
+      "refs": [
+        "00A25B",
+        "00A348",
+        "00A351"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$D4",
+      "size": 1,
+      "meaning": "Six even offsets zero through $0A.",
+      "refs": [
+        "00A2A7",
+        "00A2C9",
+        "00A2F1",
+        "00A308",
+        "00A31E",
+        "00A32B",
+        "00A34A"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$E0",
+      "size": 2,
+      "meaning": "Low byte holds heights or short waits. Both bytes hold the 360-visit wait.",
+      "refs": [
+        "00A2C5",
+        "00A2CC",
+        "00A2D6",
+        "00A2ED",
+        "00A2F4",
+        "00A302",
+        "00A30D",
+        "00A31A",
+        "00A321",
+        "00A327",
+        "00A32E",
+        "00A338"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Interior height h.",
+      "refs": [
+        "00A702",
+        "00A730",
+        "00A743"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Unsigned half height.",
+      "refs": [
+        "00A706",
+        "00A70C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Value to repeat in the first page.",
+      "refs": [
+        "00A714",
+        "00A724",
+        "00A738",
+        "00A74C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0003",
+      "size": 1,
+      "meaning": "Value to repeat in the second page.",
+      "refs": [
+        "00A717",
+        "00A729",
+        "00A73B",
+        "00A759"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "k, the last initial exterior row index.",
+      "refs": [
+        "00A70F",
+        "00A71C",
+        "00A72C",
+        "00A73E",
+        "00A747"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow cleared on completion.",
+      "refs": [
+        "00A33E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Scene signal one at the start of the word timer, $FF at its end.",
+      "refs": [
+        "00A2FA",
+        "00A315"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Admission and completion signal.",
+      "refs": [
+        "00A2BE",
+        "00A343"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000",
+      "size": 226,
+      "meaning": "First page, exterior $FF and interior zero. One overlapping byte.",
+      "refs": [
+        "00A74F"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E100",
+      "size": 226,
+      "meaning": "Second page, exterior zero and interior $FF. One overlapping byte.",
+      "refs": [
+        "00A75C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A255",
+      "width": 2,
+      "bank": "00",
+      "target": "00A25B",
+      "use": "00A252",
+      "meaning": "First group."
+    },
+    {
+      "at": "00A260",
+      "width": 2,
+      "bank": "00",
+      "target": "00A266",
+      "use": "00A25D",
+      "meaning": "Setup and checkpoint-seven continuation."
+    },
+    {
+      "at": "00A262",
+      "width": 2,
+      "bank": "00",
+      "target": "00A2A7",
+      "use": "00A25D",
+      "meaning": "Run one of six substates."
+    },
+    {
+      "at": "00A264",
+      "width": 2,
+      "bank": "00",
+      "target": "00A34D",
+      "use": "00A25D",
+      "meaning": "Handoff."
+    },
+    {
+      "at": "00A2B2",
+      "width": 2,
+      "bank": "00",
+      "target": "00A2BE",
+      "use": "00A2A9",
+      "meaning": "Wait for the signal."
+    },
+    {
+      "at": "00A2B4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A2CC",
+      "use": "00A2A9",
+      "meaning": "Increase the height."
+    },
+    {
+      "at": "00A2B6",
+      "width": 2,
+      "bank": "00",
+      "target": "00A2F4",
+      "use": "00A2A9",
+      "meaning": "Byte wait of 50."
+    },
+    {
+      "at": "00A2B8",
+      "width": 2,
+      "bank": "00",
+      "target": "00A30B",
+      "use": "00A2A9",
+      "meaning": "Word wait of 360."
+    },
+    {
+      "at": "00A2BA",
+      "width": 2,
+      "bank": "00",
+      "target": "00A321",
+      "use": "00A2A9",
+      "meaning": "Byte wait of 28."
+    },
+    {
+      "at": "00A2BC",
+      "width": 2,
+      "bank": "00",
+      "target": "00A32E",
+      "use": "00A2A9",
+      "meaning": "Decrease the height."
+    },
+    {
+      "at": "00A2AD",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "00A2AC",
+      "meaning": "Object pass can post $1F54 after this visit has tested it."
+    },
+    {
+      "at": "00A2B0",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00A2AF",
+      "meaning": "Tail-call display packing, retaining the original caller address."
+    },
+    {
+      "at": "00A2CF",
+      "width": 2,
+      "bank": "00",
+      "target": "00A702",
+      "use": "00A2CE",
+      "meaning": "Build both pages from the current byte in A."
+    },
+    {
+      "at": "00A2DF",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A2DE",
+      "meaning": "Try role $02 through the allocator described in x2-shared-00a6ed."
+    },
+    {
+      "at": "00A2E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A2E3",
+      "meaning": "Try role $06 independently of prior success."
+    },
+    {
+      "at": "00A2E9",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A2E8",
+      "meaning": "Try role $0C without a local retry."
+    },
+    {
+      "at": "00A331",
+      "width": 2,
+      "bank": "00",
+      "target": "00A702",
+      "use": "00A330",
+      "meaning": "Rebuild both pages from the current height."
+    },
+    {
+      "at": "00A720",
+      "width": 2,
+      "bank": "00",
+      "target": "00A74A",
+      "use": "00A71F",
+      "meaning": "First paired run starts at zero and writes k+1 bytes per page."
+    },
+    {
+      "at": "00A734",
+      "width": 2,
+      "bank": "00",
+      "target": "00A74A",
+      "use": "00A733",
+      "meaning": "Write h+1 bytes to each page. One byte per page will be replaced."
+    }
+  ]
+}

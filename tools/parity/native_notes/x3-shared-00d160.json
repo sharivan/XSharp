@@ -1,0 +1,211 @@
+{
+  "id": "x3-shared-00d160",
+  "game": "X3",
+  "title": "Pause ride armor bits and independent two-row writes",
+  "summary": "$00:D160 (headerless file offset $005160). The last direct equipment pass before interrupt re-enable reads the low four bits of $1FD7 separately and in ascending order. It checks every bit even when earlier ones were clear. The upper nibble holds chip ownership and never gates these writes. Each match supplies a distinct destination and upper pair, then a shared lower pair. The routine relies on byte A/X, D zero, DBR=$06, binary addition and the VMAIN mode established by the previous exit display.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-actor-4e.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CC64",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Opening order.",
+      "notes": {
+        "00CC64": "Exit first. Its VMAIN=$80 setting survives the near return.",
+        "00CC67": "Test all four ownership flags.",
+        "00CC6A": "Re-enable NMI afterwards.",
+        "00CC6E": "Separate queued reserve scan."
+      }
+    },
+    {
+      "at": "00D23C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Inherited I/O mode.",
+      "notes": {
+        "00D23E": "The ride pass itself never writes $2115."
+      }
+    },
+    {
+      "at": "00D160",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Four explicit byte tests.",
+      "notes": {
+        "00D160": "X is a byte displacement into each four-word table.",
+        "00D165": "Bit zero chooses displacement zero.",
+        "00D16C": "Advance by two whether a write occurred or not.",
+        "00D171": "Bit one chooses displacement two.",
+        "00D17D": "Bit two chooses displacement four.",
+        "00D189": "Bit three chooses displacement six.",
+        "00D190": "X=6, Y unchanged. If bit three was clear, Z is set by the last immediate BIT and N still reflects the flag byte. Otherwise the final lower word sets N/Z clear."
+      }
+    },
+    {
+      "at": "00D2AD",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "One owned model.",
+      "notes": {
+        "00D2AD": "Only widen A. M16 absolute stores reach consecutive ports.",
+        "00D2AF": "Load the destination word and save it at D+$10.",
+        "00D2B7": "Load the model-dependent first word.",
+        "00D2BE": "Upper-right word follows the first numerically.",
+        "00D2C4": "Destination plus 32 words.",
+        "00D2CA": "Fixed lower pair independent of X.",
+        "00D2D4": "Return to byte A. Y and the outer displacement are intact.",
+        "00D2D6": "The destination addition leaves C and V clear for the four positions. If no model ran both flags survive unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "Ride models in bits 0..3. The high bits are enhancement chips, verified separately by the capsule review.",
+      "refs": [
+        "00D162",
+        "00D165",
+        "00D16E",
+        "00D171",
+        "00D17A",
+        "00D17D",
+        "00D186",
+        "00D189"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "Base destination for the lower-row addition.",
+      "refs": [
+        "00D2B5",
+        "00D2C1"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$9F9A",
+      "size": 8,
+      "meaning": "Four little-endian destination words. The left edges are spaced three words apart.",
+      "refs": [
+        "00D2AF"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$A008",
+      "size": 8,
+      "meaning": "Four model-specific top-left words.",
+      "refs": [
+        "00D2B7"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Two destination writes per owned bit.",
+      "refs": [
+        "00D2B2",
+        "00D2C7"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2118",
+      "size": 2,
+      "meaning": "Four word writes per owned bit, in row-major order.",
+      "refs": [
+        "00D2BA",
+        "00D2BE",
+        "00D2CD",
+        "00D2D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CC65",
+      "width": 2,
+      "bank": "00",
+      "target": "00D23C",
+      "use": "00CC64",
+      "meaning": "Exit sets VMAIN."
+    },
+    {
+      "at": "00CC68",
+      "width": 2,
+      "bank": "00",
+      "target": "00D160",
+      "use": "00CC67",
+      "meaning": "Ride armor display."
+    },
+    {
+      "at": "00CC6B",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "00CC6A",
+      "meaning": "Restore interrupt control."
+    },
+    {
+      "at": "00D16A",
+      "width": 2,
+      "bank": "00",
+      "target": "00D2AD",
+      "use": "00D169",
+      "meaning": "Bit zero."
+    },
+    {
+      "at": "00D176",
+      "width": 2,
+      "bank": "00",
+      "target": "00D2AD",
+      "use": "00D175",
+      "meaning": "Bit one."
+    },
+    {
+      "at": "00D182",
+      "width": 2,
+      "bank": "00",
+      "target": "00D2AD",
+      "use": "00D181",
+      "meaning": "Bit two."
+    },
+    {
+      "at": "00D18E",
+      "width": 2,
+      "bank": "00",
+      "target": "00D2AD",
+      "use": "00D18D",
+      "meaning": "Bit three."
+    }
+  ],
+  "gaps": [
+    "Regression. Select all sixteen low-nibble combinations with the enhancement nibble set. Verify every destination reload, the order of the two rows, the four words per model, the final index and the conditional flag behavior.",
+    "NativePauseMenu.GetNativePauseView derives RideArmorMask from the game context. X3PauseMenuRaster.Draw uses the same per-bit gate, top increment and fixed lower pair. It restores the managed element before drawing. The native pass does nothing for absent bits. Compare newly removed ownership against the preceding background construction before inferring stale display state.",
+    "The test verifies CPU-side requests with inherited VMAIN semantics. Hardware increment timing and screen output remain open."
+  ],
+  "dataReads": [
+    {
+      "at": "069F9A",
+      "use": "00D2AF",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four destination words."
+    }
+  ]
+}

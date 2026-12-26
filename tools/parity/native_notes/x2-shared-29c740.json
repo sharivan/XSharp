@@ -1,0 +1,243 @@
+{
+  "id": "x2-shared-29c740",
+  "title": "Zero scene post-action trail and its 24 upward steps",
+  "game": "X2",
+  "summary": "Entry `$29:C740` at file offset `$14C740` in the unheadered image. The mode-eight handler at $29:C3E7 re-reads action +$02 after its indirect call. BMI tests the N result of CMP #$12. For the reviewed even actions this admits $12 and above. A transition from $10 to $12 can therefore request an effect on the transition visit. D addresses actor $68, DBR=$06 and registers are byte-wide. The helper saves P and attempts a small record only when $09CC is divisible by eight. On success bit three chooses subtype $38 at (-6,0) or $39 at (+3,+8). Integer sums wrap and retain both fraction bytes. All paths restore P including widths and return short. X can change even on allocation failure. The caller then submits the source separately.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverAmbientMotion.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression starts at $29:C3E7 with action $10, counter one and tick zero. The transition requests dialogue $34, its $3F/0A companion and then the effect. With an empty pool the first three ID/argument words are $002A, $0A3F and $3810. Check ordering before assuming a slot for the trail. With all slots occupied $29:C740 restores the original flags and leaves all records intact.",
+    "The first ordinary dispatch through $03:EAC3 consumes the argument. The four-byte rows at $06:E8CF and $06:E8D3 select group $17, selector zero with priority offsets six and zero. Both load +$14=$C69B and duration six. With the fixture in view, visits 2..25 reach $03:EBC3, advance the animation, move via $00:D9AF and submit. Visit 26 clears the slot without another movement. A restricted pass immediately after creation skips the positive, unsubmitted record.",
+    "CannonDriverAmbientMotion implements the same marker-before-advance order for subtype $14 with upward speed 384 subpixels. These two subtypes use 192. Their 24 steps therefore travel 18 pixels, half of the 36-pixel path for subtype $14. The X2 boss inventory tracks the Zero encounter as missing. Compare real scene admission, the two priorities and saturation by simultaneous message actors before claiming rendered parity."
+  ],
+  "blocks": [
+    {
+      "at": "29C3F1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode-eight post-action fragment.",
+      "notes": {
+        "29C3F1": "Read the updated action.",
+        "29C3F3": "Subtract $12 for flags.",
+        "29C3F5": "Test N, so synthetic out-of-range actions need separate treatment.",
+        "29C3F7": "Request the effect before the normal source submission."
+      }
+    },
+    {
+      "at": "29C740",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve P across both gates.",
+      "notes": {
+        "29C740": "Save the caller flags and widths.",
+        "29C744": "Low three bits gate the attempt.",
+        "29C746": "Skip on the seven intervening ticks.",
+        "29C748": "Return A8, X16, Z set on success."
+      }
+    },
+    {
+      "at": "29C74C",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Claim, classify and place the bit-three-set variant.",
+      "notes": {
+        "29C74C": "No record available. Proceed to PLP.",
+        "29C74E": "Set the status byte to one.",
+        "29C753": "Type $10 in the $1818 pool.",
+        "29C759": "Only bit three survives.",
+        "29C75D": "The third shift leaves carry clear.",
+        "29C75E": "Add $38 to zero or one.",
+        "29C765": "Initial attributes $30.",
+        "29C76A": "Action $10 selects the moving handler on later visits.",
+        "29C76D": "Clear the marker byte.",
+        "29C772": "Zero horizontal velocity.",
+        "29C778": "Upward magnitude $00C0.",
+        "29C77E": "Word read ignores all but bit three.",
+        "29C781": "Clear selects the other origin.",
+        "29C786": "Add three to X.",
+        "29C78F": "Add eight to Y with fresh carry.",
+        "29C795": "Join the common return."
+      }
+    },
+    {
+      "at": "29C797",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Bit-three-clear origin.",
+      "notes": {
+        "29C79A": "Subtract six modulo 65536.",
+        "29C7A2": "Copy source Y directly."
+      }
+    },
+    {
+      "at": "29C7A5",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Common exit. Success arrives M16/X16, failure M8/X16 and an off tick M8/X8.",
+      "notes": {
+        "29C7A5": "Restore P, truncating the wide indexes when appropriate."
+      }
+    },
+    {
+      "at": "29C7A6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the normal source submission.",
+      "notes": {
+        "29C7A6": "The saved caller widths were eight bits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Source D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action re-read after dispatch.",
+      "refs": [
+        "29C3F1",
+        "29C3F3"
+      ]
+    },
+    {
+      "base": "Source D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X before the offset.",
+      "refs": [
+        "29C783",
+        "29C797"
+      ]
+    },
+    {
+      "base": "Source D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y before the offset.",
+      "refs": [
+        "29C78C",
+        "29C7A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low three bits gate allocation. Bit three chooses the subtype and offsets independently of prior success.",
+      "refs": [
+        "29C741",
+        "29C756",
+        "29C77B"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation requires a zero word. Only the status byte is incremented.",
+      "refs": [
+        "29C748",
+        "29C74E"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary action byte $10.",
+      "refs": [
+        "29C76A"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Fraction at +$04 survives.",
+      "refs": [
+        "29C789",
+        "29C79D"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Fraction at +$07 survives.",
+      "refs": [
+        "29C792",
+        "29C7A2"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type $10 and argument $38 or $39.",
+      "refs": [
+        "29C753",
+        "29C760"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker cleared before the first animation selection.",
+      "refs": [
+        "29C76D"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes initialized to $30.",
+      "refs": [
+        "29C765"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward speed words zero and 192.",
+      "refs": [
+        "29C772",
+        "29C778"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29C3F8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C740",
+      "use": "29C3F7",
+      "meaning": "Request the effect before the normal source submission."
+    },
+    {
+      "at": "29C749",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29C748",
+      "meaning": "Return A8, X16, Z set on success."
+    }
+  ]
+}

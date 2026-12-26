@@ -1,0 +1,203 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs": "69347154b1df881c74a2ef75f58d599d3acb59753ad014cef1264546c9ba2fcc",
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Effects/X1BossSmoke.cs": "7d02f74bb1345d668d7163b1b57de855246b5f51a4c5b160004cf5a16a2fd3ba",
+    "XSharp/Engine/Entities/Effects/ExplosionEffect.cs": "f5f5deba09449ee50de77641fdc9f3cf226043e309588d50161c920387b65698",
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharp/Engine/BaseEngine.cs": "64451bbcbeae01f8c66b54d1f8d1581bebf32355cd23373463e58970b73b3aa5",
+    "XSharp/Engine/X1SmallEffectSlots.cs": "dbf2ae09abdc4d02ac61d956302e7cf70aefdfa63c4a1913f4c16ca91aefb164",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs": "a5034bbd683dee8f06f609244c205c6031176b62482a2a88ca102cfb0cc1b9af",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/X1ExplosionSlotTests.cs": "60d3dad1567359e5a744ec68820c86498fd3dcc58667e9a18ee3a438258196c2",
+    "tools/parity/test_x1_bank84_suffixes.py": "d59d6926ec7b3050e484584b5e62c3e66d5aa449278fb64abc8c725668eee87d",
+    "tools/parity/native_boss_scatter.py": "468988770f9e06afe3b018e0f207b1d26034f1b1b2c41ea60ca56ddac74774c9",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "compared": 2208,
+    "differences": 63,
+    "scenarios": [
+      {
+        "phase": 0,
+        "free": 0,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 138,
+        "managedDraws": 138,
+        "ticks": []
+      },
+      {
+        "phase": 0,
+        "free": 1,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 138,
+        "managedDraws": 138,
+        "ticks": []
+      },
+      {
+        "phase": 0,
+        "free": 2,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 138,
+        "managedDraws": 138,
+        "ticks": []
+      },
+      {
+        "phase": 1,
+        "free": 0,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 138,
+        "managedDraws": 138,
+        "ticks": []
+      },
+      {
+        "phase": 1,
+        "free": 1,
+        "nativeSmoke": 16,
+        "managedSmoke": 1,
+        "nativeDraws": 170,
+        "managedDraws": 140,
+        "ticks": [
+          135,
+          139,
+          143,
+          147,
+          151,
+          155,
+          159,
+          163,
+          167,
+          171,
+          175,
+          179,
+          183,
+          187,
+          191
+        ]
+      },
+      {
+        "phase": 1,
+        "free": 2,
+        "nativeSmoke": 16,
+        "managedSmoke": 1,
+        "nativeDraws": 170,
+        "managedDraws": 140,
+        "ticks": [
+          135,
+          139,
+          143,
+          147,
+          151,
+          155,
+          159,
+          163,
+          167,
+          171,
+          175,
+          179,
+          183,
+          187,
+          191
+        ]
+      },
+      {
+        "phase": 2,
+        "free": 0,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 135,
+        "managedDraws": 135,
+        "ticks": []
+      },
+      {
+        "phase": 2,
+        "free": 1,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 135,
+        "managedDraws": 135,
+        "ticks": []
+      },
+      {
+        "phase": 2,
+        "free": 2,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 135,
+        "managedDraws": 135,
+        "ticks": []
+      },
+      {
+        "phase": 3,
+        "free": 0,
+        "nativeSmoke": 0,
+        "managedSmoke": 0,
+        "nativeDraws": 138,
+        "managedDraws": 135,
+        "ticks": [
+          313
+        ]
+      },
+      {
+        "phase": 3,
+        "free": 1,
+        "nativeSmoke": 15,
+        "managedSmoke": 0,
+        "nativeDraws": 168,
+        "managedDraws": 135,
+        "ticks": [
+          133,
+          137,
+          141,
+          145,
+          149,
+          153,
+          157,
+          161,
+          165,
+          169,
+          173,
+          177,
+          181,
+          185,
+          189,
+          313
+        ]
+      },
+      {
+        "phase": 3,
+        "free": 2,
+        "nativeSmoke": 15,
+        "managedSmoke": 0,
+        "nativeDraws": 168,
+        "managedDraws": 135,
+        "ticks": [
+          133,
+          137,
+          141,
+          145,
+          149,
+          153,
+          157,
+          161,
+          165,
+          169,
+          173,
+          177,
+          181,
+          185,
+          189,
+          313
+        ]
+      }
+    ]
+  }
+}

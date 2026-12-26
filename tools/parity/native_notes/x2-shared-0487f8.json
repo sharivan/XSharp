@@ -1,0 +1,359 @@
+{
+  "id": "x2-shared-0487f8",
+  "title": "Pararoid S-38 landing priority and long-jump limb release",
+  "game": "X2",
+  "summary": "Entry `$04:87F8` at file offset `$0207F8` in the unheadered image. X2 USA, D at the type 3 ID $14 chassis, DBR=$06, M8/X8 and binary arithmetic on entry. The long jump inserts one additional reaction visit between landing and recovery. Other jump actions enter the same countdown immediately on their next visit. A floor contact requests vertical shake before the landing command and bypasses the horizontal stop. The single reaction draw can request a pair of limbs, fall through to a different pair, try the front part or finish without a request. The cached-target helpers are already decoded in x2-actor-15.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "XSharp.Tests/PararoidS38JunkMotionTests.cs",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-second-junk.csv",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Components.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38ComponentMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Limb.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "tools/parity/test_x2_bank04_pararoid.py"
+  ],
+  "gaps": [
+    "All sixteen contact masks at the shared descent gate isolate priority. A simultaneous floor and side result retains horizontal velocity 140. With only the side, both bytes are zeroed. Landing records $1E8A=32, $1E93=2, $1E8F=$1E91=1 and $1E95=0, setting bit one at $1E88 before command $32. The real room passes also reach the shake call on eight and seven landings respectively. This is a request count, without inferring a camera displacement or duration from it.",
+    "With the usual $15 ID at the cached subtype-six address, residues zero or one first try $02 and $04. That pair is refused if the $06 slot header is nonzero or if the $02 header is zero. A changed ID bypasses both checks. The second pair tests only the $06 header. Its $08 partner and the first pair’s $04 partner can receive state writes with zero occupancy. A refusal on the second pair falls through to $00. Residues four through fifteen perform no request. The 128-case matrix varies three occupancy flags and all low nibbles.",
+    "limb_samples seeds the first room from fixture rows 3656 through 3659 and the recorded draw at 3664. It keeps only the chassis and two newly initialized $15/06 and $15/08 actors in their normal scan order. Camera top is 256. At 3663 both delayed samples are (2852,398). At 3664 the captured draw 46288 has low nibble zero. The first request fails and the second changes both later slots. They move immediately to Y=398.25. After n detach visits each has fallen 32n(n+1) subpixels with upward speed −64n. On visit 34 at 3697 both pass Y=544 and retire at 546.75. The two common tails still call $08:D752 on that visit. Changing only draw bit two holds each on its delayed path at Y=406 from 3665 onward.",
+    "PararoidS38JunkMotion.Jump consumes the reaction draw and advances unconditionally. PararoidS38Components.Advance keeps the limbs on their delayed positions, and PlayJunkCue forwards the command. These call paths do not issue the paired fall or the shake request. The child run is a controlled reconstruction. The CSV captures the chassis and draw, without proving the limb occupancy, contact damage, screen output or capacity in that original recording."
+  ],
+  "blocks": [
+    {
+      "at": "04869D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing long-jump table selecting the extra visit.",
+      "notes": {
+        "04869D": "Load the current step.",
+        "04869F": "Dispatch on its even byte offset."
+      }
+    },
+    {
+      "at": "0487CB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing descent entry, left-facing route.",
+      "notes": {
+        "0487CD": "Record the new pose eight.",
+        "0487D2": "Store the descending marker.",
+        "0487D4": "Test facing bit six through V.",
+        "0487D8": "Apply leftward acceleration and vertical gravity.",
+        "0487DC": "Join the shared terrain pass."
+      }
+    },
+    {
+      "at": "0487DE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Existing lower and lateral contact branches.",
+      "notes": {
+        "0487DE": "Apply rightward acceleration and vertical gravity.",
+        "0487E2": "Resolve terrain and update the current contact byte.",
+        "0487EA": "A floor result bypasses the side test.",
+        "0487F0": "No side contact returns directly.",
+        "0487F2": "Zero both horizontal velocity bytes on a side hit.",
+        "0487F6": "A lateral stop alone does not change the jump step."
+      }
+    },
+    {
+      "at": "0487F8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First floor result of the descent.",
+      "notes": {
+        "0487F8": "Set A to 32.",
+        "0487FA": "Set X to two.",
+        "0487FC": "Set Y to one.",
+        "0487FE": "Request vertical shake with these three parameters.",
+        "048804": "Store 64 before the step changes.",
+        "048808": "Advance by two to either the reaction or recovery.",
+        "04880C": "Request command $32 with horizontal position.",
+        "048810": "Shared short return, also used by both nonlanding paths."
+      }
+    },
+    {
+      "at": "048811",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery visits.",
+      "notes": {
+        "048813": "Record pose ten.",
+        "048816": "Clear the direction marker.",
+        "048818": "Decrement the 64-count delay.",
+        "04881A": "A nonzero result repeats this step.",
+        "04881E": "Advance to $8948 on the next dispatch."
+      }
+    },
+    {
+      "at": "048821",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Once per long-jump landing, first release candidate.",
+      "notes": {
+        "048821": "Draw exactly once for this reaction.",
+        "048825": "Keep the low nibble.",
+        "048827": "Save it in shared scratch.",
+        "04882A": "Zero or one starts with the first pair.",
+        "048830": "Ask the existing $02/$04 helper to detach both.",
+        "048833": "Carry clear tries $06/$08 immediately.",
+        "048835": "Carry set skips the remaining requests."
+      }
+    },
+    {
+      "at": "048837",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second release candidate.",
+      "notes": {
+        "04883A": "Draw two starts here.",
+        "04883E": "Test the cached $06 record before writing $06 and $08.",
+        "048841": "Carry clear attempts the front part.",
+        "048843": "Carry set completes the reaction."
+      }
+    },
+    {
+      "at": "048845",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Last candidate and unconditional transition.",
+      "notes": {
+        "048848": "Draw three attempts only the front part.",
+        "04884A": "Larger residues bypass all helpers.",
+        "04884C": "Ask the existing $00 helper to detach. Its carry is ignored.",
+        "04884F": "All paths advance to step twelve.",
+        "048853": "No part update occurs inside this call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Landing delay 64. A long jump retains the full count on the separate reaction visit.",
+      "refs": [
+        "048804",
+        "048818"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity retained when floor and side coincide.",
+      "refs": [
+        "0487F2",
+        "0487F4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Step index. Long-jump descent 8, reaction 10, recovery 12, advance 14. Other descents use 6, recovery 8 and advance 10.",
+      "refs": [
+        "04869D",
+        "048806",
+        "048808",
+        "04881C",
+        "04881E",
+        "04884F",
+        "048851"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Current contact mask. Bit two is floor, low pair are sides.",
+      "refs": [
+        "0487E6",
+        "0487EC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "$FF during descent, then zero on recovery.",
+      "refs": [
+        "0487D2",
+        "048816"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Saved low nibble of the reaction draw. The fall-through helper paths use carry directly.",
+      "refs": [
+        "048827",
+        "048837",
+        "048845"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0486A2",
+      "width": 2,
+      "bank": "04",
+      "target": "0486B2",
+      "use": "04869F",
+      "meaning": "Long jump offset $00."
+    },
+    {
+      "at": "0486A4",
+      "width": 2,
+      "bank": "04",
+      "target": "048749",
+      "use": "04869F",
+      "meaning": "Long jump offset $02."
+    },
+    {
+      "at": "0486A6",
+      "width": 2,
+      "bank": "04",
+      "target": "04875D",
+      "use": "04869F",
+      "meaning": "Long jump offset $04."
+    },
+    {
+      "at": "0486A8",
+      "width": 2,
+      "bank": "04",
+      "target": "048793",
+      "use": "04869F",
+      "meaning": "Long jump offset $06."
+    },
+    {
+      "at": "0486AA",
+      "width": 2,
+      "bank": "04",
+      "target": "0487CB",
+      "use": "04869F",
+      "meaning": "Long jump offset $08."
+    },
+    {
+      "at": "0486AC",
+      "width": 2,
+      "bank": "04",
+      "target": "048821",
+      "use": "04869F",
+      "meaning": "Long jump offset $0A."
+    },
+    {
+      "at": "0486AE",
+      "width": 2,
+      "bank": "04",
+      "target": "048811",
+      "use": "04869F",
+      "meaning": "Long jump offset $0C."
+    },
+    {
+      "at": "0486B0",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "04869F",
+      "meaning": "Long jump offset $0E."
+    },
+    {
+      "at": "0487CE",
+      "width": 2,
+      "bank": "04",
+      "target": "048B42",
+      "use": "0487CD",
+      "meaning": "Record the new pose eight."
+    },
+    {
+      "at": "0487D9",
+      "width": 3,
+      "target": "00D919",
+      "use": "0487D8",
+      "meaning": "Apply leftward acceleration and vertical gravity."
+    },
+    {
+      "at": "0487DF",
+      "width": 3,
+      "target": "00D93A",
+      "use": "0487DE",
+      "meaning": "Apply rightward acceleration and vertical gravity."
+    },
+    {
+      "at": "0487E3",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "0487E2",
+      "meaning": "Resolve terrain and update the current contact byte."
+    },
+    {
+      "at": "0487FF",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "0487FE",
+      "meaning": "Request vertical shake with these three parameters."
+    },
+    {
+      "at": "04880D",
+      "width": 3,
+      "target": "00851E",
+      "use": "04880C",
+      "meaning": "Request command $32 with horizontal position."
+    },
+    {
+      "at": "048814",
+      "width": 2,
+      "bank": "04",
+      "target": "048B42",
+      "use": "048813",
+      "meaning": "Record pose ten."
+    },
+    {
+      "at": "048822",
+      "width": 3,
+      "target": "08CB42",
+      "use": "048821",
+      "meaning": "Draw exactly once for this reaction."
+    },
+    {
+      "at": "048831",
+      "width": 2,
+      "bank": "04",
+      "target": "04886D",
+      "use": "048830",
+      "meaning": "Ask the existing $02/$04 helper to detach both."
+    },
+    {
+      "at": "04883F",
+      "width": 2,
+      "bank": "04",
+      "target": "0488AB",
+      "use": "04883E",
+      "meaning": "Test the cached $06 record before writing $06 and $08."
+    },
+    {
+      "at": "04884D",
+      "width": 2,
+      "bank": "04",
+      "target": "048854",
+      "use": "04884C",
+      "meaning": "Ask the existing $00 helper to detach. Its carry is ignored."
+    }
+  ]
+}

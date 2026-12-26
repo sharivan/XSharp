@@ -126,7 +126,15 @@ Advance the script even when no slot was available.
 04:9646   8  16   INC $03           ; Increment the player substate twice on both outcomes.
 04:9648   8  16   INC $03
 04:964A   8  16   JSR $97C6         ; Continue the common scripted-player update.
-04:964D   8  16   RTS
+```
+
+### 04:964D
+
+Return after the recurring player service.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+04:964D   8   8   RTS               ; $07:FD20 inside $04:97C6 selects byte indexes. Confirmed in test_x3_bank07.py by test_scripted_player_continuation_always_uses_byte_indexes.
 ```
 
 ### 04:964E
@@ -150,7 +158,15 @@ Wait at substate $0C for horizontal progress.
 04:966A   8  16   INC $0E           ; Increment the player submission byte.
 04:966C   8  16   SEP #$20          ; Normalize A on the waiting and advance paths.
 04:966E   8  16   JSR $97C6
-04:9671   8  16   RTS
+```
+
+### 04:9671
+
+Return after the recurring player service.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+04:9671   8   8   RTS               ; $07:FD20 inside $04:97C6 selects byte indexes. Confirmed in test_x3_bank07.py by test_scripted_player_continuation_always_uses_byte_indexes.
 ```
 
 ### 04:96AF

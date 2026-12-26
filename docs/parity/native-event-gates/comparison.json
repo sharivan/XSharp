@@ -1,0 +1,543 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs": "630ac80c46bc42fb8df8f14828c1ff4de758aa6a36b9b5bb383c19e93eaf8744",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs": "5d0e59ca061d83c6fb264eeaedce72f4f599af50e2af8f761713ce843e4112fe",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs": "bdbb811414a3dfff06749e7fdfba8d7530887f3da0ecbe445038533e710827a7",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs": "6ad155afabc2e40c72bd7da299e5e47b249ece09350fa14124ac54379d8d5f4f",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs": "830704c17e819ba4caee1b2359066027293e23817648d2a52ded45308f1e9cd0",
+    "XSharp/Engine/RNG.cs": "0fea700817be2eabcb9b31568f1b5d5c6fec35175033fd953ec2f8f27205891b",
+    "XSharp.Bosses.X2/Controllers/OverdriveRocketControl.cs": "6561477becc520556b3928781cae6d6bd1cfb611779edcec473ef01e579d9c33",
+    "XSharp.Bosses.X2/OverdriveRocket.cs": "7fbd4186a8ca26e41e392f19ddf2b9a218f4126532ff299e6ca2ff53b35b6a95",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs": "1a6cafd3cd193f93bf0a4b4d8714d561b02714633955ac41cf1b2750f4a05ee9",
+    "docs/parity/x1-intro/rescue.csv": "9b958b387baf8a618a2f041dcce155881dfba682769f01fbf366320c7868aca4",
+    "tools/parity/test_x1_bank83_riders.py": "67a5cf2929de3770570288beff1cd14766a58b29f500bc2bf73b2abbbbed8420",
+    "tools/parity/test_x2_bank01_actors.py": "4aaa138126ddd32fb2875e5992a5f1c260271ad40f6bf0c972f8ddd3d7ff15e8",
+    "tools/parity/test_x2_bank01_rocket.py": "53f82faac6a09bebc86dafcca0d17f61598f8a1ef7d5f14fa014294817a1df6b",
+    "tools/parity/native_event_gates.py": "f6e7a963ed8c2bbddaba72faaecd10f6a6cbcaacee0b5320cf7b49adf53509e7",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "rescue": [
+      {
+        "busy": 0,
+        "native": {
+          "attempts": [
+            201
+          ],
+          "launches": [
+            201
+          ],
+          "hits": [
+            244
+          ],
+          "final": [
+            10,
+            4
+          ],
+          "active": 55,
+          "activeAtAttempt": [
+            1
+          ]
+        },
+        "managed": {
+          "attempts": [
+            201
+          ],
+          "launches": [
+            201
+          ],
+          "hits": [
+            244
+          ],
+          "final": [
+            10,
+            4
+          ],
+          "active": 55,
+          "activeAtAttempt": [
+            1
+          ]
+        },
+        "firstStateDiff": null
+      },
+      {
+        "busy": 7,
+        "native": {
+          "attempts": [
+            201
+          ],
+          "launches": [
+            201
+          ],
+          "hits": [
+            244
+          ],
+          "final": [
+            10,
+            4
+          ],
+          "active": 55,
+          "activeAtAttempt": [
+            1
+          ]
+        },
+        "managed": {
+          "attempts": [
+            201
+          ],
+          "launches": [
+            201
+          ],
+          "hits": [
+            244
+          ],
+          "final": [
+            10,
+            4
+          ],
+          "active": 55,
+          "activeAtAttempt": [
+            1
+          ]
+        },
+        "firstStateDiff": null
+      },
+      {
+        "busy": 8,
+        "native": {
+          "attempts": [
+            201
+          ],
+          "launches": [],
+          "hits": [],
+          "final": [
+            10,
+            2
+          ],
+          "active": 0,
+          "activeAtAttempt": [
+            0
+          ]
+        },
+        "managed": {
+          "attempts": [
+            201
+          ],
+          "launches": [],
+          "hits": [
+            244
+          ],
+          "final": [
+            10,
+            4
+          ],
+          "active": 55,
+          "activeAtAttempt": [
+            1
+          ]
+        },
+        "firstStateDiff": 246
+      }
+    ],
+    "white": [
+      {
+        "firstTick": 1,
+        "nativeDraws": 36,
+        "managedDraws": 3,
+        "seeds": [
+          50859,
+          59894
+        ],
+        "differences": {
+          "draws": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60
+          ],
+          "seed": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ],
+          "effect": [
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60
+          ],
+          "command": [
+            16,
+            32,
+            48,
+            64
+          ]
+        },
+        "nativeEffects": 16,
+        "managedEffects": 1,
+        "nativeCommands": 4,
+        "managedCommands": 1
+      },
+      {
+        "firstTick": 0,
+        "nativeDraws": 33,
+        "managedDraws": 0,
+        "seeds": [
+          50347,
+          4660
+        ],
+        "differences": {
+          "draws": [
+            5,
+            9,
+            13,
+            17,
+            21,
+            25,
+            29,
+            33,
+            37,
+            41,
+            45,
+            49,
+            53,
+            57,
+            61
+          ],
+          "seed": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ],
+          "effect": [
+            5,
+            9,
+            13,
+            17,
+            21,
+            25,
+            29,
+            33,
+            37,
+            41,
+            45,
+            49,
+            53,
+            57,
+            61
+          ],
+          "command": [
+            17,
+            33,
+            49
+          ]
+        },
+        "nativeEffects": 15,
+        "managedEffects": 0,
+        "nativeCommands": 3,
+        "managedCommands": 0
+      },
+      {
+        "firstTick": 254,
+        "nativeDraws": 36,
+        "managedDraws": 0,
+        "seeds": [
+          50859,
+          4660
+        ],
+        "differences": {
+          "draws": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59,
+            63
+          ],
+          "seed": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ],
+          "effect": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59,
+            63
+          ],
+          "command": [
+            3,
+            19,
+            35,
+            51
+          ]
+        },
+        "nativeEffects": 16,
+        "managedEffects": 0,
+        "nativeCommands": 4,
+        "managedCommands": 0
+      }
+    ],
+    "defeat": [
+      {
+        "firstTick": 0,
+        "nativeDraws": 37,
+        "managedDraws": 36,
+        "seeds": [
+          21759,
+          50859
+        ],
+        "differences": {
+          "draws": [
+            180
+          ],
+          "seed": [
+            180
+          ]
+        }
+      },
+      {
+        "firstTick": 13,
+        "nativeDraws": 37,
+        "managedDraws": 36,
+        "seeds": [
+          21759,
+          50859
+        ],
+        "differences": {
+          "draws": [
+            180
+          ],
+          "seed": [
+            180
+          ]
+        }
+      }
+    ]
+  }
+}

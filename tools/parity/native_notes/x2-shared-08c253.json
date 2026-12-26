@@ -1,0 +1,144 @@
+{
+  "id": "x2-shared-08c253",
+  "title": "Death palette clock and independent five-bit saturation",
+  "game": "X2",
+  "summary": "Entry `$08:C253` at file offset `$044253` in the unheadered image. The existing $08:A632 player death review identifies the burst clock. The second clock at +$4F begins at 60 and reloads three. Its short palette call arrives with D=$09D8, DBR=$06 and M8/X8. After REP #$30 it processes all 256 words from $04FE down to $0300. Each of the three five-bit fields advances by one unless already 31. TSB merges the green and blue fields into scratch without retaining source bit 15. The final byte INC signals $00A1 once per complete pass, including passes over white. RTS leaves M8/X8, X=$FE, Y unchanged and N/Z from the request byte. No device write occurs here.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0e.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x1/x1-shared-819c85.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "The existing cross-game check links this component step to X1 $81:9C85 and X3 $04:B4C0. In X2 the independent 160 admitted updates run 34 passes at steps 60, 63 through 159. A black word reaches $7FFF at step 150. The caller still requests three more passes. This holds with the object pool full at every burst, no intervening palette writes or interrupt consumption and only $00:8707 substituted.",
+    "A separate synthetic pass checks the exact descending order, all component values, bit-15 removal and byte request wrap from $FF to zero. End-of-update shadow state alone cannot establish which passes reach CGRAM.",
+    "BaseEngine.StartDyingEffect schedules a 132-frame fade to white. Its counter and color interpolation need a separate comparison against the 60-update delay, discrete 3-update component clock and later transition to phase six. Check whether host animation completion enters at the same relative point before treating the durations as directly comparable."
+  ],
+  "blocks": [
+    {
+      "at": "08A6F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four continuation from the death particle review.",
+      "notes": {
+        "08A6F7": "Predecrement the palette delay independently of +$8B.",
+        "08A6F9": "A nonzero result skips this pass.",
+        "08A6FD": "Reload three before checking the particle group timer.",
+        "08A6FF": "Brighten all 256 shadow words."
+      }
+    },
+    {
+      "at": "08C253",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Load the original word and advance the red component.",
+      "notes": {
+        "08C253": "Widen accumulator and indexes.",
+        "08C255": "Start at the last even displacement.",
+        "08C258": "Read one shadow color.",
+        "08C25B": "Save the original for all three masks.",
+        "08C25E": "Clear the output scratch word.",
+        "08C264": "A full red field bypasses INC.",
+        "08C26A": "Install red as the first field."
+      }
+    },
+    {
+      "at": "08C26D",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the two high components independently.",
+      "notes": {
+        "08C270": "Extract bits 5 through 9.",
+        "08C279": "Add one at green precision.",
+        "08C27C": "Set the green field in the partial result.",
+        "08C282": "Extract bits 10 through 14, discarding bit 15.",
+        "08C28B": "Add one at blue precision.",
+        "08C28E": "Combine the blue result."
+      }
+    },
+    {
+      "at": "08C291",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Publish each word then request a transfer.",
+      "notes": {
+        "08C294": "Write the rebuilt color back in place.",
+        "08C299": "Stop after the word at zero when X wraps to $FFFE.",
+        "08C29B": "Narrow both register classes.",
+        "08C29D": "Increment the request as one byte. Overflow wraps to zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Palette delay. Initial 60 and subsequent 3.",
+      "refs": [
+        "08A6F7",
+        "08A6FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Original color for repeated masking.",
+      "refs": [
+        "08C25B",
+        "08C26D",
+        "08C27F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Reassembled color scratch.",
+      "refs": [
+        "08C25E",
+        "08C26A",
+        "08C27C",
+        "08C28E",
+        "08C291"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Full palette publication request.",
+      "refs": [
+        "08C29D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "256 little-endian palette words.",
+      "refs": [
+        "08C258",
+        "08C294"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A700",
+      "width": 2,
+      "bank": "08",
+      "target": "08C253",
+      "use": "08A6FF",
+      "meaning": "Brighten all 256 shadow words."
+    }
+  ]
+}

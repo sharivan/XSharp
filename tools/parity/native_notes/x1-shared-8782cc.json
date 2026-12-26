@@ -1,0 +1,343 @@
+{
+  "id": "x1-shared-8782cc",
+  "game": "X1",
+  "title": "Charged cutter trail, owner history and marker timing",
+  "summary": "X1 USA v1.0, $87:82CC at headerless file offset $0382CC. The type-three effect selects a blade sample using bit zero of the old image, copies the two integer coordinates, then advances the child pose. Movement two of a rightward launch shows child image ten at X 136 and movement three shows image eleven at X 128. The corresponding blade X values are 144 and 152. The owner pointer comes from $83:A2B2 in x1-shared-83a232.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomerang-cutter.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "XSharp/Engine/NativeBoomerangCutter.cs",
+    "XSharp/Engine/Entities/Effects/X1BoomerangCutterTrail.cs",
+    "tools/parity/test_x1_bank83_weapons.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D4A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Effect pass after the weapon sweep at $80:D23D. The ordinary $80:D450 pass visits all twelve $20-byte slots. With $1F13 nonzero the alternate $80:D46D pass omits positive-status child updates.",
+      "notes": {
+        "80D4A0": "D selects the effect, X holds twice the byte type. Type three indexes $80:F77D."
+      }
+    },
+    {
+      "at": "80F78E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short bridge in bank $80.",
+      "notes": {
+        "80F78E": "Dispatch the blade's trail."
+      }
+    },
+    {
+      "at": "8782CC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 and DBR $86 with D at the current effect. The owner word indexes mirrored low WRAM through DBR.",
+      "notes": {
+        "8782CC": "Offset into the blade.",
+        "8782CE": "Read the owner's launch offset even before testing occupancy.",
+        "8782D0": "Mirror this byte every update.",
+        "8782D4": "Index by primary state zero or two."
+      }
+    },
+    {
+      "at": "8782DB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization has no position copy or presentation call.",
+      "notes": {
+        "8782DD": "Activate.",
+        "8782DF": "Count this child on initialization.",
+        "8782E4": "Trail displacement.",
+        "8782EA": "Use the main group's second selector.",
+        "8782EE": "Load pose one.",
+        "8782F2": "Return to $80:F792."
+      }
+    },
+    {
+      "at": "8782F3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Active update. Read owner status with M8/X16. Nonzero is sufficient regardless of type.",
+      "notes": {
+        "8782F5": "Read the 16-bit blade address.",
+        "8782FA": "Zero status releases the child.",
+        "8782FC": "Previous image and pending flag.",
+        "8782FE": "Bit zero goes to carry.",
+        "8782FF": "M16 preserves carry.",
+        "878301": "An even old image selects the oldest pair.",
+        "878303": "Odd old image uses recent owner X.",
+        "878308": "Recent owner Y.",
+        "87830D": "Join pose advance."
+      }
+    },
+    {
+      "at": "87830F",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Even old image.",
+      "notes": {
+        "87830F": "Oldest X.",
+        "878314": "Oldest Y."
+      }
+    },
+    {
+      "at": "878319",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "After both coordinates are stored.",
+      "notes": {
+        "878319": "Advance the child pose. The helper preserves flags and DBR.",
+        "87831D": "Tail call for presentation with the selected coordinates and the new image."
+      }
+    },
+    {
+      "at": "878321",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Empty owner, M8/X16.",
+      "notes": {
+        "878321": "Release one initialized effect.",
+        "878324": "Clear the effect's first two words and +$0E word, then RTL."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $97 at $AF:E13A",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:E158. Initial duration 1, marker $00 and image $08.",
+      "refs": [
+        "8782EE"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state.",
+      "refs": [
+        "8782D2",
+        "8782DD"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer trail X.",
+      "refs": [
+        "878306",
+        "878312"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer trail Y.",
+      "refs": [
+        "87830B",
+        "878317"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Mirrored blade offset.",
+      "refs": [
+        "8782D0"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Blade slot address.",
+      "refs": [
+        "8782CE",
+        "8782F5"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group.",
+      "refs": [
+        "8782EA"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Old image bit zero selects the sample.",
+      "refs": [
+        "8782FC"
+      ]
+    },
+    {
+      "base": "D = child in $0C98..$0DF8",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Displacement.",
+      "refs": [
+        "8782E4"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Owner occupancy.",
+      "refs": [
+        "8782F7"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Launch offset.",
+      "refs": [
+        "8782CC",
+        "8782CE"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$28",
+      "size": 2,
+      "meaning": "Latest integer X.",
+      "refs": [
+        "878303"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Oldest integer X.",
+      "refs": [
+        "87830F"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Latest integer Y.",
+      "refs": [
+        "878308"
+      ]
+    },
+    {
+      "base": "Owner in $1228..$13E8",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Oldest integer Y.",
+      "refs": [
+        "878314"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Effect count on this path.",
+      "refs": [
+        "8782DF",
+        "878321"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F78F",
+      "width": 3,
+      "target": "8782CC",
+      "use": "80F78E",
+      "meaning": "Dispatch the blade's trail."
+    },
+    {
+      "at": "8782EF",
+      "width": 3,
+      "target": "848F07",
+      "use": "8782EE",
+      "meaning": "Load pose one."
+    },
+    {
+      "at": "87831A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "878319",
+      "meaning": "Advance the child pose. The helper preserves flags and DBR."
+    },
+    {
+      "at": "87831E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87831D",
+      "meaning": "Tail call for presentation with the selected coordinates and the new image."
+    },
+    {
+      "at": "878325",
+      "width": 3,
+      "target": "828398",
+      "use": "878324",
+      "meaning": "Clear the effect's first two words and +$0E word, then RTL."
+    },
+    {
+      "at": "80F77D",
+      "width": 2,
+      "bank": "80",
+      "target": "80F78E",
+      "use": "80D4A0",
+      "meaning": "Effect type three."
+    },
+    {
+      "at": "8782D7",
+      "width": 2,
+      "bank": "87",
+      "target": "8782DB",
+      "use": "8782D4",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "8782D9",
+      "width": 2,
+      "bank": "87",
+      "target": "8782F3",
+      "use": "8782D4",
+      "meaning": "Offset $02. Follow the current slot occupant."
+    },
+    {
+      "at": "AFA1C5",
+      "width": 3,
+      "target": "AFE13A",
+      "use": "8782EE",
+      "meaning": "Group $97. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. For both directions over 39 movements the child takes the blade center from one movement earlier on even visits and three earlier on odd visits, clamped to setup and floored to integer pixels. Four new children in the ordinary pass increment $1F31 four times, while the restricted pass at $80:D245 leaves it unchanged in the same fixture.",
+    "X1BoomerangCutterControl.TrailPosition selects oldest on even TrailImage and recent on odd. Step advances the entry after movement. Sampling the managed property after that advance uses the opposite parity from the CPU test. X1BoomerangCutterTrail.Sync also tests object lifetime, whereas a synthetic live replacement in the native slot continues to supply history until its occupancy byte clears.",
+    "These checks establish update order and the presentation flag. Visibility on the display, actual slot reuse, frame scheduling of the managed child and interrupts are separate questions. The probes start with clean effect records and empty queues."
+  ]
+}

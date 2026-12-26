@@ -1,0 +1,272 @@
+{
+  "id": "x3-shared-03dae7",
+  "game": "X3",
+  "title": "Ride Armor selector register setup, active table and 52-visit reveal",
+  "summary": "$03:DAE7 (headerless file offset $01DAE7). The station saves existing mirrors and clears 256 boundary words before this call. $03:DB3D (file $01DB3D) installs a seven-byte channel record and a ten-byte staging table. The caller enables channel seven after both moves. The existing relocated display scanner and $0952 copy explain how an indirect table at $00:0902 reads rows from $7F:B800. D is the station slot, DBR=$06 after $03:DB5E, M8/X8 with binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-shared-048cd4.md",
+    "docs/parity/native-code/x3/x3-shared-03db75.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03D821",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Opening state four advances to six.",
+      "notes": {
+        "03D825": "Save the display mirrors before changing them.",
+        "03D829": "Existing routine initializes all rows to $00FF and leaves DBR=$06.",
+        "03D82C": "Prepare the window and screen masks.",
+        "03D82F": "Copy both records before publication.",
+        "03D832": "Enable the channel by changing the copied zero to one."
+      }
+    },
+    {
+      "at": "03DAE7",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Program registers and shadows.",
+      "notes": {
+        "03DAE7": "Force byte A, leaving index width alone.",
+        "03DAF0": "Both BG selection bytes are $22.",
+        "03DAF5": "Clear OBJ and color selection.",
+        "03DAFD": "Main and sub screen shadows $13.",
+        "03DB02": "Blank window one with left 255 and right zero.",
+        "03DB0D": "Write $17 to TMW after its mirror.",
+        "03DB10": "Return low A=$17, N/Z clear, C/V, B, indexes, D and DBR preserved."
+      }
+    },
+    {
+      "at": "03DB3D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Copy channel and staging data.",
+      "notes": {
+        "03DB4A": "Move seven bytes to $00:08D1. DMAP=$41 uses two consecutive registers starting at $2126.",
+        "03DB56": "Move ten bytes to $00:0952. The $F0 records read 112 pairs each from $B800 and $B8E0. The single-line tail uses $B9C0.",
+        "03DB5A": "Restore DBR after D. For bank $06 the final pull clears N/Z.",
+        "03DB5D": "RTS with B:A=$FFFF, X=$82, Y=$5C, M8/X8 and entry C/V. Enabling is caller work."
+      }
+    },
+    {
+      "at": "03D837",
+      "m": 16,
+      "x": 8,
+      "count": 33,
+      "role": "First horizontal endpoints and center scanline.",
+      "notes": {
+        "03D83E": "Use the low byte of stage minus one.",
+        "03D848": "Sign extend the offset from the low byte.",
+        "03D857": "Compute left as a full word relative to the camera.",
+        "03D862": "OR the full left value into byte-swapped left plus 32. For left 0..223 this packs an inclusive 33-pixel band. Out-of-bounds high bytes can change either endpoint.",
+        "03D873": "Both row indexes start at the low byte of station Y minus 36 minus camera Y.",
+        "03D879": "Initialize 52 remaining visits.",
+        "03D87D": "The first pair is written before any decrement."
+      }
+    },
+    {
+      "at": "03D87F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Opening loop.",
+      "notes": {
+        "03D881": "Remaining values 51 through one each extend by a row at both ends.",
+        "03D887": "On the 52nd visit enter substate eight and increment the selector flag. No additional boundary store."
+      }
+    },
+    {
+      "at": "03D88C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Two indexed writes.",
+      "notes": {
+        "03D88C": "Byte indexes wrap independently.",
+        "03D89B": "Store the same word at each boundary.",
+        "03D8A8": "The two writes coincide at radius zero. Last radius 51 covers 103 rows."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Two screen layer mirrors.",
+      "refs": [
+        "03DAFA",
+        "03DAFD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "Window selection.",
+      "refs": [
+        "03DAEB",
+        "03DAF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "OBJ and color shadow.",
+      "refs": [
+        "03DAF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA9",
+      "size": 1,
+      "meaning": "Main window mask, mirrored to $212E.",
+      "refs": [
+        "03DB0A",
+        "03DB0D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 7,
+      "meaning": "Channel seven descriptor enabled after staging.",
+      "refs": [
+        "03DB4A",
+        "03D832"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 10,
+      "meaning": "First ten bytes of the normal 80-byte HDMA staging area.",
+      "refs": [
+        "03DB56"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining updates before selection.",
+      "refs": [
+        "03D879",
+        "03D87F"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Upper and lower byte indexes.",
+      "refs": [
+        "03D873",
+        "03D875",
+        "03D88C",
+        "03D88E"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Packed horizontal endpoints.",
+      "refs": [
+        "03D865",
+        "03D899",
+        "03D8A6"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 512,
+      "meaning": "Two bytes per row, initialized over 256 rows. The indirect list describes 225.",
+      "refs": [
+        "03D829",
+        "03D89B",
+        "03D8A8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03D826",
+      "width": 3,
+      "target": "048C7F",
+      "use": "03D825",
+      "meaning": "Save display state."
+    },
+    {
+      "at": "03D82A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB5E",
+      "use": "03D829",
+      "meaning": "Initialize the buffer."
+    },
+    {
+      "at": "03D82D",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAE7",
+      "use": "03D82C",
+      "meaning": "Write the masks."
+    },
+    {
+      "at": "03D830",
+      "width": 2,
+      "bank": "03",
+      "target": "03DB3D",
+      "use": "03D82F",
+      "meaning": "Install both records."
+    },
+    {
+      "at": "03D88A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA4",
+      "use": "03D889",
+      "meaning": "Opening complete."
+    },
+    {
+      "at": "03D8AF",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA4",
+      "use": "03D8AE",
+      "meaning": "Updated boundaries."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed mirrors and active-table sentinels. Run station state four and 52 visits of state six. Verify the initial one-row pair and final 103 rows. Execute the boot-copied $7E:2156 and $7E:2314 paths and verify channel seven, mask $80 and the $0952 to $0902 copy.",
+    "RideArmorStation.Window uses width 33 and radius 52 minus timer on opening, matching the in-bounds case. The native full-word packing gives $FFFF for a synthetic left of minus one and $00E1 for 224. The managed rectangle keeps its width and uses renderer clipping. Check reachable camera limits and the independently wrapping row bytes before treating these synthetic boundaries as visible discrepancies.",
+    "The CPU fixture observes register writes and staging, without simulating PPU scanlines or races with another producer."
+  ],
+  "dataReads": [
+    {
+      "at": "06C471",
+      "use": "03DB4A",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Live zero, mode $41, B-bus $26, direct table $00:0902, indirect bank $7F."
+    },
+    {
+      "at": "06C478",
+      "use": "03DB56",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Three indirect line records and a zero terminator."
+    }
+  ]
+}

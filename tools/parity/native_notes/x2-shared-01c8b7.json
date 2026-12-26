@@ -1,0 +1,495 @@
+{
+  "id": "x2-shared-01c8b7",
+  "title": "Pararoid S-38 pulse gates, transformation, flight and off-center landing",
+  "game": "X2",
+  "summary": "Entry `$01:C8B7` at file offset `$00C8B7` in the unheadered image. After both $01:C8B1 and $01:C8B4 calls in x2-shared-01ca3a, this continuation changes animation and enters flight on the next visit. The type 3 ID $12 subtype-zero placement at $29:D7FB is (2976,352). Its aligned-camera path at $01:C42E selects +$02=$0C, +$03=0. $01:C477 calls $C823, which tail-dispatches below. The outer $C47A still advances the script once after every RTS. D selects the body, DBR=$06, A8/X8 on entry and return. Use the marker from before the local advance. The falling lookup reuses the offsets left by the previous full collision pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-shared-01ca3a.md",
+    "docs/parity/native-code/x2/x2-actor-53.md",
+    "docs/enemies/native/review/X2-PararoidS38.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Opening.cs",
+    "XSharp.Tests/PararoidS38OpeningTests.cs",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-opening.csv",
+    "tools/parity/test_x2_bank01_handoffs.py"
+  ],
+  "gaps": [
+    "Starting at $00:D1C1, a complete enemy pass allocates the linked chassis after the player has crossed X=2848. Threshold equality waits. Backing out after crossing does not prevent entry, but camera X=2815 and 2817 both wait for exact alignment at 2816. On the original stage-one static map with player (2890,432), all 338 rows of the opening fixture match, including the pose high bit. These are repeated enemy passes with the queue cursors reset. No whole-frame scheduler timing is assumed.",
+    "Frame 2198 selects substep 2. Command $75 occurs there and on frames 2270 and 2343. The seven effects precede command $2C at 2416, when substep four is posted. Flight first moves at 2417. The apex on 2438 leaves the last bottom sample (+13,+5) in +$29/+2A for the whole fall. At frame 2475 the body is at (3017.75,443.25). The material query reads (3030,448), loads 60, and the countdown releases the player on frame 2535. $C666 begins on the following visit.",
+    "PararoidS38Opening.Advance uses a centered (0,+5) floor sample. Both points sit over flat ground in the existing fixture. In pararoid_landing_samples change only the two relevant material cells in test RAM for visit 278. At Y=448..463 set bit zero for X=3008..3023, bit one for X=3024..3039. The CPU returns substeps 6,6,8,8 across masks 0..3. The centered expression predicts 6,8,6,8. A separate ceiling case at frame 2417 with only X=2928..2943 and Y=336..351 solid hits the left corner, clears upward speed and snaps Y to 357. On the same row the next cell starts at X=2944. Making that cell solid first pushes X from 2945 to 2930 and sets bit zero. Across the four masks in the same order, pararoid_ceiling_samples gives substeps 4,6,4,6. The C# source checks only the center. Neither synthetic edge establishes a discrepancy in an ordinary playthrough.",
+    "This test observes only integer command requests and slot writes. Follow-up work includes actor interactions beyond the seeded room, effect lifetime, actual rendering and any analogous X1/X3 choreography."
+  ],
+  "blocks": [
+    {
+      "at": "01C823",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Assembly dispatcher reached through the live body table.",
+      "notes": {
+        "01C823": "Load an even byte offset into X.",
+        "01C825": "Tail jump through one of six local words. RTS returns to the outer script tick at $01:C47A."
+      }
+    },
+    {
+      "at": "01C834",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Substep zero initializes once and falls through.",
+      "notes": {
+        "01C836": "Set the terrain handling byte to one.",
+        "01C83A": "Set the facing bit without changing the remaining flags.",
+        "01C841": "Shift only the integer X coordinate left by 32.",
+        "01C846": "Signed velocity pair, 320 right and 1024 upward, in 1/256 pixel units.",
+        "01C854": "Subtract 48 from upward speed on each moving visit.",
+        "01C858": "Start with the local damage gate nonzero.",
+        "01C85C": "Select script $13.",
+        "01C860": "Move the byte offset from zero to two.",
+        "01C866": "Enqueue command $75, then immediately test the marker."
+      }
+    },
+    {
+      "at": "01C86A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Substep two tests two independent marker bits.",
+      "notes": {
+        "01C86A": "BIT copies marker bit six to V.",
+        "01C870": "A set V requests another $75.",
+        "01C874": "Read the marker again. N clear skips the transformation and goes to the local script tick.",
+        "01C87A": "Run the shared effect dispatcher with A=4.",
+        "01C87E": "Supply zero as the common adjustment read at $2A:D048."
+      }
+    },
+    {
+      "at": "01C881",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 1 of seven.",
+      "notes": {
+        "01C883": "On success write ID $37, subtype $B4. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C887",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 2 of seven.",
+      "notes": {
+        "01C889": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C88D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 3 of seven.",
+      "notes": {
+        "01C88F": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C893",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 4 of seven.",
+      "notes": {
+        "01C895": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C899",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 5 of seven.",
+      "notes": {
+        "01C89B": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C89F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 6 of seven.",
+      "notes": {
+        "01C8A1": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C8A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect attempt 7 of seven.",
+      "notes": {
+        "01C8A7": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+      }
+    },
+    {
+      "at": "01C8AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the command sequence.",
+      "notes": {
+        "01C8AD": "Queue $2C before the $CA3A cleanup and $CA6B staging calls listed in x2-shared-01ca3a."
+      }
+    },
+    {
+      "at": "01C8B7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the three body-control bytes and select the flight script.",
+      "notes": {
+        "01C8B7": "Clear +$3B then +$39. Set +$3A to four.",
+        "01C8C1": "Select script $0D before stepping into flight.",
+        "01C8C5": "Increment twice from offset two to four.",
+        "01C8C9": "Advance once locally. $C47A advances again on return, including on the transformation visit."
+      }
+    },
+    {
+      "at": "01C8CE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substep four moves, resolves contacts and tests the apex.",
+      "notes": {
+        "01C8CE": "Apply gravity first, then integrate position with the new signed speed.",
+        "01C8D2": "The full contact pass updates +$29/+2A as it visits the descriptor points.",
+        "01C8DA": "A ceiling response in bit three cancels ascent immediately.",
+        "01C8DE": "Read the full upward word. SEP changes the width while retaining N.",
+        "01C8E2": "Zero is still rising for this decision. Only a negative word ends ascent without contact.",
+        "01C8E4": "Clear both bytes and advance to six, preserving the final probe offsets."
+      }
+    },
+    {
+      "at": "01C8ED",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Substep six runs one material test without refreshing the descriptor offsets.",
+      "notes": {
+        "01C8EF": "Set the terrain handling byte to $FF.",
+        "01C8F1": "Apply gravity and move with no landing clamp.",
+        "01C8F5": "Use the current integer position plus the signed bytes at +$29 and +$2A.",
+        "01C8FB": "Require exact material $3B. Other results leave substep six.",
+        "01C903": "Arm the byte wait only after changing substep to eight."
+      }
+    },
+    {
+      "at": "01C906",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Substep eight counts down before testing for zero.",
+      "notes": {
+        "01C906": "A freshly armed timer is first decremented on the next visit.",
+        "01C90A": "Select the linked handoff at byte offset ten.",
+        "01C90E": "Clear the inner handoff selector.",
+        "01C910": "Release the earlier entry control through the shared service.",
+        "01C914": "Clear the player lock byte on the same visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep offsets 0, 2, 4, 6, 8 and 10.",
+      "refs": [
+        "01C823",
+        "01C860",
+        "01C8C5",
+        "01C8E8",
+        "01C8FD",
+        "01C90A"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bits 6 and 7 independently request a command and trigger the phase change.",
+      "refs": [
+        "01C86A",
+        "01C874"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$1A",
+      "size": 5,
+      "meaning": "Two signed velocity words followed by an unsigned gravity byte. Positive vertical speed is upward.",
+      "refs": [
+        "01C849",
+        "01C84E",
+        "01C854",
+        "01C8DE",
+        "01C8E4"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed query offsets left by the full collision pass. They stay (+13,+5) through the tested ordinary descent.",
+      "refs": [
+        "01C8D2",
+        "01C8F5"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact summary, including ceiling response bit three.",
+      "refs": [
+        "01C8D6",
+        "01C8DA"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Settling countdown. The landing visit writes 60.",
+      "refs": [
+        "01C903",
+        "01C906"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "One before flight and $FF on descent.",
+      "refs": [
+        "01C836",
+        "01C8EF"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Local damage gate retained through the settling countdown.",
+      "refs": [
+        "01C858"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 3,
+      "meaning": "Inner selector and adjacent controls, reset to 0,4,0 at the transformation.",
+      "refs": [
+        "01C8B7",
+        "01C8B9",
+        "01C8BD",
+        "01C90E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Player-control lock released when settling expires.",
+      "refs": [
+        "01C914"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C828",
+      "width": 2,
+      "bank": "01",
+      "target": "01C834",
+      "use": "01C825",
+      "meaning": "Initialize and poll."
+    },
+    {
+      "at": "01C82A",
+      "width": 2,
+      "bank": "01",
+      "target": "01C86A",
+      "use": "01C825",
+      "meaning": "Poll script markers."
+    },
+    {
+      "at": "01C82C",
+      "width": 2,
+      "bank": "01",
+      "target": "01C8CE",
+      "use": "01C825",
+      "meaning": "Rise and test for a ceiling."
+    },
+    {
+      "at": "01C82E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C8ED",
+      "use": "01C825",
+      "meaning": "Fall until material $3B."
+    },
+    {
+      "at": "01C830",
+      "width": 2,
+      "bank": "01",
+      "target": "01C906",
+      "use": "01C825",
+      "meaning": "Settle for 60 visits."
+    },
+    {
+      "at": "01C832",
+      "width": 2,
+      "bank": "01",
+      "target": "01C666",
+      "use": "01C825",
+      "meaning": "Attach to the chassis."
+    },
+    {
+      "at": "01C85D",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C85C",
+      "meaning": "Select script $13."
+    },
+    {
+      "at": "01C867",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C866",
+      "meaning": "Enqueue command $75, then immediately test the marker."
+    },
+    {
+      "at": "01C871",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C870",
+      "meaning": "A set V requests another $75."
+    },
+    {
+      "at": "01C87B",
+      "width": 3,
+      "target": "2AA800",
+      "use": "01C87A",
+      "meaning": "Run the shared effect dispatcher with A=4."
+    },
+    {
+      "at": "01C884",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C883",
+      "meaning": "On success write ID $37, subtype $B4. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C88A",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C889",
+      "meaning": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C890",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C88F",
+      "meaning": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C896",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C895",
+      "meaning": "On success write ID $37, subtype $B5. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C89C",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C89B",
+      "meaning": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C8A2",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C8A1",
+      "meaning": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C8A8",
+      "width": 3,
+      "target": "2AD034",
+      "use": "01C8A7",
+      "meaning": "On success write ID $37, subtype $B6. A failed allocation returns to the caller without skipping later attempts."
+    },
+    {
+      "at": "01C8AE",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C8AD",
+      "meaning": "Queue $2C before the $CA3A cleanup and $CA6B staging calls listed in x2-shared-01ca3a."
+    },
+    {
+      "at": "01C8C2",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C8C1",
+      "meaning": "Select script $0D before stepping into flight."
+    },
+    {
+      "at": "01C8CA",
+      "width": 3,
+      "target": "08C673",
+      "use": "01C8C9",
+      "meaning": "Advance once locally. $C47A advances again on return, including on the transformation visit."
+    },
+    {
+      "at": "01C8CF",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C8CE",
+      "meaning": "Apply gravity first, then integrate position with the new signed speed."
+    },
+    {
+      "at": "01C8D3",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C8D2",
+      "meaning": "The full contact pass updates +$29/+2A as it visits the descriptor points."
+    },
+    {
+      "at": "01C8F2",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C8F1",
+      "meaning": "Apply gravity and move with no landing clamp."
+    },
+    {
+      "at": "01C8F6",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "01C8F5",
+      "meaning": "Use the current integer position plus the signed bytes at +$29 and +$2A."
+    },
+    {
+      "at": "01C911",
+      "width": 3,
+      "target": "08DD02",
+      "use": "01C910",
+      "meaning": "Release the earlier entry control through the shared service."
+    }
+  ]
+}

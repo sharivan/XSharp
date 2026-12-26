@@ -1,0 +1,782 @@
+{
+  "id": "x2-shared-0383c9",
+  "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+  "game": "X2",
+  "summary": "Entry `$03:83C9` at file offset `$0183C9` in the unheadered image. With D=$0CC8, DBR=$06, decimal clear, byte A and indices, $03:80D1 checks the double tap before $03:80D4 checks the dash button. Both consume Z and V from the action classifier. A match during actions 2, 4 or $0A enters dash $0E. Action $1A substate 2 instead raises a request in +$10 bit four without replacing the current action. The first case forces a tap to win on simultaneous input because the next recognizer sees action $0E. In the second case the later button check can set bit three again. Dash attack $12 preserves the current speed and decrements the existing timer even when its movement is cancelled.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "docs/parity/native-code/x1/x1-shared-83875b.md",
+    "docs/parity/native-code/x1/x1-shared-838969.md",
+    "tools/parity/test_x1_bank03.py",
+    "tools/parity/test_x2_bank03_rabbit_attacks.py"
+  ],
+  "gaps": [
+    "At stage 6 X=1057 the dash button displaces the source by four on the very first input visit. The ordinary timer expires by sign after 65 accepted movements, at X=1317. Adding an attack edge on local visit two enters $12 with no movement on that visit. On 21 it returns to $0E with substate one and timer 43. Recovery starts on 65 at X=1313. In isolated callbacks a dash-punch timer of one decrements to zero and can still restore dash. Only zero to $FF forces recovery on that path.",
+    "X1 $83:83BB has the same 65-step motion in the controlled comparison. Its $83:875B and $83:879E reject terminal bit seven. X2 checks +$3E and hurt instead. Even after a lethal two-point hit, once hurt clears at the end of visit nine, a new dash edge on ten can move from X=1050 to 1054 with zero HP. This remains subject to the later forced ejection. The X1 comparison isolates the dust call and does not compare terrain or effects.",
+    "The generic ArmorOnly branch of RideroidG has no player-facing dash callbacks. Reusing X1 RideArmorControl unchanged would suppress the lethal interval via its Overheating gate. The tests control button edges and frame phase, with no physical input polling or rendering."
+  ],
+  "blocks": [
+    {
+      "at": "0388A2",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First horizontal edge and tap window.",
+      "notes": {
+        "0388A4": "A nonzero destruction substate returns immediately through the nearby RTS.",
+        "0388AA": "Hurt also freezes the window.",
+        "0388AE": "A live window skips initial capture.",
+        "0388B2": "Only the two horizontal edge bits matter.",
+        "0388B6": "Save the complete nonzero mask, including both directions together.",
+        "0388B8": "Mark the window live.",
+        "0388BC": "Allow twelve further visits."
+      }
+    },
+    {
+      "at": "0388BF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Matching tap in ordinary actions.",
+      "notes": {
+        "0388C1": "Test intersection with the original mask.",
+        "0388C5": "Read the action class through Z and V.",
+        "0388C8": "Ineligible actions still age the window.",
+        "0388CA": "Charge action gets a separate substate check.",
+        "0388CE": "Clear the button-mode bit for a double tap.",
+        "0388D2": "Enter action $0E. The successful ordinary path skips the decrement."
+      }
+    },
+    {
+      "at": "0388D5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Matching tap during charge and ordinary expiry.",
+      "notes": {
+        "0388D9": "Only charged substate two can request this dash.",
+        "0388DD": "Clear button mode before raising bit four.",
+        "0388E1": "Leave the charge action intact.",
+        "0388E3": "A charged match also consumes one opportunity.",
+        "0388E7": "Clear only the active latch at zero."
+      }
+    },
+    {
+      "at": "0388EA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Eligibility flags for both recognizers.",
+      "notes": {
+        "0388EE": "Equal to two, four or ten returns Z set and V clear.",
+        "0388FA": "Equal to $1A returns Z and V set.",
+        "0388FC": "Clear V without touching the Z result from the last comparison."
+      }
+    },
+    {
+      "at": "0388FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Charge classification.",
+      "notes": {
+        "0388FF": "Set V while retaining Z."
+      }
+    },
+    {
+      "at": "038902",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Low-byte dash button after tap processing.",
+      "notes": {
+        "038904": "The terminal substate blocks this recognizer.",
+        "03890A": "Hurt blocks the button too.",
+        "03890E": "Bit seven of the new low controller byte is the button edge.",
+        "038912": "Recheck the current action, which a tap may just have changed.",
+        "038917": "V set redirects to the charge request.",
+        "03891B": "Select button-mode continuation.",
+        "03891F": "Enter action $0E with fresh substate."
+      }
+    },
+    {
+      "at": "038922",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Charge request through button.",
+      "notes": {
+        "038926": "Only substate two permits the request.",
+        "03892A": "Set button mode even after a simultaneous tap.",
+        "03892E": "Raise the request bit."
+      }
+    },
+    {
+      "at": "0383C9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Dash entry and immediate exit.",
+      "notes": {
+        "0383CB": "A resumed punch skips reloading motion and timer.",
+        "0383D1": "Use speed index zero, $0400 and 64.",
+        "0383D6": "Request rider pose six.",
+        "0383D9": "Start script six.",
+        "0383DD": "Request quota-limited dust before testing any interruption.",
+        "0383E0": "Check the ordinary exit chord.",
+        "0383E7": "Select exit."
+      }
+    },
+    {
+      "at": "0383EA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dash jump.",
+      "notes": {
+        "0383EE": "Hurt allows script advance but skips movement and decrement.",
+        "0383F4": "New B precedes a simultaneous attack.",
+        "0383F8": "Select jump while retaining the speed magnitude."
+      }
+    },
+    {
+      "at": "0383FB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dash attack.",
+      "notes": {
+        "0383FD": "Check a new attack before terrain support.",
+        "038401": "Select $12, preserving the timer."
+      }
+    },
+    {
+      "at": "038404",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dash support.",
+      "notes": {
+        "038408": "Prior support allows the wall test.",
+        "03840C": "Select fall."
+      }
+    },
+    {
+      "at": "03840F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wall or release.",
+      "notes": {
+        "038411": "Either low contact bit selects immediate recovery.",
+        "038413": "Test held continuation according to bit three.",
+        "038416": "Only a nonzero result permits displacement.",
+        "03841A": "Enter dash recovery $10."
+      }
+    },
+    {
+      "at": "03841D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary displacement and timer.",
+      "notes": {
+        "03841D": "Apply X velocity before checking expiry.",
+        "038421": "Decrement even at zero.",
+        "038423": "Negative enters recovery, skipping the script update.",
+        "038425": "Advance on ordinary active or hurt visits."
+      }
+    },
+    {
+      "at": "03842A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery initialization and exit.",
+      "notes": {
+        "03842C": "Resume testing after setup.",
+        "038432": "Reset magnitude to $0178.",
+        "03843A": "Select rider pose seven.",
+        "03843D": "Start recovery script seven.",
+        "038441": "Check the exit chord first.",
+        "038448": "Select exit."
+      }
+    },
+    {
+      "at": "03844B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery marker.",
+      "notes": {
+        "03844F": "Hurt bypasses script completion and input.",
+        "038453": "A negative marker ends recovery before input.",
+        "038457": "Select standing."
+      }
+    },
+    {
+      "at": "03845A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery jump.",
+      "notes": {
+        "03845E": "New B wins over attack.",
+        "038462": "Select jump."
+      }
+    },
+    {
+      "at": "038465",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery strike.",
+      "notes": {
+        "038467": "Check attack before horizontal directions.",
+        "03846B": "Select ground punch."
+      }
+    },
+    {
+      "at": "03846E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery walk.",
+      "notes": {
+        "038472": "Either held direction ends recovery.",
+        "038476": "Select walk."
+      }
+    },
+    {
+      "at": "038479",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery script.",
+      "notes": {
+        "038479": "Advance the current pose."
+      }
+    },
+    {
+      "at": "038496",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dash strike after the existing $19 constructor.",
+      "notes": {
+        "038496": "Decrement before checking support, hurt or cancellation.",
+        "03849C": "Support allows the strike.",
+        "0384A0": "Enter fall."
+      }
+    },
+    {
+      "at": "0384A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Dash strike completion.",
+      "notes": {
+        "0384A7": "Hurt skips all tests below, with the timer already spent.",
+        "0384AD": "Either side contact ends the attack.",
+        "0384B1": "A negative marker also ends it.",
+        "0384B7": "A nonnegative post-decrement timer permits resumed dash.",
+        "0384B9": "A negative timer instead selects recovery.",
+        "0384BB": "Change only the action, retaining the existing substate."
+      }
+    },
+    {
+      "at": "0384BE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dash strike travel.",
+      "notes": {
+        "0384BE": "The held-input helper affects travel but does not end this strike.",
+        "0384C3": "Apply X movement only if still held.",
+        "0384C7": "Advance the script even on a released button."
+      }
+    },
+    {
+      "at": "038AD2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Tap continuation.",
+      "notes": {
+        "038AD6": "Button mode uses the later path.",
+        "038ADC": "Facing $40 tests held Right, facing zero tests held Left.",
+        "038AE0": "Z clear signals permission to move. Carry stays intact."
+      }
+    },
+    {
+      "at": "038AE3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Button continuation.",
+      "notes": {
+        "038AE7": "Facing $40 rejects Left, facing zero rejects Right.",
+        "038AED": "Any opposed input rejects movement even with both directions down.",
+        "038AF1": "Otherwise Z reflects the held button."
+      }
+    },
+    {
+      "at": "038AF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposed input.",
+      "notes": {
+        "038AF4": "Force Z set."
+      }
+    },
+    {
+      "at": "038AF7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Separate opposite-direction predicate for the charged release.",
+      "notes": {
+        "038AFB": "Facing $40 tests Left, facing zero tests Right.",
+        "038AFF": "Nonzero means opposed, independent of the held dash button."
+      }
+    },
+    {
+      "at": "038CD3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared motion setup for ordinary and charged travel.",
+      "notes": {
+        "038CD5": "Y is zero for ordinary dash, two for a charged release.",
+        "038CD8": "Preserve unsigned magnitude in the source.",
+        "038CDA": "Word BIT exposes the facing bit through V.",
+        "038CDE": "Negate the speed when facing left.",
+        "038CE2": "Commit the signed velocity.",
+        "038CE6": "Reset the dust quota.",
+        "038CE9": "Divide the original byte index by two for the timer table.",
+        "038CEB": "Load 64 or 16 as a byte.",
+        "038CF2": "Send CPU command $30 for either row."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Even action offset and its substate. The dash punch completion keeps the substate.",
+      "refs": [
+        "0388EA",
+        "0388D5",
+        "038922",
+        "0383C9",
+        "03842A",
+        "0384BB"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0B",
+      "size": 3,
+      "meaning": "Tap latch, remaining opportunities and original direction mask.",
+      "refs": [
+        "0388AC",
+        "0388B6",
+        "0388B8",
+        "0388BC",
+        "0388BF",
+        "0388E3",
+        "0388E7"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Negative marker ends recovery or the active dash punch.",
+      "refs": [
+        "038451",
+        "0384AF"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bits one, three and four control hurt, button mode and boosted charge request.",
+      "refs": [
+        "0388A6",
+        "0388CE",
+        "0388DD",
+        "0388E1",
+        "03891B",
+        "03892A",
+        "03892E",
+        "038AD2"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed movement velocity.",
+      "refs": [
+        "038CE2"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Prior ground and side contacts.",
+      "refs": [
+        "038404",
+        "038498",
+        "0384A9"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2C",
+      "size": 1,
+      "meaning": "Byte timer decremented after ordinary motion but before attack motion.",
+      "refs": [
+        "038421",
+        "038496",
+        "0384B5",
+        "038CEE"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$31",
+      "size": 1,
+      "meaning": "Reset dust count for each speed load.",
+      "refs": [
+        "038CE6"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing selects the held or opposed direction mask.",
+      "refs": [
+        "038ADA",
+        "038AE5",
+        "038AF9",
+        "038CDA"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$34",
+      "size": 2,
+      "meaning": "Unsigned speed magnitude retained for jumping.",
+      "refs": [
+        "038432",
+        "038436",
+        "038CD8"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$36",
+      "size": 2,
+      "meaning": "Held controller word.",
+      "refs": [
+        "03846E",
+        "038AE0",
+        "038AEB",
+        "038AEF",
+        "038AFF"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3A",
+      "size": 2,
+      "meaning": "Newly pressed controller word.",
+      "refs": [
+        "0388B0",
+        "0388C1",
+        "03890C",
+        "0383F0",
+        "03845A"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3E",
+      "size": 1,
+      "meaning": "Destruction selector. The terminal sign at +$10 alone does not set this gate.",
+      "refs": [
+        "0388A2",
+        "038902"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0388C6",
+      "width": 2,
+      "bank": "03",
+      "target": "0388EA",
+      "use": "0388C5",
+      "meaning": "Read the action class through Z and V."
+    },
+    {
+      "at": "0388D3",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0388D2",
+      "meaning": "Enter action $0E. The successful ordinary path skips the decrement."
+    },
+    {
+      "at": "038913",
+      "width": 2,
+      "bank": "03",
+      "target": "0388EA",
+      "use": "038912",
+      "meaning": "Recheck the current action, which a tap may just have changed."
+    },
+    {
+      "at": "038920",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03891F",
+      "meaning": "Enter action $0E with fresh substate."
+    },
+    {
+      "at": "0383D2",
+      "width": 2,
+      "bank": "03",
+      "target": "038CD3",
+      "use": "0383D1",
+      "meaning": "Use speed index zero, $0400 and 64."
+    },
+    {
+      "at": "0383D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "0383D6",
+      "meaning": "Request rider pose six."
+    },
+    {
+      "at": "0383DA",
+      "width": 3,
+      "target": "08C690",
+      "use": "0383D9",
+      "meaning": "Start script six."
+    },
+    {
+      "at": "0383DE",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "0383DD",
+      "meaning": "Request quota-limited dust before testing any interruption."
+    },
+    {
+      "at": "0383E1",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "0383E0",
+      "meaning": "Check the ordinary exit chord."
+    },
+    {
+      "at": "0383E8",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0383E7",
+      "meaning": "Select exit."
+    },
+    {
+      "at": "0383F9",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0383F8",
+      "meaning": "Select jump while retaining the speed magnitude."
+    },
+    {
+      "at": "038402",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038401",
+      "meaning": "Select $12, preserving the timer."
+    },
+    {
+      "at": "03840D",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03840C",
+      "meaning": "Select fall."
+    },
+    {
+      "at": "038414",
+      "width": 2,
+      "bank": "03",
+      "target": "038AD2",
+      "use": "038413",
+      "meaning": "Test held continuation according to bit three."
+    },
+    {
+      "at": "03841B",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03841A",
+      "meaning": "Enter dash recovery $10."
+    },
+    {
+      "at": "03841E",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "03841D",
+      "meaning": "Apply X velocity before checking expiry."
+    },
+    {
+      "at": "038426",
+      "width": 3,
+      "target": "08C673",
+      "use": "038425",
+      "meaning": "Advance on ordinary active or hurt visits."
+    },
+    {
+      "at": "03843B",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "03843A",
+      "meaning": "Select rider pose seven."
+    },
+    {
+      "at": "03843E",
+      "width": 3,
+      "target": "08C690",
+      "use": "03843D",
+      "meaning": "Start recovery script seven."
+    },
+    {
+      "at": "038442",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "038441",
+      "meaning": "Check the exit chord first."
+    },
+    {
+      "at": "038449",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038448",
+      "meaning": "Select exit."
+    },
+    {
+      "at": "038458",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038457",
+      "meaning": "Select standing."
+    },
+    {
+      "at": "038463",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038462",
+      "meaning": "Select jump."
+    },
+    {
+      "at": "03846C",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03846B",
+      "meaning": "Select ground punch."
+    },
+    {
+      "at": "038477",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038476",
+      "meaning": "Select walk."
+    },
+    {
+      "at": "03847A",
+      "width": 3,
+      "target": "08C673",
+      "use": "038479",
+      "meaning": "Advance the current pose."
+    },
+    {
+      "at": "0384A1",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0384A0",
+      "meaning": "Enter fall."
+    },
+    {
+      "at": "0384BF",
+      "width": 2,
+      "bank": "03",
+      "target": "038AD2",
+      "use": "0384BE",
+      "meaning": "The held-input helper affects travel but does not end this strike."
+    },
+    {
+      "at": "0384C4",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "0384C3",
+      "meaning": "Apply X movement only if still held."
+    },
+    {
+      "at": "0384C8",
+      "width": 3,
+      "target": "08C673",
+      "use": "0384C7",
+      "meaning": "Advance the script even on a released button."
+    },
+    {
+      "at": "038CF3",
+      "width": 3,
+      "target": "008549",
+      "use": "038CF2",
+      "meaning": "Send CPU command $30 for either row."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B2E8",
+      "use": "038CD5",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Ordinary dash and charged release speed words, $0400 and $0600."
+    },
+    {
+      "at": "06B2EC",
+      "use": "038CEB",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Counter seeds 64 and 16. Expiry tests differ by action."
+    }
+  ]
+}

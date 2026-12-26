@@ -1,0 +1,1012 @@
+{
+  "id": "x1-shared-888e4f",
+  "game": "X1",
+  "title": "Sting Chameleon aerial tongue aim, 32-visit retest and attack markers",
+  "summary": "X1 USA v1.0, $88:8E4F at headerless file offset $040E4F. Four ordered inclusive overlap probes return the first direction. On pursuit success $88:8AB1 loads $0C, going straight to the 32-visit hold. It bypasses the separate $0A brighten entry in x1-sting-chameleon. A miss at the final retest preserves the previous direction while refreshing facing. Actual tongue contact uses different boxes. The managed pursuit success path waits 64 visits before retesting.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-pool-f793-11.md",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "XSharp.Bosses.X1/Controllers/ChameleonContact.cs",
+    "XSharp.Bosses.X1/Chameleon.cs",
+    "XSharp.Tests/X1StingChameleonControlTests.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "88870E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $0A D, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "888710": "Action four is hidden movement. Action ten is the tongue."
+      }
+    },
+    {
+      "at": "888959",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden movement.",
+      "notes": {
+        "88895B": "Byte offsets. A pursuit hit writes twelve directly."
+      }
+    },
+    {
+      "at": "8889E1",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Set pursuit motion.",
+      "notes": {
+        "8889EB": "Player X less than or equal to boss X chooses minus two, unlike the later aim tie.",
+        "8889F2": "Horizontal 8.8 speed.",
+        "888A01": "Upward = (Y - camera top - 128) times eight.",
+        "888A07": "Offset $12.",
+        "888A0B": "Delay 32.",
+        "888A15": "Set facing bit only for positive speed."
+      }
+    },
+    {
+      "at": "888A6A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset $12.",
+      "notes": {
+        "888A70": "At expiry enter eight.",
+        "888A74": "Seed 32 pursuit visits."
+      }
+    },
+    {
+      "at": "888A77",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight.",
+      "notes": {
+        "888A77": "Move before aiming.",
+        "888A80": "Body descriptor for terrain.",
+        "888A84": "Resolve terrain.",
+        "888A88": "First aim.",
+        "888A8B": "Branch on low A nonzero.",
+        "888A8D": "Miss only, advance pose.",
+        "888A91": "Miss consumes pursuit time.",
+        "888A95": "Count completed unsuccessful pursuits.",
+        "888A9B": "Retry before three.",
+        "888A9F": "At three, enter $0E instead.",
+        "888AA7": "CPU request $76."
+      }
+    },
+    {
+      "at": "888AAC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retry.",
+      "notes": {
+        "888AAC": "Compute another pursuit."
+      }
+    },
+    {
+      "at": "888AAF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Successful pursuit.",
+      "notes": {
+        "888AAF": "Remember direction one through four.",
+        "888AB1": "Immediate $0C, skipping the separate brighten offset $0A.",
+        "888AB7": "Exactly one 32-visit hold.",
+        "888ABB": "CPU request $76."
+      }
+    },
+    {
+      "at": "888A44",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Separate brighten handler in x1-sting-chameleon. Entry at $0A would add another wait.",
+      "notes": {
+        "888A44": "Update effect.",
+        "888A47": "Recover colors.",
+        "888A4E": "Advance by two on timeout.",
+        "888A54": "Reload 32."
+      }
+    },
+    {
+      "at": "888AC0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve.",
+      "notes": {
+        "888AC0": "Update effect.",
+        "888AC3": "Recover colors.",
+        "888AC6": "Predecrement, retest at zero.",
+        "888ACA": "Refresh facing and aim.",
+        "888ACD": "Miss keeps +$39.",
+        "888AD3": "Commit action ten even on miss.",
+        "888AD7": "Clear effect and hidden flags."
+      }
+    },
+    {
+      "at": "888ADD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Unsuccessful route at offset sixteen.",
+      "notes": {
+        "888ADD": "Return to action zero."
+      }
+    },
+    {
+      "at": "888E4F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Aerial aim.",
+      "notes": {
+        "888E4F": "Refresh bit six using unsigned player X, equality faces right.",
+        "888E58": "Direction one.",
+        "888E5A": "X16 = player direct page.",
+        "888E5D": "Shared inclusive box test, as in x1-actor-lift-cannon.",
+        "888E61": "Carry clear, try the next.",
+        "888E65": "Return low A one and Z clear."
+      }
+    },
+    {
+      "at": "888E68",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Direction 2.",
+      "notes": {
+        "888E6B": "Replace actor descriptor.",
+        "888E70": "Test player overlap.",
+        "888E74": "Fall through to the return only on carry set."
+      }
+    },
+    {
+      "at": "888E7B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Direction 3.",
+      "notes": {
+        "888E7E": "Replace actor descriptor.",
+        "888E83": "Test player overlap.",
+        "888E87": "Fall through to the return only on carry set."
+      }
+    },
+    {
+      "at": "888E8E",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Final direction or miss.",
+      "notes": {
+        "888E91": "Keep this descriptor even on a miss.",
+        "888E96": "Last inclusive overlap.",
+        "888E9A": "Restore byte indexes.",
+        "888EA0": "All hits return M8/X8, X = $A8, low A one through four, C set, N and Z clear."
+      }
+    },
+    {
+      "at": "888EA1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No direction.",
+      "notes": {
+        "888EA3": "Miss returns low A zero, Z set, N and C clear. Y, D and DBR preserved throughout. V is scratch."
+      }
+    },
+    {
+      "at": "84AC9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Aim facing.",
+      "notes": {
+        "84ACA0": "Clear bit six.",
+        "84ACA8": "C = player X >= actor X.",
+        "84ACAE": "Rotate carry into bit seven.",
+        "84ACB0": "Merge bit six.",
+        "84ACB2": "Restore caller P."
+      }
+    },
+    {
+      "at": "84ACB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Facing exit.",
+      "notes": {
+        "84ACB3": "Return."
+      }
+    },
+    {
+      "at": "888BCF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tongue action.",
+      "notes": {
+        "888BD1": "Ground and air share the same entry."
+      }
+    },
+    {
+      "at": "888BDA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start.",
+      "notes": {
+        "888BDA": "Reset repeat count.",
+        "888BDE": "Nonzero airborne flag branches to $8BF5.",
+        "888BE2": "Ground selector seven.",
+        "888BE8": "CPU request $7C.",
+        "888BEC": "Face player.",
+        "888BF2": "Ground active at offset four."
+      }
+    },
+    {
+      "at": "888BF5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Aerial start.",
+      "notes": {
+        "888BF8": "Selector = saved direction plus eleven.",
+        "888BFA": "Start attack.",
+        "888C00": "CPU request $7C.",
+        "888C06": "Offset two."
+      }
+    },
+    {
+      "at": "888C09",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne.",
+      "notes": {
+        "888C09": "Advance before reading marker.",
+        "888C0F": "Zero skips.",
+        "888C11": "Positive gives the contact box index.",
+        "888C16": "Negative means completion. Count one action.",
+        "888C1A": "No further aim on the third.",
+        "888C1C": "Retry immediately.",
+        "888C22": "Use returned direction directly without rewriting +$39.",
+        "888C24": "Restart sequence.",
+        "888C2A": "CPU request $7C."
+      }
+    },
+    {
+      "at": "888C2F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Miss or third completion.",
+      "notes": {
+        "888C31": "Draw once.",
+        "888C39": "High half of low nibble starts cloak.",
+        "888C3B": "Low half returns to zero."
+      }
+    },
+    {
+      "at": "888C3E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "High draw.",
+      "notes": {
+        "888C40": "Enter cloak."
+      }
+    },
+    {
+      "at": "888C43",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Positive marker.",
+      "notes": {
+        "888C43": "Convert one-based marker to zero-based.",
+        "888C4B": "Add four times index to $C77F.",
+        "888C52": "Contact service, separate from aim."
+      }
+    },
+    {
+      "at": "888C57",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ground active.",
+      "notes": {
+        "888C57": "Advance.",
+        "888C5F": "Positive marker selects fixed ground contact.",
+        "888C68": "At most three completions.",
+        "888C6A": "Ground aim uses carry and one rectangle in x1-shared-888ea4.",
+        "888C71": "Restart selector seven.",
+        "888C77": "CPU request $7C."
+      }
+    },
+    {
+      "at": "888C7C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ground end.",
+      "notes": {
+        "888C7C": "Clear action and substep without a draw."
+      }
+    },
+    {
+      "at": "888C81",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Positive ground marker.",
+      "notes": {
+        "888C86": "Ground descriptor.",
+        "888C8A": "Contact service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and nested byte offset.",
+      "refs": [
+        "88870E",
+        "888959",
+        "888AB3",
+        "888AD3",
+        "888BCF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current contact marker.",
+      "refs": [
+        "888C0D",
+        "888C5B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "84ACA0",
+        "84ACB0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Terrain, aim or contact descriptor in bank $86.",
+      "refs": [
+        "888A80",
+        "888E58",
+        "888E6B",
+        "888E7E",
+        "888E91",
+        "888C4E",
+        "888C86"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne flag.",
+      "refs": [
+        "888BDC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown.",
+      "refs": [
+        "888A0B",
+        "888A74",
+        "888AB7",
+        "888AC6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hidden flag.",
+      "refs": [
+        "888ADA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Failed pursuits, then completed attacks.",
+      "refs": [
+        "888A95",
+        "888BDA",
+        "888C16",
+        "888C64"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "First successful direction, optionally replaced by final retest.",
+      "refs": [
+        "888AAF",
+        "888ACF",
+        "888BF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "84ACA4",
+        "8889E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BC8",
+      "size": 2,
+      "meaning": "Player +$20 supplies the partner descriptor to the shared overlap test.",
+      "refs": [
+        "888E5D",
+        "888E70",
+        "888E83",
+        "888E96"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Marker 1. Signed center (-21, 15) facing left, radii (8, 20).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "Marker 2. Signed center (-38, 49) facing left, radii (8, 20).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$08",
+      "size": 4,
+      "meaning": "Marker 3. Signed center (-31, 10) facing left, radii (15, 14).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$0C",
+      "size": 4,
+      "meaning": "Marker 4. Signed center (-60, 37) facing left, radii (15, 10).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$10",
+      "size": 4,
+      "meaning": "Marker 5. Signed center (-39, 2) facing left, radii (19, 10).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$14",
+      "size": 4,
+      "meaning": "Marker 6. Signed center (-74, 26) facing left, radii (19, 10).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$18",
+      "size": 4,
+      "meaning": "Marker 7. Signed center (-41, -12) facing left, radii (23, 4).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Aerial contact $86:C77F",
+      "offset": "+$1C",
+      "size": 4,
+      "meaning": "Marker 8. Signed center (-80, -12) facing left, radii (23, 4).",
+      "refs": [
+        "888C4B",
+        "888C52"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:B527. Initial duration 4, marker $00 and image $16.",
+      "refs": [
+        "888BE2",
+        "888C71"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$0018",
+      "size": 2,
+      "meaning": "Selector $0C. Add the word to the group base for $AF:B576. Initial duration 2, marker $00 and image $21.",
+      "refs": [
+        "888BFA",
+        "888C24"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$001A",
+      "size": 2,
+      "meaning": "Selector $0D. Add the word to the group base for $AF:B599. Initial duration 2, marker $00 and image $21.",
+      "refs": [
+        "888BFA",
+        "888C24"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$001C",
+      "size": 2,
+      "meaning": "Selector $0E. Add the word to the group base for $AF:B5BC. Initial duration 2, marker $00 and image $21.",
+      "refs": [
+        "888BFA",
+        "888C24"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$001E",
+      "size": 2,
+      "meaning": "Selector $0F. Add the word to the group base for $AF:B5DF. Initial duration 2, marker $00 and image $21.",
+      "refs": [
+        "888BFA",
+        "888C24"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8887C1",
+      "width": 2,
+      "bank": "88",
+      "target": "888959",
+      "use": "888710",
+      "meaning": "Hidden movement."
+    },
+    {
+      "at": "8887C7",
+      "width": 2,
+      "bank": "88",
+      "target": "888BCF",
+      "use": "888710",
+      "meaning": "Tongue action."
+    },
+    {
+      "at": "888966",
+      "width": 2,
+      "bank": "88",
+      "target": "888A77",
+      "use": "88895B",
+      "meaning": "Pursuit."
+    },
+    {
+      "at": "888968",
+      "width": 2,
+      "bank": "88",
+      "target": "888A44",
+      "use": "88895B",
+      "meaning": "Separate brighten."
+    },
+    {
+      "at": "88896A",
+      "width": 2,
+      "bank": "88",
+      "target": "888AC0",
+      "use": "88895B",
+      "meaning": "Retest hold."
+    },
+    {
+      "at": "88896C",
+      "width": 2,
+      "bank": "88",
+      "target": "888A44",
+      "use": "88895B",
+      "meaning": "Unsuccessful reveal."
+    },
+    {
+      "at": "88896E",
+      "width": 2,
+      "bank": "88",
+      "target": "888ADD",
+      "use": "88895B",
+      "meaning": "End cloak."
+    },
+    {
+      "at": "888970",
+      "width": 2,
+      "bank": "88",
+      "target": "888A6A",
+      "use": "88895B",
+      "meaning": "Pursuit wait."
+    },
+    {
+      "at": "888BD4",
+      "width": 2,
+      "bank": "88",
+      "target": "888BDA",
+      "use": "888BD1",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "888BD6",
+      "width": 2,
+      "bank": "88",
+      "target": "888C09",
+      "use": "888BD1",
+      "meaning": "Offset $02. Air."
+    },
+    {
+      "at": "888BD8",
+      "width": 2,
+      "bank": "88",
+      "target": "888C57",
+      "use": "888BD1",
+      "meaning": "Offset $04. Ground."
+    },
+    {
+      "at": "888A7E",
+      "width": 2,
+      "bank": "86",
+      "target": "86C771",
+      "use": "888A7D",
+      "meaning": "Terrain descriptor."
+    },
+    {
+      "at": "888E56",
+      "width": 2,
+      "bank": "86",
+      "target": "86C79F",
+      "use": "888E55",
+      "meaning": "Direction 1. Signed center (-29, 32) facing left, radii (10, 22). Mirror X for bit six. Compare integers inclusively."
+    },
+    {
+      "at": "888E69",
+      "width": 2,
+      "bank": "86",
+      "target": "86C7A3",
+      "use": "888E68",
+      "meaning": "Direction 2. Signed center (-43, 24) facing left, radii (18, 14). Mirror X for bit six. Compare integers inclusively."
+    },
+    {
+      "at": "888E7C",
+      "width": 2,
+      "bank": "86",
+      "target": "86C7A7",
+      "use": "888E7B",
+      "meaning": "Direction 3. Signed center (-52, 11) facing left, radii (30, 10). Mirror X for bit six. Compare integers inclusively."
+    },
+    {
+      "at": "888E8F",
+      "width": 2,
+      "bank": "86",
+      "target": "86C7AB",
+      "use": "888E8E",
+      "meaning": "Direction 4. Signed center (-52, -12) facing left, radii (30, 8). Mirror X for bit six. Compare integers inclusively."
+    },
+    {
+      "at": "888C84",
+      "width": 2,
+      "bank": "86",
+      "target": "86C77B",
+      "use": "888C83",
+      "meaning": "Ground contact."
+    },
+    {
+      "at": "888C4C",
+      "width": 2,
+      "bank": "86",
+      "target": "86C77F",
+      "use": "888C4B",
+      "meaning": "Eight aerial contact descriptors, four bytes each."
+    },
+    {
+      "at": "888A78",
+      "width": 3,
+      "target": "82820A",
+      "use": "888A77",
+      "meaning": "Move before aiming."
+    },
+    {
+      "at": "888A85",
+      "width": 3,
+      "target": "8491BE",
+      "use": "888A84",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "888A89",
+      "width": 2,
+      "bank": "88",
+      "target": "888E4F",
+      "use": "888A88",
+      "meaning": "First aim."
+    },
+    {
+      "at": "888A8E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888A8D",
+      "meaning": "Miss only, advance pose."
+    },
+    {
+      "at": "888AA8",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888AA7",
+      "meaning": "CPU request $76."
+    },
+    {
+      "at": "888AAD",
+      "width": 2,
+      "bank": "88",
+      "target": "8889E1",
+      "use": "888AAC",
+      "meaning": "Compute another pursuit."
+    },
+    {
+      "at": "888ABC",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888ABB",
+      "meaning": "CPU request $76."
+    },
+    {
+      "at": "888A45",
+      "width": 2,
+      "bank": "88",
+      "target": "888D2F",
+      "use": "888A44",
+      "meaning": "Update effect."
+    },
+    {
+      "at": "888A48",
+      "width": 2,
+      "bank": "88",
+      "target": "888DAB",
+      "use": "888A47",
+      "meaning": "Recover colors."
+    },
+    {
+      "at": "888AC1",
+      "width": 2,
+      "bank": "88",
+      "target": "888D2F",
+      "use": "888AC0",
+      "meaning": "Update effect."
+    },
+    {
+      "at": "888AC4",
+      "width": 2,
+      "bank": "88",
+      "target": "888DAB",
+      "use": "888AC3",
+      "meaning": "Recover colors."
+    },
+    {
+      "at": "888ACB",
+      "width": 2,
+      "bank": "88",
+      "target": "888E4F",
+      "use": "888ACA",
+      "meaning": "Refresh facing and aim."
+    },
+    {
+      "at": "888E50",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "888E4F",
+      "meaning": "Refresh bit six using unsigned player X, equality faces right."
+    },
+    {
+      "at": "888E5E",
+      "width": 3,
+      "target": "849C0E",
+      "use": "888E5D",
+      "meaning": "Shared inclusive box test, as in x1-actor-lift-cannon."
+    },
+    {
+      "at": "888E71",
+      "width": 3,
+      "target": "849C0E",
+      "use": "888E70",
+      "meaning": "Test player overlap."
+    },
+    {
+      "at": "888E84",
+      "width": 3,
+      "target": "849C0E",
+      "use": "888E83",
+      "meaning": "Test player overlap."
+    },
+    {
+      "at": "888E97",
+      "width": 3,
+      "target": "849C0E",
+      "use": "888E96",
+      "meaning": "Last inclusive overlap."
+    },
+    {
+      "at": "888BE3",
+      "width": 3,
+      "target": "848F07",
+      "use": "888BE2",
+      "meaning": "Ground selector seven."
+    },
+    {
+      "at": "888BE9",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888BE8",
+      "meaning": "CPU request $7C."
+    },
+    {
+      "at": "888BED",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "888BEC",
+      "meaning": "Face player."
+    },
+    {
+      "at": "888BFB",
+      "width": 3,
+      "target": "848F07",
+      "use": "888BFA",
+      "meaning": "Start attack."
+    },
+    {
+      "at": "888C01",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888C00",
+      "meaning": "CPU request $7C."
+    },
+    {
+      "at": "888C0A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888C09",
+      "meaning": "Advance before reading marker."
+    },
+    {
+      "at": "888C1D",
+      "width": 2,
+      "bank": "88",
+      "target": "888E4F",
+      "use": "888C1C",
+      "meaning": "Retry immediately."
+    },
+    {
+      "at": "888C25",
+      "width": 3,
+      "target": "848F07",
+      "use": "888C24",
+      "meaning": "Restart sequence."
+    },
+    {
+      "at": "888C2B",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888C2A",
+      "meaning": "CPU request $7C."
+    },
+    {
+      "at": "888C32",
+      "width": 3,
+      "target": "849086",
+      "use": "888C31",
+      "meaning": "Draw once."
+    },
+    {
+      "at": "888C53",
+      "width": 3,
+      "target": "849B03",
+      "use": "888C52",
+      "meaning": "Contact service, separate from aim."
+    },
+    {
+      "at": "888C58",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888C57",
+      "meaning": "Advance."
+    },
+    {
+      "at": "888C6B",
+      "width": 2,
+      "bank": "88",
+      "target": "888EA4",
+      "use": "888C6A",
+      "meaning": "Ground aim uses carry and one rectangle in x1-shared-888ea4."
+    },
+    {
+      "at": "888C72",
+      "width": 3,
+      "target": "848F07",
+      "use": "888C71",
+      "meaning": "Restart selector seven."
+    },
+    {
+      "at": "888C78",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888C77",
+      "meaning": "CPU request $7C."
+    },
+    {
+      "at": "888C8B",
+      "width": 3,
+      "target": "849B03",
+      "use": "888C8A",
+      "meaning": "Contact service."
+    },
+    {
+      "at": "AFA069",
+      "width": 3,
+      "target": "AFB44B",
+      "use": "888BFA",
+      "meaning": "Group $23. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With player descriptor $A552, relative (+29, +32) passes multiple aim boxes. Direction one wins. Move to (-90, +90) before the retest. After 32 more visits the action is ten, facing left with direction one retained. Visit 33 selects twelve. Each aerial run lasts 22 ticks after selection, offering contact on 8..9 and 10..13 with successive markers. Ground lasts 56 with contact 17..20. Both stop after three completions.",
+    "StingChameleonControl.AimTongue and ChameleonContact use the same first-match order and separate contact shapes. Pursuit success instead enters RevealForTongue for 32 and then TongueWait for 32. X1StingChameleonControlTests.PursuitKeepsFirstMatchingTongueDirectionAcrossAnEmptyRetarget advances 64 + 1 before checking selector twelve. The traced native path takes 32 + 1. Review this transition separately from the volley reveal and the unsuccessful pursuit exit.",
+    "Probes run the action dispatcher with terrain and damage services substituted. The retest includes both native effect routines. Verify complete frame scheduling and actual hit eligibility in gameplay. The managed adapter can use a mounted vehicle hurtbox. Native aim here indexes $0BA8 directly. This evidence is specific to X1."
+  ]
+}

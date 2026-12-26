@@ -1,0 +1,265 @@
+{
+  "id": "x2-shared-07f4f9",
+  "title": "Opening group four horizontal thresholds and the fall decision",
+  "game": "X2",
+  "summary": "Entry `$07:F4F9` at file offset `$03F4F9` in the unheadered image. The moving type-zero $09 member calls the helper at $07:F47F or $07:F498. D is the current member, DBR=$06 supplies the threshold table and binary arithmetic is assumed. The helper forces byte indexes, compares the integer X word to the word at $E651 plus byte offset +$27 and narrows A. Carry clear leaves the cursor unchanged. Carry set advances it by two and still returns set. Only one threshold can be consumed per visit. The four reviewed offsets are zero, two, four and six. The subsequent decision at $07:F423 handles offset eight separately.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-event-07.md",
+    "docs/levels/x2-event-review.md",
+    "XSharp.RomCompatibility/MMXCoreLoader.cs",
+    "XSharp.Enemies.X2/X2EventScanner.cs",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "MMXCoreLoader does not assign type-zero ID $09 a member controller in its item switch. X2EventScanner handles camera bands. Reproducing this dynamic group also requires the separate acceleration and launch delays of each member. The horizontal cursor is independent of the vertical velocity selector at +$28 reviewed in x2-pool-f653-15.",
+    "Cross all four thresholds one pixel below, at equality, one above and at $FFFF in both movement states. Test velocity $03D7 and $03D8 before adding 40 and compare the resulting phase. For cursor six, test each group-bit condition and verify that the eighth byte offset takes the fall unconditionally.",
+    "The helper does not validate its own table index. The reviewed outer branch selects falling before another normal movement test at offset eight. These probes isolate the decision from earlier object allocation and later landing. Their timing relative to the complete five-member group still needs a scene trace."
+  ],
+  "blocks": [
+    {
+      "at": "07F423",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-movement decision after common hold handling.",
+      "notes": {
+        "07F423": "Normalize both register widths.",
+        "07F427": "Horizontal acceleration is 40.",
+        "07F42F": "The four thresholds have all been consumed at offset eight.",
+        "07F435": "The fourth threshold has a separate group check.",
+        "07F43B": "Earlier offsets clear group bit two.",
+        "07F441": "Use the ordinary launch delay."
+      }
+    },
+    {
+      "at": "07F443",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Group controls on the last approach and ordinary launch.",
+      "notes": {
+        "07F449": "Group bit three selects the fall immediately.",
+        "07F44D": "Bit one clear allows movement.",
+        "07F451": "Bit one set with bit two clear selects the fall.",
+        "07F457": "Load the member-specific delay.",
+        "07F45B": "Select accelerating phase six."
+      }
+    },
+    {
+      "at": "07F45E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Fall path.",
+      "notes": {
+        "07F460": "Clear both velocity words.",
+        "07F468": "Vertical acceleration 64, horizontal acceleration zero.",
+        "07F46C": "Retain $40 as the local mode.",
+        "07F470": "Start the member delay before falling.",
+        "07F474": "Select phase ten."
+      }
+    },
+    {
+      "at": "07F477",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six delay.",
+      "notes": {
+        "07F479": "Only a zero on entry tests the threshold.",
+        "07F47C": "Consume one waiting update."
+      }
+    },
+    {
+      "at": "07F47F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six accelerates only below its current threshold.",
+      "notes": {
+        "07F47F": "Compare and possibly consume one threshold.",
+        "07F482": "Reached skips movement and prepares phase two.",
+        "07F484": "Integrate after adding horizontal acceleration.",
+        "07F48C": "Test the resulting speed against 1024.",
+        "07F495": "At or above that threshold switch to phase eight."
+      }
+    },
+    {
+      "at": "07F498",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight continues at the current speed.",
+      "notes": {
+        "07F498": "Call the same comparison without changing speed.",
+        "07F49B": "Carry set rejoins the phase-six reset.",
+        "07F49D": "Integrate without acceleration."
+      }
+    },
+    {
+      "at": "07F4A2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Either threshold hit returns to phase two.",
+      "notes": {
+        "07F4A4": "Restore the 40-unit horizontal rate.",
+        "07F4AB": "Subtract the member delay from twelve.",
+        "07F4B1": "Select phase two."
+      }
+    },
+    {
+      "at": "07F4F9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "One unsigned X comparison and at most one advance.",
+      "notes": {
+        "07F4F9": "Force byte X and Y.",
+        "07F4FD": "Use the existing byte offset directly.",
+        "07F501": "Compare integer X with a word in bank $06.",
+        "07F506": "Carry clear returns with both cursor and X unchanged.",
+        "07F50A": "Store the next even offset.",
+        "07F50C": "Set carry explicitly on the reached path.",
+        "07F50E": "N and Z can reflect the increment. Only C reports the decision."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Member at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Horizontal threshold offset, normally zero through eight in steps of two.",
+      "refs": [
+        "07F42B",
+        "07F4FD",
+        "07F50A"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X.",
+      "refs": [
+        "07F4FF"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Member delay or its complement to twelve.",
+      "refs": [
+        "07F457",
+        "07F470",
+        "07F477",
+        "07F47C",
+        "07F4AD"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Individual delay, six for member two.",
+      "refs": [
+        "07F455",
+        "07F46E",
+        "07F4AB"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local phase, including six for acceleration, eight for constant speed and ten for the fall.",
+      "refs": [
+        "07F45B",
+        "07F474",
+        "07F495",
+        "07F4B1"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity tested after acceleration.",
+      "refs": [
+        "07F460",
+        "07F48A"
+      ]
+    },
+    {
+      "base": "Member at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Separate vertical then horizontal rate bytes.",
+      "refs": [
+        "07F427",
+        "07F429",
+        "07F468",
+        "07F46A",
+        "07F4A4",
+        "07F4A6"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD70 + X",
+      "size": 1,
+      "meaning": "Group signal byte selected by member +$2C.",
+      "refs": [
+        "07F437",
+        "07F43D",
+        "07F443"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07F480",
+      "width": 2,
+      "bank": "07",
+      "target": "07F4F9",
+      "use": "07F47F",
+      "meaning": "Compare and possibly consume one threshold."
+    },
+    {
+      "at": "07F485",
+      "width": 3,
+      "target": "00D93A",
+      "use": "07F484",
+      "meaning": "Integrate after adding horizontal acceleration."
+    },
+    {
+      "at": "07F499",
+      "width": 2,
+      "bank": "07",
+      "target": "07F4F9",
+      "use": "07F498",
+      "meaning": "Call the same comparison without changing speed."
+    },
+    {
+      "at": "07F49E",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "07F49D",
+      "meaning": "Integrate without acceleration."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E651",
+      "use": "07F501",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Unsigned word gates $16BC, $17CE, $1824 and $1884. The next region at $E659 belongs to a different cursor."
+    }
+  ]
+}

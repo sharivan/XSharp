@@ -1,0 +1,315 @@
+{
+  "id": "x1-shared-80a2cd",
+  "game": "X1",
+  "title": "Dedicated 31-record pass and retirement on the first negative marker",
+  "summary": "X1 USA v1.0, $80:A2CD at headerless file offset $0022CD. The third modal call scans 31 records in ascending order at $1928..$1CE8. It admits any nonzero status-plus-phase word and chooses one local handler for all admitted slots. The preceding $80:A316 producer supplies selectors zero and six. After setup each record advances its pose immediately and on every later visit. Both scripts make 24 submission attempts and release on visit 25, before the terminal image can be submitted here.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-actor-08.md",
+    "docs/parity/native-code/x1/x1-actor-3e.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "XSharp/Engine/Entities/Effects/X1SmallExplosionEffect.cs",
+    "XSharp.Tests/X1ExplosionSlotTests.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A054",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One of the five short calls in x1-shared-80891b. The outer dispatcher and its companions are in program bank $80.",
+      "notes": {
+        "80A054": "Scan immediately after the moving record. The next two fixed records submit later."
+      }
+    },
+    {
+      "at": "80A2CD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Standard entry M8/X8, DBR $86. Force word registers before installing the first D. Binary mode.",
+      "notes": {
+        "80A2CD": "Widen both registers. No incoming argument or flag selects a path.",
+        "80A2D2": "D = $1928.",
+        "80A2D3": "Test two bytes together.",
+        "80A2D5": "Only a zero word is vacant. A zero status with nonzero phase is processed.",
+        "80A2D7": "Return to bytes before local dispatch.",
+        "80A2D9": "All occupied slots use this handler, independent of +$0A."
+      }
+    },
+    {
+      "at": "80A2DC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The skip path arrives with both registers wide and the processed path arrives narrow. REP normalizes both.",
+      "notes": {
+        "80A2DE": "Take the address from D, independent of X or Y clobbered by submission.",
+        "80A2E0": "Advance 32 bytes.",
+        "80A2E3": "Install D before the bound check.",
+        "80A2E4": "Upper bound $1D08 excluded.",
+        "80A2E9": "Return M8/X8. D and B:A = $1D08, C and Z set, N and V clear. DBR unchanged.",
+        "80A2EB": "The following call installs D = $0EA8. The scan never restores the old D."
+      }
+    },
+    {
+      "at": "80A2EC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Local handler, file offset $0022EC. Each admitted record is its own direct page.",
+      "notes": {
+        "80A2EE": "A nonzero phase suppresses setup only.",
+        "80A2F0": "Latch initialized state one.",
+        "80A2F4": "Set display attributes $29.",
+        "80A2F8": "Set group $AD.",
+        "80A2FA": "Here +$0A is an animation selector, independent of the ordinary type-one object directory.",
+        "80A2FC": "Select pose zero or six on the observed producer path.",
+        "80A302": "Choose the pointer list at $09A0.",
+        "80A304": "Advance immediately, including on initialization. The first count of two is now one.",
+        "80A30A": "Test the new frame marker's sign before submission.",
+        "80A30C": "On a nonnegative marker, attempt standard submission. A missed view test only affects +$0E."
+      }
+    },
+    {
+      "at": "80A311",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Negative marker path.",
+      "notes": {
+        "80A311": "Clear +$00..03 and +$0E..0F. No pointer submission on this visit.",
+        "80A315": "Positions, selector and script fields survive the partial release."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Partial clear from x1-actor-08. The following vacancy search retests just the first word.",
+      "notes": {
+        "82839A": "Release status and phase together.",
+        "82839C": "Clear two auxiliary bytes.",
+        "82839E": "Clear view and marker, leaving the frame cursor and image intact."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pose advance in x1-actor-3e.",
+      "notes": {
+        "848EEE": "Spend exactly one tick.",
+        "848EF0": "If time remains, retain the existing marker.",
+        "848EF5": "Use bank $AF for subsequent rows."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pool",
+      "offset": "$1928 + n × $20",
+      "size": 32,
+      "meaning": "31 direct pages. First and last bases $1928 and $1CE8. D steps to $1D08 without processing it.",
+      "refs": [
+        "80A2CF",
+        "80A2E0",
+        "80A2E4"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status low and phase high. Both must be zero to skip.",
+      "refs": [
+        "80A2D3",
+        "80A2D5",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialize only on zero.",
+      "refs": [
+        "80A2EC",
+        "80A2F0"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Animation selector from the $80:A316 producer.",
+      "refs": [
+        "80A2FA"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "View byte. Empty on rejection and after release.",
+      "refs": [
+        "80A30C",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "A negative marker releases the slot immediately.",
+      "refs": [
+        "80A308",
+        "80A30A",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display attributes.",
+      "refs": [
+        "80A2F4"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue displacement two. Count $E9 and base $09A0.",
+      "refs": [
+        "80A302",
+        "80A30C"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current pose duration.",
+      "refs": [
+        "80A304",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Each record",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Pose group $AD.",
+      "refs": [
+        "80A2F8",
+        "80A2FC"
+      ]
+    },
+    {
+      "base": "Group $AD",
+      "offset": "$AF:E89E",
+      "size": 39,
+      "meaning": "Selector 0. Twelve unmarked rows of 2, 3 and ten more durations of 2, followed by duration one at $AF:E8C2 with marker $80. Row stride three is duration, marker, image.",
+      "refs": [
+        "80A2FC",
+        "80A304",
+        "80A308"
+      ]
+    },
+    {
+      "base": "Group $AD",
+      "offset": "$AF:E90A",
+      "size": 39,
+      "meaning": "Selector 6. Twelve unmarked rows of 2, 3 and ten more durations of 2, followed by duration one at $AF:E92E with marker $80. Row stride three is duration, marker, image.",
+      "refs": [
+        "80A2FC",
+        "80A304",
+        "80A308"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:E89E. Initial duration 2, marker $00 and image $16.",
+      "refs": [
+        "80A2FC"
+      ]
+    },
+    {
+      "base": "Group $AD at $AF:E88C",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:E90A. Initial duration 2, marker $00 and image $14.",
+      "refs": [
+        "80A2FC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80A055",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2CD",
+      "use": "80A054",
+      "meaning": "Call the companion."
+    },
+    {
+      "at": "80A2DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80A2EC",
+      "use": "80A2D9",
+      "meaning": "Local slot handler."
+    },
+    {
+      "at": "80A2FD",
+      "width": 3,
+      "target": "848F07",
+      "use": "80A2FC",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "80A305",
+      "width": 3,
+      "target": "848EEA",
+      "use": "80A304",
+      "meaning": "Pose tick."
+    },
+    {
+      "at": "80A30D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "80A30C",
+      "meaning": "Try submission."
+    },
+    {
+      "at": "80A312",
+      "width": 3,
+      "target": "828398",
+      "use": "80A311",
+      "meaning": "Release fields."
+    },
+    {
+      "at": "AFA207",
+      "width": 3,
+      "target": "AFE88C",
+      "use": "80A2FC",
+      "meaning": "Group $AD. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. For each observed selector, submit on visits one through 24 at a visible position. On visit 25 check the terminal cursor and no new queue entry. Test a hidden record, a high-byte-only occupied slot and an occupied sentinel just outside the scan.",
+    "X1SmallEffectSlots agrees on base, stride and capacity in native mode. X1SmallExplosionEffect.Import requires ID two, subtype five and group eight. Its visibility path can kill an offscreen explosion. The modal records use group $AD and wait for a negative marker even while hidden. Reusing the ordinary explosion lifecycle would shorten them.",
+    "With one accepted spawn every four visits, seven slots can coexist immediately before the oldest one is released. Confirm the live occupancy, scheduler gaps and other producers before assuming that peak always occurs. No common X2 or X3 selector mapping was verified."
+  ]
+}

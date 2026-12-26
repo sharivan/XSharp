@@ -1,0 +1,1963 @@
+{
+  "schemaVersion": 1,
+  "xsharpBase": "6296622899fcf110fd7c283d3690fdb74bfbf6eb",
+  "studioBase": "e438a835e50bce3748154b8190f5c7e4cff188a1",
+  "assignmentSha256": "a07b0b82ffd72bb0e64c32a6bafb711e08e71844caf7adcf7f22e2448a231a2e",
+  "probeTests": 96,
+  "games": {
+    "X1": {
+      "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "romBytes": 1572864,
+      "baseDocuments": 316,
+      "baseDocumentedBytes": 194941,
+      "baseLocalBytes": 201215,
+      "documentedBytes": 1478846,
+      "localBytes": 1481615,
+      "documents": 467,
+      "instructionStarts": 83477,
+      "instructionBytes": 188610,
+      "pointerSites": 10761,
+      "fieldDescriptions": 10787,
+      "directTargets": 1847,
+      "targetsWithListing": 1845,
+      "unresolvedTargets": 2,
+      "assignments": 12,
+      "new": 9,
+      "extended": 0,
+      "reused": 3,
+      "citedSites": 21,
+      "entriesReached": 12,
+      "casesWithLocalGaps": 0,
+      "registeredScenes": 0,
+      "auxiliaryMapBytes": 2672,
+      "palettePrograms": 50,
+      "paletteRequests": 128,
+      "paletteTransfers": 433,
+      "paletteBytes": 4754,
+      "paletteCrossings": 78,
+      "paletteDifferences": 11,
+      "stage01ColumnVisits": 559,
+      "stage01ColumnContacts": 1016,
+      "stage01ColumnBytes": 16,
+      "actorHeaderBytes": 156,
+      "actorHeaders": 78,
+      "actorInitializations": 441,
+      "actorSetPairs": 871,
+      "paletteCycleBytes": 3788,
+      "paletteCycleEvents": 28,
+      "paletteCycleSelectors": 30,
+      "hdmaRanges": 36,
+      "hdmaBytes": 2448,
+      "portDirectoryBytes": 219,
+      "portHeaderBytes": 556,
+      "portOpaqueBytes": 100411,
+      "poseControlBytes": 3563,
+      "poseOpaqueBytes": 75840,
+      "poseTables": 36,
+      "poseInitialized": 20,
+      "poseSlots": 719,
+      "clockGroups": 176,
+      "clockPairs": 1631,
+      "clockStarts": 1194,
+      "clockRows": 4518,
+      "clockTicks": 42445,
+      "clockOpenEdges": 1,
+      "tileControlBytes": 139,
+      "tileRomInputBytes": 41376,
+      "tileSelectors": 16,
+      "tileRecords": 7,
+      "tileStaged": 0,
+      "initialSelectors": 60,
+      "initialLists": 44,
+      "initialControlBytes": 392,
+      "recordsPastDirectOutput": 3,
+      "recordsPastTaskOutput": 3,
+      "resourceDirectoryBytes": 845,
+      "resourceControlBytes": 89976,
+      "resourceOpaqueBytes": 465297
+    },
+    "X2": {
+      "sha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "romBytes": 1572864,
+      "baseDocuments": 327,
+      "baseDocumentedBytes": 228506,
+      "baseLocalBytes": 244829,
+      "documentedBytes": 1459684,
+      "localBytes": 1469813,
+      "documents": 578,
+      "instructionStarts": 96117,
+      "instructionBytes": 218392,
+      "pointerSites": 12524,
+      "fieldDescriptions": 11211,
+      "directTargets": 1816,
+      "targetsWithListing": 1812,
+      "unresolvedTargets": 4,
+      "assignments": 13,
+      "new": 9,
+      "extended": 1,
+      "reused": 3,
+      "citedSites": 26,
+      "entriesReached": 13,
+      "casesWithLocalGaps": 0,
+      "registeredScenes": 0,
+      "auxiliaryMapBytes": 0,
+      "palettePrograms": 62,
+      "paletteRequests": 180,
+      "paletteTransfers": 563,
+      "paletteBytes": 5346,
+      "paletteCrossings": 116,
+      "paletteDifferences": 18,
+      "stage01ColumnVisits": 0,
+      "stage01ColumnContacts": 0,
+      "stage01ColumnBytes": 0,
+      "actorHeaderBytes": 128,
+      "actorHeaders": 64,
+      "actorInitializations": 470,
+      "actorSetPairs": 1704,
+      "paletteCycleBytes": 5277,
+      "paletteCycleEvents": 123,
+      "paletteCycleSelectors": 75,
+      "hdmaRanges": 2,
+      "hdmaBytes": 80,
+      "portDirectoryBytes": 300,
+      "portHeaderBytes": 832,
+      "portOpaqueBytes": 117789,
+      "poseControlBytes": 4552,
+      "poseOpaqueBytes": 148512,
+      "poseTables": 47,
+      "poseInitialized": 27,
+      "poseSlots": 762,
+      "clockGroups": 182,
+      "clockPairs": 2432,
+      "clockStarts": 1597,
+      "clockRows": 5038,
+      "clockTicks": 46052,
+      "clockOpenEdges": 1,
+      "tileControlBytes": 103,
+      "tileRomInputBytes": 7968,
+      "tileSelectors": 17,
+      "tileRecords": 3,
+      "tileStaged": 0,
+      "initialSelectors": 65,
+      "initialLists": 56,
+      "initialControlBytes": 464,
+      "recordsPastDirectOutput": 1,
+      "recordsPastTaskOutput": 3,
+      "resourceDirectoryBytes": 825,
+      "resourceControlBytes": 241209,
+      "resourceOpaqueBytes": 204821
+    },
+    "X3": {
+      "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "romBytes": 2097152,
+      "baseDocuments": 318,
+      "baseDocumentedBytes": 232206,
+      "baseLocalBytes": 235400,
+      "documentedBytes": 1918326,
+      "localBytes": 1920724,
+      "documents": 498,
+      "instructionStarts": 96813,
+      "instructionBytes": 217717,
+      "pointerSites": 12619,
+      "fieldDescriptions": 10513,
+      "directTargets": 2183,
+      "targetsWithListing": 2183,
+      "unresolvedTargets": 0,
+      "assignments": 16,
+      "new": 14,
+      "extended": 0,
+      "reused": 2,
+      "citedSites": 33,
+      "entriesReached": 16,
+      "casesWithLocalGaps": 0,
+      "registeredScenes": 0,
+      "auxiliaryMapBytes": 0,
+      "palettePrograms": 60,
+      "paletteRequests": 151,
+      "paletteTransfers": 454,
+      "paletteBytes": 5022,
+      "paletteCrossings": 98,
+      "paletteDifferences": 12,
+      "stage01ColumnVisits": 0,
+      "stage01ColumnContacts": 0,
+      "stage01ColumnBytes": 0,
+      "actorHeaderBytes": 325,
+      "actorHeaders": 65,
+      "actorInitializations": 506,
+      "actorSetPairs": 993,
+      "paletteCycleBytes": 6776,
+      "paletteCycleEvents": 189,
+      "paletteCycleSelectors": 104,
+      "hdmaRanges": 2,
+      "hdmaBytes": 80,
+      "portDirectoryBytes": 300,
+      "portHeaderBytes": 792,
+      "portOpaqueBytes": 105079,
+      "poseControlBytes": 8286,
+      "poseOpaqueBytes": 297568,
+      "poseTables": 42,
+      "poseInitialized": 27,
+      "poseSlots": 1314,
+      "clockGroups": 215,
+      "clockPairs": 2892,
+      "clockStarts": 1690,
+      "clockRows": 5774,
+      "clockTicks": 149073,
+      "clockOpenEdges": 1,
+      "tileControlBytes": 237,
+      "tileRomInputBytes": 13640,
+      "tileSelectors": 33,
+      "tileRecords": 13,
+      "tileStaged": 5,
+      "initialSelectors": 113,
+      "initialLists": 109,
+      "initialControlBytes": 879,
+      "recordsPastDirectOutput": 3,
+      "recordsPastTaskOutput": 3,
+      "resourceDirectoryBytes": 1105,
+      "resourceControlBytes": 296676,
+      "resourceOpaqueBytes": 261516
+    }
+  },
+  "assignments": [
+    {
+      "game": "X1",
+      "entry": "80:8147",
+      "fileOffset": "000147",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-808147",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "80:A92C",
+          "fileOffset": "00292C",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-pool-f3cf-3d"
+        }
+      ],
+      "indexedSites": 4,
+      "contract": "With D=0 and X=$30, zero the state and delay at $0060. Keep the entry word and saved stack. PHP/PLP preserve the original flags.",
+      "followUp": "Compare scene $23 cancellation while a text worker is waiting, then after it has finished. A logical Finished flag cannot establish the scheduler state.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_8147_clears_only_the_selected_header_and_restores_status",
+        "test_x1_shared_queue.X1SharedQueue.test_8147_scene_borrows_page_zero_only_after_the_completion_store"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 80:814D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:8867",
+      "fileOffset": "000867",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "reuse",
+      "review": "x1-shared-8088a2",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "80:9EBC",
+          "fileOffset": "001EBC",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-pause-open"
+        }
+      ],
+      "indexedSites": 1,
+      "contract": "Pause loads Y=$80. SEP #$30 forces byte widths. Write $FF and Y at $0B72+X before publishing (X+2) AND $1E to $0BA3. RTS leaves A low at the masked cursor, X advanced without masking, Y unchanged, N clear and Z set on wrap. C and V survive. DBR=$86 supplies low WRAM, D is unused.",
+      "followUp": "Probe all sixteen even offsets, including $1E to zero. NativeSoundPlayback has host-side deduplication. Check queue occupancy and NMI consumption separately from host playback.",
+      "tests": [
+        "test_native_rechecks.X1Rechecks.test_pause_fixed_request_cursor_is_published_last"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 80:88A1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:89BD",
+      "fileOffset": "0009BD",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "reuse",
+      "review": "x1-shared-80891b",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "80:9A4E",
+          "fileOffset": "001A4E",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x1-pool-f3cf-0a"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "READY takes the same tail jump with either value of $1F7F. SEP #$30 builds B:A=$89C9 and X=$40, then $80:813B installs the callback at D+$72 and control $0101 at D+$70. With D=0 this replaces the slot even when occupied. RTS leaves B:A=$0101, N set, Z clear and C/V unchanged. No brightness write occurs here.",
+      "followUp": "Check the slot and $B4 on successive scheduler passes. The X3 installer at $00:8669 selects $8675. The X3 rising worker at $00:861F is a different entry from either installer.",
+      "tests": [
+        "test_native_rechecks.X1Rechecks.test_ready_zero_and_suppression_both_install_the_same_callback"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 80:813B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:CBB2",
+      "fileOffset": "01CBB2",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-83cbb2",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "83:C6BD",
+          "fileOffset": "01C6BD",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-armor-soldier"
+        },
+        {
+          "site": "83:D023",
+          "fileOffset": "01D023",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-scrap"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "Recoil arms without moving. For one HP, four visits displace by 192, 128, 64 and 0 horizontal subpixels, with 64 downward each time. The routine restores the action velocities.",
+      "followUp": "Compare ArmorSoldier's grounded recoil before and after terrain correction. The floor test gates dust, while the native intermediate Y still moves.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_cbb2_floor_gates_dust_but_never_the_vertical_step",
+        "test_x1_shared_queue.X1SharedQueue.test_cbb2_idle_and_health_difference_are_separate_steps",
+        "test_x1_shared_queue.X1SharedQueue.test_cbb2_three_post_action_callers_arm_before_any_displacement",
+        "test_x1_shared_queue.X1SharedQueue.test_cbb2_velocity_swap_and_equality_at_the_final_64"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($CBB7,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "83:CC52",
+      "fileOffset": "01CC52",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-83cc52",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "83:CABD",
+          "fileOffset": "01CABD",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-armor-soldier"
+        },
+        {
+          "site": "83:887C",
+          "fileOffset": "01887C",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-ride-armor"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Queue the positional request even if allocation fails. Ten fragments, an optional pair at $CC46 and the eight chips at $CCBD give maxima of 20 for the soldier and 18 for the vehicle.",
+      "followUp": "Check each pool boundary and the next RNG value. The soldier's global reserve and the vehicle's destruction timer do not establish the original short-slot order.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_cc52_pool_pressure_preserves_previous_children_and_command",
+        "test_x1_shared_queue.X1SharedQueue.test_cc52_soldier_includes_the_halves_and_vehicle_skips_them"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "RTS 83:CCBC"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:CCBD",
+      "fileOffset": "01CCBD",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-83ccbd",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "83:CAC3",
+          "fileOffset": "01CAC3",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-armor-soldier"
+        },
+        {
+          "site": "83:887F",
+          "fileOffset": "01887F",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x1-ride-armor"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Eight requests repeat subtypes $11 through $0E twice. The owner flags are copied. Fractions and the old +$0C threshold survive. A positive threshold below Y can trigger an immediate bounce.",
+      "followUp": "Seed a recycled slot, also try threshold zero and equality. ArmorSoldierDebris uses whole coordinates and lacks this retained-threshold test. Measure real slot history.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_cc52_pool_pressure_preserves_previous_children_and_command",
+        "test_x1_shared_queue.X1SharedQueue.test_cc52_soldier_includes_the_halves_and_vehicle_skips_them",
+        "test_x1_shared_queue.X1SharedQueue.test_ccbd_reused_slot_bounces_once_on_a_strict_unsigned_crossing"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 83:CD17"
+      ],
+      "calls": [
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "83:CD41",
+      "fileOffset": "01CD41",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-83cd41",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "83:C7CE",
+          "fileOffset": "01C7CE",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-armor-soldier"
+        },
+        {
+          "site": "83:CA91",
+          "fileOffset": "01CA91",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-armor-soldier"
+        }
+      ],
+      "indexedSites": 7,
+      "contract": "A stationary effect claims a vacancy before the two possible dust requests on landing. Material $11 can suppress the dust while preserving this claim.",
+      "followUp": "Test dry and muddy landings with zero through three vacancies. RideArmor's playable landing and the carrier's trail use different call orders. Compare effect IDs and RNG consumption.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_cd41_boarding_sign_has_priority_over_marker_bit_zero",
+        "test_x1_shared_queue.X1SharedQueue.test_cd41_claim_and_child_initialization_mask_the_flags_in_order",
+        "test_x1_shared_queue.X1SharedQueue.test_cd41_landing_slot_priority_across_all_five_call_pairs",
+        "test_x1_shared_queue.X1SharedQueue.test_cd41_material_11_only_suppresses_dust_and_the_first_match_short_circuits"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 83:CD6B"
+      ],
+      "calls": [
+        "JSL 82:82D3"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9156",
+      "fileOffset": "021156",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-849156",
+      "m": 16,
+      "x": 16,
+      "examples": [
+        {
+          "site": "82:EEEE",
+          "fileOffset": "016EEE",
+          "operation": "JSL",
+          "m": 16,
+          "x": 16,
+          "review": "x1-actor-gulpfer"
+        },
+        {
+          "site": "83:BE7D",
+          "fileOffset": "01BE7D",
+          "operation": "JSL",
+          "m": 16,
+          "x": 16,
+          "review": "x1-actor-18"
+        }
+      ],
+      "indexedSites": 5,
+      "contract": "The long wrapper calls $84:916A. For D=0, pixel words $0000 and $0002 select a scene and a cell. A and X return the even map offset while Y preserves the full scene byte.",
+      "followUp": "Use scene $7F then $FF at the same coordinate. X aliases and Y differs. Check Gulpfer's bounded Layout.GetMapFrom for off-map samples and inspect callers with a nonzero D.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_9156_grid_and_scene_edges_alias_the_high_bits",
+        "test_x1_shared_queue.X1SharedQueue.test_9156_gulpfer_and_moving_child_use_distinct_y_offsets",
+        "test_x1_shared_queue.X1SharedQueue.test_9156_row_reads_fifteen_cells_across_a_scene_boundary",
+        "test_x1_shared_queue.X1SharedQueue.test_9156_scanner_uses_the_low_material_byte_after_real_contact"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9159"
+      ],
+      "calls": [
+        "JSR 84:916A"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:A041",
+      "fileOffset": "022041",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-84a041",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "88:C442",
+          "fileOffset": "044442",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-26"
+        },
+        {
+          "site": "88:C57D",
+          "fileOffset": "04457D",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-26"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "Force player action $3A, clearing its substep even on repeat. Once supported, choose direction once at 376/256 pixels per update and hold facing right at camera-relative X 47..49.",
+      "followUp": "Compare JediSigma.WalkTo at X 46, 47, 49 and 50. Record fractional position, stored velocity and the release of the hold across both calls.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_a041_air_path_integrates_until_support_and_holds_the_fraction",
+        "test_x1_shared_queue.X1SharedQueue.test_a041_first_countdown_and_stage_gates",
+        "test_x1_shared_queue.X1SharedQueue.test_a041_setter_and_sigma_handshake_preserve_the_callers_direct_page",
+        "test_x1_shared_queue.X1SharedQueue.test_a041_supported_player_chooses_direction_before_tolerance"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 84:A04C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A544",
+      "fileOffset": "022544",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "reuse",
+      "review": "x1-pool-f6a5-00",
+      "m": 8,
+      "x": 16,
+      "examples": [
+        {
+          "site": "84:9EC9",
+          "fileOffset": "021EC9",
+          "operation": "JSL",
+          "m": 8,
+          "x": 16,
+          "review": "x1-actor-62"
+        },
+        {
+          "site": "83:BE72",
+          "fileOffset": "01BE72",
+          "operation": "JSL",
+          "m": 8,
+          "x": 16,
+          "review": "x1-actor-18"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Enter with D on the receiver, DBR=$86 and X16 on an overlapping weapon. $84:9C0E recomputes depths. Each axis compares the depth low byte with the weapon radius. Greater depth uses weapon pixels. Otherwise move half the depth inward from the receiver edge. RTL restores P. Scratch $0000/$0002 gives X/Y, A holds the Y word, X the receiver shape. Y holds the weapon slot on deep Y, otherwise its shape.",
+      "followUp": "Check both signs at depth four and five with scanner $CAA6 and pellet $BE1D. Compare BusterLemon and X2BusterControl.ContactPoint against actual descriptor extents. $83:BE72 consumes the pair for map indexing instead of writing weapon +$33/+35.",
+      "tests": [
+        "test_native_rechecks.X1Rechecks.test_contact_pair_on_inclusive_edges_and_each_deep_axis",
+        "test_x1_shared_queue.X1SharedQueue.test_9156_scanner_uses_the_low_material_byte_after_real_contact"
+      ],
+      "localInstructions": 118,
+      "missing": [],
+      "exits": [
+        "RTL 84:A64E"
+      ],
+      "calls": [
+        "JSL 84:9C0E"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "87:A452",
+      "fileOffset": "03A452",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-87a452",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "87:A20D",
+          "fileOffset": "03A20D",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-batton-bone"
+        },
+        {
+          "site": "87:A2D0",
+          "fileOffset": "03A2D0",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-batton-bone"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Only marker byte $01 requests command $43. The two callers first exclude odd parameters, so the M-501 and Bone placements differ. The helper leaves the marker intact.",
+      "followUp": "Compare repeated $01 with $41 and $81 under both parameter parities. Count submissions before motion. The consumer and audible result remain unmeasured.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_a452_an_unchanged_marker_can_enqueue_twice",
+        "test_x1_shared_queue.X1SharedQueue.test_a452_both_variant_gates_compare_the_whole_marker"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 87:A45E"
+      ],
+      "calls": [
+        "JSL 80:88A2"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "87:CEF3",
+      "fileOffset": "03CEF3",
+      "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+      "decision": "new",
+      "review": "x1-shared-87cef3",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "87:CD68",
+          "fileOffset": "03CD68",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-4e"
+        },
+        {
+          "site": "87:CD98",
+          "fileOffset": "03CD98",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x1-actor-4e"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "On expiry reload the old period before changing it every third pulse. With ordinary setup there are 163 requests in 254 charge visits and 26 in 127 receding visits. The terminal restores are separate.",
+      "followUp": "Compare the final pulse and both restores against the capsule controller. Count admitted visits independently of rendered frames.",
+      "tests": [
+        "test_x1_shared_queue.X1SharedQueue.test_cef3_all_383_visits_keep_the_old_period_and_skip_both_terminals",
+        "test_x1_shared_queue.X1SharedQueue.test_cef3_countdown_wrap_and_actual_loader_return"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 87:CF25"
+      ],
+      "calls": [
+        "JSL 82:8011",
+        "JSR 87:CF26",
+        "JSR 87:CF2F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "02:A381",
+      "fileOffset": "012381",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-02a381",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:A98C",
+          "fileOffset": "01298C",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-road-rider"
+        },
+        {
+          "site": "02:A182",
+          "fileOffset": "012182",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f90d-24"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Class change to four with +$10 bit 2 set submits the speed magnitude and previous-grade divisor. Queue rising state six, then finish the current ground integration.",
+      "followUp": "Check the vehicle Jump edge that can replace the crest result. The Cx4 result is seeded in the probe. Independently verify hardware rounding and signed extremes.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_a381_crest_gates_and_cx4_operands",
+        "test_x2_shared_queue.X2SharedQueue.test_a381_simultaneous_vehicle_jump_replaces_the_crest_before_motion"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 02:A3C9"
+      ],
+      "calls": [
+        "JSL 7E:2683",
+        "JSR 02:A42C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "02:A4CA",
+      "fileOffset": "0124CA",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-02a4ca",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:A99E",
+          "fileOffset": "01299E",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-road-rider"
+        },
+        {
+          "site": "02:A18B",
+          "fileOffset": "01218B",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f90d-24"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "At the positive descent limit $0480 the native equality path integrates and stores $04A0 for one visit. The next visit clamps to $0480. Negative equality clamps immediately.",
+      "followUp": "RoadRiderMotion.Drive clamps equality on both sides. Compare two consecutive positions and stored velocities for both directions, all five grades and both columns.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_a4ca_both_columns_all_grades_both_directions_and_limit_neighbors",
+        "test_x2_shared_queue.X2SharedQueue.test_a4ca_right_descent_equality_and_the_next_visit"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP ($A4D9,X)"
+      ],
+      "calls": [
+        "JSL 08:D6FA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "02:A6B2",
+      "fileOffset": "0126B2",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-02a6b2",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:A934",
+          "fileOffset": "012934",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-road-rider"
+        },
+        {
+          "site": "02:A270",
+          "fileOffset": "012270",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f90d-25"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Three fixed subtypes precede up to sixteen randomized requests. The rider alone adds three more. Each group keeps its successful prefix and a failed claim consumes no subtype draw.",
+      "followUp": "Compare the next RNG value and the actual small-slot order with the vehicle, the rider and their companion under pressure.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_a6b2_two_batches_then_the_rider_suffix_under_slot_pressure"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "RTS 02:A71B"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:CB42"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "02:A82B",
+      "fileOffset": "01282B",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-02a82b",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:A978",
+          "fileOffset": "012978",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-road-rider"
+        },
+        {
+          "site": "02:A16B",
+          "fileOffset": "01216B",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f90d-24"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Write the subtype scratch before the $09CC modulo-eight test. A qualifying visit attempts each effect independently, using owner integer position and a raw owner link.",
+      "followUp": "RoadRider.UpdateController lacks the same two requests. Compare support loss, full pool and displacement on the next admitted pass.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_a82b_first_request_even_on_support_loss_and_child_delta",
+        "test_x2_shared_queue.X2SharedQueue.test_a82b_independent_requests_and_scratch_even_when_skipped"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 02:A872"
+      ],
+      "calls": [
+        "JSL 00:DA97"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:B364",
+      "fileOffset": "01B364",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-03b364",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "03:B046",
+          "fileOffset": "01B046",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-morph-moth"
+        },
+        {
+          "site": "03:AB75",
+          "fileOffset": "01AB75",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f653-2d"
+        }
+      ],
+      "indexedSites": 4,
+      "contract": "Only the first of six strips latches the swing angle. Pose and scale stay live. Each visit copies $C0 bytes. Either strip six or nonzero +$0D enqueues all six rows, including older strips after early publication.",
+      "followUp": "Check the existing MorphMoth.Rotate symbol, then track +$37, +$3A, +$3E and $A4 on admission. The related $06:B158 group uses a different source stride.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_b364_caller_script_cadence_and_independent_link_angle",
+        "test_x2_shared_queue.X2SharedQueue.test_b364_override_enqueues_all_six_after_only_one_copy",
+        "test_x2_shared_queue.X2SharedQueue.test_b364_symbol_and_six_strips_latch_only_the_angle"
+      ],
+      "localInstructions": 63,
+      "missing": [],
+      "exits": [
+        "RTS 03:B3FE"
+      ],
+      "calls": [
+        "JSL 08:CA5C",
+        "JSL 08:E303",
+        "JSL 08:E39B",
+        "JSL 7E:2680"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "04:CB8E",
+      "fileOffset": "024B8E",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-04cb8e",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:D526",
+          "fileOffset": "015526",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-additional-checkpoints-06"
+        },
+        {
+          "site": "02:D536",
+          "fileOffset": "015536",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-additional-checkpoints-06"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Replace two fixed records at $1E28 and add sixteen to the pending count. $08:E48E later consumes rows and requests the interrupt transfer. The writer never appends at the old count.",
+      "followUp": "Test two producers before a drain. Inspect the Cx4 input rows, $1F67, destination and transfer request separately from the resulting display.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_cb8e_actor_6d_exposes_the_reset_and_all_three_holds",
+        "test_x2_shared_queue.X2SharedQueue.test_cb8e_offset_rejection_does_not_cancel_the_rows",
+        "test_x2_shared_queue.X2SharedQueue.test_cb8e_pair_is_fixed_in_wram_but_count_adds_modulo_256",
+        "test_x2_shared_queue.X2SharedQueue.test_cb8e_row_ports_cross_the_record_boundary_then_enable_one_dma"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTL 04:CBE7"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:A3C4",
+      "fileOffset": "03A3C4",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-07a3c4",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "07:9943",
+          "fileOffset": "039943",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-0e"
+        },
+        {
+          "site": "07:996D",
+          "fileOffset": "03996D",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-0e"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "After a base reload, replace sixteen words at $03A0 from $0400 in descending order. Only the preceding service requests transfer.",
+      "followUp": "Preserve the order of both CF-0 pulse phases. The reviewed boss registration lacks $0E. Check the staged row independently of palette publication.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_a3c4_base_reload_then_pulse_through_both_cf0_phases",
+        "test_x2_shared_queue.X2SharedQueue.test_a3c4_word_walk_returns_unchanged_carry_without_marking_dma"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 07:A3D4"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:FDDC",
+      "fileOffset": "03FDDC",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "reuse",
+      "review": "x2-shared-07fda2",
+      "m": 16,
+      "x": 16,
+      "examples": [
+        {
+          "site": "07:F933",
+          "fileOffset": "03F933",
+          "operation": "JSR",
+          "m": 16,
+          "x": 16,
+          "review": "x2-pool-f653-19"
+        },
+        {
+          "site": "07:FCCF",
+          "fileOffset": "03FCCF",
+          "operation": "JSR",
+          "m": 16,
+          "x": 16,
+          "review": "x2-pool-f653-19"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "With D on the $19 weather slot, DBR=$06 and both widths 16, +$0F bit 0 selects displacement 0 or $44. Write seven three-byte rows per list at $0966 and $0986. Each has $A0 and one repeated pointer word ($D044 or $D0CC plus displacement). Clear a word at each end. RTS leaves X=$29, Y=$40, A at the second pointer and N/Z/C/V clear.",
+      "followUp": "Both callers toggle the low bit after this helper, preserving the neighboring region byte. WeatherSelectionController only publishes a candidate. Compare actual transfer scheduling and the two alternating buffers.",
+      "tests": [
+        "test_native_rechecks.X2Rechecks.test_weather_lists_reuse_one_pointer_per_run_and_toggle_only_on_return"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 07:FE45"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:FF45",
+      "fileOffset": "03FF45",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "reuse",
+      "review": "x2-shared-07fda2",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "07:FAB7",
+          "fileOffset": "03FAB7",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f653-19"
+        },
+        {
+          "site": "07:FC4D",
+          "fileOffset": "03FC4D",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f653-19"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "With M8, clear precisely twelve long-addressed bytes $7F:CDA4..CDAF. D and DBR are unused. RTS leaves A low zero, N clear, Z set and C/V, X/Y and hidden B unchanged.",
+      "followUp": "Guard $CDA2, $CDA3 and $CDB0 on both setup paths. The separate $FDA2 packs the four triples before progression. The $19 controller's candidate alone cannot establish the staged colors.",
+      "tests": [
+        "test_native_rechecks.X2Rechecks.test_weather_initialization_preserves_adjacent_request_and_gate"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 07:FF77"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:A4D0",
+      "fileOffset": "0424D0",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "extend",
+      "review": "x2-shared-00859d",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "08:A649",
+          "fileOffset": "042649",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f653-0e"
+        },
+        {
+          "site": "08:A164",
+          "fileOffset": "042164",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pool-f90d-0f"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "The old listing stopped after JSL $08:A52D. File $0424D4..$0424DE disables only headers $08D1/$08D8 and clears player +$87 bit 4 after the two device writes. RTS returns A low $10 and Z from the old bit.",
+      "followUp": "Test ordinary completion and the gated interruption at $08:A649 before and after the snapshot. Player.CancelGigaCrush discards the window. X3 $04:8CD4 shares the restore layout but does not perform this player cleanup.",
+      "tests": [
+        "test_native_rechecks.X2Rechecks.test_giga_restore_then_clear_only_channel_headers_and_bit_four"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 08:A4DE"
+      ],
+      "calls": [
+        "JSL 08:A52D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:C615",
+      "fileOffset": "044615",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-08c615",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "08:B2BE",
+          "fileOffset": "0432BE",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x2-service-08b957"
+        },
+        {
+          "site": "08:B39B",
+          "fileOffset": "04339B",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x2-service-08b957"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "Call $00:DA02 to subtract signed 8.8 upward velocity from 16.8 Y. A third caller uses this step before the camera test that can publish $1F36=$FF.",
+      "followUp": "Trace stage $03 controller $41 through request $B4, action $34 and substep four. Compare both ladder gates and the stationary visit after four top-climb steps.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_c615_actor_41_request_to_player_exit_via_the_real_sheet_zero",
+        "test_x2_shared_queue.X2SharedQueue.test_c615_exit_margin_samples_after_the_step",
+        "test_x2_shared_queue.X2SharedQueue.test_c615_four_top_steps_then_a_stationary_visit_and_timer_expiry",
+        "test_x2_shared_queue.X2SharedQueue.test_c615_packed_y_preserves_status_across_both_sign_paths"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 08:C619"
+      ],
+      "calls": [
+        "JSL 00:DA02"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:CA5C",
+      "fileOffset": "044A5C",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "new",
+      "review": "x2-shared-08ca5c",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "05:88FE",
+          "fileOffset": "0288FE",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-48"
+        },
+        {
+          "site": "29:B766",
+          "fileOffset": "14B766",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-actor-5d"
+        }
+      ],
+      "indexedSites": 7,
+      "contract": "Clear the pose high bit. Resolve the relative word in bank $05 via +$31 even on repeat. Skip an initial zero length. Each six-byte descriptor ends the list when destination bit 15 is set.",
+      "followUp": "X2SpriteGraphicsControl.Step handles a different cached service. Check two calls with the same pose and the second pending bit clear. Compare source selection before any transform.",
+      "tests": [
+        "test_x2_shared_queue.X2SharedQueue.test_b364_caller_script_cadence_and_independent_link_angle",
+        "test_x2_shared_queue.X2SharedQueue.test_b364_override_enqueues_all_six_after_only_one_copy",
+        "test_x2_shared_queue.X2SharedQueue.test_b364_symbol_and_six_strips_latch_only_the_angle",
+        "test_x2_shared_queue.X2SharedQueue.test_ca5c_empty_head_and_zero_length_later_in_a_synthetic_list",
+        "test_x2_shared_queue.X2SharedQueue.test_ca5c_seven_directories_restore_bank_six_and_upload_repeated_poses"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "RTL 08:CAC5"
+      ],
+      "calls": [
+        "JSL 7E:2689"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:E47B",
+      "fileOffset": "04647B",
+      "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+      "decision": "reuse",
+      "review": "x2-shared-0087af",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "00:C452",
+          "fileOffset": "004452",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-pause-open"
+        },
+        {
+          "site": "00:886E",
+          "fileOffset": "00086E",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x2-service-07d081"
+        }
+      ],
+      "indexedSites": 10,
+      "contract": "M8 and DBR=$06 read the current absolute $00C3. ORA #$80 writes NMITIMEN $4200 without changing its shadow. RTL leaves A low equal to the published value, N set and Z clear. C/V, X/Y, hidden B, D and DBR survive.",
+      "followUp": "All 256 shadow values give exactly one port request. Compare the later interrupt boundary separately. No timing or physical NMI result follows from a register write.",
+      "tests": [
+        "test_native_rechecks.X2Rechecks.test_interrupt_enable_publishes_current_shadow_without_writing_it"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 08:E483"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "00:861F",
+      "fileOffset": "00061F",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "reuse",
+      "review": "x3-shared-008669",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "00:EF8B",
+          "fileOffset": "006F8B",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-stage-route"
+        },
+        {
+          "site": "00:B0C7",
+          "fileOffset": "0030C7",
+          "operation": "JMP",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-6b"
+        }
+      ],
+      "indexedSites": 5,
+      "contract": "With D=0 this rising worker uses X=2 and Y=1. Equality with $0F returns immediately. Otherwise the compare carry enters ADC before mask and clamp. From $80 the first write is 2, from zero it is 1. At normal RTS A low is 15, Z=C=1 and N=0.",
+      "followUp": "All 256 initial shadows are checked with $816E replaced by a recorded wait. FadingControl's interpolation lacks this carry rule. Compare actual callback visits, task retirement and displayed brightness separately.",
+      "tests": [
+        "test_native_rechecks.X3Rechecks.test_brightness_carry_from_compare_and_exact_exit"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 00:8640"
+      ],
+      "calls": [
+        "JSR 00:816E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:9619",
+      "fileOffset": "001619",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-009619",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "00:919D",
+          "fileOffset": "00119D",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-additional-checkpoints-00"
+        },
+        {
+          "site": "00:91AE",
+          "fileOffset": "0011AE",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-additional-checkpoints-00"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Stage two 68-byte column records per visit using the old horizontal scroll plus 264. On expiry reload four and increment that scroll. Only exact equality with $0200 resets it.",
+      "followUp": "Check stage zero checkpoint five against X3StageOpening.ReadRemaining, which tests stage five checkpoint zero. Trace $00A6 and both waits independently before comparing rendered columns.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_checkpoint_five_divider_continues_across_script_transition",
+        "test_x3_shared_queue.X3SharedQueueTests.test_checkpoint_five_divider_equality_and_underflow",
+        "test_x3_shared_queue.X3SharedQueueTests.test_checkpoint_five_stages_old_x_and_interleaves_columns_across_page_wrap"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 00:9636"
+      ],
+      "calls": [
+        "JSR 00:9637"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:C987",
+      "fileOffset": "004987",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "reuse",
+      "review": "x3-shared-00d415",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "00:C7D3",
+          "fileOffset": "0047D3",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pause-open"
+        },
+        {
+          "site": "00:C873",
+          "fileOffset": "004873",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pause-open"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "From weapon or tank, activate exit with cursor $1E and mapped row $16. DBR=$06 and menu D=$1ED8. $D373 appends a 12-byte label, then $D3C9 appends two eight-byte icon records. RTS returns M8/X8, A low $28, X=$16, Y=Q+12 and cursor Q+28 modulo 256. N/Z clear, C/V follow the last add of $10.",
+      "followUp": "X3PauseMenuRaster.LabelAndIcon uses row 11 for cursor 15. Check final offset wrap and NMI drain. A wrapped byte cursor does not wrap each indexed store to the start of the queue.",
+      "tests": [
+        "test_native_rechecks.X3Rechecks.test_exit_highlight_publishes_label_then_both_icon_records"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 00:C995"
+      ],
+      "calls": [
+        "JSR 00:D373",
+        "JSR 00:D3C9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:DD55",
+      "fileOffset": "005D55",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-00dd55",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "07:8140",
+          "fileOffset": "038140",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-07"
+        },
+        {
+          "site": "07:8157",
+          "fileOffset": "038157",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-07"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Tail-call $03:8DA0. Actor $07 reserves sixteen entries on the first call and submits again after the actor scan while waiting. The six queues interleave with fixed slots before counts retire.",
+      "followUp": "Compare BaseEngine.UpdateSpriteLayer and UpdateSpritePriority against live attribute reads. Check that $1F6C is never set without $1F6A before assuming byte index widths on the optional path.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_opening_render_first_and_later_setup_selectors_differ",
+        "test_x3_shared_queue.X3SharedQueueTests.test_opening_render_optional_copy_then_command_and_followup",
+        "test_x3_shared_queue.X3SharedQueueTests.test_opening_render_traverses_queues_and_fixed_slots_in_order"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 03:8DA0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:819A",
+      "fileOffset": "00819A",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-01819a",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "80:C056",
+          "fileOffset": "004056",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-69"
+        },
+        {
+          "site": "80:C11E",
+          "fileOffset": "00411E",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pool-f527-1d"
+        }
+      ],
+      "indexedSites": 8,
+      "contract": "Copy the entire countdown byte to three fixed-color shadows. Setup and the first visit both write $1F. The zero visit decrements to $FF. The following negative visit skips the copy.",
+      "followUp": "Compare FadingControl and SceneLighting against the shadow order and later interrupt publication. These writes are not a four-bit brightness clamp.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_fixed_color_keeps_high_bits_and_does_not_decrement_the_route",
+        "test_x3_shared_queue.X3SharedQueueTests.test_fixed_color_writes_zero_before_negative_exit"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 01:81A5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:D5DA",
+      "fileOffset": "0155DA",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-02d5da",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "08:C36C",
+          "fileOffset": "04436C",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-drill-waying"
+        },
+        {
+          "site": "08:C435",
+          "fileOffset": "044435",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-drill-waying"
+        },
+        {
+          "site": "08:C75C",
+          "fileOffset": "04475C",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-drill-waying"
+        }
+      ],
+      "indexedSites": 6,
+      "contract": "With low margin 64, test both axes in [−64,320) before marking +$0E=$81. A full queue can reject the pointer after marking it. Rejection on position clears +$0E.",
+      "followUp": "Compare DrillWayingPart.InHubWindow with the shaft and bit paths. Separate contact eligibility, queue pressure and renderer culling.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_drill_waying_both_axes_use_the_longer_bound_even_across_wrap",
+        "test_x3_shared_queue.X3SharedQueueTests.test_drill_waying_queue_full_keeps_the_contact_marker"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JMP ($D66C,X)",
+        "RTL 02:D635"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:DFF7",
+      "fileOffset": "015FF7",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-02dff7",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "13:DA80",
+          "fileOffset": "09DA80",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-48"
+        },
+        {
+          "site": "05:AF30",
+          "fileOffset": "02AF30",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-63"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Snapshot two disjoint ranges of 112 and 32 words. Both later rebuild the second target from the live row. Vile skips its first word during whitening. Doppler includes it.",
+      "followUp": "Use distinct saved and live sentinels for $0480. Compare VileMkII's sprite blend with shared palette state before drawing a visual conclusion.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_palette_snapshot_skips_the_middle_and_restores_status"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 02:E015"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "02:E572",
+      "fileOffset": "016572",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-02e572",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "02:E4F2",
+          "fileOffset": "0164F2",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-rolling-rock"
+        },
+        {
+          "site": "02:E3FB",
+          "fileOffset": "0163FB",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-rolling-rock"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "The rolling rock requests stationary smoke from sixteen displacement rows. A successful reuse retains both position fractions and the old priority byte.",
+      "followUp": "Check X3MovementTrail.Emit with a prior occupant from another layer. Separate range marking, queue insertion and retirement on the 25th visit.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_rolling_rock_inherited_priority_can_suppress_every_queue_append",
+        "test_x3_shared_queue.X3SharedQueueTests.test_rolling_rock_stationary_smoke_uses_sixteen_signed_pairs",
+        "test_x3_shared_queue.X3SharedQueueTests.test_rolling_rock_wall_and_exhausted_warning_use_different_index_sources"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "RTS 02:E5D1"
+      ],
+      "calls": [
+        "JSL 02:D859",
+        "JSL 04:B967"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:822D",
+      "fileOffset": "01822D",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-03822d",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "00:C442",
+          "fileOffset": "004442",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-additional-checkpoints-14"
+        },
+        {
+          "site": "00:C51C",
+          "fileOffset": "00451C",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-additional-checkpoints-14"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Stage Select temporarily uses D=$0D98. A nonzero $1EC1 forces state two and skips the preview. Three admitted slices of 512 bytes precede six queued transfers.",
+      "followUp": "Check a cursor change mid-batch, the two special tags and strict arrival thresholds. NativeStageExitRules covers weapon ownership. Verify the preview separately with real device responses.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_stage_select_preview_movement_gate_interrupts_a_three_slice_batch"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 03:8248"
+      ],
+      "calls": [
+        "JSR ($8249,X)",
+        "JSR 03:843A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:A25C",
+      "fileOffset": "01A25C",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-03a25c",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "03:9E7C",
+          "fileOffset": "019E7C",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pool-f7a8-19"
+        },
+        {
+          "site": "03:987B",
+          "fileOffset": "01987B",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pool-f7a8-24"
+        }
+      ],
+      "indexedSites": 12,
+      "contract": "Z clears only on held Up and fresh Jump. A swimming Frog can emit a pair of shots before queuing action $16. With five outstanding, two free records and both edges, the count reaches seven.",
+      "followUp": "ChimeraRideArmor.UpdateVehicle checks dismount before FirePair. Compare simultaneous Shot and Jump at counts five and six, then check release on the next dispatch.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_all_dismount_call_sites_queue_or_skip_the_same_action",
+        "test_x3_shared_queue.X3SharedQueueTests.test_dismount_immediate_bit_only_sets_z",
+        "test_x3_shared_queue.X3SharedQueueTests.test_swimming_shot_can_allocate_before_dismount"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 03:A266"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:AFBA",
+      "fileOffset": "01AFBA",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-03afba",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "3F:ED50",
+          "fileOffset": "1FED50",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-64"
+        },
+        {
+          "site": "3F:EDDC",
+          "fileOffset": "1FEDDC",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-64"
+        }
+      ],
+      "indexedSites": 5,
+      "contract": "Tail-call the $2A message factory with center (128,48) and half-extents (96,32). Even exhaustion clears $1F3F bit 0. TRB reports the old bit, not allocation success.",
+      "followUp": "Use the distinct capsule dimensions only on the capsule path. Check the last opening increment, comparison visit, and no-vacancy path for actor $64.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_dialogue_exhaustion_clears_only_status_bit_zero",
+        "test_x3_shared_queue.X3SharedQueueTests.test_dialogue_geometry_open_equality_and_first_single_extent_close",
+        "test_x3_shared_queue.X3SharedQueueTests.test_dialogue_request_uses_byte_arguments_and_tests_both_vacancy_bytes"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JML 02:FCC8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:8CD4",
+      "fileOffset": "020CD4",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-048cd4",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "03:D926",
+          "fileOffset": "01D926",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-ride-dock"
+        },
+        {
+          "site": "02:FBBF",
+          "fileOffset": "017BBF",
+          "operation": "JSL",
+          "m": 8,
+          "x": 8,
+          "review": "x3-pool-f527-19"
+        }
+      ],
+      "indexedSites": 3,
+      "contract": "Restore a sparse twelve-byte snapshot to WRAM and issue $212E then $212B. Saving via $8C86 skips the main-screen mask at $7F:CD4B. The station can save twice.",
+      "followUp": "Check a reused or nested snapshot against RideArmorStation.Window. The X2 $08:A4D0 wrapper adds channel and player cleanup after its own restore.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_dialogue_cleanup_can_skip_restore_or_clear_a_restored_bit",
+        "test_x3_shared_queue.X3SharedQueueTests.test_display_snapshot_partial_save_and_immediate_ports"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTL 04:8D2E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:A216",
+      "fileOffset": "02A216",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-05a216",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "05:A066",
+          "fileOffset": "02A066",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-event-20"
+        },
+        {
+          "site": "05:A07A",
+          "fileOffset": "02A07A",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-event-20"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Overwrite two fixed eight-byte records even when event $20 must retry. Clear $1F73 and add 16 to $1F69 modulo 256. The byte count does not index the destination.",
+      "followUp": "Check actor $60 against the SigmaVirus shell and compare simultaneous production with actors $10 and $4F. Follow the consumer at $04:DA7E before assigning a visible effect.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_actor_60_count_arithmetic_and_zero_consumer",
+        "test_x3_shared_queue.X3SharedQueueTests.test_actor_60_publishes_two_fixed_records_on_full_event_pool_retry"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 05:A27B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:B02B",
+      "fileOffset": "02B02B",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-05b02b",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "05:AD95",
+          "fileOffset": "02AD95",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-63"
+        },
+        {
+          "site": "05:ADA7",
+          "fileOffset": "02ADA7",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-63"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Vile's trail request depends on $09CB modulo four. A movement veto does not bypass the trail. A failed allocation does not schedule a retry.",
+      "followUp": "VileMkIIControl and the adapter lack this pass-gated request. Compare wind-up and movement with obstruction and a full effect pool.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_ram_trail_does_not_retry_on_unaligned_passes",
+        "test_x3_shared_queue.X3SharedQueueTests.test_ram_trail_uses_global_phase_and_still_runs_with_movement_veto"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 05:B04F"
+      ],
+      "calls": [
+        "JSL 02:DF8A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:CAAC",
+      "fileOffset": "03CAAC",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-07caac",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "07:C91A",
+          "fileOffset": "03C91A",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-ganseki-carrier"
+        },
+        {
+          "site": "07:C9CB",
+          "fileOffset": "03C9CB",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-ganseki-carrier"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Each qualifying mine rebound scans for three effects in selector order 4, 5, 6. Partial success survives. Two velocity draws per claim occur only on later initialization.",
+      "followUp": "Compare slot histories and the inherited one-shot limit with X3ShatterPiece. X2 Crash Roader chooses the opposite subtype high-bit branch.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_flight_threshold_and_initial_vertical_rebound",
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_landing_claims_a_prefix_without_orientation_draws",
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_landing_clears_absolute_scratch_but_preserves_child_y_limit"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 07:CAC8"
+      ],
+      "calls": [
+        "JSL 02:D9C0"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "07:CB3F",
+      "fileOffset": "03CB3F",
+      "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+      "decision": "new",
+      "review": "x3-shared-07cb3f",
+      "m": 8,
+      "x": 8,
+      "examples": [
+        {
+          "site": "07:C89E",
+          "fileOffset": "03C89E",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-ganseki-carrier"
+        },
+        {
+          "site": "07:C8BC",
+          "fileOffset": "03C8BC",
+          "operation": "JSR",
+          "m": 8,
+          "x": 8,
+          "review": "x3-actor-ganseki-carrier"
+        }
+      ],
+      "indexedSites": 2,
+      "contract": "Four draws precede the respective fragment claims for rows 7, 8, 9 and 9. Then submit command $23 and try a center effect. Carry reports the fourth fragment even if the center fails.",
+      "followUp": "Compare GansekiMineFragment.Destroyed and the base explosion under shared pool pressure. Trace the next item roll relative to the two deferred launch draws on each successful fragment.",
+      "tests": [
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_removal_roll_matches_engine_threshold_even_on_full_small_pool",
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_replacement_skips_pickup_and_live_area_exit_skips_shatter",
+        "test_x3_shared_queue.X3SharedQueueTests.test_mine_shatter_carry_describes_fourth_fragment_even_if_center_failed"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 07:CB65"
+      ],
+      "calls": [
+        "JSL 02:D96D",
+        "JSL 04:D6E0"
+      ]
+    }
+  ]
+}

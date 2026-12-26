@@ -1,0 +1,628 @@
+{
+  "id": "x1-shared-82c4e5",
+  "game": "X1",
+  "title": "Terminal segment defeat, two retirement routes and six moving drop attempts",
+  "summary": "X1 USA v1.0, $82:C4E5 at headerless file offset $0144E5. The tail actor $25 of event $14 makes six row-one drop attempts before clearing its activity. Each advances integer X by two before drawing. The resulting positions are the initial X plus 2, 4, 6, 8, 10 and 12, with one RNG call even if the chosen bucket produces nothing or the item pool is full. Both retirement paths share this routine. Only the early one immediately reloads coordinates from history.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-1a.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp.Enemies.X1/Module.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "82C38C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary follower dispatch. D on an actor, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "82C38E": "Offset four selects shared defeat."
+      }
+    },
+    {
+      "at": "82C72D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tail dispatch.",
+      "notes": {
+        "82C72F": "The same offset selects shared defeat."
+      }
+    },
+    {
+      "at": "82C402",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outer defeat dispatcher in x1-event-14.",
+      "notes": {
+        "82C404": "Substate word indexed by +$02.",
+        "82C40B": "Even global ticks continue to the independent countdown.",
+        "82C40F": "Inactive records also take the countdown path after the subroutine returns."
+      }
+    },
+    {
+      "at": "82C415",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Independent periodic effect. See x1-pool-f3cf-1a.",
+      "notes": {
+        "82C417": "Only expiry consumes this additional random draw.",
+        "82C425": "This separate attempt can follow the six rolls. It uses the coordinates remaining at return."
+      }
+    },
+    {
+      "at": "82C431",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero.",
+      "notes": {
+        "82C433": "Next phase two.",
+        "82C437": "Seed 60.",
+        "82C43B": "Periodic countdown starts at eight.",
+        "82C43D": "Tail call the history reader."
+      }
+    },
+    {
+      "at": "82C440",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Substate two. A nonzero remaining count still follows the history.",
+      "notes": {
+        "82C442": "Reach the early impact path before expiry.",
+        "82C44C": "At expiry seed the subtype-specific delay.",
+        "82C456": "Use the normal segment descriptor.",
+        "82C45D": "Horizontal displacement since last update.",
+        "82C467": "Seed gravity eight."
+      }
+    },
+    {
+      "at": "82C46A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Early impact in phase two.",
+      "notes": {
+        "82C473": "Substitute one for a zero vertical difference.",
+        "82C478": "Probe terrain.",
+        "82C480": "No floor skips retirement.",
+        "82C482": "Request the centered effect.",
+        "82C488": "Request a 60-count secondary effect.",
+        "82C490": "Skip all six attempts on ordinary segments.",
+        "82C492": "First verified call, conditional on floor contact and ID $25.",
+        "82C495": "Retire by clearing the leading words.",
+        "82C499": "Reload a delayed sample after the clear. Integer X can change again before return."
+      }
+    },
+    {
+      "at": "82C49C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four.",
+      "notes": {
+        "82C4A2": "Expiry selects falling phase six.",
+        "82C4A4": "Continue following the parent until the next dispatch."
+      }
+    },
+    {
+      "at": "82C4A7",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Falling phase six. See x1-event-14 for the gate on the vertical coordinate.",
+      "notes": {
+        "82C4A7": "Integrate first.",
+        "82C4BD": "Compare the cutoff at $1E5C plus 320 to integer Y.",
+        "82C4C1": "Strictly below the cutoff on screen bypasses the terrain probe.",
+        "82C4CB": "Otherwise wait for floor contact.",
+        "82C4D7": "Read the family-three ID after the common requests.",
+        "82C4DD": "Second call, for $25 only.",
+        "82C4E0": "The shared clear leaves integer X and Y intact. This route returns without a history lookup."
+      }
+    },
+    {
+      "at": "82C4E5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Both calls enter with byte indexes. No input register is needed.",
+      "notes": {
+        "82C4E5": "Save the caller's status.",
+        "82C4E6": "Exactly six attempts.",
+        "82C4E8": "Select word A and clear carry independently on each iteration.",
+        "82C4EC": "Advance two integer units modulo 65536.",
+        "82C4EF": "Mutation occurs before the random draw. Fraction +$04 is untouched.",
+        "82C4F3": "Row one every time.",
+        "82C4F5": "Preserve the remaining byte count across the table dispatch.",
+        "82C4FA": "Recover the count regardless of selection or allocation.",
+        "82C4FC": "No early exit on a full pool.",
+        "82C4FE": "Restore all caller flags, including N/Z from outside this helper."
+      }
+    },
+    {
+      "at": "82C4FF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Short return.",
+      "notes": {
+        "82C4FF": "X zero, D and DBR unchanged. No stable A or Y contract."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Drop selection from x1-drop-motion. Only the first six buckets are reachable for this row.",
+      "notes": {
+        "84A382": "X starts at seven after transfer.",
+        "84A384": "Consume one draw before considering available records.",
+        "84A38A": "Subtract the current byte weight with fresh carry. The first weight is 158.",
+        "84A38D": "Advance until unsigned subtraction borrows. The first six weights sum to 256.",
+        "84A390": "Keep only the bucket number.",
+        "84A394": "Index the bridge words in program bank $84."
+      }
+    },
+    {
+      "at": "84A3A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3A7": "ID one, subtype zero."
+      }
+    },
+    {
+      "at": "84A3AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3AB": "ID one, subtype one. The previous branch joins at $A3AD."
+      }
+    },
+    {
+      "at": "84A3B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3B0": "ID two, subtype zero."
+      }
+    },
+    {
+      "at": "84A3B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3B4": "ID two, subtype two. The previous branch joins at $A3B6."
+      }
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3B9": "ID four, life item."
+      }
+    },
+    {
+      "at": "84A3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reachable row-one bridge.",
+      "notes": {
+        "84A3BF": "No item request. No allocator call on this branch."
+      }
+    },
+    {
+      "at": "84A355",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "ID one constructor.",
+      "notes": {
+        "84A35A": "First vacancy in the 16-record item pool."
+      }
+    },
+    {
+      "at": "84A35E",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Return with byte indexes.",
+      "notes": {
+        "84A35E": "Allocation failure skips all stores.",
+        "84A365": "Set type one.",
+        "84A36B": "Recover subtype from scratch.",
+        "84A372": "Use current integer X, already advanced by the caller."
+      }
+    },
+    {
+      "at": "84A3CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "ID two constructor.",
+      "notes": {
+        "84A3D2": "Same item allocator."
+      }
+    },
+    {
+      "at": "84A3D6",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "ID two stores.",
+      "notes": {
+        "84A3DD": "Set type two.",
+        "84A3E3": "Store the chosen subtype.",
+        "84A3EF": "Copy Y without displacement."
+      }
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Life path in x1-drop-motion.",
+      "notes": {
+        "84A3F7": "Request the same pool."
+      }
+    },
+    {
+      "at": "84A3FB",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Life constructor through the coordinate commit. The prefix does not write +$0B.",
+      "notes": {
+        "84A3FB": "Failure branches to the narrow-index return.",
+        "84A402": "Set type four.",
+        "84A40E": "Commit integer Y."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement used at both sites.",
+      "notes": {
+        "82839A": "Clear the first two words and the word at +$0E. Coordinates and subtype survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID. $24 skips and $25 attempts drops.",
+      "refs": [
+        "82C48C",
+        "82C4D7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Defeat offset zero, two, four or six.",
+      "refs": [
+        "82C402",
+        "82C433",
+        "82C446",
+        "82C4A2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Delay before separation, then the subtype delay.",
+      "refs": [
+        "82C437",
+        "82C440",
+        "82C44F",
+        "82C49C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Periodic effect counter, separate from the six attempts.",
+      "refs": [
+        "82C415",
+        "82C423",
+        "82C43B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source integer X advanced six times.",
+      "refs": [
+        "82C4EA",
+        "82C4EF",
+        "84A370",
+        "84A3E8",
+        "84A407"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Source integer Y unchanged by the six attempts.",
+      "refs": [
+        "84A375",
+        "84A3ED",
+        "84A40C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Subtype scratch for types one and two.",
+      "refs": [
+        "84A357",
+        "84A368",
+        "84A3CF",
+        "84A3E0"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$BBA7",
+      "size": 6,
+      "meaning": "Weights 158, 32, 32, 16, 16 and two for the reachable buckets. The final two bytes of the row need not be read.",
+      "refs": [
+        "84A38A"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype. A failed allocation does not roll back previous items.",
+      "refs": [
+        "84A365",
+        "84A36B",
+        "84A3DD",
+        "84A3E3",
+        "84A402"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82C395",
+      "width": 2,
+      "bank": "82",
+      "target": "82C402",
+      "use": "82C38E",
+      "meaning": "Segment defeat."
+    },
+    {
+      "at": "82C736",
+      "width": 2,
+      "bank": "82",
+      "target": "82C402",
+      "use": "82C72F",
+      "meaning": "Tail defeat."
+    },
+    {
+      "at": "82C429",
+      "width": 2,
+      "bank": "82",
+      "target": "82C431",
+      "use": "82C404",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "82C42B",
+      "width": 2,
+      "bank": "82",
+      "target": "82C440",
+      "use": "82C404",
+      "meaning": "Offset $02. Follow and test for early impact."
+    },
+    {
+      "at": "82C42D",
+      "width": 2,
+      "bank": "82",
+      "target": "82C49C",
+      "use": "82C404",
+      "meaning": "Offset $04. Delay."
+    },
+    {
+      "at": "82C42F",
+      "width": 2,
+      "bank": "82",
+      "target": "82C4A7",
+      "use": "82C404",
+      "meaning": "Offset $06. Fall."
+    },
+    {
+      "at": "84A397",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "Offset $00. 0..157. No item."
+    },
+    {
+      "at": "84A399",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Offset $02. 158..189. ID two subtype two."
+    },
+    {
+      "at": "84A39B",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B0",
+      "use": "84A394",
+      "meaning": "Offset $04. 190..221. ID two subtype zero."
+    },
+    {
+      "at": "84A39D",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3AB",
+      "use": "84A394",
+      "meaning": "Offset $06. 222..237. ID one subtype one."
+    },
+    {
+      "at": "84A39F",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3A7",
+      "use": "84A394",
+      "meaning": "Offset $08. 238..253. ID one subtype zero."
+    },
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Offset $0A. 254..255. Life."
+    },
+    {
+      "at": "82C493",
+      "width": 2,
+      "bank": "82",
+      "target": "82C4E5",
+      "use": "82C492",
+      "meaning": "Early attempts."
+    },
+    {
+      "at": "82C496",
+      "width": 3,
+      "target": "828398",
+      "use": "82C495",
+      "meaning": "Early clear."
+    },
+    {
+      "at": "82C49A",
+      "width": 2,
+      "bank": "82",
+      "target": "82C6B9",
+      "use": "82C499",
+      "meaning": "Reload history."
+    },
+    {
+      "at": "82C4DE",
+      "width": 2,
+      "bank": "82",
+      "target": "82C4E5",
+      "use": "82C4DD",
+      "meaning": "Falling attempts."
+    },
+    {
+      "at": "82C4E1",
+      "width": 3,
+      "target": "828398",
+      "use": "82C4E0",
+      "meaning": "Final clear."
+    },
+    {
+      "at": "82C4F7",
+      "width": 3,
+      "target": "84A37F",
+      "use": "82C4F6",
+      "meaning": "Row one."
+    },
+    {
+      "at": "84A385",
+      "width": 3,
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "84A35B",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A35A",
+      "meaning": "Item allocation."
+    },
+    {
+      "at": "84A3D3",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3D2",
+      "meaning": "Item allocation."
+    },
+    {
+      "at": "84A3F8",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3F7",
+      "meaning": "Life allocation."
+    },
+    {
+      "at": "84A38B",
+      "width": 2,
+      "bank": "86",
+      "target": "86BB9F",
+      "use": "84A38A",
+      "meaning": "Base of the weight directory. Row one starts eight bytes later."
+    }
+  ],
+  "gaps": [
+    "Regression case. Exercise all six reachable buckets at their edges. Check that draw 157 yields nothing, 158 chooses type two subtype two and 254 selects the life constructor. With a full item pool six successful bucket selections still advance integer X by twelve without changing the fraction.",
+    "The X1 level export and entity-loader paths reviewed in x1-event-14 do not identify this type-two event as an explicit segment factory. The registrations for IDs $24 and $25 in XSharp.Bosses.X1.Module are highway debris effects, a different family. Any future controller needs both the pre-roll position mutation and the early history reload.",
+    "Tests use deterministic draw hooks for bucket boundaries, stopping at $84:A413 after the life payload and before an unmapped bank read. No life-return behavior is inferred from that stop. Check live drop frequencies, failed allocations and the periodic call after retirement. No equivalent X2 or X3 event is assumed."
+  ],
+  "dataReads": [
+    {
+      "at": "86BB9F",
+      "use": "84A38A",
+      "firstIndex": 8,
+      "stride": 1,
+      "count": 6,
+      "meaning": "Row one reachable weights. The first six values cover every byte draw."
+    },
+    {
+      "at": "86CCFE",
+      "use": "82C44C",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Six ordinary subtype offsets and the terminal subtype $0C, each shifted right once."
+    },
+    {
+      "at": "86CD05",
+      "use": "82C420",
+      "count": 4,
+      "stride": 1,
+      "meaning": "The separate countdown uses the low two bits of an additional draw."
+    }
+  ]
+}

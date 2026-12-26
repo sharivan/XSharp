@@ -1,0 +1,882 @@
+{
+  "id": "x3-shared-03b23b",
+  "game": "X3",
+  "title": "Stage $0B room $5B, Zero's intervention and the saber grant",
+  "summary": "$03:B23B (headerless file offset $01B23B). The actor does not own the reward. After the additional pursuit, fixed record $0CC8 reads the marker in a retired enemy record and keeps the room active until X arrives. A held dialogue and departure precede both HP recovery and the ownership bits. test_x3_miniboss_defeat.py compares X to the alternate-character route, continuing the actor, $26 link and stock listings. Time zero is a supplied one-HP hit. These are CPU visits with declared task grants and a fixed camera, without a whole-stage replay.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-5b.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-26.md",
+    "docs/parity/native-code/x3/x3-shared-03aef9.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "XSharp/Engine/PlayerTechniques.cs",
+    "XSharp/Engine/Entities/PlayerWeaponChargeSwitch.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Tests/PlayerSaberTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "089303",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Actor $5B after its patrol action. D=$0D18, DBR=$06, M8/X8, decimal clear.",
+      "notes": {
+        "089303": "Column zero costs two HP here. Negative accepts the supplied hit. A surviving three-HP control retains one HP.",
+        "08930F": "No player contact call after either accepted result."
+      }
+    },
+    {
+      "at": "089329",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Negative weapon result.",
+      "notes": {
+        "089331": "Clear local defeat index before reading the player selector.",
+        "089333": "Player hold consumed on t=1.",
+        "089346": "The first pointer captured in both contexts is $11:8F9E."
+      }
+    },
+    {
+      "at": "0895E6",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Actor defeat dispatch.",
+      "notes": {
+        "0895E6": "Use even byte offsets in the bank $08 table."
+      }
+    },
+    {
+      "at": "0895F7",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Time one for the alternate character.",
+      "notes": {
+        "0895FA": "X skips the pursuit.",
+        "0895FE": "The supplied selector two enters offset eight and restarts image zero."
+      }
+    },
+    {
+      "at": "089608",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Common delay.",
+      "notes": {
+        "089613": "Enter two on t=1 for X or t=294 for Zero in this trace.",
+        "089619": "Start at 30 and submit without decrement."
+      }
+    },
+    {
+      "at": "089623",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Probe before decrement.",
+      "notes": {
+        "089623": "The service starts 31 visits after entering the delay."
+      }
+    },
+    {
+      "at": "08962B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Both paths drive the shared worker.",
+      "notes": {
+        "08962B": "The positive marker hides the body but does not start the tail."
+      }
+    },
+    {
+      "at": "089634",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The sign is set.",
+      "notes": {
+        "089634": "The separate 60-count wait starts at 674 or 967."
+      }
+    },
+    {
+      "at": "08963D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Retire the main body after the wait.",
+      "notes": {
+        "089649": "Restore the palette row with X and Y words.",
+        "089655": "Clear the high bit only.",
+        "08965E": "X resumes immediately. Zero skips the release because the fixed actor remains."
+      }
+    },
+    {
+      "at": "089662",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Direct release for X or retirement only when entering at $9671.",
+      "notes": {
+        "089662": "Post $80 on 734 in the X control.",
+        "089671": "The common eraser leaves +$34 intact. The fixed owner continues to read that byte."
+      }
+    },
+    {
+      "at": "089675",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Approach world Y=$0740.",
+      "notes": {
+        "08967F": "Y at or above $0742 numerically takes the subtraction path.",
+        "089684": "Values $073E..0741 start the pursuit. In this room the sampled Y is $0740."
+      }
+    },
+    {
+      "at": "0896A3",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Start the pursuit.",
+      "notes": {
+        "0896A3": "t=2. Compute the first velocity toward the player and keep advancing the image."
+      }
+    },
+    {
+      "at": "0896B8",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Travel and periodic direction choice.",
+      "notes": {
+        "0896BB": "Integrate before choosing the next direction.",
+        "0896C5": "Only every fourth visit reaches the choice.",
+        "0896CE": "Nonzero low pair chooses the player-relative vector instead of the five-bit random index."
+      }
+    },
+    {
+      "at": "0896DC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Floor effect on the alternate path.",
+      "notes": {
+        "0896DF": "Resolve original stage terrain after movement. Contact occurs at (2610,1949) for the supplied seed.",
+        "0896F3": "Only floor bit two takes the next stores.",
+        "0896F7": "Write one to current player HP. There is no HP calculation or weapon scan here.",
+        "0896FC": "Start fixed actor phase $0E before entering the ordinary delay."
+      }
+    },
+    {
+      "at": "04DC97",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Install fixed ID one after its own pass.",
+      "notes": {
+        "04DC99": "The phase is the supplied accumulator byte.",
+        "04DC9C": "A previously clear header becomes $FF. Old value one would instead produce zero.",
+        "04DCA4": "Both local state bytes start at zero."
+      }
+    },
+    {
+      "at": "00DA40",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Ordinary fixed pass on the following visit.",
+      "notes": {
+        "00DA43": "D=$0CC8. The case uses the ordinary scan first, then the negative-header route while $1F27 is set.",
+        "00DA48": "ID one calls the local veneer."
+      }
+    },
+    {
+      "at": "00DA7A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank switch.",
+      "notes": {
+        "00DA7A": "The long call keeps the record in D and DBR=$06."
+      }
+    },
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Fixed phase table.",
+      "notes": {
+        "03A822": "Phase $0E selects $B21C."
+      }
+    },
+    {
+      "at": "03B21C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Fixed owner receives control.",
+      "notes": {
+        "03B21E": "Republish seven to both locks before the action. The final action clears both.",
+        "03B226": "Nine offsets from zero through $10."
+      }
+    },
+    {
+      "at": "03B23B",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "First fixed visit, t=295.",
+      "notes": {
+        "03B23B": "Remove player visibility byte before copying the original coordinates.",
+        "03B24E": "120 negative-marker reads will be required.",
+        "03B253": "Initialize the fixed appearance and advance +$02 by two.",
+        "03B258": "Temporary ID $5B for the match scan, restored to one at $B26A.",
+        "03B25A": "The current main slot is still occupied when the search runs.",
+        "03B266": "Save the first returned record address. This word starts as $0D18.",
+        "03B279": "The supplied original player is left of center."
+      }
+    },
+    {
+      "at": "03B281",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Finish the initial facing and image selection.",
+      "notes": {
+        "03B285": "Clear charge and stock bytes in the player.",
+        "03B289": "Paired increment with the departure decrement.",
+        "03B294": "Use script $1D and queue the fixed record."
+      }
+    },
+    {
+      "at": "04D3B3",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Find active main records with the caller ID.",
+      "notes": {
+        "04D3BB": "Test both header bytes at $0D18 through $1098.",
+        "04D3C5": "Compare only ID at +$0A. No subtype or generation test.",
+        "04D3CC": "Write successive word addresses from absolute $0000. The caller reads only the first.",
+        "04D3D6": "The caller is outside this main pool, so it cannot discount itself.",
+        "04D3E5": "Both widths return to eight."
+      }
+    },
+    {
+      "at": "03B297",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Initial fixed pose.",
+      "notes": {
+        "03B297": "Until the sign appears, advance the old script and resubmit."
+      }
+    },
+    {
+      "at": "03B29E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Begin waiting on the owner.",
+      "notes": {
+        "03B29E": "Install $1C on visit 300."
+      }
+    },
+    {
+      "at": "03B2A7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Count only negative signs at the saved address.",
+      "notes": {
+        "03B2A9": "X is 16 bits. No owner-header check before the dereference.",
+        "03B2AB": "Load a byte through DBR=$06. Marker one does not count.",
+        "03B2B2": "120 decrements at t=968..1087. The final 60 read the freed record.",
+        "03B2B6": "The no-sign branch reaches $BB11 with X16. Its SEP restores byte indexes."
+      }
+    },
+    {
+      "at": "03B2B9",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Reintroduce X on expiration.",
+      "notes": {
+        "03B2BD": "Restrict enemy updates before issuing player arrival.",
+        "03B2C5": "D temporarily names $09D8 for the stage and checkpoint motion fields.",
+        "03B2D5": "At the midpoint equality follows the plus-48 branch."
+      }
+    },
+    {
+      "at": "03B2DC",
+      "m": 16,
+      "x": 16,
+      "count": 24,
+      "role": "Other horizontal side or continuation after choosing the signed offset.",
+      "notes": {
+        "03B2DC": "Minus 48 for fixed X beyond the midpoint.",
+        "03B2E3": "Player X becomes original X plus the selected offset.",
+        "03B2E9": "Start at camera Y.",
+        "03B2F1": "Clear selector two before the player pass.",
+        "03B309": "Post $A2. The following player update still belongs to this visit.",
+        "03B315": "The fixed pose switches again."
+      }
+    },
+    {
+      "at": "03B318",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Wait for player action zero.",
+      "notes": {
+        "03B31B": "The player finishes landing after this poll on 1116.",
+        "03B32B": "On 1117 issue hold before the new player visit.",
+        "03B331": "Attempt message $4D then advance regardless of the return value."
+      }
+    },
+    {
+      "at": "03BAD1",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Window wait shared with other fixed phases.",
+      "notes": {
+        "03BAD1": "A set sign blocks advancement. The owner reads before the window sweep."
+      }
+    },
+    {
+      "at": "03BAEE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Window released.",
+      "notes": {
+        "03BAEE": "At t=1784 load the saved script selector from +$43."
+      }
+    },
+    {
+      "at": "03B1FD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Advance to step $0C.",
+      "notes": {
+        "03B1FD": "Switch presentation to group $4A and select $7F."
+      }
+    },
+    {
+      "at": "03A9CF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Departure marker wait.",
+      "notes": {
+        "03A9CF": "Remain on this script while the sign is clear."
+      }
+    },
+    {
+      "at": "03A9D6",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Launch the departure on t=1793.",
+      "notes": {
+        "03A9D6": "Velocity $0AA6 upward and selector $7D."
+      }
+    },
+    {
+      "at": "03A9EE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Motion and visibility.",
+      "notes": {
+        "03A9EE": "Move until the previous visibility byte clears."
+      }
+    },
+    {
+      "at": "03A9FA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Departure complete.",
+      "notes": {
+        "03A9FA": "Select step $10 on t=1812. The grant is on the following visit."
+      }
+    },
+    {
+      "at": "03B33D",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Grant, cleanup and same-visit player release.",
+      "notes": {
+        "03B344": "Restore saved HP from $0A95. The fixture uses 14, distinct from prior HP 16 and forced HP one.",
+        "03B34F": "TSB merges $C0 into $11, giving $D1. It does not assign a fresh $C0.",
+        "03B355": "Retire the fixed header.",
+        "03B35D": "Stage $0B indexes the request byte with DBR=$06.",
+        "03B366": "Release encounter bit zero before removing both locks.",
+        "03B36F": "Immediate player update consumes the release and enters $00/02."
+      }
+    },
+    {
+      "at": "01FAC4",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Effect $26 on the lethal pass.",
+      "notes": {
+        "01FACF": "The existing helper in $1818 adopts the phase it reads from $0D18.",
+        "01FAE4": "This sweep comes after the main slot."
+      }
+    },
+    {
+      "at": "01FAEC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Linked helper on later sweeps.",
+      "notes": {
+        "01FB07": "The positive marker suppresses submissions, zero keeps the link and negative frees it.",
+        "01FB0C": "Retire on 674 for X or 967 on the alternate path."
+      }
+    },
+    {
+      "at": "01FB11",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Only the pursuit advances the linked script.",
+      "notes": {
+        "01FB11": "For the controlled alternate route the call runs on all visits 1..293."
+      }
+    },
+    {
+      "at": "01FB20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release link.",
+      "notes": {
+        "01FB20": "The main body remains for another 60 visits."
+      }
+    },
+    {
+      "at": "04ACF8",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Separate maximum-charge increment using the actual post-event ownership byte.",
+      "notes": {
+        "04AD02": "Start with count 199. The increment reaches 200.",
+        "04AD10": "The rescued character is X, so the ordinary ownership gate applies.",
+        "04AD19": "Separating $51 from $91 shows that bit seven enables the stock.",
+        "04AD1B": "For the unmodified exit byte the stored stock is $D1 and the palette selector is eight."
+      }
+    },
+    {
+      "at": "04AD23",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No-ownership control.",
+      "notes": {
+        "04AD23": "The original X route keeps $11 and selects four without a saber."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main record",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pursuit offsets eight and ten precede the delay only for a nonzero player selector.",
+      "refs": [
+        "089331",
+        "0895E6",
+        "0895FE",
+        "089613",
+        "0896AB"
+      ]
+    },
+    {
+      "base": "Main record",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Marker zero, one on hiding and $FF on the terminal result. The byte outlives the header.",
+      "refs": [
+        "08962F",
+        "01FB07",
+        "03B2AB"
+      ]
+    },
+    {
+      "base": "Fixed record $0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase $0E is the owner of this event. The ID used for dispatch stays one outside the match scan.",
+      "refs": [
+        "04DC99",
+        "03A822"
+      ]
+    },
+    {
+      "base": "Fixed record $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even actions zero through $10. The actor can continue to run under the restricted scan because the header is negative.",
+      "refs": [
+        "04DCA4",
+        "03B224",
+        "03B29E",
+        "03B2B9",
+        "03B335",
+        "03BAEE",
+        "03B1FD",
+        "03A9D6",
+        "03A9FA"
+      ]
+    },
+    {
+      "base": "Fixed record $0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "First live ID $5B address. Subsequent reads trust it even if its header is zero or the ID changes.",
+      "refs": [
+        "03B261",
+        "03B266",
+        "03B2A9"
+      ]
+    },
+    {
+      "base": "Fixed record $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Counter of negative marker reads. Initialization and the first script do not spend it.",
+      "refs": [
+        "03B24E",
+        "03B2B2"
+      ]
+    },
+    {
+      "base": "Player and global WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Player +$B6. The alternate selector two changes to zero before arrival.",
+      "refs": [
+        "0895F7",
+        "08965B",
+        "03B2F1",
+        "04AD0E"
+      ]
+    },
+    {
+      "base": "Player and global WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current HP. Forced to one before the fixed story sequence, later restored from $0A95.",
+      "refs": [
+        "0896F7",
+        "03B341",
+        "03B344"
+      ]
+    },
+    {
+      "base": "Player and global WRAM",
+      "offset": "$1FB2",
+      "size": 1,
+      "meaning": "Only the alternate completion ORs in $C0 here. Bit seven enables the ordinary X saber stock.",
+      "refs": [
+        "03B34F",
+        "04AD16"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "The isolated maximum-charge case copies the entire merged flag byte into player storage.",
+      "refs": [
+        "04AD1B"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Incremented during X arrival. Cleared only by the finishing action in this interval.",
+      "refs": [
+        "03B2BD",
+        "03B352"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit zero stays set through the main retirement in the alternate case. X clears it in the main actor instead.",
+      "refs": [
+        "089655",
+        "089668",
+        "03B366"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0895EB",
+      "width": 2,
+      "bank": "08",
+      "target": "0895F7",
+      "use": "0895E8",
+      "meaning": "Player test."
+    },
+    {
+      "at": "0895ED",
+      "width": 2,
+      "bank": "08",
+      "target": "089623",
+      "use": "0895E8",
+      "meaning": "Wait then run the worker."
+    },
+    {
+      "at": "0895EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08963D",
+      "use": "0895E8",
+      "meaning": "60-count tail."
+    },
+    {
+      "at": "0895F1",
+      "width": 2,
+      "bank": "08",
+      "target": "089671",
+      "use": "0895E8",
+      "meaning": "Retirement."
+    },
+    {
+      "at": "0895F3",
+      "width": 2,
+      "bank": "08",
+      "target": "089675",
+      "use": "0895E8",
+      "meaning": "Steer toward the reference height."
+    },
+    {
+      "at": "0895F5",
+      "width": 2,
+      "bank": "08",
+      "target": "0896B8",
+      "use": "0895E8",
+      "meaning": "Pursue and check the floor."
+    },
+    {
+      "at": "00DA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7A",
+      "use": "00DA48",
+      "meaning": "Fixed ID one."
+    },
+    {
+      "at": "03A835",
+      "width": 2,
+      "bank": "03",
+      "target": "03B21C",
+      "use": "03A824",
+      "meaning": "Fixed phase $0E."
+    },
+    {
+      "at": "03B229",
+      "width": 2,
+      "bank": "03",
+      "target": "03B23B",
+      "use": "03B226",
+      "meaning": "Save the body address."
+    },
+    {
+      "at": "03B22B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B297",
+      "use": "03B226",
+      "meaning": "Wait for pose."
+    },
+    {
+      "at": "03B22D",
+      "width": 2,
+      "bank": "03",
+      "target": "03B2A7",
+      "use": "03B226",
+      "meaning": "Count negative markers."
+    },
+    {
+      "at": "03B22F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B318",
+      "use": "03B226",
+      "meaning": "Wait for X."
+    },
+    {
+      "at": "03B231",
+      "width": 2,
+      "bank": "03",
+      "target": "03BAD1",
+      "use": "03B226",
+      "meaning": "Wait on dialogue."
+    },
+    {
+      "at": "03B233",
+      "width": 2,
+      "bank": "03",
+      "target": "03B1FD",
+      "use": "03B226",
+      "meaning": "Change group."
+    },
+    {
+      "at": "03B235",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9CF",
+      "use": "03B226",
+      "meaning": "Wait for sign."
+    },
+    {
+      "at": "03B237",
+      "width": 2,
+      "bank": "03",
+      "target": "03A9EE",
+      "use": "03B226",
+      "meaning": "Fly out."
+    },
+    {
+      "at": "03B239",
+      "width": 2,
+      "bank": "03",
+      "target": "03B33D",
+      "use": "03B226",
+      "meaning": "Restore, grant and retire."
+    },
+    {
+      "at": "089304",
+      "width": 3,
+      "target": "04CB74",
+      "use": "089303",
+      "meaning": "Incoming shot scan."
+    },
+    {
+      "at": "08962C",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "08962B",
+      "meaning": "Common asynchronous effects."
+    },
+    {
+      "at": "0896E0",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0896DF",
+      "meaning": "Original terrain."
+    },
+    {
+      "at": "0896FD",
+      "width": 3,
+      "target": "04DC97",
+      "use": "0896FC",
+      "meaning": "Create fixed event."
+    },
+    {
+      "at": "089672",
+      "width": 3,
+      "target": "02D928",
+      "use": "089671",
+      "meaning": "Erase only the header and a few fields."
+    },
+    {
+      "at": "00DA7B",
+      "width": 3,
+      "target": "03A822",
+      "use": "00DA7A",
+      "meaning": "Fixed dispatch."
+    },
+    {
+      "at": "03B25B",
+      "width": 3,
+      "target": "04D3B3",
+      "use": "03B25A",
+      "meaning": "Select matching main records."
+    },
+    {
+      "at": "03B286",
+      "width": 3,
+      "target": "048E81",
+      "use": "03B285",
+      "meaning": "Reset the old player charge."
+    },
+    {
+      "at": "03B2C6",
+      "width": 3,
+      "target": "00E5CC",
+      "use": "03B2C5",
+      "meaning": "Player motion initialization with D temporarily changed."
+    },
+    {
+      "at": "03B2F8",
+      "width": 3,
+      "target": "04B6D0",
+      "use": "03B2F7",
+      "meaning": "Refresh appearance after switching to X."
+    },
+    {
+      "at": "03B332",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "03B331",
+      "meaning": "Dialogue $4D."
+    },
+    {
+      "at": "03A9EF",
+      "width": 3,
+      "target": "02D812",
+      "use": "03A9EE",
+      "meaning": "Departure integration."
+    },
+    {
+      "at": "03B370",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "03B36F",
+      "meaning": "Release before the same player sweep."
+    },
+    {
+      "at": "03B35E",
+      "width": 2,
+      "bank": "06",
+      "target": "06890B",
+      "use": "03B35D",
+      "meaning": "Stage-indexed request. The tested $0B byte is $17. Only command selection is considered."
+    }
+  ],
+  "gaps": [
+    "Regression. Use foreground row $0B, placement 40 and camera (2560,1792). Begin with $09D6=$0D37, $1FB2=$11, current HP 16 and separate HP backup 14. The intro uses 75 enemy and effect passes, pending controls and no extra RNG call. It leaves $09D6=$275E. Supply an overlapping ID-zero rectangle at the next patrol step with one HP. Both cases reach $04:CF5C and the first packed pointer is $11:8F9E. This is an injected contact, not an assertion that the player produced this shot. The replay assumes a free fixed record and control requests enabled. Stage $0E has no equivalent placement in its original directory.",
+    "X control. Only sweep the main and small records plus pending player requests after the hit. Advance $09CC=t. Common job P=93. First periodic burst 94 and moving smoke 96. Last body submission 581, hide 582, restoration observed 614 and terminal sign 674. At t=734 the main record ends, the player release is pending and there is no fixed intervention. $1FB2 remains $11. This run does not impose a per-visit player or RNG pass.",
+    "Alternate. Set $0A8E=2. After the hit, call $00:9C4D through the end of $00:D957 on each visit, including the extra RNG step, fixed dispatch, player, enemy, terrain and effect sweeps. Use held $0A0E=$80 for each admitted text pass. Clock and room are fixed inputs. The native color task is represented by the status changes measured in test_x3_banks3c_3f. These counts exclude input mapping, new placements, NMI contention, real palette pixels and other actors.",
+    "Pursuit. The first two visits enter offsets eight and ten. The effect follows. On t=294 the main slot reaches (2610,1949) with floor mask four, RNG $71CA and HP one for the player. The lowered HP precedes fixed activation. A new enemy visit is not required to select the common delay. P=386, periodic bursts 387..873, moving smoke 388..632, last submission 874, hide 875 and restored status 907. These dates depend on the supplied RNG and camera.",
+    "The sign reaches $FF on 967 after that fixed visit, and the helper retires. The main header clears on 1027 while the fixed countdown is still 60. The sign remains until all 120 qualifying reads are complete on 1087. Separate controls use zero and nonzero headers, a different ID and marker 0, 1, $7F, $80 or $FF. Only the sign controls this decrement. This tests the consequence of reuse, not actual contention for this slot.",
+    "At 1087 the owner switches the player to X before the player pass, allowing the $A2 request and $22/02 arrival on the same visit. Original player X values 2687,2688,2689 select 2735,2736,2641. The ordinary fixture reaches (2658,1951) with floor mask four on 1107. At 1108 it selects landing, on 1116 action zero, on 1117 hold. Dialogue $4D gets 526 grants on 1208..1733, the sign clears on 1783 and the controller resumes on 1784. Departure starts 1793 and the grant runs on 1813. It restores HP 14, sets $1FB2=$D1 and releases X in the same visit. No $1F36 stage-clear signal.",
+    "XSharp. The reviewed boss and enemy registries have no corresponding named room owner. PlayerTechniques exposes ownership through GameManager.Context.ZSaber and the charge code tests PlayerHasZSaber. A direct setter in PlayerSaberTests does not verify the story route, the return of X or HP restoration. An implementation needs to distinguish the primary retirement from the later fixed event and retain the marker across them. The isolated $04:ACF8 control checks stock publication, not the full charge input or saber motion."
+  ]
+}

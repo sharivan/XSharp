@@ -1,0 +1,350 @@
+{
+  "id": "x3-shared-04c719",
+  "game": "X3",
+  "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+  "summary": "$04:C719 (headerless file offset $024719). Set k=floor(u/4) for one-based u in 1..16. Shapes $05..08 use 16, 12, 8 or 4 minus k. Shapes $09..0C use 12, 8, 4 or 0 plus k. A center hit requires v > H. In ordinary coordinates the integer snap is tile top plus H minus one minus the foot offset. The optional belt shift is one pixel in either direction. In stage 2 the separate slope drift reaches ±1024, decays to ±1016 in the following player pass and transfers to the flat drift word at the seam. Enter through $04:C537 in binary M8 X16 with DBR=$06, D=0, the actor index saved in $2C and the doubled low six material bits in X. The player late terrain pass sets $1F2E to $80. The handler returns byte A with Z set for a miss or clear for support. The caller publishes bit two after the return. The tests use the X3 USA image and separate forced material inputs from ordinary foregrounds.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-shared-04c469.md",
+    "docs/parity/native-code/x3/x3-shared-3cb069.md",
+    "docs/parity/native-materials/x3.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp/Engine/Entities/PlayerSlopeContact.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04C535",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Resolve the original floor call.",
+      "notes": {
+        "04C535": "Load a word index, even and at most $007E.",
+        "04C537": "Program-bank table. High material bits survive at $18.",
+        "04C53A": "Zero skips the support write."
+      }
+    },
+    {
+      "at": "04C719",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Negative-X quarter slope.",
+      "notes": {
+        "04C719": "Select 16 before subtracting k."
+      }
+    },
+    {
+      "at": "04C71D",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Negative-X quarter slope.",
+      "notes": {
+        "04C71D": "Select 12 before subtracting k."
+      }
+    },
+    {
+      "at": "04C721",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Negative-X quarter slope.",
+      "notes": {
+        "04C721": "Select 8 before subtracting k."
+      }
+    },
+    {
+      "at": "04C725",
+      "m": 8,
+      "x": 16,
+      "count": 36,
+      "role": "Shape eight joins shapes five through seven.",
+      "notes": {
+        "04C725": "Smallest negative-X intercept.",
+        "04C727": "Save a zero-extended intercept at $06.",
+        "04C72D": "Reject unmarked probes.",
+        "04C733": "k=floor(u/4), reaching four at the rightmost column.",
+        "04C738": "Calculate H for the unsigned comparison.",
+        "04C73C": "Return zero unless v > H.",
+        "04C73E": "Enter M16 with C clear.",
+        "04C744": "Add the intercept to the aligned sample Y.",
+        "04C746": "Carry from ADC directly feeds this subtraction. An ordinary clear carry contributes the minus one.",
+        "04C749": "Subtract only the nominal offset, with no additional borrow.",
+        "04C755": "Word BIT uses the high byte at $18 as the flag source.",
+        "04C75C": "Add minus 1024 before applying the lower bound in the normal range.",
+        "04C762": "Keep results with N clear after comparison.",
+        "04C769": "A player slope contact erases the independent flat term."
+      }
+    },
+    {
+      "at": "04C76D",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Leftward quarter belt.",
+      "notes": {
+        "04C76D": "Clear both terms when the player contacts plain terrain.",
+        "04C771": "V selects a belt independently of the ice and player tests.",
+        "04C778": "Subtract one pixel from X, leaving its fraction unchanged.",
+        "04C781": "Add high sign extension and carry.",
+        "04C785": "Repeat the side probe with word indexes.",
+        "04C78A": "Return one with N and Z clear."
+      }
+    },
+    {
+      "at": "04C78D",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Positive-X quarter slope.",
+      "notes": {
+        "04C78D": "Select 12 before adding k."
+      }
+    },
+    {
+      "at": "04C791",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Positive-X quarter slope.",
+      "notes": {
+        "04C791": "Select 8 before adding k."
+      }
+    },
+    {
+      "at": "04C795",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Positive-X quarter slope.",
+      "notes": {
+        "04C795": "Select 4 before adding k."
+      }
+    },
+    {
+      "at": "04C799",
+      "m": 8,
+      "x": 16,
+      "count": 33,
+      "role": "Shape twelve joins shapes nine through eleven.",
+      "notes": {
+        "04C799": "Zero intercept.",
+        "04C79D": "Extend the intercept.",
+        "04C7A1": "This group uses its own zero return.",
+        "04C7A8": "H=intercept+k.",
+        "04C7AE": "Require strictly deeper contact.",
+        "04C7B6": "Addition of the entire height normally clears carry.",
+        "04C7B8": "The implicit borrow contributes minus one in normal coordinates.",
+        "04C7C4": "N tests the raw ice attribute.",
+        "04C7CB": "Add 1024, bounded above at that value in the ordinary range.",
+        "04C7D8": "Clear flat drift."
+      }
+    },
+    {
+      "at": "04C7DC",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Rightward quarter belt.",
+      "notes": {
+        "04C7DC": "Plain contact clears both terms.",
+        "04C7E0": "Re-read raw bit six into V.",
+        "04C7E7": "Add $0100 subpixels.",
+        "04C7F0": "Propagate low-word carry.",
+        "04C7F4": "Check the new side position before returning one."
+      }
+    },
+    {
+      "at": "04C7FC",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Local miss.",
+      "notes": {
+        "04C7FC": "A zero, Z set. No snap or drift write."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scratch",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "High bit set only on the first probe. The low seven bits preserve extra probe depth.",
+      "refs": [
+        "04C72B"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "One-based local horizontal sample u=(worldX & 15)+1.",
+      "refs": [
+        "04C72F"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based local vertical sample v=(worldY & 15)+1 or $80 after center redispatch from a base.",
+      "refs": [
+        "04C73A"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$18",
+      "size": 1,
+      "meaning": "Raw material. BIT $17 in M16 copies bit seven of this byte to N and bit six to V.",
+      "refs": [
+        "04C771"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Keep the fraction at +$07 unchanged.",
+      "refs": [
+        "04C74B"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Subpixel X. The high byte receives the sign extension plus carry from the low word.",
+      "refs": [
+        "04C77B"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Signed slope drift in units of 1/256 pixel. Updated only with a nonzero player context.",
+      "refs": [
+        "04C767"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$B4",
+      "size": 2,
+      "meaning": "Separate flat drift cleared on an accepted slope in player context.",
+      "refs": [
+        "04C769"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Zero-extended per-shape intercept reused only until the side check.",
+      "refs": [
+        "04C727",
+        "04C729",
+        "04C79B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C55D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C719",
+      "use": "04C537",
+      "meaning": "Height 16−k."
+    },
+    {
+      "at": "04C55F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C71D",
+      "use": "04C537",
+      "meaning": "Height 12−k."
+    },
+    {
+      "at": "04C561",
+      "width": 2,
+      "bank": "04",
+      "target": "04C721",
+      "use": "04C537",
+      "meaning": "Height 8−k."
+    },
+    {
+      "at": "04C563",
+      "width": 2,
+      "bank": "04",
+      "target": "04C725",
+      "use": "04C537",
+      "meaning": "Height 4−k."
+    },
+    {
+      "at": "04C565",
+      "width": 2,
+      "bank": "04",
+      "target": "04C78D",
+      "use": "04C537",
+      "meaning": "Height 12+k."
+    },
+    {
+      "at": "04C567",
+      "width": 2,
+      "bank": "04",
+      "target": "04C791",
+      "use": "04C537",
+      "meaning": "Height 8+k."
+    },
+    {
+      "at": "04C569",
+      "width": 2,
+      "bank": "04",
+      "target": "04C795",
+      "use": "04C537",
+      "meaning": "Height 4+k."
+    },
+    {
+      "at": "04C56B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C799",
+      "use": "04C537",
+      "meaning": "Height k."
+    },
+    {
+      "at": "04C786",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C785",
+      "meaning": "Repeat the side probe after horizontal displacement."
+    },
+    {
+      "at": "04C7F5",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C7F4",
+      "meaning": "Repeat the side probe after horizontal displacement."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_slope_motion.py checks all twelve slopes, including artificial flag combinations and boundaries. At an injected top of $FFF0 shape five consumes carry from the sum with 16 even when k is nonzero. The ordinary height identity should be applied only where this addition does not wrap.",
+    "ice_slope_runs expands the real X3 stage 2 foreground and runs $00:D957 with no input and a supplied standing player. Two independent starts have floor bit four, zero velocities, X fraction 64 and Y fraction 128. The integer positions are (872,665) on $8A for positive motion and (3288,1513) on $86 for negative motion. Descriptor $06:B404 supplies a last included foot offset of 16. For comparison with an exclusive collision bottom use Y+17.",
+    "With zero initial drift the first visit has no displacement. The late $00:D9F7 terrain service writes ±1024. A separate setup first executes that service once. In this second case the first six visits move by (±1016,+256) subpixels. Each visit runs $04:B876, $B892, $B8AC and $B8DE before the next collision. Player action remains zero, velocity unchanged. The first case produces the same positions a visit later.",
+    "With initial sampling the rightward run reaches material $BB at visit six with flat term 1016. Visit seven moves 1001, then the flat term loses 15 per visit. The leftward run needs one extra horizontal step of −1016 on visit seven before $BB takes over. Visit eight moves −999 and the magnitude loses 17 per visit. Both keep floor support. This confirms the unequal flat decay from the earlier static review after actual slope transfers.",
+    "XSharp. Compare PlayerTerrainMotion.IceDisplacement and SurfaceIceKeepsMomentumAfterReleasingTheDirection against the 17-unit negative decay. Its positive 15-unit case agrees with the sampled native transfer. Distinguish the presence of a prior terrain pass before interpreting the first motion update. Starting with only a supplied floor flag and starting with the drift already armed differ by one visit. The probes do not model full stage entry or verify display frames."
+  ]
+}

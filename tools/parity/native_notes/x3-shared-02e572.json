@@ -1,0 +1,397 @@
+{
+  "id": "x3-shared-02e572",
+  "game": "X3",
+  "title": "Rolling Rock stationary smoke, displacement pairs and reused priorities",
+  "summary": "$02:E572 (headerless file offset $016572). The two short calls enter with byte A, X and Y, DBR=$06 and D on event $33. Y is an offset row from 0 to 15. The effect scan is the same one documented in x3-service-03cde0. A free word admits an already running $10 effect at the rock’s integer position plus a signed pair. Speed is zero. The priority byte and both position fractions survive slot reuse. The caller continues on either result. This separates allocation success, in-range marking and actual queue insertion.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-rolling-rock.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/enemies/native/review/X3-RollingRock.md",
+    "XSharp.Enemies.X3/Enemies/Functional/RollingRock.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02E3EB",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Wall response in the existing rock controller.",
+      "notes": {
+        "02E3EB": "Default to row zero.",
+        "02E3F1": "Complement the word, giving −v−1 rather than a simple sign change.",
+        "02E3F8": "SEP retained N from the complemented speed. Negative selects +24 on X.",
+        "02E3FA": "Nonnegative selects −24 on X.",
+        "02E3FB": "There is no random draw for this request.",
+        "02E400": "Toggle the direction bit even if the small-effect pool was full."
+      }
+    },
+    {
+      "at": "02E4E2",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Warning countdown from 24.",
+      "notes": {
+        "02E4E4": "Test before decrement. Counts 24, 20, 16, 12, 8 and 4 pass.",
+        "02E4EC": "Read the new high byte from memory.",
+        "02E4F1": "Its low nibble is the smoke row.",
+        "02E4F5": "Consume a fresh draw even after allocation failure.",
+        "02E4FF": "The chip has its own vacancy scan and selector.",
+        "02E502": "Exactly one decrement per warning visit.",
+        "02E506": "On zero continue into the previously reviewed release path."
+      }
+    },
+    {
+      "at": "02E572",
+      "m": 8,
+      "x": 8,
+      "count": 44,
+      "role": "Allocate one stationary trail and install its initial timing record.",
+      "notes": {
+        "02E572": "Keep byte A. Widen indexes before the slot scan.",
+        "02E574": "Returns Z set for the first zero header word among forty slots.",
+        "02E578": "Skip every child write on failure.",
+        "02E57A": "Claim the still-zero byte.",
+        "02E57F": "Effect ID $10.",
+        "02E584": "Start at mode one, bypassing the ordinary initialization dispatch.",
+        "02E589": "Substate $10 selects $02:F35B.",
+        "02E58F": "Clear the additional selector.",
+        "02E594": "Timing group $17.",
+        "02E599": "Write $24 to +$11. There is no adjacent store to +$12.",
+        "02E59C": "Clear both bytes beyond the speed words.",
+        "02E5A4": "The old zero low byte becomes B.",
+        "02E5A5": "Transfer Y low only.",
+        "02E5A8": "Transfer the full B:A to Y. Byte shifts produced row × 4 for the admitted rows.",
+        "02E5AE": "With DBR=$06 use the first signed word at $06:C54A + 4 × row.",
+        "02E5B1": "Replace integer X modulo 65536. Leave +$04 intact.",
+        "02E5B7": "Add the second signed word independently of X carry.",
+        "02E5BA": "Replace integer Y. Leave +$07 intact.",
+        "02E5BD": "Zero both speed words.",
+        "02E5C3": "Preserve the rock D and switch to the new slot.",
+        "02E5C8": "Timing selector zero.",
+        "02E5CE": "Restore rock D. N and Z come from the restored word. C and V survive the timing loader from the Y sum.",
+        "02E5CF": "Narrow both indexes. The common failure exit retains A=$01, X=$18, C=1 and the input Y.",
+        "02E5D1": "Success leaves A=$80, X=$45 and Y=2. Neither caller branches on flags."
+      }
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 16,
+      "count": 38,
+      "role": "Timing loader for this group, shared with moving smoke.",
+      "notes": {
+        "04B967": "Save M8 and X16 here. The moving factory can arrive with different caller state.",
+        "04B96B": "Save B:A in work RAM. Only the low byte participates in selector indexing.",
+        "04B973": "Save the zero-extended group number.",
+        "04B97B": "Group $17 gives X=$0045.",
+        "04B97C": "Fetch the low pointer and then its bank.",
+        "04B989": "DBR becomes $3F.",
+        "04B98C": "The low WRAM mirror remains visible.",
+        "04B992": "Twice the masked selector. The word shift always clears C.",
+        "04B994": "Selector zero reads relative word $0010 from $3F:A97E.",
+        "04B996": "Form $A97E + $0010 in bank $3F.",
+        "04B99E": "Initial hold is six visits.",
+        "04B9A4": "Initial end marker is zero.",
+        "04B9AD": "Set bit seven on selector three.",
+        "04B9AF": "Restore data bank, then saved status."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to $02:E5CE.",
+      "notes": {
+        "04B9B1": "The loader did not preserve the index contents."
+      }
+    },
+    {
+      "at": "02E72F",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Chip request immediately following warning smoke.",
+      "notes": {
+        "02E731": "Start a second ascending scan from the beginning.",
+        "02E73C": "Chip ID $14, not the stationary effect.",
+        "02E74E": "The sixteen bytes at $06:C58A repeat $08..0B four times.",
+        "02E757": "On a free slot the scan returned a zero header word, so B is zero.",
+        "02E75D": "Apply the same displacement table to the independent second row.",
+        "02E766": "Add Y after clearing C.",
+        "02E76C": "The failure branch also lands here, with A already narrow. SEP has the same effect on widths."
+      }
+    },
+    {
+      "at": "02D65B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Later submission after an in-range result from $02:D636.",
+      "notes": {
+        "02D65F": "Write the range marker before reading priority.",
+        "02D663": "A previously stored priority can still select the destination.",
+        "02D669": "The table uses a byte displacement. Offset $0C returns without appending D."
+      }
+    },
+    {
+      "at": "02D68E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "No-append exit.",
+      "notes": {
+        "02D68E": "An in-range marker alone does not guarantee a queue entry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rock at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Word complemented at wall contact.",
+      "refs": [
+        "02E3EF",
+        "02E3F4",
+        "02E3F8"
+      ]
+    },
+    {
+      "base": "Rock at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Remaining warning visits.",
+      "refs": [
+        "02E4E2",
+        "02E502"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D7",
+      "size": 1,
+      "meaning": "Independent high-byte draws for the two warning requests.",
+      "refs": [
+        "02E4EC",
+        "02E4F9"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C54A",
+      "size": 64,
+      "meaning": "Sixteen signed word pairs (dx,dy). In order (24,0), (−24,0), (0,24), (0,−24), (13,6), (20,20), (−20,−20), (20,−20), (−20,20), (11,4), (−9,−4), (5,−6), (0,24), (−9,8), (3,1), (19,1).",
+      "refs": [
+        "02E5AE",
+        "02E5B7",
+        "02E75D",
+        "02E766"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C58A",
+      "size": 16,
+      "meaning": "Chip selector by unscaled second row.",
+      "refs": [
+        "02E74E"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Active, mode, substate and step become $01,$01,$10,$00.",
+      "refs": [
+        "02E57A",
+        "02E584",
+        "02E589",
+        "02E58C"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The preceding fractional byte is not assigned.",
+      "refs": [
+        "02E5B1"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The preceding fractional byte is not assigned.",
+      "refs": [
+        "02E5BA"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $10 for smoke, $14 for a chip.",
+      "refs": [
+        "02E57F",
+        "02E73C"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Fixed $24 for smoke. The chip copies its parent byte.",
+      "refs": [
+        "02E599",
+        "02E74B"
+      ]
+    },
+    {
+      "base": "Effect at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset on a later visit. The smoke request does not assign it.",
+      "refs": [
+        "02D663",
+        "02D669"
+      ]
+    },
+    {
+      "base": "Effect at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Initial hold count six.",
+      "refs": [
+        "04B99E"
+      ]
+    },
+    {
+      "base": "Effect at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Bank-relative timing pointer, initially $A98E.",
+      "refs": [
+        "04B980",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Effect at D",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Group $17 followed by marked selector $83.",
+      "refs": [
+        "02E594",
+        "04B96E",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Two zero speed words followed by two cleared bytes.",
+      "refs": [
+        "02E59C",
+        "02E59F",
+        "02E5BD",
+        "02E5C0"
+      ]
+    },
+    {
+      "base": "Group $17 in $3F",
+      "offset": "$A97E",
+      "size": 2,
+      "meaning": "First relative word. Add $0010 to this group base.",
+      "refs": [
+        "04B994",
+        "04B996"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02E3FC",
+      "width": 2,
+      "bank": "02",
+      "target": "02E572",
+      "use": "02E3FB",
+      "meaning": "Wall smoke."
+    },
+    {
+      "at": "02E4F3",
+      "width": 2,
+      "bank": "02",
+      "target": "02E572",
+      "use": "02E4F2",
+      "meaning": "Warning smoke."
+    },
+    {
+      "at": "02E4E9",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02E4E8",
+      "meaning": "Smoke draw."
+    },
+    {
+      "at": "02E4F6",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02E4F5",
+      "meaning": "Chip draw."
+    },
+    {
+      "at": "02E500",
+      "width": 2,
+      "bank": "02",
+      "target": "02E72F",
+      "use": "02E4FF",
+      "meaning": "Chip request."
+    },
+    {
+      "at": "02E575",
+      "width": 3,
+      "target": "02D859",
+      "use": "02E574",
+      "meaning": "First-fit header scan."
+    },
+    {
+      "at": "02E732",
+      "width": 3,
+      "target": "02D859",
+      "use": "02E731",
+      "meaning": "Independent chip scan."
+    },
+    {
+      "at": "02E5CB",
+      "width": 3,
+      "target": "04B967",
+      "use": "02E5CA",
+      "meaning": "Timing installer."
+    },
+    {
+      "at": "3F8045",
+      "width": 3,
+      "target": "3FA97E",
+      "use": "04B97C",
+      "meaning": "Group $17 timing base."
+    },
+    {
+      "at": "02D678",
+      "width": 2,
+      "bank": "02",
+      "target": "02D68E",
+      "use": "02D669",
+      "meaning": "Priority $0C returns directly."
+    }
+  ],
+  "gaps": [
+    "Regression. Place nonzero fractions and priority $0C in a free slot. Execute each of the sixteen smoke rows. All three bytes survive. For an in-range origin, 24 visits to $02:F35B mark +$0E without inserting a queue pointer. Visit 25 retires the slot. Also exhaust the pool and confirm two draws at count 24 and none at 23.",
+    "RollingRock.Warn and Advance match the displacement and wall-sign choices. X3MovementTrail.Emit uses slot fractions when original slots are enabled but assigns the source layer. Test whether an actual preceding occupant can leave a priority different from that layer. A synthetic retained priority demonstrates a dependency, not a confirmed visual difference."
+  ]
+}

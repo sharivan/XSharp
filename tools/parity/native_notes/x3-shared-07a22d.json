@@ -1,0 +1,314 @@
+{
+  "id": "x3-shared-07a22d",
+  "game": "X3",
+  "title": "Carry Arm carrier and attachment retire with different effect orders",
+  "summary": "$07:A22D (headerless file offset $03A22D). Enemy $0A has two independent producers in the $20-byte pool. For role and parameter both zero, $07:A275 (file $03A275) rolls pickup row two and requests a centered effect. The carrier then calls $07:A22D for five fragments. A destroyed attachment takes $07:A254 (file $03A254) after two offset effects and does not roll for an item here. D is the body being processed, DBR=$06. The carrier fragment entry is M8/X8. The attachment entry is M8/X16.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-0a.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-07caac.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmPayload.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07A288",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First retirement visit.",
+      "notes": {
+        "07A28A": "A nonzero role bypasses both producers.",
+        "07A28E": "A nonzero parameter also suppresses the pair. Advance to role one in either case with initial role zero.",
+        "07A290": "Reward attempt, first command, centered request and repeated command.",
+        "07A293": "The remaining capacity determines how many of the five fragments can be reserved."
+      }
+    },
+    {
+      "at": "07A299",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Second visit.",
+      "notes": {
+        "07A29C": "Role one advances to two without repeating the requests."
+      }
+    },
+    {
+      "at": "07A29F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Final visit.",
+      "notes": {
+        "07A29F": "Role two or greater goes to the local header clear."
+      }
+    },
+    {
+      "at": "07A275",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Carrier reward and centered request.",
+      "notes": {
+        "07A279": "Row two weights are 190 empty, 42 small health and 24 large health. Item slots and small effects are independent.",
+        "07A27D": "This helper sends command $23 to $01:8000 and then attempts the $02 effect at the carrier center.",
+        "07A283": "Repeat command $23 even if allocation failed."
+      }
+    },
+    {
+      "at": "07A22D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Carrier fragment requests.",
+      "notes": {
+        "07A232": "Pass the parent priority and an orientation source with both high bits zero.",
+        "07A23C": "First selector three. A successful direct allocator returns the selector in low A.",
+        "07A240": "Reuse A. A prior refusal returns one, but the same full pool refuses the next scan as well.",
+        "07A244": "Reload selector four for the final three requests.",
+        "07A252": "Restore P, including carry. No orientation draws were made. A, X and Y are scratch."
+      }
+    },
+    {
+      "at": "07A253",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the retirement handler.",
+      "notes": {
+        "07A253": "M8/X8 as saved."
+      }
+    },
+    {
+      "at": "07A17E",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Attachment destruction.",
+      "notes": {
+        "07A17E": "Force wide indexes. The $07:A15F branch arrives with X16, while $07:A1B0 and $07:A1C9 can enter with byte indexes.",
+        "07A180": "Dereference the carrier through the attachment pointer.",
+        "07A187": "Preserve remaining signal bits and set bit six.",
+        "07A18C": "Set attachment substep six before the effects.",
+        "07A199": "Signed byte pair −16 and +15. Reserve first, then send command $23.",
+        "07A1A0": "Signed pair +16 and +16. The second command attempt does not require allocation success.",
+        "07A1A6": "A is narrow and indexes remain wide at this near call."
+      }
+    },
+    {
+      "at": "07A254",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Attachment fragment requests.",
+      "notes": {
+        "07A259": "Use the attachment priority and unflipped inherited flags.",
+        "07A263": "Selector six reused across four direct requests, all from the same small pool as the paired effects.",
+        "07A273": "Preserve entry flags and widths even if the last allocator refused."
+      }
+    },
+    {
+      "at": "07A274",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the attachment.",
+      "notes": {
+        "07A274": "M8/X16 here. Neither helper changes owner D or DBR."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Retirement role. Zero and parameter zero admit the carrier batch.",
+      "refs": [
+        "07A288",
+        "07A296",
+        "07A29C"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter zero only for this carrier route.",
+      "refs": [
+        "07A28C"
+      ]
+    },
+    {
+      "base": "Attachment D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Carrier pointer used before reservation.",
+      "refs": [
+        "07A180"
+      ]
+    },
+    {
+      "base": "Carrier X",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Bit six signals attachment destruction.",
+      "refs": [
+        "07A182",
+        "07A185",
+        "07A187"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Priority and orientation mask source. Both of the latter’s high bits are clear.",
+      "refs": [
+        "07A232",
+        "07A237",
+        "07A259",
+        "07A25E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07A291",
+      "width": 2,
+      "bank": "07",
+      "target": "07A275",
+      "use": "07A290",
+      "meaning": "Reward and center."
+    },
+    {
+      "at": "07A294",
+      "width": 2,
+      "bank": "07",
+      "target": "07A22D",
+      "use": "07A293",
+      "meaning": "Five fragments."
+    },
+    {
+      "at": "07A2A0",
+      "width": 3,
+      "target": "02D928",
+      "use": "07A29F",
+      "meaning": "Release."
+    },
+    {
+      "at": "07A27A",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "07A279",
+      "meaning": "Pickup roll."
+    },
+    {
+      "at": "07A27E",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "07A27D",
+      "meaning": "Center and command."
+    },
+    {
+      "at": "07A284",
+      "width": 3,
+      "target": "018000",
+      "use": "07A283",
+      "meaning": "Repeat command."
+    },
+    {
+      "at": "07A19A",
+      "width": 3,
+      "target": "02DED5",
+      "use": "07A199",
+      "meaning": "First offset."
+    },
+    {
+      "at": "07A1A1",
+      "width": 3,
+      "target": "02DED5",
+      "use": "07A1A0",
+      "meaning": "Second offset."
+    },
+    {
+      "at": "07A1A7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A254",
+      "use": "07A1A6",
+      "meaning": "Four fragments."
+    },
+    {
+      "at": "07A23D",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A23C",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A241",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A240",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A247",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A246",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A24B",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A24A",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A24F",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A24E",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A264",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A263",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A268",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A267",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A26C",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A26B",
+      "meaning": "One direct $2B request."
+    },
+    {
+      "at": "07A270",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07A26F",
+      "meaning": "One direct $2B request."
+    }
+  ],
+  "gaps": [
+    "Regression. Vary free capacity from zero through six. Verify the admitted prefix, both command sites and the absence of orientation draws. For assembly $14, selector three, four or six initializes image low bits 17, 18 or 20. Each allocated fragment draws two velocities only on its first small-pool dispatch.",
+    "CarryArmPayload models the carrier and attachment logically and overrides DropItems with an empty method. The placed payload has separate combat controls. Compare retirement of the logical transport with the native carrier’s conditional roll, preserving the distinction between the enemy and projectile slots.",
+    "The tests isolate the destruction and retirement entries and intercept CPU command calls. The number of native carriers naturally reaching role zero at removal remains unmeasured."
+  ]
+}

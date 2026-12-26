@@ -1,0 +1,498 @@
+{
+  "id": "x3-shared-07cb3f",
+  "game": "X3",
+  "title": "Ganseki Mine destruction, four orientation draws and the fifth slot",
+  "summary": "$07:CB3F (headerless file offset $03CB3F). Both short calls enter with D on mine $1B, DBR=$06 and byte registers. Four calls to $02:D96D each consume a draw before testing capacity. They select rows 7, 8, 9 and 9. Then $04:D6E0 sends command $23 and attempts one centered effect in the same pool. With four free slots all fragments can succeed while this last request fails. C at RTS reports the fourth fragment only. Destructive removal subsequently rolls row six. The lethal placed-drop path waits 120 visits instead.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-mud-pourer.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "docs/enemies/native/review/X3-GansekiMine.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMine.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMineEffects.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ShatterPiece.cs",
+    "XSharp.Tests/X3GansekiMineReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07CB3F",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Mine destruction burst.",
+      "notes": {
+        "07CB41": "Initial two is overwritten by parent priority at $02:D98E.",
+        "07CB46": "Initial $2B is overwritten at $02:D997. The factory supplies ID $2B separately.",
+        "07CB4B": "First orientation draw and lookup.",
+        "07CB51": "Second lookup irrespective of prior carry.",
+        "07CB57": "Third lookup.",
+        "07CB5D": "Fourth lookup repeats the third selector but draws a new orientation.",
+        "07CB61": "Command and independent centered request, even when the four scans all failed.",
+        "07CB65": "Final flags come from the fourth selector call. N=Z=0 from LDA #$03, V inherited. Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "07C893",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Lethal placed drop versus other placements.",
+      "notes": {
+        "07C895": "Compare the full subtype, so $82 is distinct.",
+        "07C89B": "Other lethal placements enter removal mode."
+      }
+    },
+    {
+      "at": "07C89E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Lethal placed drop.",
+      "notes": {
+        "07C89E": "Exact $02 requests the burst before waiting.",
+        "07C8A3": "Store 120. The live-area exit can enter at $07:C8A1 without a burst.",
+        "07C8A7": "Enter the hidden replacement state."
+      }
+    },
+    {
+      "at": "07C8B8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Removal mode.",
+      "notes": {
+        "07C8BA": "A nonzero substate suppresses both shatter and drop.",
+        "07C8BC": "Only the zero substate requests the full burst.",
+        "07C8C1": "Row six follows all five attempts and precedes child initialization.",
+        "07C8C5": "Release the original slot."
+      }
+    },
+    {
+      "at": "02D96D",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Indexed shatter request.",
+      "notes": {
+        "02D96D": "The successful lookup joins the direct factory after its PHP.",
+        "02D971": "Retain selector bit seven, zero for all four calls here.",
+        "02D978": "Only the low two bits select a column.",
+        "02D980": "Use parent ID only, excluding subtype.",
+        "02D986": "For ID $1B this yields offsets $6C through $6F.",
+        "02D98E": "Parent priority replaces the caller’s literal two.",
+        "02D991": "Consume the draw before even reading the table value.",
+        "02D997": "The top two bits of the new low byte are an XOR mask.",
+        "02D99A": "Explicit long read from $06:A70B through $06:A70E. Values 7, 8, 9, 9 all pass.",
+        "02D9A0": "Other rows with bit seven set exit before the slot search."
+      }
+    },
+    {
+      "at": "02D9A1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Negative table byte for a byte-register caller.",
+      "notes": {
+        "02D9A1": "Set C and return after the draw."
+      }
+    },
+    {
+      "at": "02D9A3",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Admitted table value.",
+      "notes": {
+        "02D9A3": "OR with the saved high bit.",
+        "02D9A6": "Join the factory without pushing P again."
+      }
+    },
+    {
+      "at": "02D9C1",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Common writes also used by the direct landing request.",
+      "notes": {
+        "02D9CA": "Supply ID $2B.",
+        "02D9D1": "On a full pool restore P and set carry at $02:DA18.",
+        "02D9DA": "Group $32 gives initial frame numbers 11, 12, 13 and 13 for these selectors.",
+        "02D9E5": "Copy the actual priority.",
+        "02D9F1": "Store the looked-up selector.",
+        "02D9F9": "XOR the parent byte with the orientation mask. The common tail then copies integer positions and returns C clear."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Shared random update with word seed s.",
+      "notes": {
+        "04BE3D": "Compute 3s modulo 65536.",
+        "04BE43": "Store the new high byte h.",
+        "04BE47": "Add h to the original low byte modulo 256.",
+        "04BE4A": "The new low byte is also low A on return.",
+        "04BE4D": "Restore the status from before the update."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return to orientation selection.",
+      "notes": {
+        "04BE4E": "Preserve the index into the table."
+      }
+    },
+    {
+      "at": "04D6E0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Independent center request.",
+      "notes": {
+        "04D6E0": "Save status including carry from the fourth fragment.",
+        "04D6E3": "Submit command $23 first.",
+        "04D6EB": "Replace scratch with parent X.",
+        "04D6F0": "Replace the last fragment result with Y.",
+        "04D6F6": "Two bytes, group eight and subtype five.",
+        "04D6F9": "Join the centered effect allocator."
+      }
+    },
+    {
+      "at": "04D6AF",
+      "m": 16,
+      "x": 8,
+      "count": 18,
+      "role": "Fifth scan shares capacity with fragments.",
+      "notes": {
+        "04D6B3": "Restart at slot zero.",
+        "04D6B7": "On exhaustion jump to PLP with M8/X16. No slot writes.",
+        "04D6BE": "Center effect ID two.",
+        "04D6C4": "Group eight.",
+        "04D6CA": "Subtype five.",
+        "04D6DB": "Store center Y as a word.",
+        "04D6DE": "On success arrive M16/X16. Either way restore the status saved at $04:D6E0."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to $07:CB65.",
+      "notes": {
+        "04D6DF": "Success leaves B:A equal to parent integer Y and low X from the child address. Failure leaves A=1 and X=$18."
+      }
+    },
+    {
+      "at": "04D5E5",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Row six on the non-silent removal path.",
+      "notes": {
+        "04D5E9": "X=$2F before the first bucket.",
+        "04D5EA": "Fifth draw on this path, independent of how many effects succeeded.",
+        "04D5F0": "Subtract successive unsigned weights, beginning at $06:B4A3.",
+        "04D5F3": "A draw of 159 takes the first bucket. A draw of 160 passes four empty buckets before the sixth.",
+        "04D5FA": "Dispatch by twice the chosen column."
+      }
+    },
+    {
+      "at": "04D625",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Column zero.",
+      "notes": {
+        "04D625": "No pickup request."
+      }
+    },
+    {
+      "at": "04D61F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Column five.",
+      "notes": {
+        "04D61F": "Join the ID four pickup request."
+      }
+    },
+    {
+      "at": "04D650",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Separate $1518 pool.",
+      "notes": {
+        "04D650": "Scan for a free pickup slot."
+      }
+    },
+    {
+      "at": "04D654",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Scan returns with wide indexes.",
+      "notes": {
+        "04D654": "No vacancy also returns without an item.",
+        "04D65B": "Request ID four.",
+        "04D66C": "On either path restore byte indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mine at D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $1B indexes the selector row. Subtype $02 has a distinct lethal path.",
+      "refs": [
+        "02D97E",
+        "07C893"
+      ]
+    },
+    {
+      "base": "Mine at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Source of each fragment priority.",
+      "refs": [
+        "02D98C",
+        "02D98E",
+        "02D9E5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Parent priority and random orientation mask during each fragment call. Replaced by center X.",
+      "refs": [
+        "02D98E",
+        "02D997",
+        "04D6EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Column, then selector and ID, then a possible slot pointer. Finally center Y.",
+      "refs": [
+        "02D97B",
+        "02D9C5",
+        "02D9CA",
+        "04D6F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Saved subtype bit seven, then $0508 for the center.",
+      "refs": [
+        "02D974",
+        "02D9A3",
+        "04D6F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state. Four orientation draws, then one more for the removal-only pickup roll.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A",
+        "04D5EA"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A70B",
+      "size": 4,
+      "meaning": "Mine selector row 7, 8, 9, 9. Array index is 4 × ID + column at $A69F.",
+      "refs": [
+        "02D986",
+        "02D99A"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B4A3",
+      "size": 8,
+      "meaning": "Row-six weights in decimal 160, 0, 0, 0, 0, 96, 0, 0.",
+      "refs": [
+        "04D5F0"
+      ]
+    },
+    {
+      "base": "Fragment at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent byte XOR new random low byte masked to $C0.",
+      "refs": [
+        "02D995",
+        "02D9F9",
+        "02D9FB"
+      ]
+    },
+    {
+      "base": "Center at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID two with subtype five.",
+      "refs": [
+        "04D6BE",
+        "04D6CA"
+      ]
+    },
+    {
+      "base": "Center at X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group eight. +$18 is cleared.",
+      "refs": [
+        "04D6C4",
+        "04D6CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C89F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB3F",
+      "use": "07C89E",
+      "meaning": "Placed drop."
+    },
+    {
+      "at": "07C8BD",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB3F",
+      "use": "07C8BC",
+      "meaning": "Destructive removal."
+    },
+    {
+      "at": "07C8C2",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "07C8C1",
+      "meaning": "Pickup row six."
+    },
+    {
+      "at": "07CB4C",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07CB4B",
+      "meaning": "Column zero."
+    },
+    {
+      "at": "07CB52",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07CB51",
+      "meaning": "Column one."
+    },
+    {
+      "at": "07CB58",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07CB57",
+      "meaning": "Column two."
+    },
+    {
+      "at": "07CB5E",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07CB5D",
+      "meaning": "Column three."
+    },
+    {
+      "at": "07CB62",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "07CB61",
+      "meaning": "Command and center."
+    },
+    {
+      "at": "02D992",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02D991",
+      "meaning": "Orientation draw."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Fragment scan."
+    },
+    {
+      "at": "04D6E4",
+      "width": 3,
+      "target": "018000",
+      "use": "04D6E3",
+      "meaning": "Command service."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Center scan."
+    },
+    {
+      "at": "04D5EB",
+      "width": 3,
+      "target": "04BE35",
+      "use": "04D5EA",
+      "meaning": "Pickup draw."
+    },
+    {
+      "at": "04D620",
+      "width": 2,
+      "bank": "04",
+      "target": "04D650",
+      "use": "04D61F",
+      "meaning": "Item request."
+    },
+    {
+      "at": "04D651",
+      "width": 3,
+      "target": "02D83F",
+      "use": "04D650",
+      "meaning": "Pickup scan."
+    },
+    {
+      "at": "04D5FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04D625",
+      "use": "04D5FA",
+      "meaning": "Row six below 160."
+    },
+    {
+      "at": "04D607",
+      "width": 2,
+      "bank": "04",
+      "target": "04D61F",
+      "use": "04D5FA",
+      "meaning": "Row six at or above 160."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep zero through five free slots. Seed $1234 reaches $BDB3 before child updates in all six cases. With four slots C remains clear despite the failed center. For removal, decimal seeds 303 and 304 yield low bytes 159 and 160 after five draws. Verify these with the small-effect pool both empty and full.",
+    "GansekiMineFragment.Destroyed selects frames 11, 12, 13, 13 and X3ShatterPiece.EmitPieces draws orientation before the capacity test. X3GansekiMineReviewTests already checks the drop threshold. Compare the shared-pool competition of the final center with the managed base.OnExplode call. Measure whether queued spawns defer both launch draws past the item roll on a busy scene."
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "id": "x1-shared-83a3c4",
+  "game": "X1",
+  "title": "Shotgun Ice sled, signed gun offsets and cap rearming",
+  "summary": "X1 USA v1.0, $83:A3C4 at headerless file offset $01A3C4. Setup reads a pair of bytes with different signedness. Direction only mirrors X. The sled retains the slot fractions and enters the phase loop on the next update. The probes follow the full controller on a synthetic floor through 66 grounded movements and a second landing. The first sustained cap overshoot is leftward only. Landing again at speed rearms acceleration on either side.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shotgun-ice.md",
+    "docs/parity/native-code/x1/x1-service-81942b.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/native-code/x1/x1-shared-83a55b.md",
+    "XSharp/Engine/Players/X1ShotgunIceControl.cs",
+    "XSharp/Engine/Players/X1ShotgunIceData.g.cs",
+    "XSharp/Engine/NativeShotgunIce.cs",
+    "XSharp.Tests/ShotgunIceTests.cs",
+    "XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs",
+    "tools/parity/test_x1_bank83_weapons.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D44D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon selector $17 enters $80:F754 after the snapshot at $80:D439. D selects the weapon slot. M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "80D44D": "Offset $2E in the weapon directory."
+      }
+    },
+    {
+      "at": "80F754",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge in x1-shotgun-ice.",
+      "notes": {
+        "80F754": "The sled head tests $1F49 before primary dispatch."
+      }
+    },
+    {
+      "at": "83A39A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the existing dispatch to distinguish setup from resume.",
+      "notes": {
+        "83A39A": "Primary byte, possibly forced to four.",
+        "83A39C": "Primary zero starts here and six resumes below."
+      }
+    },
+    {
+      "at": "83A3A9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize before the resource and group fields at $83:A3BC in x1-service-848fca.",
+      "notes": {
+        "83A3AB": "Next visit enters active processing.",
+        "83A3AF": "Request displacement.",
+        "83A3B1": "Copy player bits four through six.",
+        "83A3B6": "Add the same low attributes as the cutter.",
+        "83A3BA": "Clear interruption field."
+      }
+    },
+    {
+      "at": "83A3C4",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 after setting +$10 to $FF and +$16 to $95.",
+      "notes": {
+        "83A3C6": "Setup writes one. The first landing later replaces this value with thirty.",
+        "83A3C8": "Byte offset produced at $81:941E or $81:9496 after a pose gate.",
+        "83A3CA": "Unsigned horizontal distance.",
+        "83A3D0": "Zero-extend X in absolute scratch.",
+        "83A3D3": "Default high byte for Y.",
+        "83A3D6": "Signed vertical offset.",
+        "83A3DC": "STA preserves N. Nonnegative Y is ready.",
+        "83A3DE": "Negative Y needs high byte $FF.",
+        "83A3E3": "Load unsigned X as a word.",
+        "83A3E6": "Word BIT copies bit six of +$11 into V.",
+        "83A3E8": "Right-facing keeps the distance positive.",
+        "83A3EA": "Left-facing takes the two's complement.",
+        "83A3EF": "Add to player X.",
+        "83A3F2": "Replace the integer word only.",
+        "83A3F8": "Add signed Y in both orientations.",
+        "83A3FB": "Preserve +$07. Continue to the velocity and contact setup in x1-shotgun-ice."
+      }
+    },
+    {
+      "at": "83A423",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary six resumes active processing on this visit.",
+      "notes": {
+        "83A425": "Restore primary two.",
+        "83A427": "Clear interruption and continue at the existing phase dispatch $83:A429."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state.",
+      "refs": [
+        "83A39A",
+        "83A3AB",
+        "83A425"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer sled X.",
+      "refs": [
+        "83A3F2"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer sled Y.",
+      "refs": [
+        "83A3FB"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Resource byte and attributes. Word BIT reads the high-byte direction bit.",
+      "refs": [
+        "83A3B8",
+        "83A3E6"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Request displacement.",
+      "refs": [
+        "83A3AF"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Interruption field.",
+      "refs": [
+        "83A3BA",
+        "83A427"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Initial value and later ground wait.",
+      "refs": [
+        "83A3C6"
+      ]
+    },
+    {
+      "base": "D = weapon slot at $1228 + $40 times index",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Double the selected pose number.",
+      "refs": [
+        "83A3C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "83A3B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "83A3EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "83A3F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero-extended horizontal magnitude.",
+      "refs": [
+        "83A3CD",
+        "83A3D0",
+        "83A3E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Sign-extended vertical offset.",
+      "refs": [
+        "83A3D3",
+        "83A3D9",
+        "83A3DE",
+        "83A3F8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F755",
+      "width": 3,
+      "target": "83A391",
+      "use": "80F754",
+      "meaning": "The sled head tests $1F49 before primary dispatch."
+    },
+    {
+      "at": "80F6D3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F754",
+      "use": "80D44D",
+      "meaning": "Weapon selector $17."
+    },
+    {
+      "at": "83A39F",
+      "width": 2,
+      "bank": "83",
+      "target": "83A3A9",
+      "use": "83A39C",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83A3A1",
+      "width": 2,
+      "bank": "83",
+      "target": "83A429",
+      "use": "83A39C",
+      "meaning": "Offset $02. Active phases."
+    },
+    {
+      "at": "83A3A3",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4F5",
+      "use": "83A39C",
+      "meaning": "Offset $04. Break."
+    },
+    {
+      "at": "83A3A5",
+      "width": 2,
+      "bank": "83",
+      "target": "83A423",
+      "use": "83A39C",
+      "meaning": "Offset $06. Resume."
+    },
+    {
+      "at": "83A3A7",
+      "width": 2,
+      "bank": "83",
+      "target": "83A4F1",
+      "use": "83A39C",
+      "meaning": "Offset $08. Contact service and break."
+    }
+  ],
+  "gaps": [
+    "Regression case. Both directions exercise all 34 table pairs with preserved fractions. Pose zero gives (±16,-3), while pose 21 gives (±36,1). X1ShotgunIceControl.Muzzle uses the same signedness with an explicit range guard. Actual player actions may use a subset of these entries.",
+    "From sled center (128,80) above a solid row at Y 96 and no rider, setup is visit zero. Phase two begins at 50, phase four at 57 with Y 86 and timer 30, and phase six at 87. Ground step 64 stores ±1024 and clears +$1F only on the right. Step 65 moves +1024 or -1040. From step 66 both magnitudes are 1024 until acceleration is rearmed. X1ShotgunIceControl.StepSled adds another 16 in every phase-six update before clamping, predicting repeated 1040-unit moves after step 64.",
+    "Removing support for one update after step 66 then restoring it produces phases 8, 8, 8, 6, 6. The landing leaves Y at 86.5 and rearms +$1F to 16. The next horizontal step moves 1040 subpixels in either direction, then clears +$1F. Stored velocity stays at magnitude 1024 throughout.",
+    "The flat floor uses real collision helpers against a synthetic foreground. No player descriptor, moving platform, enemy, external break or real stage traversal is involved. Rider latches and interruption timing remain distinct from the grounded motion comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "86BE39",
+      "uses": [
+        "83A3CA",
+        "83A3D6"
+      ],
+      "count": 34,
+      "stride": 2,
+      "meaning": "Pairs of unsigned X and signed Y for the 34 pose indices in X1ShotgunIceData.Gun. The two loads use the same even byte index."
+    }
+  ]
+}

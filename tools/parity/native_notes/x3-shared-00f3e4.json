@@ -1,0 +1,351 @@
+{
+  "id": "x3-shared-00f3e4",
+  "game": "X3",
+  "title": "Dedicated pair of palette effects after the display grid",
+  "summary": "$00:F3E4 (headerless file offset $0073E4). The stage-end and companion screens initialize two adjacent small effects through $00:F3AE (file $0073AE). Their short update entry forces M8, swaps D twice, uses the existing long $02:FE6C consumer and restores the caller’s D. The dispatcher expects byte X and DBR=$06. The pair uses selectors $49 and $4A with identical player rectangles, distinct headers and non-overlapping output ranges. No local activity test precedes either call.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x2/x2-shared-00f4a4.md",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp/Engine/Demos/X3SmallEffectImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00EDFE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Other screen setup.",
+      "notes": {
+        "00EDFE": "Initialize both palette records after the list copy."
+      }
+    },
+    {
+      "at": "00EF7C",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Stage-end setup.",
+      "notes": {
+        "00EF7E": "Return to the prior screen D after the palette resource load.",
+        "00EF7F": "Initialize the same pair."
+      }
+    },
+    {
+      "at": "00ED62",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Other screen dispatch.",
+      "notes": {
+        "00ED62": "The separate prompt precedes this call."
+      }
+    },
+    {
+      "at": "00EF07",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage-end dispatch.",
+      "notes": {
+        "00EF07": "Call once after all sixteen cells and before the common update and scheduler."
+      }
+    },
+    {
+      "at": "00F3AE",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Health gate and two slot seeds.",
+      "notes": {
+        "00F3B3": "Set the player-health byte to one. No coordinate writes here.",
+        "00F3BB": "First record after the prompt.",
+        "00F3BE": "Increment the activity byte. This is not an unconditional store of one.",
+        "00F3C2": "Small effect $33.",
+        "00F3C6": "Selector $49.",
+        "00F3C8": "Clear state and adjacent byte only.",
+        "00F3D4": "Same increment at the second record, $20 bytes later.",
+        "00F3DC": "Selector $4A.",
+        "00F3E3": "B:A=$1A4A. M8, X/Y and index width untouched. N/Z from restored D and C/V preserved."
+      }
+    },
+    {
+      "at": "00F3E4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Update both fixed records.",
+      "notes": {
+        "00F3EA": "D=$1A38.",
+        "00F3ED": "Existing admission, eligible initialization or running clock.",
+        "00F3F6": "D=$1A58 regardless of the first result.",
+        "00F3F9": "Independent state, timer and activation test. After an earlier duplicate cleanup this call can enter with X16. The seed cleared the neighboring +2 byte.",
+        "00F3FE": "PLD restores D and sets N/Z. Ordinary paths leave M8/X8. A duplicate in the second record leaves M8/X16. Other working registers and C/V depend on the consumer."
+      }
+    },
+    {
+      "at": "02FE6C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Existing state dispatch.",
+      "notes": {
+        "02FE6E": "Offsets zero, two and four are admission, waiting and running."
+      }
+    },
+    {
+      "at": "02D917",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Existing duplicate cleanup, reached from the word-width scan.",
+      "notes": {
+        "02D919": "Select word indexes even when the caller used byte X.",
+        "02D924": "Clear an optional marker if its offset is nonzero.",
+        "02D92A": "Clear three words in the rejected record.",
+        "02D932": "M8 but indexes still sixteen. The enclosing short update does not save P."
+      }
+    },
+    {
+      "at": "02FEF1",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Existing eligibility check for these two selectors.",
+      "notes": {
+        "02FEF4": "Health low seven bits must be nonzero.",
+        "02FEFB": "Global suppression bit seven must be clear.",
+        "02FF07": "X=selector times eight with word indexes.",
+        "02FF0B": "Both selectors require X in [$0100,$16FF).",
+        "02FF18": "Both require Y in [$0100,$08FF).",
+        "02FF22": "M8/X8 with carry set on success."
+      }
+    },
+    {
+      "at": "04BC34",
+      "m": 16,
+      "x": 16,
+      "count": 8,
+      "role": "Existing palette header selection.",
+      "notes": {
+        "04BC39": "DBR switched to $05 by the initializer. Selectors $49 and $4A use different directory words.",
+        "04BC42": "Store the destination byte offset within the palette staging buffer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Health value one satisfies only the first part of the consumer gate.",
+      "refs": [
+        "00F3B3",
+        "02FEF1",
+        "02FEF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X, unsigned and independent of these screen records.",
+      "refs": [
+        "02FF08",
+        "02FF0B",
+        "02FF10"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y, also half-open.",
+      "refs": [
+        "02FF15",
+        "02FF18",
+        "02FF1D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1A38",
+      "size": 32,
+      "meaning": "First effect record.",
+      "refs": [
+        "00F3B8",
+        "00F3EA",
+        "00F3ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1A58",
+      "size": 32,
+      "meaning": "Second effect record.",
+      "refs": [
+        "00F3CE",
+        "00F3F6",
+        "00F3F9"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Incremented once at setup, marked by admission.",
+      "refs": [
+        "00F3BE",
+        "00F3D4"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Byte dispatch offset and adjacent reset byte.",
+      "refs": [
+        "00F3C8",
+        "00F3CA",
+        "00F3DE",
+        "00F3E0",
+        "02FE6C"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect ID $33 with selector $49 or $4A.",
+      "refs": [
+        "00F3C2",
+        "00F3C6",
+        "00F3D8",
+        "00F3DC",
+        "02FEFF"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Byte offsets $B8 and $C2. Their headers specify three and four output words respectively.",
+      "refs": [
+        "04BC39",
+        "04BC42"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EDFF",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3AE",
+      "use": "00EDFE",
+      "meaning": "Other setup."
+    },
+    {
+      "at": "00EF80",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3AE",
+      "use": "00EF7F",
+      "meaning": "Stage-end setup."
+    },
+    {
+      "at": "00ED63",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3E4",
+      "use": "00ED62",
+      "meaning": "Other update."
+    },
+    {
+      "at": "00EF08",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3E4",
+      "use": "00EF07",
+      "meaning": "Stage-end update."
+    },
+    {
+      "at": "00F3EE",
+      "width": 3,
+      "target": "02FE6C",
+      "use": "00F3ED",
+      "meaning": "Selector $49."
+    },
+    {
+      "at": "00F3FA",
+      "width": 3,
+      "target": "02FE6C",
+      "use": "00F3F9",
+      "meaning": "Selector $4A."
+    },
+    {
+      "at": "02FE71",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE77",
+      "use": "02FE6E",
+      "meaning": "Admission."
+    },
+    {
+      "at": "02FE73",
+      "width": 2,
+      "bank": "02",
+      "target": "02FED1",
+      "use": "02FE6E",
+      "meaning": "Wait for gate."
+    },
+    {
+      "at": "02FE75",
+      "width": 2,
+      "bank": "02",
+      "target": "02FEE1",
+      "use": "02FE6E",
+      "meaning": "Clock."
+    },
+    {
+      "at": "058092",
+      "width": 2,
+      "bank": "05",
+      "target": "05862C",
+      "use": "04BC39",
+      "meaning": "Three words starting at $03B8."
+    },
+    {
+      "at": "058094",
+      "width": 2,
+      "bank": "05",
+      "target": "05863D",
+      "use": "04BC39",
+      "meaning": "Four words starting at $03C2."
+    }
+  ],
+  "gaps": [
+    "Regression. Use the real two-stage $02:FE6C path with zero and boundary coordinates. Verify the first dispatch changes state without a transfer, initial writes still occur with $1F2C set and the four ten-visit periods wrap independently. Suppress one selector with a duplicate and check the other still executes.",
+    "PaletteAnimation.AdvanceSequence supports activation bounds and RequireLivingPlayer. X3SmallEffectImport advances ordinary world actors outside the interface list. These screen calls instead seed $09FF directly, retain the player-coordinate gate and address the records without a gameplay scan. The managed stage controller cannot establish how a dedicated screen would supply those values.",
+    "The 54 initializer bytes are identical to X2 $00:F4A4. The subsequent X2 and X3 tests differ at zero coordinates and on clock reloads. X2 admits zero coordinates for these selectors and starts at six. X3 requires both lower bounds of 256 and starts at ten.",
+    "After the isolated stage-end work clear both coordinates are zero. The pair then stays in the waiting state despite the health write. Confirm whether any outer task supplies in-range values during an actual screen. The eligible fixtures test the consumer, not live admission or visible colors."
+  ],
+  "dataReads": [
+    {
+      "at": "06DBE1",
+      "uses": [
+        "02FF0B",
+        "02FF10",
+        "02FF18",
+        "02FF1D"
+      ],
+      "count": 2,
+      "stride": 8,
+      "firstIndex": 584,
+      "meaning": "Only the two activation rectangles."
+    }
+  ]
+}

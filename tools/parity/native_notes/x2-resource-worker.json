@@ -1,0 +1,481 @@
+{
+  "id": "x2-resource-worker",
+  "title": "Staging worker, history copies and scheduling checkpoints",
+  "game": "X2",
+  "summary": "The USA worker enters at $00:B25E (file $00325E) and ends with the jump at $00:B344 (last byte $003346). A fresh task starts native, decimal clear, DB=06, M8/X8, $98=ID, $99=0, $F9=destination and $F5=1. REP and TCD set M16/X16 and D=0. The 165 reviewed entries at $06:FA01 (file $037A01) point to compressed staging data. The routine has no selector bound check. It consumes exactly the input needed for the requested output. Each control group and each nonfinal copy calls $00:8184. A negative $09CE can hand the task to the scheduler. With no interrupt the return path restores DB through the saved bytes, and the final CPX leaves C clear for all accepted cursors. At the final JMP, D=0, DB=06, M8/X16, X=next free destination, Y=next source word and $F8=source bank. The stack returns to its entry depth. A is path dependent. The loop uses the flags at word width to decide when to stop, including on iterations that set M8 before testing Z.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "tools/parity/native_resource_streams.py",
+    "tools/parity/native_stream_comparison.py",
+    "tools/parity/test_native_stream_cpu.py",
+    "EnemyExtractor/GraphicsDecoder.cs",
+    "MegaEDXCore/MegaEDX/CompressionCore.cs",
+    "XSharp.Gameplay.X2/X2GraphicsDecodeTask.cs",
+    "XSharp.Gameplay.X2/X2GraphicsDecodeCpuTask.cs"
+  ],
+  "gaps": [
+    "The X2GraphicsDecodeCpuTask comparison checks every output and the ordered positions of all polls for a clean run. Elapsed master cycles and interruptions still need a separately calibrated trace.",
+    "MegaEDXCore CompressionCore.GFXRLE fetches the next control byte even if slot eight ended the job. Its reported length is one byte larger in 23 X2 entries. The native completion branch bypasses that read. This discrepancy can affect a subsequent cursor derived from the return value. It does not change the output of these entries.",
+    "X1 expands groups of eight from a shared byte and optional literals. Its poll phase uses the remaining group count before decrement. The X2/X3 distance counter and post-copy poll cannot be applied to X1.",
+    "All controlled entries use valid streams. The native loop assumes correct distances, nonzero lengths and enough staging space. The offline audit rejects malformed input. A directory entry or successful controlled run cannot establish gameplay reach, DMA consumption or scene parity."
+  ],
+  "fields": [
+    {
+      "base": "Direct page",
+      "offset": "$98",
+      "size": 2,
+      "meaning": "Low byte selects an ID. The high byte must be zero when forming the five-byte descriptor displacement.",
+      "refs": [
+        "00B264",
+        "00B26E"
+      ]
+    },
+    {
+      "base": "WRAM $7F:8000",
+      "offset": "+2 × ID",
+      "size": 2,
+      "meaning": "Initial destination, written even before the first checkpoint.",
+      "refs": [
+        "00B273"
+      ]
+    },
+    {
+      "base": "Directory $06:FA01",
+      "offset": "+5 × ID",
+      "size": 3,
+      "meaning": "LoROM input pointer. Overlapping loads use the high source byte twice to form Y and bank.",
+      "refs": [
+        "00B278",
+        "00B27C"
+      ]
+    },
+    {
+      "base": "Directory $06:FA01",
+      "offset": "+5 × ID + 3",
+      "size": 2,
+      "meaning": "Output length, little endian. Does not include a terminator.",
+      "refs": [
+        "00B283"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$F5",
+      "size": 1,
+      "meaning": "Busy byte cleared only at successful retirement.",
+      "refs": [
+        "00B342"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$F6",
+      "size": 3,
+      "meaning": "Long source base. Its low word is zero. The third byte increments on Y wrap.",
+      "refs": [
+        "00B27F",
+        "00B281",
+        "00B2A5",
+        "00B2BF",
+        "00B2CB",
+        "00B323"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$F9",
+      "size": 2,
+      "meaning": "Input destination base. Becomes the next free offset at normal exit.",
+      "refs": [
+        "00B271",
+        "00B289",
+        "00B2F2",
+        "00B340"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$FB",
+      "size": 2,
+      "meaning": "Outstanding bytes. A word-sized zero after either path is the only normal end condition.",
+      "refs": [
+        "00B286",
+        "00B2ED",
+        "00B327"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$FD",
+      "size": 1,
+      "meaning": "Control byte shifted left. Carry set means a copy.",
+      "refs": [
+        "00B29D",
+        "00B2A7"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$FE",
+      "size": 1,
+      "meaning": "Decision slots. Final token leaves this byte undecremented.",
+      "refs": [
+        "00B299",
+        "00B310",
+        "00B330"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Zero-extended resource ID. Its low byte becomes the copy counter.",
+      "refs": [
+        "00B269",
+        "00B2AF",
+        "00B2DF"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "10-bit backwards distance in the output.",
+      "refs": [
+        "00B2B7",
+        "00B2C3",
+        "00B2D2"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$04",
+      "size": 2,
+      "meaning": "Copy length, explicitly zero-extended for the final subtraction.",
+      "refs": [
+        "00B2B1",
+        "00B2E4",
+        "00B2EB"
+      ]
+    },
+    {
+      "base": "WRAM $7F:0000",
+      "offset": "+X or +Y",
+      "size": 1,
+      "meaning": "Forward-staged output, also used as history by a copy.",
+      "refs": [
+        "00B2D7",
+        "00B2DA",
+        "00B319"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:D000",
+      "size": 2,
+      "meaning": "Comparison word after a reference. A mismatch executes one extra NOP. A comparison with a greater word clears C, observable in the status byte saved across the next poll.",
+      "refs": [
+        "00B2F7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00B279",
+      "width": 2,
+      "bank": "06",
+      "target": "06FA01",
+      "use": "00B278",
+      "meaning": "Source word at 5 × ID in DB=06."
+    },
+    {
+      "at": "00B27D",
+      "width": 2,
+      "bank": "06",
+      "target": "06FA02",
+      "use": "00B27C",
+      "meaning": "Overlapping load of the source bank."
+    },
+    {
+      "at": "00B284",
+      "width": 2,
+      "bank": "06",
+      "target": "06FA04",
+      "use": "00B283",
+      "meaning": "Output length."
+    },
+    {
+      "at": "00B291",
+      "width": 2,
+      "bank": "00",
+      "target": "008184",
+      "use": "00B290",
+      "meaning": "Before a group."
+    },
+    {
+      "at": "00B30C",
+      "width": 2,
+      "bank": "00",
+      "target": "008184",
+      "use": "00B30B",
+      "meaning": "After a nonfinal copy."
+    },
+    {
+      "at": "00B315",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28B",
+      "use": "00B314",
+      "meaning": "Next group after a copy."
+    },
+    {
+      "at": "00B335",
+      "width": 2,
+      "bank": "00",
+      "target": "00B2A7",
+      "use": "00B334",
+      "meaning": "Remaining control bits after a literal."
+    },
+    {
+      "at": "00B338",
+      "width": 2,
+      "bank": "00",
+      "target": "00B28B",
+      "use": "00B337",
+      "meaning": "Next group after a literal."
+    },
+    {
+      "at": "00B345",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "00B344",
+      "meaning": "Task retirement."
+    }
+  ],
+  "blocks": [
+    {
+      "at": "00B25E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Task entry. Force native word widths and select the five-byte descriptor.",
+      "notes": {
+        "00B25E": "Widen A and both index registers. The caller must enter native mode with decimal arithmetic disabled.",
+        "00B263": "D becomes zero, independent of the requesting task.",
+        "00B264": "Read the whole command word. The low byte selects the resource.",
+        "00B269": "Scratch receives a zero-extended ID. The reference path overwrites its low byte later.",
+        "00B26C": "The offset cache is indexed by twice the low ID.",
+        "00B26D": "Shifting the masked byte twice clears carry even for ID FF.",
+        "00B26E": "Add the original word, including $99. A clean high byte is required for 5 × ID.",
+        "00B273": "Publish the starting X offset before reading a single control byte.",
+        "00B277": "Use 5 × ID as a byte displacement in bank 06.",
+        "00B278": "Source low word. It will be the initial Y.",
+        "00B27C": "Overlapping word, high byte supplies the source bank.",
+        "00B27F": "Install bank in $F8 and a temporary byte in $F7.",
+        "00B281": "Set $F6 and $F7 to zero to make the long base bank:0000.",
+        "00B283": "Little-endian count of output bytes. There is no input byte count field.",
+        "00B286": "The loop checks for zero only after writing output."
+      }
+    },
+    {
+      "at": "00B288",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "One saved caller bank remains on the stack for the whole job.",
+      "notes": {
+        "00B288": "Save the original DB until completion, including across group polls.",
+        "00B289": "X denotes the next offset in staging WRAM."
+      }
+    },
+    {
+      "at": "00B28B",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Group poll. M16 on the first pass and M8 on subsequent passes. Only fixed-width instructions occur before SEP.",
+      "notes": {
+        "00B28B": "Push 7F, then 06. One PLB is still pending after the following pull.",
+        "00B28E": "DB=06 for the scheduler.",
+        "00B28F": "Preserve CPU flags and widths across the scheduling query.",
+        "00B290": "The first poll precedes even the first control read."
+      }
+    },
+    {
+      "at": "00B293",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The real scheduler poll forces byte A before its normal RTS.",
+      "notes": {
+        "00B293": "Restore the original status, including M."
+      }
+    },
+    {
+      "at": "00B294",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "PLP returns to the incoming width. M8 on later passes gives the same PLB and SEP.",
+      "notes": {
+        "00B294": "DB=7F for the copy and literal paths.",
+        "00B295": "Ensure byte A and retain word X/Y."
+      }
+    },
+    {
+      "at": "00B297",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Start eight decisions from an MSB-first control byte.",
+      "notes": {
+        "00B299": "Initialise the group budget. Each nonfinal token spends one.",
+        "00B29B": "Y is a full bus offset in the source bank.",
+        "00B29D": "Save the flags byte for successive left shifts.",
+        "00B2A0": "Normally proceed directly to the high-bit test.",
+        "00B2A2": "On wrap skip the unmapped low half of the next bank.",
+        "00B2A5": "The bank increment is only one byte.",
+        "00B2A7": "Old bit 7 enters carry. The next bit moves into position.",
+        "00B2A9": "Carry clear selects a literal."
+      }
+    },
+    {
+      "at": "00B2AB",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Carry set. Read the upper byte twice at the same Y and consume two distinct input bytes.",
+      "notes": {
+        "00B2AB": "High six bits encode the length.",
+        "00B2AF": "Destructive copy counter. Zero would give a 256-byte loop.",
+        "00B2B1": "Save the original length for subtraction after the copy.",
+        "00B2B3": "Same Y as the first read. No additional source byte is consumed.",
+        "00B2B7": "High two distance bits, already masked.",
+        "00B2BC": "Repair a wrap between the two bytes of a reference.",
+        "00B2BF": "Carry the logical cursor into the next LoROM bank.",
+        "00B2C1": "Read all eight low bits of the distance.",
+        "00B2C3": "Complete the little-endian scratch word at $02.",
+        "00B2C8": "Repair a wrap after the last byte of a reference.",
+        "00B2CB": "Carry the source bank before temporarily reusing Y."
+      }
+    },
+    {
+      "at": "00B2CD",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Forward copy in bank 7F. The source can enter the region being written.",
+      "notes": {
+        "00B2CD": "Save the next input position as a word.",
+        "00B2D2": "Subtract the 10-bit distance from the current X, with SEC supplying no borrow.",
+        "00B2D4": "Y now points to staging history.",
+        "00B2D7": "Read one earlier output byte in DB=7F.",
+        "00B2DA": "Store before advancing either cursor. Overlapping copies read their own earlier writes.",
+        "00B2DF": "The counter is one byte even when the output balance exceeds 255.",
+        "00B2E1": "No scheduling calls occur inside the copy."
+      }
+    },
+    {
+      "at": "00B2E3",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract the length as a word, compare an independent validation value and recover the balance.",
+      "notes": {
+        "00B2E3": "Recover the input cursor.",
+        "00B2E4": "Zero-extend the saved length at $04.",
+        "00B2EB": "Update the remaining output size using binary subtraction.",
+        "00B2EF": "Preserve the new balance across the comparison.",
+        "00B2F2": "Compute bytes produced from the original destination.",
+        "00B2F5": "Produced plus remaining normally equals the directory size.",
+        "00B2F7": "Compare the caller’s validation word. This is not a branch on the remaining count.",
+        "00B2FB": "An equal comparison skips a NOP. PLA updates N/Z but preserves C from CMP.",
+        "00B2FE": "Restore the remaining word and its N/Z flags. SEP does not recompute N/Z.",
+        "00B301": "A final copy bypasses both the checkpoint and the token debit.",
+        "00B303": "A negative balance also continues after one extra NOP. The verified streams never overrun."
+      }
+    },
+    {
+      "at": "00B306",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Nonfinal reference. Poll even when this was the eighth token.",
+      "notes": {
+        "00B306": "Preserve DB=7F under the temporary DB=06.",
+        "00B30B": "Every nonfinal copy polls, including slot eight. The PHP immediately before this call saves the comparison carry.",
+        "00B30E": "Restore byte A, word indexes and saved flags."
+      }
+    },
+    {
+      "at": "00B30F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Restore staging DB and either continue the group or perform a second poll.",
+      "notes": {
+        "00B30F": "Back to bank 7F.",
+        "00B310": "Only now consume the token from the group budget.",
+        "00B312": "Continue with the remaining control bits when nonzero.",
+        "00B314": "At zero, poll before the next group without producing another byte."
+      }
+    },
+    {
+      "at": "00B317",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Carry clear. One byte through the long pointer and one indexed staging store.",
+      "notes": {
+        "00B317": "Fetch a literal at the current input cursor.",
+        "00B319": "Output one byte to WRAM at X.",
+        "00B31E": "Y wrap needs the same correction as a control or reference.",
+        "00B320": "Skip the low half of the new bank.",
+        "00B323": "Advance the long pointer bank byte."
+      }
+    },
+    {
+      "at": "00B325",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "A literal decrements the balance without a validation-word comparison.",
+      "notes": {
+        "00B327": "Decrement the full remaining word. SEP leaves its Z and N intact.",
+        "00B32B": "The final literal bypasses the group debit and the next control read.",
+        "00B32D": "Nonnegative balance skips the diagnostic NOP.",
+        "00B330": "Spend the literal’s decision slot.",
+        "00B332": "After eight decisions, go to the poll stub.",
+        "00B334": "Other literals have no post-token poll."
+      }
+    },
+    {
+      "at": "00B337",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "An eighth literal with output still pending jumps to the group poll.",
+      "notes": {
+        "00B337": "Fetch a fresh group only after its poll."
+      }
+    },
+    {
+      "at": "00B33A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Common completion. Retire the worker only when the unsigned cursor is safe.",
+      "notes": {
+        "00B33A": "Remove the bottom bank save. Return to DB=06 before the bound check.",
+        "00B33B": "Unsigned test permits X=$8000. X1 rejects that exact value.",
+        "00B33E": "Self-loop on carry. Pending remains set if the bound is exceeded.",
+        "00B340": "Publish the end offset as a word.",
+        "00B342": "Only the low byte of pending is cleared. The adjacent $F6 is already zero.",
+        "00B344": "Tail transfer into scheduler retirement. There is no RTS from the worker."
+      }
+    }
+  ]
+}

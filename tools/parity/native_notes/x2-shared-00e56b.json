@@ -1,0 +1,610 @@
+{
+  "id": "x2-shared-00e56b",
+  "title": "Configurable controller masks, conflict swaps and rising edges",
+  "game": "X2",
+  "summary": "Entry `$00:E56B` at file offset `$00656B` in the unheadered image. The ordinary $00:E52E caller packs eight nondirectional buttons in one byte, copies direction bits unchanged and enters the mapper with D=0, DBR=$06 and M8/X8. Six masks live at $7E:FFC0..FFC5. A nonzero mask matches only when every requested bit is present. A zero mask explicitly contributes zero. The outputs occupy bits 14, 15, 7, 5, 4 and 12 of the held word in directory order. The caller computes rising edges from the resulting held word and the previous mapped word. The setup editor selects the highest requested bit and swaps conflicting assignments. The matching algorithm can also accept multibit masks even though this editor writes only single bits.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-r5.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "XSharp/Engine/Demos/Bk2MovieFile.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "Bk2MovieFile.Buttons translates physical SNES controls into host Keys, including X and Select. The six default masks here preserve the raw word masked by $DFB0, excluding those two buttons. AdvanceNativePauseInput pushes host keys at mapped-input sampling points. Validate the active gameplay binding layer before treating movie-button parsing as equivalent to this configurable step.",
+    "Test every compressed byte with the ROM defaults and again with zero, overlapping and multibit masks. Direction bits survive and the low four raw bits are dropped. The options path exercises all six rows, simultaneous buttons, a collision swap and directional choices. The $1F24 bypass leaves all three history words intact.",
+    "The options test stops before the display and scheduler calls. Confirm when actual raw inputs are accepted, which of the stored settings persist across resets and how temporary capsule remapping interacts with paused input. The header comparison establishes only the observed default-copy condition."
+  ],
+  "blocks": [
+    {
+      "at": "0098EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary call before pause routing.",
+      "notes": {
+        "0098F1": "A nonzero player inhibit byte bypasses the entire history update.",
+        "0098F3": "Map raw input before reading the pause state at $98F6."
+      }
+    },
+    {
+      "at": "009BB7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Another stage call after the clock increment.",
+      "notes": {
+        "009BB7": "Invoke the same mapper directly."
+      }
+    },
+    {
+      "at": "00E52E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the packed byte and preserve the full mapped history.",
+      "notes": {
+        "00E533": "Copy the complete previous held word.",
+        "00E536": "Force byte A and indexes.",
+        "00E53C": "Raw low bits 4..7 become compressed bits 2..5.",
+        "00E544": "Keep high-byte bits 6..7 in those same positions.",
+        "00E54E": "High-byte bits 4..5 become compressed bits 0..1.",
+        "00E554": "Start the high held byte with the four directions only.",
+        "00E557": "Merge six configurable actions into the current word.",
+        "00E55C": "Read the previous mapped word after the mapper returns.",
+        "00E562": "Keep only rising bits of the newly composed word.",
+        "00E565": "Publish edges as a word.",
+        "00E56A": "Return M8/X8, B:A equal to the edge word, N and Z from the full word AND. The mapping helper never changes X or Y."
+      }
+    },
+    {
+      "at": "00E56B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 4 contributes to held bit 4.",
+      "notes": {
+        "00E56B": "Clear the two byte accumulators used to build the outputs.",
+        "00E56F": "First test is mask four, assigned to low bit four.",
+        "00E575": "A disabled mask forces carry clear.",
+        "00E576": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E578",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E578": "Intersect the requested bits with the packed buttons.",
+        "00E57A": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E57E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 3 contributes to held bit 5.",
+      "notes": {
+        "00E57E": "Rotate the prior carry into bit seven of the scratch byte.",
+        "00E580": "Next test mask three.",
+        "00E586": "A disabled mask forces carry clear.",
+        "00E587": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E589",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E589": "Intersect the requested bits with the packed buttons.",
+        "00E58B": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E58F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 2 contributes to held bit 7.",
+      "notes": {
+        "00E58F": "Rotate the second result above the first.",
+        "00E591": "Reserve an unused bit before bringing in mask two.",
+        "00E599": "A disabled mask forces carry clear.",
+        "00E59A": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E59C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E59C": "Intersect the requested bits with the packed buttons.",
+        "00E59E": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E5A2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 5 contributes to held bit 12.",
+      "notes": {
+        "00E5A2": "LDA preserves the mask-two carry.",
+        "00E5A4": "Position all three low-byte actions.",
+        "00E5A5": "Replace the complete low held byte.",
+        "00E5A8": "Begin the high byte with mask five.",
+        "00E5AE": "A disabled mask forces carry clear.",
+        "00E5AF": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E5B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E5B1": "Intersect the requested bits with the packed buttons.",
+        "00E5B3": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E5B7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 0 contributes to held bit 14.",
+      "notes": {
+        "00E5B7": "Bring mask five into the second scratch byte.",
+        "00E5B9": "Leave a gap before mask zero.",
+        "00E5C1": "A disabled mask forces carry clear.",
+        "00E5C2": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E5C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E5C4": "Intersect the requested bits with the packed buttons.",
+        "00E5C6": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E5CA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mask 1 contributes to held bit 15.",
+      "notes": {
+        "00E5CA": "Bring mask zero into the second scratch byte.",
+        "00E5CC": "Test mask one last.",
+        "00E5D2": "A disabled mask forces carry clear.",
+        "00E5D3": "Skip the comparison to avoid a false match on zero."
+      }
+    },
+    {
+      "at": "00E5D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero mask comparison.",
+      "notes": {
+        "00E5D5": "Intersect the requested bits with the packed buttons.",
+        "00E5D7": "The intersection cannot exceed the mask. C set therefore means every requested bit is held."
+      }
+    },
+    {
+      "at": "00E5DB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Merge the action bits into the retained high direction nibble.",
+      "notes": {
+        "00E5DD": "Rotate the final carry into high bit seven. Bit zero shifted out is always clear.",
+        "00E5DE": "OR the action bits into the high byte. TSB sets Z from the previous intersection, zero for the normal disjoint direction bits.",
+        "00E5E1": "Return A containing the action high bits only. The caller immediately widens A."
+      }
+    },
+    {
+      "at": "00828E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Default initialization when any of 32 header bytes differ.",
+      "notes": {
+        "00828E": "Compare descending indices 31 down to zero.",
+        "008292": "Load from the ROM header in bank zero.",
+        "008296": "Compare with the saved WRAM copy.",
+        "00829A": "Refresh it regardless of equality. STA preserves Z.",
+        "0082A0": "Count mismatches in Y.",
+        "0082A5": "Only an initial mismatch count of zero yields a negative result here.",
+        "0082A7": "On a difference copy 27 default bytes in descending order.",
+        "0082A9": "The first six bytes are $40,$80,$20,$08,$04,$01.",
+        "0082AD": "Replace all six masks and the adjacent 21 bytes."
+      }
+    },
+    {
+      "at": "00EB54",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Options dispatch in byte mode.",
+      "notes": {
+        "00EB54": "Read the selected row.",
+        "00EB5A": "Six rows select the same assignment editor. Other settings use different handlers."
+      }
+    },
+    {
+      "at": "00EB6D",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "The editor compresses the edge pair like the held pair.",
+      "notes": {
+        "00EB73": "Place low high-nibble bits in positions two through five.",
+        "00EB79": "Insert the two high edge bits.",
+        "00EB83": "Insert bits four and five in positions zero and one.",
+        "00EB87": "Any button edge has priority over the directions.",
+        "00EB8D": "No directional choice skips the change entirely.",
+        "00EB94": "Read the selected row under an eight-bit index.",
+        "00EB98": "Handle an unassigned row separately.",
+        "00EBA0": "Bit one takes precedence when both directions are present.",
+        "00EBA2": "Shift toward the next higher bit, discarding overflow.",
+        "00EBA4": "Normalize even if the result became zero."
+      }
+    },
+    {
+      "at": "00EBA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite direction on an assigned row.",
+      "notes": {
+        "00EBA6": "Shift toward the low bit.",
+        "00EBA8": "Normalize the result."
+      }
+    },
+    {
+      "at": "00EBAA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Unassigned row.",
+      "notes": {
+        "00EBAE": "Use the opposite extreme for the other direction.",
+        "00EBB0": "Bit one chooses value one."
+      }
+    },
+    {
+      "at": "00EBB4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Single-bit normalization.",
+      "notes": {
+        "00EBB4": "An unassigned row with bit zero direction begins at $80.",
+        "00EBBA": "Start a parallel one-bit mask at the high bit.",
+        "00EBC1": "The first shifted-out one selects the highest requested button.",
+        "00EBC3": "Move the mask toward bit zero.",
+        "00EBC8": "After seven shifts accept one, including a zero candidate after overflow.",
+        "00EBCA": "Continue searching only until the first set bit."
+      }
+    },
+    {
+      "at": "00EBCC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Search existing owners from row five down to zero.",
+      "notes": {
+        "00EBD2": "A zero row cannot conflict.",
+        "00EBD6": "Stop on the first matching owner.",
+        "00EBDB": "No match proceeds directly to the final store."
+      }
+    },
+    {
+      "at": "00EBDD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer the old mask to a conflicting row before assigning the new mask.",
+      "notes": {
+        "00EBDD": "Preserve the conflicting row index.",
+        "00EBE3": "Read the selected row prior to modification.",
+        "00EBE8": "Give the conflict owner the old mask.",
+        "00EBEC": "Reselect the requested row whether or not there was a conflict.",
+        "00EBF3": "Install the normalized mask before the display helper at $EBF7."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC0",
+      "size": 1,
+      "meaning": "Action mask 0, held bit 14. Default mask $40.",
+      "refs": [
+        "00E5BB",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC1",
+      "size": 1,
+      "meaning": "Action mask 1, held bit 15. Default mask $80.",
+      "refs": [
+        "00E5CC",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC2",
+      "size": 1,
+      "meaning": "Action mask 2, held bit 7. Default mask $20.",
+      "refs": [
+        "00E593",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC3",
+      "size": 1,
+      "meaning": "Action mask 3, held bit 5. Default mask $08.",
+      "refs": [
+        "00E580",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC4",
+      "size": 1,
+      "meaning": "Action mask 4, held bit 4. Default mask $04.",
+      "refs": [
+        "00E56F",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC5",
+      "size": 1,
+      "meaning": "Action mask 5, held bit 12. Default mask $01.",
+      "refs": [
+        "00E5A8",
+        "00EBCE",
+        "00EBE8",
+        "00EBF3"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Selected options row, zero through five in the assignment editor.",
+      "refs": [
+        "00EB54",
+        "00EB8F",
+        "00EBDE",
+        "00EBEC"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFA0",
+      "size": 32,
+      "meaning": "Header mirror used to decide whether to reload defaults.",
+      "refs": [
+        "008296",
+        "00829A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Low and high action accumulators. The options path instead uses candidate and normalized mask bytes.",
+      "refs": [
+        "00E56B",
+        "00E56D",
+        "00E57E",
+        "00E5A2",
+        "00E5B7",
+        "00E5DB",
+        "00EB73",
+        "00EBBA"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Packed nondirectional buttons, ordered from bit zero as Start, Select, R, L, X, A, Y, B.",
+      "refs": [
+        "00E53E",
+        "00E544",
+        "00E54E",
+        "00E578",
+        "00E589",
+        "00E59C",
+        "00E5B1",
+        "00E5C4",
+        "00E5D5"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$A8",
+      "size": 2,
+      "meaning": "Raw held word.",
+      "refs": [
+        "00E538",
+        "00E540",
+        "00E546",
+        "00E550"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$AC",
+      "size": 2,
+      "meaning": "Raw edge word used by the editor.",
+      "refs": [
+        "00EB6D",
+        "00EB75",
+        "00EB7B",
+        "00EB89"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 2,
+      "meaning": "Mapped held word. High direction bits are installed before inserting actions.",
+      "refs": [
+        "00E530",
+        "00E554",
+        "00E562",
+        "00E5A5",
+        "00E5DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A10",
+      "size": 2,
+      "meaning": "Previous mapped word.",
+      "refs": [
+        "00E533",
+        "00E55C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Mapped rising edges.",
+      "refs": [
+        "00E565"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EB5D",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 0."
+    },
+    {
+      "at": "00EB5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 1."
+    },
+    {
+      "at": "00EB61",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 2."
+    },
+    {
+      "at": "00EB63",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 3."
+    },
+    {
+      "at": "00EB65",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 4."
+    },
+    {
+      "at": "00EB67",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Assignment row 5."
+    },
+    {
+      "at": "0098F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E52E",
+      "use": "0098F3",
+      "meaning": "Map raw input before reading the pause state at $98F6."
+    },
+    {
+      "at": "009BB8",
+      "width": 2,
+      "bank": "00",
+      "target": "00E52E",
+      "use": "009BB7",
+      "meaning": "Invoke the same mapper directly."
+    },
+    {
+      "at": "00E558",
+      "width": 2,
+      "bank": "00",
+      "target": "00E56B",
+      "use": "00E557",
+      "meaning": "Merge six configurable actions into the current word."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "00FFC0",
+      "use": "008292",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Header comparison span read at descending byte offsets 31 through zero."
+    },
+    {
+      "at": "06F1F9",
+      "use": "0082A9",
+      "count": 27,
+      "stride": 1,
+      "meaning": "Default control and adjacent initialization bytes. The comparison tests verify the footprint before using the first six."
+    }
+  ]
+}

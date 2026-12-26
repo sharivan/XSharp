@@ -1,0 +1,160 @@
+{
+  "id": "x2-shared-03ae80",
+  "title": "Morph Moth catch flag and the first pull visit",
+  "game": "X2",
+  "summary": "Entry `$03:AE80` at file offset `$01AE80` in the unheadered image. X2 USA type 3 ID $3B with D at the cocoon, DBR=$06, M8, X8 and binary arithmetic on dispatch. Action $04 creates the thread head and then polls $1F55 during phase two. The counter stops incrementing at three but it does not gate readiness. A nonzero flag sets horizontal velocity zero, upward velocity $0100 and both pull counters to zero before selecting phase four. The existing pull loop starts on the next body visit. The head and link reviews describe their separate allocation and removal paths.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "docs/parity/native-code/x2/x2-shared-03b4ac.md",
+    "docs/parity/native-code/x2/x2-shared-03b650.md",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-pool-f59a-13.md",
+    "docs/parity/native-code/x2/x2-pool-f653-2d.md",
+    "docs/parity/native-code/x2/x2-pool-f653-2e.md",
+    "XSharp.Tests/X2MorphMothThreadTests.cs",
+    "tools/parity/test_x2_bank03_moth.py"
+  ],
+  "gaps": [
+    "Run the body substate, item scan $00:CFA1 and small-effect scan $00:D008 in that order. Use either original foreground and the rightward roll endpoint at X=117+72/256 and Y=191 from the room corner. Visit one allocates the head at $1518. On visit 44 the body still sees phase two and counter three. The head then reaches Y=21 and sets $1F55=$FF with 21 strands. Visit 45 selects Pull without moving. The first upward step is 46.",
+    "Removal visits 53,61,…,117 leave twelve strands and move the body up 72 pixels. The actor offset advances by two for every pointer. Visit 118 rebuilds twelve ID $2D links and enters action six. Direct controls separate the flag from $1F56. Even length zero permits the transition when ready, and length 21 alone cannot start it. A timer already above three stays unchanged on an unready visit.",
+    "MorphMothThread.Apply exposes a nullable ThreadLength and MorphMothControl.WaitForThread accepts its presence. The normal successful room run is consistent with that order. The older head review records the capacity and failed-allocation limits. These tests do not assert behavior past the thirty-pointer span or side effects of a missing head."
+  ],
+  "blocks": [
+    {
+      "at": "03AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing substate dispatcher anchoring the selected bank-$03 words.",
+      "notes": {
+        "03AE1C": "Read the even substate byte.",
+        "03AE1E": "Jump through the bank-$03 local table indexed by bytes."
+      }
+    },
+    {
+      "at": "03AE71",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing wait loop and the readiness branch.",
+      "notes": {
+        "03AE73": "Compare the byte counter with three.",
+        "03AE75": "Skip the increment for three or greater.",
+        "03AE7A": "Read the ready flag after this timer update.",
+        "03AE7D": "Any nonzero value permits Pull regardless of length or timer."
+      }
+    },
+    {
+      "at": "03AE80",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize upward motion and select the existing pull loop.",
+      "notes": {
+        "03AE82": "Clear the rolling velocity including any positive fraction.",
+        "03AE87": "Set one pixel upward per subsequent visit.",
+        "03AE8B": "Clear the shared delay before it becomes a modulo-eight counter.",
+        "03AE8D": "Reset the pointer byte offset.",
+        "03AE91": "Store phase four. No movement here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Current Catch substate.",
+      "refs": [
+        "03AE1C",
+        "03AE91"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Horizontal Q8 speed, reset at readiness.",
+      "refs": [
+        "03AE82"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Positive upward Q8 speed.",
+      "refs": [
+        "03AE87"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Wait counter, reused for pull cadence.",
+      "refs": [
+        "03AE71",
+        "03AE78",
+        "03AE8B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$36",
+      "size": 1,
+      "meaning": "Byte index into the strand pointer list.",
+      "refs": [
+        "03AE8D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Ready flag written by the head.",
+      "refs": [
+        "03AE7A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AE21",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE29",
+      "use": "03AE1E",
+      "meaning": "Catch phase $00."
+    },
+    {
+      "at": "03AE23",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE71",
+      "use": "03AE1E",
+      "meaning": "Catch phase $02."
+    },
+    {
+      "at": "03AE25",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE94",
+      "use": "03AE1E",
+      "meaning": "Catch phase $04."
+    },
+    {
+      "at": "03AE27",
+      "width": 2,
+      "bank": "03",
+      "target": "03AECA",
+      "use": "03AE1E",
+      "meaning": "Catch phase $06."
+    }
+  ]
+}

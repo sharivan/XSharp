@@ -1,0 +1,523 @@
+{
+  "id": "x1-shared-81e998",
+  "game": "X1",
+  "title": "Heart-tank admission, motion and same-visit acquisition",
+  "summary": "X1 USA v1.0, $81:E998 at headerless file offset $00E998. Selector $0B. All eight X1 heart placements share a zero-speed setup, a 55-subpixel downward displacement with no contact and a falling phase which consumes the prior floor flag. A successful contact jumps directly to the acquisition handler, including on the first falling visit. The sub-tank handler instead advances its pose and yields before claiming the item.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "XSharp/Engine/Entities/Items/HeartTank.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/NativeX1HeartTank.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharp.Tests/X1HeartTankTimingTests.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_bank81_effects.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D358",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Type zero, at the tail of $80:D344. D is the $30-byte slot, DBR $86, binary mode and byte registers. X is twice the selector.",
+      "notes": {
+        "80D358": "Program bank $80, local bridge table."
+      }
+    },
+    {
+      "at": "80F393",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The selected long call returns to this RTS.",
+      "notes": {
+        "80F393": "Enter the handler with D unchanged."
+      }
+    },
+    {
+      "at": "81E998",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The mask test in x1-life-cycle jumped here because +$0B AND $1F9C was zero. The two dispatch levels use JMP and return with RTL.",
+      "notes": {
+        "81E99A": "Select active dispatch.",
+        "81E99E": "Clear terrain bypass.",
+        "81E9A0": "Resource byte indexed by $36.",
+        "81E9AB": "Keep only bits four and five of the player attribute byte.",
+        "81E9AE": "OR the whole resource attribute byte. This differs from the sub-tank's low-bit test.",
+        "81E9B7": "Also use as the airborne terrain mode.",
+        "81E9BB": "Word descriptor, half extents 6 and 8.",
+        "81E9C2": "Submit the initial center.",
+        "81E9CC": "Group $38, selector zero, preserving old velocities until the next visit."
+      }
+    },
+    {
+      "at": "81E9DD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Table site in x1-life-cycle. The $82:806E retention test must have returned carry clear.",
+      "notes": {
+        "81E9DD": "X is the even byte offset +$02."
+      }
+    },
+    {
+      "at": "81E9E8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initial motion setup.",
+      "notes": {
+        "81E9EA": "A nonzero latch goes directly to motion.",
+        "81E9F0": "Reset both rates.",
+        "81E9F8": "Gravity 55. No pose advance, submission or contact."
+      }
+    },
+    {
+      "at": "81E9FD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initial motion.",
+      "notes": {
+        "81EA01": "Previous ceiling bit skips movement.",
+        "81EA03": "Subtract the unsigned gravity byte from the signed upward word and integrate.",
+        "81EA07": "Present even on the ordinary zero-seed transition.",
+        "81EA0D": "Nonnegative high byte reaches a separate contact path.",
+        "81EA11": "Fall on later visits. Y has moved down 55 subpixels on the normal path.",
+        "81EA13": "Clear the stored rate before exit."
+      }
+    },
+    {
+      "at": "81EA18",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate nonnegative-rate case.",
+      "notes": {
+        "81EA18": "Terrain first.",
+        "81EA21": "Effective HP zero skips contact.",
+        "81EA28": "Word X selects the player, carry reports inclusive contact.",
+        "81EA2E": "No pose advancement on this miss.",
+        "81EA32": "Switch to acquisition.",
+        "81EA39": "Enter the handler immediately, without an intervening slot visit."
+      }
+    },
+    {
+      "at": "81EA3C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate motion miss.",
+      "notes": {
+        "81EA3C": "Return directly."
+      }
+    },
+    {
+      "at": "81EA3D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fall and tentative landing.",
+      "notes": {
+        "81EA41": "Previous floor bit decides the transition.",
+        "81EA43": "If grounded, zero the terrain mode and select phase four.",
+        "81EA49": "Always integrate, even after selecting support.",
+        "81EA51": "Test the sign of rate minus $FB00. N set selects -1280.",
+        "81EA59": "The cap applies to stored speed after integration."
+      }
+    },
+    {
+      "at": "81EA5D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Falling contact.",
+      "notes": {
+        "81EA5D": "Submission precedes collision correction.",
+        "81EA61": "Probe terrain. The next phase sees the floor flags.",
+        "81EA6A": "Effective HP zero can still advance the pose.",
+        "81EA71": "Word X = $0BA8. SEP does not alter the contact result in C.",
+        "81EA77": "A miss advances the pose.",
+        "81EA7B": "Override the tentative support phase if necessary.",
+        "81EA82": "Jump directly into x1-life-cycle's acquisition handler."
+      }
+    },
+    {
+      "at": "81EA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No live overlap while falling.",
+      "notes": {
+        "81EA85": "Advance before returning."
+      }
+    },
+    {
+      "at": "81EA8A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Support. The successful branch continues in x1-life-cycle at $81:EA9D.",
+      "notes": {
+        "81EA8A": "Now terrain precedes presentation.",
+        "81EA92": "A stable floor continues to submission and the same-visit acquisition test.",
+        "81EA96": "Loss of support switches to falling without probing the player.",
+        "81EA98": "Clear vertical velocity."
+      }
+    },
+    {
+      "at": "81EAC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Supported miss, either masked HP zero or carry clear.",
+      "notes": {
+        "81EAC1": "Advance the pose only on the miss route."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $38 at $AF:BEB4",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:BEB6. Initial duration 11, marker $00 and image $00.",
+      "refs": [
+        "81E9CC"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer routine, entered with JMP.",
+      "refs": [
+        "81E99A"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner phase.",
+      "refs": [
+        "81EA11",
+        "81EA32",
+        "81EA47",
+        "81EA7B",
+        "81EA96"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-shot motion latch, reused for acquisition.",
+      "refs": [
+        "81E9E8",
+        "81E9EC",
+        "81EA34",
+        "81EA7D"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player and resource attributes.",
+      "refs": [
+        "81E9B5"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Resource byte.",
+      "refs": [
+        "81E9A4"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "81E9F0"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate in subpixels.",
+      "refs": [
+        "81E9F2",
+        "81EA0B",
+        "81EA13",
+        "81EA4F",
+        "81EA59",
+        "81EA98"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes.",
+      "refs": [
+        "81E9F8",
+        "81E9FA"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision definition.",
+      "refs": [
+        "81E9BE"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Terrain bypass.",
+      "refs": [
+        "81E99E"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ceiling and floor flags.",
+      "refs": [
+        "81E9FD",
+        "81EA3D",
+        "81EA8E"
+      ]
+    },
+    {
+      "base": "D = current type-zero slot, $1628 in the probes",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Terrain mode.",
+      "refs": [
+        "81E9B7",
+        "81EA43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "81E9A6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Effective HP in low seven bits.",
+      "refs": [
+        "81EA1C",
+        "81EA65"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Shared acquisition marker.",
+      "refs": [
+        "81EA36",
+        "81EA7F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F34C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F393",
+      "use": "80D358",
+      "meaning": "Selector $0B."
+    },
+    {
+      "at": "80F394",
+      "width": 3,
+      "target": "81E982",
+      "use": "80F393",
+      "meaning": "Enter the handler with D unchanged."
+    },
+    {
+      "at": "81E9C3",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81E9C2",
+      "meaning": "Submit the initial center."
+    },
+    {
+      "at": "81E9CD",
+      "width": 3,
+      "target": "848F07",
+      "use": "81E9CC",
+      "meaning": "Group $38, selector zero, preserving old velocities until the next visit."
+    },
+    {
+      "at": "81EA04",
+      "width": 3,
+      "target": "828174",
+      "use": "81EA03",
+      "meaning": "Subtract the unsigned gravity byte from the signed upward word and integrate."
+    },
+    {
+      "at": "81EA08",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81EA07",
+      "meaning": "Present even on the ordinary zero-seed transition."
+    },
+    {
+      "at": "81EA19",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81EA18",
+      "meaning": "Terrain first."
+    },
+    {
+      "at": "81EA29",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81EA28",
+      "meaning": "Word X selects the player, carry reports inclusive contact."
+    },
+    {
+      "at": "81EA3A",
+      "width": 2,
+      "bank": "81",
+      "target": "81EAC6",
+      "use": "81EA39",
+      "meaning": "Enter the handler immediately, without an intervening slot visit."
+    },
+    {
+      "at": "81EA4A",
+      "width": 3,
+      "target": "828174",
+      "use": "81EA49",
+      "meaning": "Always integrate, even after selecting support."
+    },
+    {
+      "at": "81EA5E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81EA5D",
+      "meaning": "Submission precedes collision correction."
+    },
+    {
+      "at": "81EA62",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81EA61",
+      "meaning": "Probe terrain. The next phase sees the floor flags."
+    },
+    {
+      "at": "81EA72",
+      "width": 3,
+      "target": "849C0E",
+      "use": "81EA71",
+      "meaning": "Word X = $0BA8. SEP does not alter the contact result in C."
+    },
+    {
+      "at": "81EA83",
+      "width": 2,
+      "bank": "81",
+      "target": "81EAC6",
+      "use": "81EA82",
+      "meaning": "Jump directly into x1-life-cycle's acquisition handler."
+    },
+    {
+      "at": "81EA86",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81EA85",
+      "meaning": "Advance before returning."
+    },
+    {
+      "at": "81EA8B",
+      "width": 3,
+      "target": "81E0F9",
+      "use": "81EA8A",
+      "meaning": "Now terrain precedes presentation."
+    },
+    {
+      "at": "81EAC2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81EAC1",
+      "meaning": "Advance the pose only on the miss route."
+    },
+    {
+      "at": "81E9E0",
+      "width": 2,
+      "bank": "81",
+      "target": "81E9E8",
+      "use": "81E9DD",
+      "meaning": "Offset $00. Initial motion."
+    },
+    {
+      "at": "81E9E2",
+      "width": 2,
+      "bank": "81",
+      "target": "81EA3D",
+      "use": "81E9DD",
+      "meaning": "Offset $02. Fall."
+    },
+    {
+      "at": "81E9E4",
+      "width": 2,
+      "bank": "81",
+      "target": "81EA8A",
+      "use": "81E9DD",
+      "meaning": "Offset $04. Support."
+    },
+    {
+      "at": "81E9E6",
+      "width": 2,
+      "bank": "81",
+      "target": "81EAC6",
+      "use": "81E9DD",
+      "meaning": "Offset $06. Acquisition."
+    },
+    {
+      "at": "81E9BC",
+      "width": 2,
+      "bank": "86",
+      "target": "86DAA3",
+      "use": "81E9BB",
+      "meaning": "DBR-relative collision descriptor. Zero offsets, half extents 6 by 8."
+    },
+    {
+      "at": "AFA0A8",
+      "width": 3,
+      "target": "AFBEB4",
+      "use": "81E9CC",
+      "meaning": "Group $38. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Probe every heart placement against its original foreground. Phase four starts on visits 5, 5, 5, 8, 10, 5, 5 and 5 in stage order. The standing player still contacts at horizontal offset 12 and vertical offset +23 from the integer center. At capacity 31 the first increment on post-contact visit 84 reaches 32 and ends the two-point budget. At 32 the mask is still recorded on contact, with no hold.",
+    "HeartTank.OnThink models delayed clearing, the opening 55-subpixel move and the relative order of terrain and presentation. X2BusterControl.Intersects, reused by Item.CheckRecoveryContact, uses inclusive integer edges. NativeX1HeartTank schedules the first increment after 84 updates. Compare enabled profile, camera slot, actual player box and frozen-update order when testing the host.",
+    "These are foreground-only probes without moving geometry or other actors. The health transitions stop before the device-dependent restoration service. The parent code's use of a shared X2 collision helper does not establish native X2 or X3 heart behavior."
+  ]
+}

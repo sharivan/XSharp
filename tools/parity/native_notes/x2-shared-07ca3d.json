@@ -1,0 +1,307 @@
+{
+  "id": "x2-shared-07ca3d",
+  "title": "Bubble Crab simultaneous contact, death pose and water shutdown",
+  "game": "X2",
+  "summary": "Entry `$07:CA3D` at file offset `$03CA3D` in the unheadered image. X2 USA. Type three ID $1E, D at the body, DBR=$06, M8 X8, decimal clear. $07:C2EF resolves player contact before the weapon receiver. The zero test reads the raw player HP byte, so a fresh lethal contact leaving $80 can still admit a simultaneous lethal shot. The previously traced $07:C33F branch applies the hit direction, locks control, clears $1EAA and sets $7F:CD91 to $FF. $07:C360 selects the death pose and submits on the hit visit. Mode four restores attributes, advances the sprite and polls the shared machine. A negative +$33 takes the room completion branch before either update.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-shared-07c34d.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-09.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "tools/parity/test_x2_boss_victory.py"
+  ],
+  "gaps": [
+    "Seed event 155 at (3968,663), positive player HP, aligned buster and boss HP one. With +$39 zero the damage row is eight and the hit leaves HP $80. With +$39 one row five leaves $81. With no player overlap and raw $09FF=0, +$30 becomes one and the shot is ignored. With explicit overlap, player shape $A153 and contact power three, HP 16 becomes $8D and HP one becomes $80. Both increment +$38, leave +$30 clear, take the lethal hit, clear $1EAA and store the signed water stop. The player commands differ at $0A7B, respectively $8E and $8C. Which game-over path wins the subsequent race remains open.",
+    "With +$2F zero the first pose pointer +$14 is $E196, frame $19 and device list source $0E:ECD7 at t0. Set +$2F=1 to obtain $E21A and $0E:F04B instead. $11=$EF with +$3A=4 becomes $E5 on the next poll. With a living player and continuous admission the first shared visit is t1, task registration t62, first burst t63 and first $09/$80 request t64 when $09CC=t. Final palette restoration occurs at t582 and the positive stage signal at t644. The isolated stage-$0C terminal route sets the reload signal and bit two instead.",
+    "BubbleCrabControl runs TouchPlayer before ReceiveWeapon and selects pose 26 or 17 from airborne. BubbleCrab passes the defeat flag to priorWater.Advance. Preserve the distinction between the immediate window clear and the signed request consumed by the water controller on its own schedule. The engine host must be exercised separately on the simultaneous-contact case."
+  ],
+  "blocks": [
+    {
+      "at": "07C0A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body callback dispatch.",
+      "notes": {
+        "07C0A9": "Read the top-level byte offset.",
+        "07C0AB": "Dispatch through the current program bank. The lethal receiver stores offset four."
+      }
+    },
+    {
+      "at": "07C2EF",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select damage row, resolve player contact and test a weapon.",
+      "notes": {
+        "07C2EF": "Normal damage row eight.",
+        "07C2F1": "Read the hit-flash timer.",
+        "07C2F5": "A nonzero timer substitutes row five.",
+        "07C2F7": "Publish the row before contact.",
+        "07C2F9": "Run player or vehicle contact.",
+        "07C2FD": "Z skips the contact count.",
+        "07C2FF": "Count a reported overlap.",
+        "07C301": "Read raw player HP after contact.",
+        "07C304": "Even $80 is nonzero.",
+        "07C308": "A literal zero latches the body weapon inhibit.",
+        "07C30A": "Resolve the weapon and enter the separately traced $07:C310 hit path on success.",
+        "07C30E": "Z jumps to the ordinary flash and submit tail."
+      }
+    },
+    {
+      "at": "07C338",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary miss and surviving-hit tail.",
+      "notes": {
+        "07C338": "Refresh flash attributes and timer.",
+        "07C33B": "Submit the body through the ordinary queue."
+      }
+    },
+    {
+      "at": "07C360",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal tail after the window and water writes.",
+      "notes": {
+        "07C360": "Explicitly enforce byte A.",
+        "07C362": "Default pose $11.",
+        "07C366": "Zero +$2F retains the default.",
+        "07C368": "Nonzero uses pose $1A.",
+        "07C36B": "Reset the selected animation.",
+        "07C36F": "Submit immediately on the hit visit."
+      }
+    },
+    {
+      "at": "07CA3D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four polls the shared task until the status sign changes.",
+      "notes": {
+        "07CA3D": "Restore attribute bits before even the terminal test.",
+        "07CA3F": "Clear bits one through three.",
+        "07CA41": "Merge the saved attribute byte.",
+        "07CA47": "Negative +$33 skips both sprite and machine updates.",
+        "07CA49": "Advance the animation.",
+        "07CA4D": "Tail into the shared task. A new $FF takes effect on the next visit."
+      }
+    },
+    {
+      "at": "07CA51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire or take the existing rematch tail.",
+      "notes": {
+        "07CA51": "Test for stage $0C.",
+        "07CA55": "Z selects $07:CA63 with rematch mask $04.",
+        "07CA59": "Publish the ordinary stage-three completion byte.",
+        "07CA5C": "Advance the stage signal.",
+        "07CA5F": "Retire the body."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D at body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Defeat mode four.",
+      "refs": [
+        "07C0A9"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes restored on each callback.",
+      "refs": [
+        "07CA3D",
+        "07CA43"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row eight or five.",
+      "refs": [
+        "07C2F7"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne selector for the terminal pose.",
+      "refs": [
+        "07C364"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon inhibit set for literal zero player HP.",
+      "refs": [
+        "07C308"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Signed completion status.",
+      "refs": [
+        "07CA45"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Count of reported contacts.",
+      "refs": [
+        "07C2FF"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Flash timer selecting the alternate damage row.",
+      "refs": [
+        "07C2F1"
+      ]
+    },
+    {
+      "base": "D at body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Saved attribute bits.",
+      "refs": [
+        "07CA41"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Post-contact player HP including pending-hit sign.",
+      "refs": [
+        "07C301"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Stage completion signal.",
+      "refs": [
+        "07CA5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBD",
+      "size": 1,
+      "meaning": "Ordinary stage-three completion byte.",
+      "refs": [
+        "07CA59"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07C0B2",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA3D",
+      "use": "07C0AB",
+      "meaning": "Bubble Crab defeat callback at offset four."
+    },
+    {
+      "at": "07C2FA",
+      "width": 3,
+      "target": "08D752",
+      "use": "07C2F9",
+      "meaning": "Run player or vehicle contact."
+    },
+    {
+      "at": "07C30B",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07C30A",
+      "meaning": "Resolve the weapon and enter the separately traced $07:C310 hit path on success."
+    },
+    {
+      "at": "07C339",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA70",
+      "use": "07C338",
+      "meaning": "Refresh flash attributes and timer."
+    },
+    {
+      "at": "07C33C",
+      "width": 3,
+      "target": "00D859",
+      "use": "07C33B",
+      "meaning": "Submit the body through the ordinary queue."
+    },
+    {
+      "at": "07C36C",
+      "width": 3,
+      "target": "08C690",
+      "use": "07C36B",
+      "meaning": "Reset the selected animation."
+    },
+    {
+      "at": "07C370",
+      "width": 3,
+      "target": "00D859",
+      "use": "07C36F",
+      "meaning": "Submit immediately on the hit visit."
+    },
+    {
+      "at": "07CA4A",
+      "width": 3,
+      "target": "08C673",
+      "use": "07CA49",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "07CA4E",
+      "width": 3,
+      "target": "2ABFCB",
+      "use": "07CA4D",
+      "meaning": "Tail into the shared task. A new $FF takes effect on the next visit."
+    },
+    {
+      "at": "07CA52",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "07CA51",
+      "meaning": "Test for stage $0C."
+    },
+    {
+      "at": "07CA60",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "07CA5F",
+      "meaning": "Retire the body."
+    }
+  ]
+}

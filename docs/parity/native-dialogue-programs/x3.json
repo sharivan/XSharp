@@ -1,0 +1,4728 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "table": "39:C1BC",
+  "slots": [
+    "39:FDAD",
+    "39:E5C0",
+    "39:F27D",
+    "39:F28B",
+    "39:F2A2",
+    "39:F2B7",
+    "39:F2CC",
+    "39:F2DF",
+    "39:F2F5",
+    "39:F30C",
+    "39:F321",
+    "39:CBF4",
+    "39:CCD0",
+    "39:CDF8",
+    "39:CEE5",
+    "39:C8AF",
+    "39:C928",
+    "39:CA8F",
+    "39:EB07",
+    "39:EE3F",
+    "39:D902",
+    "39:DC7C",
+    "39:DCAD",
+    "39:DD92",
+    "39:FD44",
+    "39:C4DD",
+    "39:D41D",
+    "39:D511",
+    "39:F58C",
+    "39:F632",
+    "39:F8AE",
+    "39:F4DB",
+    "39:F336",
+    "39:FF6E",
+    "39:C66D",
+    "39:C6A3",
+    "39:F336",
+    "39:F344",
+    "39:F352",
+    "39:F360",
+    "39:F36E",
+    "39:F37C",
+    "39:F38A",
+    "39:F397",
+    "39:F4AA",
+    "39:C7BA",
+    "39:C7D6",
+    "39:C7F5",
+    "39:E2E0",
+    "39:E38D",
+    "39:FB07",
+    "39:FC00",
+    "39:E357",
+    "39:CB8C",
+    "39:D576",
+    "39:D5EE",
+    "39:CB2D",
+    "39:D682",
+    "39:D710",
+    "39:E460",
+    "39:E502",
+    "39:DA03",
+    "39:C2B0",
+    "39:C818",
+    "39:D069",
+    "39:D12E",
+    "39:D20B",
+    "39:D338",
+    "39:D779",
+    "39:D81E",
+    "39:D899",
+    "39:D946",
+    "39:DDD6",
+    "39:DE53",
+    "39:DF77",
+    "39:E002",
+    "39:E093",
+    "39:E15B",
+    "39:FC8E",
+    "39:FC8F",
+    "39:FD0E",
+    "39:C70C",
+    "39:E7C4",
+    "39:EA61",
+    "39:EB06",
+    "39:F3A4",
+    "39:F3B1",
+    "39:F3BE",
+    "39:F3CD",
+    "39:F3DC",
+    "39:F3EB",
+    "39:F3FA",
+    "39:F409",
+    "39:F418",
+    "39:F423",
+    "39:F42E",
+    "39:F439",
+    "39:F444",
+    "39:F451",
+    "39:F45E",
+    "39:F46B",
+    "39:F478",
+    "39:F485",
+    "39:F492",
+    "39:F49E",
+    "39:EE3F",
+    "39:EE7D",
+    "39:EEC0",
+    "39:EF00",
+    "39:EF40",
+    "39:EF7E",
+    "39:EFBE",
+    "39:EFFC",
+    "39:F038",
+    "39:F06B",
+    "39:F09F",
+    "39:F0E4",
+    "39:F11D",
+    "39:F157",
+    "39:F1C1",
+    "39:F1FC",
+    "39:F263"
+  ],
+  "programs": {
+    "39:C2B0": {
+      "fileOffset": "1CC2B0",
+      "length": 557,
+      "sha256": "3af3667670d64654ff17a6fde3c166666b9a9aa593aeb4621b01695364c076ab",
+      "end": "39:C4DC",
+      "glyphs": 465,
+      "attributes": 1,
+      "controls": {
+        "80": 43,
+        "82": 1,
+        "86": 11,
+        "87": 10,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 24,
+      "timing": {
+        "page": {
+          "wait": 3382,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 659,
+          "visibility": []
+        },
+        "start": {
+          "wait": 254,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        62
+      ]
+    },
+    "39:C4DD": {
+      "fileOffset": "1CC4DD",
+      "length": 400,
+      "sha256": "8900d11ef33b57b4f8ad8f82a156931a5b602e23f4c060ad0805f4cf340b7f68",
+      "end": "39:C66C",
+      "glyphs": 332,
+      "attributes": 1,
+      "controls": {
+        "80": 31,
+        "82": 1,
+        "86": 8,
+        "87": 6,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 18,
+      "timing": {
+        "page": {
+          "wait": 2236,
+          "visibility": [
+            758
+          ]
+        },
+        "advance": {
+          "wait": 472,
+          "visibility": [
+            163
+          ]
+        },
+        "start": {
+          "wait": 183,
+          "visibility": [
+            65
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        25
+      ]
+    },
+    "39:C66D": {
+      "fileOffset": "1CC66D",
+      "length": 54,
+      "sha256": "75151dd5c2a4cfd3ea9f8bea9b600b6fff4ae5c20eee27d0fb145bf18d012dde",
+      "end": "39:C6A2",
+      "glyphs": 37,
+      "attributes": 1,
+      "controls": {
+        "80": 4,
+        "82": 1,
+        "86": 1,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 6,
+      "timing": {
+        "page": {
+          "wait": 476,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 61,
+          "visibility": []
+        },
+        "start": {
+          "wait": 29,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        34
+      ]
+    },
+    "39:C6A3": {
+      "fileOffset": "1CC6A3",
+      "length": 105,
+      "sha256": "438fc41eb2080944761f9f295a7e0182774b090b77a947c96a447852fab8babd",
+      "end": "39:C70B",
+      "glyphs": 82,
+      "attributes": 1,
+      "controls": {
+        "80": 8,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 625,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 123,
+          "visibility": []
+        },
+        "start": {
+          "wait": 52,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        35
+      ]
+    },
+    "39:C70C": {
+      "fileOffset": "1CC70C",
+      "length": 174,
+      "sha256": "54af09f73858045fece4f1118001e8020b2d061b46c77eefbb7b6b4ec847a595",
+      "end": "39:C7B9",
+      "glyphs": 137,
+      "attributes": 1,
+      "controls": {
+        "80": 12,
+        "82": 1,
+        "86": 3,
+        "87": 6,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 12,
+      "timing": {
+        "page": {
+          "wait": 1378,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 199,
+          "visibility": []
+        },
+        "start": {
+          "wait": 81,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        81
+      ]
+    },
+    "39:C7BA": {
+      "fileOffset": "1CC7BA",
+      "length": 28,
+      "sha256": "156c1fcd89223261db644bbe8b23267113dceda8643fb933647e8e69486daf08",
+      "end": "39:C7D5",
+      "glyphs": 15,
+      "attributes": 1,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 151,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 16,
+          "visibility": []
+        },
+        "start": {
+          "wait": 3,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        45
+      ]
+    },
+    "39:C7D6": {
+      "fileOffset": "1CC7D6",
+      "length": 31,
+      "sha256": "5d186990b62b5429c5d58cb512efda800514652e507a7c7c9072ff17376c2cbf",
+      "end": "39:C7F4",
+      "glyphs": 18,
+      "attributes": 1,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 181,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 19,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        46
+      ]
+    },
+    "39:C7F5": {
+      "fileOffset": "1CC7F5",
+      "length": 35,
+      "sha256": "6771e8c8c703915cab6b7fb9614b265989a10212cd5f9b35e98c5c5707187a23",
+      "end": "39:C817",
+      "glyphs": 20,
+      "attributes": 1,
+      "controls": {
+        "80": 8,
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 201,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 21,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        47
+      ]
+    },
+    "39:C818": {
+      "fileOffset": "1CC818",
+      "length": 151,
+      "sha256": "dad0948baa6b35e5246c6ad09cc8aff69eb5a1ab96a225f25450f7e66168c444",
+      "end": "39:C8AE",
+      "glyphs": 107,
+      "attributes": 2,
+      "controls": {
+        "80": 17,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 598,
+          "visibility": [
+            1,
+            552
+          ]
+        },
+        "advance": {
+          "wait": 187,
+          "visibility": [
+            1,
+            171
+          ]
+        },
+        "start": {
+          "wait": 95,
+          "visibility": [
+            1,
+            79
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        63
+      ]
+    },
+    "39:C8AF": {
+      "fileOffset": "1CC8AF",
+      "length": 121,
+      "sha256": "40fde61323943cafccd63111c69ed007dd9f8bc716600fe0c4ec6bbe3db354dc",
+      "end": "39:C927",
+      "glyphs": 85,
+      "attributes": 2,
+      "controls": {
+        "80": 14,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 465,
+          "visibility": [
+            1,
+            271
+          ]
+        },
+        "advance": {
+          "wait": 150,
+          "visibility": [
+            1,
+            85
+          ]
+        },
+        "start": {
+          "wait": 77,
+          "visibility": [
+            1,
+            40
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        15
+      ]
+    },
+    "39:C928": {
+      "fileOffset": "1CC928",
+      "length": 359,
+      "sha256": "5ec2323cf7ecdf68170188d0e0c3bb186b2199b31f51a956140b765791d2bf7d",
+      "end": "39:CA8E",
+      "glyphs": 278,
+      "attributes": 3,
+      "controls": {
+        "80": 41,
+        "81": 5,
+        "82": 1,
+        "86": 5,
+        "87": 5,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 16,
+      "timing": {
+        "page": {
+          "wait": 1445,
+          "visibility": [
+            1,
+            279,
+            894
+          ]
+        },
+        "advance": {
+          "wait": 461,
+          "visibility": [
+            1,
+            87,
+            285
+          ]
+        },
+        "start": {
+          "wait": 219,
+          "visibility": [
+            1,
+            40,
+            134
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        16
+      ]
+    },
+    "39:CA8F": {
+      "fileOffset": "1CCA8F",
+      "length": 158,
+      "sha256": "3ecd060e6e528da40e13b6279a1de79fb03bbde953dd28d4f00bc666edf42ccf",
+      "end": "39:CB2C",
+      "glyphs": 116,
+      "attributes": 2,
+      "controls": {
+        "80": 20,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 613,
+          "visibility": [
+            1,
+            535
+          ]
+        },
+        "advance": {
+          "wait": 205,
+          "visibility": [
+            1,
+            157
+          ]
+        },
+        "start": {
+          "wait": 104,
+          "visibility": [
+            1,
+            56
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        17
+      ]
+    },
+    "39:CB2D": {
+      "fileOffset": "1CCB2D",
+      "length": 95,
+      "sha256": "82779e873cd3a8ce646d5375ecdca75f66a94e92b3069603077b1dcdd2f539ae",
+      "end": "39:CB8B",
+      "glyphs": 64,
+      "attributes": 1,
+      "controls": {
+        "80": 14,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 379,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 127,
+          "visibility": []
+        },
+        "start": {
+          "wait": 71,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        56
+      ]
+    },
+    "39:CB8C": {
+      "fileOffset": "1CCB8C",
+      "length": 104,
+      "sha256": "fb05b4830f51335abb3f077a387c23c656eaa41cd5950c5a17234c797c782a1b",
+      "end": "39:CBF3",
+      "glyphs": 75,
+      "attributes": 1,
+      "controls": {
+        "80": 12,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 415,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 130,
+          "visibility": []
+        },
+        "start": {
+          "wait": 65,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        53
+      ]
+    },
+    "39:CBF4": {
+      "fileOffset": "1CCBF4",
+      "length": 220,
+      "sha256": "d78d1733670063699aef8de4b70afe0c1f2259b6ba45fa4b5a258b1d0e5206fd",
+      "end": "39:CCCF",
+      "glyphs": 170,
+      "attributes": 1,
+      "controls": {
+        "80": 27,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 889,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 289,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 141,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        11
+      ]
+    },
+    "39:CCD0": {
+      "fileOffset": "1CCCD0",
+      "length": 296,
+      "sha256": "72a06b170aa248552c7dcd93625ca98dfa4a52f1f7d585ccda728c72396179ef",
+      "end": "39:CDF7",
+      "glyphs": 232,
+      "attributes": 1,
+      "controls": {
+        "80": 36,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 1206,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 390,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 188,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        12
+      ]
+    },
+    "39:CDF8": {
+      "fileOffset": "1CCDF8",
+      "length": 237,
+      "sha256": "5e1a41853d98e872fed28d69a3c4ecaaa9a57044433bab91dc39470fe3974db4",
+      "end": "39:CEE4",
+      "glyphs": 177,
+      "attributes": 1,
+      "controls": {
+        "80": 32,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 970,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 319,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 165,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        13
+      ]
+    },
+    "39:CEE5": {
+      "fileOffset": "1CCEE5",
+      "length": 388,
+      "sha256": "cc786849f2c197955f2ea322e2730ded42ba102d1b011782a5a9baa8f169aba6",
+      "end": "39:D068",
+      "glyphs": 302,
+      "attributes": 1,
+      "controls": {
+        "80": 48,
+        "81": 6,
+        "82": 1,
+        "86": 6,
+        "87": 6,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 15,
+      "timing": {
+        "page": {
+          "wait": 1600,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 514,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 253,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        14
+      ]
+    },
+    "39:D069": {
+      "fileOffset": "1CD069",
+      "length": 197,
+      "sha256": "45f1b35867d8af30d477ac66131f363571c52c01ad0c57c099055577604835e1",
+      "end": "39:D12D",
+      "glyphs": 149,
+      "attributes": 1,
+      "controls": {
+        "80": 25,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 797,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 260,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 131,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        64
+      ]
+    },
+    "39:D12E": {
+      "fileOffset": "1CD12E",
+      "length": 221,
+      "sha256": "5f9ed15b2221ddcf8f6598a9a62dc494c54e25989be90308c99b0294897032a6",
+      "end": "39:D20A",
+      "glyphs": 171,
+      "attributes": 1,
+      "controls": {
+        "80": 27,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 893,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 290,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 142,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        65
+      ]
+    },
+    "39:D20B": {
+      "fileOffset": "1CD20B",
+      "length": 301,
+      "sha256": "c3b353dd3a3f832aa7d6a103349c690c197033cbb6afa0a2a703d78643350bfe",
+      "end": "39:D337",
+      "glyphs": 235,
+      "attributes": 1,
+      "controls": {
+        "80": 38,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 1226,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 401,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 197,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        66
+      ]
+    },
+    "39:D338": {
+      "fileOffset": "1CD338",
+      "length": 229,
+      "sha256": "fbf5473682c59a8c8ac2d87ad2013cabf18d607b18ac9cdd59d04159d6f545c5",
+      "end": "39:D41C",
+      "glyphs": 171,
+      "attributes": 1,
+      "controls": {
+        "80": 30,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 938,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 305,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 157,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        67
+      ]
+    },
+    "39:D41D": {
+      "fileOffset": "1CD41D",
+      "length": 244,
+      "sha256": "f8c801345901bcf9d931a498f8e074f924c8c98c751d4a45b6314e76be0b8991",
+      "end": "39:D510",
+      "glyphs": 179,
+      "attributes": 3,
+      "controls": {
+        "80": 32,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 13,
+      "timing": {
+        "page": {
+          "wait": 949,
+          "visibility": [
+            1,
+            203,
+            481
+          ]
+        },
+        "advance": {
+          "wait": 322,
+          "visibility": [
+            1,
+            68,
+            160
+          ]
+        },
+        "start": {
+          "wait": 167,
+          "visibility": [
+            1,
+            38,
+            85
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        26
+      ]
+    },
+    "39:D511": {
+      "fileOffset": "1CD511",
+      "length": 101,
+      "sha256": "841292b324edb9f9300f01f05d129c68ba2d0a78377be1f235c35475699e44a2",
+      "end": "39:D575",
+      "glyphs": 74,
+      "attributes": 1,
+      "controls": {
+        "80": 10,
+        "82": 1,
+        "87": 2,
+        "88": 4,
+        "89": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 1263,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 77,
+          "visibility": []
+        },
+        "start": {
+          "wait": 13,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        27
+      ]
+    },
+    "39:D576": {
+      "fileOffset": "1CD576",
+      "length": 120,
+      "sha256": "a0a08a48cce1e7f39c427bd36babd984c46d05ad5de190fed121b84adc1d06b1",
+      "end": "39:D5ED",
+      "glyphs": 85,
+      "attributes": 1,
+      "controls": {
+        "80": 16,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 387,
+          "visibility": [
+            333
+          ]
+        },
+        "advance": {
+          "wait": 157,
+          "visibility": [
+            133
+          ]
+        },
+        "start": {
+          "wait": 84,
+          "visibility": [
+            60
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        54
+      ]
+    },
+    "39:D5EE": {
+      "fileOffset": "1CD5EE",
+      "length": 148,
+      "sha256": "adccf7bb334e23bcddc4b2abea136961ac6d9ecf8a6502d711aa7a18e68bff35",
+      "end": "39:D681",
+      "glyphs": 111,
+      "attributes": 1,
+      "controls": {
+        "80": 18,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 584,
+          "visibility": [
+            522
+          ]
+        },
+        "advance": {
+          "wait": 191,
+          "visibility": [
+            159
+          ]
+        },
+        "start": {
+          "wait": 94,
+          "visibility": [
+            62
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        55
+      ]
+    },
+    "39:D682": {
+      "fileOffset": "1CD682",
+      "length": 142,
+      "sha256": "a6a5a0580e6ed2d3d11810007d1d86d759763090fe13442e473089581c8656e4",
+      "end": "39:D70F",
+      "glyphs": 107,
+      "attributes": 1,
+      "controls": {
+        "80": 16,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 988,
+          "visibility": [
+            926
+          ]
+        },
+        "advance": {
+          "wait": 179,
+          "visibility": [
+            147
+          ]
+        },
+        "start": {
+          "wait": 87,
+          "visibility": [
+            55
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        57
+      ]
+    },
+    "39:D710": {
+      "fileOffset": "1CD710",
+      "length": 105,
+      "sha256": "dd42a243260fed551475f226d6560c105e8d94e6eb02b89e806888f5f6367f4c",
+      "end": "39:D778",
+      "glyphs": 72,
+      "attributes": 1,
+      "controls": {
+        "80": 14,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 420,
+          "visibility": [
+            350
+          ]
+        },
+        "advance": {
+          "wait": 144,
+          "visibility": [
+            104
+          ]
+        },
+        "start": {
+          "wait": 82,
+          "visibility": [
+            42
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        58
+      ]
+    },
+    "39:D779": {
+      "fileOffset": "1CD779",
+      "length": 165,
+      "sha256": "db844c84368ed4c298bca91225dc8f198eee6b2bafdbc4394cd0ade5db21b865",
+      "end": "39:D81D",
+      "glyphs": 129,
+      "attributes": 1,
+      "controls": {
+        "80": 18,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 656,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 209,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 97,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        68
+      ]
+    },
+    "39:D81E": {
+      "fileOffset": "1CD81E",
+      "length": 123,
+      "sha256": "c93ffc3f2eb466f5d71b0d5ab8223c01011fbff8be6e78289ae215000ed45bfd",
+      "end": "39:D898",
+      "glyphs": 91,
+      "attributes": 1,
+      "controls": {
+        "80": 14,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 488,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 155,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 76,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        69
+      ]
+    },
+    "39:D899": {
+      "fileOffset": "1CD899",
+      "length": 105,
+      "sha256": "edc4b8aa3dfa7fc683fed1198bee955506a654e5cbd61bc6b8e23067ec7a8052",
+      "end": "39:D901",
+      "glyphs": 73,
+      "attributes": 1,
+      "controls": {
+        "80": 14,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 416,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 137,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 74,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        70
+      ]
+    },
+    "39:D902": {
+      "fileOffset": "1CD902",
+      "length": 68,
+      "sha256": "4cd64c1e85599e110ae506c527d4c16928a737dc1d24b8d268bbcc6865907c07",
+      "end": "39:D945",
+      "glyphs": 48,
+      "attributes": 1,
+      "controls": {
+        "80": 7,
+        "81": 1,
+        "82": 1,
+        "86": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 255,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 81,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 39,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        20
+      ]
+    },
+    "39:D946": {
+      "fileOffset": "1CD946",
+      "length": 189,
+      "sha256": "e1c6deba78c0d77be392dfe685d8371b2ceb8df89ee117f4f50c25d983bceeda",
+      "end": "39:DA02",
+      "glyphs": 137,
+      "attributes": 1,
+      "controls": {
+        "80": 25,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 4,
+        "88": 2,
+        "89": 1,
+        "8A": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 780,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 249,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 131,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        71
+      ]
+    },
+    "39:DA03": {
+      "fileOffset": "1CDA03",
+      "length": 633,
+      "sha256": "0d43f43b4737d0f48d59ca78b5724f5f873a84bfd7a430db5ed19043a26cfeef",
+      "end": "39:DC7B",
+      "glyphs": 474,
+      "attributes": 5,
+      "controls": {
+        "80": 83,
+        "81": 11,
+        "82": 1,
+        "86": 11,
+        "87": 11,
+        "88": 1,
+        "89": 1,
+        "8B": 5
+      },
+      "operands": 30,
+      "timing": {
+        "page": {
+          "wait": 2597,
+          "visibility": [
+            1,
+            183,
+            1429,
+            1583,
+            2475
+          ]
+        },
+        "advance": {
+          "wait": 845,
+          "visibility": [
+            1,
+            63,
+            466,
+            515,
+            804
+          ]
+        },
+        "start": {
+          "wait": 436,
+          "visibility": [
+            1,
+            37,
+            241,
+            269,
+            409
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        61
+      ]
+    },
+    "39:DC7C": {
+      "fileOffset": "1CDC7C",
+      "length": 49,
+      "sha256": "7f7912818c08fdb5e06b80304657ece188247a466042900eb6b5f950c546fe60",
+      "end": "39:DCAC",
+      "glyphs": 28,
+      "attributes": 1,
+      "controls": {
+        "80": 7,
+        "81": 1,
+        "82": 1,
+        "86": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 6,
+      "timing": {
+        "page": {
+          "wait": 175,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 61,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 37,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        21
+      ]
+    },
+    "39:DCAD": {
+      "fileOffset": "1CDCAD",
+      "length": 229,
+      "sha256": "91a20524337a74e260c5d68efc70f22007f7c942792354568e1b4d951b4d7f89",
+      "end": "39:DD91",
+      "glyphs": 167,
+      "attributes": 2,
+      "controls": {
+        "80": 30,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 13,
+      "timing": {
+        "page": {
+          "wait": 923,
+          "visibility": [
+            1,
+            769
+          ]
+        },
+        "advance": {
+          "wait": 302,
+          "visibility": [
+            1,
+            253
+          ]
+        },
+        "start": {
+          "wait": 158,
+          "visibility": [
+            1,
+            130
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        22
+      ]
+    },
+    "39:DD92": {
+      "fileOffset": "1CDD92",
+      "length": 68,
+      "sha256": "7600bb247fc74681c1067b3bf21190f64bbe73294084dad7a1759fc16a706d2c",
+      "end": "39:DDD5",
+      "glyphs": 45,
+      "attributes": 1,
+      "controls": {
+        "80": 9,
+        "81": 1,
+        "82": 1,
+        "86": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 6,
+      "timing": {
+        "page": {
+          "wait": 251,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 86,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 47,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        23
+      ]
+    },
+    "39:DDD6": {
+      "fileOffset": "1CDDD6",
+      "length": 125,
+      "sha256": "f3ec7f56945cce20556d139b3d22b8a665a5250a089afd10712a8b6600bee55a",
+      "end": "39:DE52",
+      "glyphs": 90,
+      "attributes": 1,
+      "controls": {
+        "80": 16,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 492,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 162,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 84,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        72
+      ]
+    },
+    "39:DE53": {
+      "fileOffset": "1CDE53",
+      "length": 292,
+      "sha256": "80a2065087343e872ee859a0898a599c127e3b64d5363c1e607f1485e9e12800",
+      "end": "39:DF76",
+      "glyphs": 219,
+      "attributes": 3,
+      "controls": {
+        "80": 38,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 14,
+      "timing": {
+        "page": {
+          "wait": 1164,
+          "visibility": [
+            1,
+            664,
+            890
+          ]
+        },
+        "advance": {
+          "wait": 387,
+          "visibility": [
+            1,
+            223,
+            296
+          ]
+        },
+        "start": {
+          "wait": 198,
+          "visibility": [
+            1,
+            113,
+            151
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        73
+      ]
+    },
+    "39:DF77": {
+      "fileOffset": "1CDF77",
+      "length": 139,
+      "sha256": "6ed7b3caa735ba9ad9419a759eb08828e92c5f24beb5de2785d6f9264f1dd9d5",
+      "end": "39:E001",
+      "glyphs": 104,
+      "attributes": 1,
+      "controls": {
+        "80": 18,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 555,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 183,
+          "visibility": []
+        },
+        "start": {
+          "wait": 93,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        74
+      ]
+    },
+    "39:E002": {
+      "fileOffset": "1CE002",
+      "length": 145,
+      "sha256": "835fd66fb2c308ae844b35108ac79bbed7b091dc88b4d7e2da008c993644bfac",
+      "end": "39:E092",
+      "glyphs": 102,
+      "attributes": 1,
+      "controls": {
+        "80": 19,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 10,
+      "timing": {
+        "page": {
+          "wait": 585,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 189,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 101,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        75
+      ]
+    },
+    "39:E093": {
+      "fileOffset": "1CE093",
+      "length": 200,
+      "sha256": "749721d59a3f2f9b9e9cc210e6e8ea8761b730596c802f5d225303600b57cfc4",
+      "end": "39:E15A",
+      "glyphs": 141,
+      "attributes": 3,
+      "controls": {
+        "80": 23,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 6
+      },
+      "operands": 15,
+      "timing": {
+        "page": {
+          "wait": 762,
+          "visibility": [
+            1,
+            135,
+            196,
+            446,
+            515,
+            701
+          ]
+        },
+        "advance": {
+          "wait": 249,
+          "visibility": [
+            1,
+            36,
+            67,
+            131,
+            170,
+            218
+          ]
+        },
+        "start": {
+          "wait": 127,
+          "visibility": [
+            1,
+            8,
+            39,
+            49,
+            88,
+            96
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        76
+      ]
+    },
+    "39:E15B": {
+      "fileOffset": "1CE15B",
+      "length": 389,
+      "sha256": "e7ba2ad16593d8fb961c46d712d2005560206a364bf41c5d957f330e6f95201e",
+      "end": "39:E2DF",
+      "glyphs": 289,
+      "attributes": 2,
+      "controls": {
+        "80": 53,
+        "81": 7,
+        "82": 1,
+        "86": 7,
+        "87": 7,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 19,
+      "timing": {
+        "page": {
+          "wait": 1602,
+          "visibility": [
+            1,
+            283
+          ]
+        },
+        "advance": {
+          "wait": 525,
+          "visibility": [
+            1,
+            100
+          ]
+        },
+        "start": {
+          "wait": 274,
+          "visibility": [
+            1,
+            56
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        77
+      ]
+    },
+    "39:E2E0": {
+      "fileOffset": "1CE2E0",
+      "length": 119,
+      "sha256": "7c67dbef139402b8291de70b543461fbb257f493fdd3b5d9b680b6fc45c39f99",
+      "end": "39:E356",
+      "glyphs": 84,
+      "attributes": 1,
+      "controls": {
+        "80": 16,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 2
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 438,
+          "visibility": [
+            1,
+            243
+          ]
+        },
+        "advance": {
+          "wait": 156,
+          "visibility": [
+            1,
+            84
+          ]
+        },
+        "start": {
+          "wait": 84,
+          "visibility": [
+            1,
+            47
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        48
+      ]
+    },
+    "39:E357": {
+      "fileOffset": "1CE357",
+      "length": 54,
+      "sha256": "3f6d2e19208059f71ce74bcaa39dce93642c362ed694eac795efa938e7489347",
+      "end": "39:E38C",
+      "glyphs": 33,
+      "attributes": 1,
+      "controls": {
+        "80": 7,
+        "81": 1,
+        "82": 1,
+        "86": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 6,
+      "timing": {
+        "page": {
+          "wait": 195,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 66,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 38,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        52
+      ]
+    },
+    "39:E38D": {
+      "fileOffset": "1CE38D",
+      "length": 211,
+      "sha256": "d75fc378e2376e3ff7321b572fcbf138feedc33a7948aedd38ae426c55eaa764",
+      "end": "39:E45F",
+      "glyphs": 166,
+      "attributes": 1,
+      "controls": {
+        "80": 25,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 803,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 275,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 131,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        49
+      ]
+    },
+    "39:E460": {
+      "fileOffset": "1CE460",
+      "length": 162,
+      "sha256": "8ee1c5c36c12d3e92400bd8a3e603fbba0b932718d47be3fcf4d25fdfca7576f",
+      "end": "39:E501",
+      "glyphs": 111,
+      "attributes": 3,
+      "controls": {
+        "80": 21,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 12,
+      "timing": {
+        "page": {
+          "wait": 631,
+          "visibility": [
+            1,
+            135,
+            313
+          ]
+        },
+        "advance": {
+          "wait": 208,
+          "visibility": [
+            1,
+            45,
+            106
+          ]
+        },
+        "start": {
+          "wait": 112,
+          "visibility": [
+            1,
+            28,
+            64
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        59
+      ]
+    },
+    "39:E502": {
+      "fileOffset": "1CE502",
+      "length": 190,
+      "sha256": "1019f87331596864bbdd47249873cbb90a27238cd0786aabdc13406d43e8e98b",
+      "end": "39:E5BF",
+      "glyphs": 137,
+      "attributes": 1,
+      "controls": {
+        "80": 20,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 14,
+      "timing": {
+        "page": {
+          "wait": 764,
+          "visibility": [
+            1,
+            344,
+            650
+          ]
+        },
+        "advance": {
+          "wait": 233,
+          "visibility": [
+            1,
+            107,
+            200
+          ]
+        },
+        "start": {
+          "wait": 115,
+          "visibility": [
+            1,
+            56,
+            96
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        60
+      ]
+    },
+    "39:E5C0": {
+      "fileOffset": "1CE5C0",
+      "length": 516,
+      "sha256": "7a1613febb8f5365f03364e1a773c3d607e779863102a36163cdf2cf1729565f",
+      "end": "39:E7C3",
+      "glyphs": 384,
+      "attributes": 4,
+      "controls": {
+        "80": 64,
+        "81": 10,
+        "82": 1,
+        "86": 10,
+        "87": 10,
+        "88": 1,
+        "89": 1,
+        "8B": 4
+      },
+      "operands": 27,
+      "timing": {
+        "page": {
+          "wait": 2127,
+          "visibility": [
+            1,
+            364,
+            1638,
+            1840
+          ]
+        },
+        "advance": {
+          "wait": 675,
+          "visibility": [
+            1,
+            118,
+            516,
+            583
+          ]
+        },
+        "start": {
+          "wait": 345,
+          "visibility": [
+            1,
+            65,
+            254,
+            291
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        1
+      ]
+    },
+    "39:E7C4": {
+      "fileOffset": "1CE7C4",
+      "length": 669,
+      "sha256": "0b5cf03a817a7ac95b5f15004a1a133608b9607c1b2e8b5790f62970be58fc67",
+      "end": "39:EA60",
+      "glyphs": 522,
+      "attributes": 1,
+      "controls": {
+        "80": 76,
+        "82": 1,
+        "86": 32,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 35,
+      "timing": {
+        "page": {
+          "wait": 369,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 369,
+          "visibility": []
+        },
+        "start": {
+          "wait": 369,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        82
+      ]
+    },
+    "39:EA61": {
+      "fileOffset": "1CEA61",
+      "length": 165,
+      "sha256": "32593994a4dd2ce084b8d920eae7adc4d101799265afc439f647cf57d68d87dc",
+      "end": "39:EB05",
+      "glyphs": 118,
+      "attributes": 1,
+      "controls": {
+        "80": 23,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 10,
+      "timing": {
+        "page": {
+          "wait": 665,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 221,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 119,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        83
+      ]
+    },
+    "39:EB06": {
+      "fileOffset": "1CEB06",
+      "length": 1,
+      "sha256": "a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce",
+      "end": "39:EB06",
+      "glyphs": 0,
+      "attributes": 0,
+      "controls": {
+        "82": 1
+      },
+      "operands": 0,
+      "timing": {
+        "page": {
+          "wait": 1,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 1,
+          "visibility": []
+        },
+        "start": {
+          "wait": 1,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        84
+      ]
+    },
+    "39:EB07": {
+      "fileOffset": "1CEB07",
+      "length": 824,
+      "sha256": "51de1725937ac9919b3dd10deec4c9d13036827103a5b74c9864cf88a7b4c29d",
+      "end": "39:EE3E",
+      "glyphs": 537,
+      "attributes": 5,
+      "controls": {
+        "80": 96,
+        "82": 1,
+        "83": 35,
+        "87": 28,
+        "88": 1,
+        "89": 14,
+        "8A": 13,
+        "8B": 1
+      },
+      "operands": 93,
+      "timing": {
+        "page": {
+          "wait": 5050,
+          "visibility": [
+            1,
+            403,
+            776,
+            1145,
+            1520,
+            1910,
+            2286,
+            2629,
+            2985,
+            3331,
+            3674,
+            4009,
+            4347,
+            4679
+          ]
+        },
+        "advance": {
+          "wait": 580,
+          "visibility": [
+            1,
+            28,
+            86,
+            140,
+            200,
+            275,
+            336,
+            364,
+            405,
+            436,
+            464,
+            484,
+            507,
+            524
+          ]
+        },
+        "start": {
+          "wait": 117,
+          "visibility": [
+            1,
+            7,
+            17,
+            27,
+            38,
+            50,
+            61,
+            68,
+            76,
+            83,
+            90,
+            96,
+            102,
+            107
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        18
+      ]
+    },
+    "39:EE3F": {
+      "fileOffset": "1CEE3F",
+      "length": 62,
+      "sha256": "02ec83a0702b4f314d1fee6c2015b93ed3666b0e72cdfdce2fa9b39608d7ea77",
+      "end": "39:EE7C",
+      "glyphs": 44,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 45,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 45,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        19,
+        105
+      ]
+    },
+    "39:EE7D": {
+      "fileOffset": "1CEE7D",
+      "length": 67,
+      "sha256": "2d310703a2cfc10f323a02d83c4b126cb76a5d307c27ead2f333d3724b6ddeac",
+      "end": "39:EEBF",
+      "glyphs": 48,
+      "attributes": 2,
+      "controls": {
+        "80": 7,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 49,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 49,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        106
+      ]
+    },
+    "39:EEC0": {
+      "fileOffset": "1CEEC0",
+      "length": 64,
+      "sha256": "d095bf1c21d28156fc86ebfa5857a7155da19451b09840e56cc76fd71b4a3262",
+      "end": "39:EEFF",
+      "glyphs": 46,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 47,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 47,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        107
+      ]
+    },
+    "39:EF00": {
+      "fileOffset": "1CEF00",
+      "length": 64,
+      "sha256": "8a71689f8dbdb73263f9bef5615f3ab3b4db2691d27cfada36dbec920b48da6b",
+      "end": "39:EF3F",
+      "glyphs": 46,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 47,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 47,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        108
+      ]
+    },
+    "39:EF40": {
+      "fileOffset": "1CEF40",
+      "length": 62,
+      "sha256": "2e0f05c808fe75625b5ae87daf0b848e4feab4f933f505615e49472a7e8c7690",
+      "end": "39:EF7D",
+      "glyphs": 44,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 45,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 45,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        109
+      ]
+    },
+    "39:EF7E": {
+      "fileOffset": "1CEF7E",
+      "length": 64,
+      "sha256": "5b9e47828b2db20edb078fa1d8886673df0a1cb2297febe06185d940355deaf0",
+      "end": "39:EFBD",
+      "glyphs": 46,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 47,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 47,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        110
+      ]
+    },
+    "39:EFBE": {
+      "fileOffset": "1CEFBE",
+      "length": 62,
+      "sha256": "2ca397ceb3485c4a1420b8a635fd775d941d56e4c83e986aab49283ca658f526",
+      "end": "39:EFFB",
+      "glyphs": 44,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 45,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 45,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        111
+      ]
+    },
+    "39:EFFC": {
+      "fileOffset": "1CEFFC",
+      "length": 60,
+      "sha256": "2bc4117778f682b2840488c1683196024e89fcb53e902375fd4911a91c49ab3d",
+      "end": "39:F037",
+      "glyphs": 42,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 43,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 43,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        112
+      ]
+    },
+    "39:F038": {
+      "fileOffset": "1CF038",
+      "length": 51,
+      "sha256": "9ebee3cf05d13e2d40bb13f5e2ed3fe1722f13d83e260077b3c0058f5e8800ba",
+      "end": "39:F06A",
+      "glyphs": 33,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 34,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 34,
+          "visibility": []
+        },
+        "start": {
+          "wait": 6,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        113
+      ]
+    },
+    "39:F06B": {
+      "fileOffset": "1CF06B",
+      "length": 52,
+      "sha256": "846c78d3575016dc09e402397b48baf0f88aa44e81ec89f96f520239cc7bdc12",
+      "end": "39:F09E",
+      "glyphs": 34,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 35,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 35,
+          "visibility": []
+        },
+        "start": {
+          "wait": 6,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        114
+      ]
+    },
+    "39:F09F": {
+      "fileOffset": "1CF09F",
+      "length": 69,
+      "sha256": "4b7ed4085e0ff3d00541a472d5562a4036e50cfce28e62030cde4ff1ac25cd37",
+      "end": "39:F0E3",
+      "glyphs": 51,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 52,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 52,
+          "visibility": []
+        },
+        "start": {
+          "wait": 8,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        115
+      ]
+    },
+    "39:F0E4": {
+      "fileOffset": "1CF0E4",
+      "length": 57,
+      "sha256": "09c24c5aed2e48208431e0c630f66062af1b5370022d37400e3d42a9ca02710f",
+      "end": "39:F11C",
+      "glyphs": 39,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 40,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 40,
+          "visibility": []
+        },
+        "start": {
+          "wait": 6,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        116
+      ]
+    },
+    "39:F11D": {
+      "fileOffset": "1CF11D",
+      "length": 58,
+      "sha256": "25faea91c4634375b9b851cce6764379140f9bc8a4d4acb3f49e226881ad163c",
+      "end": "39:F156",
+      "glyphs": 40,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 41,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 41,
+          "visibility": []
+        },
+        "start": {
+          "wait": 6,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        117
+      ]
+    },
+    "39:F157": {
+      "fileOffset": "1CF157",
+      "length": 106,
+      "sha256": "10a3f5939973909789ff38b5dde8c03c18998cd58456f739a02c2d5421974c1e",
+      "end": "39:F1C0",
+      "glyphs": 77,
+      "attributes": 4,
+      "controls": {
+        "80": 11,
+        "82": 1,
+        "83": 4,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 78,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 78,
+          "visibility": []
+        },
+        "start": {
+          "wait": 11,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        118
+      ]
+    },
+    "39:F1C1": {
+      "fileOffset": "1CF1C1",
+      "length": 59,
+      "sha256": "eb5ea1a2bcc230b5cccfd0d4c5b161c3b641e77ca7ce29b59626d29cbd31b4b4",
+      "end": "39:F1FB",
+      "glyphs": 41,
+      "attributes": 2,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 42,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 42,
+          "visibility": []
+        },
+        "start": {
+          "wait": 7,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        119
+      ]
+    },
+    "39:F1FC": {
+      "fileOffset": "1CF1FC",
+      "length": 103,
+      "sha256": "aa40776a751db94ba4c84fc98d3148cb6cc327a4b597aa33521a218f9bbd996c",
+      "end": "39:F262",
+      "glyphs": 72,
+      "attributes": 5,
+      "controls": {
+        "80": 10,
+        "82": 1,
+        "83": 5,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 73,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 73,
+          "visibility": []
+        },
+        "start": {
+          "wait": 10,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        120
+      ]
+    },
+    "39:F263": {
+      "fileOffset": "1CF263",
+      "length": 26,
+      "sha256": "c662294b1b46cc8329d22c9fd1cbf2fdaae730e3b8d02960ac007f20ee963cd5",
+      "end": "39:F27C",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "80": 8,
+        "82": 1,
+        "83": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 5,
+      "timing": {
+        "page": {
+          "wait": 264,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 3,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        121
+      ]
+    },
+    "39:F27D": {
+      "fileOffset": "1CF27D",
+      "length": 14,
+      "sha256": "0168fb0ab367378a26e76a0aeecb7f2007f0770da866fcdf6bde8bdf1d091ed2",
+      "end": "39:F28A",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 29,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        2
+      ]
+    },
+    "39:F28B": {
+      "fileOffset": "1CF28B",
+      "length": 23,
+      "sha256": "b6c311dc2c94ba569c30fdba592ca9d826a55e824ce355d22d8bddf367bf2a1e",
+      "end": "39:F2A1",
+      "glyphs": 14,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 88,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 16,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        3
+      ]
+    },
+    "39:F2A2": {
+      "fileOffset": "1CF2A2",
+      "length": 21,
+      "sha256": "cb6f0e306e9a5dbb57d6f7ff2f5518f50c29aabe581ab6711bc3bc49a7f91358",
+      "end": "39:F2B6",
+      "glyphs": 12,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 80,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 14,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        4
+      ]
+    },
+    "39:F2B7": {
+      "fileOffset": "1CF2B7",
+      "length": 21,
+      "sha256": "c6a15b33561f78ec89a008076d4683beba18aa5760cab0708a5940b53b0870db",
+      "end": "39:F2CB",
+      "glyphs": 12,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 80,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 14,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        5
+      ]
+    },
+    "39:F2CC": {
+      "fileOffset": "1CF2CC",
+      "length": 19,
+      "sha256": "7e6de13e160f1fe5530ebdee6d8575767f350cb330b8a5cc5a5bbf3cff3b95ad",
+      "end": "39:F2DE",
+      "glyphs": 10,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 72,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 12,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        6
+      ]
+    },
+    "39:F2DF": {
+      "fileOffset": "1CF2DF",
+      "length": 22,
+      "sha256": "62cf69d0108093929c039dadfff191aada8bfc7288c5961cf37e55ab24f5973f",
+      "end": "39:F2F4",
+      "glyphs": 13,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 84,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 15,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        7
+      ]
+    },
+    "39:F2F5": {
+      "fileOffset": "1CF2F5",
+      "length": 23,
+      "sha256": "65c46074e43446aec985058406d1da957c3be8f1c06246bd2d6f3ab6610ee124",
+      "end": "39:F30B",
+      "glyphs": 14,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 88,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 16,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        8
+      ]
+    },
+    "39:F30C": {
+      "fileOffset": "1CF30C",
+      "length": 21,
+      "sha256": "15db81078477ebf5e83b9a0bafb58d40e1221a841834ab5232ae0b52be563495",
+      "end": "39:F320",
+      "glyphs": 12,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 80,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 14,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        9
+      ]
+    },
+    "39:F321": {
+      "fileOffset": "1CF321",
+      "length": 21,
+      "sha256": "972b05725e0fa26f07d28cc5b3cf121e27415d449ab685a48e946f4756e76208",
+      "end": "39:F335",
+      "glyphs": 12,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 80,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 14,
+          "visibility": []
+        },
+        "start": {
+          "wait": 4,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        10
+      ]
+    },
+    "39:F336": {
+      "fileOffset": "1CF336",
+      "length": 14,
+      "sha256": "23d2a35c93c47e0af272b1da0f6dfe04f2d4751305d36635bd645e03d810a447",
+      "end": "39:F343",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        32,
+        36
+      ]
+    },
+    "39:F344": {
+      "fileOffset": "1CF344",
+      "length": 14,
+      "sha256": "56767066c27c2391b60e45ca88f04d04d24e19147d5436faa8ac6b7248f3019b",
+      "end": "39:F351",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        37
+      ]
+    },
+    "39:F352": {
+      "fileOffset": "1CF352",
+      "length": 14,
+      "sha256": "c0cb4519126599d7cc204347a08c6e1affcad5c034964cb63e42fd8f4cd5448c",
+      "end": "39:F35F",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        38
+      ]
+    },
+    "39:F360": {
+      "fileOffset": "1CF360",
+      "length": 14,
+      "sha256": "0befdc229008ef93505bbd4dac4b48688893b6bf9676dbb1d9f2531966b5906f",
+      "end": "39:F36D",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        39
+      ]
+    },
+    "39:F36E": {
+      "fileOffset": "1CF36E",
+      "length": 14,
+      "sha256": "505cef9c04a36fcd5476bb1584ffee7ddb126e56e438e72cd1a5465fe7d1df92",
+      "end": "39:F37B",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        40
+      ]
+    },
+    "39:F37C": {
+      "fileOffset": "1CF37C",
+      "length": 14,
+      "sha256": "82a88a3be4543282a7302cd4a3e504e3337370f3499e2cfb0f9c8c4ef7cd3dba",
+      "end": "39:F389",
+      "glyphs": 7,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 15,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 8,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        41
+      ]
+    },
+    "39:F38A": {
+      "fileOffset": "1CF38A",
+      "length": 13,
+      "sha256": "6213d23b4f0e7aa15e303230d4aab3db3fbd3b0388594aa77bd71eadde905186",
+      "end": "39:F396",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        42
+      ]
+    },
+    "39:F397": {
+      "fileOffset": "1CF397",
+      "length": 13,
+      "sha256": "5bfb87c8dba77e6cd8d103ef46824c2589d8eb3c826c10b0f5aff020852c4b82",
+      "end": "39:F3A3",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        43
+      ]
+    },
+    "39:F3A4": {
+      "fileOffset": "1CF3A4",
+      "length": 13,
+      "sha256": "1a136d98ceb582f2ad108b1edcbcdea0ee23fc0cecff3ab98c557bee532fd324",
+      "end": "39:F3B0",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        85
+      ]
+    },
+    "39:F3B1": {
+      "fileOffset": "1CF3B1",
+      "length": 13,
+      "sha256": "97306fa5502d19fce943230e9d7c0c1a51c99bd4ff43a0d6fc4db1e5d212c344",
+      "end": "39:F3BD",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        86
+      ]
+    },
+    "39:F3BE": {
+      "fileOffset": "1CF3BE",
+      "length": 15,
+      "sha256": "24d2608d1ad3dbbd27b2dfb779dedb522a8c79a7ca2708ec2959121a80afd39f",
+      "end": "39:F3CC",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        87
+      ]
+    },
+    "39:F3CD": {
+      "fileOffset": "1CF3CD",
+      "length": 15,
+      "sha256": "e392694c492ba1d0e8051431bca54d7d81a59cdf2daea96595a98914704428cd",
+      "end": "39:F3DB",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        88
+      ]
+    },
+    "39:F3DC": {
+      "fileOffset": "1CF3DC",
+      "length": 15,
+      "sha256": "69a8abc3aeb7d9c472e425c4a1e2a67d789242e1439b6bffbee875582eab4a1c",
+      "end": "39:F3EA",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        89
+      ]
+    },
+    "39:F3EB": {
+      "fileOffset": "1CF3EB",
+      "length": 15,
+      "sha256": "64220a9938b243c5d0aa462708323835e91ee64c9f215091c14b6d0d3002332e",
+      "end": "39:F3F9",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        90
+      ]
+    },
+    "39:F3FA": {
+      "fileOffset": "1CF3FA",
+      "length": 15,
+      "sha256": "5eac635ee7d51226bc4fbf803d8203a019dd900ad64f6234d25328b6200533b6",
+      "end": "39:F408",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        91
+      ]
+    },
+    "39:F409": {
+      "fileOffset": "1CF409",
+      "length": 15,
+      "sha256": "17f7534a4563d99c8b4035bf4bba04dee0dc36d9a77d8f6c4f48c18ab913fe5d",
+      "end": "39:F417",
+      "glyphs": 8,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 17,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 9,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        92
+      ]
+    },
+    "39:F418": {
+      "fileOffset": "1CF418",
+      "length": 11,
+      "sha256": "c4162d74602250cc4bc1519db2b355357a2cac033b3505faa44e5602a3642dbe",
+      "end": "39:F422",
+      "glyphs": 4,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 9,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 5,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        93
+      ]
+    },
+    "39:F423": {
+      "fileOffset": "1CF423",
+      "length": 11,
+      "sha256": "51db97932a627b2023967a3b77697da5a3bffd90bd52697d57d4c1b08eb5579b",
+      "end": "39:F42D",
+      "glyphs": 4,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 9,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 5,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        94
+      ]
+    },
+    "39:F42E": {
+      "fileOffset": "1CF42E",
+      "length": 11,
+      "sha256": "c0e6de664a54c2d3a8867e2434423a5bb2251720080adcca7428c8ef6dbbd3c2",
+      "end": "39:F438",
+      "glyphs": 4,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 9,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 5,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        95
+      ]
+    },
+    "39:F439": {
+      "fileOffset": "1CF439",
+      "length": 11,
+      "sha256": "32eaded759c83888599fee08a3f86bd31a98285922129e3983385f0aa3821577",
+      "end": "39:F443",
+      "glyphs": 4,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 9,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 5,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        96
+      ]
+    },
+    "39:F444": {
+      "fileOffset": "1CF444",
+      "length": 13,
+      "sha256": "06f135645ee48f8c602afd598344dfdff36e64566f6625e3c0114e8bc4ea9971",
+      "end": "39:F450",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        97
+      ]
+    },
+    "39:F451": {
+      "fileOffset": "1CF451",
+      "length": 13,
+      "sha256": "b99d9fd0b7dff44747182565e5fc8c4c1d26a792c778719ec8f89711300a0903",
+      "end": "39:F45D",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        98
+      ]
+    },
+    "39:F45E": {
+      "fileOffset": "1CF45E",
+      "length": 13,
+      "sha256": "8512f3b52fa99b553e35748611fb0e8104e5665cc28435b6609aa06dc7af3cd8",
+      "end": "39:F46A",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        99
+      ]
+    },
+    "39:F46B": {
+      "fileOffset": "1CF46B",
+      "length": 13,
+      "sha256": "d8722411f359307d4129e09259fdaa4c3e1192623f9bd0b2f5316f04912779d9",
+      "end": "39:F477",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        100
+      ]
+    },
+    "39:F478": {
+      "fileOffset": "1CF478",
+      "length": 13,
+      "sha256": "0ccec97f4d95ebbd08fac9511ae9f9d608e25d40e504823ac34af8e9278aa350",
+      "end": "39:F484",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        101
+      ]
+    },
+    "39:F485": {
+      "fileOffset": "1CF485",
+      "length": 13,
+      "sha256": "054f0368fdcffd32fea7f465b98937ccbfc23d00e65fe96cfd22affc58c484a3",
+      "end": "39:F491",
+      "glyphs": 6,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 13,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 7,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        102
+      ]
+    },
+    "39:F492": {
+      "fileOffset": "1CF492",
+      "length": 12,
+      "sha256": "43b73eff80b23c5d4a855a86715f06bff3b3b7cad638215ace2405111f273de0",
+      "end": "39:F49D",
+      "glyphs": 5,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 11,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 6,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        103
+      ]
+    },
+    "39:F49E": {
+      "fileOffset": "1CF49E",
+      "length": 12,
+      "sha256": "8e2d1c192cb465424a6f649b18f59bea1733c9a0633eca3e92b72a358c0da2b2",
+      "end": "39:F4A9",
+      "glyphs": 5,
+      "attributes": 1,
+      "controls": {
+        "82": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 3,
+      "timing": {
+        "page": {
+          "wait": 11,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 6,
+          "visibility": []
+        },
+        "start": {
+          "wait": 2,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        104
+      ]
+    },
+    "39:F4AA": {
+      "fileOffset": "1CF4AA",
+      "length": 49,
+      "sha256": "4148041dd925e21b2b3af0c63a0fd08d8c377e4341c51e1c4049bf9ce4c97555",
+      "end": "39:F4DA",
+      "glyphs": 34,
+      "attributes": 1,
+      "controls": {
+        "80": 6,
+        "82": 1,
+        "83": 1,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 4,
+      "timing": {
+        "page": {
+          "wait": 69,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 35,
+          "visibility": []
+        },
+        "start": {
+          "wait": 6,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        44
+      ]
+    },
+    "39:F4DB": {
+      "fileOffset": "1CF4DB",
+      "length": 177,
+      "sha256": "eba0e6acba36dd83b2751eb4c5c899abd360ed39fcb542d66329892c0fade431",
+      "end": "39:F58B",
+      "glyphs": 134,
+      "attributes": 1,
+      "controls": {
+        "80": 21,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 854,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 228,
+          "visibility": []
+        },
+        "start": {
+          "wait": 112,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        31
+      ]
+    },
+    "39:F58C": {
+      "fileOffset": "1CF58C",
+      "length": 166,
+      "sha256": "12b56525821548c974250b2991631b3184b11d1f1ba00fb92e888109d50e75e0",
+      "end": "39:F631",
+      "glyphs": 129,
+      "attributes": 1,
+      "controls": {
+        "80": 20,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 659,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 212,
+          "visibility": []
+        },
+        "start": {
+          "wait": 100,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        28
+      ]
+    },
+    "39:F632": {
+      "fileOffset": "1CF632",
+      "length": 636,
+      "sha256": "6b43b9cd00fd08894774c6f5864a93a3a27a991d603dd7a5a9dd9536e90b0e92",
+      "end": "39:F8AD",
+      "glyphs": 502,
+      "attributes": 3,
+      "controls": {
+        "80": 76,
+        "81": 9,
+        "82": 1,
+        "86": 9,
+        "87": 8,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 23,
+      "timing": {
+        "page": {
+          "wait": 2582,
+          "visibility": [
+            1,
+            1633,
+            1911
+          ]
+        },
+        "advance": {
+          "wait": 836,
+          "visibility": [
+            1,
+            526,
+            618
+          ]
+        },
+        "start": {
+          "wait": 401,
+          "visibility": [
+            1,
+            250,
+            297
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        29
+      ]
+    },
+    "39:F8AE": {
+      "fileOffset": "1CF8AE",
+      "length": 601,
+      "sha256": "6ef05487d5d4329319f1ae5580bfc9c53ce648dcb80b1ffbedb75e8d7e45e8b3",
+      "end": "39:FB06",
+      "glyphs": 441,
+      "attributes": 6,
+      "controls": {
+        "80": 81,
+        "81": 11,
+        "82": 1,
+        "86": 11,
+        "87": 11,
+        "88": 1,
+        "89": 1,
+        "8B": 6
+      },
+      "operands": 31,
+      "timing": {
+        "page": {
+          "wait": 2458,
+          "visibility": [
+            1,
+            307,
+            497,
+            1177,
+            1359,
+            2308
+          ]
+        },
+        "advance": {
+          "wait": 805,
+          "visibility": [
+            1,
+            100,
+            164,
+            382,
+            444,
+            757
+          ]
+        },
+        "start": {
+          "wait": 423,
+          "visibility": [
+            1,
+            49,
+            85,
+            196,
+            232,
+            396
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        30
+      ]
+    },
+    "39:FB07": {
+      "fileOffset": "1CFB07",
+      "length": 249,
+      "sha256": "58b52661a5bc4a7306a5af36f8e45646a939fe389a202b350f82491e80309312",
+      "end": "39:FBFF",
+      "glyphs": 192,
+      "attributes": 1,
+      "controls": {
+        "80": 30,
+        "81": 4,
+        "82": 1,
+        "86": 4,
+        "87": 4,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 11,
+      "timing": {
+        "page": {
+          "wait": 829,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 325,
+          "visibility": []
+        },
+        "start": {
+          "wait": 159,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        50
+      ]
+    },
+    "39:FC00": {
+      "fileOffset": "1CFC00",
+      "length": 142,
+      "sha256": "584cd3b43c76b41bec19e9dd3cad1d9112120e6d2fb03f38b104104d7fd51483",
+      "end": "39:FC8D",
+      "glyphs": 107,
+      "attributes": 1,
+      "controls": {
+        "80": 18,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 7,
+      "timing": {
+        "page": {
+          "wait": 460,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 186,
+          "visibility": []
+        },
+        "start": {
+          "wait": 93,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        51
+      ]
+    },
+    "39:FC8E": {
+      "fileOffset": "1CFC8E",
+      "length": 1,
+      "sha256": "a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce",
+      "end": "39:FC8E",
+      "glyphs": 0,
+      "attributes": 0,
+      "controls": {
+        "82": 1
+      },
+      "operands": 0,
+      "timing": {
+        "page": {
+          "wait": 1,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 1,
+          "visibility": []
+        },
+        "start": {
+          "wait": 1,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        78
+      ]
+    },
+    "39:FC8F": {
+      "fileOffset": "1CFC8F",
+      "length": 127,
+      "sha256": "cc0fa20597a87419e5d57202b69048c4536d33e5faa0f4f86c119cccd2554307",
+      "end": "39:FD0D",
+      "glyphs": 92,
+      "attributes": 1,
+      "controls": {
+        "80": 16,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 500,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 164,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 85,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        79
+      ]
+    },
+    "39:FD0E": {
+      "fileOffset": "1CFD0E",
+      "length": 54,
+      "sha256": "ac37b747b3a4426e724cdb75821e74bfd1880145176154743743e0f416520940",
+      "end": "39:FD43",
+      "glyphs": 33,
+      "attributes": 1,
+      "controls": {
+        "80": 7,
+        "81": 1,
+        "82": 1,
+        "86": 1,
+        "87": 1,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 6,
+      "timing": {
+        "page": {
+          "wait": 195,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 66,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 38,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        80
+      ]
+    },
+    "39:FD44": {
+      "fileOffset": "1CFD44",
+      "length": 105,
+      "sha256": "2e1bc61a5b65dd0029835bb4942762d09f336a07b71f7dfac66f915ebc6c80c7",
+      "end": "39:FDAC",
+      "glyphs": 74,
+      "attributes": 1,
+      "controls": {
+        "80": 12,
+        "81": 2,
+        "82": 1,
+        "86": 2,
+        "87": 2,
+        "88": 1,
+        "89": 1,
+        "8B": 1
+      },
+      "operands": 8,
+      "timing": {
+        "page": {
+          "wait": 412,
+          "visibility": [
+            1
+          ]
+        },
+        "advance": {
+          "wait": 130,
+          "visibility": [
+            1
+          ]
+        },
+        "start": {
+          "wait": 66,
+          "visibility": [
+            1
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        24
+      ]
+    },
+    "39:FDAD": {
+      "fileOffset": "1CFDAD",
+      "length": 449,
+      "sha256": "d1a40f88d66736bb76c48fcd3c02def4ec0f9d6a5bb9be2a29fea6119575a310",
+      "end": "39:FF6D",
+      "glyphs": 329,
+      "attributes": 3,
+      "controls": {
+        "80": 57,
+        "81": 10,
+        "82": 1,
+        "86": 10,
+        "87": 9,
+        "88": 1,
+        "89": 1,
+        "8B": 3
+      },
+      "operands": 25,
+      "timing": {
+        "page": {
+          "wait": 1855,
+          "visibility": [
+            1,
+            316,
+            1452
+          ]
+        },
+        "advance": {
+          "wait": 598,
+          "visibility": [
+            1,
+            100,
+            465
+          ]
+        },
+        "start": {
+          "wait": 314,
+          "visibility": [
+            1,
+            55,
+            241
+          ]
+        }
+      },
+      "capsuleSubset": false,
+      "selectors": [
+        0
+      ]
+    },
+    "39:FF6E": {
+      "fileOffset": "1CFF6E",
+      "length": 96,
+      "sha256": "fc0a7a25fcefab68d4d6d8ca078e5700741cad16276858304463436a6c02263e",
+      "end": "39:FFCD",
+      "glyphs": 61,
+      "attributes": 1,
+      "controls": {
+        "80": 13,
+        "81": 3,
+        "82": 1,
+        "86": 3,
+        "87": 3,
+        "88": 1,
+        "89": 1
+      },
+      "operands": 9,
+      "timing": {
+        "page": {
+          "wait": 412,
+          "visibility": []
+        },
+        "advance": {
+          "wait": 139,
+          "visibility": []
+        },
+        "start": {
+          "wait": 87,
+          "visibility": []
+        }
+      },
+      "capsuleSubset": true,
+      "selectors": [
+        33
+      ]
+    }
+  },
+  "spans": [
+    {
+      "address": "39:C1BC",
+      "length": 15890,
+      "sha256": "63efa5b373a0560c7be5d68d145bf586afda756762f4f328745dcf22a01c1b2c",
+      "fileOffset": "1CC1BC"
+    }
+  ]
+}

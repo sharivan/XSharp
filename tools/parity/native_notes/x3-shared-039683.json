@@ -1,0 +1,627 @@
+{
+  "id": "x3-shared-039683",
+  "game": "X3",
+  "title": "Idle, walking and stationary Ride Armor actions retain an asymmetric turn test",
+  "summary": "$03:9683 (headerless file offset $019683). For the fixed vehicle record D=$0CC8, DBR=$06, M8 X8, $03:93ED copies the two mapped input words before calling the mode table. Mode two eventually indexes actions by raw byte offset. The turn helper sets right facing on the first visit but returns Z based on its old value. This changes the action on a simultaneous movement and attack or jump edge. Model one is the Kangaroo in the mounted test.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a74d.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-shared-03a3b2.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "039403",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Mode dispatch.",
+      "notes": {
+        "039403": "Offset zero initializes the model. Offset two checks the camera before reaching action dispatch."
+      }
+    },
+    {
+      "at": "03941B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Initialize the fixed slot.",
+      "notes": {
+        "03941D": "Leave the action and step supplied by the caller intact.",
+        "039421": "Model zero through three selects $1E, $22, $3B or $3C.",
+        "039426": "Mirror the selector before any active pilot state.",
+        "039430": "Start with 32 HP.",
+        "039436": "Model three uses a different value for +$12."
+      }
+    },
+    {
+      "at": "03943C",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Frog override and common setup.",
+      "notes": {
+        "03943C": "Frog supplies two instead of four.",
+        "039444": "Clear the wet, flood and pending damage flags.",
+        "039448": "Reset charge.",
+        "039452": "Clear action timer.",
+        "039462": "Zero wet bit selects dry gravity $40.",
+        "03946A": "Set the descriptor address in bank $06, return in M8 X8."
+      }
+    },
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Normal action dispatch.",
+      "notes": {
+        "0394EA": "Use program bank $03 for the word table even though DBR=$06.",
+        "0394ED": "The action returns before recoil and terrain processing."
+      }
+    },
+    {
+      "at": "039683",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Idle entry.",
+      "notes": {
+        "039685": "Any nonzero step keeps the current script.",
+        "039689": "Only this entry clears +$4A.",
+        "03968D": "Seed +$34 with $0130 using separate byte stores.",
+        "039695": "Set pilot selector zero unless destruction is active. A survives for the next call.",
+        "039698": "Install selector zero. For model one, $3F:8066 points to $3F:D589 and the first relative word gives $D5BF."
+      }
+    },
+    {
+      "at": "03969C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shared charge and dismount order.",
+      "notes": {
+        "0396A0": "Flood prevents a ready drill from winning before dismount.",
+        "0396AA": "Ready phase four selects action $1A."
+      }
+    },
+    {
+      "at": "0396AD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Idle dismount.",
+      "notes": {
+        "0396AD": "Up with a jump edge selects dismount before the support test."
+      }
+    },
+    {
+      "at": "0396B7",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Idle support.",
+      "notes": {
+        "0396BB": "Test mask four on the union of the contacts.",
+        "0396C1": "Neither contact selects falling action $18."
+      }
+    },
+    {
+      "at": "0396C4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Idle directional gate.",
+      "notes": {
+        "0396C8": "Inhibition holds the current state.",
+        "0396CE": "Flood also suppresses a turn.",
+        "0396D3": "Z set includes a newly applied Right facing. A committed horizontal direction otherwise takes priority over jump and shot."
+      }
+    },
+    {
+      "at": "0396D8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Idle Jump.",
+      "notes": {
+        "0396D8": "Jump edge wins over Shot when the directional gate returned Z."
+      }
+    },
+    {
+      "at": "0396E1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Idle Shot.",
+      "notes": {
+        "0396E1": "The same edge byte remains in A. The model selector routes to melee or a gated pair."
+      }
+    },
+    {
+      "at": "0396E8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "No idle change.",
+      "notes": {
+        "0396E8": "RTS without advancing the vehicle script."
+      }
+    },
+    {
+      "at": "0396E9",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Walking entry.",
+      "notes": {
+        "0396EB": "Skip setup on later visits.",
+        "0396F1": "Retain +$4A while seeding the same $0130 magnitude.",
+        "0396F9": "Select pilot script one.",
+        "0396FC": "For model one selector one starts at $3F:D5C7 after initial script processing."
+      }
+    },
+    {
+      "at": "039700",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Walking precedence.",
+      "notes": {
+        "03970E": "Drill before dismount when allowed."
+      }
+    },
+    {
+      "at": "039711",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Walking dismount.",
+      "notes": {
+        "039711": "Otherwise test the dismount chord."
+      }
+    },
+    {
+      "at": "03971B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Walking support.",
+      "notes": {
+        "03971B": "Falling precedes any turn, attack or movement."
+      }
+    },
+    {
+      "at": "039728",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Walking directional gate.",
+      "notes": {
+        "03972C": "Either inhibition skips motion but still advances the walking script.",
+        "039737": "This gate also uses the old facing for Right. Z set immediately returns to action two."
+      }
+    },
+    {
+      "at": "03973E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Walking Jump.",
+      "notes": {
+        "03973E": "When the direction was accepted, jump precedes Shot."
+      }
+    },
+    {
+      "at": "039747",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Walking Shot.",
+      "notes": {
+        "039747": "Attack edge before movement."
+      }
+    },
+    {
+      "at": "03974E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Walk or advance in place.",
+      "notes": {
+        "03974E": "Choose signed speed by model and facing.",
+        "039751": "Integrate using the newly selected horizontal velocity.",
+        "039755": "The inhibited path rejoins here.",
+        "03975B": "Low two marker bits control the optional CPU command.",
+        "039762": "Send the nonzero value plus $31."
+      }
+    },
+    {
+      "at": "03A134",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Stationary action $28.",
+      "notes": {
+        "03A136": "A nonzero step returns immediately.",
+        "03A13C": "Use selector zero without changing speed or +$4A."
+      }
+    },
+    {
+      "at": "03A277",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Enter walking.",
+      "notes": {
+        "03A277": "Clear the old step first. Models zero, one and two select action four."
+      }
+    },
+    {
+      "at": "03A284",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Frog movement.",
+      "notes": {
+        "03A284": "Select its alternate action $1E."
+      }
+    },
+    {
+      "at": "03A289",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Enter jumping.",
+      "notes": {
+        "03A289": "The same split chooses action eight for non-Frog models."
+      }
+    },
+    {
+      "at": "03A296",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Frog jumping.",
+      "notes": {
+        "03A296": "Use action $22."
+      }
+    },
+    {
+      "at": "03A338",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Walking speed.",
+      "notes": {
+        "03A338": "Read the full word at +$4B but mask off flags. Non-Frog magnitude is 304 subpixels."
+      }
+    },
+    {
+      "at": "03A349",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Signed output.",
+      "notes": {
+        "03A349": "Frog magnitude 64 if reached.",
+        "03A34C": "Memory BIT with M16 copies bit six of +$33 to V.",
+        "03A350": "Left takes the two’s complement.",
+        "03A356": "Return in byte mode after clearing the high gravity byte."
+      }
+    },
+    {
+      "at": "03A389",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Left wins both directions.",
+      "notes": {
+        "03A391": "TRB tests old facing and clears it.",
+        "03A393": "INC forces A=$41, Z clear on both left cases."
+      }
+    },
+    {
+      "at": "03A395",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Right reports the previous facing.",
+      "notes": {
+        "03A397": "No horizontal direction returns Z set.",
+        "03A39B": "TSB sets the bit but leaves Z set if the actor had been facing left. There is no flag-changing instruction before RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte.",
+      "refs": [
+        "0394E8",
+        "039683",
+        "0396ED",
+        "03A134",
+        "03A281",
+        "03A293"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing mask $40. A word BIT at +$32 reads the same bit into V.",
+      "refs": [
+        "03A34C",
+        "03A391",
+        "03A39B"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Saved horizontal magnitude.",
+      "refs": [
+        "03968D",
+        "039691",
+        "0396F1",
+        "0396F5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Mapped held high byte, Left mask two and Right mask one.",
+      "refs": [
+        "03A389"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Mapped rising edges, Jump $80 and Shot $40.",
+      "refs": [
+        "0396D8",
+        "03973E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Vehicle model. Three selects the Frog transitions.",
+      "refs": [
+        "03941F",
+        "03A279",
+        "03A28B",
+        "03A33A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039415",
+      "width": 2,
+      "bank": "03",
+      "target": "03941B",
+      "use": "039405",
+      "meaning": "Initialize model."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "target": "03946F",
+      "use": "039405",
+      "meaning": "Camera and update."
+    },
+    {
+      "at": "039518",
+      "width": 2,
+      "bank": "03",
+      "target": "039683",
+      "use": "0394EA",
+      "meaning": "Idle."
+    },
+    {
+      "at": "03951A",
+      "width": 2,
+      "bank": "03",
+      "target": "0396E9",
+      "use": "0394EA",
+      "meaning": "Walking."
+    },
+    {
+      "at": "03953E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A134",
+      "use": "0394EA",
+      "meaning": "Stationary action $28."
+    },
+    {
+      "at": "039463",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "039462",
+      "meaning": "Select gravity."
+    },
+    {
+      "at": "0394EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A554",
+      "use": "0394ED",
+      "meaning": "Recoil."
+    },
+    {
+      "at": "039696",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039695",
+      "meaning": "Idle pilot."
+    },
+    {
+      "at": "039699",
+      "width": 3,
+      "target": "04B967",
+      "use": "039698",
+      "meaning": "Idle vehicle."
+    },
+    {
+      "at": "0396AE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "0396AD",
+      "meaning": "Dismount chord."
+    },
+    {
+      "at": "0396D1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "0396D0",
+      "meaning": "Idle turn."
+    },
+    {
+      "at": "0396D6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A277",
+      "use": "0396D5",
+      "meaning": "Walk."
+    },
+    {
+      "at": "0396DF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A289",
+      "use": "0396DE",
+      "meaning": "Jump."
+    },
+    {
+      "at": "0396E6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A29B",
+      "use": "0396E5",
+      "meaning": "Shot."
+    },
+    {
+      "at": "0396FA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "0396F9",
+      "meaning": "Walking pilot."
+    },
+    {
+      "at": "0396FD",
+      "width": 3,
+      "target": "04B967",
+      "use": "0396FC",
+      "meaning": "Walking vehicle."
+    },
+    {
+      "at": "039712",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039711",
+      "meaning": "Dismount chord."
+    },
+    {
+      "at": "039735",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "039734",
+      "meaning": "Walking turn."
+    },
+    {
+      "at": "039745",
+      "width": 2,
+      "bank": "03",
+      "target": "03A289",
+      "use": "039744",
+      "meaning": "Jump."
+    },
+    {
+      "at": "03974C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A29B",
+      "use": "03974B",
+      "meaning": "Shot."
+    },
+    {
+      "at": "03974F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "03974E",
+      "meaning": "Velocity."
+    },
+    {
+      "at": "039752",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039751",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "039756",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039755",
+      "meaning": "Advance."
+    },
+    {
+      "at": "039763",
+      "width": 3,
+      "target": "01802B",
+      "use": "039762",
+      "meaning": "CPU command."
+    },
+    {
+      "at": "03A13D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A13C",
+      "meaning": "Stationary pilot."
+    },
+    {
+      "at": "03A140",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A13F",
+      "meaning": "Stationary vehicle."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py tests both entry and established steps of all three script gates. kangaroo_turns then runs 18 input combinations over three ordinary vehicle and weapon sweeps each, using a supplied occupied idle state at (4224,1440) in the stage 7 layout. With Left held, either facing enters walking immediately and integrates minus 304 subpixels on visit two. Reversing from Left to Right turns in place on visit one, enters walking on two and first integrates on three. Right plus a Shot or Jump edge during that initial reversal instead selects action six or eight. Left plus either edge enters walking. Both directions use the Left path.",
+    "XSharp. ChimeraRideArmor.UpdateVehicle computes horizontal from held directions irrespective of the prior orientation. It tests Jump before entering walking and permits an idle Shot only when horizontal is zero. Verify that ordering against the six turn-and-button outcomes and the first frame with nonzero movement. These tests supply mapped controls and a mounted slot, leaving input mapping, natural boarding and rendering outside the claim."
+  ],
+  "dataReads": [
+    {
+      "at": "06B517",
+      "use": "039421",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Model to vehicle script family."
+    }
+  ]
+}

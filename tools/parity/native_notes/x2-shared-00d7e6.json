@@ -1,0 +1,303 @@
+{
+  "id": "x2-shared-00d7e6",
+  "title": "Tracked health updates, partial segments and the common return",
+  "game": "X2",
+  "summary": "Entry `$00:D7E6` at file offset `$0057E6` in the unheadered image. The branch target is the common RTS of the tracked HUD update, reached immediately when the selected actor has a clean health byte. The existing $00:D6E5 dispatch supplies D=0, DBR=$06, byte A, word indexes and binary arithmetic. Initialization marks +$27 dirty and falls into the same writer used by mode two. An update consumes bit seven. For each tested value zero through 32 it emits six pairs of Y and tile bytes, starting at offset four and ending at $18 within the area based at $6040. A final empty segment at Y=16 precedes the cap at Y=0 even when the remaining empty count is divisible by eight. The low seven health bits are not clamped to 32.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-0e.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/BossHealthHUD.cs",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "BossHealthHUD.OnPostThink reads Boss.MaxHealth and Boss.Health. HealthHUD scales the middle regions by two pixels per point. The native writer subtracts from fixed 32 and uses overlapping eight-unit components. The same two-pixel scale alone cannot establish per-entry equivalence or which linked actor supplies the value.",
+    "Check all 33 ordinary values, including the extra empty write at exact multiples of eight. In mode two the next visit without bit seven does not update the tracked entries. Initialization writes eight complete records before the six pairs. The tests compare posted bytes only. Device-side OAM generation, clipping and overlap priority remain outside the probe.",
+    "Artificial health 33 reaches offset $1C. A low value of 127 reaches $48, beyond the locally initialized records. Check actual writers and maximum values before classifying this as a reachable overflow. Mode zero does not advance its own selector here."
+  ],
+  "blocks": [
+    {
+      "at": "00D6E4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "No-reservation null return and the mode-eight hold target.",
+      "notes": {
+        "00D6E4": "Return without tracked component writes. A nonnull hold still reserved the region in the dispatcher."
+      }
+    },
+    {
+      "at": "00D6E5",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Existing tracking dispatch, shown for its index convention.",
+      "notes": {
+        "00D6E5": "Read the complete two-byte tracked actor address.",
+        "00D6E8": "A null pointer bypasses reservation.",
+        "00D6EC": "Reserve 24 entries with six high-table bytes.",
+        "00D6F6": "Clear the hidden accumulator high byte before TAX.",
+        "00D6FB": "Jump through five program-bank words using an unscaled byte offset."
+      }
+    },
+    {
+      "at": "00D708",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Initialization falls into the tracking test.",
+      "notes": {
+        "00D708": "Set three bytes beginning at $6203 to $AA.",
+        "00D713": "Start the eight-entry initialization at offset zero.",
+        "00D718": "Write X=$E8, Y=$E0, tile $80 and attribute $34.",
+        "00D72E": "Advance four bytes per entry up to offset $1C inclusive.",
+        "00D735": "Override record zero Y with $50.",
+        "00D73A": "Set its tile to $AA.",
+        "00D73D": "Y now addresses the tracked actor through the low mirror.",
+        "00D745": "Set the dirty bit of its health byte.",
+        "00D748": "Mode two enters here directly and can skip an update.",
+        "00D74E": "The sign bit admits a redraw.",
+        "00D750": "Return through $D7E6 with the clean value in A and Y still naming the actor."
+      }
+    },
+    {
+      "at": "00D753",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Full active segments.",
+      "notes": {
+        "00D753": "Keep seven health bits in byte arithmetic.",
+        "00D759": "Start the vertical position at 64.",
+        "00D75B": "Skip the first record. X is a word byte offset.",
+        "00D760": "An exact zero suppresses the partial active segment.",
+        "00D767": "A deficit after subtracting eight selects the partial segment.",
+        "00D76B": "Write the current vertical position.",
+        "00D771": "Advance up sixteen pixels for eight points.",
+        "00D775": "Set the active tile. X and attributes remain from initialization.",
+        "00D77C": "Continue at the next four-byte record."
+      }
+    },
+    {
+      "at": "00D77E",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Partial active segment and full empty segments.",
+      "notes": {
+        "00D77E": "Double the negative residual in byte arithmetic.",
+        "00D783": "Subtract the doubled residual to position the partial segment lower.",
+        "00D78B": "The next position equals 64 minus twice the original health for ordinary inputs.",
+        "00D78F": "Use the same tile as a full active segment.",
+        "00D796": "Reload the actor health after active writes.",
+        "00D79B": "Acknowledge the update by clearing bit seven in memory.",
+        "00D7A1": "Compute the empty count as 32 minus health.",
+        "00D7A9": "Subtract eight even when this count is zero.",
+        "00D7AD": "A negative result always enters the final empty path.",
+        "00D7B1": "Write full empty positions at sixteen-pixel steps.",
+        "00D7BB": "Use the empty tile.",
+        "00D7C2": "Advance four bytes and repeat."
+      }
+    },
+    {
+      "at": "00D7C4",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "The final empty segment and cap share the exit with the clean branch.",
+      "notes": {
+        "00D7C4": "The residual is negative even when the original empty count was zero.",
+        "00D7C9": "Correct the last position using twice that residual.",
+        "00D7CB": "For health zero through 32 this position is always 16.",
+        "00D7D1": "The next Y is zero for the reviewed range.",
+        "00D7D5": "Emit one more empty segment, including at full health.",
+        "00D7DE": "Write the cap position without another countdown.",
+        "00D7E3": "The updated path finishes with A=$84, N set and Z clear.",
+        "00D7E6": "RTS leaves Y on the tracked actor. X=$18 on a normal redraw, two on the clean mode-two exit."
+      }
+    },
+    {
+      "at": "00D7E7",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Existing mode-four release. Seven positions are hidden.",
+      "notes": {
+        "00D7E7": "Begin at offset $18 and walk back to zero.",
+        "00D7EC": "Post Y=$E0.",
+        "00D7F5": "Clear the selector.",
+        "00D7F8": "Clear both bytes of the actor address."
+      }
+    },
+    {
+      "at": "00D7FF",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Existing mode-six hold.",
+      "notes": {
+        "00D804": "Hide the same seven positions.",
+        "00D80F": "Keep the pointer and select the inert offset eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Tracked actor direct-page address. Here Y indexes the record.",
+      "refs": [
+        "00D6E5",
+        "00D73D",
+        "00D748",
+        "00D7F8",
+        "00D7FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 1,
+      "meaning": "Even selector zero through eight.",
+      "refs": [
+        "00D6F7",
+        "00D7F5",
+        "00D80F"
+      ]
+    },
+    {
+      "base": "Tracked actor",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Bit seven requests an update. Low seven bits supply health.",
+      "refs": [
+        "00D740",
+        "00D745",
+        "00D74B",
+        "00D796",
+        "00D79B",
+        "00D7A1"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Remaining active or empty units, then twice the negative residual.",
+      "refs": [
+        "00D755",
+        "00D765",
+        "00D77E",
+        "00D7A4",
+        "00D7AB",
+        "00D7C4"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Current component Y in pixels.",
+      "refs": [
+        "00D759",
+        "00D771",
+        "00D78B",
+        "00D7B7",
+        "00D7D1",
+        "00D7DC"
+      ]
+    },
+    {
+      "base": "C4 area at $6040 + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Initial X, Y, tile and attribute record. Eight entries are initialized.",
+      "refs": [
+        "00D718",
+        "00D71D",
+        "00D722",
+        "00D727"
+      ]
+    },
+    {
+      "base": "C4 area at $6040 + X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Y for the icon, active segments, empty segments or cap.",
+      "refs": [
+        "00D735",
+        "00D76B",
+        "00D785",
+        "00D7B1",
+        "00D7CB",
+        "00D7DE"
+      ]
+    },
+    {
+      "base": "C4 area at $6040 + X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Tile value for each component.",
+      "refs": [
+        "00D73A",
+        "00D775",
+        "00D78F",
+        "00D7BB",
+        "00D7D5",
+        "00D7E3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D6FE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D708",
+      "use": "00D6FB",
+      "meaning": "Initialize and force a redraw."
+    },
+    {
+      "at": "00D700",
+      "width": 2,
+      "bank": "00",
+      "target": "00D748",
+      "use": "00D6FB",
+      "meaning": "Consume a pending update only."
+    },
+    {
+      "at": "00D702",
+      "width": 2,
+      "bank": "00",
+      "target": "00D7E7",
+      "use": "00D6FB",
+      "meaning": "Hide and release the tracked actor."
+    },
+    {
+      "at": "00D704",
+      "width": 2,
+      "bank": "00",
+      "target": "00D7FF",
+      "use": "00D6FB",
+      "meaning": "Hide but retain the actor."
+    },
+    {
+      "at": "00D706",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6E4",
+      "use": "00D6FB",
+      "meaning": "Hold without repainting."
+    },
+    {
+      "at": "00D751",
+      "width": 2,
+      "bank": "00",
+      "target": "00D7E6",
+      "use": "00D750",
+      "meaning": "Return through $D7E6 with the clean value in A and Y still naming the actor."
+    }
+  ]
+}

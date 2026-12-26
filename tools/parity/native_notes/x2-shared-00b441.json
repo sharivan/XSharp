@@ -1,0 +1,674 @@
+{
+  "id": "x2-shared-00b441",
+  "title": "Building row and column transfers for the large inline queue",
+  "game": "X2",
+  "summary": "Entry `$00:B441` at file offset `$003441` in the unheadered image. The row entry and its column companion at $00:B439 (file $003439) take D=0, coordinates in $00/$02 and the layer snapshot at $1FDE..$1FEE. Both save P, widen the registers and use binary arithmetic. The shared address calculation is in x2-service-01de92. Each cell selects four 16-bit words from a banked definition. A row visits 18 cells, emits paired horizontal transfers per page and uses 160 bytes or 168 when starting in the last cell of a page. A column visits 16 cells and emits two 64-byte vertical payloads plus eight header bytes. Both leave DBR on the definition bank. Normal callers provide a bank with the low WRAM mirror and restore DBR outside these two entries.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01de92.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-event-0c.md",
+    "docs/parity/native-code/x2/x2-event-0f.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp.Tests/X2NormalNmiWorkPlannerTests.cs",
+    "XSharp/Engine/Graphics/Tilemap.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "X2NormalNmiWorkPlanner.Run rejects an aggregate inline size at or above $0800. The producers do not check the final sum. An artificial queue ending at $0760 plus one ordinary row reaches exactly $0800. The copied consumer completes the last DMA request, then remains at $7E:245D. The test bounds that loop without claiming this occupancy occurs during normal play.",
+    "Tilemap indexes managed maps directly. Producing the native transfers additionally requires the page seam, four-word quadrants, VRAM word stride and circular column order. A diagonal motion at X=$01F0 in the regression yields payload byte counts 64,64,4,4,64,64,4,4, for a total of 304 bytes including headers. The reset copy verifies each requested source, destination, mode and count. No actual DMA or rendering occurs.",
+    "The tests use synthetic layouts, cell tables and arbitrary words in a low-RAM mirror. They check page 31 wrap on each axis and entry offsets above $07FF to separate row masking from the unmasked column path. The companion at $B396 is exercised in isolation. A live caller for that wrapper and the maximum legal aggregate queue occupancy remain unverified."
+  ],
+  "blocks": [
+    {
+      "at": "00E04F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Direct background row caller with D=$1E98.",
+      "notes": {
+        "00E04F": "Load saved X from the private page.",
+        "00E051": "Stage it in absolute low RAM.",
+        "00E057": "Add the displacement to saved Y.",
+        "00E059": "Install Y in the next absolute word.",
+        "00E05C": "Select the background layer and append one row."
+      }
+    },
+    {
+      "at": "00B383",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Background row adapter using coordinates already staged in low RAM.",
+      "notes": {
+        "00B383": "Save DBR, D and P before forcing word widths.",
+        "00B38B": "Use D=0, preserving the caller scratch outside this page.",
+        "00B38C": "Snapshot background pointers and coordinates without replacing the selected $00/$02.",
+        "00B38F": "Append the row through the common wrapper.",
+        "00B392": "Restore the incoming status before D and DBR."
+      }
+    },
+    {
+      "at": "00B393",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish restoring the background row caller.",
+      "notes": {
+        "00B393": "PLD and PLB update N and Z. The final flags reflect DBR.",
+        "00B395": "The normal bank $06 clears N and Z."
+      }
+    },
+    {
+      "at": "00B396",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Background column adapter using coordinates already staged in low RAM.",
+      "notes": {
+        "00B396": "Save DBR, D and P before forcing word widths.",
+        "00B39E": "Use D=0, preserving the caller scratch outside this page.",
+        "00B39F": "Snapshot background pointers and coordinates without replacing the selected $00/$02.",
+        "00B3A2": "Append the column through the common wrapper.",
+        "00B3A5": "Restore the incoming status before D and DBR."
+      }
+    },
+    {
+      "at": "00B3A6",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish restoring the background column caller.",
+      "notes": {
+        "00B3A6": "PLD and PLB update N and Z. The final flags reflect DBR.",
+        "00B3A8": "The normal bank $06 clears N and Z."
+      }
+    },
+    {
+      "at": "00B439",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Common column entry.",
+      "notes": {
+        "00B439": "Preserve P, including both widths. D and DBR are not stacked here.",
+        "00B43C": "Build the column with M16/X16."
+      }
+    },
+    {
+      "at": "00B43F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore status after the builder.",
+      "notes": {
+        "00B43F": "PLP discards the temporary widths and all arithmetic flags."
+      }
+    },
+    {
+      "at": "00B440",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the layer caller.",
+      "notes": {
+        "00B440": "A and the indexes are scratch. The layer caller must handle DBR."
+      }
+    },
+    {
+      "at": "00B441",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Common row entry.",
+      "notes": {
+        "00B441": "Preserve P, including both widths. D and DBR are not stacked here.",
+        "00B444": "Build the row with M16/X16."
+      }
+    },
+    {
+      "at": "00B447",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status after the builder.",
+      "notes": {
+        "00B447": "PLP discards the temporary widths and all arithmetic flags."
+      }
+    },
+    {
+      "at": "00B448",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the layer caller.",
+      "notes": {
+        "00B448": "A and the indexes are scratch. The layer caller must handle DBR."
+      }
+    },
+    {
+      "at": "00B449",
+      "count": 42,
+      "m": 16,
+      "x": 16,
+      "role": "Column headers and rotation. Register X indexes the output byte stream.",
+      "notes": {
+        "00B449": "Use $00/$02 to compute VRAM word $10 and layout address $14.",
+        "00B44E": "Clear the vertical row bits so both columns begin at the top of the VRAM page.",
+        "00B455": "Read all sixteen cursor bits. There is no row-style mask.",
+        "00B458": "Low byte of the left destination.",
+        "00B45D": "Right destination is the next VRAM word. The column number cannot carry into the high byte.",
+        "00B462": "Install the common high byte via XBA.",
+        "00B46C": "VMAIN $81 increments the VRAM word address by 32 on the high-byte write.",
+        "00B470": "The second header follows 4+64 bytes after the first.",
+        "00B476": "Both payloads contain 64 bytes.",
+        "00B47E": "Skip the first header.",
+        "00B48B": "Keep four times the starting cell row for payload rotation.",
+        "00B492": "Start the first payload at four bytes per skipped row.",
+        "00B496": "Recover the starting cell row from the byte displacement.",
+        "00B49B": "Process sixteen cells total.",
+        "00B4A0": "Cells remaining before the page boundary equal sixteen minus the starting row."
+      }
+    },
+    {
+      "at": "00B4A2",
+      "count": 26,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical source lookup, repeated if the column crosses a page.",
+      "notes": {
+        "00B4A7": "Use DBR=$7E to read the layout byte selected by $14.",
+        "00B4AF": "The masked byte moves to the high half and doubles, yielding 512 bytes per page.",
+        "00B4B2": "Add the layer cell-table base via an explicit bank-zero operand.",
+        "00B4BA": "Extract the local 16-pixel column.",
+        "00B4C1": "Add twice the local column to the page base.",
+        "00B4C7": "Extract the local row.",
+        "00B4CE": "Set $18 to the local word address using a 32-byte row stride."
+      }
+    },
+    {
+      "at": "00B4D0",
+      "count": 64,
+      "m": 16,
+      "x": 16,
+      "role": "Read one definition and route left and right words to the two vertical payloads.",
+      "notes": {
+        "00B4D5": "Switch to $7E before each cell lookup.",
+        "00B4D8": "Read a 16-bit cell ID.",
+        "00B4DE": "Add the low definition base to ID times eight. There is no bank carry.",
+        "00B4EB": "Use the staged definition bank as DBR.",
+        "00B4EE": "Read the first quadrant at the current 16-bit pointer.",
+        "00B4F4": "Top left goes to the first payload.",
+        "00B4FE": "Top right goes to the second, $44 bytes later.",
+        "00B50A": "Bottom left advances two bytes within the first payload.",
+        "00B514": "Bottom right advances two bytes within the second.",
+        "00B51D": "Advance the cell pointer by one 32-byte row.",
+        "00B524": "Stop immediately on the sixteenth cell, before the page check.",
+        "00B528": "Remain within this page while the first-run countdown is positive.",
+        "00B52C": "Subtract one payload size to rotate X back to its first byte.",
+        "00B533": "Remove the layout base using the definition bank low RAM mirror.",
+        "00B537": "Move down by one 32-entry page row.",
+        "00B53A": "Wrap the layout index modulo 1024.",
+        "00B541": "Restore the layer base and save the new layout pointer.",
+        "00B549": "Round Y down to a page and advance one page, wrapping as a word.",
+        "00B54E": "Resolve the next layout byte."
+      }
+    },
+    {
+      "at": "00B551",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Publish both column records at once.",
+      "notes": {
+        "00B553": "Reload the original unmasked end.",
+        "00B557": "Two 68-byte records add $88.",
+        "00B55A": "Publish the new end without a capacity check.",
+        "00B55F": "Return M16/X16 to the PLP wrapper."
+      }
+    },
+    {
+      "at": "00B560",
+      "count": 30,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize an 18-cell row and a pair of long output pointers.",
+      "notes": {
+        "00B560": "Resolve VRAM destination and layout address as for the column.",
+        "00B56C": "Start column within a page, zero through fifteen.",
+        "00B574": "First group length n is sixteen minus that column.",
+        "00B57C": "Save 18 minus n for later pages. At least two cells remain.",
+        "00B581": "Mask only the starting cursor to eleven bits.",
+        "00B588": "First header at $7E:F000 plus the masked offset.",
+        "00B58E": "Compute 4*n+4. The prior small shifts have left carry clear.",
+        "00B593": "Position the second header just beyond the first payload.",
+        "00B598": "Install $7E as the bank of both long pointers. Each word store also clears a padding byte."
+      }
+    },
+    {
+      "at": "00B59C",
+      "count": 47,
+      "m": 16,
+      "x": 16,
+      "role": "Headers for each horizontal pair and the first cell pointer on the page.",
+      "notes": {
+        "00B59C": "Use byte indexes. Y is a displacement within each record.",
+        "00B5A2": "Both records use VMAIN $80, increment one word after the high byte.",
+        "00B5AB": "First VRAM word already includes page and local cell position.",
+        "00B5AE": "Second payload is one tile row lower, 32 words away.",
+        "00B5BB": "Record length is 4*n bytes. The header itself is excluded.",
+        "00B5BF": "Y=4 at the first payload byte.",
+        "00B5C5": "Switch to the layout bank.",
+        "00B5C6": "Resolve one layout byte per page segment.",
+        "00B5D0": "Add the cell-table base to 512 times the layout byte.",
+        "00B5DF": "Add twice the local column.",
+        "00B5EC": "Add 32 times the local row. The same $18 addressing is used for columns."
+      }
+    },
+    {
+      "at": "00B5EE",
+      "count": 60,
+      "m": 16,
+      "x": 8,
+      "role": "Read the four definition words and build two horizontal payloads in parallel.",
+      "notes": {
+        "00B5F3": "Return to DBR=$7E for the next cell.",
+        "00B5F6": "Read a word cell ID from the page.",
+        "00B5FC": "Add ID times eight to the definition base, retaining only the low word.",
+        "00B609": "Load the explicit definition bank.",
+        "00B612": "First record receives the two upper words in order.",
+        "00B61C": "Write the upper right at Y+2.",
+        "00B61E": "Rewind Y by two for the second record.",
+        "00B626": "Lower left goes to the second payload at the original Y.",
+        "00B630": "Lower right completes this cell.",
+        "00B634": "Advance $18 by one word horizontally.",
+        "00B63A": "Repeat until this page group is exhausted.",
+        "00B63E": "A zero remainder ends the row.",
+        "00B644": "Advance the first pointer beyond the second payload using Y=4+4*n.",
+        "00B648": "A remainder of 16 or 17 goes through the full-page path.",
+        "00B651": "The largest possible remainder after this subtraction is one.",
+        "00B656": "Use sixteen cells for the next group.",
+        "00B658": "Recompute pointers and change pages."
+      }
+    },
+    {
+      "at": "00B65A",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the remainder and select the adjacent page.",
+      "notes": {
+        "00B65A": "Take the entire remaining group if shorter than sixteen.",
+        "00B65C": "Mark it as final.",
+        "00B666": "Set the next second header to first plus 4+4*n.",
+        "00B66B": "Increment only the low five layout bits. Page column 31 wraps to zero in the same row.",
+        "00B677": "Save the new layout pointer.",
+        "00B67B": "Set all low X bits before incrementing to the next $100 boundary.",
+        "00B683": "Toggle VRAM page bit ten on each horizontal crossing.",
+        "00B686": "Clear local column bits but retain the tile row.",
+        "00B68B": "Restart the paired headers for this page."
+      }
+    },
+    {
+      "at": "00B68E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the row end.",
+      "notes": {
+        "00B690": "Add the final Y displacement to the second header pointer.",
+        "00B693": "Remove $F000 without a second mask.",
+        "00B696": "Publish through the low WRAM mirror of the last definition bank.",
+        "00B699": "Return M16/X8. The wrapper restores the entry status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Selected X, advanced to a page boundary by each row crossing.",
+      "refs": [
+        "00B4B8",
+        "00B563",
+        "00B5D6",
+        "00B679",
+        "00B67F"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Selected Y, advanced only on a column page crossing.",
+      "refs": [
+        "00B484",
+        "00B4C5",
+        "00B543",
+        "00B54C",
+        "00B5E3"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$04",
+      "size": 2,
+      "meaning": "Current group countdown.",
+      "refs": [
+        "00B4A0",
+        "00B526",
+        "00B574",
+        "00B5B7",
+        "00B638",
+        "00B656",
+        "00B65A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Column total remaining or row cells after this group.",
+      "refs": [
+        "00B49B",
+        "00B522",
+        "00B57C",
+        "00B63C",
+        "00B651",
+        "00B65C"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0E",
+      "size": 2,
+      "meaning": "Temporary offset in bytes or masked layout column.",
+      "refs": [
+        "00B48C",
+        "00B4B6",
+        "00B4C3",
+        "00B5D4",
+        "00B5E1",
+        "00B66E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$10",
+      "size": 2,
+      "meaning": "VRAM word. Horizontal crossings toggle bit ten and clear bits zero through four.",
+      "refs": [
+        "00B449",
+        "00B44C",
+        "00B560",
+        "00B5A9",
+        "00B681",
+        "00B689"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Layout pointer in bank $7E.",
+      "refs": [
+        "00B4A8",
+        "00B530",
+        "00B541",
+        "00B5C6",
+        "00B668",
+        "00B677"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$18",
+      "size": 2,
+      "meaning": "Word-cell address in $7E, stepping by $20 down or by two across.",
+      "refs": [
+        "00B4CE",
+        "00B4D8",
+        "00B520",
+        "00B5EC",
+        "00B5F6",
+        "00B634"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Definition pointer in the bank from $1FEC. Four consecutive words per cell.",
+      "refs": [
+        "00B4E2",
+        "00B4EE",
+        "00B4F8",
+        "00B504",
+        "00B50E",
+        "00B600",
+        "00B60C",
+        "00B616",
+        "00B620",
+        "00B62A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$20",
+      "size": 3,
+      "meaning": "First long row destination.",
+      "refs": [
+        "00B588",
+        "00B598",
+        "00B5A2",
+        "00B612",
+        "00B644"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$24",
+      "size": 3,
+      "meaning": "Second long row destination.",
+      "refs": [
+        "00B593",
+        "00B59A",
+        "00B5A4",
+        "00B626",
+        "00B666",
+        "00B690"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Exclusive byte cursor. Rows mask the entry, columns use all bits.",
+      "refs": [
+        "00B455",
+        "00B553",
+        "00B55A",
+        "00B57E",
+        "00B696"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE8",
+      "size": 2,
+      "meaning": "Layer cell base in $7E.",
+      "refs": [
+        "00B4B2",
+        "00B5D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEA",
+      "size": 3,
+      "meaning": "Definition base. The bank byte selects DBR for the four word reads.",
+      "refs": [
+        "00B4DE",
+        "00B4E6",
+        "00B5FC",
+        "00B604"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FED",
+      "size": 2,
+      "meaning": "Layer layout base used for vertical wrapping.",
+      "refs": [
+        "00B533",
+        "00B53E"
+      ]
+    },
+    {
+      "base": "Inline record in $7E:F000 queue",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "VMAIN. $80 for horizontal and $81 for vertical.",
+      "refs": [
+        "00B46C",
+        "00B470",
+        "00B5A2",
+        "00B5A4"
+      ]
+    },
+    {
+      "base": "Inline record in $7E:F000 queue",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Destination in VRAM words.",
+      "refs": [
+        "00B458",
+        "00B45D",
+        "00B462",
+        "00B466",
+        "00B5AB",
+        "00B5B1"
+      ]
+    },
+    {
+      "base": "Inline record in $7E:F000 queue",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Payload length, 4 through 64 bytes in multiples of four.",
+      "refs": [
+        "00B476",
+        "00B47A",
+        "00B5BB",
+        "00B5BD"
+      ]
+    },
+    {
+      "base": "Inline record in $7E:F000 queue",
+      "offset": "+$04",
+      "size": 4,
+      "meaning": "One cell contributes two words per record in the orientation selected by VMAIN.",
+      "refs": [
+        "00B4F4",
+        "00B4FE",
+        "00B50A",
+        "00B514",
+        "00B612",
+        "00B61C",
+        "00B626",
+        "00B630"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00E05D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B383",
+      "use": "00E05C",
+      "meaning": "Select the background layer and append one row."
+    },
+    {
+      "at": "00B38D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B803",
+      "use": "00B38C",
+      "meaning": "Snapshot background pointers and coordinates without replacing the selected $00/$02."
+    },
+    {
+      "at": "00B390",
+      "width": 2,
+      "bank": "00",
+      "target": "00B441",
+      "use": "00B38F",
+      "meaning": "Append the row through the common wrapper."
+    },
+    {
+      "at": "00B3A0",
+      "width": 2,
+      "bank": "00",
+      "target": "00B803",
+      "use": "00B39F",
+      "meaning": "Snapshot background pointers and coordinates without replacing the selected $00/$02."
+    },
+    {
+      "at": "00B3A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00B439",
+      "use": "00B3A2",
+      "meaning": "Append the column through the common wrapper."
+    },
+    {
+      "at": "00B43D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B449",
+      "use": "00B43C",
+      "meaning": "Build the column with M16/X16."
+    },
+    {
+      "at": "00B445",
+      "width": 2,
+      "bank": "00",
+      "target": "00B560",
+      "use": "00B444",
+      "meaning": "Build the row with M16/X16."
+    },
+    {
+      "at": "00B44A",
+      "width": 2,
+      "bank": "00",
+      "target": "00B78E",
+      "use": "00B449",
+      "meaning": "Use $00/$02 to compute VRAM word $10 and layout address $14."
+    },
+    {
+      "at": "00B54F",
+      "width": 2,
+      "bank": "00",
+      "target": "00B4A2",
+      "use": "00B54E",
+      "meaning": "Resolve the next layout byte."
+    },
+    {
+      "at": "00B561",
+      "width": 2,
+      "bank": "00",
+      "target": "00B78E",
+      "use": "00B560",
+      "meaning": "Resolve VRAM destination and layout address as for the column."
+    },
+    {
+      "at": "00B68C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B59C",
+      "use": "00B68B",
+      "meaning": "Restart the paired headers for this page."
+    }
+  ]
+}

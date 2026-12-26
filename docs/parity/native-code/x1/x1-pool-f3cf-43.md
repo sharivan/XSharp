@@ -1,6 +1,6 @@
 # X1 — Small $43 and the three acknowledgements in Sigma's phase change
 
-Main $65 in stage $0C keeps the same dispatch entry as it progresses from owner state $0A through the later active state $10. Its state $0C allocates a small $43 with argument 0. State $0E coordinates that record and two more $43 records with arguments $80 and 1 through $1F3F. The zero-argument child rises 156 times. The negative-argument child waits for a script marker then counts four intervals of 32. The positive child ticks to its own marker. Each acknowledges once and then follows the owner's coordinates. In state $10, the owner also gates one child's activity for 30 or 60 visits through $1F42. This establishes a static phase handoff for the placed Sigma actor.
+Main $65 in stage $0C keeps the same dispatch entry as it progresses from owner state $0A through the later active state $10. Its state $0C allocates a small $43 with argument 0. State $0E coordinates that record and two more $43 records with arguments $80 and 1 through $1F3F. The zero-argument child rises 156 times. The negative-argument child waits for a script marker then counts four intervals of 32. The positive child ticks to its own marker. Each acknowledges once and then follows the owner's coordinates. In state $10, the owner also gates one child's activity for 30 or 60 visits through $1F42. The $88:CF4A path at file $044F4A runs after the regular scan. With worker completion before visit 3, the three acknowledgements occur at visits 287, 528 and 581, measured from the first $12 to $14 shared state transition at visit zero.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -203,7 +203,7 @@ Small $43 dispatch with byte accumulator and indices.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:CF4A   8   8   LDX $01           ; Load an even displacement directly, without scaling or validating the state.
+88:CF4A   8   8   LDX $01           ; Load an even displacement directly, without scaling or validating the state. During conversion D advances through $1928, $1948 and $1968. Each record keeps +$0C=$0E68.
 88:CF4C   8   8   JMP ($CF4F,X)     ; Jump within program bank $88 via one of eight words. Long returns unwind the bridge call.
 ```
 
@@ -313,7 +313,7 @@ State 4, rise then acknowledge.
 88:CFFE   8   8   BNE $88:D007
 88:D000   8   8   LDA #$0A
 88:D002   8   8   STA $01           ; After 156 moves from Y=196, Y=40. Switch to state $0A.
-88:D004   8   8   STZ $1F3F         ; Clear the producer's latch on this transition.
+88:D004   8   8   STZ $1F3F         ; Clear the producer's latch on this transition. The command at t131 changes state without movement. Y reaches 40 on t287 and follows the owner at Y=39 on t288.
 88:D007   8   8   JML $8280B4
 ```
 
@@ -328,7 +328,7 @@ State 6, positive argument.
 88:D011   8   8   BPL $88:D01A      ; While clear, only recompute visibility after the tick.
 88:D013   8   8   LDA #$0C
 88:D015   8   8   STA $01           ; On the first observed high bit switch to state $0C and acknowledge.
-88:D017   8   8   STZ $1F3F
+88:D017   8   8   STZ $1F3F         ; Request t529. The final 48+4 visits set the negative marker on t581.
 88:D01A   8   8   JML $8280B4
 ```
 
@@ -351,7 +351,7 @@ State 8, negative argument after the marker.
 88:D031  16  16   AND #$00FF
 88:D034  16  16   ASL A
 88:D035  16  16   TAY
-88:D036  16  16   JSL $828011       ; Y runs $01E0, $01E2, $01E4, $01E6. Both register widths are 16 here.
+88:D036  16  16   JSL $828011       ; Y runs $01E0, $01E2, $01E4, $01E6. Both register widths are 16 here. The marker arrives after 48+16+16+32 updates at t400. Requests then run at t432,464,496,528.
 88:D03A  16  16   SEP #$30
 88:D03C   8   8   INC $1B           ; Increment the step after each request.
 88:D03E   8   8   LDA $1B
@@ -359,7 +359,7 @@ State 8, negative argument after the marker.
 88:D042   8   8   BCC $88:D052      ; The first three requests take the visibility tail.
 88:D044   8   8   LDA #$0E
 88:D046   8   8   STA $01           ; Fourth request selects state $0E and clears the latch.
-88:D048   8   8   STZ $1F3F
+88:D048   8   8   STZ $1F3F         ; The owner first sees the cleared byte on t529.
 88:D04B   8   8   LDA #$0D
 88:D04D   8   8   JSL $848F07       ; Load selector $0D and return directly, bypassing visibility this visit.
 88:D051   8   8   RTL
@@ -697,7 +697,7 @@ Second small $43 has argument $80.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:CB06   8  16   BNE $88:CB2B      ; Failure preserves substate 2 and the cleared latch for retry.
+88:CB06   8  16   BNE $88:CB2B      ; Failure preserves substate 2 and the cleared latch for retry. Three consecutive failures preserve the step. Releasing only $1CE8 on the fourth attempt installs the negative subtype there.
 88:CB08   8  16   INC $0000,X
 88:CB0B   8  16   LDA #$43
 88:CB0D   8  16   STA $000A,X
@@ -734,7 +734,7 @@ Third small $43 has argument 1.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:CB37   8  16   BNE $88:CB57      ; Failure leaves the owner in substate 4.
+88:CB37   8  16   BNE $88:CB57      ; Failure leaves the owner in substate 4. The positive subtype also retries and can use the final small slot.
 88:CB39   8  16   INC $0000,X
 88:CB3C   8  16   LDA #$43
 88:CB3E   8  16   STA $000A,X
@@ -1391,9 +1391,12 @@ Companion $6B starts on the left or right.
 - `docs/bosses/X1.md`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs`
+- `docs/parity/native-code/x1/x1-actor-65.md`
+- `docs/parity/native-code/x1/x1-actor-6b.md`
+- `tools/parity/test_x1_sigma_handoff.py`
 
 ## Open questions
 
 - X1 USA SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 1 $43 among 1,147 tuples. Stage $0C index 1 is type 3 $65, parameter 0 at (128,176). HunterBaseStudio's event category and ObjectId are distinct. Keep these children dynamic. The $87:B8F5 writer uses the main allocator instead.
-- With uninterrupted dispatch, family $3E selector 1 reaches bit 7 after 48+16+16+32 ticks. The four steps then take 128 visits, for 240 visits after initialization. Selector 3 reaches bit 7 after 48+4 ticks. These counts exclude owner waits, admission delays and initialization. A missed first allocation could leave the owner waiting for an acknowledgement. No live stall has been demonstrated.
-- Static controller evidence supports the later Sigma phase under the existing $65 slot. It does not establish visual identities of the three children, all gate timings, lifetime after owner retirement or parity with the empty WolfSigma class. No local owner validation or release appears in the three follow states.
+- The first allocation can retry through t129. Failure through this deadline, even if caused only by a busy worker, leaves the owner waiting after t131 in the controlled cohort. The later two allocations retry until capacity returns. Verify actual occupancy, worker latency and admission gates in play.
+- The tests use the $65 owner in the first regular slot. They confirm selection, coordinates and marker timing under consecutive scans. Visual identity, lifetime after owner retirement and managed parity with the empty WolfSigma class remain open.

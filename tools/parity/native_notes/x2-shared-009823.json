@@ -1,0 +1,144 @@
+{
+  "id": "x2-shared-009823",
+  "title": "Checkpoint handoff and the stage-five request override",
+  "game": "X2",
+  "summary": "Entry `$00:9823` at file offset `$001823` in the unheadered image. The ordinary phase-zero camera sweep passes its target at $00:9819. After restoring both Y words and M8 the caller reaches this setup with D=0, DBR=$06, byte indexes and decimal clear. It temporarily changes D to the player base, applies the checkpoint, restores D and advances phase before the request. Stage five with $1FAE=4 supplies the immediate selector $2B. Every other tested combination indexes the command directory at $06:883A with the stage byte. Both paths tail-jump to $8465 with A8/X8. The indexed path leaves N and Z from the selected byte. On the exception A=$2B, N=Z=0 and C=1 from the equal comparison.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-shared-008641.md",
+    "docs/parity/native-code/x2/x2-shared-008e68.md",
+    "docs/parity/native-code/x2/x2-shared-008ef9.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp/Engine/Demos/StageReadySequence.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_bank00_checkpoint.py"
+  ],
+  "gaps": [
+    "Regression steps through the actual phase dispatch for every stage zero through twelve at checkpoint zero and two values of $1FAE. The exception is taken exactly once. Stage one supplies $12 on both variants and the player words become (128,480). The test stops before the first instruction of the downstream request. No payload contents or receiver behavior are needed.",
+    "The corresponding demo path also initializes the player after the scan. It stores phase two at $3B and returns. This ordinary path sets $D2 and requests the extra operation. X2StageOpening.ReadRemaining has a special pre-READY test for stage one and $1FAE=0. That narrow import gate cannot determine elapsed time on the alternate stage-five path.",
+    "The table receipt covers the thirteen reviewed stage indices only. No bounds check or default for other stages appears here. Confirm when the ordinary task resumes after the request before deriving a visible-start frame."
+  ],
+  "blocks": [
+    {
+      "at": "009823",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the camera handoff and test the exceptional route.",
+      "notes": {
+        "009823": "Save system D.",
+        "009827": "Select player $09D8.",
+        "009828": "Copy position words and checkpoint-dependent bytes through the player direct page.",
+        "00982C": "Restore system D before updating the phase.",
+        "00982F": "Offset two selects $984F.",
+        "009831": "The first entry to that phase must see substate zero.",
+        "009836": "Compare the byte at $1FAE with four.",
+        "009838": "Other values all use the table.",
+        "00983D": "Only stage five has a local alternative.",
+        "009843": "Use A=$2B as the request selector, without a separate return here."
+      }
+    },
+    {
+      "at": "009846",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal stage-indexed selector.",
+      "notes": {
+        "009846": "Load X as the byte stage index.",
+        "009849": "Read DBR:$883A+X.",
+        "00984C": "Tail-call the same CPU request selector as the exception."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$D2",
+      "size": 2,
+      "meaning": "Ordinary stage phase and substate, set before either request path.",
+      "refs": [
+        "00982F",
+        "009831"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "First discriminator, exactly four for the possible override.",
+      "refs": [
+        "009833",
+        "009836"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage byte. Compared with five or used directly as X.",
+      "refs": [
+        "00983A",
+        "00983D",
+        "009846"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X loaded from the selected checkpoint.",
+      "refs": [
+        "009824",
+        "009828"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y loaded from the selected checkpoint.",
+      "refs": [
+        "009828"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009829",
+      "width": 3,
+      "target": "00E65B",
+      "use": "009828",
+      "meaning": "Copy position words and checkpoint-dependent bytes through the player direct page."
+    },
+    {
+      "at": "009844",
+      "width": 2,
+      "bank": "00",
+      "target": "008465",
+      "use": "009843",
+      "meaning": "Use A=$2B as the request selector, without a separate return here."
+    },
+    {
+      "at": "00984D",
+      "width": 2,
+      "bank": "00",
+      "target": "008465",
+      "use": "00984C",
+      "meaning": "Tail-call the same CPU request selector as the exception."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06883A",
+      "use": "009849",
+      "count": 13,
+      "stride": 1,
+      "meaning": "One CPU request selector per stage, for the thirteen tested indices. The exceptional path does not consult this directory."
+    }
+  ]
+}

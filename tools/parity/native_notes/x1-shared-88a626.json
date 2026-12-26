@@ -1,0 +1,522 @@
+{
+  "id": "x1-shared-88a626",
+  "game": "X1",
+  "title": "Intro farewell, window signals and the last movement before handoff",
+  "summary": "X1 USA v1.0, $88:A626 at headerless file offset $042626. Regular actor $33 reaches action six after its second charge in x1-shared-88a708. The two holds run for 128 and 60 visits. The ally then turns at the first nonzero progress, waits for exactly four, follows the mouth signal and waits for the window to close. Seven pose visits prepare the ascent. The exit request tests the previous visibility byte before a final upward step. With the recorded floor and camera this is movement 19.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-1a.md",
+    "docs/parity/native-code/x1/x1-actor-3c.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/native-code/x1/x1-service-83f67e.md",
+    "docs/parity/native-code/x1/x1-shared-88a708.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/x1-intro/README.md",
+    "docs/parity/x1-intro/rescue.csv",
+    "docs/parity/x1-intro/dialogue-portraits.md",
+    "docs/parity/native-dialogue-programs/x1.md",
+    "tools/parity/test_x1_bank83_riders.py",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
+    "XSharp.Enemies.X1/NPCs/Zero.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs",
+    "tools/parity/test_x1_intro_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "88A3ED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action selector in x1-shared-88a708. D is the $40-byte ally slot, $0EE8 in the test. DBR $86, binary, M8/X8. Program-bank words use even offsets.",
+      "notes": {
+        "88A3EF": "The action returns here through RTS.",
+        "88A3F2": "Assess visibility AFTER movement, including the visit that marks this slot for retirement.",
+        "88A3F6": "Run the terrain helper. The normal contact here leaves the ally at integer Y=423."
+      }
+    },
+    {
+      "at": "88A619",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent action four. Exercise separately, without inserting it into the recorded Intro path.",
+      "notes": {
+        "88A61B": "Any nonzero step returns. The increment from zero makes this a latch.",
+        "88A621": "Select sequence four just once. No progression call here."
+      }
+    },
+    {
+      "at": "88A626",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six. JMP leaves the return from $88:A3EF on the stack.",
+      "notes": {
+        "88A626": "Substep is already doubled.",
+        "88A628": "Seven consecutive words are consumed by steps $00..0C. No local range test."
+      }
+    },
+    {
+      "at": "88A639",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Visit zero of action six.",
+      "notes": {
+        "88A63F": "Initialize sequence five, image 18.",
+        "88A645": "Store 128. The first decrement is on the next visit."
+      }
+    },
+    {
+      "at": "88A648",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Visits 1 through 128.",
+      "notes": {
+        "88A648": "Test Z after an eight-bit decrement. Neither countdown advances the image.",
+        "88A654": "Submit the control pair A=$F6 and Y=$02 through the CPU ring.",
+        "88A65A": "Reload with 60 on the transition."
+      }
+    },
+    {
+      "at": "88A65D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Visits 129 through 188.",
+      "notes": {
+        "88A65F": "Last nonzero timer at age 187.",
+        "88A667": "Select sequence one, image four.",
+        "88A66B": "Explicit bank zero. Only the request is conditional.",
+        "88A673": "Observe A=$26 at the transfer boundary. The command payload and elapsed time are outside this test."
+      }
+    },
+    {
+      "at": "88A678",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read the progress value left by the preceding text visit.",
+      "notes": {
+        "88A67B": "Hold step six while zero. The sign of the window flag is immaterial here.",
+        "88A683": "Toggle bit six once. The usual $40 turns to zero.",
+        "88A689": "Load sequence two. Its first image remains four for six ticks."
+      }
+    },
+    {
+      "at": "88A68E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the fourth progress mark.",
+      "notes": {
+        "88A691": "Equality only. A jump from three to five would leave the ally waiting.",
+        "88A697": "Enter conversation without decrementing the image timer."
+      }
+    },
+    {
+      "at": "88A69A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Progress zero ends conversation even if the mouth signal is nonzero.",
+      "notes": {
+        "88A69D": "Any nonzero progress, including five, still uses the speaking path.",
+        "88A6A5": "Reload sequence one and wait in substep $0C."
+      }
+    },
+    {
+      "at": "88A6AA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Speaking path.",
+      "notes": {
+        "88A6AD": "BNE restarts the sequence.",
+        "88A6AF": "Zero alone advances the current sequence."
+      }
+    },
+    {
+      "at": "88A6B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause or scroll.",
+      "notes": {
+        "88A6B6": "Reload sequence two every visit with a nonzero mouth byte.",
+        "88A6BA": "The window wait shares this return."
+      }
+    },
+    {
+      "at": "88A6BB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for closure.",
+      "notes": {
+        "88A6BE": "N set while the window is open. The lower seven bits can survive release.",
+        "88A6C2": "Commit action eight and clear the substep through $A78E."
+      }
+    },
+    {
+      "at": "88A6C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight. The first sequence visit follows the transition.",
+      "notes": {
+        "88A6C7": "Three near words, offset by +$03."
+      }
+    },
+    {
+      "at": "88A6D0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence four. Substep zero continues into the step-two test.",
+      "notes": {
+        "88A6D6": "Initialize sequence four. The following tick shows image 12.",
+        "88A6DC": "BPL skips the launch. The sixth update shows image 17 and leaves marker $80 for the seventh.",
+        "88A6E0": "Select ascent for the next visit.",
+        "88A6E4": "Low byte of the upward rate.",
+        "88A6E8": "High byte. The positive word is $0AA6, or 2726 subpixels.",
+        "88A6EC": "Submit command $0F with the horizontal displacement handled by $80:88A2.",
+        "88A6F0": "Advance on every visit including launch. No Y integration yet."
+      }
+    },
+    {
+      "at": "88A6F5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent and exit request.",
+      "notes": {
+        "88A6F5": "Previous visibility byte. In the sample it becomes zero at the end of movement 18.",
+        "88A6F7": "Any nonzero value retains the slot. No local Y comparison.",
+        "88A6FB": "Set primary state four. The next visit releases this actor.",
+        "88A6FD": "Post the first exit flag.",
+        "88A700": "Publish its companion before moving.",
+        "88A703": "Subtract $0AA6 from 24-bit Y even after posting the flags. X is stationary in the fixture."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary state. Four requests cleanup.",
+      "refs": [
+        "88A6FB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action, already doubled.",
+      "refs": [
+        "88A3ED"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep within the selected action. Action four uses one as a latch.",
+      "refs": [
+        "88A61D",
+        "88A626",
+        "88A67F",
+        "88A6C5",
+        "88A6E0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility from the previous call to $82:80B4. Ordinary on-screen bounds relative to camera are X in [−32,288) and Y in [−16,240).",
+      "refs": [
+        "88A3F2",
+        "88A6F5"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence marker. Only bit seven arms ascent.",
+      "refs": [
+        "88A6DA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive 8.8 upward speed, little endian.",
+      "refs": [
+        "88A6E4",
+        "88A6E8",
+        "88A703"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bits merged into +$11 by the outer actor.",
+      "refs": [
+        "88A681",
+        "88A685"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Hold timer, decremented before the zero test.",
+      "refs": [
+        "88A645",
+        "88A648",
+        "88A65A",
+        "88A65D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "First exit request byte.",
+      "refs": [
+        "88A6FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9B",
+      "size": 1,
+      "meaning": "Companion exit request, same value.",
+      "refs": [
+        "88A700"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero enables the command after the second hold.",
+      "refs": [
+        "88A66B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window in progress in bit seven. $83:F625 clears it after contraction.",
+      "refs": [
+        "88A6BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3C",
+      "size": 1,
+      "meaning": "Text cue counter. Worker command $8A increments it and termination clears it.",
+      "refs": [
+        "88A678",
+        "88A68E",
+        "88A69A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Nonzero resets the speaking sequence while progress remains nonzero.",
+      "refs": [
+        "88A6AA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88A3FF",
+      "width": 2,
+      "bank": "88",
+      "target": "88A619",
+      "use": "88A3EF",
+      "meaning": "Single pose latch."
+    },
+    {
+      "at": "88A401",
+      "width": 2,
+      "bank": "88",
+      "target": "88A626",
+      "use": "88A3EF",
+      "meaning": "Two holds and conversation."
+    },
+    {
+      "at": "88A403",
+      "width": 2,
+      "bank": "88",
+      "target": "88A6C5",
+      "use": "88A3EF",
+      "meaning": "Departure."
+    },
+    {
+      "at": "88A62B",
+      "width": 2,
+      "bank": "88",
+      "target": "88A639",
+      "use": "88A628",
+      "meaning": "Step 00. Settle."
+    },
+    {
+      "at": "88A62D",
+      "width": 2,
+      "bank": "88",
+      "target": "88A648",
+      "use": "88A628",
+      "meaning": "Step 02. First hold."
+    },
+    {
+      "at": "88A62F",
+      "width": 2,
+      "bank": "88",
+      "target": "88A65D",
+      "use": "88A628",
+      "meaning": "Step 04. Second hold."
+    },
+    {
+      "at": "88A631",
+      "width": 2,
+      "bank": "88",
+      "target": "88A678",
+      "use": "88A628",
+      "meaning": "Step 06. Turn."
+    },
+    {
+      "at": "88A633",
+      "width": 2,
+      "bank": "88",
+      "target": "88A68E",
+      "use": "88A628",
+      "meaning": "Step 08. Speaker gate."
+    },
+    {
+      "at": "88A635",
+      "width": 2,
+      "bank": "88",
+      "target": "88A69A",
+      "use": "88A628",
+      "meaning": "Step 0A. Conversation."
+    },
+    {
+      "at": "88A637",
+      "width": 2,
+      "bank": "88",
+      "target": "88A6BB",
+      "use": "88A628",
+      "meaning": "Step 0C. Window gate."
+    },
+    {
+      "at": "88A6CA",
+      "width": 2,
+      "bank": "88",
+      "target": "88A6D0",
+      "use": "88A6C7",
+      "meaning": "Step 00. Initialize."
+    },
+    {
+      "at": "88A6CC",
+      "width": 2,
+      "bank": "88",
+      "target": "88A6DA",
+      "use": "88A6C7",
+      "meaning": "Step 02. Test marker."
+    },
+    {
+      "at": "88A6CE",
+      "width": 2,
+      "bank": "88",
+      "target": "88A6F5",
+      "use": "88A6C7",
+      "meaning": "Step 04. Move."
+    },
+    {
+      "at": "88A3F3",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88A3F2",
+      "meaning": "Visibility bounds."
+    },
+    {
+      "at": "88A3F7",
+      "width": 3,
+      "target": "8491BE",
+      "use": "88A3F6",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "88A640",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A63F",
+      "meaning": "Select a sequence."
+    },
+    {
+      "at": "88A655",
+      "width": 3,
+      "target": "80887F",
+      "use": "88A654",
+      "meaning": "Two-byte command."
+    },
+    {
+      "at": "88A674",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88A673",
+      "meaning": "Conditional transfer request."
+    },
+    {
+      "at": "88A6B0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A6AF",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "88A6C3",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A6C2",
+      "meaning": "Action change in x1-shared-88a708."
+    },
+    {
+      "at": "88A6ED",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88A6EC",
+      "meaning": "Positioned request."
+    },
+    {
+      "at": "88A704",
+      "width": 3,
+      "target": "82825D",
+      "use": "88A703",
+      "meaning": "Position integrator."
+    }
+  ],
+  "gaps": [
+    "test_farewell_from_initial_hold_through_last_movement uses the Rev 1 fixture for the encounter coordinates and sample numbering. The tested v1.0 program starts at $84:C8CC, ten bytes before the Rev 1 address. Anchor $88:96E3 on sample 2200. With Start held during the task, its real CPU yields and the window reproduce registration at 2290, turn at 2292, speaker gate at 2332, termination at 2602, release at 2692, new action at 2693, launch at 2700 and exit at 2719. The worker runs separately and supplies progress, mouth and task state after the actor visits. No emulated display or measured upload duration.",
+    "test_exhausted_window_is_not_an_exhausted_portrait fills the 31 small slots. $83:F74A fails, yet both portraits can be reserved. The ship switches to primary four while the ally still waits in 06/06 for nonzero progress. Freeing a small slot later produces no retry in these handlers. Successful window allocation also works with zero free portrait slots. Whether either exhaustion occurs in normal play remains open.",
+    "IntroRescueMotion.AdvanceFarewell matches 128 and 60. Zero.Converse forces left on nonzero progress where the ROM toggles once. The ordinary right-facing case agrees. IntroRescue.AdvanceDeparture compares post-move integer Y against camera top minus 32. At Y=108528 subpixels and top 256 both tests request on movement 19. test_previous_visibility_differs_from_a_post_move_camera_cutoff sets top 253 and Y=423+82/256 on the same floor. Native requests on 19 at Y=221 exactly, the C# expression first succeeds on 20. Changing the fraction to 81 gives 19 for both. This evaluates the expression, without running the managed engine. The scene and trigger are specific to X1."
+  ]
+}

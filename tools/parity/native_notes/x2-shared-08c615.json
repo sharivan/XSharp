@@ -1,0 +1,717 @@
+{
+  "id": "x2-shared-08c615",
+  "title": "Player vertical integration, two ladder gates and the $41 exit request",
+  "game": "X2",
+  "summary": "Entry `$08:C615` at file offset `$044615` in the unheadered image. The short wrapper turns a bank-local transfer into a long call to $00:DA02. On the player routes D=$09D8, M/X are eight bits and DBR is $06. The helper subtracts signed 8.8 upward speed from 16.8 Y, preserves status and neither selects an animation nor tests a boundary. The two ladder sites in x2-service-08b957 are joined by a third call at $08:B601. An accepted $B4 request from type 1 actor $41 leads to action $34. It tests the camera margin after each step and publishes $1F36=$FF on exit. This supplies a candidate for the completion signal left open in x2-additional-checkpoints-03.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-08b957.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-dynamic-trigger.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x3/x3-service-04a89d.md",
+    "tools/parity/extract_x1_ladder_source.py",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp.Gameplay.X2/PlayerAnimationController.cs",
+    "XSharp.Gameplay.X2/X2PlayerAnimationControl.cs",
+    "XSharpShared/Engine/Parity/X2SceneMemory.cs",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "Regression from the 03/4 coordinates with no intervening writes, sheet zero and accepted $B4. Player (1344,288), camera (1280,288), zero Y fraction. Visit 1 selects $71 at $2F:A4BA. Visit 8 reaches flags $80 at $2F:A4CC. Visit 9 selects $6F at $2F:A49E and decrements its duration to $FE. Visits 10 through 15 leave integer Y at or above camera Y minus 64. Visit 16 crosses the margin on step seven, writes $FF and selects $18/00. These are isolated dispatch visits. A capture still needs to confirm the event at $29:E01D runs on that pass and measure actual starting position, competing requests and scene update order.",
+    "Player.LadderMoving requires nonzero Velocity.Y and OnLadder. PlayerAnimationController passes this to X2PlayerAnimationControl.Step, where stationary ladder mode inhibits advance and therefore the shot decrement. With +$50=0 and zero speed the ROM still reaches $B957, underflows and selects $6B. Record the stationary case and the first movement after expiry. X2SceneMemory already exposes the four requested camera limits needed to check the $34 route. Requested limits and effective camera position can differ.",
+    "X3 at $04:9F17 also counts four top-climb steps before stopping. In the X1 USA base revision the call at $81:8D8E precedes the zero test at $81:8D92. X1 applies a fifth step with the counter already zero. The X1 ladder extractor documents the separate Rev 1 relocation. No shared timing assumption is needed."
+  ],
+  "blocks": [
+    {
+      "at": "08C615",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The wrapper accepts either a near call or a tail jump in PBR $08.",
+      "notes": {
+        "08C615": "Integrate one Y step immediately with no gravity, collision or timer work.",
+        "08C619": "Return to the caller of this wrapper or to the caller of the tail-dispatched handler."
+      }
+    },
+    {
+      "at": "00DA02",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Packed vertical subtraction, assuming binary arithmetic. No incoming carry is required.",
+      "notes": {
+        "00DA02": "Save P, including carry, N, V, Z and both widths.",
+        "00DA03": "Only A widens.",
+        "00DA05": "Read the fraction and the low pixel byte.",
+        "00DA07": "Begin subtraction without a borrow.",
+        "00DA08": "Low word difference. C clear records a borrow into the high pixel byte.",
+        "00DA0A": "Publish the low result. Its upper byte stays in B.",
+        "00DA0C": "Narrow A without losing C.",
+        "00DA0E": "Memory BIT copies bit 7 of the speed high byte into N and leaves C intact.",
+        "00DA10": "A negative speed needs an $FF extension byte.",
+        "00DA14": "Subtract only the incoming borrow for a nonnegative speed.",
+        "00DA16": "Y wraps modulo 2^24, including at the top of the coordinate range.",
+        "00DA18": "Discard arithmetic flags."
+      }
+    },
+    {
+      "at": "00DA19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative speed return.",
+      "notes": {
+        "00DA19": "A is the final high Y byte. X, Y, D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "00DA1A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed with the original low-word carry still live.",
+      "notes": {
+        "00DA1A": "Read the high pixel byte.",
+        "00DA1C": "Subtract $FF and the borrow. This adds one modulo 256 when C was set.",
+        "00DA1E": "Store the high result.",
+        "00DA20": "Restore entry P on this branch as well."
+      }
+    },
+    {
+      "at": "00DA21",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed return.",
+      "notes": {
+        "00DA21": "Both paths return to $08:C619 with the same register contract."
+      }
+    },
+    {
+      "at": "08B294",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Top-climb caller after integer Y alignment, action $26.",
+      "notes": {
+        "08B294": "Up two pixels per integration.",
+        "08B29B": "Arm timer zero.",
+        "08B29F": "Count four steps, including this visit.",
+        "08B2A3": "Select the top-climb record.",
+        "08B2A6": "Test the remaining count before integrating.",
+        "08B2A8": "The last nonzero count still steps.",
+        "08B2AA": "A later zero visit clears both speed bytes without moving."
+      }
+    },
+    {
+      "at": "08B2BC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Top-climb movement tail.",
+      "notes": {
+        "08B2BC": "Consume a step. The wrapper preserves this DEC result in P.",
+        "08B2BE": "Tail-call the vertical step, bypassing the animation timer."
+      }
+    },
+    {
+      "at": "08B393",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ladder after material and input checks, action $2A.",
+      "notes": {
+        "08B393": "Read the signed shot-pose timer.",
+        "08B395": "Zero through $7F skip movement but service the timer.",
+        "08B397": "With an inactive timer, test just the high byte of speed.",
+        "08B399": "A zero high byte suppresses both movement and advance.",
+        "08B39B": "Integrate only on the remaining path.",
+        "08B3A0": "Service the shot countdown or advance the script using selector $6B on expiry."
+      }
+    },
+    {
+      "at": "08B3A3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary path with inactive timer.",
+      "notes": {
+        "08B3A3": "Speeds from zero to $00FF reach this return. A synthetic $FFFF would move."
+      }
+    },
+    {
+      "at": "2AF1E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent route from the placed type 1 actor $41. Its action zero already appears in x2-additional-checkpoints-03.",
+      "notes": {
+        "2AF1E7": "D belongs to the small actor at this point.",
+        "2AF1E9": "Dispatch with an even byte offset."
+      }
+    },
+    {
+      "at": "2AF241",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Actor action two. The request does not require $1F50 when bit 7 of $1F3F is clear.",
+      "notes": {
+        "2AF241": "Sample the shared window status.",
+        "2AF244": "While negative, take the selector path instead.",
+        "2AF248": "Switch to the inert action before requesting the player change.",
+        "2AF24A": "Queue $B4 independently of the player dispatch."
+      }
+    },
+    {
+      "at": "2AF24F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Actor action two with the sign gate still set.",
+      "notes": {
+        "2AF252": "Remain here unless $1F50 equals two.",
+        "2AF258": "Switch to action four.",
+        "2AF25C": "Select record one."
+      }
+    },
+    {
+      "at": "2AF261",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Actor actions four and six share the last RTS.",
+      "notes": {
+        "2AF266": "Two holds action four.",
+        "2AF26A": "Only return to the request gate when $1F50 changes.",
+        "2AF26E": "Select record zero.",
+        "2AF272": "Action six enters this RTS directly."
+      }
+    },
+    {
+      "at": "08DD38",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "This producer queues action $34 without forcing an entry substate.",
+      "notes": {
+        "08DD38": "Bit 7 requests the change. The low seven bits are $34.",
+        "08DD3A": "Store at player +$A3 through the low WRAM mirror.",
+        "08DD3F": "Clear the step override at player +$A5 while preserving the low bits."
+      }
+    },
+    {
+      "at": "089611",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Active player dispatch. Rejected requests can remain pending.",
+      "notes": {
+        "089613": "Without a request, use the current action.",
+        "089615": "Check the active action. For $B4, $0C and $58 both reject the change.",
+        "089618": "A rejected request bypasses the clear at $962D.",
+        "08961C": "Remove the pending flag.",
+        "08961E": "Write action $34 and clear +$03 on acceptance.",
+        "089623": "The $DD38 producer disables this optional override.",
+        "08962D": "Consume the accepted request.",
+        "089631": "Dispatch the resulting action in the same visit."
+      }
+    },
+    {
+      "at": "08B5B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $34 dispatches a second table.",
+      "notes": {
+        "08B5B5": "Read the byte offset, without doubling.",
+        "08B5B7": "Jump to one of the three bank-$08 handlers."
+      }
+    },
+    {
+      "at": "08B5C0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Entry. No movement or script decrement yet.",
+      "notes": {
+        "08B5C2": "Select the wait step.",
+        "08B5C6": "Select record $71 on the current sheet."
+      }
+    },
+    {
+      "at": "08B5C9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for bit 7 of the current record flags, then configure ascent.",
+      "notes": {
+        "08B5CB": "While clear, only advance the current record.",
+        "08B5CF": "Step four takes effect on the next dispatch.",
+        "08B5D1": "Write the same four to +$64 and +$30.",
+        "08B5D7": "Submit command $11.",
+        "08B5DD": "Zero horizontal speed.",
+        "08B5E2": "Up by $0AA6 subpixels per call.",
+        "08B5E7": "Set both requested X limits to current camera X.",
+        "08B5F0": "Set both requested Y limits to current camera Y.",
+        "08B5FA": "Select record $6F.",
+        "08B5FD": "Advance once even on the selection visit. No displacement yet."
+      }
+    },
+    {
+      "at": "08B601",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Exit motion. The range test uses the integer position after integration.",
+      "notes": {
+        "08B601": "Apply the same vertical step as the ladders, ignoring the two ladder gates.",
+        "08B604": "C clear requires relative X in [-64,320) and Y in [-64,288), tested with 16-bit bias and unsigned compares.",
+        "08B608": "An in-range step returns through $B600 without advancing the script.",
+        "08B60C": "Publish $FF after the first out-of-range step.",
+        "08B60F": "Select action $18 with substate zero."
+      }
+    },
+    {
+      "at": "08BA86",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal request.",
+      "notes": {
+        "08BA86": "Force byte widths.",
+        "08BA8A": "Store $18 at +$02 and zero at +$03."
+      }
+    },
+    {
+      "at": "009BC8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "A scene-side sign test after the actor and display updates in x2-additional-checkpoints-03.",
+      "notes": {
+        "009BC8": "Read the shared completion byte with the scene direct page restored.",
+        "009BCB": "A surviving $FF falls through into the scene transition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action index and substate. The request sequence is $34/00, $34/02, $34/04, $18/00.",
+      "refs": [
+        "08961E",
+        "08962F",
+        "08B5B5",
+        "08B5C2",
+        "08B5CF",
+        "08BA8A"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Unsigned fraction, low pixel and high pixel. Only the latter two bytes affect the margin check.",
+      "refs": [
+        "00DA05",
+        "00DA0A",
+        "00DA16",
+        "00DA1E",
+        "08B604"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation record flags. The sign bit admits ascent preparation.",
+      "refs": [
+        "08B5C9",
+        "08B5CB"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared on exit preparation. The wrapper never integrates X.",
+      "refs": [
+        "08B5DD"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 speed, positive upward. Ordinary ladders select ±$0178 before possible doubling with mask $0A at $1FD0.",
+      "refs": [
+        "08B297",
+        "08B397",
+        "08B5E2",
+        "00DA08",
+        "00DA0E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set to four during exit preparation. Its wider role remains open.",
+      "refs": [
+        "08B5D3"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Top-climb steps remaining. Zero is checked before movement.",
+      "refs": [
+        "08B29F",
+        "08B2A6",
+        "08B2BC"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Signed shot timer. Zero still prevents ordinary ladder movement.",
+      "refs": [
+        "08B29B",
+        "08B393",
+        "08B395"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Exit preparation sets this byte to four. Other actions reuse it.",
+      "refs": [
+        "08B5D1"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Request byte at $0A7B. Bit 7 pending, lower seven bits action.",
+      "refs": [
+        "08DD3A",
+        "089611",
+        "08961C",
+        "08962D"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$A5",
+      "size": 2,
+      "meaning": "Optional step flag at $0A7D followed by a step value. This producer clears bit 7 of the flag.",
+      "refs": [
+        "08DD3F",
+        "089621",
+        "089629"
+      ]
+    },
+    {
+      "base": "Type 1 $41 D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Small actor action. Six suppresses repeat requests, including after a deferred acceptance.",
+      "refs": [
+        "2AF1E7",
+        "2AF248",
+        "2AF258",
+        "2AF26A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit 7 defers the actor request while action two is active.",
+      "refs": [
+        "2AF241",
+        "2AF244"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Value two selects or holds actor action four while waiting.",
+      "refs": [
+        "2AF24F",
+        "2AF261"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Requested X minimum and maximum, both set from $1E5D.",
+      "refs": [
+        "08B5E4",
+        "08B5E7",
+        "08B5EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested Y minimum set from $1E60.",
+      "refs": [
+        "08B5ED",
+        "08B5F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested Y maximum set from the same camera Y word.",
+      "refs": [
+        "08B5F3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Exit status. The $34 writer sets all bits. The scene gate samples only bit 7.",
+      "refs": [
+        "08B60C",
+        "009BC8",
+        "009BCB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AF1F9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF201",
+      "use": "2AF1E9",
+      "meaning": "Wait for neutral player and send selector."
+    },
+    {
+      "at": "2AF1FB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF241",
+      "use": "2AF1E9",
+      "meaning": "Check $1F3F and possibly issue $B4."
+    },
+    {
+      "at": "2AF1FD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF261",
+      "use": "2AF1E9",
+      "meaning": "Wait for $1F50 to leave two."
+    },
+    {
+      "at": "2AF1FF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF272",
+      "use": "2AF1E9",
+      "meaning": "Retain actor phase six without another request."
+    },
+    {
+      "at": "08965A",
+      "width": 2,
+      "bank": "08",
+      "target": "08B282",
+      "use": "089631",
+      "meaning": "Top-climb action."
+    },
+    {
+      "at": "08965E",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2F6",
+      "use": "089631",
+      "meaning": "Ordinary ladder action."
+    },
+    {
+      "at": "089668",
+      "width": 2,
+      "bank": "08",
+      "target": "08B5B5",
+      "use": "089631",
+      "meaning": "Exit request from actor $41."
+    },
+    {
+      "at": "08B5BA",
+      "width": 2,
+      "bank": "08",
+      "target": "08B5C0",
+      "use": "08B5B7",
+      "meaning": "Entry at zero."
+    },
+    {
+      "at": "08B5BC",
+      "width": 2,
+      "bank": "08",
+      "target": "08B5C9",
+      "use": "08B5B7",
+      "meaning": "Wait and prepare at two."
+    },
+    {
+      "at": "08B5BE",
+      "width": 2,
+      "bank": "08",
+      "target": "08B601",
+      "use": "08B5B7",
+      "meaning": "Move and test at four."
+    },
+    {
+      "at": "08C616",
+      "width": 3,
+      "target": "00DA02",
+      "use": "08C615",
+      "meaning": "Integrate one Y step immediately with no gravity, collision or timer work."
+    },
+    {
+      "at": "08B2A4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B2A3",
+      "meaning": "Select the top-climb record."
+    },
+    {
+      "at": "08B2BF",
+      "width": 2,
+      "bank": "08",
+      "target": "08C615",
+      "use": "08B2BE",
+      "meaning": "Tail-call the vertical step, bypassing the animation timer."
+    },
+    {
+      "at": "08B39C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C615",
+      "use": "08B39B",
+      "meaning": "Integrate only on the remaining path."
+    },
+    {
+      "at": "08B3A1",
+      "width": 2,
+      "bank": "08",
+      "target": "08B957",
+      "use": "08B3A0",
+      "meaning": "Service the shot countdown or advance the script using selector $6B on expiry."
+    },
+    {
+      "at": "2AF24B",
+      "width": 3,
+      "target": "08DD38",
+      "use": "2AF24A",
+      "meaning": "Queue $B4 independently of the player dispatch."
+    },
+    {
+      "at": "2AF25D",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF25C",
+      "meaning": "Select record one."
+    },
+    {
+      "at": "2AF26F",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF26E",
+      "meaning": "Select record zero."
+    },
+    {
+      "at": "089616",
+      "width": 2,
+      "bank": "08",
+      "target": "08B99E",
+      "use": "089615",
+      "meaning": "Check the active action. For $B4, $0C and $58 both reject the change."
+    },
+    {
+      "at": "08961F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08961E",
+      "meaning": "Write action $34 and clear +$03 on acceptance."
+    },
+    {
+      "at": "08B5C7",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B5C6",
+      "meaning": "Select record $71 on the current sheet."
+    },
+    {
+      "at": "08B5D8",
+      "width": 3,
+      "target": "008549",
+      "use": "08B5D7",
+      "meaning": "Submit command $11."
+    },
+    {
+      "at": "08B5FB",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B5FA",
+      "meaning": "Select record $6F."
+    },
+    {
+      "at": "08B5FE",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08B5FD",
+      "meaning": "Advance once even on the selection visit. No displacement yet."
+    },
+    {
+      "at": "08B602",
+      "width": 2,
+      "bank": "08",
+      "target": "08C615",
+      "use": "08B601",
+      "meaning": "Apply the same vertical step as the ladders, ignoring the two ladder gates."
+    },
+    {
+      "at": "08B605",
+      "width": 3,
+      "target": "00D813",
+      "use": "08B604",
+      "meaning": "C clear requires relative X in [-64,320) and Y in [-64,288), tested with 16-bit bias and unsigned compares."
+    },
+    {
+      "at": "08B610",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA86",
+      "use": "08B60F",
+      "meaning": "Select action $18 with substate zero."
+    },
+    {
+      "at": "08BA8B",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BA8A",
+      "meaning": "Store $18 at +$02 and zero at +$03."
+    }
+  ]
+}

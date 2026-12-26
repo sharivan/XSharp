@@ -1,0 +1,217 @@
+{
+  "id": "x2-shared-08be18",
+  "title": "Charge palette requests, next selector and stored-shot event",
+  "game": "X2",
+  "summary": "Entry `$08:BE18` at file offset `$043E18` in the unheadered image. The JSR at $08:BBD4 runs after the stored-shot check and before the projectile-count gate. With D=$09D8, DBR=$06, M8/X8 and binary mode, a nonzero +$5B enables predecrement of +$5A. On zero, reload two and use the current +$82 as a byte offset into $06:AF88. Nonzero words call $01:8000 with X=$0010. A zero word chooses $01:8011 with Y=$0100 plus the selected weapon byte. Both restore caller width. The subsequent STZ $00A1 and INC $00A2 are word operations. The result is $00A1=0, $00A2=1 and unchanged $00A3. Change +$82 by XOR two only after the copy. Continue into the existing stored-shot event check at $08:BE58 with byte registers.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-buster-storage.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp.Tests/X3BusterChargeTests.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "The native timer and selector agree with SnesBusterChargeControl.Step for the tested sequence. HighlightPalette reads the post-update index. It indicates the next program, which can be opposite to the program just applied. With +$5A=1, +$5B=1, +$82=4 and weapon $0C the ROM applies $0138 then leaves index 6. Two updates later it restores $010C then leaves index 4. UpdateNativeChargeEffects uses HighlightPalette when choosing the host palette. Compare the actual presentation boundary and interrupt upload, including saves between the requests.",
+    "Probe the four normal indices, the real descriptor copiers and all 32 destination bytes from $0420 through $043F. A normal level-four start initializes timer four and selector zero. Three updates make no palette call. The fourth applies $0136. An artificial initial timer zero wraps to $FF. Disabled levels do not decrement it.",
+    "With level one, +$8E zero and +$8F nonzero, the command hook observes event seven at counters 0, 16 and 32 over 48 visits. The code tests the shared $09CC clock. The host supplies Engine.FrameCounter. Capture both across lag or paused updates to check their relationship. The probe consumes no audio."
+  ],
+  "blocks": [
+    {
+      "at": "08BBD4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Buster path before its projectile gate.",
+      "notes": {
+        "08BBD4": "Advance the display and check the periodic event."
+      }
+    },
+    {
+      "at": "08BE18",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Level gate, predecrement and lookup.",
+      "notes": {
+        "08BE18": "Skip the timer when the display level is zero.",
+        "08BE1C": "The initial period can differ from the reload.",
+        "08BE22": "Reload two only on expiry.",
+        "08BE24": "Read the old selector as a byte before widening.",
+        "08BE28": "Load a little-endian request word from DBR $06.",
+        "08BE2B": "A zero request chooses the selected weapon program."
+      }
+    },
+    {
+      "at": "08BE2D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Nonzero request.",
+      "notes": {
+        "08BE2D": "Destination bias is twice $10 in bytes.",
+        "08BE30": "Run the biased descriptor copier.",
+        "08BE34": "Clear both request bytes.",
+        "08BE37": "Increment a word starting one byte later. Its low byte was just cleared.",
+        "08BE3A": "Join the common selector toggle."
+      }
+    },
+    {
+      "at": "08BE3C",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Normal weapon request.",
+      "notes": {
+        "08BE3E": "Remove the adjacent player byte.",
+        "08BE42": "Add $0100 to the selected weapon offset.",
+        "08BE46": "Run the unbiased descriptor copier.",
+        "08BE4A": "Clear $A1 and $A2 together.",
+        "08BE4D": "Reassert only $A2."
+      }
+    },
+    {
+      "at": "08BE50",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the existing stored-shot check.",
+      "notes": {
+        "08BE50": "Restore byte widths.",
+        "08BE54": "Exchange index 0 with 2 or 4 with 6 for the next request.",
+        "08BE56": "Fall through to $08:BE58."
+      }
+    },
+    {
+      "at": "08BE58",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Event gate shared with the buster storage review.",
+      "notes": {
+        "08BE5A": "Require level one.",
+        "08BE5E": "First stock must have cleared.",
+        "08BE62": "Second stock must remain.",
+        "08BE69": "Admit only a zero low nibble.",
+        "08BE6F": "Request event seven. The event service owns its return flags.",
+        "08BE73": "Return short on all paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon offset for the ordinary palette.",
+      "refs": [
+        "08BE3C",
+        "08BE3E"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$5A",
+      "size": 1,
+      "meaning": "Display countdown. Reload two.",
+      "refs": [
+        "08BE1C",
+        "08BE22"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Any nonzero level enables the timer. Only level one can issue the periodic event.",
+      "refs": [
+        "08BE18",
+        "08BE58"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$82",
+      "size": 1,
+      "meaning": "Current table byte offset, then the next after the copy.",
+      "refs": [
+        "08BE24",
+        "08BE52",
+        "08BE56"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "First and second stock bytes.",
+      "refs": [
+        "08BE5E",
+        "08BE62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 3,
+      "meaning": "Overlapping word stores update the two request bytes without changing $A3.",
+      "refs": [
+        "08BE34",
+        "08BE37",
+        "08BE4A",
+        "08BE4D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared modulo-sixteen event gate.",
+      "refs": [
+        "08BE66",
+        "08BE69"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08BBD5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE18",
+      "use": "08BBD4",
+      "meaning": "Advance the display and check the periodic event."
+    },
+    {
+      "at": "08BE31",
+      "width": 3,
+      "target": "018000",
+      "use": "08BE30",
+      "meaning": "Run the biased descriptor copier."
+    },
+    {
+      "at": "08BE47",
+      "width": 3,
+      "target": "018011",
+      "use": "08BE46",
+      "meaning": "Run the unbiased descriptor copier."
+    },
+    {
+      "at": "08BE70",
+      "width": 3,
+      "target": "008549",
+      "use": "08BE6F",
+      "meaning": "Request event seven. The event service owns its return flags."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06AF88",
+      "use": "08BE28",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Even offsets 0, 2, 4 and 6 yield $0136, zero, $0138 and zero."
+    }
+  ]
+}

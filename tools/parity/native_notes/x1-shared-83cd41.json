@@ -1,0 +1,723 @@
+{
+  "id": "x1-shared-83cd41",
+  "game": "X1",
+  "title": "Stationary $10/$0B effect before landing dust or on a boarding marker",
+  "summary": "X1 USA v1.0, $83:CD41 at headerless file offset $01CD41. Seven local calls allocate a stationary effect at the owner's integer position. Armor Soldier and Ride Armor boarding use a nonterminal odd script marker. Five landing paths call $83:CD41 before $83:CD6C, so the stationary effect wins the last free slot and precedes the material checks. Only successful dust allocations consume random draws. A muddy landing can still issue the stationary effect. Each helper leaves D and DBR unchanged.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md",
+    "docs/parity/native-code/x1/x1-shared-84b791.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/penguin-stage-ride-armor/README.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEffects.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "83C667",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Armor Soldier action dispatch with M8/X8, D on the soldier and normal DBR $86.",
+      "notes": {
+        "83C669": "Actions four and $18 select the two assigned paths."
+      }
+    },
+    {
+      "at": "83C7B0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Soldier action four, boarding.",
+      "notes": {
+        "83C7B2": "A later visit bypasses the direction flip and selector setup.",
+        "83C7BA": "Flip direction bit 6 before the first effect can inherit it.",
+        "83C7BE": "Select animation nine.",
+        "83C7C4": "Only nonnegative markers can test bit zero.",
+        "83C7C8": "A terminal marker changes the action, even when bit zero is set."
+      }
+    },
+    {
+      "at": "83C7CB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active boarding script.",
+      "notes": {
+        "83C7CB": "Move marker bit zero into C.",
+        "83C7CE": "Odd markers including $41 request one effect. No dust pass.",
+        "83C7D1": "Advance the animation after the decision."
+      }
+    },
+    {
+      "at": "83CA79",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Soldier action $18, landing.",
+      "notes": {
+        "83CA7B": "Only the first visit issues the effects.",
+        "83CA7D": "Set the latch before either allocation.",
+        "83CA85": "Request vertical shake with A = 10, X = 2, Y = 1.",
+        "83CA8B": "Positional command $39 before either effect helper.",
+        "83CA8F": "Clear the airborne flag.",
+        "83CA91": "First claim for $10/$0B.",
+        "83CA94": "Then try up to two $09/$00 children regardless of the preceding result.",
+        "83CA99": "Select animation four."
+      }
+    },
+    {
+      "at": "8380E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed Ride Armor action dispatch, D = $0E18.",
+      "notes": {
+        "8380E3": "Offsets $0A and $14."
+      }
+    },
+    {
+      "at": "8382D9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle landing.",
+      "notes": {
+        "8382DB": "A repeat visit bypasses the burst.",
+        "8382EF": "Shake before the allocation pair.",
+        "8382F3": "Request the stationary child first.",
+        "8382F6": "Try dust next.",
+        "8382FB": "This caller queues $39 after the effects via the nonpositional entry."
+      }
+    },
+    {
+      "at": "8384DD",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle boarding.",
+      "notes": {
+        "8384EA": "Initialize selector nine on entry.",
+        "8384F0": "Nonnegative markers reach the same low-bit test.",
+        "8384FA": "Terminal markers instead select action two."
+      }
+    },
+    {
+      "at": "8384FF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle active boarding marker.",
+      "notes": {
+        "838500": "Even values skip the stationary effect.",
+        "838502": "Odd values call once before advancing animation."
+      }
+    },
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger action dispatch.",
+      "notes": {
+        "83CFB6": "Two distinct actions reach the pair."
+      }
+    },
+    {
+      "at": "83D395",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger action $16.",
+      "notes": {
+        "83D397": "The nonzero latch skips the requests.",
+        "83D3A7": "Command $39 follows shake.",
+        "83D3AB": "Stationary effect before the dust pair."
+      }
+    },
+    {
+      "at": "83D63B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger action $24.",
+      "notes": {
+        "83D63D": "Substep two checks for floor contact."
+      }
+    },
+    {
+      "at": "83D667",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Floor catch on the Intro passenger path.",
+      "notes": {
+        "83D66B": "No floor defers the requests.",
+        "83D66F": "Switch to step four first.",
+        "83D673": "Command $39 precedes shake on this path.",
+        "83D67D": "X1 USA v1.0 shake service at $84:A33C.",
+        "83D681": "Request the stationary effect before dust."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 action dispatch in x1-actor-64.",
+      "notes": {
+        "83E868": "Offset $12 selects the other landing."
+      }
+    },
+    {
+      "at": "83EC00",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $67 first landing visit.",
+      "notes": {
+        "83EC02": "Skip the burst on later visits.",
+        "83EC12": "Command $39 after shake.",
+        "83EC16": "Repeat the same allocation order."
+      }
+    },
+    {
+      "at": "83CD41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Local entry with byte A and indices. No incoming flag or register value selects the allocation path.",
+      "notes": {
+        "83CD41": "Long search for the first zero word at $1928 + $20*n, n = 0..30. Returns M8/X16 with Z set on success."
+      }
+    },
+    {
+      "at": "83CD45",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate the stationary effect. Absolute indexed writes use the low WRAM mirror in DBR $86.",
+      "notes": {
+        "83CD45": "A full pool leaves A low = 1, C set, N/Z/V clear and X = $1D08. No effect writes.",
+        "83CD47": "Set status one. Initialization latch +$01 is already zero.",
+        "83CD4C": "ID $10 uses the common $82:ED9E controller.",
+        "83CD53": "OR all owner flags +$11 and +$33 before the controller masks them.",
+        "83CD58": "Subtype $0B selects the stationary descriptor.",
+        "83CD5F": "Copy only integer X. Retain the child's prior fraction.",
+        "83CD64": "Copy only integer Y. No velocity, parent pointer or lifetime write.",
+        "83CD67": "Success returns integer Y in B:A with N/Z from that word. C/V survive for slot zero, otherwise both clear from the search.",
+        "83CD69": "Both exits restore byte indices. X low is the slot low byte or $08 on failure. Y low is unchanged.",
+        "83CD6B": "No random draw. The callers ignore register results."
+      }
+    },
+    {
+      "at": "83CD6C",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Companion dust request. Its separate admission and RNG costs matter when only one or two slots remain.",
+      "notes": {
+        "83CD6C": "See x1-actor-armor-soldier for the original two-point test.",
+        "83CD6F": "Material $11 at either point returns immediately with equality still set.",
+        "83CD73": "Otherwise try the right child with word Y = 1, then the left with Y = 0.",
+        "83CD7A": "First failure terminates with C set and A low = 1. There is no draw for a failed claim.",
+        "83CD81": "Choose $09/$00.",
+        "83CD87": "Widen A and explicitly clear carry.",
+        "83CD8E": "Both children start at owner Y plus 32.",
+        "83CD91": "One independent draw per child.",
+        "83CD99": "Magnitude = 8 + (draw & 7).",
+        "83CD9F": "First iteration keeps the positive offset.",
+        "83CDA4": "Second iteration takes the negative offset.",
+        "83CDA8": "Store the wrapping word sum at child integer X.",
+        "83CDAE": "Negative Y ends the completed pair. N set, Z clear, C/V from the last X addition.",
+        "83CDB0": "Restore byte indices after a completed or interrupted pair.",
+        "83CDB2": "On full success Y = $FF, X low from the last slot and B:A = its integer X."
+      }
+    },
+    {
+      "at": "83CDEA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Material gate shared with dash and recoil.",
+      "notes": {
+        "83CDEA": "Sample at owner X.",
+        "83CDEE": "First sample at Y plus 34.",
+        "83CDF6": "Short-circuit on $11, leaving +$2A = 34.",
+        "83CDFA": "Second sample at Y plus 16.",
+        "83CE00": "Return the second comparison's Z flag."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common child setup with D on the new record. See x1-actor-64 for the broader effect lifecycle.",
+      "notes": {
+        "82EDA2": "Claim the initialization latch.",
+        "82EDA8": "Y = $0B times four = $2C.",
+        "82EDA9": "DBR $86 row $DD4D starts with resource key $49.",
+        "82EDB5": "Keep only bits 4..6 of the copied flags.",
+        "82EDBF": "Merge the low nibble from $7F:8349.",
+        "82EDC1": "Fourth byte zero.",
+        "82EDC6": "Group $4A.",
+        "82EDCB": "Selector $0B.",
+        "82EDCE": "Initialize animation and return to the effect dispatcher."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent visits.",
+      "notes": {
+        "82EDD4": "With the normal cleared +$02, use offset zero."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary child.",
+      "notes": {
+        "82EDE1": "Nonnegative marker continues to animation.",
+        "82EDE3": "Negative marker releases the effect."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Marker still active.",
+      "notes": {
+        "82EDE7": "Advance the script without integrating the position.",
+        "82EDF1": "Subtype $0B uses the ordinary visibility test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch or passenger substep. Boarding can request on multiple scripted visits.",
+      "refs": [
+        "83C7B0",
+        "83CA7D",
+        "83D63B",
+        "83D66F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X.",
+      "refs": [
+        "83CD5D",
+        "83CDA6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y.",
+      "refs": [
+        "83CD62",
+        "83CD89"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Boarding script marker with sign as termination and bit zero as request.",
+      "refs": [
+        "83C7C2",
+        "83C7CB",
+        "8384EE",
+        "8384FF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Presentation flags.",
+      "refs": [
+        "83CD4F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Probe offsets. X zero and Y 34 then 16 if needed.",
+      "refs": [
+        "83CDEA",
+        "83CDEE",
+        "83CDFA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit 2 gates the passenger landing.",
+      "refs": [
+        "83D667",
+        "83D669"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Additional direction mask.",
+      "refs": [
+        "83C7BA",
+        "83CD51"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Occupancy then first-visit latch.",
+      "refs": [
+        "83CD47",
+        "83CD7C",
+        "82EDA2"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X with prior fractional byte retained.",
+      "refs": [
+        "83CD5F",
+        "83CDA8"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Stationary at owner Y, dust at Y plus 32.",
+      "refs": [
+        "83CD64",
+        "83CD8E"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20*n",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype, $10/$0B or $09/$00.",
+      "refs": [
+        "83CD4C",
+        "83CD58",
+        "83CD81",
+        "83CD84"
+      ]
+    },
+    {
+      "base": "Small effect at $1928 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied flags, then high mask and new resource nibble for $10.",
+      "refs": [
+        "83CD53",
+        "82EDB7",
+        "82EDBF"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$DD4D",
+      "size": 4,
+      "meaning": "Resource, group, selector and fourth descriptor byte for subtype $0B.",
+      "refs": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83C7CF",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83C7CE",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "83CA92",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83CA91",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "8382F4",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "8382F3",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "838503",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "838502",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "83D3AC",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83D3AB",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "83D682",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83D681",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "83EC17",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83EC16",
+      "meaning": "Stationary effect."
+    },
+    {
+      "at": "83CA95",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "83CA94",
+      "meaning": "Dust pair."
+    },
+    {
+      "at": "8382F7",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "8382F6",
+      "meaning": "Dust pair."
+    },
+    {
+      "at": "83D3AF",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "83D3AE",
+      "meaning": "Dust pair."
+    },
+    {
+      "at": "83D685",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "83D684",
+      "meaning": "Dust pair."
+    },
+    {
+      "at": "83EC1A",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "83EC19",
+      "meaning": "Dust pair."
+    },
+    {
+      "at": "83C6D4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C7B0",
+      "use": "83C669",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83C6E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83CA79",
+      "use": "83C669",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "838119",
+      "width": 2,
+      "bank": "83",
+      "target": "8382D9",
+      "use": "8380E3",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "838123",
+      "width": 2,
+      "bank": "83",
+      "target": "8384DD",
+      "use": "8380E3",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83D052",
+      "width": 2,
+      "bank": "83",
+      "target": "83D395",
+      "use": "83CFB6",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83D060",
+      "width": 2,
+      "bank": "83",
+      "target": "83D63B",
+      "use": "83CFB6",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83D642",
+      "width": 2,
+      "bank": "83",
+      "target": "83D667",
+      "use": "83D63D",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83E8D8",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC00",
+      "use": "83E868",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Program-bank handler word."
+    },
+    {
+      "at": "83CD42",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83CD41",
+      "meaning": "Stationary allocation."
+    },
+    {
+      "at": "83CD6D",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDEA",
+      "use": "83CD6C",
+      "meaning": "Dust material gate."
+    },
+    {
+      "at": "83CD77",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83CD76",
+      "meaning": "Dust allocation."
+    },
+    {
+      "at": "83CD92",
+      "width": 3,
+      "target": "849086",
+      "use": "83CD91",
+      "meaning": "Dust offset draw."
+    },
+    {
+      "at": "83CDF1",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83CDF0",
+      "meaning": "Lower probe."
+    },
+    {
+      "at": "83CDFD",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83CDFC",
+      "meaning": "Upper probe."
+    },
+    {
+      "at": "83D67E",
+      "width": 3,
+      "target": "84A33C",
+      "use": "83D67D",
+      "meaning": "Shake request."
+    },
+    {
+      "at": "83CA8C",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83CA8B",
+      "meaning": "Positional pair."
+    },
+    {
+      "at": "8382FC",
+      "width": 3,
+      "target": "8088CD",
+      "use": "8382FB",
+      "meaning": "Nonpositional request."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Child animation setup."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Child release."
+    },
+    {
+      "at": "82EDAA",
+      "width": 2,
+      "bank": "86",
+      "target": "86DD21",
+      "use": "82EDA9",
+      "meaning": "Descriptor base before adding Y = $2C."
+    }
+  ],
+  "gaps": [
+    "Regression case. With one free slot and dry terrain, land once and expect $10/$0B only and no draw. Two free slots permit the right puff and one draw. With three slots, either material $11 suppresses both puffs without suppressing $10. Boarding markers $00, $01, $41 and $81 admit only the middle two.",
+    "RoadAttackerCarrier calls EmitArmorTrail(false) before RideArmorDust.EmitPair. That trail uses original-slot mode and selector 11. The reviewed playable RideArmor landing calls EmitPair without that preceding claim. With one free slot the difference can shift both effect identity and the next random value. ArmorSoldier's landing case issues $39 without the same pair of helpers.",
+    "The Intro capture in x1-intro uses USA Rev 1. Verify marker duration, retained fractions, slot scheduling and on-screen lifetime in USA v1.0. The five landing paths differ in order around shake and sound, and their exact timing should be compared separately."
+  ]
+}

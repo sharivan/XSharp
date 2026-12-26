@@ -1426,10 +1426,10 @@ Release encounter links.
 13:CCDF   8   8   STA $39           ; Seed 30 ticks.
 13:CCE1   8   8   STZ $0B
 13:CCE3   8   8   LDA $00C1
-13:CCE6   8   8   EOR #$02          ; Flip the horizontal shake bit.
+13:CCE6   8   8   EOR #$02          ; Toggle BG2 in the main-screen mirror $C1. The copied $7E:2334 path publishes it at $212C.
 13:CCE8   8   8   STA $00C1
 13:CCEB   8   8   LDA $00C2
-13:CCEE   8   8   EOR #$02          ; Flip the vertical bit.
+13:CCEE   8   8   EOR #$02          ; Toggle BG2 in the sub-screen mirror $C2, published at $212D.
 13:CCF0   8   8   STA $00C2
 13:CCF3   8   8   JSL $02D636
 13:CCF7   8   8   RTS
@@ -1471,7 +1471,7 @@ Handle intermediate defeat status.
 13:CD0F   8   8   CMP #$01
 13:CD11   8   8   BNE $13:CCE3      ; Only status one stops toggling.
 13:CD13   8   8   LDA #$02
-13:CD15   8   8   TRB $00C1         ; Clear the shake bit.
+13:CD15   8   8   TRB $00C1         ; Clear BG2 on both screens. test_x3_background_defeat verifies the mirrored and published values.
 13:CD18   8   8   TRB $00C2
 13:CD1B   8   8   RTS
 ```

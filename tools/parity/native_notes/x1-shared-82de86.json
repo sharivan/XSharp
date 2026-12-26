@@ -1,0 +1,833 @@
+{
+  "id": "x1-shared-82de86",
+  "game": "X1",
+  "title": "Bosspider preparation, script clock and unsnapped return",
+  "summary": "X1 USA v1.0, $82:DE86 at headerless file offset $015E86. Battle offset eight has two ways to advance the same script clock. A Y step below the threshold keeps the preparation countdown intact. A nonlaunch visit at the threshold consumes it. Selecting a launch or entering bridge generation skips the clock entirely. This joins the launch path in x1-bosspider to the route in x1-service-82e0ef and follows its return through offsets $10 and $0C. Stage $09 event 116 selects the opening animation at t348 without changing the interaction byte. The next 24 calls accept damage. Without a hit, retreat starts at t373, crosses Y=224 and preserves the new Y=223 through the next lane selection.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-bosspider.md",
+    "docs/parity/native-code/x1/x1-service-82e0ef.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-8088cd.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
+    "XSharp.Tests/BosspiderRomTests.cs",
+    "tools/parity/test_x1_control_transfers.py",
+    "tools/parity/test_x1_bosspider.py",
+    "docs/parity/native-code/x1/x1-shared-82dfc0.md"
+  ],
+  "blocks": [
+    {
+      "at": "82DB76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch from x1-bosspider. D on the $63 slot, DBR $86, binary arithmetic, M8/X8.",
+      "notes": {
+        "82DB78": "Offsets are byte positions in the bank-$82 table."
+      }
+    },
+    {
+      "at": "82DB83",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First visit only.",
+      "notes": {
+        "82DB85": "Once +$02 is nonzero, resume the countdown.",
+        "82DB87": "The zero result admits initialization.",
+        "82DB8D": "On rejection free the actor."
+      }
+    },
+    {
+      "at": "82DB91",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The entry visit consumes one of the 60 counts.",
+      "notes": {
+        "82DB91": "Place the player in action $1E.",
+        "82DB97": "Initialize the gate.",
+        "82DB9E": "The mode byte controls a CPU command only.",
+        "82DBA6": "Enter ordinary actor setup on decrement to zero."
+      }
+    },
+    {
+      "at": "82DBAB",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Boss overrides after common setup. See x1-bosspider for the type $63 directory lookup.",
+      "notes": {
+        "82DBAB": "Resolve group $9F and resource index $97. The shared service also zeroes both bytes at +$1E.",
+        "82DBB5": "Preserve flag bits one through three.",
+        "82DBB9": "Queue selector four.",
+        "82DBC4": "Collision pointer. This same $D652 pointer remains in the checked actor through its first vulnerable interval.",
+        "82DBC9": "Upward-positive signed 8.8 velocity of minus 2.5.",
+        "82DBD1": "Introduction.",
+        "82DBDB": "Reset the draw latch and skip flag.",
+        "82DBE1": "Movement command interval."
+      }
+    },
+    {
+      "at": "82DBE8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction.",
+      "notes": {
+        "82DBEA": "Use a short return within the long-call handler."
+      }
+    },
+    {
+      "at": "82DBF4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Register the slot.",
+      "notes": {
+        "82DBF7": "Publish D for the boss health display.",
+        "82DBFC": "Reset displayed HP.",
+        "82DC00": "Advance to filling."
+      }
+    },
+    {
+      "at": "82DC03",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Health fill.",
+      "notes": {
+        "82DC06": "Only odd ticks qualify.",
+        "82DC0F": "An old value of 32 completes the fill on the following qualified visit.",
+        "82DC14": "Store the increment with a pending high bit.",
+        "82DC18": "CPU request after each increment."
+      }
+    },
+    {
+      "at": "82DC1F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start the closed script.",
+      "notes": {
+        "82DC21": "Group $9F, selector zero.",
+        "82DC25": "Release player control bytes.",
+        "82DC2B": "Introduction offset four.",
+        "82DC2F": "16 vertical steps.",
+        "82DC34": "If the mode byte is zero the script is installed without submitting here."
+      }
+    },
+    {
+      "at": "82DC41",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pretest means a seventeenth visit.",
+      "notes": {
+        "82DC43": "Any nonzero count goes to motion.",
+        "82DC47": "Switch primary state to battle.",
+        "82DC4B": "Start at offset eight, before the first lane selection.",
+        "82DC4F": "48 opportunities to decrement after reaching the threshold.",
+        "82DC51": "No movement, script advance or submission on this transition."
+      }
+    },
+    {
+      "at": "82DC54",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move and submit.",
+      "notes": {
+        "82DC54": "Decrement, including one to zero.",
+        "82DC56": "Subtract vertical velocity from three-byte Y.",
+        "82DC5A": "Tick even if the last move crossed Y 256.",
+        "82DC5E": "Submit after movement."
+      }
+    },
+    {
+      "at": "82DC63",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Battle dispatch from x1-bosspider.",
+      "notes": {
+        "82DC65": "The selected routine returns with RTS.",
+        "82DC68": "The caller immediately replaces low A and N/Z."
+      }
+    },
+    {
+      "at": "82DD22",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent entries from lane setup in x1-service-82e0ef.",
+      "notes": {
+        "82DD24": "Same 48-count preparation.",
+        "82DD2C": "Enter offset eight with a newly selected speed.",
+        "82DD2E": "Reopen the draw gate. The separate +$0D is untouched."
+      }
+    },
+    {
+      "at": "82DE1D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First path into $DE86.",
+      "notes": {
+        "82DE21": "Compare integer Y against 256.",
+        "82DE24": "BPL uses N alone. At ordinary coordinates branch at or beyond 256.",
+        "82DE26": "Below threshold subtract the signed velocity without a clamp. The callee saves P.",
+        "82DE2A": "Arrive with M16/X8, N set from CMP and the original countdown."
+      }
+    },
+    {
+      "at": "82DE2D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Launch decision already traced in x1-bosspider.",
+      "notes": {
+        "82DE31": "Either of the first two latches bypasses even the skip-flag clear.",
+        "82DE39": "A pending skip suppresses this draw.",
+        "82DE41": "Only a zero low pair launches.",
+        "82DE49": "After the 32-count launch, restore retreat offset $0C.",
+        "82DE53": "Skip the next otherwise eligible draw.",
+        "82DE5A": "Install speed plus three, moving upward.",
+        "82DE5E": "Go straight to RTS. There is no script tick."
+      }
+    },
+    {
+      "at": "82DE61",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second path into $DE86.",
+      "notes": {
+        "82DE61": "Consume the skip only after testing +$1F and +$1E.",
+        "82DE65": "Latch all nonlaunch outcomes until lane setup.",
+        "82DE67": "Zero on entry wraps to 255.",
+        "82DE6B": "Arrive with M8/X8 and N/Z from the remaining count."
+      }
+    },
+    {
+      "at": "82DE6D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Transition to the generator documented in x1-service-82e0ef.",
+      "notes": {
+        "82DE6F": "Reset the closed script.",
+        "82DE75": "Prepare bridges on the next battle visit.",
+        "82DE81": "Start the row cursor at eight.",
+        "82DE83": "Bypass the script clock."
+      }
+    },
+    {
+      "at": "82DE86",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common tick. SEP is also legal on the M16 arrival. X is eight bits on both paths.",
+      "notes": {
+        "82DE86": "Force M8 without changing C, V, N or Z.",
+        "82DE88": "Save status and DBR, decrement the delay, follow the next three-byte row or terminal relative link when due, restore DBR and P. Registers A and Y may change.",
+        "82DE8C": "RTS to $DC68 with unchanged D and DBR. Direct callers of the bypasses arrive here too."
+      }
+    },
+    {
+      "at": "82DF32",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the threshold launch or the lower vulnerability window.",
+      "notes": {
+        "82DF36": "Use integer Y again.",
+        "82DF39": "At Y 224 itself the movement still runs.",
+        "82DF3D": "Below 224 select lane setup without writing Y. In the stage $09 case, t444 selects lane setup at Y=223.",
+        "82DF3F": "Skip motion, preserve script timing."
+      }
+    },
+    {
+      "at": "82DF42",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Motion and shared retreat exit.",
+      "notes": {
+        "82DF44": "Move upward by three with the speed set earlier.",
+        "82DF48": "Also accepts M16 from $DF3F.",
+        "82DF4A": "Always advance one tick, even on the transition to offset zero."
+      }
+    },
+    {
+      "at": "82DDD2",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Bottom transition after the descent step and its script tick.",
+      "notes": {
+        "82DDD4": "Y 432 is the boundary for ordinary coordinates.",
+        "82DDDD": "Use offset $10.",
+        "82DDE1": "Select script nine.",
+        "82DDE7": "24-count vulnerability. t348 sets the countdown but does not yet enable damage.",
+        "82DDEE": "Prepare upward motion early.",
+        "82DDF2": "Still reaches the travel launch check in x1-bosspider."
+      }
+    },
+    {
+      "at": "82DF4F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Vulnerability countdown.",
+      "notes": {
+        "82DF51": "A negative script marker selects pose one before the timer test.",
+        "82DF5B": "A previous decrement to zero needs one more visit.",
+        "82DF61": "A nonzero hit timer prevents the interaction change.",
+        "82DF65": "Use selector ten. The undamaged control selects this value on 24 consecutive visits. The first and last both accept lethal pellets.",
+        "82DF67": "Join a script tick on every branch."
+      }
+    },
+    {
+      "at": "82DF6A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Close and retreat.",
+      "notes": {
+        "82DF6C": "Leave one in the timer until another state replaces it.",
+        "82DF70": "Retreat on the next battle visit.",
+        "82DF72": "Clear the interaction selector. The t373 shot is reflected again. The ordinary unhit path also allows the bridge reversal.",
+        "82DF76": "Reset to the closed script.",
+        "82DF7A": "Consume the first duration unit immediately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Primary offset, secondary offset, resume offset.",
+      "refs": [
+        "82DB76",
+        "82DBE8",
+        "82DC65",
+        "82DE49"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction followed by integer Y. Only the integer is tested.",
+      "refs": [
+        "82DC56",
+        "82DE1F",
+        "82DF34",
+        "82DF44"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0D",
+      "size": 1,
+      "meaning": "Skip the next eligible threshold draw.",
+      "refs": [
+        "82DBDD",
+        "82DE37",
+        "82DE53",
+        "82DE61"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit seven on the final row.",
+      "refs": [
+        "82DF4F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset four.",
+      "refs": [
+        "82DBB9"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$13",
+      "size": 3,
+      "meaning": "Script countdown then cursor in bank $AF.",
+      "refs": [
+        "82DC21",
+        "82DE88",
+        "82DF4A",
+        "82DF7A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Type $63 selects group $9F.",
+      "refs": [
+        "82DBAB",
+        "82DC21"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive 8.8 vertical velocity.",
+      "refs": [
+        "82DBC9",
+        "82DE5A",
+        "82DDEE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low byte gates the launch, high byte latches the decision.",
+      "refs": [
+        "82DD2E",
+        "82DE2F",
+        "82DE33",
+        "82DE51",
+        "82DE65"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health plus update flag.",
+      "refs": [
+        "82DC09",
+        "82DC14"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Interaction selector.",
+      "refs": [
+        "82DBAF",
+        "82DF65",
+        "82DF72"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared counter. Entry 60, intro movement 16, preparation 48, launch 32, exposure 24.",
+      "refs": [
+        "82DB99",
+        "82DC2F",
+        "82DC4F",
+        "82DE4D",
+        "82DDE7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Nonzero suppresses the $0A interaction selector.",
+      "refs": [
+        "82DBD9",
+        "82DF5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Fill uses bit zero.",
+      "refs": [
+        "82DC03"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Boss slot address.",
+      "refs": [
+        "82DBF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Gate for two command requests and the initial submission.",
+      "refs": [
+        "82DB9B",
+        "82DC31"
+      ]
+    },
+    {
+      "base": "Group $9F at $AF:E52D",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:E545. Initial duration 4, marker $00 and image $00.",
+      "refs": [
+        "82DC21",
+        "82DF55",
+        "82DDE1"
+      ]
+    },
+    {
+      "base": "Group $9F at $AF:E52D",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:E553. Initial duration 10, marker $00 and image $11.",
+      "refs": [
+        "82DC21",
+        "82DF55",
+        "82DDE1"
+      ]
+    },
+    {
+      "base": "Group $9F at $AF:E52D",
+      "offset": "+$0012",
+      "size": 2,
+      "meaning": "Selector $09. Add the word to the group base for $AF:E5B1. Initial duration 8, marker $00 and image $15.",
+      "refs": [
+        "82DC21",
+        "82DF55",
+        "82DDE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82DB7B",
+      "width": 2,
+      "bank": "82",
+      "target": "82DB83",
+      "use": "82DB78",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "82DB7D",
+      "width": 2,
+      "bank": "82",
+      "target": "82DBE8",
+      "use": "82DB78",
+      "meaning": "Offset $02. Introduction."
+    },
+    {
+      "at": "82DB7F",
+      "width": 2,
+      "bank": "82",
+      "target": "82DC63",
+      "use": "82DB78",
+      "meaning": "Offset $04. Battle."
+    },
+    {
+      "at": "82DB81",
+      "width": 2,
+      "bank": "82",
+      "target": "82DF7F",
+      "use": "82DB78",
+      "meaning": "Offset $06. Defeat."
+    },
+    {
+      "at": "82DBEE",
+      "width": 2,
+      "bank": "82",
+      "target": "82DBF4",
+      "use": "82DBEA",
+      "meaning": "Offset $00. Register."
+    },
+    {
+      "at": "82DBF0",
+      "width": 2,
+      "bank": "82",
+      "target": "82DC03",
+      "use": "82DBEA",
+      "meaning": "Offset $02. Fill."
+    },
+    {
+      "at": "82DBF2",
+      "width": 2,
+      "bank": "82",
+      "target": "82DC41",
+      "use": "82DBEA",
+      "meaning": "Offset $04. Entry movement."
+    },
+    {
+      "at": "82DCD8",
+      "width": 2,
+      "bank": "82",
+      "target": "82DCEA",
+      "use": "82DC65",
+      "meaning": "Offset $00. Lane setup."
+    },
+    {
+      "at": "82DCDA",
+      "width": 2,
+      "bank": "82",
+      "target": "82DD31",
+      "use": "82DC65",
+      "meaning": "Offset $02. Bridge generation."
+    },
+    {
+      "at": "82DCDC",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDB8",
+      "use": "82DC65",
+      "meaning": "Offset $04. Descent."
+    },
+    {
+      "at": "82DCDE",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDFE",
+      "use": "82DC65",
+      "meaning": "Offset $06. Traverse."
+    },
+    {
+      "at": "82DCE0",
+      "width": 2,
+      "bank": "82",
+      "target": "82DE1D",
+      "use": "82DC65",
+      "meaning": "Offset $08. Threshold and wait."
+    },
+    {
+      "at": "82DCE2",
+      "width": 2,
+      "bank": "82",
+      "target": "82DE8D",
+      "use": "82DC65",
+      "meaning": "Offset $0A. Launch."
+    },
+    {
+      "at": "82DCE4",
+      "width": 2,
+      "bank": "82",
+      "target": "82DF32",
+      "use": "82DC65",
+      "meaning": "Offset $0C. Retreat."
+    },
+    {
+      "at": "82DCE6",
+      "width": 2,
+      "bank": "82",
+      "target": "82DDAA",
+      "use": "82DC65",
+      "meaning": "Offset $0E. Preview."
+    },
+    {
+      "at": "82DCE8",
+      "width": 2,
+      "bank": "82",
+      "target": "82DF4F",
+      "use": "82DC65",
+      "meaning": "Offset $10. Exposure."
+    },
+    {
+      "at": "82DB88",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "82DB87",
+      "meaning": "Gate."
+    },
+    {
+      "at": "82DB8E",
+      "width": 3,
+      "target": "828398",
+      "use": "82DB8D",
+      "meaning": "Retire."
+    },
+    {
+      "at": "82DB92",
+      "width": 3,
+      "target": "849FE6",
+      "use": "82DB91",
+      "meaning": "Player hold."
+    },
+    {
+      "at": "82DBA3",
+      "width": 3,
+      "target": "8087A2",
+      "use": "82DBA2",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "82DBAC",
+      "width": 3,
+      "target": "82827D",
+      "use": "82DBAB",
+      "meaning": "Common setup."
+    },
+    {
+      "at": "82DC19",
+      "width": 3,
+      "target": "8088CD",
+      "use": "82DC18",
+      "meaning": "Fill request."
+    },
+    {
+      "at": "82DC22",
+      "width": 3,
+      "target": "848F07",
+      "use": "82DC21",
+      "meaning": "Closed script."
+    },
+    {
+      "at": "82DC26",
+      "width": 3,
+      "target": "849FFE",
+      "use": "82DC25",
+      "meaning": "Release."
+    },
+    {
+      "at": "82DC39",
+      "width": 3,
+      "target": "8087A2",
+      "use": "82DC38",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "82DC3D",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82DC3C",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82DC57",
+      "width": 3,
+      "target": "82825D",
+      "use": "82DC56",
+      "meaning": "Move."
+    },
+    {
+      "at": "82DC5B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82DC5A",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82DC5F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82DC5E",
+      "meaning": "Submit."
+    },
+    {
+      "at": "82DE27",
+      "width": 3,
+      "target": "82825D",
+      "use": "82DE26",
+      "meaning": "Move."
+    },
+    {
+      "at": "82DE2B",
+      "width": 2,
+      "bank": "82",
+      "target": "82DE86",
+      "use": "82DE2A",
+      "meaning": "Common tick."
+    },
+    {
+      "at": "82DE3C",
+      "width": 3,
+      "target": "849086",
+      "use": "82DE3B",
+      "meaning": "Random draw."
+    },
+    {
+      "at": "82DE70",
+      "width": 3,
+      "target": "848F07",
+      "use": "82DE6F",
+      "meaning": "Reset."
+    },
+    {
+      "at": "82DE89",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82DE88",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82DF45",
+      "width": 3,
+      "target": "82825D",
+      "use": "82DF44",
+      "meaning": "Move."
+    },
+    {
+      "at": "82DF4B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82DF4A",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82DDE2",
+      "width": 3,
+      "target": "848F07",
+      "use": "82DDE1",
+      "meaning": "Opening script."
+    },
+    {
+      "at": "82DF56",
+      "width": 3,
+      "target": "848F07",
+      "use": "82DF55",
+      "meaning": "Exposed script."
+    },
+    {
+      "at": "82DF77",
+      "width": 3,
+      "target": "848F07",
+      "use": "82DF76",
+      "meaning": "Closed script."
+    },
+    {
+      "at": "82DF7B",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82DF7A",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82DBC2",
+      "width": 2,
+      "bank": "86",
+      "target": "86D652",
+      "use": "82DBC1",
+      "meaning": "Boss collision descriptor."
+    },
+    {
+      "at": "AFA1DD",
+      "width": 3,
+      "target": "AFE52D",
+      "use": "82DC21",
+      "meaning": "Group $9F. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. The 16 entry moves add 40 pixels. Begin battle preparation at Y 255.5 and a remaining count of 48. One step ends at Y 258 without a draw or decrement. Force a successful draw on the next visit and verify offset $0A with resume $0C. A failed draw instead leaves 47 and advances the script once. At Y 224 retreat moves to 221 and switches offset on the next visit.",
+    "Bosspider.OnWaiting holds velocity at zero, waits for frame 48 and checks HasChildren before attempting a launch. The native threshold can draw before any of the 48 decrements. The subsequent launch counts occupants independently. OnRetreating snaps to arena-relative Y 224 and changes state on equality. Native motion still runs at equality.",
+    "For the controlled start at (5832, 224), initial setup ends on t59. The gauge is registered at t60. Odd visits t61 through t123 add HP, and t125 ends that phase. The intro ends after the last move and a transition on t142. With a full first bridge set the unhit retreat reaches Y=226 on t442, Y=223 on t443 and selects lane setup on t444. At t445 the next initialization keeps Y=223 and selects X=5784. Compare matched engine coordinates across this second pass.",
+    "The first opening uses a synthetic clock origin, fixed camera and selected seed, with one scheduler call per t. Actor mode changes precede weapon tests. The actor keeps $D652 in +$20 even while the signaled vulnerability changes. See x1-shared-82dfc0 for the two-axis contact controls. No X2 or X3 boss was assumed to share this route."
+  ]
+}

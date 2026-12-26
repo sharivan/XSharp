@@ -1,0 +1,808 @@
+{
+  "id": "x3-shared-13da22",
+  "game": "X3",
+  "title": "Dr. Doppler from a lethal hit through two local fades and player victory",
+  "summary": "$13:DA22 (headerless file offset $09DA22). A stage-12 body uses its own trail, color transitions and resource task. The first hit does not start the common $3F:E1C9 path. test_x3_doppler_defeat continues x3-actor-48, x3-shared-08972a and x3-shared-02dff7 with the actual worker handoff, pointer ordering, effect lifetime, window and player requests.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-48.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-shared-08972a.md",
+    "docs/parity/native-code/x3/x3-shared-02dff7.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/bosses/X3.md",
+    "XSharp.Bosses.X3/Module.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13D634",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Stage 12 body entry after the resource check. Direct page points at the $40-byte record, DBR=$06, A and indexes enter in byte mode.",
+      "notes": {
+        "13D63A": "Priority six places a word pointer in the $0800 queue.",
+        "13D64A": "Supplied camera (2560,1024) yields encounter position (2768,1192) independently of the placement coordinates.",
+        "13D658": "Vulnerable body shape $06:EA6F.",
+        "13D65D": "Transfer table $06:F3EB.",
+        "13D660": "The owner pointer remains through the hit."
+      }
+    },
+    {
+      "at": "13D746",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Last refill visit.",
+      "notes": {
+        "13D74A": "The fixture skips to the refill completion branch after body setup.",
+        "13D752": "Receiver row $1E for body combat.",
+        "13D75D": "The CPU command is suppressed by the supplied $1FB2=1."
+      }
+    },
+    {
+      "at": "13D762",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Contact follows action and queue submission.",
+      "notes": {
+        "13D76C": "The grounded example uses action zero on its first combat visit. The rising example uses action four.",
+        "13D76F": "Queue the mutable slot pointer before scanning the pellet.",
+        "13D777": "Column zero, one remaining HP. $04:CF5C returns a negative lethal result.",
+        "13D77D": "The explicit zero-HP fallback is not required for this contact."
+      }
+    },
+    {
+      "at": "13D785",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Surviving control.",
+      "notes": {
+        "13D78D": "The 32-HP body survives with $9F in the HP byte and 96 flash updates.",
+        "13D791": "Temporary row one. The queue reader resolves the first image to $11:E066."
+      }
+    },
+    {
+      "at": "13D799",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Lethal control at t=0.",
+      "notes": {
+        "13D7A1": "Reset the death selector. Preserve the airborne gate and the low bits of +$39.",
+        "13D7A3": "Clear the two motion words.",
+        "13D7AD": "Acceleration $40 survives into the descent.",
+        "13D7AF": "Request player hold. The fixture consumes $9E on t=1.",
+        "13D7B5": "Select script $1B. The queue still points to this body.",
+        "13D7C8": "Tick to group $94, image 24, cursor $C682, marker $80 and timer $FE. The packed pointer is $11:E742."
+      }
+    },
+    {
+      "at": "13D7E5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "First action of the grounded example.",
+      "notes": {
+        "13D7EB": "120 remains in +$39 on lethal contact. It seeds the local modulo-four effect phase.",
+        "13D7F3": "This selector is replaced by $1B before final packing."
+      }
+    },
+    {
+      "at": "13D924",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Separate rising control. Action four, player Y supplied 100 pixels above the body.",
+      "notes": {
+        "13D92D": "Movement substep eight.",
+        "13D937": "The actor sets +$2F itself on attack visit 116. This survives the later hit."
+      }
+    },
+    {
+      "at": "13D940",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Continue the rising attack through visit 134.",
+      "notes": {
+        "13D940": "The hit visit starts at Y=1150 with upward speed $0300. Movement before contact takes Y to 1147.",
+        "13D94A": "Ceiling contact can terminate this step.",
+        "13D950": "A 16-pixel player proximity test can terminate it independently.",
+        "13D95D": "The observed rise tops out at three pixels per update."
+      }
+    },
+    {
+      "at": "13DA22",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dedicated death table.",
+      "notes": {
+        "13DA22": "Even byte offsets in +$3A index seven bank-$13 words. Neither the normal room palette task nor its shared burst loop is posted."
+      }
+    },
+    {
+      "at": "13DA35",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Gate the setup on floor contact only while +$2F is nonzero.",
+      "notes": {
+        "13DA37": "A standing hit reaches setup on t=1.",
+        "13DA3D": "The rising control falls over actual stage-12 terrain. Bit two first becomes set on t=19, Y=1191.",
+        "13DA47": "Submit the body without beginning a palette transition on earlier visits."
+      }
+    },
+    {
+      "at": "13DA4A",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Set local hold and initialize the white targets.",
+      "notes": {
+        "13DA4A": "Only the gated branch clears this flag.",
+        "13DA4E": "Set a 60-count hold in +$3B. The effect phase is in a different byte.",
+        "13DA59": "Clear the published boss pointer now, not on the airborne hit.",
+        "13DA71": "Install the opposite facing bit in the player override.",
+        "13DA80": "Copy $0320..03FF and $0480..04BF into $7F:CB60 and $7F:CCC0.",
+        "13DA8C": "112 even word stores set $7F:C960..CA3F to white.",
+        "13DA97": "32 even word stores set $7F:CAC0..CAFF to white.",
+        "13DAA1": "$1F57 now holds two completion bits."
+      }
+    },
+    {
+      "at": "13DAA6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Spend a local effect phase even when the hold is about to expire.",
+      "notes": {
+        "13DAA6": "The first visit through this phase is t=2. The first request falls on t=5 and the last on t=313 in the clock-zero, black-palette fixture.",
+        "13DAAC": "Test the old count. The subtraction from one to zero does not run a palette update."
+      }
+    },
+    {
+      "at": "13DAB2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "When both ranges have reported equality, replace the resources.",
+      "notes": {
+        "13DAB9": "The visit starting with both bits set is t=313, one after the no-write comparison.",
+        "13DAC1": "Use set $11 in stage $0C.",
+        "13DAC4": "Post $00:B1FC at slot $10. No body submission on this visit."
+      }
+    },
+    {
+      "at": "13DAC8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Only the first fade advances the body script while waiting.",
+      "notes": {
+        "13DAC8": "Transitions take place on multiples of eight in the scheduler counter.",
+        "13DACC": "The original script remains in the queue through t=312."
+      }
+    },
+    {
+      "at": "02E1FD",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Palette admission and independent completion flags.",
+      "notes": {
+        "02E1FD": "Use $09CB. The local smoke phase does not depend on this counter.",
+        "02E20B": "Bit zero skips the 112-word range when already done.",
+        "02E215": "Bit one skips the 32-word range independently."
+      }
+    },
+    {
+      "at": "02E219",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Lower range, X=$20.",
+      "notes": {
+        "02E224": "With clock zero and black entries, t=64..304 advances by $0421 every eight visits. The no-write check succeeds on t=312.",
+        "02E22A": "Set C means at least one color differed at entry, even if the step reached the target."
+      }
+    },
+    {
+      "at": "02E232",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Upper range, X=$180.",
+      "notes": {
+        "02E23D": "The far word $04BE can delay completion by a further eight visits after $1F57 bit zero is set.",
+        "02E247": "Report completion only on a no-change pass."
+      }
+    },
+    {
+      "at": "13DAD8",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Wait for the new set and prepare the second transition.",
+      "notes": {
+        "13DADB": "Slot $10 runs for five admissions, t=313..317, including the nested decompression task. No pointer is queued during this phase.",
+        "13DADF": "Select group $BA and script two on t=318.",
+        "13DAF3": "Targets for $0320..03FF come from the saved pre-flash colors.",
+        "13DAFF": "The upper targets come from the newly loaded $0480..04BF. They are not the original copy at $7F:CCC0.",
+        "13DB0A": "Set all 32 live words in that upper range white.",
+        "13DB18": "Start a new two-bit completion test."
+      }
+    },
+    {
+      "at": "13DB20",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Completion was already visible at the beginning of this visit.",
+      "notes": {
+        "13DB2B": "Set 30 on t=569. The first decrement is on t=570."
+      }
+    },
+    {
+      "at": "13DB35",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance the second fade and submit without a script tick.",
+      "notes": {
+        "13DB35": "The first step is t=320. The final changes are at t=560, followed by confirmation at t=568.",
+        "13DB39": "First replacement submission t=319, group $BA, image eight, packed pointer $12:E7D9."
+      }
+    },
+    {
+      "at": "13DB3D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Window request t=599.",
+      "notes": {
+        "13DB3F": "Zero after decrement takes the request immediately.",
+        "13DB4D": "Request $1E. A full small pool skips the window with no retry."
+      }
+    },
+    {
+      "at": "13DB53",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Release on the visit after the window clears its sign bit.",
+      "notes": {
+        "13DB56": "The worker retires after t=1495 but the window holds bit seven through the actor pass on t=1545.",
+        "13DB60": "With the bit clear at t=1546 seed 30 and decrement immediately to 29."
+      }
+    },
+    {
+      "at": "13DB62",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Dialogue animation while waiting.",
+      "notes": {
+        "13DB6F": "Supply two copies of script two and speaker one to the change detector.",
+        "13DB80": "366 ticks reached this site in the held-input sample. A speaker mismatch or a nonzero $1F56 bypasses it."
+      }
+    },
+    {
+      "at": "02E24B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Window helper for a waiting text job.",
+      "notes": {
+        "02E24E": "Require slot state two.",
+        "02E255": "Require the supplied speaker.",
+        "02E260": "A repeated byte does not restart the script."
+      }
+    },
+    {
+      "at": "02E270",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Write changed phase.",
+      "notes": {
+        "02E270": "Install the selected script only after a change."
+      }
+    },
+    {
+      "at": "13DB86",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Report the stage result but retain the submitted body.",
+      "notes": {
+        "13DB8C": "Write three to the fortress field on t=1575.",
+        "13DB8F": "Increment the player victory signal when the countdown reaches zero.",
+        "13DB92": "The owner is still active on the result pass. The next player visit requests $1A and the following one runs $04:9D12."
+      }
+    },
+    {
+      "at": "02DF8A",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "First successful local trail request.",
+      "notes": {
+        "02DF8C": "Search the small pool with word X.",
+        "02DF92": "In this setup the first request occupies $1818.",
+        "02DF97": "ID $10.",
+        "02DFA1": "Preselect dispatch offset $10 with +$01 already one."
+      }
+    },
+    {
+      "at": "02F263",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Trail dispatch.",
+      "notes": {
+        "02F263": "The preinitialized slot skips the general initialization branch."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Effect selector.",
+      "notes": {
+        "02F2A7": "Offset $10 selects $02:F35B at $02:F2BC."
+      }
+    },
+    {
+      "at": "02F35B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Test the previous marker before ticking.",
+      "notes": {
+        "02F35B": "Release on visit 25 of the first request. The terminal marker was already drawn on the previous visit."
+      }
+    },
+    {
+      "at": "02F363",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Tick, move and queue.",
+      "notes": {
+        "02F363": "The first request emits image indices 3,4,5,6,7,31 for 5,5,5,3,3,3 visits.",
+        "02F367": "Subtract 192 subpixels from Y each visit. Age one occurs in the same pass as the request.",
+        "02F36B": "Submit through the $0780 queue even when the tick just set the terminal marker."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box pointer interpreted in bank $06.",
+      "refs": [
+        "13D655",
+        "13D658",
+        "13D773"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Transfer lookup retained through the initial death script.",
+      "refs": [
+        "13D65A",
+        "13D65D",
+        "13D7CC"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne gate established by action four, cleared by the post-hit floor result.",
+      "refs": [
+        "13D937",
+        "13DA35",
+        "13DA4A"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "The low two bits of the old idle counter phase the first trail request. Later the same field stores both 30-count waits.",
+      "refs": [
+        "13D7EB",
+        "13DAA6",
+        "13DB2B",
+        "13DB5A"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Even local defeat offsets from zero to $0C.",
+      "refs": [
+        "13D7A1",
+        "13DA22",
+        "13DA76",
+        "13DABD",
+        "13DB1D",
+        "13DB2F",
+        "13DB43",
+        "13DB5E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Hold reaches zero before any two-bit test. Trail requests continue throughout first color transition.",
+      "refs": [
+        "13DA4E",
+        "13DAAA",
+        "13DAAE"
+      ]
+    },
+    {
+      "base": "Trail record",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative on the final queue visit, cleared with the record on the following pass.",
+      "refs": [
+        "02F35B",
+        "02F35F",
+        "02F363"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Scheduler pass counter. Only low three bits gate $02:E1FD.",
+      "refs": [
+        "02E1FD",
+        "02E200"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Damage row while alive. Separate equality bits for the lower and upper fade ranges on defeat.",
+      "refs": [
+        "13D754",
+        "13DAA1",
+        "02E22E",
+        "02E247",
+        "13DB18"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0320",
+      "size": 224,
+      "meaning": "Starts black in the sample. Saved at $7F:CB60, then whitened and finally returned to the saved values.",
+      "refs": [
+        "13DA80",
+        "13DA8C",
+        "13DAF3",
+        "02E224"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0480",
+      "size": 64,
+      "meaning": "Whitened twice. The target of the second transition comes from the new resource set.",
+      "refs": [
+        "13DA97",
+        "13DAFF",
+        "13DB0A",
+        "02E23D"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Resource job state blocks the phase-four body. The measured task retires after five grants.",
+      "refs": [
+        "13DAC4",
+        "13DAD8"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Window sign bit, distinct from text job state at $0060.",
+      "refs": [
+        "13DB53",
+        "13DB56",
+        "02E24B"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F56",
+      "size": 1,
+      "meaning": "Mirrored action byte, later dialogue marker. Only zero permits a matched speaker tick.",
+      "refs": [
+        "13D7C5",
+        "13DB4A",
+        "13DB7B",
+        "02E270"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Fortress progression byte set to three on expiry.",
+      "refs": [
+        "13DB8C"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Victory signal incremented after the fortress write. The body stays active on that pass.",
+      "refs": [
+        "13DB8F",
+        "13DB92"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13DA27",
+      "width": 2,
+      "bank": "13",
+      "target": "13DA35",
+      "use": "13DA24",
+      "meaning": "Landing gate"
+    },
+    {
+      "at": "13DA29",
+      "width": 2,
+      "bank": "13",
+      "target": "13DAA6",
+      "use": "13DA24",
+      "meaning": "Local trail and first fade"
+    },
+    {
+      "at": "13DA2B",
+      "width": 2,
+      "bank": "13",
+      "target": "13DAD8",
+      "use": "13DA24",
+      "meaning": "Wait for resources"
+    },
+    {
+      "at": "13DA2D",
+      "width": 2,
+      "bank": "13",
+      "target": "13DB20",
+      "use": "13DA24",
+      "meaning": "Second fade"
+    },
+    {
+      "at": "13DA2F",
+      "width": 2,
+      "bank": "13",
+      "target": "13DB3D",
+      "use": "13DA24",
+      "meaning": "Window delay"
+    },
+    {
+      "at": "13DA31",
+      "width": 2,
+      "bank": "13",
+      "target": "13DB53",
+      "use": "13DA24",
+      "meaning": "Dialogue and exit setup"
+    },
+    {
+      "at": "13DA33",
+      "width": 2,
+      "bank": "13",
+      "target": "13DB86",
+      "use": "13DA24",
+      "meaning": "Fortress result"
+    },
+    {
+      "at": "02F2BC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F35B",
+      "use": "02F2A9",
+      "meaning": "Preinitialized trail substate."
+    },
+    {
+      "at": "13D656",
+      "width": 2,
+      "bank": "06",
+      "target": "06EA6F",
+      "use": "13D655",
+      "meaning": "Doppler body shape."
+    },
+    {
+      "at": "13D65B",
+      "width": 2,
+      "bank": "06",
+      "target": "06F3EB",
+      "use": "13D65A",
+      "meaning": "Transfer lookup."
+    },
+    {
+      "at": "13D770",
+      "width": 3,
+      "target": "02D636",
+      "use": "13D76F",
+      "meaning": "Submit the slot pointer."
+    },
+    {
+      "at": "13D774",
+      "width": 3,
+      "target": "04CB74",
+      "use": "13D773",
+      "meaning": "Run weapon scan."
+    },
+    {
+      "at": "13D7B0",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "13D7AF",
+      "meaning": "Hold the player."
+    },
+    {
+      "at": "13D7B6",
+      "width": 3,
+      "target": "04B967",
+      "use": "13D7B5",
+      "meaning": "Select death script."
+    },
+    {
+      "at": "13D7C9",
+      "width": 3,
+      "target": "04B94A",
+      "use": "13D7C8",
+      "meaning": "Tick it."
+    },
+    {
+      "at": "13D7CD",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "13D7CC",
+      "meaning": "Check transfer."
+    },
+    {
+      "at": "13DA3A",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "13DA39",
+      "meaning": "Integrate the fall."
+    },
+    {
+      "at": "13DA3E",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "13DA3D",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "13DA81",
+      "width": 3,
+      "target": "02DFF7",
+      "use": "13DA80",
+      "meaning": "Save live colors."
+    },
+    {
+      "at": "13DAA7",
+      "width": 3,
+      "target": "08972A",
+      "use": "13DAA6",
+      "meaning": "Advance the local effect phase."
+    },
+    {
+      "at": "13DAC5",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "13DAC4",
+      "meaning": "Post stage set $11."
+    },
+    {
+      "at": "13DAC9",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "13DAC8",
+      "meaning": "Advance white transition."
+    },
+    {
+      "at": "02E225",
+      "width": 3,
+      "target": "02E016",
+      "use": "02E224",
+      "meaning": "Update 112 colors."
+    },
+    {
+      "at": "02E23E",
+      "width": 3,
+      "target": "02E016",
+      "use": "02E23D",
+      "meaning": "Update 32 colors."
+    },
+    {
+      "at": "13DB36",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "13DB35",
+      "meaning": "Advance replacement colors."
+    },
+    {
+      "at": "13DB4E",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "13DB4D",
+      "meaning": "Request message $1E."
+    },
+    {
+      "at": "13DB70",
+      "width": 3,
+      "target": "02E24B",
+      "use": "13DB6F",
+      "meaning": "Detect speaker changes."
+    },
+    {
+      "at": "13DB93",
+      "width": 3,
+      "target": "02D636",
+      "use": "13DB92",
+      "meaning": "Submit through the result pass."
+    },
+    {
+      "at": "02DF8D",
+      "width": 3,
+      "target": "02D859",
+      "use": "02DF8C",
+      "meaning": "Reserve an effect."
+    },
+    {
+      "at": "02F360",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F35F",
+      "meaning": "Release after terminal marker."
+    },
+    {
+      "at": "02F368",
+      "width": 3,
+      "target": "02D78E",
+      "use": "02F367",
+      "meaning": "Move to the next position."
+    }
+  ],
+  "gaps": [
+    "Regression. Run test_x3_doppler_defeat on X3 USA. The body fixture supplies stage 12, camera (2560,1024), one HP and a centered normal pellet. It skips the opening dialogue to the last refill tick. The separate rising control enters action four and runs 133 visits before supplying the hit. There the first request moves to t=23, after landing on t=19. Prior test_x3_banks08_3f coverage checks the trail helper in isolation.",
+    "CPU alignment. With both counters zero at the grounded hit and the tested colors initially zero, the first and last trail requests are t=5 and 313. The actor draws through t=312, then again from t=319. One task admission per scan gives resource set $11 at t=313..317. The second transition changes colors through t=560 and confirms on t=568. Other initial colors, counter phases or worker stalls can move these bounds.",
+    "A separate window affects $0300..031F at t=601 and restores that row at t=1546. Held mapped $80 gives 806 admissions t=690..1495. The CPU signal t=1575 is followed by player request t=1576 and dispatch t=1577. In the supplied full-pool tail a failed t=599 window request is never retried and the result instead appears at t=629. Test actual in-room palette contents, input pacing, scanline output and the fate of the retained owner separately.",
+    "XSharp. docs/bosses/X3.md and the checked X3 boss module have no bound $48 encounter. This route needs a resource replacement, an independently timed local effect pool and a dialogue-dependent handoff. It does not post the standard Maverick burst worker. Compare the replacement pointer and confirmation visits before assigning the shared defeat controller."
+  ]
+}

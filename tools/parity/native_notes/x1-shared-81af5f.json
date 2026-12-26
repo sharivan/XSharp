@@ -1,0 +1,546 @@
+{
+  "id": "x1-shared-81af5f",
+  "game": "X1",
+  "title": "RT-55J claw return, captured handoff and body pull",
+  "summary": "X1 USA v1.0, $81:AF5F at headerless file offset $00AF5F. After a normal stop the claw waits thirty visits, then accelerates back to the integer anchor. Wall contact permits a different branch that moves the body and the anchor together while the claw remains fixed. Returning with a captive sends $80 to body +$36 instead of one. The attachment overwrites only integer player coordinates. The pre-existing forward motion, capture admission and chain arithmetic are in x1-service-849b03 and x1-pool-f3cf-0d.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-81c7cd.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/levels/hooks/chameleon.py",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x1_rt55j.py"
+  ],
+  "blocks": [
+    {
+      "at": "81AE26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "D the projectile, DBR $86, binary arithmetic, byte widths. Left and right refer to bit six copied from the body.",
+      "notes": {
+        "81AE26": "Even byte offset dispatch. The RTS from each state resumes at the weapon sweep."
+      }
+    },
+    {
+      "at": "81AF5F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four after outward horizontal velocity reaches zero.",
+      "notes": {
+        "81AF61": "Thirty visits from the value set at $81:AF50.",
+        "81AF65": "Select phase eight at zero without integrating this visit.",
+        "81AF67": "Advance even when the last tick was spent."
+      }
+    },
+    {
+      "at": "81AF6C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six after a wall strike.",
+      "notes": {
+        "81AF6E": "Wait from the previously selected 60 or 30 ticks.",
+        "81AF72": "Clear the full horizontal velocity.",
+        "81AF74": "Unfreeze chain progression.",
+        "81AF79": "Nonzero player status forces a regular return without drawing.",
+        "81AF7B": "One random draw otherwise.",
+        "81AF80": "An even low byte chooses a body pull.",
+        "81AF84": "Odd chooses the ordinary return."
+      }
+    },
+    {
+      "at": "81AF87",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start phase twelve.",
+      "notes": {
+        "81AF89": "The claw stays put while the body approaches.",
+        "81AF8D": "Wait twenty before the first movement."
+      }
+    },
+    {
+      "at": "81AF90",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight, regular return.",
+      "notes": {
+        "81AF90": "Advance pose.",
+        "81AF98": "Test inherited facing bit six.",
+        "81AF9A": "Subtract the horizontal acceleration byte before moving."
+      }
+    },
+    {
+      "at": "81AFA0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward launch.",
+      "notes": {
+        "81AFA0": "Add the acceleration byte instead."
+      }
+    },
+    {
+      "at": "81AFA4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check horizontal crossing after movement.",
+      "notes": {
+        "81AFA9": "Compare anchor minus current X as an unsigned word.",
+        "81AFAD": "SEP preserves word equality. Equal always completes.",
+        "81AFB2": "Shift carry to bit six.",
+        "81AFB7": "Continue while right-facing and X greater than anchor, or left-facing and X smaller.",
+        "81AFBD": "Notify the parent through the word pointer at +$0C.",
+        "81AFBF": "Release the projectile slot."
+      }
+    },
+    {
+      "at": "81AFC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten. A captured return omits the normal animation advance.",
+      "notes": {
+        "81AFC8": "Select acceleration from inherited facing.",
+        "81AFCA": "Accelerate left and move."
+      }
+    },
+    {
+      "at": "81AFD0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward launch.",
+      "notes": {
+        "81AFD0": "Accelerate right and move."
+      }
+    },
+    {
+      "at": "81AFD4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Captured return checks crossing after moving the player.",
+      "notes": {
+        "81AFD8": "Copy only integer X.",
+        "81AFDD": "Copy only integer Y.",
+        "81AFE7": "Same equality shortcut as the regular return.",
+        "81AFF1": "Same side test.",
+        "81AFF7": "Notify body +$36 with a negative status. The subsequent body pass can change player placement again.",
+        "81AFF9": "Release projectile while retaining player capture."
+      }
+    },
+    {
+      "at": "81AFFE",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Phase twelve. Body pull.",
+      "notes": {
+        "81B000": "Skip an already expired delay.",
+        "81B004": "The one-to-zero visit falls through into displacement.",
+        "81B006": "Clear the chain freeze.",
+        "81B012": "Branch on facing. Both A and indexes are now words.",
+        "81B017": "Four slots keyed by the global counter, independent of the local timer.",
+        "81B01C": "Unsigned word sequence 5, 0, 3, 0.",
+        "81B022": "Advance the anchor.",
+        "81B02D": "Advance upstream integer X by the same amount, without collision processing here."
+      }
+    },
+    {
+      "at": "81B032",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Left-facing branch.",
+      "notes": {
+        "81B03A": "Read the same four words.",
+        "81B044": "Subtract from the anchor.",
+        "81B053": "Subtract from the body."
+      }
+    },
+    {
+      "at": "81B056",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Release test with no equality shortcut.",
+      "notes": {
+        "81B05B": "Carry set if projectile X is at least the new anchor.",
+        "81B062": "Two rotations move carry to bit six.",
+        "81B067": "Right-facing equality continues. Left-facing equality completes.",
+        "81B069": "Release claw.",
+        "81B071": "Notify body even though the claw is now inactive. Its +$0C pointer survives.",
+        "81B078": "Only clock values divisible by four request the effect.",
+        "81B07A": "The request can follow release."
+      }
+    },
+    {
+      "at": "81B14A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect request.",
+      "notes": {
+        "81B14A": "Return byte A, word indexes."
+      }
+    },
+    {
+      "at": "81B14E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Effect allocation result.",
+      "notes": {
+        "81B14E": "Pool full skips all writes.",
+        "81B153": "Subtype zero.",
+        "81B158": "Effect nine.",
+        "81B15B": "Reload the parent through the claw's short pointer.",
+        "81B165": "Right-facing displacement +16."
+      }
+    },
+    {
+      "at": "81B16A",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Left displacement or common writes.",
+      "notes": {
+        "81B16A": "Left-facing displacement -16.",
+        "81B177": "Write integer X relative to body, not claw.",
+        "81B181": "Place 32 pixels below the body."
+      }
+    },
+    {
+      "at": "81B184",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Join after either outcome.",
+      "notes": {
+        "81B184": "Restore both byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Claw direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Claw phase.",
+      "refs": [
+        "81AF65",
+        "81AF84",
+        "81AF89"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer claw X.",
+      "refs": [
+        "81AFA9",
+        "81AFD6",
+        "81AFE3",
+        "81B058"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Upstream body pointer.",
+      "refs": [
+        "81AFBD",
+        "81AFF7",
+        "81B00A",
+        "81B04D",
+        "81B071",
+        "81B15B"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited body attributes including facing.",
+      "refs": [
+        "81AF94",
+        "81AFC4",
+        "81B00C",
+        "81B063"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Movable integer X anchor.",
+      "refs": [
+        "81AFA6",
+        "81AFE0",
+        "81B022",
+        "81B044",
+        "81B05B"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Claw chain freeze flag.",
+      "refs": [
+        "81AF74",
+        "81B006"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Phase-specific delay.",
+      "refs": [
+        "81AF5F",
+        "81AF6C",
+        "81AF8D",
+        "81AFFE",
+        "81B002"
+      ]
+    },
+    {
+      "base": "Body via claw +$0C",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X.",
+      "refs": [
+        "81B02D",
+        "81B053",
+        "81B170"
+      ]
+    },
+    {
+      "base": "Body via claw +$0C",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Completion status.",
+      "refs": [
+        "81AFBD",
+        "81AFF7",
+        "81B071"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock low bits for displacement and effects.",
+      "refs": [
+        "81B014",
+        "81B032",
+        "81B073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Nonzero suppresses the optional pull.",
+      "refs": [
+        "81AF76"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "81AFD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "81AFDD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81AF68",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81AF67",
+      "meaning": "Advance even when the last tick was spent."
+    },
+    {
+      "at": "81AF7C",
+      "width": 3,
+      "target": "849086",
+      "use": "81AF7B",
+      "meaning": "One random draw otherwise."
+    },
+    {
+      "at": "81AF91",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81AF90",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "81AF9B",
+      "width": 3,
+      "target": "828174",
+      "use": "81AF9A",
+      "meaning": "Subtract the horizontal acceleration byte before moving."
+    },
+    {
+      "at": "81AFA1",
+      "width": 3,
+      "target": "828195",
+      "use": "81AFA0",
+      "meaning": "Add the acceleration byte instead."
+    },
+    {
+      "at": "81AFC0",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81AFBF",
+      "meaning": "Release the projectile slot."
+    },
+    {
+      "at": "81AFCB",
+      "width": 3,
+      "target": "828174",
+      "use": "81AFCA",
+      "meaning": "Accelerate left and move."
+    },
+    {
+      "at": "81AFD1",
+      "width": 3,
+      "target": "828195",
+      "use": "81AFD0",
+      "meaning": "Accelerate right and move."
+    },
+    {
+      "at": "81AFFA",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81AFF9",
+      "meaning": "Release projectile while retaining player capture."
+    },
+    {
+      "at": "81B06A",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81B069",
+      "meaning": "Release claw."
+    },
+    {
+      "at": "81B07B",
+      "width": 2,
+      "bank": "81",
+      "target": "81B14A",
+      "use": "81B07A",
+      "meaning": "The request can follow release."
+    },
+    {
+      "at": "81B14B",
+      "width": 3,
+      "target": "8282D3",
+      "use": "81B14A",
+      "meaning": "Return byte A, word indexes."
+    },
+    {
+      "at": "81AE7C",
+      "width": 2,
+      "bank": "81",
+      "target": "81AF5F",
+      "use": "81AE26",
+      "meaning": "Stationary wait."
+    },
+    {
+      "at": "81AE7E",
+      "width": 2,
+      "bank": "81",
+      "target": "81AF6C",
+      "use": "81AE26",
+      "meaning": "Wall wait."
+    },
+    {
+      "at": "81AE80",
+      "width": 2,
+      "bank": "81",
+      "target": "81AF90",
+      "use": "81AE26",
+      "meaning": "Return."
+    },
+    {
+      "at": "81AE82",
+      "width": 2,
+      "bank": "81",
+      "target": "81AFC4",
+      "use": "81AE26",
+      "meaning": "Captured return."
+    },
+    {
+      "at": "81AE84",
+      "width": 2,
+      "bank": "81",
+      "target": "81AFFE",
+      "use": "81AE26",
+      "meaning": "Body pull."
+    },
+    {
+      "at": "81B025",
+      "width": 2,
+      "bank": "86",
+      "target": "86C0C6",
+      "use": "81B024",
+      "meaning": "Shared displacement table."
+    },
+    {
+      "at": "81B03B",
+      "width": 2,
+      "bank": "86",
+      "target": "86C0C6",
+      "use": "81B03A",
+      "meaning": "Shared displacement table."
+    },
+    {
+      "at": "81B047",
+      "width": 2,
+      "bank": "86",
+      "target": "86C0C6",
+      "use": "81B046",
+      "meaning": "Shared displacement table."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check the twenty-tick delay, 5+0+3+0 movement sequence, equality with both facings and effect request on release. With a regular zero-fraction left launch from the stage 02 body at X 1744, the claw reaches zero horizontal rate at X 1615 and completes on integer equality at 1708.",
+    "The current direct capsule hook lacks both body motion and capture. For a future XSharp test, compare projectile movement before the actor sweep. The player can be repositioned twice on the captured return, once by the claw and again by the body with the negative completion byte.",
+    "The probe supplies an independent successful contact return where necessary. It does not simulate cartridge feedback, rendering, segment updates or the complete player and event schedules. No X2 or X3 behavior is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "86C0C6",
+      "use": "81B01C",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Pull displacement magnitudes for clock residues zero through three."
+    }
+  ]
+}

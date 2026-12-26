@@ -1,0 +1,435 @@
+{
+  "id": "x3-shared-00f322",
+  "game": "X3",
+  "title": "Sixteen display cells, the shared override and the separate prompt",
+  "summary": "$00:F322 (headerless file offset $007322). The stage-end loop calls $00:F322 with D zero. The other screen calls it with D=$1E58 and then adds $00:F3FF (file $0073FF). DBR=$06 and binary M8/X8 are usual. The grid always visits sixteen records in ascending address order with stride 32, regardless of activity. Initial setup depends on +1. Every visit selects an animation and calls the ordinary camera and queue service. The prompt uses the next record immediately after the grid.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "docs/parity/native-code/x2/x2-shared-00f418.md",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/Demos/X3SmallEffectImport.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00EF03",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Stage-end route.",
+      "notes": {
+        "00EF03": "Dispatch the grid, then the two palette workers. No separate prompt call on this route."
+      }
+    },
+    {
+      "at": "00ED5A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Other screen route.",
+      "notes": {
+        "00ED5E": "Long prompt wrapper uses the first 32-byte record beyond the grid."
+      }
+    },
+    {
+      "at": "00F322",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Grid traversal.",
+      "notes": {
+        "00F322": "Preserve P and D. The index register values are not saved.",
+        "00F326": "First record at $1818.",
+        "00F32A": "Force M8/X8 before the per-slot call.",
+        "00F32C": "No activity test.",
+        "00F333": "Advance a 32-byte record.",
+        "00F336": "Stop at $1A18, exclusive.",
+        "00F33C": "Recover widths and flags. High index bytes discarded by SEP cannot be recovered."
+      }
+    },
+    {
+      "at": "00F33D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Grid return.",
+      "notes": {
+        "00F33D": "RTL with B:A=$1A18, D restored, DBR unchanged. X and Y are outputs of the last display services."
+      }
+    },
+    {
+      "at": "00F33E",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "One-time setup.",
+      "notes": {
+        "00F340": "A nonzero +1 retains the stored index and coordinates.",
+        "00F342": "Increment the state to one.",
+        "00F348": "Use animation sheet $55.",
+        "00F34E": "Subtract the first record address from D.",
+        "00F355": "Divide by 32 for an index in 0..15.",
+        "00F358": "Save the index for later visits.",
+        "00F35A": "Clear the row counter before testing the first subtraction."
+      }
+    },
+    {
+      "at": "00F35E",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Coordinates and override.",
+      "notes": {
+        "00F35E": "Count one row for every successful subtraction of four.",
+        "00F366": "Undo the last failed subtraction to recover column 0..3.",
+        "00F369": "X coordinates 56, 104, 152 and 200.",
+        "00F372": "Y coordinates 35, 75, 115 and 155.",
+        "00F379": "Each visit tests the global override regardless of initialization.",
+        "00F380": "Fixed attribute $38.",
+        "00F382": "Use the same global selector for all cells. Skip the per-cell table."
+      }
+    },
+    {
+      "at": "00F387",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Normal selection and common posting.",
+      "notes": {
+        "00F389": "Use the local choice at $1E64 plus the stored cell index.",
+        "00F38C": "Scratch at absolute zero despite D pointing to this record.",
+        "00F395": "Offset is eight times the cell number plus its choice.",
+        "00F399": "Each of sixteen groups offers eight selectors.",
+        "00F39D": "Read the selected attribute.",
+        "00F3A2": "OR $30 before storing.",
+        "00F3A5": "Assign the animation every visit, even if unchanged.",
+        "00F3A9": "Test the ordinary camera range and attempt to queue the record."
+      }
+    },
+    {
+      "at": "02D68F",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Existing normal bucket reached with zero priority offset.",
+      "notes": {
+        "02D694": "Skip the post at 32 entries without aborting the outer loop.",
+        "02D69B": "Save D at $0740 plus twice the old count.",
+        "02D6A0": "Increment the byte count only for an accepted post."
+      }
+    },
+    {
+      "at": "00F3FF",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Prompt wrapper.",
+      "notes": {
+        "00F403": "Use $1A18 alone, outside the sixteen-cell pass.",
+        "00F409": "Force byte widths before the call.",
+        "00F40D": "Restore entry status and D."
+      }
+    },
+    {
+      "at": "00F40E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long prompt return.",
+      "notes": {
+        "00F40E": "Return to the palette pair in the second screen loop."
+      }
+    },
+    {
+      "at": "00F40F",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Prompt positioning and selection.",
+      "notes": {
+        "00F411": "Only the first visit seeds sheet and vertical position.",
+        "00F41F": "Y=195.",
+        "00F423": "Every visit resets the horizontal fraction.",
+        "00F425": "Default X=78.",
+        "00F42B": "Default animation $0A.",
+        "00F430": "No override keeps the default.",
+        "00F435": "An enabled override with selector eight also keeps the default.",
+        "00F43B": "Other enabled overrides use X=128.",
+        "00F43D": "Alternate animation $0C.",
+        "00F443": "Set attribute $3E after animation assignment, then submit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1818",
+      "size": 512,
+      "meaning": "Sixteen consecutive records, excluding the prompt and the two palette actors.",
+      "refs": [
+        "00F326",
+        "00F333",
+        "00F336"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-use state. Independent of activity +0.",
+      "refs": [
+        "00F33E",
+        "00F342"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "00F369",
+        "00F36C",
+        "00F36E"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Row quotient beside integer Y.",
+      "refs": [
+        "00F35A",
+        "00F35E",
+        "00F370"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "00F372",
+        "00F375",
+        "00F377"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Stable index, from (D minus $1818) divided by 32.",
+      "refs": [
+        "00F358",
+        "00F387",
+        "00F38F"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Normal attribute or common $38.",
+      "refs": [
+        "00F380",
+        "00F3A2"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet $55 for both grid and prompt initialization.",
+      "refs": [
+        "00F348",
+        "00F419"
+      ]
+    },
+    {
+      "base": "Cell D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Cleared on first visit only in the caller.",
+      "refs": [
+        "00F344",
+        "00F415"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E64",
+      "size": 16,
+      "meaning": "Ascending local choices. The long $7E:FFCB array is not read by this pass.",
+      "refs": [
+        "00F389",
+        "00F395"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E98",
+      "size": 2,
+      "meaning": "Common selector and enable. The prompt distinguishes selector eight.",
+      "refs": [
+        "00F379",
+        "00F382",
+        "00F42D",
+        "00F432",
+        "00F435"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E9",
+      "size": 1,
+      "meaning": "Normal bucket count for zero priority offset.",
+      "refs": [
+        "02D68F",
+        "02D694",
+        "02D6A0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740",
+      "size": 64,
+      "meaning": "Thirty-two pointers, shared with other users of this display bucket.",
+      "refs": [
+        "02D69B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1A18",
+      "size": 32,
+      "meaning": "Prompt record. Initialization writes Y once while X is recomputed each visit.",
+      "refs": [
+        "00F403",
+        "00F41F",
+        "00F425",
+        "00F43B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EF04",
+      "width": 3,
+      "target": "00F322",
+      "use": "00EF03",
+      "meaning": "Grid."
+    },
+    {
+      "at": "00EF08",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3E4",
+      "use": "00EF07",
+      "meaning": "Two palette records."
+    },
+    {
+      "at": "00ED5B",
+      "width": 3,
+      "target": "00F322",
+      "use": "00ED5A",
+      "meaning": "Grid."
+    },
+    {
+      "at": "00ED5F",
+      "width": 3,
+      "target": "00F3FF",
+      "use": "00ED5E",
+      "meaning": "Extra prompt."
+    },
+    {
+      "at": "00ED63",
+      "width": 2,
+      "bank": "00",
+      "target": "00F3E4",
+      "use": "00ED62",
+      "meaning": "Palette pair."
+    },
+    {
+      "at": "00F32D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F33E",
+      "use": "00F32C",
+      "meaning": "One cell."
+    },
+    {
+      "at": "00F3A6",
+      "width": 3,
+      "target": "04B967",
+      "use": "00F3A5",
+      "meaning": "Assign."
+    },
+    {
+      "at": "00F3AA",
+      "width": 3,
+      "target": "02D636",
+      "use": "00F3A9",
+      "meaning": "Post."
+    },
+    {
+      "at": "00F40A",
+      "width": 2,
+      "bank": "00",
+      "target": "00F40F",
+      "use": "00F409",
+      "meaning": "Prompt."
+    },
+    {
+      "at": "00F440",
+      "width": 3,
+      "target": "04B967",
+      "use": "00F43F",
+      "meaning": "Assign."
+    },
+    {
+      "at": "00F448",
+      "width": 3,
+      "target": "02D636",
+      "use": "00F447",
+      "meaning": "Post."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare first-use coordinates against the verified X2 $00:F418 path. Test all eight local choices at each cell with intercepted display calls, repeat a real pass after altering stored coordinates and check the common override and the separate prompt with D and status restoration.",
+    "X1IntroPassword.EnterIntroPassword creates twelve HUD slots. X3SmallEffectImport handles a forty-record pool beginning at $1818. In this dedicated X3 screen the lower sixteen records are updated without ordinary activity gates. Treat screen ownership, explicit animation reloads and the extra prompt as separate from gameplay slot import.",
+    "X2 and X3 agree on the observed grid geometry, with 43 identical bytes beginning at X2 $00:F434 and X3 $00:F33E. Their animation and queue call targets differ. No assumption about matching graphics, actual display ordering, camera state or the meaning of an external override follows from this comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "06B709",
+      "use": "00F369",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Column positions."
+    },
+    {
+      "at": "06B70D",
+      "use": "00F372",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Row positions."
+    },
+    {
+      "at": "06B711",
+      "use": "00F39D",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Per-selector attributes."
+    },
+    {
+      "at": "06B719",
+      "use": "00F399",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Sixteen groups of eight display selectors."
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "id": "x1-shared-83ccbd",
+  "game": "X1",
+  "title": "Eight armor chips, descending subtypes and the retained bounce word",
+  "summary": "X1 USA v1.0, $83:CCBD at headerless file offset $01CCBD. The final breakup group tries eight small effect allocations in sequence. It repeats subtypes $11, $10, $0F, $0E twice. Those rows yield selectors $17 through $14. The producer copies the owner's +$11, keeps both fractional positions and leaves the old +$0C threshold intact. The common release routine also leaves it intact. A reused slot with a nonzero threshold below the new integer Y can therefore bounce on the first movement visit. The frequency of that condition in play is unknown.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-armor-soldier.md",
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-shared-84b791.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "XSharp.Objects.X1/Assets/Objects/RideArmor.control.json",
+    "XSharp.Objects.X1/NativeRideArmorData.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldierDebris.cs",
+    "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
+    "tools/parity/test_x1_shared_queue.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CABD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Armored defeat with D on the soldier, DBR $86, M8/X8.",
+      "notes": {
+        "83CABD": "First allocate up to ten fragments and issue the positional command.",
+        "83CAC0": "Run the two halves next.",
+        "83CAC3": "Try chips regardless of the two preceding return flags.",
+        "83CAC6": "No caller test of the returned registers."
+      }
+    },
+    {
+      "at": "83887C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed vehicle D = $0E18.",
+      "notes": {
+        "83887C": "Ten-fragment group.",
+        "83887F": "Tail-call chips. This path bypasses the halves."
+      }
+    },
+    {
+      "at": "83CCBD",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 on both calls. D stays on the owner. Incoming A, index values and arithmetic flags are ignored.",
+      "notes": {
+        "83CCBD": "Switch both indices to words.",
+        "83CCBF": "Countdown seven through zero.",
+        "83CCC2": "First free word at $1928 + $20*n for n = 0..30. Search again from the start for each chip.",
+        "83CCC6": "Allocation failure returns immediately. No subtype, speed or RNG updates for this or later iterations.",
+        "83CCC8": "Claim the slot by incrementing only its status byte.",
+        "83CCCD": "Choose effect $2B.",
+        "83CCD0": "Use the low byte of Y.",
+        "83CCD4": "With fresh C, add $0E to Y & 3. The result is always in $0E..$11. C and V clear.",
+        "83CCD6": "Store the descriptor subtype. Slot order within each set of four is descending.",
+        "83CCDB": "Copy owner flags directly. This path has no OR with +$33 or $30.",
+        "83CCDE": "Zero horizontal acceleration.",
+        "83CCE3": "Gravity 48.",
+        "83CCEA": "Copy integer X without initializing fraction +$04 or threshold +$0C.",
+        "83CCEF": "Copy integer Y without initializing fraction +$07.",
+        "83CCF2": "Preserve the loop counter while using Y for signed word lookups.",
+        "83CCF3": "First random draw after allocation.",
+        "83CCFB": "Signed VX at DBR:$CF61 plus even byte offset 0..6.",
+        "83CD01": "Second independent draw. Both RNG calls preserve the caller's status.",
+        "83CD09": "Positive upward VY at DBR:$CF69 plus even byte offset 0..6.",
+        "83CD0F": "Restore the counter.",
+        "83CD13": "Y = $FFFF exits the completed loop with N set, C, V and Z clear.",
+        "83CD15": "Return with byte indices, D and DBR preserved. Full success leaves X low from the last slot, Y = $FF and B:A = its VY.",
+        "83CD17": "Early exit leaves X = $08, Y = number still wanted minus one, A low = 1, C set and N/Z/V clear."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Shared RNG as called with word A and Y. Arithmetic here assumes binary mode.",
+      "notes": {
+        "849086": "Preserve all flags including the accumulator width.",
+        "84908E": "Compute three times the seed modulo 65536. The double's carry was explicitly discarded.",
+        "849091": "Move the product high byte to A low.",
+        "849094": "Write that byte as the new seed high.",
+        "849098": "Add the old low byte modulo 256 with fresh carry.",
+        "84909B": "The new low byte supplies the velocity index bits.",
+        "84909E": "Restore P. B still contains the product low byte."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "RNG return.",
+      "notes": {
+        "84909F": "Word mask $0006 at the caller discards hidden B."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Generic small-effect release. A released slot can pass the next allocation test.",
+      "notes": {
+        "82839A": "Clear status and initialization latch.",
+        "82839C": "Clear two phase bytes.",
+        "82839E": "Clear activity and marker, leaving +$04, +$07 and +$0C untouched."
+      }
+    },
+    {
+      "at": "83CC88",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Compare the two earlier fragment groups.",
+      "notes": {
+        "83CC8A": "Both the ten-piece and two-piece paths explicitly disable bounce here."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared $2B controller, now with D on the child. See x1-shared-84b791 for the complete setup and live update.",
+      "notes": {
+        "83F947": "After the first visit enter the threshold check.",
+        "83F949": "The first visit instead initializes the descriptor and leaves +$0C alone."
+      }
+    },
+    {
+      "at": "83F9AE",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor lookup ends without integration.",
+      "notes": {
+        "83F9AE": "Y is four times the masked subtype. Selectors $17,$16,$15,$14 repeat.",
+        "83F9B1": "The low-subtype path keeps the producer's velocity pair."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold check before culling or movement.",
+      "notes": {
+        "83F9B9": "Zero disables bounce.",
+        "83F9BD": "Unsigned threshold >= current integer Y defers it. Equality keeps the threshold.",
+        "83F9BF": "Clamp only the integer Y bytes.",
+        "83F9C1": "Clear the word so this can fire only once unless another writer intervenes.",
+        "83F9C9": "Logical right shift of negated VY. For positive VY this differs from signed division.",
+        "83F9CA": "Store the unsigned half before the gravity update.",
+        "83F9CE": "Increment the presentation counter.",
+        "83F9D4": "Carry clear continues to integration.",
+        "83F9D6": "Out-of-bounds releases through the same partial clear."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving chip.",
+      "notes": {
+        "83F9DA": "Subtract $30 from upward speed and integrate both axes.",
+        "83F9DE": "Advance animation before the alternating visibility test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent presentation flags copied unchanged at creation.",
+      "refs": [
+        "83CCD9"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and first-update latch. Release clears both.",
+      "refs": [
+        "83CCC8",
+        "82839A",
+        "83F945",
+        "83F949"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Retain the old fractional byte below it.",
+      "refs": [
+        "83CCEA"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, clamped on bounce without replacing its fractional byte.",
+      "refs": [
+        "83CCEF",
+        "83F9BB",
+        "83F9BF"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small effect ID $2B.",
+      "refs": [
+        "83CCCD"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $0E + (countdown & 3) on creation.",
+      "refs": [
+        "83CCD6"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional unsigned bounce threshold. Only the earlier groups initialize it in this burst.",
+      "refs": [
+        "83CC8A",
+        "83F9B7",
+        "83F9C1"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent flags as copied before descriptor selection.",
+      "refs": [
+        "83CCDB"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed.",
+      "refs": [
+        "83CCFE"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity before any one-shot reflection.",
+      "refs": [
+        "83CD0C",
+        "83F9C3",
+        "83F9CA"
+      ]
+    },
+    {
+      "base": "Chip at $1928 + $20*n",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity $30 and horizontal acceleration zero.",
+      "refs": [
+        "83CCDE",
+        "83CCE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Seed advanced exactly twice per successful allocation. No draw on failure.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CF61",
+      "size": 8,
+      "meaning": "Signed VX words in subpixels, 704, 512, -352, -544.",
+      "refs": [
+        "83CCFB"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CF69",
+      "size": 8,
+      "meaning": "Upward VY words, 768, 1216, 896, 960.",
+      "refs": [
+        "83CD09"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$E05D",
+      "size": 16,
+      "meaning": "Four $2B rows starting at subtype $0E. Selector is column two counting from zero.",
+      "refs": [
+        "83F9AE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83CAC4",
+      "width": 2,
+      "bank": "83",
+      "target": "83CCBD",
+      "use": "83CAC3",
+      "meaning": "Soldier chips."
+    },
+    {
+      "at": "838880",
+      "width": 2,
+      "bank": "83",
+      "target": "83CCBD",
+      "use": "83887F",
+      "meaning": "Vehicle chips."
+    },
+    {
+      "at": "83CCC3",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83CCC2",
+      "meaning": "Find a vacant effect slot."
+    },
+    {
+      "at": "83CCF4",
+      "width": 3,
+      "target": "849086",
+      "use": "83CCF3",
+      "meaning": "VX draw."
+    },
+    {
+      "at": "83CD02",
+      "width": 3,
+      "target": "849086",
+      "use": "83CD01",
+      "meaning": "VY draw."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Animation selector."
+    },
+    {
+      "at": "83F9D1",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F9D0",
+      "meaning": "Culling boundary."
+    },
+    {
+      "at": "83F9D7",
+      "width": 3,
+      "target": "828398",
+      "use": "83F9D6",
+      "meaning": "Generic release."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Motion."
+    },
+    {
+      "at": "83F9DF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F9DE",
+      "meaning": "Animation."
+    },
+    {
+      "at": "83CCFC",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF61",
+      "use": "83CCFB",
+      "meaning": "Chip VX words."
+    },
+    {
+      "at": "83CD0A",
+      "width": 2,
+      "bank": "86",
+      "target": "86CF69",
+      "use": "83CD09",
+      "meaning": "Chip VY words."
+    },
+    {
+      "at": "83F9AF",
+      "width": 2,
+      "bank": "86",
+      "target": "86E027",
+      "use": "83F9AE",
+      "meaning": "Descriptor selector column before indexing."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed $1234 and eight vacancies yield a first chip with VX 512 and VY 896. Reuse a released slot at threshold 99 with new Y 100. The next live threshold pass clamps Y to 99, clears the word and computes $7E40 before gravity. Equality or zero bypasses that change.",
+    "NativeRideArmorData and ArmorSoldier.SpawnDestructionDebris agree on the indexed speed tables, two draws per emitted piece and selector order. ArmorSoldierDebris initializes at whole coordinates and applies gravity. Its reviewed update has no retained-slot threshold check. Global capacity and slot parity also require separate comparisons.",
+    "The release, allocation and branch can be reproduced with synthetic WRAM. Establish which former owners leave a nonzero threshold, the actual allocation order and any intervening pool clear in X1 play. No equivalent sequence was established in X2 or X3."
+  ]
+}

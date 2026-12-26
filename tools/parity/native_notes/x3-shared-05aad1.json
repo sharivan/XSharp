@@ -1,0 +1,210 @@
+{
+  "id": "x3-shared-05aad1",
+  "game": "X3",
+  "title": "Vile exit passage orders three bursts and six foreground writes",
+  "summary": "$05:AAD1 (headerless file offset $02AAD1). The stage $09 pilot calls this helper before publishing completion bit $20. It issues one command, makes three independent effect requests, then installs the right column from bottom to top followed by the left column from bottom to top. Each map write occurs before its refresh attempt. Missing effects or off-camera cells do not veto progression. D is the pilot slot, DBR=$06, binary M8/X8 at entry. Both foreground helpers temporarily use D=0.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-61.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-06.md",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp/Engine/StageProgress.cs",
+    "tests/XSharp.LevelSmoke/VileFortressSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05AA06",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Exit continuation common to the two fortress outcomes.",
+      "notes": {
+        "05AA06": "All six replacements and refresh attempts complete before the progression writes below.",
+        "05AA0B": "OR in completion without erasing the independent destruction bit.",
+        "05AA10": "Clear exactly bits seven and zero.",
+        "05AA18": "Advance the pilot exit state to $0C.",
+        "05AA1F": "Tail transfer with $1F18=3."
+      }
+    },
+    {
+      "at": "05AAD1",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Passage opening.",
+      "notes": {
+        "05AAD3": "Command $23 before either visual request or map mutation.",
+        "05AADC": "Use X=$08F8 for all three absolute anchor pairs.",
+        "05AAE8": "Assembly eight, argument five. All three entries call the $02 effect producer with M16/X8.",
+        "05AAEB": "First Y=$0230. The producer saves status and leaves the request scratch available.",
+        "05AAF5": "Second Y=$0240, including when the previous allocation failed.",
+        "05AAFF": "Third Y=$0250. No caller check for a free slot.",
+        "05AB07": "Begin with row index five.",
+        "05AB0C": "Double the byte for word-indexed reads. Only X values 10, 8, 6, 4, 2 and 0 reach the three loads.",
+        "05AB12": "Replacement values $013C, $012C, $011C, zero, zero, zero in execution order.",
+        "05AB18": "First three X=$0900, last three X=$08F0.",
+        "05AB1E": "Each column uses Y=$0240, $0230, $0220.",
+        "05AB21": "Resolve the scene in $7E:E800 and write the corresponding foreground word through $7E:2800.",
+        "05AB25": "Independently test the camera bounds and queue the two-row refresh. Preserve the completed foreground write on clipping.",
+        "05AB2D": "Decrement the original byte and loop while its sign bit is clear. Rebuild X every time because the helpers clobber both indexes.",
+        "05AB2F": "Exit with +$39=$FF, N set, Z clear, M8/X8 and original D and DBR. No caller dependence on carry or overflow."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pilot D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Transient descending index ending at $FF.",
+      "refs": [
+        "05AB07",
+        "05AB09",
+        "05AB2B"
+      ]
+    },
+    {
+      "base": "Pilot D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Next exit offset $0C installed by the caller.",
+      "refs": [
+        "05AA18"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Completion bit $20. Bit $10 still distinguishes the outcomes.",
+      "refs": [
+        "05AA0B"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Absolute pixel pair, first effect anchors then foreground coordinates.",
+      "refs": [
+        "05AADC",
+        "05AAE2",
+        "05AAF2",
+        "05AAFC",
+        "05AB18",
+        "05AB1E"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Burst assembly and argument packed little-endian. The later map helper can reuse these bytes.",
+      "refs": [
+        "05AAE8",
+        "05AAEB",
+        "05AB21"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Replacement map ID, refreshed for every row.",
+      "refs": [
+        "05AB12",
+        "05AB21"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05AA07",
+      "width": 2,
+      "bank": "05",
+      "target": "05AAD1",
+      "use": "05AA06",
+      "meaning": "Open passage."
+    },
+    {
+      "at": "05AA20",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05AA1F",
+      "meaning": "Scene transfer."
+    },
+    {
+      "at": "05AAD4",
+      "width": 3,
+      "target": "01802B",
+      "use": "05AAD3",
+      "meaning": "Command request."
+    },
+    {
+      "at": "05AAEC",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "05AAEB",
+      "meaning": "First burst."
+    },
+    {
+      "at": "05AAF6",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "05AAF5",
+      "meaning": "Second burst."
+    },
+    {
+      "at": "05AB00",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "05AAFF",
+      "meaning": "Third burst."
+    },
+    {
+      "at": "05AB22",
+      "width": 3,
+      "target": "04BEC0",
+      "use": "05AB21",
+      "meaning": "Foreground write."
+    },
+    {
+      "at": "05AB26",
+      "width": 3,
+      "target": "00BB6C",
+      "use": "05AB25",
+      "meaning": "Refresh after write."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed two distinct scene IDs, stale foreground words and a retained destruction flag. Admit zero, one or all three bursts. At camera X=$0800, $07F0 and $0100 with Y=$0200 the same six writes produce six, three and zero refreshes, respectively.",
+    "VileMkII.OpenEscape writes the same final map values in ascending row order, interleaving both columns and one explosion per row, then issues command $23. The native command precedes every burst and all bursts precede the right-column writes. Compare intermediate visibility, presentation and capacity separately from final map equality.",
+    "The tests use synthetic scene indices and observe CPU queue publication before $00:B1DC. The actual display update and managed frame boundary remain unmeasured."
+  ],
+  "dataReads": [
+    {
+      "at": "06EDC5",
+      "use": "05AB0F",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Replacement words in storage order. The last word is read first."
+    },
+    {
+      "at": "06EDD1",
+      "use": "05AB15",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Six world X words sampled with the same byte index."
+    },
+    {
+      "at": "06EDDD",
+      "use": "05AB1B",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Six world Y words sampled with the same byte index."
+    }
+  ]
+}

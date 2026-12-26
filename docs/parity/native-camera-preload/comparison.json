@@ -1,0 +1,2408 @@
+{
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "sources": {
+    "XSharp/Engine/Levels/CameraEventScanner.cs": "a0664f3543f6f1625fecfdb698a8de5311366fc508c0cd81921f80ce8dbb4dc1",
+    "XSharpShared/Serialization/SerializableAttribute.cs": "26809be8e22b06f432e6245bb161822456e26f13a2547549244eee1658e3a3b9",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs": "a1609eac3e1b44e889508a24f552756c4794f0834042a640b3b439111c121217",
+    "XSharp.Tests/NativeEventActivationTests.cs": "41bae4ea501de4996f9609afacbafc5640f1c924aa5b4c596b782df33fa2da16",
+    "tools/parity/native_camera_preload.py": "238efe07634bfa3bc112f8bb31670b6b9a3870f750924abd26606f5a61d8e793"
+  },
+  "checkpoints": {
+    "00/0": {
+      "checkpoint": {
+        "address": "86:A7F2",
+        "fileOffset": "0327F2"
+      },
+      "camera": [
+        0,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:82E3",
+          "fileOffset": "0282E3"
+        }
+      ],
+      "fresh": [
+        0
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "00/1": {
+      "checkpoint": {
+        "address": "86:A80F",
+        "fileOffset": "03280F"
+      },
+      "camera": [
+        3521,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 53,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:8481",
+          "fileOffset": "028481"
+        },
+        {
+          "step": 4,
+          "event": 50,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:8469",
+          "fileOffset": "028469"
+        },
+        {
+          "step": 4,
+          "event": 52,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:8479",
+          "fileOffset": "028479"
+        }
+      ],
+      "fresh": [
+        50,
+        52,
+        53
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "00/2": {
+      "checkpoint": {
+        "address": "86:A82C",
+        "fileOffset": "03282C"
+      },
+      "camera": [
+        6639,
+        256
+      ],
+      "packaged": false,
+      "rows": [
+        {
+          "step": 4,
+          "event": 85,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:857B",
+          "fileOffset": "02857B"
+        },
+        {
+          "step": 4,
+          "event": 86,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:8583",
+          "fileOffset": "028583"
+        },
+        {
+          "step": 4,
+          "event": 87,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0E",
+          "address": "85:858B",
+          "fileOffset": "02858B"
+        }
+      ],
+      "fresh": [
+        85,
+        86,
+        87
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "00/3": {
+      "checkpoint": {
+        "address": "86:A849",
+        "fileOffset": "032849"
+      },
+      "camera": [
+        7936,
+        768
+      ],
+      "packaged": false,
+      "rows": [
+        {
+          "step": 4,
+          "event": 88,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:8593",
+          "fileOffset": "028593"
+        },
+        {
+          "step": 4,
+          "event": 89,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:859B",
+          "fileOffset": "02859B"
+        },
+        {
+          "step": 4,
+          "event": 90,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:85A2",
+          "fileOffset": "0285A2"
+        }
+      ],
+      "fresh": [
+        88,
+        89,
+        90
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "01/0": {
+      "checkpoint": {
+        "address": "86:A866",
+        "fileOffset": "032866"
+      },
+      "camera": [
+        16,
+        287
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "18",
+          "address": "85:85AB",
+          "fileOffset": "0285AB"
+        },
+        {
+          "step": 2,
+          "event": 1,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "27",
+          "address": "85:85B2",
+          "fileOffset": "0285B2"
+        },
+        {
+          "step": 5,
+          "event": 2,
+          "slot": "1968",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:85B9",
+          "fileOffset": "0285B9"
+        }
+      ],
+      "fresh": [
+        0,
+        1,
+        2
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "01/1": {
+      "checkpoint": {
+        "address": "86:A883",
+        "fileOffset": "032883"
+      },
+      "camera": [
+        4032,
+        287
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 28,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "27",
+          "address": "85:8688",
+          "fileOffset": "028688"
+        },
+        {
+          "step": 4,
+          "event": 29,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:8690",
+          "fileOffset": "028690"
+        },
+        {
+          "step": 5,
+          "event": 30,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:8697",
+          "fileOffset": "028697"
+        }
+      ],
+      "fresh": [
+        28,
+        29,
+        30
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "01/2": {
+      "checkpoint": {
+        "address": "86:A8A0",
+        "fileOffset": "0328A0"
+      },
+      "camera": [
+        7168,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 63,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "19",
+          "address": "85:879B",
+          "fileOffset": "02879B"
+        },
+        {
+          "step": 5,
+          "event": 60,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:8783",
+          "fileOffset": "028783"
+        },
+        {
+          "step": 5,
+          "event": 61,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:878B",
+          "fileOffset": "02878B"
+        },
+        {
+          "step": 5,
+          "event": 64,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:87A3",
+          "fileOffset": "0287A3"
+        },
+        {
+          "step": 5,
+          "event": 65,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:87AB",
+          "fileOffset": "0287AB"
+        }
+      ],
+      "fresh": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [
+        {
+          "event": 62,
+          "side": "fresh",
+          "x": 7200,
+          "y": 496,
+          "relativeY": -16,
+          "lane": 2,
+          "selector": "17",
+          "address": "85:8793",
+          "fileOffset": "028793"
+        }
+      ],
+      "initialResult": "membership",
+      "eightIncrementalStepsMatch": true
+    },
+    "02/0": {
+      "checkpoint": {
+        "address": "86:A8BD",
+        "fileOffset": "0328BD"
+      },
+      "camera": [
+        0,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 1,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "09",
+          "address": "85:87C4",
+          "fileOffset": "0287C4"
+        },
+        {
+          "step": 4,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:87BC",
+          "fileOffset": "0287BC"
+        },
+        {
+          "step": 4,
+          "event": 2,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "18",
+          "address": "85:87CB",
+          "fileOffset": "0287CB"
+        }
+      ],
+      "fresh": [
+        0,
+        1,
+        2
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "02/1": {
+      "checkpoint": {
+        "address": "86:A8DA",
+        "fileOffset": "0328DA"
+      },
+      "camera": [
+        4416,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 45,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:891C",
+          "fileOffset": "02891C"
+        },
+        {
+          "step": 2,
+          "event": 43,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:890C",
+          "fileOffset": "02890C"
+        },
+        {
+          "step": 4,
+          "event": 44,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:8914",
+          "fileOffset": "028914"
+        }
+      ],
+      "fresh": [
+        43,
+        44,
+        45
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "02/2": {
+      "checkpoint": {
+        "address": "86:A8F7",
+        "fileOffset": "0328F7"
+      },
+      "camera": [
+        7680,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 69,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:89DC",
+          "fileOffset": "0289DC"
+        },
+        {
+          "step": 5,
+          "event": 68,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:89D4",
+          "fileOffset": "0289D4"
+        },
+        {
+          "step": 5,
+          "event": 70,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:89E3",
+          "fileOffset": "0289E3"
+        },
+        {
+          "step": 5,
+          "event": 71,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:89EB",
+          "fileOffset": "0289EB"
+        },
+        {
+          "step": 5,
+          "event": 72,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:89F3",
+          "fileOffset": "0289F3"
+        },
+        {
+          "step": 5,
+          "event": 73,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:89FB",
+          "fileOffset": "0289FB"
+        }
+      ],
+      "fresh": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "03/0": {
+      "checkpoint": {
+        "address": "86:A914",
+        "fileOffset": "032914"
+      },
+      "camera": [
+        0,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 1,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "2B",
+          "address": "85:8A14",
+          "fileOffset": "028A14"
+        }
+      ],
+      "fresh": [
+        1
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "03/1": {
+      "checkpoint": {
+        "address": "86:A931",
+        "fileOffset": "032931"
+      },
+      "camera": [
+        7888,
+        1280
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 147,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "2D",
+          "address": "85:8E79",
+          "fileOffset": "028E79"
+        },
+        {
+          "step": 2,
+          "event": 151,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:8E97",
+          "fileOffset": "028E97"
+        },
+        {
+          "step": 2,
+          "event": 153,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:8EA7",
+          "fileOffset": "028EA7"
+        },
+        {
+          "step": 2,
+          "event": 154,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:8EAF",
+          "fileOffset": "028EAF"
+        },
+        {
+          "step": 3,
+          "event": 148,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:8E81",
+          "fileOffset": "028E81"
+        },
+        {
+          "step": 4,
+          "event": 152,
+          "slot": "1D48",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:8E9F",
+          "fileOffset": "028E9F"
+        },
+        {
+          "step": 4,
+          "event": 155,
+          "slot": "1D58",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:8EB6",
+          "fileOffset": "028EB6"
+        }
+      ],
+      "fresh": [
+        147,
+        148,
+        151,
+        152,
+        153,
+        154,
+        155
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "03/2": {
+      "checkpoint": {
+        "address": "86:A94E",
+        "fileOffset": "03294E"
+      },
+      "camera": [
+        4864,
+        2560
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 109,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:8D4D",
+          "fileOffset": "028D4D"
+        },
+        {
+          "step": 3,
+          "event": 110,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:8D55",
+          "fileOffset": "028D55"
+        },
+        {
+          "step": 3,
+          "event": 111,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:8D5D",
+          "fileOffset": "028D5D"
+        },
+        {
+          "step": 3,
+          "event": 114,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:8D75",
+          "fileOffset": "028D75"
+        },
+        {
+          "step": 4,
+          "event": 115,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:8D7D",
+          "fileOffset": "028D7D"
+        }
+      ],
+      "fresh": [
+        109,
+        110,
+        111,
+        114,
+        115
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "04/0": {
+      "checkpoint": {
+        "address": "86:A96B",
+        "fileOffset": "03296B"
+      },
+      "camera": [
+        16,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:8EBF",
+          "fileOffset": "028EBF"
+        }
+      ],
+      "fresh": [
+        0
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "04/1": {
+      "checkpoint": {
+        "address": "86:A988",
+        "fileOffset": "032988"
+      },
+      "camera": [
+        4144,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 51,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9050",
+          "fileOffset": "029050"
+        },
+        {
+          "step": 2,
+          "event": 52,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:9058",
+          "fileOffset": "029058"
+        },
+        {
+          "step": 2,
+          "event": 53,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:905F",
+          "fileOffset": "02905F"
+        },
+        {
+          "step": 2,
+          "event": 54,
+          "slot": "1968",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:9066",
+          "fileOffset": "029066"
+        },
+        {
+          "step": 5,
+          "event": 47,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "1A",
+          "address": "85:9032",
+          "fileOffset": "029032"
+        },
+        {
+          "step": 5,
+          "event": 49,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9041",
+          "fileOffset": "029041"
+        },
+        {
+          "step": 8,
+          "event": 48,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "18",
+          "address": "85:9039",
+          "fileOffset": "029039"
+        }
+      ],
+      "fresh": [
+        47,
+        49,
+        51,
+        52,
+        53,
+        54
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [
+        {
+          "event": 48,
+          "side": "native",
+          "x": 4188,
+          "y": 523,
+          "relativeY": 267,
+          "lane": 2,
+          "selector": "18",
+          "address": "85:9039",
+          "fileOffset": "029039"
+        }
+      ],
+      "initialResult": "membership",
+      "eightIncrementalStepsMatch": true
+    },
+    "04/2": {
+      "checkpoint": {
+        "address": "86:A9A5",
+        "fileOffset": "0329A5"
+      },
+      "camera": [
+        7424,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 87,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:916B",
+          "fileOffset": "02916B"
+        },
+        {
+          "step": 4,
+          "event": 88,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9172",
+          "fileOffset": "029172"
+        },
+        {
+          "step": 4,
+          "event": 89,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:917A",
+          "fileOffset": "02917A"
+        },
+        {
+          "step": 4,
+          "event": 90,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:9182",
+          "fileOffset": "029182"
+        },
+        {
+          "step": 4,
+          "event": 91,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:918A",
+          "fileOffset": "02918A"
+        },
+        {
+          "step": 4,
+          "event": 92,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:9191",
+          "fileOffset": "029191"
+        },
+        {
+          "step": 4,
+          "event": 93,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:9198",
+          "fileOffset": "029198"
+        }
+      ],
+      "fresh": [
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "05/0": {
+      "checkpoint": {
+        "address": "86:A9C2",
+        "fileOffset": "0329C2"
+      },
+      "camera": [
+        0,
+        1536
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 1,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:91B1",
+          "fileOffset": "0291B1"
+        },
+        {
+          "step": 3,
+          "event": 2,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:91B8",
+          "fileOffset": "0291B8"
+        },
+        {
+          "step": 3,
+          "event": 3,
+          "slot": "1968",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:91BF",
+          "fileOffset": "0291BF"
+        },
+        {
+          "step": 3,
+          "event": 8,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "04",
+          "address": "85:91E3",
+          "fileOffset": "0291E3"
+        },
+        {
+          "step": 5,
+          "event": 4,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:91C6",
+          "fileOffset": "0291C6"
+        }
+      ],
+      "fresh": [
+        1,
+        2,
+        3,
+        4,
+        8
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "05/1": {
+      "checkpoint": {
+        "address": "86:A9DF",
+        "fileOffset": "0329DF"
+      },
+      "camera": [
+        3312,
+        0
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 52,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:9334",
+          "fileOffset": "029334"
+        },
+        {
+          "step": 4,
+          "event": 53,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "03",
+          "address": "85:933B",
+          "fileOffset": "02933B"
+        },
+        {
+          "step": 4,
+          "event": 54,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "2F",
+          "address": "85:9342",
+          "fileOffset": "029342"
+        }
+      ],
+      "fresh": [
+        52,
+        53,
+        54
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "05/2": {
+      "checkpoint": {
+        "address": "86:A9FC",
+        "fileOffset": "0329FC"
+      },
+      "camera": [
+        6672,
+        0
+      ],
+      "packaged": false,
+      "rows": [
+        {
+          "step": 4,
+          "event": 103,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "2F",
+          "address": "85:94BD",
+          "fileOffset": "0294BD"
+        },
+        {
+          "step": 4,
+          "event": 104,
+          "slot": "1948",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:94C4",
+          "fileOffset": "0294C4"
+        }
+      ],
+      "fresh": [
+        103,
+        104
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "06/0": {
+      "checkpoint": {
+        "address": "86:AA19",
+        "fileOffset": "032A19"
+      },
+      "camera": [
+        0,
+        768
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:94D5",
+          "fileOffset": "0294D5"
+        },
+        {
+          "step": 5,
+          "event": 1,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:94DC",
+          "fileOffset": "0294DC"
+        }
+      ],
+      "fresh": [
+        0,
+        1
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "06/1": {
+      "checkpoint": {
+        "address": "86:AA36",
+        "fileOffset": "032A36"
+      },
+      "camera": [
+        3344,
+        768
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 42,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:961B",
+          "fileOffset": "02961B"
+        },
+        {
+          "step": 2,
+          "event": 43,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9622",
+          "fileOffset": "029622"
+        },
+        {
+          "step": 2,
+          "event": 44,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9629",
+          "fileOffset": "029629"
+        },
+        {
+          "step": 5,
+          "event": 45,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "21",
+          "address": "85:9631",
+          "fileOffset": "029631"
+        }
+      ],
+      "fresh": [
+        42,
+        43,
+        44,
+        45
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "06/2": {
+      "checkpoint": {
+        "address": "86:AA53",
+        "fileOffset": "032A53"
+      },
+      "camera": [
+        7168,
+        768
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 90,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:978E",
+          "fileOffset": "02978E"
+        },
+        {
+          "step": 3,
+          "event": 91,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9796",
+          "fileOffset": "029796"
+        },
+        {
+          "step": 3,
+          "event": 92,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:979E",
+          "fileOffset": "02979E"
+        },
+        {
+          "step": 3,
+          "event": 93,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:97A6",
+          "fileOffset": "0297A6"
+        }
+      ],
+      "fresh": [
+        90,
+        91,
+        92,
+        93
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "07/0": {
+      "checkpoint": {
+        "address": "86:AA70",
+        "fileOffset": "032A70"
+      },
+      "camera": [
+        0,
+        5888
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 5,
+          "event": 6,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:97E4",
+          "fileOffset": "0297E4"
+        }
+      ],
+      "fresh": [
+        6
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "07/1": {
+      "checkpoint": {
+        "address": "86:AA8D",
+        "fileOffset": "032A8D"
+      },
+      "camera": [
+        1536,
+        2560
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 74,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "18",
+          "address": "85:99D9",
+          "fileOffset": "0299D9"
+        },
+        {
+          "step": 5,
+          "event": 54,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9949",
+          "fileOffset": "029949"
+        },
+        {
+          "step": 5,
+          "event": 64,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9990",
+          "fileOffset": "029990"
+        },
+        {
+          "step": 5,
+          "event": 65,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9997",
+          "fileOffset": "029997"
+        }
+      ],
+      "fresh": [
+        54,
+        64,
+        65,
+        74
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "07/2": {
+      "checkpoint": {
+        "address": "86:AAAA",
+        "fileOffset": "032AAA"
+      },
+      "camera": [
+        1536,
+        0
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 52,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:993B",
+          "fileOffset": "02993B"
+        },
+        {
+          "step": 3,
+          "event": 55,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9951",
+          "fileOffset": "029951"
+        },
+        {
+          "step": 3,
+          "event": 77,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:99F0",
+          "fileOffset": "0299F0"
+        },
+        {
+          "step": 3,
+          "event": 80,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9A06",
+          "fileOffset": "029A06"
+        }
+      ],
+      "fresh": [
+        52,
+        55,
+        77,
+        80
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "08/0": {
+      "checkpoint": {
+        "address": "86:AAC7",
+        "fileOffset": "032AC7"
+      },
+      "camera": [
+        0,
+        1024
+      ],
+      "packaged": true,
+      "rows": [],
+      "fresh": [],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "08/1": {
+      "checkpoint": {
+        "address": "86:AAE4",
+        "fileOffset": "032AE4"
+      },
+      "camera": [
+        4480,
+        256
+      ],
+      "packaged": true,
+      "rows": [],
+      "fresh": [],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "08/2": {
+      "checkpoint": {
+        "address": "86:AB01",
+        "fileOffset": "032B01"
+      },
+      "camera": [
+        7424,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 87,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:9CC0",
+          "fileOffset": "029CC0"
+        },
+        {
+          "step": 4,
+          "event": 88,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9CC8",
+          "fileOffset": "029CC8"
+        },
+        {
+          "step": 4,
+          "event": 89,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:9CD0",
+          "fileOffset": "029CD0"
+        },
+        {
+          "step": 4,
+          "event": 90,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9CD8",
+          "fileOffset": "029CD8"
+        }
+      ],
+      "fresh": [
+        87,
+        88,
+        89,
+        90
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "09/0": {
+      "checkpoint": {
+        "address": "86:AB1E",
+        "fileOffset": "032B1E"
+      },
+      "camera": [
+        0,
+        2304
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 3,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "33",
+          "address": "85:9CFF",
+          "fileOffset": "029CFF"
+        },
+        {
+          "step": 4,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:9CE9",
+          "fileOffset": "029CE9"
+        },
+        {
+          "step": 4,
+          "event": 4,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9D07",
+          "fileOffset": "029D07"
+        },
+        {
+          "step": 5,
+          "event": 1,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9CF0",
+          "fileOffset": "029CF0"
+        }
+      ],
+      "fresh": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "09/1": {
+      "checkpoint": {
+        "address": "86:AB3B",
+        "fileOffset": "032B3B"
+      },
+      "camera": [
+        2048,
+        1280
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 37,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "41",
+          "address": "85:9E08",
+          "fileOffset": "029E08"
+        },
+        {
+          "step": 5,
+          "event": 29,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9DCB",
+          "fileOffset": "029DCB"
+        },
+        {
+          "step": 5,
+          "event": 41,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:9E25",
+          "fileOffset": "029E25"
+        },
+        {
+          "step": 5,
+          "event": 42,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "15",
+          "address": "85:9E2C",
+          "fileOffset": "029E2C"
+        },
+        {
+          "step": 5,
+          "event": 43,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9E34",
+          "fileOffset": "029E34"
+        },
+        {
+          "step": 6,
+          "event": 30,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:9DD2",
+          "fileOffset": "029DD2"
+        }
+      ],
+      "fresh": [
+        29,
+        30,
+        37,
+        41,
+        42,
+        43
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "09/2": {
+      "checkpoint": {
+        "address": "86:AB58",
+        "fileOffset": "032B58"
+      },
+      "camera": [
+        2944,
+        1280
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 51,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9E73",
+          "fileOffset": "029E73"
+        },
+        {
+          "step": 3,
+          "event": 50,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:9E6B",
+          "fileOffset": "029E6B"
+        },
+        {
+          "step": 4,
+          "event": 52,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:9E7A",
+          "fileOffset": "029E7A"
+        },
+        {
+          "step": 4,
+          "event": 54,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "64",
+          "address": "85:9E89",
+          "fileOffset": "029E89"
+        },
+        {
+          "step": 5,
+          "event": 53,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:9E81",
+          "fileOffset": "029E81"
+        }
+      ],
+      "fresh": [
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "09/3": {
+      "checkpoint": {
+        "address": "86:AB75",
+        "fileOffset": "032B75"
+      },
+      "camera": [
+        0,
+        1280
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 2,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "33",
+          "address": "85:9CF8",
+          "fileOffset": "029CF8"
+        }
+      ],
+      "fresh": [
+        2
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "09/4": {
+      "checkpoint": {
+        "address": "86:AB92",
+        "fileOffset": "032B92"
+      },
+      "camera": [
+        5376,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 5,
+          "event": 112,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:A03F",
+          "fileOffset": "02A03F"
+        },
+        {
+          "step": 5,
+          "event": 113,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:A047",
+          "fileOffset": "02A047"
+        },
+        {
+          "step": 5,
+          "event": 114,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:A04F",
+          "fileOffset": "02A04F"
+        },
+        {
+          "step": 5,
+          "event": 115,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A057",
+          "fileOffset": "02A057"
+        }
+      ],
+      "fresh": [
+        112,
+        113,
+        114,
+        115
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0A/0": {
+      "checkpoint": {
+        "address": "86:ABAF",
+        "fileOffset": "032BAF"
+      },
+      "camera": [
+        0,
+        1536
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 1,
+          "event": 2,
+          "slot": "0E68",
+          "lane": 3,
+          "selector": "2D",
+          "address": "85:A078",
+          "fileOffset": "02A078"
+        },
+        {
+          "step": 4,
+          "event": 0,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:A068",
+          "fileOffset": "02A068"
+        },
+        {
+          "step": 4,
+          "event": 1,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "04",
+          "address": "85:A070",
+          "fileOffset": "02A070"
+        }
+      ],
+      "fresh": [
+        0,
+        1,
+        2
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "0A/1": {
+      "checkpoint": {
+        "address": "86:ABCC",
+        "fileOffset": "032BCC"
+      },
+      "camera": [
+        1792,
+        1280
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 26,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "02",
+          "address": "85:A134",
+          "fileOffset": "02A134"
+        },
+        {
+          "step": 4,
+          "event": 27,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A13C",
+          "fileOffset": "02A13C"
+        },
+        {
+          "step": 4,
+          "event": 28,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "22",
+          "address": "85:A144",
+          "fileOffset": "02A144"
+        }
+      ],
+      "fresh": [
+        26,
+        27,
+        28
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0A/2": {
+      "checkpoint": {
+        "address": "86:ABE9",
+        "fileOffset": "032BE9"
+      },
+      "camera": [
+        4352,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 2,
+          "event": 57,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:A223",
+          "fileOffset": "02A223"
+        }
+      ],
+      "fresh": [
+        57
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0A/3": {
+      "checkpoint": {
+        "address": "86:AC06",
+        "fileOffset": "032C06"
+      },
+      "camera": [
+        4864,
+        0
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 71,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:A28C",
+          "fileOffset": "02A28C"
+        },
+        {
+          "step": 3,
+          "event": 75,
+          "slot": "1658",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:A2AB",
+          "fileOffset": "02A2AB"
+        },
+        {
+          "step": 4,
+          "event": 72,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:A294",
+          "fileOffset": "02A294"
+        },
+        {
+          "step": 4,
+          "event": 73,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "0B",
+          "address": "85:A29B",
+          "fileOffset": "02A29B"
+        },
+        {
+          "step": 4,
+          "event": 74,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A2A3",
+          "fileOffset": "02A2A3"
+        }
+      ],
+      "fresh": [
+        71,
+        72,
+        73,
+        74,
+        75
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/0": {
+      "checkpoint": {
+        "address": "86:AC23",
+        "fileOffset": "032C23"
+      },
+      "camera": [
+        0,
+        768
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 1,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A2C4",
+          "fileOffset": "02A2C4"
+        }
+      ],
+      "fresh": [
+        1
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/1": {
+      "checkpoint": {
+        "address": "86:AC40",
+        "fileOffset": "032C40"
+      },
+      "camera": [
+        512,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 15,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A330",
+          "fileOffset": "02A330"
+        },
+        {
+          "step": 4,
+          "event": 8,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "02",
+          "address": "85:A2FB",
+          "fileOffset": "02A2FB"
+        },
+        {
+          "step": 5,
+          "event": 9,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A303",
+          "fileOffset": "02A303"
+        },
+        {
+          "step": 5,
+          "event": 16,
+          "slot": "1D38",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A337",
+          "fileOffset": "02A337"
+        }
+      ],
+      "fresh": [
+        8,
+        9,
+        15,
+        16
+      ],
+      "samePoolDifferences": [
+        2
+      ],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/2": {
+      "checkpoint": {
+        "address": "86:AC5D",
+        "fileOffset": "032C5D"
+      },
+      "camera": [
+        1024,
+        256
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 24,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "02",
+          "address": "85:A375",
+          "fileOffset": "02A375"
+        },
+        {
+          "step": 5,
+          "event": 25,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A37D",
+          "fileOffset": "02A37D"
+        },
+        {
+          "step": 5,
+          "event": 27,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A38D",
+          "fileOffset": "02A38D"
+        }
+      ],
+      "fresh": [
+        24,
+        25,
+        27
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/3": {
+      "checkpoint": {
+        "address": "86:AC7A",
+        "fileOffset": "032C7A"
+      },
+      "camera": [
+        1536,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 5,
+          "event": 37,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "02",
+          "address": "85:A3D9",
+          "fileOffset": "02A3D9"
+        },
+        {
+          "step": 5,
+          "event": 38,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A3E1",
+          "fileOffset": "02A3E1"
+        },
+        {
+          "step": 5,
+          "event": 41,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:A3F9",
+          "fileOffset": "02A3F9"
+        },
+        {
+          "step": 5,
+          "event": 42,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A400",
+          "fileOffset": "02A400"
+        }
+      ],
+      "fresh": [
+        37,
+        38,
+        41,
+        42
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/4": {
+      "checkpoint": {
+        "address": "86:AC97",
+        "fileOffset": "032C97"
+      },
+      "camera": [
+        2704,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 3,
+          "event": 58,
+          "slot": "1928",
+          "lane": 1,
+          "selector": "33",
+          "address": "85:A47E",
+          "fileOffset": "02A47E"
+        },
+        {
+          "step": 4,
+          "event": 55,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A467",
+          "fileOffset": "02A467"
+        },
+        {
+          "step": 4,
+          "event": 56,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A46F",
+          "fileOffset": "02A46F"
+        },
+        {
+          "step": 4,
+          "event": 59,
+          "slot": "1D28",
+          "lane": 2,
+          "selector": "04",
+          "address": "85:A486",
+          "fileOffset": "02A486"
+        }
+      ],
+      "fresh": [
+        55,
+        56,
+        58,
+        59
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "order",
+      "eightIncrementalStepsMatch": true
+    },
+    "0B/5": {
+      "checkpoint": {
+        "address": "86:ACB4",
+        "fileOffset": "032CB4"
+      },
+      "camera": [
+        4096,
+        512
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 4,
+          "event": 85,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "17",
+          "address": "85:A54D",
+          "fileOffset": "02A54D"
+        },
+        {
+          "step": 4,
+          "event": 86,
+          "slot": "1628",
+          "lane": 0,
+          "selector": "07",
+          "address": "85:A555",
+          "fileOffset": "02A555"
+        },
+        {
+          "step": 4,
+          "event": 87,
+          "slot": "1D18",
+          "lane": 2,
+          "selector": "15",
+          "address": "85:A55D",
+          "fileOffset": "02A55D"
+        }
+      ],
+      "fresh": [
+        85,
+        86,
+        87
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    },
+    "0C/0": {
+      "checkpoint": {
+        "address": "86:ACD1",
+        "fileOffset": "032CD1"
+      },
+      "camera": [
+        0,
+        1536
+      ],
+      "packaged": true,
+      "rows": [
+        {
+          "step": 5,
+          "event": 3,
+          "slot": "1D08",
+          "lane": 2,
+          "selector": "00",
+          "address": "85:A584",
+          "fileOffset": "02A584"
+        }
+      ],
+      "fresh": [
+        3
+      ],
+      "samePoolDifferences": [],
+      "setDifferences": [],
+      "initialResult": "same",
+      "eightIncrementalStepsMatch": true
+    }
+  },
+  "crossings": {
+    "columns": [
+      "coordinate",
+      "side",
+      "selector",
+      "requests"
+    ],
+    "palette": [
+      [
+        7296,
+        0,
+        4,
+        0
+      ],
+      [
+        7199,
+        2,
+        3,
+        1
+      ],
+      [
+        7200,
+        0,
+        4,
+        1
+      ],
+      [
+        7199,
+        2,
+        3,
+        1
+      ]
+    ],
+    "objects": [
+      [
+        256,
+        2,
+        2,
+        0
+      ],
+      [
+        522,
+        2,
+        2,
+        0
+      ],
+      [
+        523,
+        0,
+        5,
+        1
+      ],
+      [
+        522,
+        2,
+        2,
+        1
+      ]
+    ]
+  }
+}

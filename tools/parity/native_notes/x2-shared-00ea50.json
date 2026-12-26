@@ -1,0 +1,274 @@
+{
+  "id": "x2-shared-00ea50",
+  "title": "Options initialization separates title templates, assignments and the last setting",
+  "game": "X2",
+  "summary": "Entry `$00:EA50` at file offset `$006A50` in the unheadered image. The short call at $00:923A enters $EA36. The reviewed prefix saves P and D, selects D=0, byte registers and clears two long-address bytes at $7E:FFC8..FFC9. With A.low=0, DBR=$06 and binary arithmetic this continuation clears the hold state, countdowns and cursor while preserving $7E:FFCA. Eight descending table entries append to the short inline queue. Later waits separate the six current assignments, two three-template groups, a selected label pair, a display list and a palette request. The final template depends on $7E:FFCA and is pending when the synchronous brightness routine starts.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_scene_services.py",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp.Tests/GamepadSettingsTests.cs",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "tools/parity/test_x2_bank00_options.py"
+  ],
+  "gaps": [
+    "The two setup probes supply $F7 and $F8. The short queue ends at successive waits are 112,96,56,96,52,56,36,52,108,0,0. The first brightness wait has another 20 bytes pending and uses pointer $06:92D6 or $06:92F0. With initial brightness zero there are fifteen brightness writes. Sixteen-bit Y is required for palette list $0172. The test isolates the fill helper, resource-list execution and scheduler. Cursor resets between waits stand in for consumer progress.",
+    "GamepadSettings.GamepadActions declares six actions. PauseSettings offers additional host controls and handles selection and capture through a separate settings HUD. Neither count by itself establishes the initial button assignments or the short transfer work. Trace the live $FFC0..FFC5 contents, display fill flags and actual NMI ordering at entry."
+  ],
+  "blocks": [
+    {
+      "at": "00EA46",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local controls and submit the initial display groups.",
+      "notes": {
+        "00EA46": "Reuse the prior zero load.",
+        "00EA48": "Clear the two bytes immediately before the retained $FFCA.",
+        "00EA50": "Reset hold phase.",
+        "00EA54": "Reset its count.",
+        "00EA58": "Reset the independent countdown.",
+        "00EA5C": "Start with row zero.",
+        "00EA60": "Clear display scroll shadows and program screen registers.",
+        "00EA65": "Save X around each producer.",
+        "00EA66": "Read eight bytes in descending order at DBR:$B436.",
+        "00EA69": "Append one template by selector.",
+        "00EA6E": "Repeat through index zero.",
+        "00EA72": "Add three low fill requests to the existing mask.",
+        "00EA75": "Wait with all eight templates queued.",
+        "00EA78": "Append the six assignment rows.",
+        "00EA7B": "Wait after all six rows.",
+        "00EA7E": "Row zero requests two groups of three templates with waits.",
+        "00EA83": "Append template $24.",
+        "00EA88": "Append $16 without an intervening wait.",
+        "00EA8B": "Wait with both pending.",
+        "00EA90": "Submit display list $4E.",
+        "00EA93": "Wait before palette work.",
+        "00EA9B": "Call with X16 and Y=$0172.",
+        "00EAA1": "Wait after restoring byte indexes.",
+        "00EAA4": "Read the retained setting only after setup.",
+        "00EAAA": "Exact $F7 chooses $31.",
+        "00EAAE": "Use $33 for all other values."
+      }
+    },
+    {
+      "at": "00EAB0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Join the existing brightness path.",
+      "notes": {
+        "00EAB0": "Selector for the saved $F7 state.",
+        "00EAB2": "Append the final unselected template.",
+        "00EAB5": "Run the ordinary synchronous ramp. P and D remain on the stack."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC8",
+      "size": 2,
+      "meaning": "Cleared while the adjacent setting survives.",
+      "refs": [
+        "00EA48",
+        "00EA4C"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Selected row initially zero.",
+      "refs": [
+        "00EA5C",
+        "00EA7E"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF84",
+      "size": 3,
+      "meaning": "Hold phase, repeat timer and independent countdown.",
+      "refs": [
+        "00EA50",
+        "00EA54",
+        "00EA58"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFCA",
+      "size": 1,
+      "meaning": "Current setting, compared with $F7.",
+      "refs": [
+        "00EAA4",
+        "00EAA8"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A3",
+      "size": 1,
+      "meaning": "Three fill bits ORed into the existing flags.",
+      "refs": [
+        "00EA72",
+        "00EA75"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Queue end changed repeatedly by the producers.",
+      "refs": [
+        "00EA69",
+        "00EA78",
+        "00EA83",
+        "00EA88",
+        "00EAB2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EA61",
+      "width": 2,
+      "bank": "00",
+      "target": "008568",
+      "use": "00EA60",
+      "meaning": "Clear display scroll shadows and program screen registers."
+    },
+    {
+      "at": "00EA6A",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EA69",
+      "meaning": "Append one template by selector."
+    },
+    {
+      "at": "00EA76",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EA75",
+      "meaning": "Wait with all eight templates queued."
+    },
+    {
+      "at": "00EA79",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC69",
+      "use": "00EA78",
+      "meaning": "Append the six assignment rows."
+    },
+    {
+      "at": "00EA7C",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EA7B",
+      "meaning": "Wait after all six rows."
+    },
+    {
+      "at": "00EA7F",
+      "width": 2,
+      "bank": "00",
+      "target": "00ED85",
+      "use": "00EA7E",
+      "meaning": "Row zero requests two groups of three templates with waits."
+    },
+    {
+      "at": "00EA84",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EA83",
+      "meaning": "Append template $24."
+    },
+    {
+      "at": "00EA89",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EA88",
+      "meaning": "Append $16 without an intervening wait."
+    },
+    {
+      "at": "00EA8C",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EA8B",
+      "meaning": "Wait with both pending."
+    },
+    {
+      "at": "00EA91",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00EA90",
+      "meaning": "Submit display list $4E."
+    },
+    {
+      "at": "00EA94",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EA93",
+      "meaning": "Wait before palette work."
+    },
+    {
+      "at": "00EA9C",
+      "width": 3,
+      "target": "018011",
+      "use": "00EA9B",
+      "meaning": "Call with X16 and Y=$0172."
+    },
+    {
+      "at": "00EAA2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EAA1",
+      "meaning": "Wait after restoring byte indexes."
+    },
+    {
+      "at": "00EAB3",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EAB2",
+      "meaning": "Append the final unselected template."
+    },
+    {
+      "at": "00EAB6",
+      "width": 2,
+      "bank": "00",
+      "target": "0085F7",
+      "use": "00EAB5",
+      "meaning": "Run the ordinary synchronous ramp. P and D remain on the stack."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B436",
+      "use": "00EA66",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Unselected template IDs in row order. Initialization reads entries seven through zero."
+    }
+  ]
+}

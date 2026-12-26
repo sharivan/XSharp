@@ -1,0 +1,479 @@
+{
+  "id": "x3-service-0089f3",
+  "game": "X3",
+  "title": "Title selector, reader admission and last active visit",
+  "summary": "The countdown tail at $00:89F3 (file $0009F3) continues the wide selector read in x3-shared-008641. The three counter positions select identical source offsets and move sizes in X3. The later phase table at $00:8C1F dispatches on D+$3B. Phase four conditionally admits the long reader. State four reaches the scene exit test only after the normal work and drawing calls. Phase six can then retire the scene. The title entry and phase calls use D zero, DBR $06 and M8/X8 outside the explicitly widened intervals. Binary arithmetic is assumed. The loader consumes the PHB at $00:89EC and tail jumps with Y=4+2*stage modulo 256. The phase routines clobber A and flags. Calls and tail exits also own X and Y.",
+  "sources": [
+    "tools/parity/native_notes/x3-service-0588b2.json",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "docs/parity/native-code/x3/x3-shared-0086f5.md",
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "tools/parity/test_native_attract_inputs.py",
+    "docs/parity/native-attract-inputs/x3.md",
+    "XSharp/Engine/Demos/DemoController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0089F3",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "After PHB and REP, A holds $7E:FFC7..FFC8. Index before any modulo correction.",
+      "notes": {
+        "0089F3": "Keep the title counter only.",
+        "0089F6": "Convert the selector to a word offset.",
+        "0089F7": "Use X16.",
+        "0089F8": "All three entries are $A000.",
+        "0089FC": "Save the source offset as a word.",
+        "0089FD": "Read the parallel size-minus-one entry. All three are $03FF.",
+        "008A01": "Recover the source in X.",
+        "008A02": "Skip the six-byte interpreter prefix at the start of the WRAM buffer.",
+        "008A05": "Transfer exactly 1,024 bytes from $0C:A000 to $7F:8406. A ends $FFFF and DBR becomes $7F.",
+        "008A08": "Restore the caller DBR from the PHB at $89EC.",
+        "008A09": "Back to byte widths. Index high bytes clear.",
+        "008A0B": "Reload the old counter.",
+        "008A0F": "Advance modulo 256.",
+        "008A10": "Compare the incremented byte with three.",
+        "008A12": "Keep one or two.",
+        "008A14": "Wrap three to zero.",
+        "008A16": "Commit the next selection.",
+        "008A1A": "Skip a separate WRAM self-copy."
+      }
+    },
+    {
+      "at": "008A2E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial background before entering the attract scene.",
+      "notes": {
+        "008A2E": "Read stage from header +5.",
+        "008A32": "Publish it to the low WRAM stage selector.",
+        "008A35": "Reload that byte.",
+        "008A38": "Scale to a word position.",
+        "008A39": "Discard the high-bit carry from ASL.",
+        "008A3A": "Skip two initial words.",
+        "008A3C": "Y is an even byte displacement.",
+        "008A3D": "Tail to the immediate staging routine in the same bank."
+      }
+    },
+    {
+      "at": "008C1A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The initial entry at $00:8BE1 has already set D+$3A on this path.",
+      "notes": {
+        "008C1A": "Use a byte offset into the phase table.",
+        "008C1C": "Jump without a new return address."
+      }
+    },
+    {
+      "at": "008C5B",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Continue the word load at $00:8C57 after a worker resumes.",
+      "notes": {
+        "008C5B": "Set the random word from header +0 before playback.",
+        "008C5E": "Only A needs narrowing here.",
+        "008C60": "Select initial staging list $2A.",
+        "008C62": "Complete the request before the next explicit suspension."
+      }
+    },
+    {
+      "at": "008D3D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four. An alternate continuation at $8D42 skips the marker write.",
+      "notes": {
+        "008D3D": "Select the active mode.",
+        "008D3F": "Set the phase marker.",
+        "008D42": "Read the cadence byte.",
+        "008D45": "A nonnegative byte bypasses both increment and mask.",
+        "008D47": "Increment only the negative counter.",
+        "008D4A": "Keep the sign flag in the stored byte.",
+        "008D4C": "On wrap force bit 7 back on.",
+        "008D4F": "Read the updated value.",
+        "008D52": "Compare by bitwise intersection with the mask.",
+        "008D55": "Disjoint bits allow work on this visit.",
+        "008D57": "Any shared bit jumps straight to RTS, skipping input as well."
+      }
+    },
+    {
+      "at": "008D5A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "On the ordinary path all four update calls precede the render wrapper.",
+      "notes": {
+        "008D5A": "Read the input gate.",
+        "008D5D": "Nonzero suppresses only the input reader here.",
+        "008D5F": "The long reader returns through RTL and restores DBR.",
+        "008D63": "Inspect the alternate work byte after input.",
+        "008D66": "Either nonzero sign goes through the separate branch at $8DB7.",
+        "008D68": "Call the player and action path.",
+        "008D6C": "Scan scheduled objects.",
+        "008D6F": "Scan moving camera bands after the objects.",
+        "008D72": "Run the remaining near update.",
+        "008D75": "The ordinary route reaches $8D7C directly."
+      }
+    },
+    {
+      "at": "008D77",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "An independent conditional entry can omit the render call.",
+      "notes": {
+        "008D77": "Read the phase marker.",
+        "008D7A": "Nonzero takes the short route.",
+        "008D7C": "Draw through the common near wrapper.",
+        "008D7F": "The input state is sampled after the work.",
+        "008D83": "Test for stopped playback.",
+        "008D85": "Stopped takes priority over the sign exit.",
+        "008D87": "Read the scene exit marker.",
+        "008D8A": "Only a nonnegative value reaches the life check.",
+        "008D8C": "Tail to the shared exit at $8DFA."
+      }
+    },
+    {
+      "at": "008D8F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A zero HP byte can request phase six before the end of the input data.",
+      "notes": {
+        "008D8F": "Clear the pending special marker only after the sign test.",
+        "008D92": "Read the player HP byte.",
+        "008D95": "Nonzero takes a backward return via $8DA5.",
+        "008D97": "Choose the exit phase.",
+        "008D99": "Replace the scene phase.",
+        "008D9B": "Clear only current low.",
+        "008D9E": "Clear only previous low.",
+        "008DA1": "Clear only rising low. The reader clears all six on its own terminal path.",
+        "008DA4": "Return without a further countdown."
+      }
+    },
+    {
+      "at": "008DA5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "HP still nonzero.",
+      "notes": {
+        "008DA5": "Return via the same RTS."
+      }
+    },
+    {
+      "at": "008DB7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The alternate branch can enter the menu after input was already accepted.",
+      "notes": {
+        "008DB7": "Reload the alternate work byte.",
+        "008DBA": "A positive value tails to the existing menu entry at $8DDE.",
+        "008DBC": "Prepare value one.",
+        "008DBE": "Publish the special marker.",
+        "008DC1": "Run the first helper.",
+        "008DC4": "Reload V from bit 6 in memory.",
+        "008DC7": "Skip the second helper if bit 6 is clear.",
+        "008DC9": "Run the optional helper.",
+        "008DCC": "Submit the render call.",
+        "008DCF": "Clear the alternate byte.",
+        "008DD2": "Read direct scratch.",
+        "008DD4": "Store the new low state byte.",
+        "008DD7": "Set X to one.",
+        "008DD9": "Set Y to two.",
+        "008DDB": "Tail into the transition helper."
+      }
+    },
+    {
+      "at": "008DE1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six. There is no additional input call on this path.",
+      "notes": {
+        "008DE1": "Increment the low clock byte.",
+        "008DE4": "Run objects.",
+        "008DE7": "Scan camera bands.",
+        "008DEA": "Call the same renderer.",
+        "008DED": "Read the interpreter state.",
+        "008DF1": "Test four.",
+        "008DF3": "Use the common exit if stopped.",
+        "008DF5": "Otherwise read the completion signal.",
+        "008DF8": "Zero waits via the shared RTS. Nonzero falls through to $8DFA."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC7",
+      "size": 1,
+      "meaning": "Rotating selector. Corrected after use, without a prior bounds check.",
+      "refs": [
+        "008A0B",
+        "008A16"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8406",
+      "size": 1024,
+      "meaning": "Complete copy. The first word seeds the scene. Stage and checkpoint follow the clock byte.",
+      "refs": [
+        "008A05",
+        "008A2E",
+        "008C5B"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Phase offset 0, 2, 4 or 6.",
+      "refs": [
+        "008C1A",
+        "008D99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F32",
+      "size": 2,
+      "meaning": "Sign-controlled count and bitwise mask.",
+      "refs": [
+        "008D42",
+        "008D47",
+        "008D4C",
+        "008D52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Nonzero omits the reader while still permitting other updates.",
+      "refs": [
+        "008D5A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Positive diverts to the menu. Negative enters a special update.",
+      "refs": [
+        "008D63",
+        "008DB7",
+        "008DC4",
+        "008DCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 6,
+      "meaning": "Three input words. Scene phase change touches only the low halves.",
+      "refs": [
+        "008D9B",
+        "008D9E",
+        "008DA1"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8400",
+      "size": 1,
+      "meaning": "Four requests the exit phase, then the shared exit on a later visit.",
+      "refs": [
+        "008D7F",
+        "008DED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Sign bit selects an early exit if the input player is still active.",
+      "refs": [
+        "008D87"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Current player health.",
+      "refs": [
+        "008D92"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Separate completion byte in phase six.",
+      "refs": [
+        "008DF5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0089F9",
+      "width": 3,
+      "target": "0687FB",
+      "use": "0089F8",
+      "meaning": "Source offset table."
+    },
+    {
+      "at": "0089FE",
+      "width": 3,
+      "target": "068801",
+      "use": "0089FD",
+      "meaning": "Transfer lengths minus one."
+    },
+    {
+      "at": "0687FB",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CA000",
+      "use": "0089F8",
+      "meaning": "Selector 0 in the MVN source bank."
+    },
+    {
+      "at": "0687FD",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CA000",
+      "use": "0089F8",
+      "meaning": "Selector 1 in the MVN source bank."
+    },
+    {
+      "at": "0687FF",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CA000",
+      "use": "0089F8",
+      "meaning": "Selector 2 in the MVN source bank."
+    },
+    {
+      "at": "008A3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "008A3D",
+      "meaning": "Immediate staging entry."
+    },
+    {
+      "at": "008C1D",
+      "width": 2,
+      "bank": "00",
+      "target": "008C1F",
+      "use": "008C1C",
+      "meaning": "Phase table."
+    },
+    {
+      "at": "008C1F",
+      "width": 2,
+      "bank": "00",
+      "target": "008C27",
+      "use": "008C1C",
+      "meaning": "Phase 0."
+    },
+    {
+      "at": "008C21",
+      "width": 2,
+      "bank": "00",
+      "target": "008CBC",
+      "use": "008C1C",
+      "meaning": "Phase 2."
+    },
+    {
+      "at": "008C23",
+      "width": 2,
+      "bank": "00",
+      "target": "008D3D",
+      "use": "008C1C",
+      "meaning": "Phase 4."
+    },
+    {
+      "at": "008C25",
+      "width": 2,
+      "bank": "00",
+      "target": "008DE1",
+      "use": "008C1C",
+      "meaning": "Phase 6."
+    },
+    {
+      "at": "008D60",
+      "width": 3,
+      "target": "0588B2",
+      "use": "008D5F",
+      "meaning": "Reader with long return."
+    },
+    {
+      "at": "008D69",
+      "width": 3,
+      "target": "04BE35",
+      "use": "008D68",
+      "meaning": "Ordinary player path."
+    },
+    {
+      "at": "008D6D",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "008D6C",
+      "meaning": "Slot scan."
+    },
+    {
+      "at": "008D70",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "008D6F",
+      "meaning": "Event scan."
+    },
+    {
+      "at": "008D7D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "008D7C",
+      "meaning": "Render wrapper."
+    },
+    {
+      "at": "008D8D",
+      "width": 2,
+      "bank": "00",
+      "target": "008DFA",
+      "use": "008D8C",
+      "meaning": "Shared exit."
+    },
+    {
+      "at": "008DDC",
+      "width": 2,
+      "bank": "00",
+      "target": "008625",
+      "use": "008DDB",
+      "meaning": "Special transition."
+    }
+  ],
+  "gaps": [
+    "Exercise counter wrap, disabled input, stopped playback against a negative exit flag, and the high halves of all input words on HP zero. Hooks isolate the player, object, camera, extra work and rendering calls.",
+    "X1 ignores its selector and performs a wrapped final read. The X2 and X3 selectors alias within each image. This comparison includes no SRAM path or attract recording feature.",
+    "The alternate entry at $8D77 and the bypassed $8A1C self-copy need callers. The current XSharp movie API is external to this scheduler. A captured title trace should log admitted calls, stalls and scene switches before comparing elapsed frames."
+  ]
+}

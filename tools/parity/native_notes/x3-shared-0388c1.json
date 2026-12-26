@@ -1,0 +1,627 @@
+{
+  "id": "x3-shared-0388c1",
+  "game": "X3",
+  "title": "Map inspection, signed row alignment, map and material views",
+  "summary": "X3 USA, $03:88C1 at headerless file offset $0188C1. Phase four prepares a 12-row map view, phase ten prepares a 12-row material view. Each row fetches fifteen foreground words and formats fourteen. A zero material suppresses both halves even for a nonzero map ID. Each visible row adds two eight-byte transfer records. The real queue reader sees the resulting destinations, lengths and source halves. No rendering is inferred.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00b87b.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/native-code/x1/x1-shared-8484cd.md",
+    "docs/parity/native-code/x1/x1-shared-84851b.md",
+    "docs/parity/native-code/x1/x1-shared-84893d.md",
+    "tools/parity/test_x1_map_inspector.py",
+    "tools/parity/test_x3_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "0387B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update with D at $1E18, DBR $06, M8/X8 and binary mode. The camera study x3-shared-00b87b identifies the same phase-two entry.",
+      "notes": {
+        "0387B1": "Even byte offset.",
+        "0387B3": "Short call through program bank $03. No bounds check."
+      }
+    },
+    {
+      "at": "0388C1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "The two setup entries clear the display mask bit before calculating origins. REP changes A only.",
+      "notes": {
+        "0388C3": "Request four.",
+        "0388C8": "Clear bit four.",
+        "0388CB": "Row zero.",
+        "0388CF": "Initial attribute $30.",
+        "0388D6": "Viewport X plus 24, wrapping.",
+        "0388DE": "Viewport Y plus 24.",
+        "0388E5": "Use bit three of the original X.",
+        "0388EC": "Sign-extend negative low nibbles."
+      }
+    },
+    {
+      "at": "0388F1",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal fine offset and the same test on Y.",
+      "notes": {
+        "0388F3": "Keep zero through seven.",
+        "0388F6": "Word −8 through +7.",
+        "0388FB": "Sign of the Y nibble.",
+        "038902": "Negative low nibble."
+      }
+    },
+    {
+      "at": "038907",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Finish with byte A.",
+      "notes": {
+        "038909": "Isolate positive Y.",
+        "03890C": "Store fine Y.",
+        "038911": "Advance to phase six or twelve."
+      }
+    },
+    {
+      "at": "038916",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait phases eight and fourteen.",
+      "notes": {
+        "038919": "Test advance bit.",
+        "03891B": "Without it, return to the common mask and exit tests.",
+        "03891D": "Advance two.",
+        "038923": "Request four.",
+        "038928": "Re-enable bit four before the next phase."
+      }
+    },
+    {
+      "at": "038D0F",
+      "count": 32,
+      "m": 16,
+      "x": 16,
+      "role": "Common row reader, called by phases six and twelve after widening A, X and Y. Resolve the live foreground with a zero direct page, then restore mode D for the row cursor.",
+      "notes": {
+        "038D11": "Clear the word cursor.",
+        "038D15": "First world X.",
+        "038D1A": "Only the low byte of the row contributes.",
+        "038D22": "World Y is origin plus 16 times row.",
+        "038D2B": "D = 0.",
+        "038D2C": "Use the 32-column grid through x3-service-04be4f.",
+        "038D30": "D = $1E18 again.",
+        "038D31": "Fetch a full map word.",
+        "038D38": "Store at offsets 0, 2, …, 28.",
+        "038D3C": "Compare after storing.",
+        "038D3F": "PLX restores the address result but leaves carry.",
+        "038D40": "Exit at 28 after the fifteenth store.",
+        "038D46": "Next sample 16 pixels to the right."
+      }
+    },
+    {
+      "at": "038D52",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Both callers resume in M16/X16.",
+      "notes": {
+        "038D52": "Row available in WRAM."
+      }
+    },
+    {
+      "at": "03892C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Map view. Clear two word cursors after the row read. Each iteration widens both register groups before indexing through the long pointer.",
+      "notes": {
+        "03892E": "Read fifteen map words.",
+        "038931": "Source displacement.",
+        "038933": "Output displacement.",
+        "03893A": "Map ID, including high bits.",
+        "03893F": "Load a word from the material table.",
+        "038941": "Discard the following byte.",
+        "038944": "Any nonzero byte enables output.",
+        "03894E": "Blank the upper pair.",
+        "038956": "Blank the lower pair.",
+        "03895E": "Return to byte A before advancing."
+      }
+    },
+    {
+      "at": "038962",
+      "count": 36,
+      "m": 16,
+      "x": 16,
+      "role": "Nonzero map cell. The first conversion leaves the low map byte parked in B. The formatter preserves Y, used here to save the original source cursor.",
+      "notes": {
+        "038962": "Reload the full ID.",
+        "038968": "Display the high byte first.",
+        "03896A": "Convert to two digits.",
+        "038973": "First upper digit.",
+        "03897A": "Second upper digit.",
+        "038980": "Attribute after each.",
+        "038988": "Recover the low byte.",
+        "03898A": "Convert the lower pair.",
+        "038993": "First lower digit.",
+        "03899A": "Second lower digit.",
+        "0389A0": "Use the same attribute.",
+        "0389AA": "Alternate $30/$3C even for a blank cell.",
+        "0389AE": "Source advances two bytes.",
+        "0389B6": "Output advances four.",
+        "0389BB": "56 bytes reached after fourteen cells.",
+        "0389BF": "Next map word."
+      }
+    },
+    {
+      "at": "0389C2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Map row complete.",
+      "notes": {
+        "0389C2": "Append the paired transfer.",
+        "0389C7": "Invert again for the next row.",
+        "0389CB": "Increment row byte.",
+        "0389CF": "Stop at twelve.",
+        "0389D3": "Wait phase eight."
+      }
+    },
+    {
+      "at": "0389D8",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Material view. Index through the same full map word and test the material byte, without applying a collision-class mask.",
+      "notes": {
+        "0389DA": "Read fifteen map words.",
+        "0389DD": "Reset source.",
+        "0389DF": "Reset destination.",
+        "0389E6": "Load full map ID.",
+        "0389EB": "Lookup through the long pointer.",
+        "0389ED": "Keep eight bits.",
+        "0389F4": "Save X8 across the blank writes.",
+        "0389FB": "Upper pair.",
+        "038A03": "Lower pair.",
+        "038A0B": "Restore X."
+      }
+    },
+    {
+      "at": "038A10",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "A nonzero material occupies the upper pair only.",
+      "notes": {
+        "038A13": "Format the material byte.",
+        "038A1C": "First upper digit.",
+        "038A23": "Second upper digit.",
+        "038A29": "Attribute after each.",
+        "038A33": "Clear all four lower bytes.",
+        "038A46": "Toggle cell attribute.",
+        "038A4A": "Next map word.",
+        "038A51": "Next output position.",
+        "038A57": "Fourteen positions only.",
+        "038A5B": "Append paired transfer.",
+        "038A60": "Toggle row parity.",
+        "038A68": "Finish after twelve rows.",
+        "038A6C": "Wait phase fourteen."
+      }
+    },
+    {
+      "at": "038C0A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Two digits, low nibble at $0000 and high nibble at $0001. B and Y survive.",
+      "notes": {
+        "038C0A": "Keep the source byte.",
+        "038C12": "Lookup the high nibble after four shifts.",
+        "038C1B": "Low nibble.",
+        "038C1E": "Use the same alphabet.",
+        "038C21": "Write the low digit last."
+      }
+    },
+    {
+      "at": "038D53",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "M8/X8 entry. Only A widens for the word writes. X remains an eight-bit base across all sixteen descriptor bytes.",
+      "notes": {
+        "038D57": "Mask the adjacent byte.",
+        "038D61": "First destination is $0842 plus 64 times the row.",
+        "038D64": "Published end offset.",
+        "038D67": "First destination.",
+        "038D6E": "Second destination is 32 words later.",
+        "038D74": "Each source has 56 bytes.",
+        "038D7D": "First source offset.",
+        "038D83": "Second source offset.",
+        "038D8A": "Control $80.",
+        "038D92": "Both sources in bank $7E.",
+        "038D9A": "Advance by sixteen with byte wrap.",
+        "038D9C": "Commit the end offset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "0387B1"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Viewport X.",
+      "refs": [
+        "0388D3",
+        "0388E3"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Viewport Y.",
+      "refs": [
+        "0388DB",
+        "0388F9"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Long material pointer.",
+      "refs": [
+        "03893F",
+        "0389EB"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$23",
+      "size": 2,
+      "meaning": "Map word displacement. Set and cleared in word mode, then advanced by two in byte mode while formatting.",
+      "refs": [
+        "038D11",
+        "038D4C",
+        "038931",
+        "0389AE",
+        "0389DD",
+        "038A4A"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$25",
+      "size": 2,
+      "meaning": "Row start X.",
+      "refs": [
+        "0388D9",
+        "038D13"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Row start Y.",
+      "refs": [
+        "0388E1",
+        "038D22"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Row number from zero through eleven, then twelve at completion.",
+      "refs": [
+        "0388CB",
+        "038D18",
+        "0389CB",
+        "038A64",
+        "038D55"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Alternating attribute.",
+      "refs": [
+        "0388CF",
+        "03897E",
+        "0389AC",
+        "0389C9",
+        "038A27",
+        "038A48",
+        "038A62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Sample coordinates during row reads, then two digits and an input byte.",
+      "refs": [
+        "038D15",
+        "038D24",
+        "038C0A",
+        "038C15",
+        "038C21"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Displacement into both 56-byte payloads.",
+      "refs": [
+        "038933",
+        "0389B8",
+        "0389DF",
+        "038A54"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Request byte.",
+      "refs": [
+        "0388C3",
+        "038923"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Descriptor cursor.",
+      "refs": [
+        "038D64",
+        "038D9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Wait advance control.",
+      "refs": [
+        "038916"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Signed X and Y fine offsets.",
+      "refs": [
+        "0388F6",
+        "03890C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Display bit four.",
+      "refs": [
+        "0388C8",
+        "038928"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500",
+      "size": 16,
+      "meaning": "Paired descriptors at the incoming cursor.",
+      "refs": [
+        "038D67",
+        "038D6E",
+        "038D74",
+        "038D77",
+        "038D7D",
+        "038D83",
+        "038D92",
+        "038D95"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$F0C8",
+      "size": 30,
+      "meaning": "Fifteen sampled words per row.",
+      "refs": [
+        "038D38",
+        "03893A",
+        "0389E6"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$F000",
+      "size": 56,
+      "meaning": "Four bytes per upper pair.",
+      "refs": [
+        "03894E",
+        "038973",
+        "038A1C"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$F100",
+      "size": 56,
+      "meaning": "Four bytes per lower pair.",
+      "refs": [
+        "038956",
+        "038993",
+        "038A33"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0387DF",
+      "width": 2,
+      "bank": "03",
+      "target": "0388C1",
+      "use": "0387B3",
+      "meaning": "Offset $04. Start map rows."
+    },
+    {
+      "at": "0387E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03892C",
+      "use": "0387B3",
+      "meaning": "Offset $06. Publish map IDs."
+    },
+    {
+      "at": "0387E3",
+      "width": 2,
+      "bank": "03",
+      "target": "038916",
+      "use": "0387B3",
+      "meaning": "Offset $08. Wait after map rows."
+    },
+    {
+      "at": "0387E5",
+      "width": 2,
+      "bank": "03",
+      "target": "0388C1",
+      "use": "0387B3",
+      "meaning": "Offset $0A. Start material rows."
+    },
+    {
+      "at": "0387E7",
+      "width": 2,
+      "bank": "03",
+      "target": "0389D8",
+      "use": "0387B3",
+      "meaning": "Offset $0C. Publish material IDs."
+    },
+    {
+      "at": "0387E9",
+      "width": 2,
+      "bank": "03",
+      "target": "038916",
+      "use": "0387B3",
+      "meaning": "Offset $0E. Wait after material rows."
+    },
+    {
+      "at": "038D2D",
+      "width": 3,
+      "target": "04BF1B",
+      "use": "038D2C",
+      "meaning": "Use the 32-column grid through x3-service-04be4f."
+    },
+    {
+      "at": "03892F",
+      "width": 2,
+      "bank": "03",
+      "target": "038D0F",
+      "use": "03892E",
+      "meaning": "Read fifteen map words."
+    },
+    {
+      "at": "03896B",
+      "width": 2,
+      "bank": "03",
+      "target": "038C0A",
+      "use": "03896A",
+      "meaning": "Convert to two digits."
+    },
+    {
+      "at": "03898B",
+      "width": 2,
+      "bank": "03",
+      "target": "038C0A",
+      "use": "03898A",
+      "meaning": "Convert the lower pair."
+    },
+    {
+      "at": "0389C0",
+      "width": 2,
+      "bank": "03",
+      "target": "038936",
+      "use": "0389BF",
+      "meaning": "Next map word."
+    },
+    {
+      "at": "0389C3",
+      "width": 2,
+      "bank": "03",
+      "target": "038D53",
+      "use": "0389C2",
+      "meaning": "Append the paired transfer."
+    },
+    {
+      "at": "0389DB",
+      "width": 2,
+      "bank": "03",
+      "target": "038D0F",
+      "use": "0389DA",
+      "meaning": "Read fifteen map words."
+    },
+    {
+      "at": "038A14",
+      "width": 2,
+      "bank": "03",
+      "target": "038C0A",
+      "use": "038A13",
+      "meaning": "Format the material byte."
+    },
+    {
+      "at": "038A5C",
+      "width": 2,
+      "bank": "03",
+      "target": "038D53",
+      "use": "038A5B",
+      "meaning": "Append paired transfer."
+    }
+  ],
+  "gaps": [
+    "Regression case. The ordinary and alternate layout test selects one scene in each of 17 foreground directory rows. Two modes times twelve output rows times fourteen positions yield 5,712 checked cells. The selected scenes in directory rows 2 and 14 include high material bits. The material view retains them. All 408 row reads fetch a fifteenth word which the formatter leaves unused.",
+    "The original reset copy installs the descriptor reader at $7E:2239. For output row zero, a fresh queue produces destinations $0842 and $0862 with source offsets $F000 and $F100. A synthetic cursor of $F0 wraps to zero, so the reader skips both descriptors. Determine real occupancy near this limit. No device completion or interrupt scheduling is implied.",
+    "The X1 handlers at $84:8516 and $84:85C2 agree on the output count and blanking. X3 uses $7E:2800 for foreground words and $00A4 for the descriptor cursor. The existing cross-title test compares the paired payloads directly. Neither the X2 label bytes nor the managed map bounds overlays establish a similar inspection loop.",
+    "The direct tests supply signals and begin at explicit inspection states. BaseEngine uses D3 for level bounds. The managed Layout.GetMapAtCell retrieves a live map for collision. Neither establishes parity with this scheduled 12-row inspection process. Identify a caller and the display-side consumer timing before exposing it as a gameplay mode."
+  ],
+  "dataReads": [
+    {
+      "at": "06A619",
+      "use": "038C12",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. X8 constrained to 0..15. The test converts all 256 byte values."
+    },
+    {
+      "at": "06A619",
+      "use": "038C1E",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. X8 constrained to 0..15. The test converts all 256 byte values."
+    }
+  ]
+}

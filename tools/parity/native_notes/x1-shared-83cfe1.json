@@ -1,0 +1,660 @@
+{
+  "id": "x1-shared-83cfe1",
+  "game": "X1",
+  "title": "Intro rescue, first-hit latch and passenger handoff to the second shot",
+  "summary": "X1 USA v1.0, $83:CFE1 at headerless file offset $01CFE1. An accepted hit from weapon $1C starts the passenger rescue only with bit six clear at +$10. Allocation of a fragment precedes the burst and the ordinary flash. The first weapon overlap enters action $1C. In that action the decision to escape uses the ally's +$3B bit zero rather than a second hit. The frame 1935 signal survives even if the second request cannot reserve a weapon slot in a separate full-pool probe.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-83cbb2.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2d.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/x1-intro/rescue.csv",
+    "docs/parity/x1-intro/encounter-camera.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $32 in x1-actor-scrap. M8/X8, DBR $86, binary mode and D at the passenger. Return to visibility, weapon contact, recoil, body checks and terrain.",
+      "notes": {
+        "83CFB4": "Even action byte. X is a byte offset.",
+        "83CFB6": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "83CFD6",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "After weapon contact in x1-actor-scrap, including the HP correction on a negative result. M8/X8 and DBR $86. Branching to $83:CFF7 retains the ordinary hit path.",
+      "notes": {
+        "83CFD6": "Read accepted weapon ID.",
+        "83CFD9": "Rescue shot only.",
+        "83CFDD": "BIT copies +$10 bit six into V.",
+        "83CFDF": "Already latched. Do not request another rescue.",
+        "83CFE3": "Set the latch before trying the effect pool.",
+        "83CFE5": "Ask for fragment $2B/$14.",
+        "83CFE8": "Ask for the burst second.",
+        "83CFED": "Commit action $1C, substate zero.",
+        "83CFF0": "Raise the carrier signal by incrementing it.",
+        "83CFF3": "Player action $2E and body-contact suppression. Continue at the existing recoil and flash path."
+      }
+    },
+    {
+      "at": "83D038",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "After the hit and optional body checks in x1-actor-scrap.",
+      "notes": {
+        "83D038": "Tail-call terrain resolution even when player contact is suppressed."
+      }
+    },
+    {
+      "at": "83D7AC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment allocation.",
+      "notes": {
+        "83D7AC": "Find one of 31 small slots. X16 on return and Z set on success."
+      }
+    },
+    {
+      "at": "83D7B0",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a fragment before any burst reservation.",
+      "notes": {
+        "83D7B0": "Exhaustion skips every store.",
+        "83D7B2": "Claim the leading byte.",
+        "83D7B7": "Set ID.",
+        "83D7BC": "Initial variant.",
+        "83D7C1": "Combine facing with $30.",
+        "83D7CA": "Integer X only.",
+        "83D7CF": "Integer Y only.",
+        "83D7D5": "Left 256 subpixels.",
+        "83D7DB": "Up 768.",
+        "83D7E1": "Vertical decrement 48, horizontal decrement zero.",
+        "83D7E7": "Write Y threshold 444."
+      }
+    },
+    {
+      "at": "83D7EA",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Failure arrives with M8 and success with M16. The first instruction normalizes both widths.",
+      "notes": {
+        "83D7EA": "Return M8/X8."
+      }
+    },
+    {
+      "at": "83D7ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Independent burst request. A full pool fails before the device path.",
+      "notes": {
+        "83D7ED": "Widen A and clear C.",
+        "83D7F1": "Subtract 19 from integer X.",
+        "83D7FA": "Subtract 12 from integer Y.",
+        "83D803": "Write the two parameter bytes.",
+        "83D806": "Attempt the second allocation. With space the probe stops at $84:A46D.",
+        "83D80A": "Normalize A after a returning call."
+      }
+    },
+    {
+      "at": "84A04D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player handoff. The caller still owns D, so all stores use absolute addresses.",
+      "notes": {
+        "84A04F": "Player phase.",
+        "84A052": "Reset player step.",
+        "84A055": "Mirror phase.",
+        "84A058": "Second phase mirror.",
+        "84A05D": "Disable the later actor body check via bit zero."
+      }
+    },
+    {
+      "at": "83D506",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-hit waiting action $1A in x1-actor-scrap-robo. The last entry of the $83:D42B step table points to the RTS itself.",
+      "notes": {
+        "83D509": "The panel busy sign still blocks ally allocation.",
+        "83D50D": "Advance before the request.",
+        "83D50F": "Try to allocate actor $33 once.",
+        "83D512": "The idle return is distinct from the following $1C action."
+      }
+    },
+    {
+      "at": "83D513",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action $1C. Keep the smoke attempt before every substate.",
+      "notes": {
+        "83D513": "Try $09/$80 on low clock bits zero in x1-pool-f3cf-2d.",
+        "83D516": "Read even substate.",
+        "83D518": "Jump through one of three local words."
+      }
+    },
+    {
+      "at": "83D521",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First active visit after the hit.",
+      "notes": {
+        "83D523": "Select marker wait.",
+        "83D527": "Player facing.",
+        "83D52C": "Start selector $0E and retain its full first duration."
+      }
+    },
+    {
+      "at": "83D531",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "React to the previous marker, advance even when switching poses.",
+      "notes": {
+        "83D533": "N clear keeps selector $0E.",
+        "83D537": "Select ally wait.",
+        "83D539": "Latch four.",
+        "83D53D": "Install selector nine.",
+        "83D541": "Spend one pose count."
+      }
+    },
+    {
+      "at": "83D546",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the firing ally. $84:A1D0 compares against the caller's ID. It can write the caller itself as a temporary match.",
+      "notes": {
+        "83D548": "Temporarily search for actor $33.",
+        "83D54A": "Collect matches as low-WRAM pointers.",
+        "83D550": "Restore ID $32 before using the result.",
+        "83D554": "Take only the first word without testing the count.",
+        "83D557": "Read the matched record's signal.",
+        "83D55C": "Bit zero becomes C.",
+        "83D55D": "Clear keeps waiting.",
+        "83D561": "Commit action $1E without another collision."
+      }
+    },
+    {
+      "at": "83D564",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No new shot.",
+      "notes": {
+        "83D564": "Keep substate four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$001C",
+      "size": 2,
+      "meaning": "Selector $0E. Add the word to the group base for $AF:C720. Initial duration 6, marker $00 and image $28.",
+      "refs": [
+        "83D52C",
+        "83D53D"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0012",
+      "size": 2,
+      "meaning": "Selector $09. Add the word to the group base for $AF:C6F6. Initial duration 8, marker $80 and image $1B.",
+      "refs": [
+        "83D52C",
+        "83D53D"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte.",
+      "refs": [
+        "83CFB4"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action substate.",
+      "refs": [
+        "83D50D",
+        "83D516",
+        "83D523",
+        "83D537"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83D7C8",
+        "83D7EF"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83D7CD",
+        "83D7F7"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor lookup key.",
+      "refs": [
+        "83D548",
+        "83D550"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker ends the recoil pose.",
+      "refs": [
+        "83D531"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit six prevents another rescue.",
+      "refs": [
+        "83CFDD",
+        "83CFE3"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Hold flag.",
+      "refs": [
+        "83D539"
+      ]
+    },
+    {
+      "base": "D = passenger",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing and presentation bits.",
+      "refs": [
+        "83D7BF"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect ID $2B and initial parameter $14.",
+      "refs": [
+        "83D7B7",
+        "83D7BC"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Bounce threshold.",
+      "refs": [
+        "83D7E7"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Presentation flags.",
+      "refs": [
+        "83D7C3"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X rate.",
+      "refs": [
+        "83D7D5"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "83D7DB"
+      ]
+    },
+    {
+      "base": "X16 = small slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Y and X acceleration bytes.",
+      "refs": [
+        "83D7E1"
+      ]
+    },
+    {
+      "base": "X16 = first actor lookup result",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit zero indicates that the ally requested a shot.",
+      "refs": [
+        "83D557"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Accepted weapon ID.",
+      "refs": [
+        "83CFD6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Carrier signal.",
+      "refs": [
+        "83CFF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Burst X or later the actor pointer.",
+      "refs": [
+        "83D7F4",
+        "83D554"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Burst Y.",
+      "refs": [
+        "83D7FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Burst parameters.",
+      "refs": [
+        "83D803"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action.",
+      "refs": [
+        "84A04F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player substate.",
+      "refs": [
+        "84A052"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Player phase mirror.",
+      "refs": [
+        "84A055"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Player phase mirror.",
+      "refs": [
+        "84A058"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C2F",
+      "size": 1,
+      "meaning": "Body contact suppression.",
+      "refs": [
+        "84A05D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Player facing.",
+      "refs": [
+        "83D527"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window busy sign.",
+      "refs": [
+        "83D506"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D056",
+      "width": 2,
+      "bank": "83",
+      "target": "83D426",
+      "use": "83CFB6",
+      "meaning": "Action $1A. Grip and wait."
+    },
+    {
+      "at": "83D058",
+      "width": 2,
+      "bank": "83",
+      "target": "83D513",
+      "use": "83CFB6",
+      "meaning": "Action $1C. First-shot recoil and hold."
+    },
+    {
+      "at": "83D05A",
+      "width": 2,
+      "bank": "83",
+      "target": "83D565",
+      "use": "83CFB6",
+      "meaning": "Action $1E. Begin escape."
+    },
+    {
+      "at": "83CFE6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D7AC",
+      "use": "83CFE5",
+      "meaning": "Ask for fragment $2B/$14."
+    },
+    {
+      "at": "83CFE9",
+      "width": 2,
+      "bank": "83",
+      "target": "83D7ED",
+      "use": "83CFE8",
+      "meaning": "Ask for the burst second."
+    },
+    {
+      "at": "83CFEE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83CFED",
+      "meaning": "Commit action $1C, substate zero."
+    },
+    {
+      "at": "83CFF4",
+      "width": 3,
+      "target": "84A04D",
+      "use": "83CFF3",
+      "meaning": "Player action $2E and body-contact suppression. Continue at the existing recoil and flash path."
+    },
+    {
+      "at": "83D039",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83D038",
+      "meaning": "Tail-call terrain resolution even when player contact is suppressed."
+    },
+    {
+      "at": "83D7AD",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83D7AC",
+      "meaning": "Find one of 31 small slots. X16 on return and Z set on success."
+    },
+    {
+      "at": "83D807",
+      "width": 3,
+      "target": "84A462",
+      "use": "83D806",
+      "meaning": "Attempt the second allocation. With space the probe stops at $84:A46D."
+    },
+    {
+      "at": "83D510",
+      "width": 2,
+      "bank": "83",
+      "target": "83D78A",
+      "use": "83D50F",
+      "meaning": "Try to allocate actor $33 once."
+    },
+    {
+      "at": "83D514",
+      "width": 2,
+      "bank": "83",
+      "target": "83D80D",
+      "use": "83D513",
+      "meaning": "Try $09/$80 on low clock bits zero in x1-pool-f3cf-2d."
+    },
+    {
+      "at": "83D52D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D52C",
+      "meaning": "Start selector $0E and retain its full first duration."
+    },
+    {
+      "at": "83D53E",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D53D",
+      "meaning": "Install selector nine."
+    },
+    {
+      "at": "83D542",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D541",
+      "meaning": "Spend one pose count."
+    },
+    {
+      "at": "83D54B",
+      "width": 3,
+      "target": "84A1D0",
+      "use": "83D54A",
+      "meaning": "Collect matches as low-WRAM pointers."
+    },
+    {
+      "at": "83D562",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D561",
+      "meaning": "Commit action $1E without another collision."
+    },
+    {
+      "at": "83D51B",
+      "width": 2,
+      "bank": "83",
+      "target": "83D521",
+      "use": "83D518",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "83D51D",
+      "width": 2,
+      "bank": "83",
+      "target": "83D531",
+      "use": "83D518",
+      "meaning": "Offset $02. Wait for pose end."
+    },
+    {
+      "at": "83D51F",
+      "width": 2,
+      "bank": "83",
+      "target": "83D546",
+      "use": "83D518",
+      "meaning": "Offset $04. Test the ally."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "83D52C",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. A right-facing $86:C046 shot overlaps left-facing $86:CF3B for integer offsets X -32 through 22 and Y -47 through 43 inclusive. One pixel beyond fails. Weapon one or a set latch still applies ordinary damage. With 16 HP, the 16-point strike restores 48 HP and the recoil baseline becomes 64. With one free effect record the fragment wins. Two available reach the burst boundary before the phase change.",
+    "The coupled rescue fixture supplies a full effect pool through impact. At frame 1547 HP changes from $7D to $ED, then $6D next visit. The initial signed impulse is 1792 and the first displacement is 1728 subpixels. Holding begins in substate four. Frame 1935 issues the next request after the passenger. Its following visit selects escape without taking more damage. All eight passenger motion, action and pose fields agree across 698 distinct clock runs, including the first sample. Player coordinates, pan and the returning clamp allocation are supplied externally.",
+    "IntroRescueMotion.Advance uses inclusive boxes, a 16-point hit and a second-charge timer. IntroArmorCombat.Hit caps impulse magnitude at seven pixels. The native ally sets the shot signal even if the weapon pool is full. The isolated hold test observes action $1E under that condition. IntroRescueShot.Launch can return null, but the checked caller still advances the independent motion controller. The second request may cause escape without a visible managed projectile as well. Test the first request separately because it requires acknowledgment. The carrier, player simulation, free-pool burst completion and other revisions remain outside this test."
+  ]
+}

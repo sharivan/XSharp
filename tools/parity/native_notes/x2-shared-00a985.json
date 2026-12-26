@@ -1,0 +1,210 @@
+{
+  "id": "x2-shared-00a985",
+  "title": "Last inward window step, two palette rows and fixed-color descent",
+  "game": "X2",
+  "summary": "Entry `$00:A985` at file offset `$002985` in the unheadered image. The state-four branch at $00:A983 falls through after adding two to +$35 and obtaining an unsigned result at least $81. D=$0D18, DBR=$06, M8/X8, binary mode. For a zero initial counter the caller takes 65 steps, writes a final crossed pair of left and right edges at 128 and 127 and decrements integer Y from 128 to 63. The continuation copies two independently indexed rows of sixteen words each, increments the pending byte, restores full-width edges, sets the type $42 conversion flag and enters state six with counter 31.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "docs/parity/native-code/x2/x2-shared-00acff.md",
+    "docs/parity/native-code/x2/x2-shared-00abcc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "The regression runs every saved stage with the global stage fixed at fourteen. For the tested rows the second byte offset exceeds the first by $342E. Both are loaded separately from the image. Tests compare both 32-byte destinations to their sources and verify adjoining guard bytes. The $A1 increment wraps when seeded with $FF. A forced odd count $7F becomes $81 and reaches the copy without decrementing Y.",
+    "During the uninterrupted parent test the writes complete on visit 83. Visits 84 through 115 emit 31 down to zero to all three fixed-color shadows. Visit 116 sees the negative counter and selects state eight. The test observes the direct register writes before and after crossing within visit 83. Their order does not establish that the crossed window was ever visible.",
+    "X2NormalNmiWorkPlanner accepts a Boolean palettePending. The producer here performs INC on a byte. An isolated run of the relocated $7E:2043 consumer skips the full transfer when the byte wraps to zero and requests it for all seven positive cases. Only a trace of outstanding work can establish whether the forced wrap can occur in the scene. PaletteAnimation manages a separate clock. This sequence ties the timing to the parent counter and the two direct window writes."
+  ],
+  "blocks": [
+    {
+      "at": "00A963",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Existing caller isolated for the exact transfer threshold.",
+      "notes": {
+        "00A966": "Use 255 minus the old counter.",
+        "00A968": "Right edge first.",
+        "00A96D": "Then left edge from the old counter.",
+        "00A971": "Add two with C cleared.",
+        "00A977": "Only even updated values move the parent.",
+        "00A97B": "Decrement integer Y with M16.",
+        "00A981": "Unsigned threshold 129.",
+        "00A983": "Lower values bypass both copies."
+      }
+    },
+    {
+      "at": "00A985",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First row at $0480.",
+      "notes": {
+        "00A985": "Byte read strips any high adjacent field.",
+        "00A989": "X indexes the first stage table.",
+        "00A98C": "Word data and indexes.",
+        "00A98E": "Select the offset without the earlier twelve-byte bias.",
+        "00A992": "Load one source word.",
+        "00A996": "Write the low WRAM row.",
+        "00A99D": "Y counts bytes, increasing by two.",
+        "00A9A0": "Exactly sixteen iterations."
+      }
+    },
+    {
+      "at": "00A9A2",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Second row at $04A0.",
+      "notes": {
+        "00A9A2": "Now M16. The read also fetches the byte at +$37.",
+        "00A9A4": "Explicitly discard that byte.",
+        "00A9A9": "Recompute the same index.",
+        "00A9AF": "Read the second directory.",
+        "00A9B3": "Use the same long base, with a different offset.",
+        "00A9B7": "Write another sixteen words.",
+        "00A9C3": "Restore byte modes."
+      }
+    },
+    {
+      "at": "00A9C5",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Publish both rows and reset the window.",
+      "notes": {
+        "00A9C5": "Increment the pending byte with wrap.",
+        "00A9CA": "Fixed components all become 31.",
+        "00A9D6": "Clear window-selection register.",
+        "00A9D9": "Reset the left edge in this same call.",
+        "00A9DE": "Restore right edge 255.",
+        "00A9E6": "Set final color control $3F.",
+        "00A9EB": "Enable type $42 conversion to the existing polar path.",
+        "00A9EF": "Countdown starts at 31.",
+        "00A9F3": "Next phase is six.",
+        "00A9F5": "Both threshold paths enter the child producer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Inward sweep progress then fixed-color descent.",
+      "refs": [
+        "00A966",
+        "00A973",
+        "00A97F",
+        "00A9EF"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved stage read at both widths, with high-byte masking on the second access.",
+      "refs": [
+        "00A985",
+        "00A9A2",
+        "00A9A4"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y decremented once for each even updated counter.",
+      "refs": [
+        "00A977",
+        "00A97B"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Flag tested by the type $42 children.",
+      "refs": [
+        "00A9EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0480",
+      "size": 64,
+      "meaning": "Two contiguous palette rows published together.",
+      "refs": [
+        "00A996",
+        "00A9B7",
+        "00A9C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette pending increment.",
+      "refs": [
+        "00A9C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three components set to maximum before the descent.",
+      "refs": [
+        "00A9CA",
+        "00A9CD",
+        "00A9D0"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2125",
+      "size": 3,
+      "meaning": "Window-selection and boundary writes on completion.",
+      "refs": [
+        "00A968",
+        "00A96D",
+        "00A9D6",
+        "00A9D9",
+        "00A9DE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A9F6",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC16",
+      "use": "00A9F5",
+      "meaning": "Both threshold paths enter the child producer."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "068860",
+      "use": "00A98E",
+      "count": 8,
+      "stride": 2,
+      "meaning": "First palette offsets for saved stages one through eight."
+    },
+    {
+      "at": "068870",
+      "use": "00A9AF",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Second palette offsets for the same eight stages."
+    }
+  ]
+}

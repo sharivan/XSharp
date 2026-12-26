@@ -1,0 +1,230 @@
+{
+  "id": "x2-shared-00abcc",
+  "title": "One scheduler suspension inside the optional intermediate sequence",
+  "game": "X2",
+  "summary": "Entry `$00:ABCC` at file offset `$002BCC` in the unheadered image. The helper saves the caller direct page, installs zero, calls $00:815F, restores D after resumption and returns locally. The observed $00:A7E9 caller already supplies D=0, DBR=$06 and M8/X8 after display packing. It only waits when +$33 in the $0D18 record is zero. The scheduler saves the original X, Y and P. On an ordinary task resumption the last PLD leaves N and Z from the restored 16-bit D. C and V survive, and B:A holds the saved stack pointer. The normal path assumes native mode, decimal clear and a valid ordinary slot.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "BaseEngine.BeginBossVictory can start the X1 victory flow or schedule departure after 390 updates. Neither branch demonstrates the optional X2 post-stage loop at $9A61 or a one-pass suspension per active visit. X2StageOpening concerns the separate first task at boot.",
+    "With S=$013F at wrapper entry and the first task active, verify the saved S is $0138 for byte indexes and $0136 for word indexes. Repeating from the actual JSR at $A7E9 gives $0136 for byte indexes because it also pushes a local return address. The regression checks the saved header and register restoration with a synthetic post at the $8100 poll.",
+    "The integrated visit uses the reset C4 loader and holds $7F5E and $6620 at zero. It executes the ordinary $0C handler, admission and slot scans. Setting +$33 to one skips both display packing and the wait. The isolated scheduler has no competing active tasks. A single scan need not correspond to one video frame. Slot six has a separate policy in x2-boot-scheduler."
+  ],
+  "blocks": [
+    {
+      "at": "00A7CF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The optional sequence has just run its record handler and admission check.",
+      "notes": {
+        "00A7CF": "D is $0D18. Read the completion byte after the admission call.",
+        "00A7D1": "Any nonzero value bypasses the remaining scans and the suspension.",
+        "00A7D3": "Run the first slot pass.",
+        "00A7D6": "Run the small-slot scan.",
+        "00A7D9": "Run the next slot family.",
+        "00A7DC": "Complete the slot group.",
+        "00A7DF": "Clear the shared marker.",
+        "00A7E5": "Switch back to the system page before display work.",
+        "00A7E6": "Pack the display queues and submit the C4 request.",
+        "00A7E9": "Suspend before restarting the optional sequence.",
+        "00A7EC": "Continue at the clock increment after resumption."
+      }
+    },
+    {
+      "at": "00A7EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero completion.",
+      "notes": {
+        "00A7F1": "Restore D=0 without display work.",
+        "00A7F2": "Consume the caller return address."
+      }
+    },
+    {
+      "at": "00ABCC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The wrapper brackets a real scheduling boundary.",
+      "notes": {
+        "00ABCC": "Push the entire 16-bit direct page independent of register widths.",
+        "00ABCD": "Push a literal zero word.",
+        "00ABD0": "Select the system page, even when entered from a private page.",
+        "00ABD1": "Suspend through the one-pass entry and return only after the saved stack is active again.",
+        "00ABD4": "Restore the entry direct page. This sets N and Z, retaining C and V from PLP.",
+        "00ABD5": "Return with X and Y restored, B:A equal to the saved S."
+      }
+    },
+    {
+      "at": "00815F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared suspension prefix in x2-boot-scheduler, shown for the stack count.",
+      "notes": {
+        "00815F": "Push X then Y at the incoming index width.",
+        "008161": "Save P only after the indexes.",
+        "008164": "Use word A and byte X for the task record.",
+        "008166": "Store status two with an ordinary delay of one.",
+        "008169": "Bypass the variable-delay entry."
+      }
+    },
+    {
+      "at": "008175",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Save the ordinary task.",
+      "notes": {
+        "008175": "X receives the current byte displacement from D+$A0.",
+        "008177": "Write status and delay in one word store.",
+        "008179": "Read S after D, the inner JSR address, X, Y and P were saved.",
+        "00817A": "Record this stack before switching away.",
+        "00817E": "Resume the scheduler scan at the next task."
+      }
+    },
+    {
+      "at": "008148",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the selected task after its delay reaches zero.",
+      "notes": {
+        "008148": "Select the record again.",
+        "00814C": "Set running status three.",
+        "008150": "Fetch the saved S into B:A.",
+        "008152": "Install that stack before pulling P.",
+        "008153": "Restore the incoming widths before pulling either index."
+      }
+    },
+    {
+      "at": "008154",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-index return in the reviewed loop.",
+      "notes": {
+        "008154": "Restore Y and then X. Both are words when the saved X flag is clear.",
+        "008156": "Return to the wrapper at $ABD4."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page $0D18",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero completion skips the scheduler wrapper.",
+      "refs": [
+        "00A7CF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Cleared after the scans and before packing.",
+      "refs": [
+        "00A7DF"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$A0",
+      "size": 1,
+      "meaning": "Active task displacement, normally a multiple of $10.",
+      "refs": [
+        "008175",
+        "008148"
+      ]
+    },
+    {
+      "base": "Task at $30 + X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Suspended status and delay. Running status overwrites just the low byte.",
+      "refs": [
+        "008177",
+        "00814C"
+      ]
+    },
+    {
+      "base": "Task at $30 + X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Stack pointer saved after the status push.",
+      "refs": [
+        "00817A",
+        "008150"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A7D4",
+      "width": 2,
+      "bank": "00",
+      "target": "00D0A0",
+      "use": "00A7D3",
+      "meaning": "Run the first slot pass."
+    },
+    {
+      "at": "00A7D7",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00A7D6",
+      "meaning": "Run the small-slot scan."
+    },
+    {
+      "at": "00A7DA",
+      "width": 2,
+      "bank": "00",
+      "target": "00CF80",
+      "use": "00A7D9",
+      "meaning": "Run the next slot family."
+    },
+    {
+      "at": "00A7DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00D107",
+      "use": "00A7DC",
+      "meaning": "Complete the slot group."
+    },
+    {
+      "at": "00A7E7",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00A7E6",
+      "meaning": "Pack the display queues and submit the C4 request."
+    },
+    {
+      "at": "00A7EA",
+      "width": 2,
+      "bank": "00",
+      "target": "00ABCC",
+      "use": "00A7E9",
+      "meaning": "Suspend before restarting the optional sequence."
+    },
+    {
+      "at": "00ABD2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00ABD1",
+      "meaning": "Suspend through the one-pass entry and return only after the saved stack is active again."
+    }
+  ]
+}

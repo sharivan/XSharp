@@ -1,0 +1,359 @@
+{
+  "id": "x2-service-00b110",
+  "game": "X2",
+  "title": "Dynamic tile queue, budget stalls and the post-transfer palette call",
+  "summary": "At $00:B110, file $00B110, the job started at $00:B101 has set D to zero, M16 and X16. DBR is $06 and decimal mode is clear. The preceding code in x2-event-15 stored twice the low byte of $1F19 at direct word $00. This continuation reads the stage from $1FAD when the worker runs. Two offsets relative to $06:9D6A locate the first descriptor. Every descriptor publishes one queue entry per admitted visit to the transfer loop. The worker also yields after the final chunk. A zero length jumps to task retirement with A zero, Z set and X still relative to the directory. This is a scheduler transfer with no local RTS. The job can remain suspended indefinitely if the caller never lowers the transfer budget.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-15.md",
+    "docs/parity/native-code/x2/x2-shared-00c46e.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x1/x1-service-80b42c.md",
+    "docs/parity/native-code/x3/x3-event-09.md",
+    "docs/parity/native-tile-programs/x2.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/test_native_tile_programs.py"
+  ],
+  "blocks": [
+    {
+      "at": "00B110",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Select the list. The 13 stage words end at $06:9D84. The first descriptor area starts at $06:9DA0.",
+      "notes": {
+        "00B110": "Read the word containing the current stage after the selector has already been sampled.",
+        "00B113": "Discard the adjacent byte. There is no directory length check.",
+        "00B116": "Double the stage in word width.",
+        "00B117": "Use X as the first relative byte index.",
+        "00B118": "Read the stage offset. The first is $001A.",
+        "00B11B": "The carry from the shift is not part of the selector.",
+        "00B11C": "Add twice the saved selector. The table offset and record offset have the same origin.",
+        "00B11E": "Index the second table.",
+        "00B11F": "Read the displacement of a record or an empty two-byte terminator.",
+        "00B122": "Retain this relative index across the chunk loop."
+      }
+    },
+    {
+      "at": "00B123",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Begin a nine-byte descriptor or terminate at the zero word.",
+      "notes": {
+        "00B123": "Read a byte count, not a count of VRAM words.",
+        "00B126": "Z set retires the task without another queue or palette request.",
+        "00B128": "Initialize the remaining count in the task record.",
+        "00B12A": "The source displacement starts at zero for each descriptor."
+      }
+    },
+    {
+      "at": "00B12C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Re-read the budget until admitted. A blocked pass produces no header.",
+      "notes": {
+        "00B12C": "Read both bytes but only use the first.",
+        "00B12F": "Keep the budget byte.",
+        "00B132": "Compare unsigned with 64. X1 compares with 32 while X3 also uses 64.",
+        "00B135": "Carry clear skips the wait at 63 or below.",
+        "00B137": "Yield the current task, preserving the descriptor and its remaining count.",
+        "00B13A": "Resume with the guard, including after several consecutive stalls."
+      }
+    },
+    {
+      "at": "00B13C",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the final short length or the full transfer size by the borrow flag.",
+      "notes": {
+        "00B13C": "Load Y16 from $A4 and $A5. The observed queue convention requires a zero high byte.",
+        "00B13E": "Prepare the queue mode and a temporary zero byte.",
+        "00B141": "Store the word. The subsequent destination overwrites the high byte.",
+        "00B144": "Restore the descriptor remainder.",
+        "00B146": "No incoming borrow.",
+        "00B147": "Subtract 1,024 bytes and retain the wrap for the post-yield sign test.",
+        "00B14A": "Save the raw difference. STA leaves the carry unchanged.",
+        "00B14C": "Carry set admits a full chunk, including the exact-size case.",
+        "00B14E": "On borrow use the original count, still below 1,024.",
+        "00B150": "Publish the shortened size at offset three.",
+        "00B153": "Rejoin with the difference still at $00."
+      }
+    },
+    {
+      "at": "00B155",
+      "count": 26,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the eight-byte header. Source and destination advance in different units.",
+      "notes": {
+        "00B155": "Select a full 1,024-byte chunk.",
+        "00B158": "Store the actual transfer size as a word.",
+        "00B15B": "Recover the difference from the earlier subtraction.",
+        "00B15D": "A negative signed difference will finish after the mandatory suspension.",
+        "00B15F": "Get the current byte offset, always a multiple of $0400.",
+        "00B161": "Convert the offset to VRAM words.",
+        "00B162": "Exclude any bit shifted out of the byte offset.",
+        "00B163": "Add the destination at descriptor +2.",
+        "00B166": "Write the destination at header +1.",
+        "00B169": "Load the near source address at descriptor +4.",
+        "00B16C": "Clear the destination carry.",
+        "00B16D": "Add the byte displacement, with no propagation to the bank byte.",
+        "00B16F": "Store the near source at header +5.",
+        "00B172": "Re-read the unscaled offset.",
+        "00B174": "Clear the source addition carry.",
+        "00B175": "Step by a full chunk even when this was the shortened last one.",
+        "00B178": "Commit the next offset.",
+        "00B17A": "Switch to M8, retaining X16 and Y16.",
+        "00B17C": "Fetch the fixed bank byte at descriptor +6.",
+        "00B17F": "Complete the header at +7.",
+        "00B182": "Transfer the low queue cursor to A.",
+        "00B183": "No initial carry for the byte addition.",
+        "00B184": "Advance by eight modulo 256. A starting cursor of $F8 publishes zero.",
+        "00B186": "Replace only the low byte of the queue cursor.",
+        "00B188": "Return to M16 for the scheduler and the signed remainder.",
+        "00B18A": "Suspend once for every published header, including the last."
+      }
+    },
+    {
+      "at": "00B18D",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "On completion run the unadjusted palette program once, then advance nine bytes.",
+      "notes": {
+        "00B18D": "Inspect the raw difference after resuming.",
+        "00B18F": "Exact multiple ends this descriptor.",
+        "00B191": "A positive remainder retries the budget guard. A negative final difference falls through.",
+        "00B193": "Read the palette directory byte offset at +7. Every bounded X2 record uses $000C.",
+        "00B196": "Protect the current 16-bit relative record index.",
+        "00B197": "The plain palette entry resolves $06:83A2. The first count is zero, so the pending flag changes with no color data copied.",
+        "00B19B": "Restore the descriptor index after the RTL.",
+        "00B19C": "Compute the next displacement in A16.",
+        "00B19D": "Discard flags from the palette call.",
+        "00B19E": "Skip length, destination, long source and palette offset.",
+        "00B1A1": "Keep X relative to the table base.",
+        "00B1A2": "Process a second record or its zero terminator."
+      }
+    },
+    {
+      "at": "00B1A5",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Transfer to the common scheduler return path.",
+      "notes": {
+        "00B1A5": "The length test left Z set. Unlike X3, no extra bit in $1F5D is cleared here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Twice the group byte until lookup. Later the signed residual after subtracting $0400.",
+      "refs": [
+        "00B11C",
+        "00B14A",
+        "00B15B"
+      ]
+    },
+    {
+      "base": "Task at $0050",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Remaining bytes before a publication or signed residual after it.",
+      "refs": [
+        "00B128",
+        "00B144",
+        "00B15D",
+        "00B18D"
+      ]
+    },
+    {
+      "base": "Task at $0050",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Source byte displacement. Destination displacement is half of this.",
+      "refs": [
+        "00B12A",
+        "00B15F",
+        "00B16D",
+        "00B178"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number. Upper byte of the actual read is masked away.",
+      "refs": [
+        "00B110"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Guard byte. Values $40..FF repeat the wait.",
+      "refs": [
+        "00B12C",
+        "00B132"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 2,
+      "meaning": "Read as a word, incremented only in the low byte.",
+      "refs": [
+        "00B13C",
+        "00B186"
+      ]
+    },
+    {
+      "base": "$0500 + Y",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Mode byte, destination word, size word, then a 24-bit source.",
+      "refs": [
+        "00B141",
+        "00B150",
+        "00B158",
+        "00B166",
+        "00B16F",
+        "00B17F"
+      ]
+    },
+    {
+      "base": "$06:9D6A + X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Even length in bytes for the checked records, zero for a terminator.",
+      "refs": [
+        "00B123"
+      ]
+    },
+    {
+      "base": "$06:9D6A + X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "VRAM base in words.",
+      "refs": [
+        "00B163"
+      ]
+    },
+    {
+      "base": "$06:9D6A + X",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Source address with independent bank byte.",
+      "refs": [
+        "00B169",
+        "00B17C"
+      ]
+    },
+    {
+      "base": "$06:9D6A + X",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Byte offset passed in Y to the palette dispatcher.",
+      "refs": [
+        "00B193"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00B119",
+      "width": 2,
+      "bank": "06",
+      "target": "069D6A",
+      "use": "00B118",
+      "meaning": "Stage words."
+    },
+    {
+      "at": "00B120",
+      "width": 2,
+      "bank": "06",
+      "target": "069D6A",
+      "use": "00B11F",
+      "meaning": "Selector words relative to the same base."
+    },
+    {
+      "at": "00B124",
+      "width": 2,
+      "bank": "06",
+      "target": "069D6A",
+      "use": "00B123",
+      "meaning": "First descriptor field."
+    },
+    {
+      "at": "069DB4",
+      "width": 3,
+      "target": "2BAD60",
+      "use": "00B169",
+      "meaning": "Stage 00 selector 01. The bank byte is loaded at $00:B17C."
+    },
+    {
+      "at": "069DBF",
+      "width": 3,
+      "target": "2B9F80",
+      "use": "00B169",
+      "meaning": "Stage 00 selector 02, first record."
+    },
+    {
+      "at": "069DC8",
+      "width": 3,
+      "target": "2BAD60",
+      "use": "00B169",
+      "meaning": "The second record reuses the first selector's source."
+    },
+    {
+      "at": "00B138",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00B137",
+      "meaning": "Wait without publishing."
+    },
+    {
+      "at": "00B18B",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00B18A",
+      "meaning": "Suspend after publication."
+    },
+    {
+      "at": "00B198",
+      "width": 3,
+      "target": "018011",
+      "use": "00B197",
+      "meaning": "No X-relative palette adjustment."
+    },
+    {
+      "at": "00B1A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00B123",
+      "use": "00B1A2",
+      "meaning": "Descriptor loop."
+    },
+    {
+      "at": "00B1A6",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "00B1A5",
+      "meaning": "Task exit."
+    }
+  ],
+  "gaps": [
+    "Test stage 00 selectors 00, 01 and 02 with high bytes set beside both selector and stage. Their publication counts are 0, 5 and 9. Selector 02 has a 480-byte final chunk in the first descriptor and a 320-byte tail in the second. Run both sides of the 64-unit guard. A queue cursor at $F8 exercises byte wrap. The test drains the queue at suspensions and checks the actual empty palette program.",
+    "MMXCore.LoadTiles accumulates all selections through the checkpoint index and rotates the VRAM base by $2000 bytes. Native code submits one list per job. For X2, selector 02 writes the same region as 01 plus an earlier segment. The equal snapshot alone cannot establish which selectors ran before a checkpoint.",
+    "The scheduler hooks stand in for consumer progress. Check queue contention, interrupt timing, background changes and effective display in a live trace. The register contract stops at the JMP to $00:8157."
+  ]
+}

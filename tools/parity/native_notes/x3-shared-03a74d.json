@@ -1,0 +1,286 @@
+{
+  "id": "x3-shared-03a74d",
+  "game": "X3",
+  "title": "Kangaroo charge advances before the water and action checks",
+  "summary": "$03:A74D (headerless file offset $01A74D). The X3 vehicle checks held Shot on each admitted call using three states. The first call with model one and Shot sets 60. The next sixty held calls reduce the counter, entering ready on call 61. A release clears the state. Recoil inhibition freezes the entire check, including release. This helper never reads the pilot, flood or destruction bits directly. Separate action handlers decide when to enter the drill. D=$0CC8, DBR=$06, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "tools/parity/native_notes/x3-shared-03a3b2.json",
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Order within the active controller.",
+      "notes": {
+        "0394D3": "Double tap, then Dash button.",
+        "0394D9": "Charge precedes the destruction bypass, current water sample and action dispatch.",
+        "0394EA": "The action can observe a newly ready charge immediately."
+      }
+    },
+    {
+      "at": "03A74C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Inhibited return.",
+      "notes": {
+        "03A74C": "The recoil branch shares the preceding effect helper’s RTS. A low=+$0B and Z clear."
+      }
+    },
+    {
+      "at": "03A74D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Gate and index.",
+      "notes": {
+        "03A751": "Bit one inhibits all transitions, including release.",
+        "03A755": "Three bank-local offsets. X is the incoming state at dispatch, with no bounds check."
+      }
+    },
+    {
+      "at": "03A75E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Off.",
+      "notes": {
+        "03A762": "Only model one starts. Already active phases do not repeat this model check.",
+        "03A766": "Shot is a held bit in the high byte.",
+        "03A770": "Store 60 with no decrement. N and Z clear from LDA."
+      }
+    },
+    {
+      "at": "03A773",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Charging release.",
+      "notes": {
+        "03A779": "Zero the phase. The stale remaining byte survives until a future start."
+      }
+    },
+    {
+      "at": "03A77C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Charging hold.",
+      "notes": {
+        "03A77C": "Pre-decrement. A zero input would wrap to $FF.",
+        "03A782": "Promote immediately on expiry. Held visit 61 returns A low=4 and N/Z clear."
+      }
+    },
+    {
+      "at": "03A785",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Ready.",
+      "notes": {
+        "03A789": "Held stays ready indefinitely.",
+        "03A78D": "On the ready path Z reflects release from BIT. B, Y, V, widths, D and DBR preserved throughout. C depends on the model comparison only in the off phase."
+      }
+    },
+    {
+      "at": "03969C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Idle acceptance.",
+      "notes": {
+        "0396A0": "Flooded state skips the ready test.",
+        "0396A6": "Only phase four requests action $1A.",
+        "0396AA": "The common action setter also clears step."
+      }
+    },
+    {
+      "at": "039700",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Walking acceptance.",
+      "notes": {
+        "039704": "Flooded state skips the ready test.",
+        "03970A": "Only phase four requests action $1A.",
+        "03970E": "The common action setter also clears step."
+      }
+    },
+    {
+      "at": "039EBF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Drill release decision after the terrain and dash checks.",
+      "notes": {
+        "039EC1": "A nonzero charge phase continues without requesting release.",
+        "039EC5": "A cleared phase selects step four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one freezes every charge phase.",
+      "refs": [
+        "03A74D",
+        "03A74F"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held Shot mask $40 in each phase.",
+      "refs": [
+        "03A764",
+        "03A773",
+        "03A785"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$48",
+      "size": 1,
+      "meaning": "Remaining eligible held calls.",
+      "refs": [
+        "03A770",
+        "03A77C"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$49",
+      "size": 1,
+      "meaning": "Raw state zero, two or four.",
+      "refs": [
+        "03A753",
+        "03A76C",
+        "03A779",
+        "03A782",
+        "03A78B",
+        "0396A2",
+        "039706",
+        "039EBF"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Model one enables the initial transition.",
+      "refs": [
+        "03A75E",
+        "03A760"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit two gates the downstream action change independently of charge accumulation.",
+      "refs": [
+        "03969C",
+        "03969E",
+        "039700",
+        "039702"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A758",
+      "width": 2,
+      "bank": "03",
+      "target": "03A75E",
+      "use": "03A755",
+      "meaning": "Off."
+    },
+    {
+      "at": "03A75A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A773",
+      "use": "03A755",
+      "meaning": "Charging."
+    },
+    {
+      "at": "03A75C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A785",
+      "use": "03A755",
+      "meaning": "Ready."
+    },
+    {
+      "at": "0396AB",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "0396AA",
+      "meaning": "Enter drill."
+    },
+    {
+      "at": "03970F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03970E",
+      "meaning": "Enter drill."
+    },
+    {
+      "at": "0394D4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A3B2",
+      "use": "0394D3",
+      "meaning": "Tap."
+    },
+    {
+      "at": "0394D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A419",
+      "use": "0394D6",
+      "meaning": "Button."
+    },
+    {
+      "at": "0394DA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A74D",
+      "use": "0394D9",
+      "meaning": "Charge."
+    },
+    {
+      "at": "0394E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7BF",
+      "use": "0394E0",
+      "meaning": "Water sample."
+    },
+    {
+      "at": "0394E6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7D9",
+      "use": "0394E5",
+      "meaning": "Water response."
+    }
+  ],
+  "gaps": [
+    "Regression. Count 61 admitted held visits including the initial one. Insert a blocked release, change the model during charging, hold in ready, then release. Drive the complete pre-action chain through idle and walking with the last charge tick, both dry and flooded.",
+    "ChimeraRideArmor.ChargeStep saturates at 61. OnThink requires a rider, a dry model and no recoil before stepping. The native helper admits a held update with the flood bit already set and accepts a release while flooded. Compare where mapped input is filtered and whether charge persists across these gates.",
+    "The input probes force mapped bits directly. They do not establish whether an unoccupied vehicle receives the same input in a normal recording."
+  ]
+}

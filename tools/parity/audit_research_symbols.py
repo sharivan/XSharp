@@ -248,7 +248,7 @@ def include_managed_assertions(result, intervals, roms):
 LOCAL_GROUPS = ("extra_receipt", "catalog_code")
 
 
-def include_local_evidence(result, intervals, tested, roms):
+def include_local_evidence(result, intervals, tested, roms, offset_sets=None):
     from local_research_ranges import local_ranges
     offsets = {(key, g): set() for key in LOCAL_GROUPS for g in roms}
     files = {pair: set() for pair in offsets}
@@ -269,9 +269,14 @@ def include_local_evidence(result, intervals, tested, roms):
             covered.update(more)
         row["local_bytes"] = len(covered)
         row["local_percent"] = round(100 * len(covered) / row["rom_bytes"], 3)
+        if offset_sets is not None:
+            offset_sets[game] = intervals[game][1], covered
 
 
-def audit(studio, roms, *, include_tests=False, include_local=False):
+def audit(studio, roms, *, include_tests=False, include_local=False, offset_sets=None):
+    """Optionally retain the exact documentation and local unions for a per-bank audit."""
+    if offset_sets is not None and (not include_local or offset_sets):
+        raise ValueError("The per-bank inventory requires an empty map and the full local audit")
     if include_local:
         if studio is not None:
             raise ValueError("The local inventory excludes external sources")
@@ -325,7 +330,7 @@ def audit(studio, roms, *, include_tests=False, include_local=False):
     if include_tests:
         tested = include_managed_assertions(result, intervals, roms)
         if include_local:
-            include_local_evidence(result, intervals, tested, roms)
+            include_local_evidence(result, intervals, tested, roms, offset_sets)
     if studio is None:
         # One receipt can cover multiple games. Offsets only alias within a single image.
         total = {key: sum(row[key] for row in result.values())

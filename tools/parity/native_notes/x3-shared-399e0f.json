@@ -1,0 +1,368 @@
+{
+  "id": "x3-shared-399e0f",
+  "game": "X3",
+  "title": "Blast Hornet tests the previous weapon box, then the lower and upper player boxes",
+  "summary": "$39:9E0F (headerless file offset $1C9E0F). The ordinary active pass at $39:9DF6 executes the action first, then checks the previous descriptor against weapons. If play continues without a positive or negative damage result and HP remains, selector four runs two target checks. All other selectors run one. DBR=$06, D at the boss, M8 X8 at the outer calls. The transition probe starts with the pullback marker already set. The contact-only probes supply the pose, visibility and current positions.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-02df64.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1d.md",
+    "XSharp.Bosses.X3/BlastHornet.cs",
+    "XSharp.Bosses.X3/Controllers/BlastHornetContact.cs",
+    "XSharp.Tests/X3BlastHornetContactTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "399CD5",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial contact values.",
+      "notes": {
+        "399CD7": "Initial body damage is three. Later actions can change it.",
+        "399CDF": "Set the exclusion checked against weapon ID $12."
+      }
+    },
+    {
+      "at": "399D0E",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Prior descriptor.",
+      "notes": {
+        "399D0E": "Begin with the single centered record and publish the HP owner."
+      }
+    },
+    {
+      "at": "399DF6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Action before combat.",
+      "notes": {
+        "399E00": "The pullback completion can change the current pose without changing +$20.",
+        "399E03": "Read the retained descriptor against the weapon pool.",
+        "399E07": "Negative transfers to defeat.",
+        "399E09": "Positive installs the flash timer, bypassing the entire descriptor rewrite.",
+        "399E0D": "No HP also bypasses player contact."
+      }
+    },
+    {
+      "at": "399E0F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Two target checks only for selector four.",
+      "notes": {
+        "399E13": "All other values choose the single box.",
+        "399E1B": "Install $06:EADB, the lower tip.",
+        "399E1D": "The first response is allowed to update player or vehicle state.",
+        "399E21": "The return value is ignored. Always replace the pointer with the upper part.",
+        "399E29": "Join the ordinary final check at $39:9E33."
+      }
+    },
+    {
+      "at": "399E2B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Single box or final upper check.",
+      "notes": {
+        "399E2B": "The single path selects $06:EAC7.",
+        "399E33": "Retain the selected box even if contact misses. The next active weapon scan uses this pointer.",
+        "399E37": "Publish mode, action and substate next."
+      }
+    },
+    {
+      "at": "399E39",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Surviving weapon hit.",
+      "notes": {
+        "399E41": "Set 60 before publication.",
+        "399E45": "Install receiver one without writing the next player box."
+      }
+    },
+    {
+      "at": "399E5F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Publish and submit.",
+      "notes": {
+        "399E6E": "Visibility submission follows both target checks. The contact probes stop immediately before this instruction."
+      }
+    },
+    {
+      "at": "399F1C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Pullback marker.",
+      "notes": {
+        "399F22": "Set pose four before installing the flight script.",
+        "399F24": "The descriptor stays unchanged while the action finishes."
+      }
+    },
+    {
+      "at": "04CB31",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Target service.",
+      "notes": {
+        "04CB31": "Widen indexes. An inactive HP byte returns through the common no-hit path."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "First target.",
+      "notes": {
+        "04CB3C": "Require prior submission.",
+        "04CB41": "A nonzero global suppresses both targets.",
+        "04CB46": "The first accepted player hit can redirect the next check to the vehicle.",
+        "04CB4B": "A nonzero $0A60 also selects the vehicle.",
+        "04CB56": "Player damage increments $0A62 before returning."
+      }
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Alternate target.",
+      "notes": {
+        "04CB5C": "Require a live fixed record.",
+        "04CB61": "The first vehicle hit sets this byte and blocks another.",
+        "04CB6C": "Choose the actual mounted-body damage code."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Admitted player hit.",
+      "notes": {
+        "04CD6A": "A positive +$26 increments both inhibition bytes. The second increment changes the next target check."
+      }
+    },
+    {
+      "at": "04CE8F",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Admitted vehicle hit.",
+      "notes": {
+        "04CE8F": "Increment the fixed record gate before computing the new kick."
+      }
+    },
+    {
+      "at": "04CC95",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Body half-extents.",
+      "notes": {
+        "04CC95": "Read the selected descriptor before changing D to zero.",
+        "04CC9C": "Add the two horizontal half-extents as bytes.",
+        "04CCA7": "Do the same for vertical reach."
+      }
+    },
+    {
+      "at": "04CCCE",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Body centre.",
+      "notes": {
+        "04CCCE": "The first two bytes encode signed X and Y offsets.",
+        "04CCDC": "Mirror the X offset if the body attribute has bit six set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Boss",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Current pose selector, compared to four without masking.",
+      "refs": [
+        "399E0F",
+        "399F22"
+      ]
+    },
+    {
+      "base": "Boss",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor in bank six. The player selector writes low then high bytes separately.",
+      "refs": [
+        "399D11",
+        "399E17",
+        "399E1B",
+        "399E23",
+        "399E27",
+        "399E2D",
+        "399E31",
+        "04CC95"
+      ]
+    },
+    {
+      "base": "Boss",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage selected by the current action.",
+      "refs": [
+        "399CD7",
+        "04CD6E",
+        "04CE8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Player inhibition, also redirects subsequent target checks.",
+      "refs": [
+        "04CB43",
+        "04CD77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CF8",
+      "size": 1,
+      "meaning": "Vehicle inhibition after an accepted hit.",
+      "refs": [
+        "04CB5E",
+        "04CE93"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "399D0F",
+      "width": 2,
+      "bank": "06",
+      "target": "06EAC7",
+      "use": "399D0E",
+      "meaning": "Original body descriptor in bank six."
+    },
+    {
+      "at": "399E7A",
+      "width": 2,
+      "bank": "39",
+      "target": "399EC8",
+      "use": "399E00",
+      "meaning": "Action four, dive and pullback."
+    },
+    {
+      "at": "399E04",
+      "width": 3,
+      "target": "04CB74",
+      "use": "399E03",
+      "meaning": "Previous descriptor against weapons."
+    },
+    {
+      "at": "399E1E",
+      "width": 3,
+      "target": "04CB31",
+      "use": "399E1D",
+      "meaning": "Lower check."
+    },
+    {
+      "at": "399E34",
+      "width": 3,
+      "target": "04CB31",
+      "use": "399E33",
+      "meaning": "Final check."
+    },
+    {
+      "at": "399F25",
+      "width": 3,
+      "target": "04B967",
+      "use": "399F24",
+      "meaning": "Flight pose."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Player response."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Vehicle overlap."
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Vehicle response."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_collision_dynamic.py checks 72 position and facing combinations with player descriptor $B404. For an unmirrored body and offsets relative to the boss, the single box accepts X=-20..20 and Y=-37..39. The split lower box accepts X=-14..18 and Y=-5..51. The upper box accepts X=-22..26 and Y=-37..27. Right facing negates the X bounds. A player overlapping both loses three HP once.",
+    "With a supplied action-four step-four marker, the real handler selects pose four and the first weapon pass still misses an ID-zero test record at relative (21,0) using descriptor $B404. A second contact-only pass at the same positions hits the newly retained upper box, reducing the boss from 17 to 16, selecting receiver one and a 60-visit flash. No weapon movement or initialization is implied.",
+    "XSharp. BlastHornet.ResolveContacts checks the old split flag before updating it and BlastHornetContact uses the same three shapes. The managed pass chooses a single victim. In a deliberately overlapping setup with a live fixed vehicle, a player hit on the lower box redirects the upper check to that vehicle through $0A62. Player and vehicle go from 16 and 32 to 13 and 29 respectively. When $0A60 starts set, only the vehicle loses three. Confirm encounter access and simultaneous occupancy before treating this as a gameplay difference."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "firstIndex": 60103,
+      "uses": [
+        "04CCCE",
+        "04CC9C",
+        "04CCA7"
+      ],
+      "count": 1,
+      "stride": 4,
+      "meaning": "Single box at (0,0), half-extents (14,24)."
+    },
+    {
+      "at": "060000",
+      "firstIndex": 60113,
+      "uses": [
+        "04CCCE",
+        "04CC9C",
+        "04CCA7"
+      ],
+      "count": 1,
+      "stride": 4,
+      "meaning": "Upper box at (2,-6), half-extents (18,18)."
+    },
+    {
+      "at": "060000",
+      "firstIndex": 60123,
+      "uses": [
+        "04CCCE",
+        "04CC9C",
+        "04CCA7"
+      ],
+      "count": 1,
+      "stride": 4,
+      "meaning": "Lower box at (2,22), half-extents (10,14)."
+    }
+  ]
+}

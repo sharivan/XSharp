@@ -1,0 +1,666 @@
+{
+  "id": "x1-shared-81a60e",
+  "game": "X1",
+  "title": "Ally weapon $1C, charge geometry, impact and owner acknowledgment",
+  "summary": "X1 USA v1.0, $81:A60E at headerless file offset $00A60E. The Intro rescue weapon advances its descriptor during a ten-update stationary interval, then travels five pixels per update. The accepted hit on actor $32 schedules primary state eight. That path moves to the contact point, clears the enemy projectile pool and signals the linked ally on its next visit. The second request instead exits at the visibility boundary. This extends the startup in x1-actor-scrap-robo.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-shared-84a2a7.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2d.md",
+    "docs/parity/native-code/x1/x1-service-848fca.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/x1-intro/rescue.csv",
+    "docs/parity/x1-intro/encounter-camera.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D449",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "$80:D439 saves position and clears the pending image bit. D selects one of eight player weapon slots. M8/X8 with DBR $86, binary arithmetic.",
+      "notes": {
+        "80D449": "Weapon ID, with a separate directory from regular actor $1C.",
+        "80D44B": "Double the ID.",
+        "80D44D": "Read program-bank pointer."
+      }
+    },
+    {
+      "at": "80F76D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon bridge.",
+      "notes": {
+        "80F76D": "Call the rescue weapon controller."
+      }
+    },
+    {
+      "at": "81A5AC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Top-level table in x1-actor-scrap-robo. The scheduler visits weapons before regular actors.",
+      "notes": {
+        "81A5AC": "Primary state, already even.",
+        "81A5AE": "Subroutines return to common presentation work.",
+        "81A5B1": "Handle the pending image request."
+      }
+    },
+    {
+      "at": "81A60A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Primary six rejoins two. Visibility is checked after every active movement.",
+      "notes": {
+        "81A60C": "Restore primary two.",
+        "81A60E": "Even action offset.",
+        "81A610": "Stationary or flight.",
+        "81A613": "Update visibility.",
+        "81A619": "Any nonzero +$0E preserves the active state.",
+        "81A61D": "Outside selects primary eight.",
+        "81A621": "Skip all impact work by entering action six."
+      }
+    },
+    {
+      "at": "81A628",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary charge. Pose flags are read twice around one advancement.",
+      "notes": {
+        "81A62A": "Only the first active call restarts pose zero.",
+        "81A630": "Select group $0E pose zero.",
+        "81A634": "Read marker before ticking.",
+        "81A636": "N clear postpones flight.",
+        "81A63A": "Set action two, still stationary for this visit.",
+        "81A63C": "Clear first-call latch.",
+        "81A63E": "Advance even if action changed.",
+        "81A644": "Read the new low seven marker bits.",
+        "81A647": "Add to low descriptor address byte.",
+        "81A649": "Keep high byte $C0 from startup."
+      }
+    },
+    {
+      "at": "81A64E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal flight.",
+      "notes": {
+        "81A650": "Nonzero skips setup.",
+        "81A659": "Install the largest descriptor before motion.",
+        "81A65F": "Select group $0E pose one.",
+        "81A663": "Integrate the signed X rate set during startup and the zero upward rate.",
+        "81A667": "Advance flight pose."
+      }
+    },
+    {
+      "at": "81A66C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative primary four. Covered with a forced contact state.",
+      "notes": {
+        "81A66E": "Separate pair of contact handlers.",
+        "81A671": "Update visibility."
+      }
+    },
+    {
+      "at": "81A67A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Contact type four.",
+      "notes": {
+        "81A67E": "Replace integer X only.",
+        "81A682": "Replace integer Y only.",
+        "81A688": "Enter marker wait.",
+        "81A68A": "Increment contact latch.",
+        "81A68E": "Select pose three. No enemy projectile purge here."
+      }
+    },
+    {
+      "at": "81A693",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pose three finished.",
+      "notes": {
+        "81A695": "N clear advances.",
+        "81A69D": "Schedule retirement."
+      }
+    },
+    {
+      "at": "81A6A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Pose three continues.",
+      "notes": {
+        "81A6A0": "Advance once."
+      }
+    },
+    {
+      "at": "81A6A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary eight dispatch. The jump preserves the original return to $81:A5B1.",
+      "notes": {
+        "81A6A7": "Four offsets including direct retirement."
+      }
+    },
+    {
+      "at": "81A6B2",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First visit after rescue impact.",
+      "notes": {
+        "81A6B6": "Copy integer contact X without resetting fraction.",
+        "81A6BA": "Copy integer contact Y.",
+        "81A6BE": "Clear words +$00, +$02 and +$0E of all eight enemy projectile records.",
+        "81A6C2": "Increment contact latch.",
+        "81A6C6": "Schedule acknowledgment.",
+        "81A6C8": "Update visibility.",
+        "81A6CE": "Start group $0E pose two."
+      }
+    },
+    {
+      "at": "81A6D3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second active visit after contact.",
+      "notes": {
+        "81A6D5": "Read 16-bit owner pointer written by $88:A771.",
+        "81A6DA": "Keep the other ally signal bits.",
+        "81A6DC": "Owner +$3B bit seven means the first shot has connected.",
+        "81A6E1": "Update visibility.",
+        "81A6E7": "Schedule ordinary marker wait."
+      }
+    },
+    {
+      "at": "81A6EA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pose two.",
+      "notes": {
+        "81A6EC": "N clear keeps waiting.",
+        "81A6F0": "Schedule retirement.",
+        "81A6F2": "Update visibility.",
+        "81A6F6": "Advance even when retiring on the next visit."
+      }
+    },
+    {
+      "at": "81A6FB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire.",
+      "notes": {
+        "81A6FB": "Clear this weapon's words +$00, +$02, +$0E and +$2C. Both position words survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $0E at $AF:AB2D",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:AB41. Initial duration 2, marker $00 and image $00.",
+      "refs": [
+        "81A630",
+        "81A65F",
+        "81A6CE",
+        "81A68E"
+      ]
+    },
+    {
+      "base": "Group $0E at $AF:AB2D",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:AB52. Initial duration 2, marker $00 and image $04.",
+      "refs": [
+        "81A630",
+        "81A65F",
+        "81A6CE",
+        "81A68E"
+      ]
+    },
+    {
+      "base": "Group $0E at $AF:AB2D",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:AB60. Initial duration 2, marker $00 and image $00.",
+      "refs": [
+        "81A630",
+        "81A65F",
+        "81A6CE",
+        "81A68E"
+      ]
+    },
+    {
+      "base": "Group $0E at $AF:AB2D",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:AB6E. Initial duration 2, marker $00 and image $07.",
+      "refs": [
+        "81A630",
+        "81A65F",
+        "81A6CE",
+        "81A68E"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase.",
+      "refs": [
+        "81A5AC",
+        "81A60C",
+        "81A61D",
+        "81A699"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset.",
+      "refs": [
+        "81A60E",
+        "81A621",
+        "81A63A",
+        "81A66C",
+        "81A6A5",
+        "81A6C6",
+        "81A6E7",
+        "81A6F0"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time initialization.",
+      "refs": [
+        "81A628",
+        "81A62C",
+        "81A63C",
+        "81A64E",
+        "81A652"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "81A67E",
+        "81A6B6"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "81A682",
+        "81A6BA"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner slot.",
+      "refs": [
+        "81A6D5"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result.",
+      "refs": [
+        "81A617"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker and shape offset.",
+      "refs": [
+        "81A634",
+        "81A642",
+        "81A693",
+        "81A6EA"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Geometry in DBR $86.",
+      "refs": [
+        "81A649",
+        "81A659"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Contact latch.",
+      "refs": [
+        "81A68A",
+        "81A6C2"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Contact X.",
+      "refs": [
+        "81A67C",
+        "81A6B4"
+      ]
+    },
+    {
+      "base": "D = player weapon $1228 in the probe",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Contact Y.",
+      "refs": [
+        "81A680",
+        "81A6B8"
+      ]
+    },
+    {
+      "base": "X16 = ally address",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Rescue signal byte.",
+      "refs": [
+        "81A6D7",
+        "81A6DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6DD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F76D",
+      "use": "80D44D",
+      "meaning": "Weapon $1C."
+    },
+    {
+      "at": "81A5B6",
+      "width": 2,
+      "bank": "81",
+      "target": "81A5C0",
+      "use": "81A5AE",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "81A5B8",
+      "width": 2,
+      "bank": "81",
+      "target": "81A60E",
+      "use": "81A5AE",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "81A5BA",
+      "width": 2,
+      "bank": "81",
+      "target": "81A66C",
+      "use": "81A5AE",
+      "meaning": "Offset $04. Alternate contact."
+    },
+    {
+      "at": "81A5BC",
+      "width": 2,
+      "bank": "81",
+      "target": "81A60A",
+      "use": "81A5AE",
+      "meaning": "Offset $06. Restore active."
+    },
+    {
+      "at": "81A5BE",
+      "width": 2,
+      "bank": "81",
+      "target": "81A6A5",
+      "use": "81A5AE",
+      "meaning": "Offset $08. Impact or retirement."
+    },
+    {
+      "at": "81A624",
+      "width": 2,
+      "bank": "81",
+      "target": "81A628",
+      "use": "81A610",
+      "meaning": "Offset $00. Stationary."
+    },
+    {
+      "at": "81A626",
+      "width": 2,
+      "bank": "81",
+      "target": "81A64E",
+      "use": "81A610",
+      "meaning": "Offset $02. Move."
+    },
+    {
+      "at": "81A657",
+      "width": 2,
+      "bank": "86",
+      "target": "86C046",
+      "use": "81A656",
+      "meaning": "Flight descriptor in DBR $86."
+    },
+    {
+      "at": "81A676",
+      "width": 2,
+      "bank": "81",
+      "target": "81A67A",
+      "use": "81A66E",
+      "meaning": "Offset $00. Install pose three."
+    },
+    {
+      "at": "81A678",
+      "width": 2,
+      "bank": "81",
+      "target": "81A693",
+      "use": "81A66E",
+      "meaning": "Offset $02. Watch pose three."
+    },
+    {
+      "at": "81A6AA",
+      "width": 2,
+      "bank": "81",
+      "target": "81A6B2",
+      "use": "81A6A7",
+      "meaning": "Offset $00. Apply contact."
+    },
+    {
+      "at": "81A6AC",
+      "width": 2,
+      "bank": "81",
+      "target": "81A6D3",
+      "use": "81A6A7",
+      "meaning": "Offset $02. Notify ally."
+    },
+    {
+      "at": "81A6AE",
+      "width": 2,
+      "bank": "81",
+      "target": "81A6EA",
+      "use": "81A6A7",
+      "meaning": "Offset $04. Finish pose."
+    },
+    {
+      "at": "81A6B0",
+      "width": 2,
+      "bank": "81",
+      "target": "81A6FB",
+      "use": "81A6A7",
+      "meaning": "Offset $06. Free slot."
+    },
+    {
+      "at": "80F76E",
+      "width": 3,
+      "target": "81A5AC",
+      "use": "80F76D",
+      "meaning": "Call the rescue weapon controller."
+    },
+    {
+      "at": "81A5B2",
+      "width": 3,
+      "target": "848FCA",
+      "use": "81A5B1",
+      "meaning": "Handle the pending image request."
+    },
+    {
+      "at": "81A614",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81A613",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "81A631",
+      "width": 3,
+      "target": "848F07",
+      "use": "81A630",
+      "meaning": "Select group $0E pose zero."
+    },
+    {
+      "at": "81A63F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81A63E",
+      "meaning": "Advance even if action changed."
+    },
+    {
+      "at": "81A660",
+      "width": 3,
+      "target": "848F07",
+      "use": "81A65F",
+      "meaning": "Select group $0E pose one."
+    },
+    {
+      "at": "81A664",
+      "width": 3,
+      "target": "82820A",
+      "use": "81A663",
+      "meaning": "Integrate the signed X rate set during startup and the zero upward rate."
+    },
+    {
+      "at": "81A668",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81A667",
+      "meaning": "Advance flight pose."
+    },
+    {
+      "at": "81A672",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81A671",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "81A68F",
+      "width": 3,
+      "target": "848F07",
+      "use": "81A68E",
+      "meaning": "Select pose three. No enemy projectile purge here."
+    },
+    {
+      "at": "81A6A1",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81A6A0",
+      "meaning": "Advance once."
+    },
+    {
+      "at": "81A6BF",
+      "width": 3,
+      "target": "84A28B",
+      "use": "81A6BE",
+      "meaning": "Clear words +$00, +$02 and +$0E of all eight enemy projectile records."
+    },
+    {
+      "at": "81A6C9",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81A6C8",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "81A6CF",
+      "width": 3,
+      "target": "848F07",
+      "use": "81A6CE",
+      "meaning": "Start group $0E pose two."
+    },
+    {
+      "at": "81A6E2",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81A6E1",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "81A6F3",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81A6F2",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "81A6F7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81A6F6",
+      "meaning": "Advance even when retiring on the next visit."
+    },
+    {
+      "at": "81A6FC",
+      "width": 3,
+      "target": "8283A3",
+      "use": "81A6FB",
+      "meaning": "Clear this weapon's words +$00, +$02, +$0E and +$2C. Both position words survive."
+    },
+    {
+      "at": "AFA02A",
+      "width": 3,
+      "target": "AFAB2D",
+      "use": "81A630",
+      "meaning": "Group $0E. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. The regular actor requests the shot on frame 1504 after that clock's weapon pass. The first weapon visit is 1505. By frames 1505, 1508, 1510 and 1512 descriptors are $C03A, $C03E, $C042 and $C046. Action two is committed on 1514 and motion begins on 1515. The first impact schedules primary eight on 1547. It copies contact on 1548 and signals the ally on clock 96, the repeated clock ending at 1565. The weapon retires on 1575.",
+    "A second shot born on 1935 reaches X 7539 + 192/256 against camera left 7251 on 1979. The hidden weapon still occupies the slot until 1980. The coupled test compares both raw slot coordinates from 1504 through 2016, including the retained coordinates after both retirements. An independent injected contact compares primary four to eight without assigning a natural target to four.",
+    "IntroRescueMotion.Advance models cast age, five-pixel steps, contact snap and the 32-pixel visibility margin. It constructs the integer position from Ally.RoundToFloor. IntroRescueShot.Launch stores the reserved slot fractions when native slots are enabled and Sync adds them to the controller coordinates. This matters because the CPU preserves the initial 192/256 horizontal fraction in the fixture. RoadAttackerPassengerRescueOnShippedRoadThroughBoarding compares visible shots as integer pixels. Verify raw coordinates in the live entity under both slot modes. Primary six and altered camera timings are outside the coupled capture."
+  ]
+}

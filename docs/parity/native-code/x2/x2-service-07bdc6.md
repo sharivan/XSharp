@@ -419,41 +419,45 @@ Return to the parameter writes.
 
 Relocated Cx4 entry, executed at $7E:2680.
 
+Executed from `7E:2680` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CCF2   8   8   BRL $00:CD07      ; The relative displacement $0012 reaches $7E:2695 at runtime. The displayed ROM target $00:CD07 is the original source. Skip the other six BRL entries.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CCF2  7E:2680   8   8   BRL $00:CD07      ; The relative displacement $0012 reaches $7E:2695 at runtime. The displayed ROM target $00:CD07 is the original source. Skip the other six BRL entries.
 ```
 
 ### 00:CD07
 
 Run the relocated wrapper at $7E:2695 through $7E:26D4.
 
+Executed from `7E:2695` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-00:CD07   8   8   PHA               ; Save the original byte A for the command.
-00:CD08   8   8   LDA $007F5E
-00:CD0C   8   8   AND #$40
-00:CD0E   8   8   BNE $00:CD08      ; Poll bit 6 of $00:7F5E at $7E:2696 until clear.
-00:CD10   8   8   LDA $0000C3       ; Read the interrupt-control shadow byte.
-00:CD14   8   8   AND #$01
-00:CD16   8   8   STA $004200       ; Temporarily write only its bit 0 to $00:4200.
-00:CD1A   8   8   PLA
-00:CD1B   8   8   STA $007F4D       ; Store the original A, here $07, at $00:7F4D.
-00:CD1F   8   8   LDA #$00
-00:CD21   8   8   STA $007F4E       ; Clear $00:7F4E.
-00:CD25   8   8   TXA
-00:CD26   8   8   STA $007F48       ; Write X, here one, to $00:7F48.
-00:CD2A   8   8   LDA $007F5E
-00:CD2E   8   8   AND #$40
-00:CD30   8   8   BNE $00:CD2A      ; Repeat the second status poll at $7E:26B8 while bit 6 remains set.
-00:CD32   8   8   TYA
-00:CD33   8   8   STA $007F4F       ; Write Y, here zero, to $00:7F4F.
-00:CD37   8   8   LDA $007F5E
-00:CD3B   8   8   AND #$40
-00:CD3D   8   8   BNE $00:CD37      ; Poll a third time at $7E:26C5 before continuing.
-00:CD3F   8   8   LDA $0000C3       ; Read the shadow again, without an AND mask.
-00:CD43   8   8   STA $4200         ; This final store uses absolute $4200 through DBR $06. It restores the full shadow byte to the register mirror.
-00:CD46   8   8   RTL               ; No width-changing instruction was used in this wrapper.
+; Source   Runtime  M   X   Instruction       Interpretation
+00:CD07  7E:2695   8   8   PHA               ; Save the original byte A for the command.
+00:CD08  7E:2696   8   8   LDA $007F5E
+00:CD0C  7E:269A   8   8   AND #$40
+00:CD0E  7E:269C   8   8   BNE $00:CD08      ; Poll bit 6 of $00:7F5E at $7E:2696 until clear.
+00:CD10  7E:269E   8   8   LDA $0000C3       ; Read the interrupt-control shadow byte.
+00:CD14  7E:26A2   8   8   AND #$01
+00:CD16  7E:26A4   8   8   STA $004200       ; Temporarily write only its bit 0 to $00:4200.
+00:CD1A  7E:26A8   8   8   PLA
+00:CD1B  7E:26A9   8   8   STA $007F4D       ; Store the original A, here $07, at $00:7F4D.
+00:CD1F  7E:26AD   8   8   LDA #$00
+00:CD21  7E:26AF   8   8   STA $007F4E       ; Clear $00:7F4E.
+00:CD25  7E:26B3   8   8   TXA
+00:CD26  7E:26B4   8   8   STA $007F48       ; Write X, here one, to $00:7F48.
+00:CD2A  7E:26B8   8   8   LDA $007F5E
+00:CD2E  7E:26BC   8   8   AND #$40
+00:CD30  7E:26BE   8   8   BNE $00:CD2A      ; Repeat the second status poll at $7E:26B8 while bit 6 remains set.
+00:CD32  7E:26C0   8   8   TYA
+00:CD33  7E:26C1   8   8   STA $007F4F       ; Write Y, here zero, to $00:7F4F.
+00:CD37  7E:26C5   8   8   LDA $007F5E
+00:CD3B  7E:26C9   8   8   AND #$40
+00:CD3D  7E:26CB   8   8   BNE $00:CD37      ; Poll a third time at $7E:26C5 before continuing.
+00:CD3F  7E:26CD   8   8   LDA $0000C3       ; Read the shadow again, without an AND mask.
+00:CD43  7E:26D1   8   8   STA $4200         ; This final store uses absolute $4200 through DBR $06. It restores the full shadow byte to the register mirror.
+00:CD46  7E:26D4   8   8   RTL               ; No width-changing instruction was used in this wrapper.
 ```
 
 ### 08:E39B

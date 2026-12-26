@@ -1,0 +1,1005 @@
+{
+  "id": "x3-shared-009b44",
+  "game": "X3",
+  "title": "Stage 01 checkpoint one after both doors and on restart",
+  "summary": "$00:9B44 (headerless file offset $001B44). The $06:AA4C and $06:AA6C records start different event sets. After passage from the first record, program slots 03..05 survive both door closures, stop advancing at integer X=2943 and keep their cursors. Placement #46 selects palette 02 at X=2944. Only a later X>2944 can save checkpoint 01 through #49. Both doors have restored all six foreground cells by then. The tested restart begins with the same seven color rows already installed, only program 06 waiting and the second door still idle in its slot. The match concerns the shadow palette and map cells. A sampled high-priority BG1 pixel uses a changed color before the switch. No composed framebuffer or interrupt latency was measured. This is an integration trace using the earlier checkpoint, event, palette, door and actor listings. Enter the sweep with D=0, DBR=$06, byte A and indexes, binary arithmetic. The event passes change D to the active slot. The listed long calls use that slot unless stated otherwise.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x3/x3-event-0b.md",
+    "docs/parity/native-code/x3/x3-event-14.md",
+    "docs/parity/native-code/x3/x3-event-04.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-actor-2c.md",
+    "docs/parity/native-code/x3/x3-actor-4f.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-service-01e317.md",
+    "docs/parity/native-code/x3/x3-shared-00b67a.md",
+    "docs/parity/native-stage-jobs/x3.md",
+    "docs/parity/native-placements/x3.md",
+    "ROMExporter/LevelWriter.Animations.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "docs/parity/native-code/x3/x3-service-04d06f.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md"
+  ],
+  "blocks": [
+    {
+      "at": "009B44",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Save the target camera, then rewind one screen for admission.",
+      "notes": {
+        "009B49": "D=0. Target Y=1024 at CP0 or 1280 at CP1.",
+        "009B4F": "Entry polls will add 32 to 768 or 1024.",
+        "009B56": "A lower previous Y selects the descending scan."
+      }
+    },
+    {
+      "at": "009B5C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Eight descending scans. Each adds 32 and visits ten columns.",
+      "notes": {
+        "009B5C": "Clear C for the word addition.",
+        "009B69": "Equality still scans, which admits records on the last strip.",
+        "009B6B": "A strictly positive difference reaches the restore path.",
+        "009B6F": "Tail-call the movement scan. Its RTS serves this setup step."
+      }
+    },
+    {
+      "at": "009B72",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "The ninth increment restores both samples before the player is installed.",
+      "notes": {
+        "009B77": "Do not re-admit a row on the next stationary visit.",
+        "009B85": "D=$09D8. Use the checkpoint spawn, not the checkpoint marker coordinates."
+      }
+    },
+    {
+      "at": "009C09",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "READY already dispatches the $1818 pool.",
+      "notes": {
+        "009C0B": "The first actor pass arms the slots. On CP0 the next writes all three frames.",
+        "009C14": "Recover D and P before the display packer at $9C16, omitted here."
+      }
+    },
+    {
+      "at": "009C40",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Each numbered visit in stage01_checkpoint stops at $9C57.",
+      "notes": {
+        "009C45": "Map the supplied raw input if unlocked.",
+        "009C51": "The player, door, room, palette and checkpoint visits occur inside this call.",
+        "009C54": "Only then admit new records at the changed camera edges."
+      }
+    },
+    {
+      "at": "00DE3A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Horizontal entry from the left-moving edge.",
+      "notes": {
+        "00DE42": "Save DBR, D and P, then work with D=0 and word registers.",
+        "00DE49": "For the stage coordinates here, a lower prior X means moving right.",
+        "00DE58": "X=384 after 385 stays in column $0C and does not rescan.",
+        "00DE5D": "X=415 after 416 selects column $0C on the left."
+      }
+    },
+    {
+      "at": "00DE61",
+      "m": 16,
+      "x": 16,
+      "count": 28,
+      "role": "Moving right and up use different strips.",
+      "notes": {
+        "00DE74": "X=128 after 127 brings X=384 onto the right edge.",
+        "00DE82": "Y=1152 is in [cameraY-32,cameraY+256) exactly at 897..1184.",
+        "00DE90": "Unchanged Y skips the vertical pass.",
+        "00DE97": "A one-pixel move up reaches Y=1152 when cameraY is 1153..1184."
+      }
+    },
+    {
+      "at": "00DEA4",
+      "m": 16,
+      "x": 16,
+      "count": 20,
+      "role": "The downward edge sweeps from cameraY+240 over 32 rows.",
+      "notes": {
+        "00DEA8": "Y=1152 enters for cameraY 881..912 inclusive. The entry path from CP0 passes Y=896.",
+        "00DEB6": "Start one column to the left.",
+        "00DEC0": "Ten columns at X=256 include column $0C. At X=2816 they cover $57..60.",
+        "00DECF": "Restore P, followed by PLD, PLB and RTS."
+      }
+    },
+    {
+      "at": "00DED3",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Select the column in WRAM.",
+      "notes": {
+        "00DED9": "DBR=$7E while inspecting the column offsets at $F800.",
+        "00DEE1": "Reject aligned X outside $0000..1FFF."
+      }
+    },
+    {
+      "at": "00DF0B",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Find the first record in range.",
+      "notes": {
+        "00DF10": "Subtract the leading row and compare unsigned. This makes the far edge exclusive.",
+        "00DF17": "Stride over latch, Y word and source offset."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "m": 16,
+      "x": 16,
+      "count": 27,
+      "role": "Check the latch and allocate against the source event.",
+      "notes": {
+        "00DF23": "A completed door still has a nonzero latch.",
+        "00DF31": "Read the full record in bank $3C.",
+        "00DF3F": "A failed search skips publication.",
+        "00DF4A": "Latch $7E:FA02 + 5 times the source index."
+      }
+    },
+    {
+      "at": "00DF75",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Publish a live slot with a removable reference to the latch.",
+      "notes": {
+        "00DF75": "X is still a word slot address. The activation is a byte increment.",
+        "00DF7C": "Save the marker for $02:D917."
+      }
+    },
+    {
+      "at": "02FE6C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Family 1, ID $33, is reached through $00:F6A4.",
+      "notes": {
+        "02FE6C": "D selects the $20-byte slot. Read phase 0, 2 or 4 as a byte offset."
+      }
+    },
+    {
+      "at": "02FEC6",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "After duplicate suppression the slot remains eligible in restricted passes.",
+      "notes": {
+        "02FECA": "Set bit 7. Status $81 survives $00:DB2C.",
+        "02FECE": "Arm phase 2 and return without a color write."
+      }
+    },
+    {
+      "at": "02FED1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "First-write gate.",
+      "notes": {
+        "02FED4": "Carry clear leaves the cursor and delay uninitialized, possibly with stale bytes."
+      }
+    },
+    {
+      "at": "02FED7",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Initialize once on admission.",
+      "notes": {
+        "02FEDD": "A=program. Tail-call the initializer before checking $1F2C."
+      }
+    },
+    {
+      "at": "02FEE1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Each subsequent actor visit retests the player.",
+      "notes": {
+        "02FEE4": "Return without decrement on a miss, even when the delay is one."
+      }
+    },
+    {
+      "at": "02FEEF",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Integer player rectangle, independent of the camera scan.",
+      "notes": {
+        "02FEF4": "Zero masked health prevents admission.",
+        "02FEFB": "The negative bit blocks. The room lock in bit zero alone does not.",
+        "02FF07": "Use the parameter as an unsigned eight-byte table index.",
+        "02FF0B": "03..05 start at 256, 06 starts at 3072.",
+        "02FF10": "Equality with 2943 freezes 03..05.",
+        "02FF1D": "All four use [256,1535) in Y.",
+        "02FF22": "Carry set returns with byte A and indexes."
+      }
+    },
+    {
+      "at": "02FF25",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "A missed gate is non-destructive.",
+      "notes": {
+        "02FF27": "The health, lock and position failure paths all return carry clear."
+      }
+    },
+    {
+      "at": "04BC2D",
+      "m": 8,
+      "x": 8,
+      "count": 53,
+      "role": "Resolve a script offset, unpack a frame and copy full color words.",
+      "notes": {
+        "04BC31": "Use bank $05. The other stacked byte will return DBR to $06.",
+        "04BC39": "Directory words for 03..06 are at $05:8006..800D.",
+        "04BC42": "Byte offset relative to $0300.",
+        "04BC4F": "Count in words, unlike the destination offset.",
+        "04BC5C": "The first duration for each of these programs is 16.",
+        "04BC64": "Source offset from the three-byte delay and address record.",
+        "04BC6A": "Use $0C as the source bank.",
+        "04BC7D": "Switch to D=0 for [$10],Y.",
+        "04BC80": "Indices $1C..1F, $41..4F and $6C..6F get 23 words in total.",
+        "04BC8F": "Increment the publication byte once per frame, not per word.",
+        "04BC93": "Restore entry P before RTL."
+      }
+    },
+    {
+      "at": "00A25B",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "The stage-wide base color list precedes the checkpoint overrides.",
+      "notes": {
+        "00A25D": "Clear bit two in the shadow byte on both routes.",
+        "00A263": "Stage 01 uses its own index. Only $0E uses the $0B substitution.",
+        "00A26D": "Y=$62 on both routes.",
+        "00A26E": "Load the 128 background colors before the additional $1F1A list."
+      }
+    },
+    {
+      "at": "01806B",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Stage one selects $06:8472.",
+      "notes": {
+        "01806B": "Read $06:81E2 and $06:81E3 with word Y=$0062.",
+        "018075": "The next two bytes in the list point to $0C:BF3E, followed by destination index zero.",
+        "018083": "First count=$80, followed by a zero-count terminator after this entry."
+      }
+    },
+    {
+      "at": "01E0AE",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "A closed intermediate door waits for room and player eligibility.",
+      "notes": {
+        "01E0B3": "The second door waits through t1230, which includes the later release of this bit.",
+        "01E0C5": "The tested player has no $10 inhibit.",
+        "01E0DC": "Both Y values are 1431. The negative difference 1423-1439 permits testing overlap."
+      }
+    },
+    {
+      "at": "01E0E1",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Accept player overlap as a separate condition.",
+      "notes": {
+        "01E0E8": "D=item and X=$09D8.",
+        "01E0EE": "The carry branch is taken at X=2534+64/256 and X=2793+134/256."
+      }
+    },
+    {
+      "at": "01E0F1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Begin the opening hold.",
+      "notes": {
+        "01E0F1": "Post $98 at t30 or t1231, after the player pass.",
+        "01E0F7": "Set bit 7 in the global transition byte.",
+        "01E0FF": "Save horizontal velocity in this door."
+      }
+    },
+    {
+      "at": "01E131",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Start panel animation and replace six map cells.",
+      "notes": {
+        "01E137": "Enter mode 4. Both parameters 00 and 01 have bit 6 clear.",
+        "01E13F": "Apply the open map at t30 or t1231."
+      }
+    },
+    {
+      "at": "01E167",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "A negative opening marker ends the hold.",
+      "notes": {
+        "01E16D": "Advance the panel before testing.",
+        "01E173": "Each opening takes 92 further visits."
+      }
+    },
+    {
+      "at": "01E182",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Start the crossing with the panel still open.",
+      "notes": {
+        "01E186": "The last pending request is $9C.",
+        "01E18A": "Reapply the open cells.",
+        "01E196": "Use the word $0074 in the movement pass.",
+        "01E19F": "The two targets are 2560 and 2816."
+      }
+    },
+    {
+      "at": "01E1BC",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Move the player and test scroll equality.",
+      "notes": {
+        "01E1C1": "With player D, integrate even on the visit reaching the target.",
+        "01E1D0": "At t240 or t1441 the camera is equal and the branch falls through."
+      }
+    },
+    {
+      "at": "01E1D2",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "The step to mode eight posts another pending action.",
+      "notes": {
+        "01E1DA": "Marker zero starts closing.",
+        "01E1E4": "Panel X is home+16. The map still uses home.",
+        "01E1EC": "The resulting pending value is $9E."
+      }
+    },
+    {
+      "at": "01E202",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Advance the closing sequence.",
+      "notes": {
+        "01E208": "The negative marker commits the close 93 visits after scroll equality."
+      }
+    },
+    {
+      "at": "01E217",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Intermediate parameters zero and one restore the map before release.",
+      "notes": {
+        "01E21F": "Enter the six-cell restore at t333 or t1534.",
+        "01E22E": "Room logic can replace the pending action in the same visit."
+      }
+    },
+    {
+      "at": "01E269",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Select the closed stage row.",
+      "notes": {
+        "01E274": "Both actors are ID $11. Select the intermediate base.",
+        "01E284": "Six bytes per stage.",
+        "01E28C": "$06:D5FF holds maps $000F,$001F,$002F, each used in both columns."
+      }
+    },
+    {
+      "at": "01E053",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Mode $0A retires in this visit.",
+      "notes": {
+        "01E053": "Bypass $02:D917. #38 and #42 stay latched although their slots are free."
+      }
+    },
+    {
+      "at": "03F6AD",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "A camera offset event changes the background only after this visit’s follow pass.",
+      "notes": {
+        "03F6B0": "Placement #43 installs -512 at t1534.",
+        "03F6B6": "Bias -32 replaces zero. BG2 still reads (768,640) here, then reaches (896,608)."
+      }
+    },
+    {
+      "at": "39C02A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Object resource selection.",
+      "notes": {
+        "39C030": "Placements #36 and #45 write 4 and 5 at t15 and t1561 in the approach."
+      }
+    },
+    {
+      "at": "39C054",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Forward crossing for placements #39 and #46.",
+      "notes": {
+        "39C058": "Take the low nibble. #46 parameter $12 requests palette two.",
+        "39C05A": "At X=2944 on either route. CP1 already has the same selector.",
+        "39C05D": "Load whole rows. Frozen program cursors do not prevent another writer touching the same color."
+      }
+    },
+    {
+      "at": "00B6D0",
+      "m": 16,
+      "x": 16,
+      "count": 30,
+      "role": "Follow the three-byte palette entries selected by the stage directory.",
+      "notes": {
+        "00B6D0": "Stage 01 lists 1 and 2 begin at $06:A273 and $06:A27B.",
+        "00B6D6": "$FFFF ends a list.",
+        "00B6DF": "Destination CGRAM index. ASL converts it to a byte offset.",
+        "00B6EA": "DBR=$0C. A low WRAM mirror still reaches the shadow.",
+        "00B6F6": "Each entry writes 16 words. List 2 covers indices $40,$60,$10,$20,$30,$50,$70 in order.",
+        "00B705": "Return to the stage bank."
+      }
+    },
+    {
+      "at": "3DFF1D",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Placement #49 decides whether a checkpoint is still needed.",
+      "notes": {
+        "3DFF21": "The phase increments once, then the active slot goes directly to $FF38.",
+        "3DFF2A": "An already saved 01 takes this branch on restart.",
+        "3DFF2C": "Continue only for a greater target index."
+      }
+    },
+    {
+      "at": "3DFF2E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Skip the completed marker.",
+      "notes": {
+        "3DFF2E": "Release both the record and its latch."
+      }
+    },
+    {
+      "at": "3DFF32",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "The tested parameter is $01.",
+      "notes": {
+        "3DFF36": "Axis bit 6 is zero, choosing X.",
+        "3DFF40": "Carry set for 2944 >= player integer X. Fraction $FF does not count."
+      }
+    },
+    {
+      "at": "3DFF4A",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Compare polarity and conditionally publish.",
+      "notes": {
+        "3DFF4E": "Move carry into bit 7.",
+        "3DFF53": "Parameter bit 7 clear means skip the store while the player is at or left of this X.",
+        "3DFF59": "Publish point one at t1606, one visit after the palette switch.",
+        "3DFF5C": "Release also clears latch #49."
+      }
+    },
+    {
+      "at": "3DFF60",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Failed threshold with an active record.",
+      "notes": {
+        "3DFF64": "Return at $FF6A while the marker stays in range."
+      }
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Contrast the two retirement entries.",
+      "notes": {
+        "02D91B": "#49 uses an offset into $7E:FA02 + 5*i.",
+        "02D924": "Clear the latch when an offset is present.",
+        "02D928": "The door enters here, preserving the latch.",
+        "02D932": "A is narrow. Entry via $D917 leaves indexes wide."
+      }
+    },
+    {
+      "at": "04861C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "An actual player interruption in the passage changes arrival time.",
+      "notes": {
+        "04861E": "Action $0E, D=$09D8. Enter substate two on t907 after HP changed at t906.",
+        "048629": "Here the previous action is not $12 and +$7E bit 0 is clear."
+      }
+    },
+    {
+      "at": "048637",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Initialize the unarmored reaction.",
+      "notes": {
+        "048637": "Clear +$7E bit 0.",
+        "04864A": "Bypass the +$7C adjustment if +$AC bit 4 was clear.",
+        "048661": "Read velocities with byte A, byte indexes and DBR=$06.",
+        "04866B": "With $1FD1 bit 2 clear, retain the full upward word and animation $7A.",
+        "04867C": "End t907 with image $33 and marker zero. The player is still at X=2676."
+      }
+    },
+    {
+      "at": "04AF67",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "The reaction uses an even action number times three as its byte offset.",
+      "notes": {
+        "04AF71": "X=$2A for action $0E. Only five bytes of this six-byte interval are read here.",
+        "04AF79": "Bit 6 of +$69 set selects the loaded word. Otherwise negate it.",
+        "04AF7F": "The tested direction gives $FF76, or -138/256 pixels.",
+        "04AF84": "Upward velocity starts at $0200.",
+        "04AF8B": "The next byte is $40."
+      }
+    },
+    {
+      "at": "048680",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Finish at ground contact and a negative animation marker.",
+      "notes": {
+        "048687": "The sign of $FA80 minus the current Y velocity controls the clamp.",
+        "04868F": "While the marker is nonnegative, continue at $86B3.",
+        "048696": "On t937 store 60 in the player timer.",
+        "04869C": "Ground bit 2 is set. The other path would transfer to action setup at $A75B.",
+        "0486A4": "Return to action zero at X=2661, with marker $80. Right is still held."
+      }
+    },
+    {
+      "at": "0486CD",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "One continuation of the hurt animation.",
+      "notes": {
+        "0486D3": "When grounded clear +$2F and both velocity bytes at +$1C.",
+        "0486E4": "Both preceding routes assign 2.",
+        "0486E9": "Marker bit zero clear skips the optional helper.",
+        "0486F0": "The body bit also skips it."
+      }
+    },
+    {
+      "at": "0486F7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continuation returns to player scheduling.",
+      "notes": {
+        "0486F7": "No new action requested here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D=0",
+      "offset": "+$D6",
+      "size": 2,
+      "meaning": "Camera target Y. Eight scans and a ninth restore at both entry points.",
+      "refs": [
+        "009B49",
+        "009B67",
+        "009B72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Foreground X. At CP1 the initial span of columns includes #42 and #46..50. The first three programs are far outside it.",
+      "refs": [
+        "00DE46",
+        "00DEB2",
+        "01E1C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E7A",
+      "size": 4,
+      "meaning": "Prior X then Y. Movement selects the admission strip, separate from the actor gate.",
+      "refs": [
+        "00DE43",
+        "00DE8D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1EA2",
+      "size": 4,
+      "meaning": "Bias X,Y for BG2. Before READY, CP1 starts BG2 at (1024,512). Each early READY pass approaches (896,608) by 16 per axis, settling Y on the sixth visit and X on the eighth. The passage installs the same pair of biases at #43.",
+      "refs": [
+        "03F6B0",
+        "03F6B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F18",
+      "size": 4,
+      "meaning": "Object, background, palette and extra selectors. CP0 (0,0,0,3), CP1 (5,0,2,3). Phase after crossing X=2880 on passage is (5,0,1,3).",
+      "refs": [
+        "39C030",
+        "39C05A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FB5",
+      "size": 1,
+      "meaning": "Checkpoint. CP1 spawn X=2880, Y=1280 is different from marker X=2944, Y=1408. Retirement clears the marker latch.",
+      "refs": [
+        "3DFF27",
+        "3DFF59"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "+$FA02",
+      "size": 5,
+      "meaning": "First marker. Stride five, first byte active, then Y and source offset. #38,#42,#49 are (1,1,0) after passage and (0,1,0) on restart.",
+      "refs": [
+        "00DF4A",
+        "00DF7C",
+        "02D924",
+        "01E053"
+      ]
+    },
+    {
+      "base": "Palette slot D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Live and phase. At CP0, $1818,$1838,$1858 receive $0001, then $0281 and $0481. CP1 instead has one waiting slot for program 06.",
+      "refs": [
+        "00DF75",
+        "02FECA",
+        "02FECE",
+        "02FED9"
+      ]
+    },
+    {
+      "base": "Palette slot D",
+      "offset": "+$13",
+      "size": 3,
+      "meaning": "Byte countdown and word pointer into bank $05. On passage 03,04,05 freeze at $8196,$81B3,$81C4 with ten remaining in this timing. A phase two cursor can contain stale bytes.",
+      "refs": [
+        "04BC3C",
+        "04BC56",
+        "04BC5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0300",
+      "size": 256,
+      "meaning": "Foreground and background color shadow. Resource list 2 rewrites every word from $0320 through $03FE, while 06 begins in the universal row at index 1.",
+      "refs": [
+        "04BC80",
+        "00B6F6"
+      ]
+    },
+    {
+      "base": "Door D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Home X=2552 and 2808. The six cells for each are top, middle, bottom in each of two columns, starting at $7E:651E and $7E:671E respectively.",
+      "refs": [
+        "01E199",
+        "01E1DE"
+      ]
+    },
+    {
+      "base": "Door D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode 2 idle, 4 opening, 6 crossing, 8 closing. On completion mode $0A immediately retires the slot.",
+      "refs": [
+        "01E137",
+        "01E18F",
+        "01E1DA",
+        "01E053"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 5,
+      "meaning": "Horizontal and upward words followed by the motion byte. The room hit delays the camera crossing, which changes the sampled palette phase.",
+      "refs": [
+        "04AF7F",
+        "04AF84",
+        "04AF8B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$09FF",
+      "size": 1,
+      "meaning": "HP read by each palette actor. The measured $10 to $8D hit still permits advancement. A lone bit 7 fails.",
+      "refs": [
+        "02FEF1",
+        "02FEF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F5F",
+      "size": 1,
+      "meaning": "Bit zero holds the second door. Bit seven separately freezes the three programs.",
+      "refs": [
+        "01E0AE",
+        "02FEF8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009B70",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "009B6F",
+      "meaning": "Eight sweeps before placement."
+    },
+    {
+      "at": "009C0C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "009C0B",
+      "meaning": "READY actor visits."
+    },
+    {
+      "at": "009C52",
+      "width": 2,
+      "bank": "00",
+      "target": "00D957",
+      "use": "009C51",
+      "meaning": "Gameplay scheduling before movement scan."
+    },
+    {
+      "at": "009C55",
+      "width": 2,
+      "bank": "00",
+      "target": "00DE3A",
+      "use": "009C54",
+      "meaning": "Admission after motion."
+    },
+    {
+      "at": "00DEC1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DED3",
+      "use": "00DEC0",
+      "meaning": "Column processing during vertical movement."
+    },
+    {
+      "at": "00DF3C",
+      "width": 3,
+      "target": "02D832",
+      "use": "00DF3B",
+      "meaning": "Slot allocation before latching."
+    },
+    {
+      "at": "00A26F",
+      "width": 3,
+      "target": "01805B",
+      "use": "00A26E",
+      "meaning": "Load the base palette for stage 01."
+    },
+    {
+      "at": "0681E2",
+      "width": 2,
+      "bank": "06",
+      "target": "068472",
+      "use": "01806B",
+      "meaning": "Stage-wide palette header for Y=$62."
+    },
+    {
+      "at": "068473",
+      "width": 2,
+      "bank": "0C",
+      "target": "0CBF3E",
+      "use": "018075",
+      "meaning": "First palette source, destination zero. The worker supplies bank $0C."
+    },
+    {
+      "at": "02FE71",
+      "width": 2,
+      "bank": "02",
+      "target": "02FE77",
+      "use": "02FE6E",
+      "meaning": "Initialization and duplicate check."
+    },
+    {
+      "at": "02FE73",
+      "width": 2,
+      "bank": "02",
+      "target": "02FED1",
+      "use": "02FE6E",
+      "meaning": "First eligible color write."
+    },
+    {
+      "at": "02FE75",
+      "width": 2,
+      "bank": "02",
+      "target": "02FEE1",
+      "use": "02FE6E",
+      "meaning": "Continuation gate."
+    },
+    {
+      "at": "058006",
+      "width": 2,
+      "bank": "05",
+      "target": "05818E",
+      "use": "04BC39",
+      "meaning": "03 at CGRAM $1C, four words."
+    },
+    {
+      "at": "058008",
+      "width": 2,
+      "bank": "05",
+      "target": "05819F",
+      "use": "04BC39",
+      "meaning": "04 at $41, fifteen words."
+    },
+    {
+      "at": "05800A",
+      "width": 2,
+      "bank": "05",
+      "target": "0581BC",
+      "use": "04BC39",
+      "meaning": "05 at $6C, four words."
+    },
+    {
+      "at": "05800C",
+      "width": 2,
+      "bank": "05",
+      "target": "0581EF",
+      "use": "04BC39",
+      "meaning": "06 at $01, fifteen words."
+    },
+    {
+      "at": "01E140",
+      "width": 2,
+      "bank": "01",
+      "target": "01E317",
+      "use": "01E13F",
+      "meaning": "Install the open foreground pattern."
+    },
+    {
+      "at": "01E18B",
+      "width": 2,
+      "bank": "01",
+      "target": "01E317",
+      "use": "01E18A",
+      "meaning": "Install the open foreground pattern."
+    },
+    {
+      "at": "01E220",
+      "width": 2,
+      "bank": "01",
+      "target": "01E269",
+      "use": "01E21F",
+      "meaning": "Restore both columns from the three-word closed pattern."
+    },
+    {
+      "at": "01E054",
+      "width": 3,
+      "target": "02D928",
+      "use": "01E053",
+      "meaning": "Retain the placement latch."
+    },
+    {
+      "at": "3DFF5D",
+      "width": 3,
+      "target": "02D917",
+      "use": "3DFF5C",
+      "meaning": "Clear the latch after triggering."
+    },
+    {
+      "at": "39C05E",
+      "width": 3,
+      "target": "00B67A",
+      "use": "39C05D",
+      "meaning": "Apply the new color list."
+    },
+    {
+      "at": "048662",
+      "width": 2,
+      "bank": "04",
+      "target": "04AF67",
+      "use": "048661",
+      "meaning": "Resolve the observed recoil vector."
+    }
+  ],
+  "gaps": [
+    "Regression. In test_x3_stage01_checkpoint.stage01_checkpoint the entry polls are followed by 164 READY visits. Skip the earlier platform section on CP0, set (2495,1439) with camera (2304,1280) and hold Right. Set only the room actor HP to zero immediately before t990. The real door passes post $98, $9C and $9E at t30,122,240 and t1231,1323,1441. Closed cells return at t333 and t1534. The open pattern is $138,$148,$148 then $139,$149,$149. Both restore $0F,$1F,$2F in each column. At t1603..1606 the player X in pixels and 256ths is (2942,14),(2943,134),(2944,254),(2946,118). Only the last saves 01. Program 06 first writes at X=3072 on t1692.",
+    "Restart. On an independent CP1 start, initial Y=1280 reaches contact Y=1439 at t21. Landing image $3D appears at t22, image zero with marker $80 at t29 and action zero at t30. Hold Right from t40. List 2 is requested again at t86 when X=(2944,56). The same palette was already present from t0. Slot #42 remains idle with closed cells through the sampled crossing.",
+    "Layer evidence. At the common pre-switch camera (2816,1280), BG1 world (2911,1404) reads map $0CC, descriptor $269D and nonzero index $1C using job $06:F4B7. BG2 world (984,644) reads $3A5, descriptor $1365 and index $41. With the tested history, CGRAM shadow entries $1C,$41,$6C,$6E change from $04CA,$0D2D,$04CA,$0D90 to $0D90,$4630,$3E10,$1D08 on t1605. Compare the digest over $0320..03FF against the CP1 path in the test. These are layer-local witnesses. OBJ overlap, pixel priority between layers, brightness and upload time require a PPU observation.",
+    "XSharp. LevelWriter.Animations selects camera-column spawn and GateByCamera=false. Preserve this distinction in PaletteAnimation.AdvanceSequence. If applying a frozen frame overwrites palette list 2 after leaving the rectangle, compare its publication order against the native unchanged cursor and changed colors. Compare closed cells independently from the presence of a BossDoor instance. A runtime mismatch is not yet established.",
+    "Scope. The counters belong to these inputs, including the supplied gameplay tick byte, output queue resets, READY without the display packer, retained CP0 palette history and controlled defeat. A complete uninterrupted approach from level start may have other phases or hit timing. Preserve strict thresholds and compare the current cursor phases before expecting the four pre-switch words."
+  ],
+  "dataReads": [
+    {
+      "at": "06DBE1",
+      "firstIndex": 24,
+      "uses": [
+        "02FF0B",
+        "02FF10",
+        "02FF18",
+        "02FF1D"
+      ],
+      "count": 4,
+      "stride": 8,
+      "meaning": "Four adjacent left, right, top and bottom rectangles for programs 03..06."
+    },
+    {
+      "at": "06B272",
+      "firstIndex": 42,
+      "uses": [
+        "04AF74",
+        "04AF81",
+        "04AF88"
+      ],
+      "count": 1,
+      "stride": 5,
+      "meaning": "One five-byte read for the observed action $0E. No claim about the sixth byte."
+    }
+  ]
+}

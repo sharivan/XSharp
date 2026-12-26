@@ -1,0 +1,167 @@
+{
+  "id": "x2-shared-0098b7",
+  "title": "Ordinary READY updates, release and the isolated seed write",
+  "game": "X2",
+  "summary": "Entry `$00:98B7` at file offset `$0018B7` in the unheadered image. The $9785 dispatch selects $984F for phase two. A zero substate writes the current RNG word to $70:0006, prepares the final effect slot at $1CF8 and schedules a separate rising ramp. A nonzero substate enters $98B7 with D=0, DBR=$06, M8/X8 and binary arithmetic. It dispatches the effects and both cameras under saved D and P. Then it prepares the display before testing slot activity. Its first 23 bytes match the playback continuation at $8F56. Ordinary completion writes phase four and clears the substate at $D2..D3. The playback version writes $3B..3C. Both increment $1F39, with no second delay after release.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-shared-008641.md",
+    "docs/parity/native-code/x2/x2-shared-008e68.md",
+    "docs/parity/native-code/x2/x2-shared-008ef9.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0a.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-cartridge/README.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp/Engine/Demos/StageReadySequence.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_bank00_checkpoint.py"
+  ],
+  "gaps": [
+    "Regression starts from the ordinary phase with stage one, empty WRAM except the stated inputs, relocated Cx4 code, ready status and an empty device count. The new effect is allocated before its first visit. Visit one loads $2F:C7D1 with two ticks and a 32-visit wait. The submission byte is nonzero on visits 34..163. Visit 163 loads terminal $2F:C81C with duration eight. Visit 164 clears the slot and advances the phase on that same visit.",
+    "StageReadySequence.Allocated is 164. The 130 visits with the submission byte set and the terminal duration match the ordinary X2StageOpeningTests progression relative to activation. X2StageOpening also handles a preceding stage-one transfer. Task admission, external requests and interruption are separate. An empty slot on the first repeated visit also advances immediately, including wrapping $1F39 from $FF to zero.",
+    "The X2 USA header declares SRAM size zero. The probe intercepts only the word write to $70:0006, verifying the source PC, value and width. No memory is assigned to the target and no persistence, readback or cartridge decoding is inferred."
+  ],
+  "blocks": [
+    {
+      "at": "00984F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing substate check, included to pin the repeated path.",
+      "notes": {
+        "00984F": "Read $D3 in system D.",
+        "009851": "Nonzero skips the initial display, seed write, effect setup and ramp registration."
+      }
+    },
+    {
+      "at": "00985A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing one-time request, isolated for the bus assertion.",
+      "notes": {
+        "00985A": "Word A and byte indexes.",
+        "00985C": "Load active seed.",
+        "00985F": "Request a long-address word store. The header alone does not establish a backing memory.",
+        "009863": "Restore M8 before display preparation."
+      }
+    },
+    {
+      "at": "0098B7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated phase-two update.",
+      "notes": {
+        "0098B7": "Save incoming status and system D.",
+        "0098B9": "Effect pool dispatch can change D.",
+        "0098BC": "Run the first camera.",
+        "0098BF": "Run the second camera.",
+        "0098C2": "Restore D and P before the display call."
+      }
+    },
+    {
+      "at": "0098C4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Observe slot release after the display call.",
+      "notes": {
+        "0098C4": "Prepare display data and submit to the copied Cx4 wrapper.",
+        "0098C7": "Read the active byte after the pool pass.",
+        "0098CA": "If active, return A.low equal to the byte and Z clear.",
+        "0098CE": "Select the normal update at $98D6.",
+        "0098D0": "Clear the substate.",
+        "0098D2": "Increment on the release visit. N and Z reflect this result, while A.low remains four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$D2",
+      "size": 2,
+      "meaning": "Ordinary stage phase and substate. The playback service has separate offsets.",
+      "refs": [
+        "00984F",
+        "0098CE",
+        "0098D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Active RNG seed sampled on initial entry only.",
+      "refs": [
+        "00985C"
+      ]
+    },
+    {
+      "base": "Bus",
+      "offset": "$70:0006",
+      "size": 2,
+      "meaning": "Observed long store request. Persistence and physical mapping unknown.",
+      "refs": [
+        "00985F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1CF8",
+      "size": 1,
+      "meaning": "Final effect slot, checked after dispatch and packing.",
+      "refs": [
+        "0098B9",
+        "0098C7",
+        "0098CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F39",
+      "size": 1,
+      "meaning": "Post-READY counter or flag. The opcode increments with wrap.",
+      "refs": [
+        "0098D2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0098BA",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "0098B9",
+      "meaning": "Effect pool dispatch can change D."
+    },
+    {
+      "at": "0098BD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DDDC",
+      "use": "0098BC",
+      "meaning": "Run the first camera."
+    },
+    {
+      "at": "0098C0",
+      "width": 2,
+      "bank": "00",
+      "target": "00DEDC",
+      "use": "0098BF",
+      "meaning": "Run the second camera."
+    },
+    {
+      "at": "0098C5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "0098C4",
+      "meaning": "Prepare display data and submit to the copied Cx4 wrapper."
+    }
+  ]
+}

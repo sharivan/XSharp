@@ -1,0 +1,274 @@
+{
+  "id": "x2-shared-01a6de",
+  "title": "Charged Strike Chain initializes an eight-pixel hook and a distinct refund path",
+  "game": "X2",
+  "summary": "Entry `$01:A6DE` at file offset `$00A6DE` in the unheadered image. ID $15 reaches the bank-one table at $A6A4 through $00:F9C2. Entry D selects the slot, DBR=$06, M8/X8, decimal clear. A nonzero parameter returns a word directly to $1FC4. The zero-parameter launch increments $0A55, clears saved phase +$3F and raises the late-dispatch gate. After the known muzzle and six-pixel velocity code, $A70F installs a different contact descriptor from the ordinary hook. The two chains share the tile directory and rope workspace. The charged pose begins at selector six and uses priority offset two.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-019abf.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "docs/parity/x2-strike-chain/README.md",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharp/Engine/NativeStrikeChain.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs",
+    "tools/parity/test_x2_bank01_special.py"
+  ],
+  "gaps": [
+    "For the same integer muzzle (125,94), descriptor $06:BA17 has offsets (0,0) and half extents (8,8). Against the real ID $64 initialization and its centered nine-pixel box, the charged hook overlaps receiver centers through X=142 and misses 143. The ordinary hook accepts 139 but misses 140. X2StrikeChainWeapon.GetHitbox returns (5,5) half extents for both. Its CanHit method uses the shared inclusive overlap test. This result isolates geometry before response classification.",
+    "With $1F35 zero at $00:CEAB, initialization in the first window raises the gate. The second window advances the charged timer from three to two without a second setup. With the gate already set the timer remains three. The independent impact fixture starts at the ordinary weapon snapshot for initialization, then admits one late pass per scheduler visit. It counts step twelve from that initialization.",
+    "Forcing +$0B nonzero returns $0080 regardless of the tested armor masks and preserves the incoming energy flags unless the addition itself changes them. With $0234 the result is $02B4. This path has neither an explicit flag-setting OR nor a discount call. Trace the caller supplying the parameter before changing host energy handling."
+  ],
+  "blocks": [
+    {
+      "at": "01A6A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the charged routine table.",
+      "notes": {
+        "01A6A4": "Main byte offset.",
+        "01A6A6": "Jump through the six charged entries."
+      }
+    },
+    {
+      "at": "01A6B5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero parameter bypasses setup.",
+      "notes": {
+        "01A6B7": "Zero takes the active launch route.",
+        "01A6B9": "Return the shot count.",
+        "01A6C2": "Read $0080 from the shared energy table and add directly.",
+        "01A6C5": "Write the full result without a local clamp.",
+        "01A6CA": "Release the uninitialized shot."
+      }
+    },
+    {
+      "at": "01A6CE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Charged setup before the existing shared placement logic.",
+      "notes": {
+        "01A6D2": "Increment the charged count.",
+        "01A6D5": "Reset the saved phase before any nested handler runs.",
+        "01A6DB": "Enable late weapon dispatch.",
+        "01A6DE": "Store $FF locally.",
+        "01A6E0": "Allow receiver contact.",
+        "01A6E4": "Tile bias two.",
+        "01A6E8": "Priority offset two differs from the ordinary zero.",
+        "01A6EA": "Clear previous terrain contact."
+      }
+    },
+    {
+      "at": "01A70F",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Descriptor and first pose after velocity setup.",
+      "notes": {
+        "01A70F": "Set the charged half extents to eight through this descriptor.",
+        "01A714": "Use the shared bank-five tile directory.",
+        "01A71B": "Record integer Y in the rope workspace.",
+        "01A71F": "Narrow A after the word stores.",
+        "01A723": "Use group $47.",
+        "01A727": "Start charged launch selector six.",
+        "01A72B": "Process its tile request.",
+        "01A72F": "Cull and return through the weapon wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero skips all hook setup.",
+      "refs": [
+        "01A6B5",
+        "01A6B7"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority offset two.",
+      "refs": [
+        "01A6E8",
+        "01A72F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative contact box pointer.",
+      "refs": [
+        "01A70F",
+        "01A712"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Saved phase initialized to zero.",
+      "refs": [
+        "01A6D5",
+        "01A6DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Charged count incremented only on setup.",
+      "refs": [
+        "01A6D2",
+        "01A6D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC4",
+      "size": 2,
+      "meaning": "Energy returned without masking existing flags.",
+      "refs": [
+        "01A6BE",
+        "01A6C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Late scheduler gate.",
+      "refs": [
+        "01A6DB",
+        "01A6DE"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 2,
+      "meaning": "Rope workspace initialized from Y.",
+      "refs": [
+        "01A719",
+        "01A71B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A6A9",
+      "width": 2,
+      "bank": "01",
+      "target": "01A6B5",
+      "use": "01A6A6",
+      "meaning": "Setup."
+    },
+    {
+      "at": "01A6AB",
+      "width": 2,
+      "bank": "01",
+      "target": "01A733",
+      "use": "01A6A6",
+      "meaning": "Active."
+    },
+    {
+      "at": "01A6AD",
+      "width": 2,
+      "bank": "01",
+      "target": "01A86C",
+      "use": "01A6A6",
+      "meaning": "Restore and debit."
+    },
+    {
+      "at": "01A6AF",
+      "width": 2,
+      "bank": "01",
+      "target": "01A866",
+      "use": "01A6A6",
+      "meaning": "Drop request, then restore and debit."
+    },
+    {
+      "at": "01A6B1",
+      "width": 2,
+      "bank": "01",
+      "target": "01A86C",
+      "use": "01A6A6",
+      "meaning": "Restore and debit."
+    },
+    {
+      "at": "01A6B3",
+      "width": 2,
+      "bank": "01",
+      "target": "01A89C",
+      "use": "01A6A6",
+      "meaning": "Release."
+    },
+    {
+      "at": "01A6C3",
+      "width": 2,
+      "bank": "06",
+      "target": "06AF34",
+      "use": "01A6C2",
+      "meaning": "Read $0080 from the shared energy table and add directly."
+    },
+    {
+      "at": "01A710",
+      "width": 2,
+      "bank": "06",
+      "target": "06BA17",
+      "use": "01A70F",
+      "meaning": "Set the charged half extents to eight through this descriptor."
+    },
+    {
+      "at": "01A715",
+      "width": 2,
+      "bank": "05",
+      "target": "05A068",
+      "use": "01A714",
+      "meaning": "Use the shared bank-five tile directory."
+    },
+    {
+      "at": "01A6CB",
+      "width": 3,
+      "target": "00DB67",
+      "use": "01A6CA",
+      "meaning": "Release the uninitialized shot."
+    },
+    {
+      "at": "01A728",
+      "width": 3,
+      "target": "08C690",
+      "use": "01A727",
+      "meaning": "Start charged launch selector six."
+    },
+    {
+      "at": "01A72C",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "01A72B",
+      "meaning": "Process its tile request."
+    },
+    {
+      "at": "01A730",
+      "width": 3,
+      "target": "00D859",
+      "use": "01A72F",
+      "meaning": "Cull and return through the weapon wrapper."
+    }
+  ]
+}

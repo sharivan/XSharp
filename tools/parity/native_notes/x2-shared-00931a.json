@@ -1,0 +1,213 @@
+{
+  "id": "x2-shared-00931a",
+  "title": "Opening task at slot one, fixed-color rise, hold and descent",
+  "game": "X2",
+  "summary": "Entry `$00:931A` at file offset `$00131A` in the unheadered image. The final timer at $07:820C installs $931A with X=$10 via the long registration entry $00:81AC. It clears $0A5E only after registration. This task uses D=0, DBR=$06, M8/X8, incrementing three fixed-color bytes together from zero to 31. It yields before checking the first component on every step. After a label and one palette and transfer request it changes the main-screen mask and requests 31 counts at peak. The descending loop yields even after writing zero. Its final branch tail-jumps to task retirement at $8157 with A.low=0, N=0 and Z=1 on the uninterrupted path.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-078000.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/native_notes/x2-shared-009248.json",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "tools/parity/test_x2_bank00_title.py"
+  ],
+  "gaps": [
+    "Regression registers the real task, starts it through the installed word and logs the three shadows at every intercepted wait. The first wait precedes setup. Thirty-one rising steps are followed by one yield inside the transfer adapter, a 31-count hold and 31 descending steps. The uninterrupted sum is 95 scheduler counts including the initial one. The request, text and palette calls are intercepted. The list selector and the three color stores run natively.",
+    "The X2StageOpening brightness ramp represents a normal stage entrance. This earlier opening task changes the three COLDATA shadows and CGADSUB separately from INIDISP. X2NormalNmiWorkPlanner accounts for ordinary interrupt work, without determining which scheduler visits reach the display.",
+    "Only the first component controls both loops. If a competing writer changes it across a wait, the following equality test can change the iteration count. Confirm ownership and interrupt sampling before treating 95 as a video-frame duration."
+  ],
+  "blocks": [
+    {
+      "at": "07821C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Existing timer continuation, included to verify the installed task word.",
+      "notes": {
+        "07821C": "Widen A for the full bank-zero task address.",
+        "07821E": "Word $931A.",
+        "078221": "Byte index $10 selects task one.",
+        "078223": "Store the entry at $0042 and initialize $0040..41.",
+        "078227": "Restore M8.",
+        "078229": "Clear the opening handoff byte after registration."
+      }
+    },
+    {
+      "at": "00931A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Setup and synchronized rising components.",
+      "notes": {
+        "00931C": "Submit CPU-side spatial request $1D.",
+        "009320": "Yield before changing the color state.",
+        "009323": "Load $E0, but the next three STZ instructions store zero independently of A.",
+        "009325": "Clear all three COLDATA component shadows.",
+        "009330": "Select $3F in CGADSUB.",
+        "009333": "Clear CGWSEL.",
+        "009336": "Advance all components once per iteration.",
+        "00933F": "Yield after the write, including at level 31.",
+        "009342": "Reload only the first component.",
+        "009347": "Equality with $1F ends the loop."
+      }
+    },
+    {
+      "at": "009349",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Peak setup, timed hold, descent and retirement.",
+      "notes": {
+        "00934B": "Request text selector one.",
+        "00934F": "Short palette and transfer adapter with one embedded yield.",
+        "009355": "Publish main-screen mask $13.",
+        "00935A": "Hold for 31 scheduler counts.",
+        "00935D": "Decrement all three components.",
+        "009366": "Yield even for the final zero.",
+        "009369": "Test the first component directly.",
+        "00936E": "Release the current task with a tail transfer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "Slot-one header and task address installed by the long registration entry.",
+      "refs": [
+        "07821E",
+        "078221",
+        "078223"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5E",
+      "size": 1,
+      "meaning": "Cleared after slot registration.",
+      "refs": [
+        "078229"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB shadows initialized to zero and $3F.",
+      "refs": [
+        "009330",
+        "009333"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed-color components, published later with distinct component masks. Only the first controls iteration.",
+      "refs": [
+        "009325",
+        "009328",
+        "00932B",
+        "009336",
+        "009339",
+        "00933C",
+        "009342",
+        "00935D",
+        "009360",
+        "009363",
+        "009369"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "TM shadow, changed to $13 just before the long hold.",
+      "refs": [
+        "009355"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07821F",
+      "width": 2,
+      "bank": "00",
+      "target": "00931A",
+      "use": "07821E",
+      "meaning": "Bank-zero task entry published by $00:81AC."
+    },
+    {
+      "at": "078224",
+      "width": 3,
+      "target": "0081AC",
+      "use": "078223",
+      "meaning": "Store the entry at $0042 and initialize $0040..41."
+    },
+    {
+      "at": "00931D",
+      "width": 3,
+      "target": "00851E",
+      "use": "00931C",
+      "meaning": "Submit CPU-side spatial request $1D."
+    },
+    {
+      "at": "009321",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009320",
+      "meaning": "Yield before changing the color state."
+    },
+    {
+      "at": "009340",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00933F",
+      "meaning": "Yield after the write, including at level 31."
+    },
+    {
+      "at": "00934C",
+      "width": 3,
+      "target": "008665",
+      "use": "00934B",
+      "meaning": "Request text selector one."
+    },
+    {
+      "at": "009350",
+      "width": 3,
+      "target": "009251",
+      "use": "00934F",
+      "meaning": "Short palette and transfer adapter with one embedded yield."
+    },
+    {
+      "at": "00935B",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "00935A",
+      "meaning": "Hold for 31 scheduler counts."
+    },
+    {
+      "at": "009367",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009366",
+      "meaning": "Yield even for the final zero."
+    },
+    {
+      "at": "00936F",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "00936E",
+      "meaning": "Release the current task with a tail transfer."
+    }
+  ]
+}

@@ -1,0 +1,5131 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "path": {
+    "table": {
+      "address": "06:E28E",
+      "fileOffset": "03628E"
+    },
+    "width": 5,
+    "slot": "0D18",
+    "stage": "1FAE",
+    "admit": {
+      "address": "00:DF43",
+      "fileOffset": "005F43"
+    },
+    "scan": {
+      "address": "00:DCC0",
+      "fileOffset": "005CC0"
+    },
+    "initializer": {
+      "address": "02:E15C",
+      "fileOffset": "01615C"
+    },
+    "reads": [
+      {
+        "pc": "02:E17F",
+        "field": 2
+      },
+      {
+        "pc": "02:E184",
+        "field": 3
+      },
+      {
+        "pc": "02:E189",
+        "field": 4
+      },
+      {
+        "pc": "02:E18E",
+        "field": 0
+      },
+      {
+        "pc": "02:E193",
+        "field": 1
+      }
+    ],
+    "metadata": [
+      "02:E19B",
+      "02:E1A1"
+    ],
+    "stopBefore": "02:E1AB",
+    "explicit": {
+      "address": "02:E158",
+      "fileOffset": "016158"
+    },
+    "restore": {
+      "address": "02:DEA3",
+      "fileOffset": "015EA3"
+    }
+  },
+  "counts": {
+    "subtypeZero": {
+      "00:8410": 10,
+      "initialized": 66,
+      "returned": 34
+    },
+    "placements": {
+      "00:8410": 12,
+      "initialized": 506,
+      "returned": 41
+    },
+    "distinctHeaders": 65,
+    "fromPlacement": 57,
+    "placementMatches": 501,
+    "placementSetPairs": 993,
+    "headerBytes": 325,
+    "placementBytes": 285
+  },
+  "unmatched": [
+    {
+      "stage": "05",
+      "actor": "3A",
+      "events": [
+        143
+      ],
+      "key": "00",
+      "source": {
+        "address": "3C:E484",
+        "fileOffset": "1E6484"
+      },
+      "visits": [
+        {
+          "+01": "02",
+          "+02": "00",
+          "+11": "69",
+          "+12": "0C",
+          "+18": "59",
+          "+26": "01",
+          "+27": "05",
+          "+28": "03"
+        }
+      ],
+      "submissionReturn": "02:D68E"
+    },
+    {
+      "stage": "06",
+      "actor": "2A",
+      "events": [
+        108
+      ],
+      "key": "47",
+      "source": {
+        "address": "3C:E7F0",
+        "fileOffset": "1E67F0"
+      },
+      "visits": [
+        {
+          "+01": "02",
+          "+02": "00",
+          "+11": "79",
+          "+12": "0C",
+          "+18": "59",
+          "+26": "01",
+          "+27": "10",
+          "+28": "02"
+        }
+      ],
+      "submissionReturn": "02:D68E"
+    },
+    {
+      "stage": "06",
+      "actor": "3C",
+      "events": [
+        14
+      ],
+      "key": "62",
+      "source": {
+        "address": "3C:E529",
+        "fileOffset": "1E6529"
+      },
+      "visits": [
+        {
+          "+01": "02",
+          "+02": "00",
+          "+11": "69",
+          "+12": "0C",
+          "+18": "59",
+          "+26": "01",
+          "+27": "05",
+          "+28": "08"
+        }
+      ],
+      "submissionReturn": "02:D68E"
+    },
+    {
+      "stage": "09",
+      "actor": "40",
+      "events": [
+        38
+      ],
+      "key": "BF",
+      "source": {
+        "address": "3C:F0E9",
+        "fileOffset": "1E70E9"
+      },
+      "visits": [
+        {
+          "+01": "02",
+          "+02": "00",
+          "+11": "69",
+          "+12": "0C",
+          "+18": "59",
+          "+26": "01",
+          "+27": "05",
+          "+28": "00"
+        }
+      ],
+      "submissionReturn": "02:D68E"
+    },
+    {
+      "stage": "0A",
+      "actor": "5A",
+      "events": [
+        128
+      ],
+      "key": "AB",
+      "source": {
+        "address": "3C:F5B6",
+        "fileOffset": "1E75B6"
+      },
+      "visits": [
+        {
+          "+01": "00",
+          "+02": "02",
+          "+11": "69",
+          "+12": "00",
+          "+18": "59",
+          "+26": "01",
+          "+27": "20",
+          "+28": "1B"
+        },
+        {
+          "+01": "00",
+          "+02": "04",
+          "+11": "09",
+          "+12": "0C",
+          "+18": "00",
+          "+26": "06",
+          "+27": "00",
+          "+28": "1B"
+        }
+      ],
+      "submissionReturn": "02:D68E"
+    }
+  ],
+  "overrides": [
+    {
+      "stage": "01",
+      "actor": "4B",
+      "events": [
+        108,
+        110,
+        112
+      ],
+      "header": "13"
+    }
+  ],
+  "disjoint": [
+    {
+      "stage": "01",
+      "actor": "4C",
+      "events": [
+        61
+      ],
+      "initializerKey": "49",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "01",
+      "actor": "4D",
+      "events": [
+        35
+      ],
+      "initializerKey": "88",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "02",
+      "actor": "4D",
+      "events": [
+        109
+      ],
+      "initializerKey": "88",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "03",
+      "actor": "4D",
+      "events": [
+        129
+      ],
+      "initializerKey": "88",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "04",
+      "actor": "4D",
+      "events": [
+        97
+      ],
+      "initializerKey": "88",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "08",
+      "actor": "4D",
+      "events": [
+        58
+      ],
+      "initializerKey": "88",
+      "restoreKey": "02"
+    },
+    {
+      "stage": "0A",
+      "actor": "51",
+      "events": [
+        45
+      ],
+      "initializerKey": "65",
+      "restoreKey": "28"
+    }
+  ],
+  "examples": {
+    "explicit": [
+      {
+        "event": 107,
+        "source": {
+          "address": "3C:D483",
+          "fileOffset": "1E5483"
+        },
+        "subtype": "80",
+        "stopBefore": "00:DCCF",
+        "shared": "00"
+      },
+      {
+        "event": 108,
+        "source": {
+          "address": "3C:D48B",
+          "fileOffset": "1E548B"
+        },
+        "subtype": "01",
+        "stopBefore": "05:C3AD",
+        "shared": "FF",
+        "fields": {
+          "+12": "06",
+          "+26": "08",
+          "+27": "08",
+          "+28": "0F",
+          "+30": "00",
+          "+31": "AB"
+        }
+      },
+      {
+        "event": 110,
+        "source": {
+          "address": "3C:D49B",
+          "fileOffset": "1E549B"
+        },
+        "subtype": "02",
+        "stopBefore": "05:C3AD",
+        "shared": "FF",
+        "fields": {
+          "+12": "06",
+          "+26": "08",
+          "+27": "08",
+          "+28": "0F",
+          "+30": "00",
+          "+31": "AB"
+        }
+      },
+      {
+        "event": 112,
+        "source": {
+          "address": "3C:D4AB",
+          "fileOffset": "1E54AB"
+        },
+        "subtype": "04",
+        "stopBefore": "05:C3AD",
+        "shared": "FF",
+        "fields": {
+          "+12": "06",
+          "+26": "08",
+          "+27": "08",
+          "+28": "0F",
+          "+30": "00",
+          "+31": "AB"
+        }
+      }
+    ]
+  },
+  "headers": {
+    "03": {
+      "address": "06:E298",
+      "fileOffset": "036298",
+      "assembly": "1C",
+      "key": "1A",
+      "contact": 2,
+      "health": 9,
+      "damageTable": "06"
+    },
+    "05": {
+      "address": "06:E2A2",
+      "fileOffset": "0362A2",
+      "assembly": "02",
+      "key": "00",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "00"
+    },
+    "06": {
+      "address": "06:E2A7",
+      "fileOffset": "0362A7",
+      "assembly": "09",
+      "key": "05",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "08": {
+      "address": "06:E2B1",
+      "fileOffset": "0362B1",
+      "assembly": "04",
+      "key": "02",
+      "contact": 2,
+      "health": 9,
+      "damageTable": "03"
+    },
+    "09": {
+      "address": "06:E2B6",
+      "fileOffset": "0362B6",
+      "assembly": "0A",
+      "key": "06",
+      "contact": 1,
+      "health": 63,
+      "damageTable": "02"
+    },
+    "0A": {
+      "address": "06:E2BB",
+      "fileOffset": "0362BB",
+      "assembly": "14",
+      "key": "07",
+      "contact": 2,
+      "health": 18,
+      "damageTable": "02"
+    },
+    "0B": {
+      "address": "06:E2C0",
+      "fileOffset": "0362C0",
+      "assembly": "1F",
+      "key": "08",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "05"
+    },
+    "0C": {
+      "address": "06:E2C5",
+      "fileOffset": "0362C5",
+      "assembly": "15",
+      "key": "03",
+      "contact": 4,
+      "health": 18,
+      "damageTable": "02"
+    },
+    "0D": {
+      "address": "06:E2CA",
+      "fileOffset": "0362CA",
+      "assembly": "16",
+      "key": "04",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "0E": {
+      "address": "06:E2CF",
+      "fileOffset": "0362CF",
+      "assembly": "24",
+      "key": "16",
+      "contact": 2,
+      "health": 12,
+      "damageTable": "05"
+    },
+    "0F": {
+      "address": "06:E2D4",
+      "fileOffset": "0362D4",
+      "assembly": "2C",
+      "key": "2B",
+      "contact": 0,
+      "health": 5,
+      "damageTable": "0D"
+    },
+    "11": {
+      "address": "06:E2DE",
+      "fileOffset": "0362DE",
+      "assembly": "20",
+      "key": "11",
+      "contact": 2,
+      "health": 12,
+      "damageTable": "02"
+    },
+    "12": {
+      "address": "06:E2E3",
+      "fileOffset": "0362E3",
+      "assembly": "2F",
+      "key": "2E",
+      "contact": 0,
+      "health": 10,
+      "damageTable": "0E"
+    },
+    "13": {
+      "address": "06:E2E8",
+      "fileOffset": "0362E8",
+      "assembly": "2C",
+      "key": "2B",
+      "contact": 0,
+      "health": 10,
+      "damageTable": "0E"
+    },
+    "14": {
+      "address": "06:E2ED",
+      "fileOffset": "0362ED",
+      "assembly": "26",
+      "key": "1E",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "16": {
+      "address": "06:E2F7",
+      "fileOffset": "0362F7",
+      "assembly": "2B",
+      "key": "29",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "04"
+    },
+    "17": {
+      "address": "06:E2FC",
+      "fileOffset": "0362FC",
+      "assembly": "27",
+      "key": "1F",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "18": {
+      "address": "06:E301",
+      "fileOffset": "036301",
+      "assembly": "2A",
+      "key": "28",
+      "contact": 4,
+      "health": 12,
+      "damageTable": "04"
+    },
+    "19": {
+      "address": "06:E306",
+      "fileOffset": "036306",
+      "assembly": "02",
+      "key": "00",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "00"
+    },
+    "1A": {
+      "address": "06:E30B",
+      "fileOffset": "03630B",
+      "assembly": "02",
+      "key": "00",
+      "contact": 1,
+      "health": 15,
+      "damageTable": "0C"
+    },
+    "1B": {
+      "address": "06:E310",
+      "fileOffset": "036310",
+      "assembly": "32",
+      "key": "31",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "0C"
+    },
+    "1C": {
+      "address": "06:E315",
+      "fileOffset": "036315",
+      "assembly": "31",
+      "key": "30",
+      "contact": 2,
+      "health": 9,
+      "damageTable": "03"
+    },
+    "1D": {
+      "address": "06:E31A",
+      "fileOffset": "03631A",
+      "assembly": "29",
+      "key": "21",
+      "contact": 4,
+      "health": 18,
+      "damageTable": "04"
+    },
+    "1E": {
+      "address": "06:E31F",
+      "fileOffset": "03631F",
+      "assembly": "28",
+      "key": "20",
+      "contact": 8,
+      "health": 30,
+      "damageTable": "02"
+    },
+    "1F": {
+      "address": "06:E324",
+      "fileOffset": "036324",
+      "assembly": "47",
+      "key": "4A",
+      "contact": 6,
+      "health": 18,
+      "damageTable": "09"
+    },
+    "20": {
+      "address": "06:E329",
+      "fileOffset": "036329",
+      "assembly": "42",
+      "key": "45",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "00"
+    },
+    "21": {
+      "address": "06:E32E",
+      "fileOffset": "03632E",
+      "assembly": "44",
+      "key": "47",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "00"
+    },
+    "22": {
+      "address": "06:E333",
+      "fileOffset": "036333",
+      "assembly": "48",
+      "key": "4B",
+      "contact": 8,
+      "health": 30,
+      "damageTable": "04"
+    },
+    "23": {
+      "address": "06:E338",
+      "fileOffset": "036338",
+      "assembly": "21",
+      "key": "12",
+      "contact": 3,
+      "health": 9,
+      "damageTable": "02"
+    },
+    "25": {
+      "address": "06:E342",
+      "fileOffset": "036342",
+      "assembly": "40",
+      "key": "3D",
+      "contact": 1,
+      "health": 1,
+      "damageTable": "00"
+    },
+    "26": {
+      "address": "06:E347",
+      "fileOffset": "036347",
+      "assembly": "41",
+      "key": "3F",
+      "contact": 1,
+      "health": 1,
+      "damageTable": "00"
+    },
+    "28": {
+      "address": "06:E351",
+      "fileOffset": "036351",
+      "assembly": "59",
+      "key": "50",
+      "contact": 3,
+      "health": 15,
+      "damageTable": "02"
+    },
+    "29": {
+      "address": "06:E356",
+      "fileOffset": "036356",
+      "assembly": "5A",
+      "key": "57",
+      "contact": 2,
+      "health": 10,
+      "damageTable": "02"
+    },
+    "2A": {
+      "address": "06:E35B",
+      "fileOffset": "03635B",
+      "assembly": "35",
+      "key": "47",
+      "contact": 1,
+      "health": 15,
+      "damageTable": "02"
+    },
+    "2B": {
+      "address": "06:E360",
+      "fileOffset": "036360",
+      "assembly": "58",
+      "key": "4F",
+      "contact": 3,
+      "health": 15,
+      "damageTable": "02"
+    },
+    "2C": {
+      "address": "06:E365",
+      "fileOffset": "036365",
+      "assembly": "67",
+      "key": "5E",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "0E"
+    },
+    "2D": {
+      "address": "06:E36A",
+      "fileOffset": "03636A",
+      "assembly": "66",
+      "key": "5D",
+      "contact": 3,
+      "health": 31,
+      "damageTable": "02"
+    },
+    "2E": {
+      "address": "06:E36F",
+      "fileOffset": "03636F",
+      "assembly": "37",
+      "key": "32",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "2F": {
+      "address": "06:E374",
+      "fileOffset": "036374",
+      "assembly": "3F",
+      "key": "3C",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "31": {
+      "address": "06:E37E",
+      "fileOffset": "03637E",
+      "assembly": "72",
+      "key": "62",
+      "contact": 1,
+      "health": 1,
+      "damageTable": "00"
+    },
+    "32": {
+      "address": "06:E383",
+      "fileOffset": "036383",
+      "assembly": "80",
+      "key": "A8",
+      "contact": 2,
+      "health": 5,
+      "damageTable": "0E"
+    },
+    "33": {
+      "address": "06:E388",
+      "fileOffset": "036388",
+      "assembly": "84",
+      "key": "AC",
+      "contact": 4,
+      "health": 32,
+      "damageTable": "02"
+    },
+    "34": {
+      "address": "06:E38D",
+      "fileOffset": "03638D",
+      "assembly": "84",
+      "key": "AC",
+      "contact": 4,
+      "health": 5,
+      "damageTable": "08"
+    },
+    "35": {
+      "address": "06:E392",
+      "fileOffset": "036392",
+      "assembly": "91",
+      "key": "8A",
+      "contact": 4,
+      "health": 12,
+      "damageTable": "02"
+    },
+    "36": {
+      "address": "06:E397",
+      "fileOffset": "036397",
+      "assembly": "9A",
+      "key": "C0",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "0E"
+    },
+    "37": {
+      "address": "06:E39C",
+      "fileOffset": "03639C",
+      "assembly": "73",
+      "key": "70",
+      "contact": 1,
+      "health": 1,
+      "damageTable": "11"
+    },
+    "38": {
+      "address": "06:E3A1",
+      "fileOffset": "0363A1",
+      "assembly": "98",
+      "key": "BE",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "0E"
+    },
+    "39": {
+      "address": "06:E3A6",
+      "fileOffset": "0363A6",
+      "assembly": "97",
+      "key": "BD",
+      "contact": 1,
+      "health": 1,
+      "damageTable": "03"
+    },
+    "3A": {
+      "address": "06:E3AB",
+      "fileOffset": "0363AB",
+      "assembly": "00",
+      "key": "00",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "3C": {
+      "address": "06:E3B5",
+      "fileOffset": "0363B5",
+      "assembly": "61",
+      "key": "62",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "08"
+    },
+    "3D": {
+      "address": "06:E3BA",
+      "fileOffset": "0363BA",
+      "assembly": "9B",
+      "key": "C6",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "0C"
+    },
+    "3E": {
+      "address": "06:E3BF",
+      "fileOffset": "0363BF",
+      "assembly": "B9",
+      "key": "D8",
+      "contact": 1,
+      "health": 32,
+      "damageTable": "02"
+    },
+    "3F": {
+      "address": "06:E3C4",
+      "fileOffset": "0363C4",
+      "assembly": "01",
+      "key": "09",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "02"
+    },
+    "40": {
+      "address": "06:E3C9",
+      "fileOffset": "0363C9",
+      "assembly": "99",
+      "key": "BF",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "00"
+    },
+    "48": {
+      "address": "06:E3F1",
+      "fileOffset": "0363F1",
+      "assembly": "94",
+      "key": "9A",
+      "contact": 6,
+      "health": 32,
+      "damageTable": "1E"
+    },
+    "49": {
+      "address": "06:E3F6",
+      "fileOffset": "0363F6",
+      "assembly": "22",
+      "key": "33",
+      "contact": 2,
+      "health": 32,
+      "damageTable": "1C"
+    },
+    "4C": {
+      "address": "06:E405",
+      "fileOffset": "036405",
+      "assembly": "46",
+      "key": "49",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "02"
+    },
+    "4D": {
+      "address": "06:E40A",
+      "fileOffset": "03640A",
+      "assembly": "88",
+      "key": "88",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "51": {
+      "address": "06:E41E",
+      "fileOffset": "03641E",
+      "assembly": "86",
+      "key": "65",
+      "contact": 8,
+      "health": 32,
+      "damageTable": "02"
+    },
+    "5A": {
+      "address": "06:E44B",
+      "fileOffset": "03644B",
+      "assembly": "85",
+      "key": "AB",
+      "contact": 1,
+      "health": 32,
+      "damageTable": "1B"
+    },
+    "5C": {
+      "address": "06:E455",
+      "fileOffset": "036455",
+      "assembly": "89",
+      "key": "89",
+      "contact": 1,
+      "health": 5,
+      "damageTable": "03"
+    },
+    "5E": {
+      "address": "06:E45F",
+      "fileOffset": "03645F",
+      "assembly": "B1",
+      "key": "CE",
+      "contact": 8,
+      "health": 32,
+      "damageTable": "1F"
+    },
+    "62": {
+      "address": "06:E473",
+      "fileOffset": "036473",
+      "assembly": "8C",
+      "key": "72",
+      "contact": 2,
+      "health": 32,
+      "damageTable": "03"
+    },
+    "63": {
+      "address": "06:E478",
+      "fileOffset": "036478",
+      "assembly": "9C",
+      "key": "C7",
+      "contact": 6,
+      "health": 32,
+      "damageTable": "1D"
+    },
+    "65": {
+      "address": "06:E482",
+      "fileOffset": "036482",
+      "assembly": "30",
+      "key": "2F",
+      "contact": 1,
+      "health": 64,
+      "damageTable": "02"
+    }
+  },
+  "actors": {
+    "00": {
+      "pointer": "00:FA2F",
+      "bridge": "00:FB0B",
+      "target": null,
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": []
+    },
+    "01": {
+      "pointer": "00:FA31",
+      "bridge": "00:FB0C",
+      "target": "02:E10E",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E28E"
+    },
+    "02": {
+      "pointer": "00:FA33",
+      "bridge": "00:FB11",
+      "target": "07:84EB",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            5
+          ],
+          "returned": true
+        },
+        {
+          "stage": "02",
+          "events": [
+            68,
+            93,
+            100
+          ],
+          "returned": true
+        },
+        {
+          "stage": "04",
+          "events": [
+            81
+          ],
+          "returned": true
+        },
+        {
+          "stage": "07",
+          "events": [
+            20
+          ],
+          "returned": true
+        },
+        {
+          "stage": "0D",
+          "events": [
+            1,
+            21
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E293"
+    },
+    "03": {
+      "pointer": "00:FA35",
+      "bridge": "00:FB16",
+      "target": "07:8580",
+      "subtypeZero": {
+        "header": "03",
+        "call": "07:8592",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "03",
+          "events": [
+            49,
+            53,
+            54
+          ],
+          "header": "03",
+          "call": "07:8592",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E298",
+      "restore": {
+        "address": "06:E299",
+        "fileOffset": "036299",
+        "key": "1A"
+      }
+    },
+    "04": {
+      "pointer": "00:FA37",
+      "bridge": "00:FB1B",
+      "target": "07:979F",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E29D"
+    },
+    "05": {
+      "pointer": "00:FA39",
+      "bridge": "00:FB20",
+      "target": "07:97CA",
+      "subtypeZero": {
+        "header": "05",
+        "call": "07:97DD",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            8
+          ],
+          "header": "05",
+          "call": "07:97DD",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2A2",
+      "restore": {
+        "address": "06:E2A3",
+        "fileOffset": "0362A3",
+        "key": "00"
+      }
+    },
+    "06": {
+      "pointer": "00:FA3B",
+      "bridge": "00:FB25",
+      "target": "07:995D",
+      "subtypeZero": {
+        "header": "06",
+        "call": "07:9971",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            41,
+            45
+          ],
+          "header": "06",
+          "call": "07:9971",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ]
+        },
+        {
+          "stage": "03",
+          "events": [
+            44,
+            46,
+            48,
+            50,
+            51,
+            57
+          ],
+          "header": "06",
+          "call": "07:9971",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            18,
+            19,
+            20,
+            24
+          ],
+          "header": "06",
+          "call": "07:9971",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            63,
+            64
+          ],
+          "header": "06",
+          "call": "07:9971",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2A7",
+      "restore": {
+        "address": "06:E2A8",
+        "fileOffset": "0362A8",
+        "key": "05"
+      }
+    },
+    "07": {
+      "pointer": "00:FA3D",
+      "bridge": "00:FB2A",
+      "target": "07:9D66",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E2AC"
+    },
+    "08": {
+      "pointer": "00:FA3F",
+      "bridge": "00:FB2F",
+      "target": "07:879F",
+      "subtypeZero": {
+        "header": "08",
+        "call": "07:87B0",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            9,
+            11,
+            13,
+            25,
+            27,
+            28,
+            29
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "01"
+          ]
+        },
+        {
+          "stage": "01",
+          "events": [
+            4,
+            5,
+            20,
+            22,
+            23,
+            26,
+            27,
+            30,
+            33,
+            57,
+            63,
+            70,
+            96,
+            103,
+            104
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "05",
+            "0B"
+          ]
+        },
+        {
+          "stage": "02",
+          "events": [
+            22,
+            24,
+            25,
+            26,
+            29,
+            36,
+            58
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "04"
+          ]
+        },
+        {
+          "stage": "03",
+          "events": [
+            11,
+            13,
+            23,
+            24,
+            26,
+            45,
+            47,
+            52,
+            62,
+            93,
+            98,
+            101,
+            106,
+            114
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "05",
+            "08",
+            "0B"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            11,
+            12,
+            23,
+            26,
+            28,
+            29,
+            30
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            34,
+            35,
+            42
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "09",
+          "events": [
+            1,
+            2
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            12,
+            16
+          ],
+          "header": "08",
+          "call": "07:87B0",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2B1",
+      "restore": {
+        "address": "06:E2B2",
+        "fileOffset": "0362B2",
+        "key": "02"
+      }
+    },
+    "09": {
+      "pointer": "00:FA41",
+      "bridge": "00:FB34",
+      "target": "05:B7AC",
+      "subtypeZero": {
+        "header": "09",
+        "call": "05:B7BE",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0B",
+          "events": [
+            61,
+            62,
+            63,
+            75,
+            76
+          ],
+          "header": "09",
+          "call": "05:B7BE",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            59,
+            60,
+            61,
+            72,
+            73
+          ],
+          "header": "09",
+          "call": "05:B7BE",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2B6",
+      "restore": {
+        "address": "06:E2B7",
+        "fileOffset": "0362B7",
+        "key": "06"
+      }
+    },
+    "0A": {
+      "pointer": "00:FA43",
+      "bridge": "00:FB39",
+      "target": "07:9EB6",
+      "subtypeZero": {
+        "header": "0A",
+        "call": "07:9ED0",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2BB"
+    },
+    "0B": {
+      "pointer": "00:FA45",
+      "bridge": "00:FB3E",
+      "target": "07:A2A3",
+      "subtypeZero": {
+        "header": "0B",
+        "call": "07:A2B7",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            15,
+            23,
+            26
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "01"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            106,
+            111
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "09"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            4,
+            5,
+            66,
+            67,
+            68,
+            69,
+            119
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "09"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            17,
+            31,
+            32
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            5,
+            27,
+            56,
+            57,
+            64,
+            65,
+            68,
+            69,
+            77,
+            78,
+            85,
+            86,
+            92
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "04",
+            "06",
+            "09"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            5,
+            8
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "0C",
+          "events": [
+            2
+          ],
+          "header": "0B",
+          "call": "07:A2B7",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2C0",
+      "restore": {
+        "address": "06:E2C1",
+        "fileOffset": "0362C1",
+        "key": "08"
+      }
+    },
+    "0C": {
+      "pointer": "00:FA47",
+      "bridge": "00:FB43",
+      "target": "07:A5B3",
+      "subtypeZero": {
+        "header": "0C",
+        "call": "07:A5C9",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            61,
+            69,
+            105,
+            119,
+            124
+          ],
+          "header": "0C",
+          "call": "07:A5C9",
+          "entry": "02:E15C",
+          "sets": [
+            "01",
+            "06",
+            "0A"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2C5",
+      "restore": {
+        "address": "06:E2C6",
+        "fileOffset": "0362C6",
+        "key": "03"
+      }
+    },
+    "0D": {
+      "pointer": "00:FA49",
+      "bridge": "00:FB48",
+      "target": "07:A90A",
+      "subtypeZero": {
+        "header": "0D",
+        "call": "07:A91E",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            52,
+            59,
+            60,
+            62,
+            66,
+            68
+          ],
+          "header": "0D",
+          "call": "07:A91E",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        },
+        {
+          "stage": "02",
+          "events": [
+            3,
+            4,
+            5,
+            6,
+            15,
+            17,
+            19,
+            20,
+            76,
+            79,
+            80,
+            86
+          ],
+          "header": "0D",
+          "call": "07:A91E",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "05"
+          ]
+        },
+        {
+          "stage": "06",
+          "events": [
+            5,
+            8,
+            9,
+            10,
+            11,
+            16,
+            17,
+            19,
+            86,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            96,
+            98
+          ],
+          "header": "0D",
+          "call": "07:A91E",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "01",
+            "07"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            50,
+            56,
+            60,
+            64,
+            65,
+            66,
+            67,
+            72,
+            73
+          ],
+          "header": "0D",
+          "call": "07:A91E",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            62,
+            63,
+            64,
+            65,
+            70,
+            71
+          ],
+          "header": "0D",
+          "call": "07:A91E",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2CA",
+      "restore": {
+        "address": "06:E2CB",
+        "fileOffset": "0362CB",
+        "key": "04"
+      }
+    },
+    "0E": {
+      "pointer": "00:FA4B",
+      "bridge": "00:FB4D",
+      "target": "07:ACC1",
+      "subtypeZero": {
+        "header": "0E",
+        "call": "07:ACD3",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "03",
+          "events": [
+            113
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "0B"
+          ]
+        },
+        {
+          "stage": "06",
+          "events": [
+            58,
+            68,
+            109,
+            113
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "06",
+            "09"
+          ]
+        },
+        {
+          "stage": "07",
+          "events": [
+            42,
+            44,
+            111,
+            112,
+            118
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "04",
+            "0A"
+          ]
+        },
+        {
+          "stage": "09",
+          "events": [
+            3,
+            8,
+            10,
+            42,
+            45
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "03"
+          ]
+        },
+        {
+          "stage": "0C",
+          "events": [
+            0,
+            1,
+            8,
+            9
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            5,
+            7,
+            14,
+            15,
+            46,
+            48,
+            57
+          ],
+          "header": "0E",
+          "call": "07:ACD3",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2CF",
+      "restore": {
+        "address": "06:E2D0",
+        "fileOffset": "0362D0",
+        "key": "16"
+      }
+    },
+    "0F": {
+      "pointer": "00:FA4D",
+      "bridge": "00:FB52",
+      "target": "07:B030",
+      "subtypeZero": {
+        "header": "0F",
+        "call": "07:B046",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            76
+          ],
+          "header": "0F",
+          "call": "07:B046",
+          "entry": "02:E15C",
+          "sets": [
+            "07",
+            "0B"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2D4",
+      "restore": {
+        "address": "06:E2D5",
+        "fileOffset": "0362D5",
+        "key": "2B"
+      }
+    },
+    "10": {
+      "pointer": "00:FA4F",
+      "bridge": "00:FB57",
+      "target": "07:B440",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E2D9"
+    },
+    "11": {
+      "pointer": "00:FA51",
+      "bridge": "00:FB5C",
+      "target": "07:B68F",
+      "subtypeZero": {
+        "header": "11",
+        "call": "07:B6A1",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            3,
+            12,
+            20,
+            42,
+            49,
+            52,
+            62,
+            65,
+            72,
+            76,
+            83,
+            85,
+            93,
+            99,
+            124,
+            126,
+            128,
+            129,
+            136
+          ],
+          "header": "11",
+          "call": "07:B6A1",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "05",
+            "06",
+            "09"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2DE",
+      "restore": {
+        "address": "06:E2DF",
+        "fileOffset": "0362DF",
+        "key": "11"
+      }
+    },
+    "12": {
+      "pointer": "00:FA53",
+      "bridge": "00:FB61",
+      "target": "07:B9C5",
+      "subtypeZero": {
+        "header": "12",
+        "call": "07:B9DA",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2E3"
+    },
+    "13": {
+      "pointer": "00:FA55",
+      "bridge": "00:FB66",
+      "target": "07:B9C5",
+      "subtypeZero": {
+        "header": "13",
+        "call": "07:B9DA",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2E8"
+    },
+    "14": {
+      "pointer": "00:FA57",
+      "bridge": "00:FB6B",
+      "target": "07:BB2A",
+      "subtypeZero": {
+        "header": "14",
+        "call": "07:BB3B",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2ED"
+    },
+    "15": {
+      "pointer": "00:FA59",
+      "bridge": "00:FB70",
+      "target": "07:BC3A",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2F2"
+    },
+    "16": {
+      "pointer": "00:FA5B",
+      "bridge": "00:FB75",
+      "target": "07:C064",
+      "subtypeZero": {
+        "header": "16",
+        "call": "07:C076",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            9,
+            11
+          ],
+          "header": "16",
+          "call": "07:C076",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            66,
+            67,
+            69,
+            72,
+            81,
+            88
+          ],
+          "header": "16",
+          "call": "07:C076",
+          "entry": "02:E15C",
+          "sets": [
+            "04",
+            "07"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            3,
+            8
+          ],
+          "header": "16",
+          "call": "07:C076",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            7,
+            13
+          ],
+          "header": "16",
+          "call": "07:C076",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E2F7",
+      "restore": {
+        "address": "06:E2F8",
+        "fileOffset": "0362F8",
+        "key": "29"
+      }
+    },
+    "17": {
+      "pointer": "00:FA5D",
+      "bridge": "00:FB7A",
+      "target": "07:C2FC",
+      "subtypeZero": {
+        "header": "17",
+        "call": "07:C30D",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E2FC"
+    },
+    "18": {
+      "pointer": "00:FA5F",
+      "bridge": "00:FB7F",
+      "target": "07:C43F",
+      "subtypeZero": {
+        "header": "18",
+        "call": "07:C451",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            43,
+            46,
+            53
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ]
+        },
+        {
+          "stage": "01",
+          "events": [
+            6,
+            11,
+            12,
+            105,
+            106,
+            109,
+            111,
+            113
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "0B"
+          ]
+        },
+        {
+          "stage": "03",
+          "events": [
+            2,
+            9,
+            10,
+            12,
+            14,
+            25,
+            66,
+            69,
+            78,
+            103,
+            104,
+            105
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "06",
+            "09"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            112,
+            113,
+            114,
+            115
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "09"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            8,
+            13,
+            27,
+            33,
+            41,
+            56,
+            57,
+            103,
+            112
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "0A"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            4,
+            11,
+            12,
+            13,
+            16,
+            19,
+            22,
+            25,
+            31
+          ],
+          "header": "18",
+          "call": "07:C451",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "01"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E301",
+      "restore": {
+        "address": "06:E302",
+        "fileOffset": "036302",
+        "key": "28"
+      }
+    },
+    "19": {
+      "pointer": "00:FA61",
+      "bridge": "00:FB84",
+      "target": "07:97CA",
+      "subtypeZero": {
+        "header": "19",
+        "call": "07:97DD",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "03",
+          "events": [
+            70
+          ],
+          "header": "19",
+          "call": "07:97DD",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E306",
+      "restore": {
+        "address": "06:E307",
+        "fileOffset": "036307",
+        "key": "00"
+      }
+    },
+    "1A": {
+      "pointer": "00:FA63",
+      "bridge": "00:FB89",
+      "target": "07:B9C5",
+      "subtypeZero": {
+        "header": "1A",
+        "call": "07:B9DA",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E30B"
+    },
+    "1B": {
+      "pointer": "00:FA65",
+      "bridge": "00:FB8E",
+      "target": "07:C777",
+      "subtypeZero": {
+        "header": "1B",
+        "call": "07:C789",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            55,
+            56,
+            57,
+            69,
+            70
+          ],
+          "header": "1B",
+          "call": "07:C789",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            87,
+            89,
+            90
+          ],
+          "header": "1B",
+          "call": "07:C789",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E310",
+      "restore": {
+        "address": "06:E311",
+        "fileOffset": "036311",
+        "key": "31"
+      }
+    },
+    "1C": {
+      "pointer": "00:FA67",
+      "bridge": "00:FB93",
+      "target": "07:CB66",
+      "subtypeZero": {
+        "header": "1C",
+        "call": "07:CB77",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "04",
+          "events": [
+            60,
+            63,
+            67,
+            68,
+            69,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            82,
+            83
+          ],
+          "header": "1C",
+          "call": "07:CB77",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            36
+          ],
+          "header": "1C",
+          "call": "07:CB77",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E315",
+      "restore": {
+        "address": "06:E316",
+        "fileOffset": "036316",
+        "key": "30"
+      }
+    },
+    "1D": {
+      "pointer": "00:FA69",
+      "bridge": "00:FB98",
+      "target": "07:D011",
+      "subtypeZero": {
+        "header": "1D",
+        "call": "07:D023",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "08",
+          "events": [
+            20,
+            24,
+            27
+          ],
+          "header": "1D",
+          "call": "07:D023",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E31A",
+      "restore": {
+        "address": "06:E31B",
+        "fileOffset": "03631B",
+        "key": "21"
+      }
+    },
+    "1E": {
+      "pointer": "00:FA6B",
+      "bridge": "00:FB9D",
+      "target": "07:D41D",
+      "subtypeZero": {
+        "header": "1E",
+        "call": "07:D42F",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "04",
+          "events": [
+            2,
+            3
+          ],
+          "header": "1E",
+          "call": "07:D42F",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            4,
+            6,
+            14,
+            15,
+            49,
+            54
+          ],
+          "header": "1E",
+          "call": "07:D42F",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E31F",
+      "restore": {
+        "address": "06:E320",
+        "fileOffset": "036320",
+        "key": "20"
+      }
+    },
+    "1F": {
+      "pointer": "00:FA6D",
+      "bridge": "00:FBA2",
+      "target": "07:D82C",
+      "subtypeZero": {
+        "header": "1F",
+        "call": "07:D83E",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "08",
+          "events": [
+            1,
+            2,
+            3,
+            14,
+            16,
+            18,
+            22,
+            26,
+            96
+          ],
+          "header": "1F",
+          "call": "07:D83E",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E324",
+      "restore": {
+        "address": "06:E325",
+        "fileOffset": "036325",
+        "key": "4A"
+      }
+    },
+    "20": {
+      "pointer": "00:FA6F",
+      "bridge": "00:FBA7",
+      "target": "3F:E3A6",
+      "subtypeZero": {
+        "header": "20",
+        "call": "3F:E3B8",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            39,
+            40,
+            42,
+            44
+          ],
+          "header": "20",
+          "call": "3F:E3B8",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "03"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E329",
+      "restore": {
+        "address": "06:E32A",
+        "fileOffset": "03632A",
+        "key": "45"
+      }
+    },
+    "21": {
+      "pointer": "00:FA71",
+      "bridge": "00:FBAC",
+      "target": "04:DF93",
+      "subtypeZero": {
+        "header": "21",
+        "call": "04:DFA5",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67
+          ],
+          "header": "21",
+          "call": "04:DFA5",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E32E",
+      "restore": {
+        "address": "06:E32F",
+        "fileOffset": "03632F",
+        "key": "47"
+      }
+    },
+    "22": {
+      "pointer": "00:FA73",
+      "bridge": "00:FBB1",
+      "target": "07:DBEE",
+      "subtypeZero": {
+        "header": "22",
+        "call": "07:DC00",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "08",
+          "events": [
+            87,
+            89,
+            90,
+            91,
+            95
+          ],
+          "header": "22",
+          "call": "07:DC00",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E333",
+      "restore": {
+        "address": "06:E334",
+        "fileOffset": "036334",
+        "key": "4B"
+      }
+    },
+    "23": {
+      "pointer": "00:FA75",
+      "bridge": "00:FBB6",
+      "target": "07:DE81",
+      "subtypeZero": {
+        "header": "23",
+        "call": "07:DE93",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "02",
+          "events": [
+            81,
+            82,
+            83,
+            84,
+            85,
+            88,
+            91
+          ],
+          "header": "23",
+          "call": "07:DE93",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E338",
+      "restore": {
+        "address": "06:E339",
+        "fileOffset": "036339",
+        "key": "12"
+      }
+    },
+    "24": {
+      "pointer": "00:FA77",
+      "bridge": "00:FBBB",
+      "target": "07:E1A9",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "02",
+          "events": [
+            78
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E33D"
+    },
+    "25": {
+      "pointer": "00:FA79",
+      "bridge": "00:FBC0",
+      "target": "07:E322",
+      "subtypeZero": {
+        "header": "25",
+        "call": "07:E334",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "03",
+          "events": [
+            92,
+            94
+          ],
+          "header": "25",
+          "call": "07:E334",
+          "entry": "02:E15C",
+          "sets": [
+            "07",
+            "08"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E342",
+      "restore": {
+        "address": "06:E343",
+        "fileOffset": "036343",
+        "key": "3D"
+      }
+    },
+    "26": {
+      "pointer": "00:FA7B",
+      "bridge": "00:FBC5",
+      "target": "07:E3DE",
+      "subtypeZero": {
+        "header": "26",
+        "call": "07:E3F0",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            58
+          ],
+          "header": "26",
+          "call": "07:E3F0",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            26,
+            30,
+            46,
+            61
+          ],
+          "header": "26",
+          "call": "07:E3F0",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E347",
+      "restore": {
+        "address": "06:E348",
+        "fileOffset": "036348",
+        "key": "3F"
+      }
+    },
+    "27": {
+      "pointer": "00:FA7D",
+      "bridge": "00:FBCA",
+      "target": "39:9225",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "08",
+          "events": [
+            49
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E34C"
+    },
+    "28": {
+      "pointer": "00:FA7F",
+      "bridge": "00:FBCF",
+      "target": "07:E65D",
+      "subtypeZero": {
+        "header": "28",
+        "call": "07:E66F",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            51,
+            59,
+            69,
+            118
+          ],
+          "header": "28",
+          "call": "07:E66F",
+          "entry": "02:E15C",
+          "sets": [
+            "06",
+            "09"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            70,
+            76
+          ],
+          "header": "28",
+          "call": "07:E66F",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            53,
+            55,
+            74
+          ],
+          "header": "28",
+          "call": "07:E66F",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "0C",
+          "events": [
+            51
+          ],
+          "header": "28",
+          "call": "07:E66F",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ]
+        },
+        {
+          "stage": "0D",
+          "events": [
+            4,
+            6
+          ],
+          "header": "28",
+          "call": "07:E66F",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E351",
+      "restore": {
+        "address": "06:E352",
+        "fileOffset": "036352",
+        "key": "50"
+      }
+    },
+    "29": {
+      "pointer": "00:FA81",
+      "bridge": "00:FBD4",
+      "target": "07:E9EF",
+      "subtypeZero": {
+        "header": "29",
+        "call": "07:EA01",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "02",
+          "events": [
+            55,
+            57,
+            59
+          ],
+          "header": "29",
+          "call": "07:EA01",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "07",
+          "events": [
+            12,
+            26,
+            27,
+            108,
+            115,
+            125
+          ],
+          "header": "29",
+          "call": "07:EA01",
+          "entry": "02:E15C",
+          "sets": [
+            "01",
+            "03",
+            "0A"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E356",
+      "restore": {
+        "address": "06:E357",
+        "fileOffset": "036357",
+        "key": "57"
+      }
+    },
+    "2A": {
+      "pointer": "00:FA83",
+      "bridge": "00:FBD9",
+      "target": "07:EE88",
+      "subtypeZero": {
+        "header": "2A",
+        "call": "07:EE9C",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            108
+          ],
+          "header": "2A",
+          "call": "07:EE9C",
+          "entry": "02:E15C",
+          "sets": []
+        }
+      ],
+      "extractorAddress": "86:E35B",
+      "restore": {
+        "address": "06:E35C",
+        "fileOffset": "03635C",
+        "key": "47"
+      }
+    },
+    "2B": {
+      "pointer": "00:FA85",
+      "bridge": "00:FBDE",
+      "target": "07:F05A",
+      "subtypeZero": {
+        "header": "2B",
+        "call": "07:F06C",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            10,
+            28,
+            62,
+            64,
+            83
+          ],
+          "header": "2B",
+          "call": "07:F06C",
+          "entry": "02:E15C",
+          "sets": [
+            "01",
+            "03",
+            "06"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            21,
+            23,
+            28
+          ],
+          "header": "2B",
+          "call": "07:F06C",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "09",
+          "events": [
+            50,
+            51,
+            53
+          ],
+          "header": "2B",
+          "call": "07:F06C",
+          "entry": "02:E15C",
+          "sets": [
+            "03",
+            "04"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            88,
+            91
+          ],
+          "header": "2B",
+          "call": "07:F06C",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E360",
+      "restore": {
+        "address": "06:E361",
+        "fileOffset": "036361",
+        "key": "4F"
+      }
+    },
+    "2C": {
+      "pointer": "00:FA87",
+      "bridge": "00:FBE3",
+      "target": "05:B9CA",
+      "subtypeZero": {
+        "header": "2C",
+        "call": "05:B9DE",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            41
+          ],
+          "header": "2C",
+          "call": "05:B9DE",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E365",
+      "restore": {
+        "address": "06:E366",
+        "fileOffset": "036366",
+        "key": "5E"
+      }
+    },
+    "2D": {
+      "pointer": "00:FA89",
+      "bridge": "00:FBE8",
+      "target": "07:F1AD",
+      "subtypeZero": {
+        "header": "2D",
+        "call": "07:F1C1",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            28,
+            73,
+            80,
+            88,
+            95
+          ],
+          "header": "2D",
+          "call": "07:F1C1",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "07"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            15,
+            19,
+            25,
+            65,
+            68,
+            70,
+            71
+          ],
+          "header": "2D",
+          "call": "07:F1C1",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "05"
+          ]
+        },
+        {
+          "stage": "09",
+          "events": [
+            22,
+            41
+          ],
+          "header": "2D",
+          "call": "07:F1C1",
+          "entry": "02:E15C",
+          "sets": [
+            "01",
+            "03"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            28,
+            62,
+            99
+          ],
+          "header": "2D",
+          "call": "07:F1C1",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "04",
+            "09"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            4,
+            6,
+            13,
+            17,
+            26,
+            27,
+            28,
+            33,
+            47,
+            51,
+            52,
+            53,
+            58
+          ],
+          "header": "2D",
+          "call": "07:F1C1",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "04"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E36A",
+      "restore": {
+        "address": "06:E36B",
+        "fileOffset": "03636B",
+        "key": "5D"
+      }
+    },
+    "2E": {
+      "pointer": "00:FA8B",
+      "bridge": "00:FBED",
+      "target": "07:F71E",
+      "subtypeZero": {
+        "header": "2E",
+        "call": "07:F739",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E36F"
+    },
+    "2F": {
+      "pointer": "00:FA8D",
+      "bridge": "00:FBF2",
+      "target": "03:D6B3",
+      "subtypeZero": {
+        "header": "2F",
+        "call": "03:D6C4",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            15
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "02",
+          "events": [
+            0
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ]
+        },
+        {
+          "stage": "03",
+          "events": [
+            84
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            62
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            116
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ]
+        },
+        {
+          "stage": "06",
+          "events": [
+            3
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "01"
+          ]
+        },
+        {
+          "stage": "08",
+          "events": [
+            61
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            83
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ]
+        },
+        {
+          "stage": "0B",
+          "events": [
+            19
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "0E",
+          "events": [
+            21
+          ],
+          "header": "2F",
+          "call": "03:D6C4",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E374",
+      "restore": {
+        "address": "06:E375",
+        "fileOffset": "036375",
+        "key": "3C"
+      }
+    },
+    "30": {
+      "pointer": "00:FA8F",
+      "bridge": "00:FBF7",
+      "target": "3C:A000",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            101
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E379"
+    },
+    "31": {
+      "pointer": "00:FA91",
+      "bridge": "00:FBFC",
+      "target": "04:E054",
+      "subtypeZero": {
+        "header": "31",
+        "call": "04:E066",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "09",
+          "events": [
+            15,
+            60
+          ],
+          "header": "31",
+          "call": "04:E066",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "04",
+            "05"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E37E",
+      "restore": {
+        "address": "06:E37F",
+        "fileOffset": "03637F",
+        "key": "62"
+      }
+    },
+    "32": {
+      "pointer": "00:FA93",
+      "bridge": "00:FC01",
+      "target": "05:BB08",
+      "subtypeZero": {
+        "header": "32",
+        "call": "05:BB14",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            71,
+            84,
+            88,
+            94,
+            100,
+            120,
+            142,
+            146,
+            147
+          ],
+          "header": "32",
+          "call": "05:BB14",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E383",
+      "restore": {
+        "address": "06:E384",
+        "fileOffset": "036384",
+        "key": "A8"
+      }
+    },
+    "33": {
+      "pointer": "00:FA95",
+      "bridge": "00:FC06",
+      "target": "02:E28B",
+      "subtypeZero": {
+        "header": "33",
+        "call": "02:E29D",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            77,
+            78,
+            88,
+            94
+          ],
+          "header": "33",
+          "call": "02:E29D",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "06",
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E388",
+      "restore": {
+        "address": "06:E389",
+        "fileOffset": "036389",
+        "key": "AC"
+      }
+    },
+    "34": {
+      "pointer": "00:FA97",
+      "bridge": "00:FC0B",
+      "target": "3C:AA18",
+      "subtypeZero": {
+        "header": "34",
+        "call": "3C:AA2A",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            32,
+            74
+          ],
+          "header": "34",
+          "call": "3C:AA2A",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "02",
+            "06",
+            "07"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E38D",
+      "restore": {
+        "address": "06:E38E",
+        "fileOffset": "03638E",
+        "key": "AC"
+      }
+    },
+    "35": {
+      "pointer": "00:FA99",
+      "bridge": "00:FC10",
+      "target": "3C:AB43",
+      "subtypeZero": {
+        "header": "35",
+        "call": "3C:AB55",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            58
+          ],
+          "header": "35",
+          "call": "3C:AB55",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "07",
+          "events": [
+            0,
+            1
+          ],
+          "header": "35",
+          "call": "3C:AB55",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "0D",
+          "events": [
+            3,
+            5,
+            7,
+            8
+          ],
+          "header": "35",
+          "call": "3C:AB55",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E392",
+      "restore": {
+        "address": "06:E293",
+        "fileOffset": "036293",
+        "key": "67"
+      }
+    },
+    "36": {
+      "pointer": "00:FA9B",
+      "bridge": "00:FC15",
+      "target": "07:F885",
+      "subtypeZero": {
+        "header": "36",
+        "call": "07:F893",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            14,
+            15,
+            17,
+            18,
+            20,
+            21,
+            23,
+            24
+          ],
+          "header": "36",
+          "call": "07:F893",
+          "entry": "02:E15C",
+          "sets": [
+            "00"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E397",
+      "restore": {
+        "address": "06:E298",
+        "fileOffset": "036298",
+        "key": "1C"
+      }
+    },
+    "37": {
+      "pointer": "00:FA9D",
+      "bridge": "00:FC1A",
+      "target": "01:CBA9",
+      "subtypeZero": {
+        "header": "37",
+        "call": "01:CBBB",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            10
+          ],
+          "header": "37",
+          "call": "01:CBBB",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E39C",
+      "restore": {
+        "address": "06:E29D",
+        "fileOffset": "03629D",
+        "key": "02"
+      }
+    },
+    "38": {
+      "pointer": "00:FA9F",
+      "bridge": "00:FC1F",
+      "target": "05:BBE6",
+      "subtypeZero": {
+        "header": "38",
+        "call": "05:BBFE",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            32
+          ],
+          "header": "38",
+          "call": "05:BBFE",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3A1",
+      "restore": {
+        "address": "06:E2A2",
+        "fileOffset": "0362A2",
+        "key": "02"
+      }
+    },
+    "39": {
+      "pointer": "00:FAA1",
+      "bridge": "00:FC24",
+      "target": "3C:B1B6",
+      "subtypeZero": {
+        "header": "39",
+        "call": "3C:B1C8",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "09",
+          "events": [
+            66,
+            67,
+            69
+          ],
+          "header": "39",
+          "call": "3C:B1C8",
+          "entry": "02:E15C",
+          "sets": [
+            "05"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3A6",
+      "restore": {
+        "address": "06:E2A7",
+        "fileOffset": "0362A7",
+        "key": "09"
+      }
+    },
+    "3A": {
+      "pointer": "00:FAA3",
+      "bridge": "00:FC29",
+      "target": "01:CCC4",
+      "subtypeZero": {
+        "header": "3A",
+        "call": "01:CCD6",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            143
+          ],
+          "header": "3A",
+          "call": "01:CCD6",
+          "entry": "02:E15C",
+          "sets": [],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3AB",
+      "restore": {
+        "address": "06:E2AC",
+        "fileOffset": "0362AC",
+        "key": "03"
+      }
+    },
+    "3B": {
+      "pointer": "00:FAA5",
+      "bridge": "00:FC2E",
+      "target": "01:CD9B",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            50
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3B0"
+    },
+    "3C": {
+      "pointer": "00:FAA7",
+      "bridge": "00:FC33",
+      "target": "01:CDF5",
+      "subtypeZero": {
+        "header": "3C",
+        "call": "01:CE07",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            14
+          ],
+          "header": "3C",
+          "call": "01:CE07",
+          "entry": "02:E15C",
+          "sets": [],
+          "restoreSets": [
+            "00",
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0B",
+            "0C",
+            "0D",
+            "0E",
+            "0F",
+            "10",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E3B5",
+      "restore": {
+        "address": "06:E2B6",
+        "fileOffset": "0362B6",
+        "key": "0A"
+      }
+    },
+    "3D": {
+      "pointer": "00:FAA9",
+      "bridge": "00:FC38",
+      "target": "05:BDBF",
+      "subtypeZero": {
+        "header": "3D",
+        "call": "05:BDD1",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            2,
+            6,
+            48,
+            77
+          ],
+          "header": "3D",
+          "call": "05:BDD1",
+          "entry": "02:E15C",
+          "sets": [
+            "00",
+            "09"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "0C",
+          "events": [
+            40,
+            41,
+            42,
+            43,
+            44
+          ],
+          "header": "3D",
+          "call": "05:BDD1",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3BA",
+      "restore": {
+        "address": "06:E2BB",
+        "fileOffset": "0362BB",
+        "key": "14"
+      }
+    },
+    "3E": {
+      "pointer": "00:FAAB",
+      "bridge": "00:FC3D",
+      "target": "3C:B357",
+      "subtypeZero": {
+        "header": "3E",
+        "call": "3C:B369",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E3BF"
+    },
+    "3F": {
+      "pointer": "00:FAAD",
+      "bridge": "00:FC42",
+      "target": "07:F989",
+      "subtypeZero": {
+        "header": "3F",
+        "call": "07:F99B",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            13,
+            14,
+            24,
+            31,
+            33,
+            36,
+            39
+          ],
+          "header": "3F",
+          "call": "07:F99B",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3C4",
+      "restore": {
+        "address": "06:E2C5",
+        "fileOffset": "0362C5",
+        "key": "15"
+      }
+    },
+    "40": {
+      "pointer": "00:FAAF",
+      "bridge": "00:FC47",
+      "target": "05:C109",
+      "subtypeZero": {
+        "header": "40",
+        "call": "05:C11B",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "09",
+          "events": [
+            38
+          ],
+          "header": "40",
+          "call": "05:C11B",
+          "entry": "02:E15C",
+          "sets": [],
+          "restoreSets": [
+            "00",
+            "03"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E3C9",
+      "restore": {
+        "address": "06:E2CA",
+        "fileOffset": "0362CA",
+        "key": "16"
+      }
+    },
+    "41": {
+      "pointer": "00:FAB1",
+      "bridge": "00:FC4C",
+      "target": "3C:B52A",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            33
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3CE"
+    },
+    "42": {
+      "pointer": "00:FAB3",
+      "bridge": "00:FC51",
+      "target": "3D:F884",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "04",
+          "events": [
+            96
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3D3"
+    },
+    "43": {
+      "pointer": "00:FAB5",
+      "bridge": "00:FC56",
+      "target": "32:F2E9",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E3D8"
+    },
+    "44": {
+      "pointer": "00:FAB7",
+      "bridge": "00:FC5B",
+      "target": "07:8E07",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E3DD"
+    },
+    "45": {
+      "pointer": "00:FAB9",
+      "bridge": "00:FC60",
+      "target": "07:8AA3",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            127
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3E2"
+    },
+    "46": {
+      "pointer": "00:FABB",
+      "bridge": "00:FC65",
+      "target": "07:8F43",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            90
+          ],
+          "returned": true
+        },
+        {
+          "stage": "02",
+          "events": [
+            43
+          ],
+          "returned": true
+        },
+        {
+          "stage": "03",
+          "events": [
+            32
+          ],
+          "returned": true
+        },
+        {
+          "stage": "04",
+          "events": [
+            37
+          ],
+          "returned": true
+        },
+        {
+          "stage": "05",
+          "events": [
+            92
+          ],
+          "returned": true
+        },
+        {
+          "stage": "06",
+          "events": [
+            42
+          ],
+          "returned": true
+        },
+        {
+          "stage": "07",
+          "events": [
+            53
+          ],
+          "returned": true
+        },
+        {
+          "stage": "08",
+          "events": [
+            77
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3E7"
+    },
+    "47": {
+      "pointer": "00:FABD",
+      "bridge": "00:FC6A",
+      "target": "3C:C444",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            89
+          ],
+          "returned": true
+        },
+        {
+          "stage": "02",
+          "events": [
+            42
+          ],
+          "returned": true
+        },
+        {
+          "stage": "03",
+          "events": [
+            31
+          ],
+          "returned": true
+        },
+        {
+          "stage": "04",
+          "events": [
+            36
+          ],
+          "returned": true
+        },
+        {
+          "stage": "05",
+          "events": [
+            91
+          ],
+          "returned": true
+        },
+        {
+          "stage": "06",
+          "events": [
+            41
+          ],
+          "returned": true
+        },
+        {
+          "stage": "07",
+          "events": [
+            52
+          ],
+          "returned": true
+        },
+        {
+          "stage": "08",
+          "events": [
+            76
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3EC"
+    },
+    "48": {
+      "pointer": "00:FABF",
+      "bridge": "00:FC6F",
+      "target": "13:D58A",
+      "subtypeZero": {
+        "header": "48",
+        "call": "13:D612",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0C",
+          "events": [
+            56
+          ],
+          "header": "48",
+          "call": "13:D612",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "0C",
+          "events": [
+            53
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E3F1",
+      "restore": {
+        "address": "06:E2F2",
+        "fileOffset": "0362F2",
+        "key": "1E"
+      }
+    },
+    "49": {
+      "pointer": "00:FAC1",
+      "bridge": "00:FC74",
+      "target": "07:9474",
+      "subtypeZero": {
+        "header": "49",
+        "call": "07:94B2",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "09",
+          "events": [
+            31
+          ],
+          "header": "49",
+          "call": "07:94B2",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E3F6",
+      "restore": {
+        "address": "06:E2F7",
+        "fileOffset": "0362F7",
+        "key": "2B"
+      }
+    },
+    "4A": {
+      "pointer": "00:FAC3",
+      "bridge": "00:FC79",
+      "target": "3C:B5FD",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "0B",
+          "events": [
+            87
+          ],
+          "boundary": "00:8410"
+        }
+      ],
+      "extractorAddress": "86:E3FB"
+    },
+    "4B": {
+      "pointer": "00:FAC5",
+      "bridge": "00:FC7E",
+      "target": "05:C378",
+      "subtypeZero": {
+        "header": "13",
+        "call": "05:C399",
+        "entry": "02:E158"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            108,
+            110,
+            112
+          ],
+          "header": "13",
+          "call": "05:C399",
+          "entry": "02:E158",
+          "sets": [
+            "07",
+            "0B"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "01",
+          "events": [
+            107
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E400",
+      "restore": {
+        "address": "06:E301",
+        "fileOffset": "036301",
+        "key": "2A"
+      }
+    },
+    "4C": {
+      "pointer": "00:FAC7",
+      "bridge": "00:FC83",
+      "target": "05:C5C9",
+      "subtypeZero": {
+        "header": "4C",
+        "call": "05:C5EB",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            61
+          ],
+          "header": "4C",
+          "call": "05:C5EB",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ],
+          "restoreSets": [
+            "00",
+            "02",
+            "05",
+            "0B"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E405",
+      "restore": {
+        "address": "06:E306",
+        "fileOffset": "036306",
+        "key": "02"
+      }
+    },
+    "4D": {
+      "pointer": "00:FAC9",
+      "bridge": "00:FC88",
+      "target": "13:C000",
+      "subtypeZero": {
+        "header": "4D",
+        "call": "13:C071",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            35
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ],
+          "restoreSets": [
+            "00",
+            "02",
+            "05",
+            "0B"
+          ]
+        },
+        {
+          "stage": "02",
+          "events": [
+            109
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "06"
+          ],
+          "restoreSets": [
+            "02",
+            "04"
+          ]
+        },
+        {
+          "stage": "03",
+          "events": [
+            129
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "0A"
+          ],
+          "restoreSets": [
+            "00",
+            "05",
+            "08",
+            "0B"
+          ]
+        },
+        {
+          "stage": "04",
+          "events": [
+            97
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ],
+          "restoreSets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "05",
+          "events": [
+            24
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "04"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "06",
+          "events": [
+            22
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "07",
+          "events": [
+            79
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "07"
+          ],
+          "restoreSets": []
+        },
+        {
+          "stage": "08",
+          "events": [
+            58
+          ],
+          "header": "4D",
+          "call": "13:C071",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ],
+          "restoreSets": [
+            "01"
+          ]
+        },
+        {
+          "stage": "0A",
+          "events": [
+            67
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E40A",
+      "restore": {
+        "address": "06:E30B",
+        "fileOffset": "03630B",
+        "key": "02"
+      }
+    },
+    "4E": {
+      "pointer": "00:FACB",
+      "bridge": "00:FC8D",
+      "target": "05:C6C7",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E40F"
+    },
+    "4F": {
+      "pointer": "00:FACD",
+      "bridge": "00:FC92",
+      "target": "3C:BECE",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E414"
+    },
+    "50": {
+      "pointer": "00:FACF",
+      "bridge": "00:FC97",
+      "target": "02:E7DE",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            93
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E419"
+    },
+    "51": {
+      "pointer": "00:FAD1",
+      "bridge": "00:FC9C",
+      "target": "3C:CA25",
+      "subtypeZero": {
+        "header": "51",
+        "call": "3C:CA6A",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            45
+          ],
+          "header": "51",
+          "call": "3C:CA6A",
+          "entry": "02:E15C",
+          "sets": [
+            "03"
+          ],
+          "restoreSets": [
+            "00",
+            "01"
+          ]
+        }
+      ],
+      "extractorAddress": "86:E41E",
+      "restore": {
+        "address": "06:E31F",
+        "fileOffset": "03631F",
+        "key": "28"
+      }
+    },
+    "52": {
+      "pointer": "00:FAD3",
+      "bridge": "00:FCA1",
+      "target": "03:C861",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "02",
+          "events": [
+            124
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            75
+          ],
+          "boundary": "00:8410"
+        }
+      ],
+      "extractorAddress": "86:E423"
+    },
+    "53": {
+      "pointer": "00:FAD5",
+      "bridge": "00:FCA6",
+      "target": "39:9BA9",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "01",
+          "events": [
+            123
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            83
+          ],
+          "boundary": "00:8410"
+        }
+      ],
+      "extractorAddress": "86:E428"
+    },
+    "54": {
+      "pointer": "00:FAD7",
+      "bridge": "00:FCAB",
+      "target": "03:D03D",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "06",
+          "events": [
+            127
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            63
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E42D"
+    },
+    "55": {
+      "pointer": "00:FAD9",
+      "bridge": "00:FCB0",
+      "target": "3F:E5E4",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "07",
+          "events": [
+            137
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            76
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E432"
+    },
+    "56": {
+      "pointer": "00:FADB",
+      "bridge": "00:FCB5",
+      "target": "13:DCA0",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "08",
+          "events": [
+            107
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            61
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E437"
+    },
+    "57": {
+      "pointer": "00:FADD",
+      "bridge": "00:FCBA",
+      "target": "13:E493",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "04",
+          "events": [
+            131
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            67
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E43C"
+    },
+    "58": {
+      "pointer": "00:FADF",
+      "bridge": "00:FCBF",
+      "target": "13:EA67",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "05",
+          "events": [
+            150
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            71
+          ],
+          "boundary": "00:8410"
+        }
+      ],
+      "extractorAddress": "86:E441"
+    },
+    "59": {
+      "pointer": "00:FAE1",
+      "bridge": "00:FCC4",
+      "target": "13:F239",
+      "subtypeZero": {
+        "boundary": "00:8410"
+      },
+      "placements": [
+        {
+          "stage": "03",
+          "events": [
+            128
+          ],
+          "boundary": "00:8410"
+        },
+        {
+          "stage": "0C",
+          "events": [
+            62
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E446"
+    },
+    "5A": {
+      "pointer": "00:FAE3",
+      "bridge": "00:FCC9",
+      "target": "13:C5FD",
+      "subtypeZero": {
+        "header": "5A",
+        "call": "13:C62B",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0A",
+          "events": [
+            128
+          ],
+          "header": "5A",
+          "call": "13:C62B",
+          "entry": "02:E15C",
+          "sets": [],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E44B",
+      "restore": {
+        "address": "06:E34C",
+        "fileOffset": "03634C",
+        "key": "49"
+      }
+    },
+    "5B": {
+      "pointer": "00:FAE5",
+      "bridge": "00:FCCE",
+      "target": "08:91F2",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [
+        {
+          "stage": "0B",
+          "events": [
+            40
+          ],
+          "returned": true
+        }
+      ],
+      "extractorAddress": "86:E450"
+    },
+    "5C": {
+      "pointer": "00:FAE7",
+      "bridge": "00:FCD3",
+      "target": "05:C837",
+      "subtypeZero": {
+        "header": "5C",
+        "call": "05:C842",
+        "entry": "02:E15C"
+      },
+      "placements": [],
+      "extractorAddress": "86:E455"
+    },
+    "5D": {
+      "pointer": "00:FAE9",
+      "bridge": "00:FCD8",
+      "target": "05:8E14",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E45A"
+    },
+    "5E": {
+      "pointer": "00:FAEB",
+      "bridge": "00:FCDD",
+      "target": "05:939E",
+      "subtypeZero": {
+        "header": "5E",
+        "call": "05:93E4",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0D",
+          "events": [
+            30
+          ],
+          "header": "5E",
+          "call": "05:93E4",
+          "entry": "02:E15C",
+          "sets": [
+            "02"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E45F",
+      "restore": {
+        "address": "06:E360",
+        "fileOffset": "036360",
+        "key": "58"
+      }
+    },
+    "5F": {
+      "pointer": "00:FAED",
+      "bridge": "00:FCE2",
+      "target": "05:9904",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E464"
+    },
+    "60": {
+      "pointer": "00:FAEF",
+      "bridge": "00:FCE7",
+      "target": "05:9F77",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E469"
+    },
+    "61": {
+      "pointer": "00:FAF1",
+      "bridge": "00:FCEC",
+      "target": "05:A2D2",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E46E"
+    },
+    "62": {
+      "pointer": "00:FAF3",
+      "bridge": "00:FCF1",
+      "target": "08:B7B1",
+      "subtypeZero": {
+        "header": "62",
+        "call": "08:B7C2",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "00",
+          "events": [
+            37
+          ],
+          "header": "62",
+          "call": "08:B7C2",
+          "entry": "02:E15C",
+          "sets": [
+            "02",
+            "0D"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E473",
+      "restore": {
+        "address": "06:E374",
+        "fileOffset": "036374",
+        "key": "3F"
+      }
+    },
+    "63": {
+      "pointer": "00:FAF5",
+      "bridge": "00:FCF6",
+      "target": "05:AB30",
+      "subtypeZero": {
+        "header": "63",
+        "call": "05:AB6E",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0E",
+          "events": [
+            90
+          ],
+          "header": "63",
+          "call": "05:AB6E",
+          "entry": "02:E15C",
+          "sets": [
+            "06",
+            "07"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E478",
+      "restore": {
+        "address": "06:E379",
+        "fileOffset": "036379",
+        "key": "B5"
+      }
+    },
+    "64": {
+      "pointer": "00:FAF7",
+      "bridge": "00:FCFB",
+      "target": "3F:ECA2",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E47D"
+    },
+    "65": {
+      "pointer": "00:FAF9",
+      "bridge": "00:FD00",
+      "target": "39:A2A8",
+      "subtypeZero": {
+        "header": "65",
+        "call": "39:A2BA",
+        "entry": "02:E15C"
+      },
+      "placements": [
+        {
+          "stage": "0C",
+          "events": [
+            19
+          ],
+          "header": "65",
+          "call": "39:A2BA",
+          "entry": "02:E15C",
+          "sets": [
+            "01"
+          ],
+          "restoreSets": []
+        }
+      ],
+      "extractorAddress": "86:E482",
+      "restore": {
+        "address": "06:E383",
+        "fileOffset": "036383",
+        "key": "80"
+      }
+    },
+    "66": {
+      "pointer": "00:FAFB",
+      "bridge": "00:FD05",
+      "target": "02:F263",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E487"
+    },
+    "67": {
+      "pointer": "00:FAFD",
+      "bridge": "00:FD0A",
+      "target": "05:B159",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E48C"
+    },
+    "68": {
+      "pointer": "00:FAFF",
+      "bridge": "00:FD0F",
+      "target": "32:F73A",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E491"
+    },
+    "69": {
+      "pointer": "00:FB01",
+      "bridge": "00:FD14",
+      "target": "01:81F1",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E496"
+    },
+    "6A": {
+      "pointer": "00:FB03",
+      "bridge": "00:FD19",
+      "target": null,
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": [],
+      "extractorAddress": "86:E49B"
+    },
+    "6B": {
+      "pointer": "00:FB05",
+      "bridge": "00:FD1A",
+      "target": "07:FBDB",
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": []
+    },
+    "6C": {
+      "pointer": "00:FB07",
+      "bridge": "00:FD1F",
+      "target": null,
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": []
+    },
+    "6D": {
+      "pointer": "00:FB09",
+      "bridge": "00:FD1F",
+      "target": null,
+      "subtypeZero": {
+        "returned": true
+      },
+      "placements": []
+    }
+  },
+  "ranges": [
+    {
+      "kind": "placement",
+      "address": "06:E298",
+      "length": 5,
+      "sha256": "c09ec7ad541808bdc5cfaa0f08a16caf3a3c571b4927ee900cd50c73b37570c4",
+      "fileOffset": "036298"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2A2",
+      "length": 10,
+      "sha256": "b4b53443fe1b620082a83e34cb2dfc40613569e4c2e5bdecdec29bae6011d511",
+      "fileOffset": "0362A2"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2B1",
+      "length": 10,
+      "sha256": "d0297ef57a1b9d8809752090a808877f62cf53627412285d63cc8693595bd9ed",
+      "fileOffset": "0362B1"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E2BB",
+      "length": 5,
+      "sha256": "78aa9dcbea8508d3293a280dcd7e714460592f2b1ba3d44fd511fdef801dd0b0",
+      "fileOffset": "0362BB"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2C0",
+      "length": 25,
+      "sha256": "fddb39b6dbdd3d43154bbea47f5081b2d8fed40d98f51f6ddcb456fc9715da18",
+      "fileOffset": "0362C0"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2DE",
+      "length": 5,
+      "sha256": "42c36d9740fd70e27a3c3d97125799903c455d1f49bc1e49992e5a91ce71ed4f",
+      "fileOffset": "0362DE"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E2E3",
+      "length": 5,
+      "sha256": "9be8159805fdc37752be15341866d1713e0f26c3ff8c7ccd3cb3d7f1a162d5bc",
+      "fileOffset": "0362E3"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2E8",
+      "length": 5,
+      "sha256": "b17216c654d083daa7ecee463eff5747c2cb867eecc23bba6949df9a44d07fa9",
+      "fileOffset": "0362E8"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E2ED",
+      "length": 5,
+      "sha256": "989614b315e1ebe047cefc42e48be31517147d1bad67bea906ebd6afe33f1ac8",
+      "fileOffset": "0362ED"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E2F7",
+      "length": 5,
+      "sha256": "253f73ca7970590130d27b173d0f34f0f544d4885c9cc63d25b98cabed2e44c4",
+      "fileOffset": "0362F7"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E2FC",
+      "length": 5,
+      "sha256": "8ab2bd2d046431db2a18803a1135efb81e8f0cb993f1697eefe0173db51a1ff4",
+      "fileOffset": "0362FC"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E301",
+      "length": 10,
+      "sha256": "80cea1d9f7ad4ba91a8ae3cf1acfe4c4f79f4e28e33d9fe5060b0c0624ca1a03",
+      "fileOffset": "036301"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E30B",
+      "length": 5,
+      "sha256": "074035c0ced082ba814b7925283aca68ad6ffb041d92b522e26ee782845226cd",
+      "fileOffset": "03630B"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E310",
+      "length": 45,
+      "sha256": "2194b7bd2295889fed5d6e7744ff723956600aa1718b87ab2e91b3c47015ae31",
+      "fileOffset": "036310"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E342",
+      "length": 10,
+      "sha256": "bd60ea412b576cf1fe2e379b188beaea938c2b08498d767551716deefd67613b",
+      "fileOffset": "036342"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E351",
+      "length": 30,
+      "sha256": "7d9f8c639306d6ebf79fbe5aa4748f33bb2cc4955e89658051d09922513cf5f0",
+      "fileOffset": "036351"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E36F",
+      "length": 5,
+      "sha256": "f2f208a61224339027bf884d00e241eb026922137f0dc4add60ac5d0a2cf5aa3",
+      "fileOffset": "03636F"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E374",
+      "length": 5,
+      "sha256": "2447e5c5e475363f6cb346f1636a7ec28c8dd1cd291e7343c6da360c7a4e393b",
+      "fileOffset": "036374"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E37E",
+      "length": 50,
+      "sha256": "ef9c82e505062a02e62b9475bd2ff28e67f4f3decfc207c44962bf17bad1bc91",
+      "fileOffset": "03637E"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E3B5",
+      "length": 10,
+      "sha256": "e470fb214070abc8461ccff6880c99acd41423bc0f4c59db6019faa80508d662",
+      "fileOffset": "0363B5"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E3BF",
+      "length": 5,
+      "sha256": "04eeeb647e89a04d60302b9f69867ea923ec0a7ce211aaa0dd10f76526d2b44c",
+      "fileOffset": "0363BF"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E3C4",
+      "length": 10,
+      "sha256": "17dc1e7e0ed5ca2606666dc73d9160d3c30e02f844273392a1d1b486f6b55e53",
+      "fileOffset": "0363C4"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E3F1",
+      "length": 10,
+      "sha256": "5d278d6fa0563e386999aa5073388db4fd7acfdba3e67fb901f86bcf2dc424e6",
+      "fileOffset": "0363F1"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E405",
+      "length": 10,
+      "sha256": "99e0a2767c0d26e4aeb4ceab11cd33f796b279e62e89e8f65cef548e3844f3bc",
+      "fileOffset": "036405"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E41E",
+      "length": 5,
+      "sha256": "548d1d1c0c975a9124fbcf88ed3fd1f84e76a3d826ed017305baab9920979872",
+      "fileOffset": "03641E"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E44B",
+      "length": 5,
+      "sha256": "f5770a6a379c63e4823901ce4b3f26e4271cdf2c82c1aabf5a232817c7412402",
+      "fileOffset": "03644B"
+    },
+    {
+      "kind": "subtypeZero",
+      "address": "06:E455",
+      "length": 5,
+      "sha256": "9efc4913c91c958093fb671e7a2b51a264e0dda17e7325c54208d7ed561f0b90",
+      "fileOffset": "036455"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E45F",
+      "length": 5,
+      "sha256": "794e9b85e8b2dbf478a12ac9017096174af3fc5f07d7f9419585ed910a67fb40",
+      "fileOffset": "03645F"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E473",
+      "length": 10,
+      "sha256": "7c97abaeaca6e9c5422fc6c427ccda8ef8efabdc931622ce9b5cb3171d651f36",
+      "fileOffset": "036473"
+    },
+    {
+      "kind": "placement",
+      "address": "06:E482",
+      "length": 5,
+      "sha256": "01cdb707211e89f6d22784de72509d1c835177284494ad6a680b0afaef7658a2",
+      "fileOffset": "036482"
+    }
+  ]
+}

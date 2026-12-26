@@ -1,0 +1,282 @@
+{
+  "id": "x2-shared-04bbe8",
+  "title": "Agile delayed copies, two lag offsets and final queue post",
+  "game": "X2",
+  "summary": "Entry `$04:BBE8` at file offset `$023BE8` in the unheadered image. At $04:B793 a nonzero type-three $36 role dispatches through the child table instead of the roaming selector. D is the child record, DBR=$06, A and indexes are bytes and arithmetic is binary. A zero phase runs setup and immediately samples the history. Phase two samples only. The parent cursor at +$10 is a byte offset into a 128-word buffer. Role one looks back 16 bytes and role two 32 bytes. The only invalid sample is $FFFF. The child keeps its prior Y, sets phase four and still requests a draw. Its next visit clears the record.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "X2BossesModule has no event $36 registration. A candidate implementation needs separately admitted child records, lag measured in cursor advances and a retained prior Y for the final draw. The ordinary admission routine can still reject an offscreen or over-capacity child.",
+    "Run both $04:B881 and $04:BB40 endings using a cursor of $FA. After 8 and 16 advances, the two lagged samples hit the sentinel. The test checks a real queue post through $07C0 on each last active visit and a clear on the next. Check zero and $FFFE as valid Y values alongside the reserved word.",
+    "The probe steps the body before its children. In a full frame, slot ordering and already-active lower addresses can alter the observed delay. Neither parent validity nor role bounds are checked in this reader."
+  ],
+  "blocks": [
+    {
+      "at": "04B793",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared event entry.",
+      "notes": {
+        "04B795": "Zero role keeps the original selector and body path.",
+        "04B797": "Route a nonzero role to the independent phase table."
+      }
+    },
+    {
+      "at": "04BBE8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three word entries indexed by a byte phase.",
+      "notes": {
+        "04BBE8": "Phase is already a byte displacement.",
+        "04BBEA": "Dispatch locally in program bank $04."
+      }
+    },
+    {
+      "at": "04BBF3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero initialization.",
+      "notes": {
+        "04BBF3": "Initialize ID $36. The slot moves to phase two before returning.",
+        "04BBF9": "Add the inherited orientation to the default attribute.",
+        "04BBFD": "Queue selector four.",
+        "04BC01": "Load animation zero and fall into the regular reader."
+      }
+    },
+    {
+      "at": "04BC04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two and the final admission attempt.",
+      "notes": {
+        "04BC04": "Fetch the lagged word through the parent pointer.",
+        "04BC07": "Z clear means Y was copied, even if Y itself is zero.",
+        "04BC0B": "Set phase four on the sentinel without clearing the slot yet.",
+        "04BC0D": "Check camera and post the child using its current coordinates."
+      }
+    },
+    {
+      "at": "04BC11",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four retirement.",
+      "notes": {
+        "04BC11": "Clear the ordinary slot header and visibility word."
+      }
+    },
+    {
+      "at": "04BC2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local animation wrapper.",
+      "notes": {
+        "04BC2D": "Load the animation selected by A."
+      }
+    },
+    {
+      "at": "04BC92",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Lagged Y lookup with word compare preserved across SEP.",
+      "notes": {
+        "04BC92": "Use word A and indexes.",
+        "04BC94": "Read the parent pointer before masking the role.",
+        "04BC9C": "Y becomes twice (role minus one).",
+        "04BC9E": "Read a word starting at the parent cursor.",
+        "04BCA1": "Discard the neighboring attribute byte.",
+        "04BCA5": "Add signed -16 or -32 from DBR $06.",
+        "04BCA8": "Wrap the byte offset modulo 256.",
+        "04BCAC": "Read one word from the explicit bank $7F ring.",
+        "04BCB0": "Both C and Z identify $FFFF.",
+        "04BCB5": "Ordinary samples update only the integer Y word.",
+        "04BCB7": "Narrow the registers without altering the comparison flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset in the local table.",
+      "refs": [
+        "04BBE8",
+        "04BC0B"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero role. The two generated values are one and two.",
+      "refs": [
+        "04B793",
+        "04BC96"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Immediate parent slot base in low WRAM.",
+      "refs": [
+        "04BC94"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y retained when the delayed value is $FFFF.",
+      "refs": [
+        "04BCB5"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute after inherited orientation.",
+      "refs": [
+        "04BBF9"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset four.",
+      "refs": [
+        "04BBFD"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Inherited mask from the allocation pass.",
+      "refs": [
+        "04BBF7"
+      ]
+    },
+    {
+      "base": "Parent at X",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Even byte cursor. The reader discards the upper byte of the word load.",
+      "refs": [
+        "04BC9E",
+        "04BCA1"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:D000",
+      "size": 256,
+      "meaning": "Circular history of 128 Y values, shared by the two children.",
+      "refs": [
+        "04BCAC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04BBED",
+      "width": 2,
+      "bank": "04",
+      "target": "04BBF3",
+      "use": "04BBEA",
+      "meaning": "Initialize and sample."
+    },
+    {
+      "at": "04BBEF",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC04",
+      "use": "04BBEA",
+      "meaning": "Sample and post."
+    },
+    {
+      "at": "04BBF1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC11",
+      "use": "04BBEA",
+      "meaning": "Retire."
+    },
+    {
+      "at": "04B798",
+      "width": 2,
+      "bank": "04",
+      "target": "04BBE8",
+      "use": "04B797",
+      "meaning": "Route a nonzero role to the independent phase table."
+    },
+    {
+      "at": "04BBF4",
+      "width": 3,
+      "target": "00DA22",
+      "use": "04BBF3",
+      "meaning": "Initialize ID $36. The slot moves to phase two before returning."
+    },
+    {
+      "at": "04BC02",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BC01",
+      "meaning": "Load animation zero and fall into the regular reader."
+    },
+    {
+      "at": "04BC05",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC92",
+      "use": "04BC04",
+      "meaning": "Fetch the lagged word through the parent pointer."
+    },
+    {
+      "at": "04BC0E",
+      "width": 3,
+      "target": "00D859",
+      "use": "04BC0D",
+      "meaning": "Check camera and post the child using its current coordinates."
+    },
+    {
+      "at": "04BC12",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "04BC11",
+      "meaning": "Clear the ordinary slot header and visibility word."
+    },
+    {
+      "at": "04BC2E",
+      "width": 3,
+      "target": "08C690",
+      "use": "04BC2D",
+      "meaning": "Load the animation selected by A."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CFE1",
+      "use": "04BCA5",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Two signed byte displacements into the word history. Roles one and two select them in order."
+    }
+  ]
+}

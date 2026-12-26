@@ -1,0 +1,292 @@
+{
+  "id": "x2-shared-00d5e3",
+  "title": "Packed weapon meter, icon sharing and zero-selection behavior",
+  "game": "X2",
+  "summary": "Entry `$00:D5E3` at file offset `$0055E3` in the unheadered image. The $00:D5D1 dispatch follows the player HUD in $00:D25A with D=0, DBR=$06, byte A, word indexes and binary arithmetic. This extends the existing dispatch and hide listing through the observed $00:D5E8, $00:D5EE, $00:D62D and $00:D6AE ranges. A zero selection during initialization advances to mode six. Every other initialization forces a writeback on the selected packed byte. Refresh mode two does not test for zero selection. A marked byte becomes $40 OR the smaller of its low six bits and 28. The fractional byte survives. The weapon icon occupies the final record hidden by the player HUD.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "tools/parity/native_notes/x2-shared-00e4d5.json",
+    "tools/parity/native_notes/x1-shared-80d90b.json",
+    "tools/parity/native_notes/x3-shared-039005.json",
+    "XSharp/Engine/Entities/HUD/WeaponEnergyHUD.cs",
+    "tools/parity/test_x1_bank80_services.py",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "WeaponEnergyHUD.FilledSegments scales clamped inventory energy to 28 and OnPostThink projects the selected weapon. This display code has no packed-byte writeback. Check the separate inventory layer for the forced ownership bit and normalization before treating the visible number as a complete match.",
+    "Probe all 256 raw high bytes with rotating even selectors, varying the fractional byte too. Verify clean returns, clamp stores on equality, and the last empty segment at Y=24 before the top at Y=8. A synthetic zero selection in mode two reaches the fourth reserve byte at $1FB9. Its occurrence during real weapon changes remains unverified.",
+    "X1 advances from hide to six and hides its icon. X2 and X3 leave four and start their hide one record after their icon. Their initial tiles are $28 and $AC, compared to $20 in X1. CPU writes alone do not demonstrate device-side visibility."
+  ],
+  "blocks": [
+    {
+      "at": "00D5D1",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Existing dispatcher, showing why selection can be transferred to word Y.",
+      "notes": {
+        "00D5D3": "Clear hidden B with XBA before the byte load.",
+        "00D5D7": "Transfer the zero-extended even offset to X.",
+        "00D5D8": "Use a program-bank word table."
+      }
+    },
+    {
+      "at": "00D5E3",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "No selection during initialization.",
+      "notes": {
+        "00D5E3": "Read a raw weapon offset.",
+        "00D5E6": "Skip the early return when nonzero.",
+        "00D5EA": "Move to mode six without modifying any energy.",
+        "00D5ED": "The next mode-six call goes directly to $D6D0."
+      }
+    },
+    {
+      "at": "00D5EE",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Force update and seed nine records.",
+      "notes": {
+        "00D5EE": "Y receives a zero-extended offset.",
+        "00D5F4": "Set the packed byte request marker without touching the preceding fraction.",
+        "00D5FC": "Record zero begins at offset $1C within the shared area.",
+        "00D601": "Hide the initial Y.",
+        "00D60B": "Use attribute $36 and tile $80.",
+        "00D612": "Nine records fill $601C through $603F.",
+        "00D619": "Set the icon Y to 80.",
+        "00D61E": "Write the X2 icon tile and fall through with the selector unchanged."
+      }
+    },
+    {
+      "at": "00D621",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh gate.",
+      "notes": {
+        "00D621": "Mode two reads the selection with no zero guard.",
+        "00D625": "Read the high byte at $1FB9 plus Y.",
+        "00D628": "Bit seven requests redraw.",
+        "00D62A": "Return directly for a clean byte."
+      }
+    },
+    {
+      "at": "00D62D",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp and draw complete active components.",
+      "notes": {
+        "00D62D": "Drop both status bits for the amount.",
+        "00D631": "Strictly below 28 skips the first writeback.",
+        "00D635": "Set ownership and full energy on equality or excess.",
+        "00D63E": "Start vertically at 64.",
+        "00D640": "X=4 skips the icon.",
+        "00D645": "Zero active units begin the empty region immediately.",
+        "00D64C": "Negative residual selects a partial fill.",
+        "00D650": "Store Y then step upward by sixteen.",
+        "00D65A": "Write the active tile.",
+        "00D661": "Increment X by four before looping."
+      }
+    },
+    {
+      "at": "00D663",
+      "count": 41,
+      "m": 8,
+      "x": 16,
+      "role": "Partial fill, energy writeback and complete empty components.",
+      "notes": {
+        "00D663": "Double the negative residual.",
+        "00D66A": "The partial fill sits at 80 minus twice the amount.",
+        "00D674": "Use the same tile as a complete fill.",
+        "00D67B": "Read the possibly normalized high byte again.",
+        "00D682": "Always clear bit seven and set bit six on a redraw.",
+        "00D687": "Save the integer amount without either status bit.",
+        "00D68C": "Subtract the saved amount from 28.",
+        "00D697": "A negative residual always reaches the final empty component.",
+        "00D69B": "Write a complete empty component Y.",
+        "00D6A5": "Write tile $82.",
+        "00D6AC": "Continue in groups of eight points."
+      }
+    },
+    {
+      "at": "00D6AE",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Final empty component and common return.",
+      "notes": {
+        "00D6AE": "Double the final negative residual, including minus eight at exact boundaries.",
+        "00D6B5": "The remaining empty component is always at Y=24 for the admitted range.",
+        "00D6BF": "Write one more empty tile even for a full gauge.",
+        "00D6C8": "Top Y is eight.",
+        "00D6CD": "On update A=$84, N set and Z clear.",
+        "00D6D0": "Mode six and clean returns also use this RTS without a final tile write."
+      }
+    },
+    {
+      "at": "00D6D1",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Reused mode-four hide.",
+      "notes": {
+        "00D6D6": "Hide Y from $603D down to $6021. The previous HUD hides $601D.",
+        "00D6E1": "Leave the mode set to four.",
+        "00D6E4": "The tracked-actor null path shares this return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Even mode zero through six.",
+      "refs": [
+        "00D5D4",
+        "00D5EA",
+        "00D6E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Weapon selection used directly as a byte displacement.",
+      "refs": [
+        "00D5E3",
+        "00D621"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB9 + Y",
+      "size": 1,
+      "meaning": "Energy, ownership and update request in bits zero through five, six and seven.",
+      "refs": [
+        "00D5EF",
+        "00D5F4",
+        "00D625",
+        "00D635",
+        "00D67B",
+        "00D682"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Residual fill or empty amount.",
+      "refs": [
+        "00D63A",
+        "00D64A",
+        "00D663",
+        "00D68E",
+        "00D695",
+        "00D6AE"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Vertical position in pixels.",
+      "refs": [
+        "00D63E",
+        "00D656",
+        "00D670",
+        "00D6A1",
+        "00D6BB"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Clamped integer amount without the ownership bit.",
+      "refs": [
+        "00D687",
+        "00D68C"
+      ]
+    },
+    {
+      "base": "C4 at $601C + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Nine initial records with X, Y, tile and attribute.",
+      "refs": [
+        "00D5FC",
+        "00D601",
+        "00D606",
+        "00D60B"
+      ]
+    },
+    {
+      "base": "C4 at $601C + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Y and tile for components, starting with X=4.",
+      "refs": [
+        "00D650",
+        "00D65A",
+        "00D66A",
+        "00D674",
+        "00D69B",
+        "00D6A5",
+        "00D6B5",
+        "00D6BF",
+        "00D6C8",
+        "00D6CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D5DB",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5E3",
+      "use": "00D5D8",
+      "meaning": "Guard selection and initialize."
+    },
+    {
+      "at": "00D5DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00D621",
+      "use": "00D5D8",
+      "meaning": "Refresh if marked."
+    },
+    {
+      "at": "00D5DF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D1",
+      "use": "00D5D8",
+      "meaning": "Hide the eight records after the icon."
+    },
+    {
+      "at": "00D5E1",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D0",
+      "use": "00D5D8",
+      "meaning": "Return without writes."
+    },
+    {
+      "at": "00D62B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D6D0",
+      "use": "00D62A",
+      "meaning": "Return directly for a clean byte."
+    }
+  ]
+}

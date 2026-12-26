@@ -1,0 +1,343 @@
+{
+  "id": "x2-shared-00f013",
+  "title": "Stage-end display inputs and sixteen presentation cells",
+  "game": "X2",
+  "summary": "Entry `$00:F013` at file offset `$007013` in the unheadered image. The phase-zero controller at $00:EF7A sets phase two before its local call at $00:EF91. D=$1E58, DBR=$06, byte A and indexes, and binary arithmetic apply throughout. Stage, item and hunter progress feed six temporary bytes. One call to $08:CB42 advances the random state. Five eight-iteration loops precede a descending pass over sixteen cells. Each cell receives a local index below eight and a corresponding entry in a separate long WRAM buffer. The active screen later reads the local indices through $00:F418. This review tracks the display call, memory traffic and size constraints only.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-route.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "X1PasswordScreen.Count is twelve and its first draw consumes a separate random value per slot. X2 prepares sixteen cells with one draw in this call. CampaignContext.ZeroParts stores recovered parts without the three hunter stage nibbles consumed here. Reusing either representation alone would miss native inputs.",
+    "Probe the ordinary, full weapon and negative hunter flags. Assert one random call, eight ownership visits, five groups of eight shifts, sixteen descending writes to each region, indices below eight and unchanged progress. These checks neither publish the resulting screen contents nor run the separate input path.",
+    "The purpose and lifetime of the second array at $7E:FFCB still need consumer traces. The all-weapons path changes a temporary byte. Its reachability with each possible hunter assignment and the ordering against an actual frame capture remain open."
+  ],
+  "blocks": [
+    {
+      "at": "00F013",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Capture progress in scene-local storage.",
+      "notes": {
+        "00F013": "Read the armor and tank flags through the low WRAM mirror.",
+        "00F018": "Read heart ownership separately.",
+        "00F01F": "Start at weapon slot seven.",
+        "00F025": "The second shift puts ownership bit six into carry.",
+        "00F026": "Shift that carry into the local byte.",
+        "00F02A": "Visit eight word-spaced source records.",
+        "00F02E": "Complement the accumulated ownership byte.",
+        "00F03A": "This first-pass test distinguishes zero from any nonzero route value.",
+        "00F043": "Advance the shared random state exactly once.",
+        "00F04B": "BIT takes N from the special capsule flag.",
+        "00F054": "Visit three hunter records in descending order.",
+        "00F059": "Skip the local high-nibble clear if any weapon is missing.",
+        "00F05F": "Write the temporary byte without changing the hunter records."
+      }
+    },
+    {
+      "at": "00F061",
+      "count": 80,
+      "m": 8,
+      "x": 8,
+      "role": "Five bounded bit-count loops.",
+      "notes": {
+        "00F061": "Start each group with X=8 and Y=0.",
+        "00F067": "Consume one low bit per pass.",
+        "00F068": "A clear carry skips the Y increment.",
+        "00F06C": "DEX supplies the loop condition.",
+        "00F074": "Accumulate the first result into local scratch.",
+        "00F07A": "Repeat on the second temporary byte.",
+        "00F090": "The third loop reads complemented ownership.",
+        "00F0A7": "The fourth loop includes route and hunter state.",
+        "00F0BF": "The last iteration group uses the potentially reduced byte.",
+        "00F0D2": "Complete the sixth byte. No progress flags are written."
+      }
+    },
+    {
+      "at": "00F0D4",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the shared presentation variant to local scratch.",
+      "notes": {
+        "00F0D4": "Use the variant selected before the five passes.",
+        "00F0E0": "Temporary +$3C will be reused as a cell accumulator.",
+        "00F0E6": "The first five bytes are updated in place.",
+        "00F0FE": "The sixth remains unchanged during these writes."
+      }
+    },
+    {
+      "at": "00F100",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Map the sixteen cells in reverse order.",
+      "notes": {
+        "00F100": "X is the cell number and starts at fifteen.",
+        "00F102": "Clear the cell accumulator on every pass.",
+        "00F104": "Each of six indexed sources has sixteen elements. Zero skips a rotation.",
+        "00F10E": "Carry from the comparison enters the low bit.",
+        "00F11C": "The same X selects the third row.",
+        "00F140": "The last source uses the sixth temporary byte.",
+        "00F14C": "Exactly three nonzero sources exist in each column of this revision.",
+        "00F14E": "The later cell update reads this local value.",
+        "00F157": "Y addresses one of eight entries for the current cell.",
+        "00F15B": "This long destination is distinct from the local surface.",
+        "00F160": "After cell zero, X=$FF sets N and clears Z.",
+        "00F162": "Return locally with byte A and indexes. D and DBR still identify the scene and bank six."
+      }
+    },
+    {
+      "at": "00F342",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First hunter record, zero or positive.",
+      "notes": {
+        "00F342": "Extract a possible stage nibble even on a recovered record.",
+        "00F347": "A zero nibble skips only the stage calculation.",
+        "00F352": "Read the sign of the full byte separately.",
+        "00F354": "A literal zero leaves the presence flag alone.",
+        "00F35A": "Join the second record."
+      }
+    },
+    {
+      "at": "00F35C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First hunter, recovered part.",
+      "notes": {
+        "00F35E": "Clear one temporary bit and leave the source intact."
+      }
+    },
+    {
+      "at": "00F360",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Second hunter, zero or positive.",
+      "notes": {
+        "00F360": "Read the next lower address.",
+        "00F36F": "Recovered status again depends on the full byte.",
+        "00F377": "Continue to the final record."
+      }
+    },
+    {
+      "at": "00F379",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second hunter, recovered part.",
+      "notes": {
+        "00F37B": "Update the second hunter scratch byte."
+      }
+    },
+    {
+      "at": "00F37D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Last hunter, zero or positive.",
+      "notes": {
+        "00F37D": "Use the lowest-addressed record last.",
+        "00F38F": "Separate negative, zero and positive records.",
+        "00F397": "Join the local finalization."
+      }
+    },
+    {
+      "at": "00F399",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Last recovered part and local return.",
+      "notes": {
+        "00F39B": "Change the temporary byte only.",
+        "00F39F": "Invert three low flags.",
+        "00F3A3": "Return to the all-weapons test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB1",
+      "size": 1,
+      "meaning": "Special capsule flag in bit seven.",
+      "refs": [
+        "00F04B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB + 2*i",
+      "size": 1,
+      "meaning": "Bit six of weapon slot i, from seven down to zero.",
+      "refs": [
+        "00F021",
+        "00F025"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Armor and tank ownership.",
+      "refs": [
+        "00F013"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "First-pass route byte tested for zero.",
+      "refs": [
+        "00F03A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD3",
+      "size": 1,
+      "meaning": "Heart ownership.",
+      "refs": [
+        "00F018"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Hunter records. Each contains a stage nibble and a recovered marker.",
+      "refs": [
+        "00F342",
+        "00F34F",
+        "00F360",
+        "00F36C",
+        "00F37D",
+        "00F38C"
+      ]
+    },
+    {
+      "base": "Scene at $1E58",
+      "offset": "+$0C",
+      "size": 16,
+      "meaning": "Local cell indices, populated in descending order.",
+      "refs": [
+        "00F14E"
+      ]
+    },
+    {
+      "base": "Scene at $1E58",
+      "offset": "+$1C",
+      "size": 6,
+      "meaning": "Temporary presentation fields read by the six conditional paths.",
+      "refs": [
+        "00F016",
+        "00F01B",
+        "00F030",
+        "00F038",
+        "00F034",
+        "00F049",
+        "00F145"
+      ]
+    },
+    {
+      "base": "Scene at $1E58",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Shared variant scratch, then the current local index.",
+      "refs": [
+        "00F0E0",
+        "00F102",
+        "00F14A",
+        "00F155"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7E:FFCB",
+      "size": 16,
+      "meaning": "Second array populated by the indexed lookup, last address $7E:FFDA.",
+      "refs": [
+        "00F15B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F044",
+      "width": 3,
+      "target": "08CB42",
+      "use": "00F043",
+      "meaning": "Advance the shared random state exactly once."
+    },
+    {
+      "at": "00F055",
+      "width": 2,
+      "bank": "00",
+      "target": "00F342",
+      "use": "00F054",
+      "meaning": "Visit three hunter records in descending order."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B47D",
+      "use": "00F104",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 1 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B48D",
+      "use": "00F110",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 2 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B49D",
+      "use": "00F11C",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 3 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B4AD",
+      "use": "00F128",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 4 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B4BD",
+      "use": "00F134",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 5 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B4CD",
+      "use": "00F140",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Source row 6 of six, one byte per logical cell."
+    },
+    {
+      "at": "06B4ED",
+      "use": "00F158",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Sixteen groups of eight choices. The tests bound the row index and verify each group has eight distinct entries."
+    }
+  ]
+}

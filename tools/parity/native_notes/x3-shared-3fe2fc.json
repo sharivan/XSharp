@@ -1,0 +1,331 @@
+{
+  "id": "x3-shared-3fe2fc",
+  "game": "X3",
+  "title": "One free slot lets the moving defeat effect consume two draws before the periodic burst",
+  "summary": "$3F:E2FC (headerless file offset $1FE2FC). The $3F:E252 request needs a nonzero stage, status below 3 and the low two bits of $09CC clear. It attempts allocation before drawing. The later periodic request uses a different order. The actor D, DBR=$06 and byte widths are preserved. Effect family $09 receives subtype $80 and a separate facing byte, making it move with an asymmetric 32 or 33 visit lifetime.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04d757.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hotareeca.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE22A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Worker phase 2.",
+      "notes": {
+        "3FE22F": "Exact 5 exits through the hide branch. All other values reach $E249 with A low still equal to $0058."
+      }
+    },
+    {
+      "at": "3FE249",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Optional request and unconditional continuation.",
+      "notes": {
+        "3FE24B": "Reject unsigned status at least three.",
+        "3FE250": "Stage zero omits this request.",
+        "3FE255": "Process +$36 independently, including after a slot rejection."
+      }
+    },
+    {
+      "at": "3FE2FC",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Four-visit gate.",
+      "notes": {
+        "3FE2FF": "Only low bits matter. The skip returns A low=1..3, N/Z clear, C/V unchanged, X intact.",
+        "3FE303": "Search forty two-byte headers at stride $20. A failure leaves X=$1D18, M8/X16 and A=$1D01. No generator call on this path."
+      }
+    },
+    {
+      "at": "3FE309",
+      "m": 8,
+      "x": 16,
+      "count": 28,
+      "role": "Successful $09 producer.",
+      "notes": {
+        "3FE309": "Set the low status byte to one. The routine byte is already zero.",
+        "3FE313": "Subtype $80 selects animation zero and the moving branch.",
+        "3FE318": "Retain only facing bit 6 from the owner.",
+        "3FE31F": "Draw only after reserving the slot.",
+        "3FE326": "Magnitude is bits 1..4. Bit zero chooses the sign.",
+        "3FE32C": "Negate by complement and increment. Both signs can give zero.",
+        "3FE330": "X spans -15..15 pixels around the actor, modulo 65536.",
+        "3FE337": "Y uses the lower four bits, giving -7..7.",
+        "3FE342": "N/Z/C/V on success describe the final word addition.",
+        "3FE347": "Both paths return byte widths. X retains only the slot low byte or $18 at exhaustion."
+      }
+    },
+    {
+      "at": "3FE349",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to $E255.",
+      "notes": {
+        "3FE349": "Y unchanged. A contains the final Y word on success."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Random update for both accepted coordinates.",
+      "notes": {
+        "04BE3D": "Add the original seed to its doubled value with carry clear.",
+        "04BE43": "The new high seed byte is bits 8..15 of three times the old seed.",
+        "04BE47": "The new low byte adds that high byte to the old low byte modulo 256.",
+        "04BE4D": "Restore the original status including M16 and X16 in this calling path."
+      }
+    },
+    {
+      "at": "00DB17",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ordinary small-effect sweep.",
+      "notes": {
+        "00DB17": "Read the ID at the newly selected effect D and index the program-bank wrapper by twice its value."
+      }
+    },
+    {
+      "at": "00F5DC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "ID $09 wrapper.",
+      "notes": {
+        "00F5DC": "The existing contact-effect review also covers this shared consumer."
+      }
+    },
+    {
+      "at": "01F4F7",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Moving branch on first dispatch.",
+      "notes": {
+        "01F4F9": "The initialized $78 byte does not control moving release.",
+        "01F4FD": "Select zero from $80 before testing the original high bit again.",
+        "01F509": "Direction zero takes the positive start.",
+        "01F511": "Direction $40 starts at -192 subpixels."
+      }
+    },
+    {
+      "at": "01F516",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Positive start and common initialization.",
+      "notes": {
+        "01F51C": "Start at +192 subpixels.",
+        "01F524": "The mover subtracts +512 from Y for two upward pixels.",
+        "01F52E": "Moving variants bypass the stationary script-end branch."
+      }
+    },
+    {
+      "at": "01F548",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Move first, then reduce speed.",
+      "notes": {
+        "01F54E": "Read the horizontal speed after integrating.",
+        "01F553": "Positive side loses six each visit.",
+        "01F556": "Exactly zero survives visit 32. Visit 33 moves vertically once more then retires."
+      }
+    },
+    {
+      "at": "01F55A",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Negative start.",
+      "notes": {
+        "01F55E": "Adding six to -6 gives zero, so retire on visit 32 without storing the zero.",
+        "01F564": "Surviving records go through visibility."
+      }
+    },
+    {
+      "at": "01F568",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Small-slot release.",
+      "notes": {
+        "01F568": "Return to byte A before cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Only residue zero permits the moving request.",
+      "refs": [
+        "3FE2FC",
+        "3FE2FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Two draws per success and zero per failed slot.",
+      "refs": [
+        "04BE3D",
+        "04BE43",
+        "04BE47",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 3,
+      "meaning": "ID $09, subtype $80 and direction 0 or $40.",
+      "refs": [
+        "3FE30E",
+        "3FE313",
+        "3FE31A",
+        "01F507"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X only. The original fraction is untouched by creation.",
+      "refs": [
+        "3FE330"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y only.",
+      "refs": [
+        "3FE344"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed X speed and positive-up Y speed, in 256ths of a pixel per visit.",
+      "refs": [
+        "01F51F",
+        "01F524",
+        "01F54E",
+        "01F560"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE253",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE2FC",
+      "use": "3FE252",
+      "meaning": "Optional moving request."
+    },
+    {
+      "at": "3FE256",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE34A",
+      "use": "3FE255",
+      "meaning": "Periodic request."
+    },
+    {
+      "at": "3FE304",
+      "width": 3,
+      "target": "02D859",
+      "use": "3FE303",
+      "meaning": "Small pool scan."
+    },
+    {
+      "at": "3FE320",
+      "width": 3,
+      "target": "04BE35",
+      "use": "3FE31F",
+      "meaning": "X draw."
+    },
+    {
+      "at": "3FE334",
+      "width": 3,
+      "target": "04BE35",
+      "use": "3FE333",
+      "meaning": "Y draw."
+    },
+    {
+      "at": "00F5DD",
+      "width": 3,
+      "target": "01F4DE",
+      "use": "00F5DC",
+      "meaning": "ID $09 handler."
+    },
+    {
+      "at": "01F500",
+      "width": 3,
+      "target": "04B967",
+      "use": "01F4FF",
+      "meaning": "Install animation."
+    },
+    {
+      "at": "01F529",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01F528",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "01F549",
+      "width": 3,
+      "target": "02D78E",
+      "use": "01F548",
+      "meaning": "Position update."
+    },
+    {
+      "at": "01F565",
+      "width": 3,
+      "target": "02D636",
+      "use": "01F564",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "01F56B",
+      "width": 3,
+      "target": "02D928",
+      "use": "01F56A",
+      "meaning": "Release."
+    },
+    {
+      "at": "00F539",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5DC",
+      "use": "00DB1B",
+      "meaning": "ID $09 dispatch."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks3c_3f.py varies all five active phases, stages 0 and 7, every counter residue and zero through two vacancies. With seed $8A95 and a simultaneous periodic expiry, a successful moving request leads to five draws and seed $53C1. Otherwise there are three draws and seed $97A8. With one slot left the moving effect wins. The periodic draws still happen.",
+    "Separate scheduler check. Seed $8A95 gives offsets (+10,0). An initial (139,120) then ends at X=151.375 and Y=54 on the positive branch, or X=126.625 and Y=56 on the negative branch. This uses the ordinary sweep with initial fractions zero. It does not predict which sweep runs throughout a live defeat.",
+    "XSharp. X3RoomDefeat.Advance and Enemy.EmitX3RoomDestructionBurst describe the periodic request. Neither issues this prior $09/$80 request in the checked Hell Crusher or Hotareeca path. Compare pool pressure and generator order across a real encounter before attributing downstream behavior to the extra draws."
+  ]
+}

@@ -1,0 +1,565 @@
+{
+  "id": "x3-shared-00ca81",
+  "game": "X3",
+  "title": "Pause slide edges dispatch through the current cursor twice",
+  "summary": "$00:CA81 (headerless file offset $004A81). The return slide tail-calls one active row writer through a 16-word table. Its outbound counterpart at $00:CAA9 (file $004AA9) selects inactive attributes. Both load the current even offset from $1EE2 and enter existing weapon and reserve handlers just past their usual LDA. Consequently the departing highlight uses the current selection even if the old cursor at $1F0E differs. One round trip from zero scroll submits an inactive row on outward call one and an active row on return call 39.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00c80c.md",
+    "docs/parity/native-code/x3/x3-shared-00c8e9.md",
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-shared-00cf2e.md",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C996",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Existing outbound slide. D=$1ED8, DBR=$06, binary mode.",
+      "notes": {
+        "00C998": "The first visit changes nested state zero to one before the call.",
+        "00C99C": "Deactivate the currently selected row once.",
+        "00C9A5": "Move the horizontal word by minus three.",
+        "00C9AB": "Equality continues. From zero the first overshoot occurs on visit 39.",
+        "00C9B5": "Commit secondary page eight and unlock Start.",
+        "00C9C3": "Tail into the existing common update with M16, including the adjacent byte in its first test."
+      }
+    },
+    {
+      "at": "00C9C6",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Existing return slide.",
+      "notes": {
+        "00C9CC": "Clear the saved high byte on first entry.",
+        "00C9D7": "Stay on page $0E while the new position remains negative.",
+        "00C9DB": "Restore the page before dispatching a highlight.",
+        "00C9DF": "Read the cursor again on this visit. No comparison with the departing value.",
+        "00C9E2": "Unlock after submitting the active row.",
+        "00C9E9": "The last update publishes zero."
+      }
+    },
+    {
+      "at": "00CA81",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Return highlight.",
+      "notes": {
+        "00CA81": "Force A and both indexes to eight bits.",
+        "00CA83": "Cursor is already a byte offset into a two-byte table.",
+        "00CA85": "Prepare A as well as X. This replaces the ordinary LDA at each weapon and reserve entry.",
+        "00CA86": "Indirect JMP in PBR zero. The final RTS uses the return address from $C9DF."
+      }
+    },
+    {
+      "at": "00CAA9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Departure highlight.",
+      "notes": {
+        "00CAA9": "Same widths, D and DBR.",
+        "00CAAB": "Use +$0A even though the targets use inactive attributes.",
+        "00CAAD": "No +$36 read on this path.",
+        "00CAAE": "Table immediately follows the jump, with no local bounds or alignment check."
+      }
+    },
+    {
+      "at": "00C80E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Active weapon entry in the existing row handler.",
+      "notes": {
+        "00C80E": "Copy the cursor to Y for a possible energy lookup.",
+        "00C80F": "Halve the even offset for the row directory. Cursor zero substitutes 28 units."
+      }
+    },
+    {
+      "at": "00C817",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Active weapon records.",
+      "notes": {
+        "00C817": "Otherwise read the selected high byte. This entry has no ownership guard.",
+        "00C81D": "Lookup using the halved cursor. Entries nine and ten share offset $10.",
+        "00C823": "Meter and its two caps account for 22 queue bytes.",
+        "00C828": "Variable-length label adds four plus twice the stream length.",
+        "00C82D": "Two icon rows add sixteen. Return through the original slide caller."
+      }
+    },
+    {
+      "at": "00C8EB",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Active reserve pair only.",
+      "notes": {
+        "00C8EB": "Subtract $16 then halve for the slot. No old-cursor load.",
+        "00C8F0": "Read one slot and restrict its low nibble to at most fourteen.",
+        "00C8FE": "The pair costs sixteen bytes. No reserve label update is issued here."
+      }
+    },
+    {
+      "at": "00C987",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Active exit refresh.",
+      "notes": {
+        "00C987": "Replace the menu cursor with display-row displacement $16.",
+        "00C98B": "Four label words give a twelve-byte record.",
+        "00C990": "Two icon rows add sixteen bytes.",
+        "00C995": "RTS to the slide itself."
+      }
+    },
+    {
+      "at": "00C7EA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Inactive weapon entry in the existing row handler.",
+      "notes": {
+        "00C7EA": "Copy the cursor to Y for a possible energy lookup.",
+        "00C7EB": "Halve the even offset for the row directory. Cursor zero substitutes 28 units."
+      }
+    },
+    {
+      "at": "00C7F3",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Inactive weapon records.",
+      "notes": {
+        "00C7F3": "Otherwise read the selected high byte. This entry has no ownership guard.",
+        "00C7F9": "Lookup using the halved cursor. Entries nine and ten share offset $10.",
+        "00C7FF": "Meter and its two caps account for 22 queue bytes.",
+        "00C804": "Variable-length label adds four plus twice the stream length.",
+        "00C809": "Two icon rows add sixteen. Return through the original slide caller."
+      }
+    },
+    {
+      "at": "00C8D3",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Inactive reserve pair only.",
+      "notes": {
+        "00C8D3": "Subtract $16 then halve for the slot. No old-cursor load.",
+        "00C8D8": "Read one slot and restrict its low nibble to at most fourteen.",
+        "00C8E6": "The pair costs sixteen bytes. No reserve label update is issued here."
+      }
+    },
+    {
+      "at": "00C978",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Inactive exit refresh.",
+      "notes": {
+        "00C978": "Replace the menu cursor with display-row displacement $16.",
+        "00C97C": "Four label words give a twelve-byte record.",
+        "00C981": "Two icon rows add sixteen bytes.",
+        "00C986": "RTS to the slide itself."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Page and nested state. The outbound call runs once at entry and the return call runs after the saved state is installed.",
+      "refs": [
+        "00C996",
+        "00C99A",
+        "00C9B5",
+        "00C9B7",
+        "00C9DB"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Raw cursor offset, transferred to both A and X before the indirect jump.",
+      "refs": [
+        "00CA83",
+        "00CA85",
+        "00CAAB",
+        "00CAAD"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Start bypass flag cleared when a slide completes.",
+      "refs": [
+        "00C9B9",
+        "00C9E2"
+      ]
+    },
+    {
+      "base": "Menu D=$1ED8",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved page and nested byte, restored by one word store.",
+      "refs": [
+        "00C9B1",
+        "00C9CC",
+        "00C9D9",
+        "00C9DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Horizontal offset, normally zero to minus 115 and back.",
+      "refs": [
+        "00C9A1",
+        "00C9C0",
+        "00C9D0",
+        "00C9E9"
+      ]
+    },
+    {
+      "base": "Program bank $00",
+      "offset": "$CA89",
+      "size": 32,
+      "meaning": "Active entry table. Eleven weapon, four reserve and one exit word.",
+      "refs": [
+        "00CA86"
+      ]
+    },
+    {
+      "base": "Program bank $00",
+      "offset": "$CAB1",
+      "size": 32,
+      "meaning": "Same grouping with inactive attributes.",
+      "refs": [
+        "00CAAE"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$9F65",
+      "size": 11,
+      "meaning": "Cursor-to-row byte lookup. The last two entries select the same label and icon row.",
+      "refs": [
+        "00C7F9",
+        "00C81D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "End of the $0600 queue. With room available a weapon update uses 54, 56 or 58 bytes for these table entries. Reserve uses 16, exit 28.",
+      "refs": [
+        "00C7FF",
+        "00C804",
+        "00C809",
+        "00C8E6",
+        "00C981",
+        "00C990"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CA89",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $00. Enter at TAY."
+    },
+    {
+      "at": "00CA8B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $02. Enter at TAY."
+    },
+    {
+      "at": "00CA8D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $04. Enter at TAY."
+    },
+    {
+      "at": "00CA8F",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $06. Enter at TAY."
+    },
+    {
+      "at": "00CA91",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $08. Enter at TAY."
+    },
+    {
+      "at": "00CA93",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $0A. Enter at TAY."
+    },
+    {
+      "at": "00CA95",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $0C. Enter at TAY."
+    },
+    {
+      "at": "00CA97",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $0E. Enter at TAY."
+    },
+    {
+      "at": "00CA99",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $10. Enter at TAY."
+    },
+    {
+      "at": "00CA9B",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $12. Enter at TAY."
+    },
+    {
+      "at": "00CA9D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C80E",
+      "use": "00CA86",
+      "meaning": "Active weapon cursor $14. Enter at TAY."
+    },
+    {
+      "at": "00CA9F",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8EB",
+      "use": "00CA86",
+      "meaning": "Active reserve 0. Enter at SEC."
+    },
+    {
+      "at": "00CAA1",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8EB",
+      "use": "00CA86",
+      "meaning": "Active reserve 1. Enter at SEC."
+    },
+    {
+      "at": "00CAA3",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8EB",
+      "use": "00CA86",
+      "meaning": "Active reserve 2. Enter at SEC."
+    },
+    {
+      "at": "00CAA5",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8EB",
+      "use": "00CA86",
+      "meaning": "Active reserve 3. Enter at SEC."
+    },
+    {
+      "at": "00CAA7",
+      "width": 2,
+      "bank": "00",
+      "target": "00C987",
+      "use": "00CA86",
+      "meaning": "Active exit label and icon."
+    },
+    {
+      "at": "00CAB1",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $00. Enter at TAY."
+    },
+    {
+      "at": "00CAB3",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $02. Enter at TAY."
+    },
+    {
+      "at": "00CAB5",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $04. Enter at TAY."
+    },
+    {
+      "at": "00CAB7",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $06. Enter at TAY."
+    },
+    {
+      "at": "00CAB9",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $08. Enter at TAY."
+    },
+    {
+      "at": "00CABB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $0A. Enter at TAY."
+    },
+    {
+      "at": "00CABD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $0C. Enter at TAY."
+    },
+    {
+      "at": "00CABF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $0E. Enter at TAY."
+    },
+    {
+      "at": "00CAC1",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $10. Enter at TAY."
+    },
+    {
+      "at": "00CAC3",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $12. Enter at TAY."
+    },
+    {
+      "at": "00CAC5",
+      "width": 2,
+      "bank": "00",
+      "target": "00C7EA",
+      "use": "00CAAE",
+      "meaning": "Inactive weapon cursor $14. Enter at TAY."
+    },
+    {
+      "at": "00CAC7",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8D3",
+      "use": "00CAAE",
+      "meaning": "Inactive reserve 0. Enter at SEC."
+    },
+    {
+      "at": "00CAC9",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8D3",
+      "use": "00CAAE",
+      "meaning": "Inactive reserve 1. Enter at SEC."
+    },
+    {
+      "at": "00CACB",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8D3",
+      "use": "00CAAE",
+      "meaning": "Inactive reserve 2. Enter at SEC."
+    },
+    {
+      "at": "00CACD",
+      "width": 2,
+      "bank": "00",
+      "target": "00C8D3",
+      "use": "00CAAE",
+      "meaning": "Inactive reserve 3. Enter at SEC."
+    },
+    {
+      "at": "00CACF",
+      "width": 2,
+      "bank": "00",
+      "target": "00C978",
+      "use": "00CAAE",
+      "meaning": "Inactive exit label and icon."
+    },
+    {
+      "at": "00C99D",
+      "width": 2,
+      "bank": "00",
+      "target": "00CAA9",
+      "use": "00C99C",
+      "meaning": "Departure."
+    },
+    {
+      "at": "00C9E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00CA81",
+      "use": "00C9DF",
+      "meaning": "Return."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute both dispatchers for all 16 even offsets while placing $FF in the previous-cursor byte. Compare record destinations, lengths and active or inactive attributes. Drive 39 outward and 39 return updates from mapped input at $C6D9 for weapon, reserve and exit starts.",
+    "The final queue writers determine A, X, Y and flags, as documented for $C80C and $C8E9. Exit returns A=$28 or $34 and X=$16. All observed empty-queue calls leave N/Z/C/V clear, M8/X8, D=$1ED8 and DBR=$06. The slide callers set their arithmetic widths again.",
+    "X3PauseMenuController explicitly disables the page keys and excludes cursor ten. X3PauseMenuRaster uses cursor comparisons to choose active attributes. The synthetic offset $14 aliases the preceding weapon during these queue updates, while the opening scan can address the separate row nine. Neither ordinary reachability of this slot nor real transfer timing is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "069F65",
+      "use": "00C81D",
+      "count": 11,
+      "stride": 1,
+      "meaning": "Eleven byte displacements for the existing weapon row handlers."
+    }
+  ]
+}

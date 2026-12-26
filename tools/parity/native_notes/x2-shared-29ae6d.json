@@ -1,0 +1,493 @@
+{
+  "id": "x2-shared-29ae6d",
+  "title": "Violen receiver row and the rotating stage-nine recipe sequence",
+  "game": "X2",
+  "summary": "Entry `$29:AE6D` at file offset `$14AE6D` in the unheadered image. The body at $29:A2DC and the end of action $10 at $29:A710 both set +$28 to row $1F for stage nine and $0E for all other stage bytes. The helper returns short with A holding the row, X holding the stage and C reflecting unsigned stage >= 9. N reflects the wrapped byte comparison on unequal stages and is clear on stage nine. Z is always clear. The initial action step clears the row. Its marker starts one or two 30-visit intervals. The nearby $29:AE5F (file $14AE5F) alternates stage recipes on nonterminal visits. The final visit restores the row and selects base plus two. D points at type $5A role zero, DBR=$06 and registers are byte-wide at these helpers. The external recipe reader temporarily changes D and DBR.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-actor-42.md",
+    "docs/parity/native-code/x2/x2-actor-4f.md",
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression checks stages zero through thirteen, both floor conditions and both signs of the initial selector. The negative value $FF from initialization chooses substep six directly and sets base zero. A later nonnegative selector enters substep four. The first countdown then rotates 0 to 3, 3 to 6 or 6 to 0. Without floor contact an intervening substep waits for bit two of +$2B and restarts a 30-count interval.",
+    "Isolate $2A:A800 to record every request across the two countdowns. For all nine stage-nine selectors also run the actual reader with empty anchors and check the resulting cursor and restored D, DBR and widths. The test stops before the animation wrappers and executes $00:D919 for the airborne wait. It does not simulate a terrain change or assign a shape to the recipes.",
+    "The X2 inventory separates roaming and fortress Violen but neither fight is registered there. The retained health byte at +$27 exposed by X2ActorDispatcher cannot determine the neighboring receiver row. Track that row independently through action $10. Verify the combat effect of row zero and the input timing of +$2B against live collisions."
+  ],
+  "blocks": [
+    {
+      "at": "29A2D8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Setup after common initialization.",
+      "notes": {
+        "29A2DA": "Negative sentinel for the first cycle.",
+        "29A2DC": "Install the stage row."
+      }
+    },
+    {
+      "at": "29AE6D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver row selection.",
+      "notes": {
+        "29AE6D": "Default row fourteen.",
+        "29AE6F": "Stage as a byte.",
+        "29AE74": "Only exactly nine substitutes the other row.",
+        "29AE76": "Fortress row 31.",
+        "29AE78": "Return with N and Z from the selected nonzero value or the unequal compare. C is the stage comparison."
+      }
+    },
+    {
+      "at": "29A3B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer action dispatcher from the existing volley review.",
+      "notes": {
+        "29A3BB": "The word at offset $10 leads here."
+      }
+    },
+    {
+      "at": "29A679",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $10 dispatch.",
+      "notes": {
+        "29A67B": "Unscaled substeps zero through eight."
+      }
+    },
+    {
+      "at": "29A688",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substep zero.",
+      "notes": {
+        "29A68A": "Advance to the marker wait.",
+        "29A68C": "Clear +$35.",
+        "29A68E": "Clear the receiver row.",
+        "29A692": "Pass sequence one to the linked animation wrapper."
+      }
+    },
+    {
+      "at": "29A695",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Substep two, normal marker.",
+      "notes": {
+        "29A697": "Advance animation while marker bit seven is clear.",
+        "29A69B": "Set timer 30.",
+        "29A69F": "Negative base takes the short first-cycle route.",
+        "29A6A3": "Start the first countdown.",
+        "29A6A7": "Spatial request before the step.",
+        "29A6AB": "Continue through the linked animation advance."
+      }
+    },
+    {
+      "at": "29A6AE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First-cycle marker.",
+      "notes": {
+        "29A6B0": "Skip to substep six.",
+        "29A6B4": "Send the same spatial request.",
+        "29A6B8": "Reset the negative sentinel to zero."
+      }
+    },
+    {
+      "at": "29A6BB",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Substep four countdown and rotation.",
+      "notes": {
+        "29A6BD": "Nonzero takes the alternating helper.",
+        "29A6C1": "Tentatively select substep six.",
+        "29A6C7": "Skip the spatial request off the floor.",
+        "29A6CB": "Floor contact sends $70.",
+        "29A6D1": "Reload 30.",
+        "29A6D6": "Request old base plus one.",
+        "29A6DD": "Advance by a triplet.",
+        "29A6E1": "Wrap at nine.",
+        "29A6E5": "Keep base zero, three or six.",
+        "29A6EB": "Remain on substep six if grounded.",
+        "29A6EF": "Otherwise wait in substep eight.",
+        "29A6F1": "Clear both bytes of vertical speed.",
+        "29A6F7": "Select linked sequence three."
+      }
+    },
+    {
+      "at": "29A6FA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded branch.",
+      "notes": {
+        "29A6FA": "Return with the new base active."
+      }
+    },
+    {
+      "at": "29A6FB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternation on substep four.",
+      "notes": {
+        "29A6FB": "Use the post-decrement parity."
+      }
+    },
+    {
+      "at": "29A6FE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Substep six countdown and receiver restore.",
+      "notes": {
+        "29A700": "Nonzero goes to the same alternating helper.",
+        "29A708": "Select action zero on floor contact.",
+        "29A70A": "Otherwise choose four.",
+        "29A70E": "Clear the substep.",
+        "29A710": "Resample the stage and restore the receiver row.",
+        "29A717": "Request current base plus two."
+      }
+    },
+    {
+      "at": "29A71C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternation on substep six.",
+      "notes": {
+        "29A71C": "Tail-call the helper on nonterminal visits."
+      }
+    },
+    {
+      "at": "29A71F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Substep eight, landing.",
+      "notes": {
+        "29A723": "Continue motion until floor contact.",
+        "29A727": "Resume substep six.",
+        "29A72B": "Request $70.",
+        "29A731": "Seed another full countdown.",
+        "29A735": "Select linked sequence zero."
+      }
+    },
+    {
+      "at": "29A738",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Substep eight, still airborne.",
+      "notes": {
+        "29A738": "Call the movement service without decrementing +$33."
+      }
+    },
+    {
+      "at": "29AE5F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared recipe selection.",
+      "notes": {
+        "29AE5F": "Start at base.",
+        "29AE63": "Carry receives bit zero of the countdown.",
+        "29AE64": "Even selects base.",
+        "29AE66": "Odd selects base plus one.",
+        "29AE68": "Clear both anchors and execute the stage recipe."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Violen body D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Outer action $10, then zero or four.",
+      "refs": [
+        "29A3B9",
+        "29A70C"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unscaled byte selector for five phases.",
+      "refs": [
+        "29A679",
+        "29A68A",
+        "29A6A3",
+        "29A6B0",
+        "29A6C1",
+        "29A6EF",
+        "29A70E",
+        "29A727"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker sign bit.",
+      "refs": [
+        "29A695",
+        "29A697"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed cleared on entry to the landing wait.",
+      "refs": [
+        "29A6F1",
+        "29A6F3"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row cleared during the action and reloaded on completion.",
+      "refs": [
+        "29A68E",
+        "29AE78"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two used as the floor signal.",
+      "refs": [
+        "29A6C3",
+        "29A6E7",
+        "29A704",
+        "29A71F"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Byte timer. Its post-decrement low bit controls alternation.",
+      "refs": [
+        "29A69B",
+        "29A6BB",
+        "29A6D1",
+        "29A6FE",
+        "29A731",
+        "29AE61"
+      ]
+    },
+    {
+      "base": "Violen body D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Initially $FF. Subsequent bases cycle through zero, three and six.",
+      "refs": [
+        "29A2DA",
+        "29A69D",
+        "29A6B8",
+        "29A6D3",
+        "29A6DA",
+        "29A6E5",
+        "29A713",
+        "29AE5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage read afresh on each row selection.",
+      "refs": [
+        "29AE6F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A411",
+      "width": 2,
+      "bank": "29",
+      "target": "29A679",
+      "use": "29A3BB",
+      "meaning": "Stage-nine action $10."
+    },
+    {
+      "at": "29A67E",
+      "width": 2,
+      "bank": "29",
+      "target": "29A688",
+      "use": "29A67B",
+      "meaning": "Substep 0."
+    },
+    {
+      "at": "29A680",
+      "width": 2,
+      "bank": "29",
+      "target": "29A695",
+      "use": "29A67B",
+      "meaning": "Substep 2."
+    },
+    {
+      "at": "29A682",
+      "width": 2,
+      "bank": "29",
+      "target": "29A6BB",
+      "use": "29A67B",
+      "meaning": "Substep 4."
+    },
+    {
+      "at": "29A684",
+      "width": 2,
+      "bank": "29",
+      "target": "29A6FE",
+      "use": "29A67B",
+      "meaning": "Substep 6."
+    },
+    {
+      "at": "29A686",
+      "width": 2,
+      "bank": "29",
+      "target": "29A71F",
+      "use": "29A67B",
+      "meaning": "Substep 8."
+    },
+    {
+      "at": "29A2DD",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE6D",
+      "use": "29A2DC",
+      "meaning": "Install the stage row."
+    },
+    {
+      "at": "29A693",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A692",
+      "meaning": "Pass sequence one to the linked animation wrapper."
+    },
+    {
+      "at": "29A6A8",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A6A7",
+      "meaning": "Spatial request before the step."
+    },
+    {
+      "at": "29A6AC",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC54",
+      "use": "29A6AB",
+      "meaning": "Continue through the linked animation advance."
+    },
+    {
+      "at": "29A6B5",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A6B4",
+      "meaning": "Send the same spatial request."
+    },
+    {
+      "at": "29A6CC",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A6CB",
+      "meaning": "Floor contact sends $70."
+    },
+    {
+      "at": "29A6D7",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29A6D6",
+      "meaning": "Request old base plus one."
+    },
+    {
+      "at": "29A6F8",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A6F7",
+      "meaning": "Select linked sequence three."
+    },
+    {
+      "at": "29A6FC",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE5F",
+      "use": "29A6FB",
+      "meaning": "Use the post-decrement parity."
+    },
+    {
+      "at": "29A711",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE6D",
+      "use": "29A710",
+      "meaning": "Resample the stage and restore the receiver row."
+    },
+    {
+      "at": "29A718",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29A717",
+      "meaning": "Request current base plus two."
+    },
+    {
+      "at": "29A71D",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE5F",
+      "use": "29A71C",
+      "meaning": "Tail-call the helper on nonterminal visits."
+    },
+    {
+      "at": "29A72C",
+      "width": 3,
+      "target": "00851E",
+      "use": "29A72B",
+      "meaning": "Request $70."
+    },
+    {
+      "at": "29A736",
+      "width": 2,
+      "bank": "29",
+      "target": "29AC40",
+      "use": "29A735",
+      "meaning": "Select linked sequence zero."
+    },
+    {
+      "at": "29A739",
+      "width": 3,
+      "target": "00D919",
+      "use": "29A738",
+      "meaning": "Call the movement service without decrementing +$33."
+    },
+    {
+      "at": "29AE69",
+      "width": 3,
+      "target": "2AA800",
+      "use": "29AE68",
+      "meaning": "Clear both anchors and execute the stage recipe."
+    }
+  ]
+}

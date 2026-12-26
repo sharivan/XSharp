@@ -1,0 +1,418 @@
+{
+  "id": "x3-shared-0399b0",
+  "game": "X3",
+  "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+  "summary": "$03:99B0 (headerless file offset $0199B0). Action $08 selects three substeps by byte offset. The step-two marker can enter step four without returning. A dash launch therefore retains one horizontal update from its old motion and may add a second, independently steered update on the same dispatch. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "0399B0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Second dispatch.",
+      "notes": {
+        "0399B0": "Use raw step $00, $02 or $04 as a byte offset in program bank $03."
+      }
+    },
+    {
+      "at": "0399BB",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Arm but do not integrate.",
+      "notes": {
+        "0399BB": "Step zero to two.",
+        "0399BF": "Zero horizontal acceleration.",
+        "0399C1": "Sample +$4C bit zero into gravity through $06:B547.",
+        "0399C6": "Word BIT at +$4B reads N from the sign bit of +$4C.",
+        "0399CA": "Unless the dash jump flag was set, force zero horizontal velocity.",
+        "0399CF": "Store +1363 subpixels upward. Screen Y decreases for this sign.",
+        "0399D5": "Consume only the high bit of the flags.",
+        "0399D7": "The Hawk effect allocation may fail without cancelling the jump.",
+        "0399DA": "Increment the motion flag rather than assigning one.",
+        "0399DE": "Command $31.",
+        "0399E4": "Select pilot and vehicle script three."
+      }
+    },
+    {
+      "at": "0399EC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Step two always attempts X integration.",
+      "notes": {
+        "0399EC": "Advance the script before reading the marker.",
+        "0399F0": "Use the saved velocity from the last dispatch.",
+        "0399F6": "A sign bit alone cannot open this gate.",
+        "0399FA": "No control test or gravity until the low seven bits are nonzero."
+      }
+    },
+    {
+      "at": "0399FB",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Fall through into step four.",
+      "notes": {
+        "0399FB": "Two increments select +$03=$04.",
+        "0399FF": "Normal step-four entry starts here on later visits.",
+        "039A03": "Flood bypasses the attack test.",
+        "039A05": "Memory BIT gives the shot interlock in V.",
+        "039A0C": "Even when the interlock clears, advance and skip the edge test."
+      }
+    },
+    {
+      "at": "039A12",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Air Shot has priority over the chord.",
+      "notes": {
+        "039A14": "Test $40 before the dismount predicate and before the +$0B inhibition check.",
+        "039A18": "Neither this tail nor the returning launcher performs the second motion update here."
+      }
+    },
+    {
+      "at": "039A1B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Secondary input.",
+      "notes": {
+        "039A1B": "Up held and Jump rising can dismount when the previous branch did not take the Shot exit."
+      }
+    },
+    {
+      "at": "039A25",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Steering and end of ascent.",
+      "notes": {
+        "039A29": "Inhibition returns early.",
+        "039A2F": "Flood similarly skips steering and motion.",
+        "039A31": "Discard existing X velocity only now. On the transition visit it has already moved the actor.",
+        "039A35": "Set signed +$34 speed on an accepted direction.",
+        "039A3C": "Either ceiling mask forces fall.",
+        "039A42": "The old velocity must already have its sign set. Zero still receives gravity.",
+        "039A46": "Model two also checks held Jump.",
+        "039A52": "Request script continuity for the occupied fall.",
+        "039A56": "Queue $18 without running this dispatch’s second integrator."
+      }
+    },
+    {
+      "at": "039A59",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Both-axis update.",
+      "notes": {
+        "039A59": "Subtract gravity before applying velocities. The first such visit after the marker may move X a second time.",
+        "039A5D": "Return to the fixed-slot update."
+      }
+    },
+    {
+      "at": "03A35B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Air steering.",
+      "notes": {
+        "03A35B": "A newly set Right-facing bit can leave Z set. Left forces Z clear.",
+        "03A35E": "No accepted direction leaves the caller’s zero intact.",
+        "03A364": "Word BIT reads V from bit six of +$33.",
+        "03A368": "When facing left negate the magnitude."
+      }
+    },
+    {
+      "at": "03A36C",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Save or preserve.",
+      "notes": {
+        "03A36C": "Store signed 16-bit horizontal velocity.",
+        "03A370": "The early BEQ reaches the same RTS from M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "0399B0"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. $81 opens the gate, $80 alone does not.",
+      "refs": [
+        "0399F4"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity in subpixels, retained at setup only for the dash launch.",
+      "refs": [
+        "0399CA",
+        "039A31",
+        "039A33",
+        "03A36C"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive up, negative down. The sign is tested on the high byte.",
+      "refs": [
+        "0399CF",
+        "039A40"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "The union of contacts supplies ceiling bit three.",
+      "refs": [
+        "039A38",
+        "039A3A"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Unsigned steering magnitude. Normal $0130, from a dash $0400.",
+      "refs": [
+        "03A362"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held Jump mask $80 controls the Hawk ascent.",
+      "refs": [
+        "039A4A"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Rising Shot mask $40.",
+      "refs": [
+        "039A12"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Dash launch bit seven, attack bit six, flood bit two and fall handoff bit one.",
+      "refs": [
+        "0399C6",
+        "0399D5",
+        "0399FF",
+        "039A05",
+        "039A2B",
+        "039A52"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03951E",
+      "width": 2,
+      "bank": "03",
+      "target": "0399B0",
+      "use": "0394EA",
+      "meaning": "Jump for models zero through two."
+    },
+    {
+      "at": "0399B5",
+      "width": 2,
+      "bank": "03",
+      "target": "0399BB",
+      "use": "0399B2",
+      "meaning": "Arm the impulse."
+    },
+    {
+      "at": "0399B7",
+      "width": 2,
+      "bank": "03",
+      "target": "0399EC",
+      "use": "0399B2",
+      "meaning": "Advance horizontally before the marker test."
+    },
+    {
+      "at": "0399B9",
+      "width": 2,
+      "bank": "03",
+      "target": "0399FF",
+      "use": "0399B2",
+      "meaning": "Air controls."
+    },
+    {
+      "at": "0399C2",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "0399C1",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "0399D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A67C",
+      "use": "0399D7",
+      "meaning": "Model two effect request."
+    },
+    {
+      "at": "0399DF",
+      "width": 3,
+      "target": "01802B",
+      "use": "0399DE",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "0399E5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "0399E4",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "0399E8",
+      "width": 3,
+      "target": "04B967",
+      "use": "0399E7",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "0399ED",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0399EC",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "0399F1",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "0399F0",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "039A0A",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039A09",
+      "meaning": "Clear the interlock on a negative marker."
+    },
+    {
+      "at": "039A0D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039A0C",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039A19",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2B6",
+      "use": "039A18",
+      "meaning": "Air attack selection."
+    },
+    {
+      "at": "039A1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039A1B",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039A23",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039A22",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039A36",
+      "width": 2,
+      "bank": "03",
+      "target": "03A35B",
+      "use": "039A35",
+      "meaning": "Apply signed steering magnitude."
+    },
+    {
+      "at": "039A57",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039A56",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039A5A",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "039A59",
+      "meaning": "Apply acceleration and integrate both axes."
+    },
+    {
+      "at": "03A35C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "03A35B",
+      "meaning": "Return Z from the asymmetric facing update."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_controls.py runs the stage 7 foreground, boarding and the ordinary dispatch through the boundary before enemy updates. With the first idle visit numbered one and a single Jump pulse there, visits two through nine retain +1363 and no Y displacement. Visit ten moves up 1299 and shows marker $81. At visits 30 and 31 the velocities are +19 then -45. Visit 32 selects falling without another integration.",
+    "Dash control. kangaroo_dash_jump holds Dash on visits one to three. On four it releases Dash and pulses Jump while choosing neutral, Right or Left through visit 14. X moves +1024 each on visits one to three, zero on four and five, then +1024 on six through twelve. On 13 the observed X deltas are +1024, +2048 and zero respectively. On 14 they are zero, +1024 and -1024. Y deltas are -1299 and -1235 on those last two visits. The trace orders $03:99F0 before $03:9A59 on 13.",
+    "XSharp. ChimeraRideArmor.UpdateVehicle uses a horizontal-only path before age eight and its ordinary Jumping branch then requests the steered velocity. The OnThink and DoPhysics comparison in docs/parity/native-kangaroo-inputs/README.md finds X displacement 1024 subpixels below the ROM at visit 13 for all three directions. Other X deltas and all Y deltas match in this fourteen-visit sequence. The airborne Shot chord test also selects melee before dismount on the ROM jump path. The engine checks dismount first after the windup. These probes supply mapped input directly and do not run player logic."
+  ]
+}

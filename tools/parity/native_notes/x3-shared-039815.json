@@ -1,0 +1,421 @@
+{
+  "id": "x3-shared-039815",
+  "game": "X3",
+  "title": "Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals",
+  "summary": "$03:9815 (headerless file offset $019815). A fresh Frog dash enters the water check without another action dispatch. Starting under water stores a signed launch impulse and step two. A dry start enters the full jump setup immediately. A swim renewal requires the existing native Y speed to be strictly negative and bypasses integration on that visit. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-039b56.md",
+    "docs/parity/native-code/x3/x3-shared-039d79.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x3/x3-stage-variant.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039B56",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dash route from action $0E.",
+      "notes": {
+        "039B58": "A nonzero step belongs to the regular dash continuation.",
+        "039B60": "Model three with step zero takes the swimming table immediately."
+      }
+    },
+    {
+      "at": "039815",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Swim substeps.",
+      "notes": {
+        "039815": "Index by the raw byte step, zero or two."
+      }
+    },
+    {
+      "at": "03981E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Dry Dash enters the jump directly.",
+      "notes": {
+        "039822": "Use the current water bit from the pre-dispatch sample.",
+        "039828": "Dry action $22, still step zero. Enter $03:9908 immediately."
+      }
+    },
+    {
+      "at": "03982B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Wet Dash initializes the renewal count.",
+      "notes": {
+        "03982D": "Store action $24, advance step to two.",
+        "039835": "The first impulse is free. There are five further opportunities.",
+        "039839": "Install selector $0F for pilot and vehicle."
+      }
+    },
+    {
+      "at": "039840",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Shared launch and renewal at $03:9840, file $019840.",
+      "notes": {
+        "039842": "Magnitude 376 subpixels. Word BIT takes V from high-byte facing bit six.",
+        "03984D": "Horizontal speed is signed and remains locked during the stroke.",
+        "039852": "Upward impulse 832.",
+        "039858": "Set the new descent window to sixteen even after the fifth renewal.",
+        "03985A": "Sample gravity here. The recurring integrate path uses that stored byte.",
+        "03985F": "No movement on this visit."
+      }
+    },
+    {
+      "at": "039860",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Interlock.",
+      "notes": {
+        "039860": "Memory BIT copies bit six to V.",
+        "039867": "Advance the interlocked script before testing dismount."
+      }
+    },
+    {
+      "at": "03986D",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Attack before dismount.",
+      "notes": {
+        "039873": "The established count check governs the pair. Existing tests cover the simultaneous Shot and chord case.",
+        "039878": "Launch without routing through the air-shot script selector.",
+        "03987B": "Now test Up and rising Jump.",
+        "039882": "Queue dismount."
+      }
+    },
+    {
+      "at": "039885",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Contact order.",
+      "notes": {
+        "039889": "Inhibition advances only the script here.",
+        "039891": "If both bits are present the ceiling branch wins and clears Y speed.",
+        "039895": "No support proceeds to the sign check.",
+        "039899": "Otherwise select landing."
+      }
+    },
+    {
+      "at": "03989C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Swim exit.",
+      "notes": {
+        "03989C": "Queue falling action $18 without integrating or advancing the pose."
+      }
+    },
+    {
+      "at": "0398A1",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Descent and renewal.",
+      "notes": {
+        "0398A1": "Ceiling contact clears both velocity bytes before testing the sign.",
+        "0398A7": "BPL includes zero. The first downward movement occurs before the first eligible renewal.",
+        "0398AD": "A dry sample terminates on descent only.",
+        "0398B1": "An exhausted stroke count also exits before testing the edge.",
+        "0398B5": "An already empty window clears the stroke budget but still allows one last movement.",
+        "0398B7": "Decrement before checking the Dash edge. Old count one is eligible.",
+        "0398BF": "Only an accepted edge consumes a renewal.",
+        "0398C1": "Jump to the shared impulse, skipping the integrate and ordinary animation call."
+      }
+    },
+    {
+      "at": "0398C4",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Regular movement.",
+      "notes": {
+        "0398C4": "Expire the budget when the old window was zero.",
+        "0398C6": "Apply the saved acceleration and both velocities.",
+        "0398CA": "Advance the script, also on inhibition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039815"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed X velocity and upward-positive Y velocity. The high Y byte supplies the descent sign.",
+      "refs": [
+        "03984D",
+        "039852",
+        "0398A1",
+        "0398A3",
+        "0398A5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Sampled vertical gravity, then zero horizontal acceleration.",
+      "refs": [
+        "03985A",
+        "03985D"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "The contact union tests ceiling before support.",
+      "refs": [
+        "03988B",
+        "03988D"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Low byte of rising edges. Dash is mask $80.",
+      "refs": [
+        "0398B9"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$48",
+      "size": 1,
+      "meaning": "Remaining renewals. Reset to five only at wet initialization.",
+      "refs": [
+        "039835",
+        "0398AF",
+        "0398BF",
+        "0398C4"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "Downward movement window. Refreshed at every impulse.",
+      "refs": [
+        "039858",
+        "0398B3",
+        "0398B7"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Current water bit zero and attack interlock bit six.",
+      "refs": [
+        "03981E",
+        "039860",
+        "0398A9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03953A",
+      "width": 2,
+      "bank": "03",
+      "target": "039815",
+      "use": "0394EA",
+      "meaning": "Swimming action $24."
+    },
+    {
+      "at": "039524",
+      "width": 2,
+      "bank": "03",
+      "target": "039B56",
+      "use": "0394EA",
+      "meaning": "Dash entry."
+    },
+    {
+      "at": "03981A",
+      "width": 2,
+      "bank": "03",
+      "target": "03981E",
+      "use": "039817",
+      "meaning": "Select from water status."
+    },
+    {
+      "at": "03981C",
+      "width": 2,
+      "bank": "03",
+      "target": "039860",
+      "use": "039817",
+      "meaning": "Repeated stroke update."
+    },
+    {
+      "at": "039B61",
+      "width": 2,
+      "bank": "03",
+      "target": "039815",
+      "use": "039B60",
+      "meaning": "Enter the swim table."
+    },
+    {
+      "at": "039829",
+      "width": 2,
+      "bank": "03",
+      "target": "039908",
+      "use": "039828",
+      "meaning": "Dry full jump."
+    },
+    {
+      "at": "03983A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039839",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03983D",
+      "width": 3,
+      "target": "04B967",
+      "use": "03983C",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03985B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "03985A",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "039865",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039864",
+      "meaning": "Clear the interlock on a negative marker."
+    },
+    {
+      "at": "039868",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039867",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039874",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2F7",
+      "use": "039873",
+      "meaning": "Shot capacity."
+    },
+    {
+      "at": "039879",
+      "width": 2,
+      "bank": "03",
+      "target": "03A301",
+      "use": "039878",
+      "meaning": "Request the weapon pair."
+    },
+    {
+      "at": "03987C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "03987B",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039883",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039882",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "03989A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039899",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "03989F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03989E",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "0398C2",
+      "width": 2,
+      "bank": "03",
+      "target": "039840",
+      "use": "0398C1",
+      "meaning": "Impulse with a refreshed window."
+    },
+    {
+      "at": "0398C7",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "0398C6",
+      "meaning": "Apply acceleration and integrate both axes."
+    },
+    {
+      "at": "0398CB",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0398CA",
+      "meaning": "Advance the current vehicle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_frog_motion.py frog_swim uses the original stage 4 foreground, a right-facing Frog, supplied water enable $1F53=1 and twenty-two boarding visits. Visit one begins the first idle dispatch. At (384,1759) with camera (256,1599), one Dash on visit one gives zero Y speed on 27, then 32 subpixels downward on 28. Independent new Dash pulses on 27 through 46 renew exactly on 29 through 44 inclusive. Without renewal the old zero window clears the budget on 45 and falling is selected on 46. With a supplied following camera, repeated edges spaced 28 or 43 visits after the first each renew five times. Those sequences exit on 169 and 244.",
+    "Surface crossing. With origin (6080,991) and camera (5952,831), the stage 4 Y minus 16 sample first becomes dry on visit eight. Stored gravity stays 32 through visit 29 when falling is selected, then returns to 64 on 30. Contacts and movement use the foreground in RAM. Stage trigger execution, player updates, camera logic and natural availability of the vehicle at these coordinates are outside the fixture.",
+    "XSharp. X3RideArmorMotion.Swim admits an edge at zero Y velocity and ChimeraRideArmor.UpdateFrogLeap treats that value as descending. The ROM tests the high byte with BPL and skips that edge. VehicleGravity also derives from current submersion whenever used. Compare the two pulse boundaries and the gravity transition separately, using the same rightward facing and positive-down engine velocity."
+  ]
+}

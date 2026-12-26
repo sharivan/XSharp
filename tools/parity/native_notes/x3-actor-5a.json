@@ -923,8 +923,8 @@
         "13CCD3": "Clear the shared actor pointer.",
         "13CCDB": "Advance phase.",
         "13CCDF": "Seed 30 ticks.",
-        "13CCE6": "Flip the horizontal shake bit.",
-        "13CCEE": "Flip the vertical bit."
+        "13CCE6": "Toggle BG2 in the main-screen mirror $C1. The copied $7E:2334 path publishes it at $212C.",
+        "13CCEE": "Toggle BG2 in the sub-screen mirror $C2, published at $212D."
       }
     },
     {
@@ -956,7 +956,7 @@
       "role": "Handle intermediate defeat status.",
       "notes": {
         "13CD11": "Only status one stops toggling.",
-        "13CD15": "Clear the shake bit."
+        "13CD15": "Clear BG2 on both screens. test_x3_background_defeat verifies the mirrored and published values."
       }
     },
     {

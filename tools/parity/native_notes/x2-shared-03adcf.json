@@ -1,0 +1,500 @@
+{
+  "id": "x2-shared-03adcf",
+  "title": "Morph Moth rolling alignment, wall reversal and asymmetric braking",
+  "game": "X2",
+  "summary": "Entry `$03:ADCF` at file offset `$01ADCF` in the unheadered image. X2 USA type 3 ID $3B with D at the cocoon, DBR=$06, M8, X8 and binary arithmetic on dispatch. Action $02 aligns the previous swing by testing bit seven across consecutive high angle bytes. Its rolling phase counts visits in a direction-dependent eight-pixel band only after at least one wall. A wall flips both direction bytes, clears horizontal speed and bypasses the clock-gated producer. Expiring in the band selects Brake before any motion. Brake subtracts or adds eight Q8 units per visit and switches to Catch as soon as the high velocity byte is zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "docs/parity/native-code/x2/x2-shared-03b4ac.md",
+    "docs/parity/native-code/x2/x2-shared-03b650.md",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-pool-fa37-22.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothTerrain.cs",
+    "XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs",
+    "XSharp.Tests/X2MorphMothTerrainTests.cs",
+    "tools/parity/test_x2_bank03_moth.py"
+  ],
+  "gaps": [
+    "Count from the first ordinary Drop visit. Test the original stage 1 and 12 foregrounds with a shape-zero descriptor, X at room center, Y 64 pixels below the top, zero velocities, gravity 64, angle $80A1, previous sign clear and random seed zero. The floor at local Y=192 stops the body at 191 on visit 31. Visit 32 resets motion. Visit 33 crosses the stored sign and the draw seeds two. With player X ten pixels right, the wall occurs on visit 114 at local X=229+200/256. Brake starts at 175 with velocity −480. Visit 235 selects Catch at X=117+72/256 with velocity zero.",
+    "With the player ten pixels left the wall is at X=26+56/256 on visit 114. Brake starts at 179 with +512 and Catch starts at 212 at X=139+176/256 with +248. Independently, post-step words $0100 and $FFFF keep braking. $00FF and zero finish. The controlled alignment cases cover all three initial angle comparisons and both crossing directions. Queue cursors reset per visit, without running attacks by spawned $22 children.",
+    "MorphMothControl.Cocoon uses the same high-byte completion criterion, post-movement wall response and timer bands. The native count decrements once per qualifying visit rather than once per band crossing. This room test supplies prior integer coordinates before each action and leaves managed terrain probe equivalence and simultaneous player damage open."
+  ],
+  "blocks": [
+    {
+      "at": "03ACF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing substate dispatcher anchoring the selected bank-$03 words.",
+      "notes": {
+        "03ACF6": "Read the even substate byte.",
+        "03ACF8": "Jump through the bank-$03 local table indexed by bytes."
+      }
+    },
+    {
+      "at": "03AD03",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select angular speed by comparison with the center.",
+      "notes": {
+        "03AD05": "Clear both increment bytes first.",
+        "03AD0C": "Compare the high byte with $80.",
+        "03AD0E": "Equality keeps zero.",
+        "03AD10": "Higher angles need a negative increment.",
+        "03AD14": "Lower angles add $0200.",
+        "03AD16": "Go to the velocity reset."
+      }
+    },
+    {
+      "at": "03AD18",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Alignment initialization and existing pose call.",
+      "notes": {
+        "03AD1A": "Set the high byte to $FE for −512.",
+        "03AD1E": "Clear horizontal and upward speeds.",
+        "03AD24": "Reset display slice and wall count.",
+        "03AD2A": "Select base pose zero through the recovery-aware wrapper.",
+        "03AD2F": "Continue in phase two."
+      }
+    },
+    {
+      "at": "03AD32",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Step the angle only when its high bit has not crossed.",
+      "notes": {
+        "03AD35": "XOR current and previous high bytes.",
+        "03AD37": "The sign flag reports a changed bit seven.",
+        "03AD3C": "Save the old high byte.",
+        "03AD44": "Add signed increment modulo 65536."
+      }
+    },
+    {
+      "at": "03AD4C",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Crossing chooses a direction and one random countdown.",
+      "notes": {
+        "03AD51": "Compare player X against actor X.",
+        "03AD55": "Equal or greater skips the direction OR.",
+        "03AD59": "Left player sets bit 6 in both attributes and retained direction.",
+        "03AD5F": "Set horizontal acceleration to eight.",
+        "03AD61": "Remove gravity.",
+        "03AD63": "Reset weapon response row and wall count.",
+        "03AD67": "Obtain one draw.",
+        "03AD6F": "Store two through nine.",
+        "03AD73": "Select base pose three.",
+        "03AD78": "Enter phase four."
+      }
+    },
+    {
+      "at": "03AD7B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Existing positive-acceleration branch at the countdown edge.",
+      "notes": {
+        "03AD7B": "Attribute bit 6 reaches V.",
+        "03AD81": "A zero wall count skips the band test.",
+        "03AD87": "The low X byte must be $58 through $5F.",
+        "03AD8D": "Expiry selects Brake before motion.",
+        "03AD8F": "Add eight to the horizontal speed and move.",
+        "03AD93": "Join the common terrain check."
+      }
+    },
+    {
+      "at": "03AD95",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite band and shared post-movement wall gate.",
+      "notes": {
+        "03AD97": "Require a prior wall.",
+        "03AD9D": "Check low X byte $A8 through $AF.",
+        "03ADA3": "Take the same expiry branch.",
+        "03ADA5": "Subtract eight and move.",
+        "03ADA9": "Resolve contact at the moved origin.",
+        "03ADB1": "Either low contact bit selects the wall response.",
+        "03ADB6": "Every eighth clock requests feedback.",
+        "03ADBC": "Start vertical shake seven.",
+        "03ADC2": "Queue command $72.",
+        "03ADCC": "Delegate the independent every-fourth-clock shed test with zero Y offset."
+      }
+    },
+    {
+      "at": "03ADCF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "A wall suppresses normal feedback and shedding on this visit.",
+      "notes": {
+        "03ADD1": "Queue command $22.",
+        "03ADD5": "Increment the byte wall count.",
+        "03ADD9": "Toggle direction in the active attributes.",
+        "03ADDF": "Toggle the retained direction too.",
+        "03ADE3": "Zero both horizontal velocity bytes before returning."
+      }
+    },
+    {
+      "at": "03ADE8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown exit.",
+      "notes": {
+        "03ADEA": "Set phase six without an arc step or terrain call."
+      }
+    },
+    {
+      "at": "03ADED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Existing brake step for negative velocity.",
+      "notes": {
+        "03ADF0": "Check the low four bits of the game clock.",
+        "03ADF6": "Queue command $72 on multiples of sixteen.",
+        "03ADFC": "Clear V takes the opposite acceleration.",
+        "03ADFE": "Add eight and move.",
+        "03AE02": "Join the high-byte check."
+      }
+    },
+    {
+      "at": "03AE04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Existing brake step for positive velocity and completion test.",
+      "notes": {
+        "03AE04": "Subtract eight and move.",
+        "03AE08": "Read only the high velocity byte.",
+        "03AE0A": "Values from zero to +255 finish immediately.",
+        "03AE12": "Otherwise check shedding with zero Y offset."
+      }
+    },
+    {
+      "at": "03AE15",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Catch without clearing the residual velocity here.",
+      "notes": {
+        "03AE17": "Change action to four.",
+        "03AE19": "Clear the substate for thread creation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Action offset.",
+      "refs": [
+        "03AE17"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Roll alignment, movement and braking phases.",
+      "refs": [
+        "03ACF6",
+        "03AD2F",
+        "03AD78",
+        "03ADEA",
+        "03AE19"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Integer X. Band tests use only the low byte.",
+      "refs": [
+        "03AD51",
+        "03AD83",
+        "03AD99"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$11",
+      "size": 1,
+      "meaning": "Active direction bit 6.",
+      "refs": [
+        "03AD59",
+        "03AD7B",
+        "03ADD7",
+        "03ADDB",
+        "03ADFA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed Q8 velocity. Brake reads the high byte alone.",
+      "refs": [
+        "03AD1E",
+        "03ADE3",
+        "03ADE5",
+        "03AE08"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude.",
+      "refs": [
+        "03AD5F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Prior wall bits refreshed by terrain.",
+      "refs": [
+        "03ADAD",
+        "03ADAF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Retained direction bit 6.",
+      "refs": [
+        "03AD5B",
+        "03ADDD",
+        "03ADE1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Visits remaining in the direction-specific bands.",
+      "refs": [
+        "03AD6F",
+        "03AD8B",
+        "03ADA1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$36",
+      "size": 1,
+      "meaning": "Byte wall count gates either countdown.",
+      "refs": [
+        "03AD65",
+        "03AD7F",
+        "03AD95",
+        "03ADD5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$38",
+      "size": 2,
+      "meaning": "Alignment increment $0200, zero or $FE00.",
+      "refs": [
+        "03AD05",
+        "03AD07",
+        "03AD14",
+        "03AD1A",
+        "03AD44"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$3D",
+      "size": 1,
+      "meaning": "Previous angle high byte.",
+      "refs": [
+        "03AD35",
+        "03AD3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Swing angle.",
+      "refs": [
+        "03AD09",
+        "03AD32",
+        "03AD40",
+        "03AD46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Unsigned player X.",
+      "refs": [
+        "03AD4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Independent feedback clock.",
+      "refs": [
+        "03ADB3",
+        "03ADED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03ACFB",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD03",
+      "use": "03ACF8",
+      "meaning": "Roll phase $00."
+    },
+    {
+      "at": "03ACFD",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD32",
+      "use": "03ACF8",
+      "meaning": "Roll phase $02."
+    },
+    {
+      "at": "03ACFF",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD7B",
+      "use": "03ACF8",
+      "meaning": "Roll phase $04."
+    },
+    {
+      "at": "03AD01",
+      "width": 2,
+      "bank": "03",
+      "target": "03ADED",
+      "use": "03ACF8",
+      "meaning": "Roll phase $06."
+    },
+    {
+      "at": "03AD2B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AD2A",
+      "meaning": "Select base pose zero through the recovery-aware wrapper."
+    },
+    {
+      "at": "03AD68",
+      "width": 3,
+      "target": "08CB42",
+      "use": "03AD67",
+      "meaning": "Obtain one draw."
+    },
+    {
+      "at": "03AD74",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AD73",
+      "meaning": "Select base pose three."
+    },
+    {
+      "at": "03AD90",
+      "width": 3,
+      "target": "00D93A",
+      "use": "03AD8F",
+      "meaning": "Add eight to the horizontal speed and move."
+    },
+    {
+      "at": "03ADA6",
+      "width": 3,
+      "target": "00D919",
+      "use": "03ADA5",
+      "meaning": "Subtract eight and move."
+    },
+    {
+      "at": "03ADAA",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "03ADA9",
+      "meaning": "Resolve contact at the moved origin."
+    },
+    {
+      "at": "03ADBD",
+      "width": 3,
+      "target": "08DFA9",
+      "use": "03ADBC",
+      "meaning": "Start vertical shake seven."
+    },
+    {
+      "at": "03ADC3",
+      "width": 3,
+      "target": "00851E",
+      "use": "03ADC2",
+      "meaning": "Queue command $72."
+    },
+    {
+      "at": "03ADCD",
+      "width": 2,
+      "bank": "03",
+      "target": "03B2D1",
+      "use": "03ADCC",
+      "meaning": "Delegate the independent every-fourth-clock shed test with zero Y offset."
+    },
+    {
+      "at": "03ADD2",
+      "width": 3,
+      "target": "00851E",
+      "use": "03ADD1",
+      "meaning": "Queue command $22."
+    },
+    {
+      "at": "03ADF7",
+      "width": 3,
+      "target": "00851E",
+      "use": "03ADF6",
+      "meaning": "Queue command $72 on multiples of sixteen."
+    },
+    {
+      "at": "03ADFF",
+      "width": 3,
+      "target": "00D93A",
+      "use": "03ADFE",
+      "meaning": "Add eight and move."
+    },
+    {
+      "at": "03AE05",
+      "width": 3,
+      "target": "00D919",
+      "use": "03AE04",
+      "meaning": "Subtract eight and move."
+    },
+    {
+      "at": "03AE13",
+      "width": 2,
+      "bank": "03",
+      "target": "03B2D1",
+      "use": "03AE12",
+      "meaning": "Otherwise check shedding with zero Y offset."
+    }
+  ]
+}

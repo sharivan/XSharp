@@ -1,0 +1,606 @@
+{
+  "id": "x1-shared-80ef64",
+  "game": "X1",
+  "title": "Password screen cursor, competing input edges and shared transfer order",
+  "summary": "X1 USA v1.0, $80:EF64 at headerless file offset $006F64. The editor moves first and edits one of twelve cells at the resulting cursor. Opposite edges choose up and left. On rows zero to two bit seven wins over bit six, while row three has no editable cells. Both modal initializers, including the output continuation at $80:F025 (file $007025), submit four staged transfers with one explicit wait after each. This report stops at the UI boundaries of the validation and output preparation helpers.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-878000.md",
+    "docs/parity/native-code/x1/x1-shared-87813b.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharp.Tests/X1PasswordScreenTests.cs",
+    "tools/parity/test_x1_bank80_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "80EE9B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Editor loop dispatch. Entry D saved. M8/X8, DBR $86, binary mode.",
+      "notes": {
+        "80EEA2": "D = $1E48.",
+        "80EEA5": "Select a modal phase by even offset."
+      }
+    },
+    {
+      "at": "80EEDC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Editor setup.",
+      "notes": {
+        "80EEDC": "Reset the ordinary slots.",
+        "80EEDF": "Activate the modal record.",
+        "80EEE3": "Next phase two.",
+        "80EEEF": "Issue the CPU-side request with A=$28."
+      }
+    },
+    {
+      "at": "80EEF3",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Use D zero for the common display work.",
+      "notes": {
+        "80EEF7": "D zero.",
+        "80EEFA": "Stage selector $48.",
+        "80EEFD": "Explicit wait.",
+        "80EF02": "Stage selector $4A.",
+        "80EF05": "Explicit wait.",
+        "80EF0A": "Stage selector $4C.",
+        "80EF0D": "Explicit wait.",
+        "80EF12": "Stage selector $56.",
+        "80EF15": "Explicit wait.",
+        "80EF1A": "Palette selector $F8.",
+        "80EF22": "X=$40 and Y=$EC.",
+        "80EF28": "Only this editor appends inline selector $35.",
+        "80EF2B": "Restore the modal D.",
+        "80EF2C": "Zero column and row.",
+        "80EF32": "Read twelve retained choices from high to low index.",
+        "80EF36": "Write them into the modal record."
+      }
+    },
+    {
+      "at": "80EF3C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Editor phase two.",
+      "notes": {
+        "80EF41": "Raise brightness with global D.",
+        "80EF47": "Next phase four accepts edges."
+      }
+    },
+    {
+      "at": "80EF4A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the editor cursor prefix in x1-shared-878000.",
+      "notes": {
+        "80EF4A": "Two independent axes. Up precedes down and left precedes right.",
+        "80EF52": "Column modulo four.",
+        "80EF58": "Rows zero through three already fit.",
+        "80EF5A": "With legal initial coordinates the only negative subtraction case remaining is $FF minus four.",
+        "80EF5C": "Row four wraps to zero."
+      }
+    },
+    {
+      "at": "80EF60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Up from row zero.",
+      "notes": {
+        "80EF62": "Set row three."
+      }
+    },
+    {
+      "at": "80EF64",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement edge.",
+      "notes": {
+        "80EF67": "Test bit seven first.",
+        "80EF6F": "Bottom row passes through to the alternate button check.",
+        "80EF74": "For a valid row below three, both shifts leave C clear.",
+        "80EF75": "Index = row times four plus column.",
+        "80EF7B": "Decrement modulo eight.",
+        "80EF7F": "Skip increment, still check Start."
+      }
+    },
+    {
+      "at": "80EF81",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate button and validation call site.",
+      "notes": {
+        "80EF86": "Bit six clear goes to Start.",
+        "80EF8C": "Only the three data rows increment.",
+        "80EF8E": "Validation service boundary. Its internals are outside this UI review.",
+        "80EF91": "Branch on returned Z clear straight to RTS.",
+        "80EF97": "On Z set, commit the twelve cells in descending order.",
+        "80EFA0": "Select phase six."
+      }
+    },
+    {
+      "at": "80EFA3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Increment and final button.",
+      "notes": {
+        "80EFA8": "Use the same cell index with explicit CLC.",
+        "80EFAE": "Increment modulo eight.",
+        "80EFB7": "Start requests validation after a simultaneous cell edit.",
+        "80EFB9": "Short return with modal D."
+      }
+    },
+    {
+      "at": "80EFBA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Editor phase six.",
+      "notes": {
+        "80EFBC": "Queue $F6 with Y four.",
+        "80EFC4": "Fade in global D.",
+        "80EFC9": "Set three transfer bits.",
+        "80EFCC": "Wait.",
+        "80EFD0": "Reset ordinary slots after restoring the modal D."
+      }
+    },
+    {
+      "at": "80EFD4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Output loop in x1-life-cycle.",
+      "notes": {
+        "80EFDB": "D = $1E48.",
+        "80EFDE": "Dispatch by even offset.",
+        "80EFE3": "Check the active byte after phase processing."
+      }
+    },
+    {
+      "at": "80F00E",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Output phase zero.",
+      "notes": {
+        "80F00E": "Reset ordinary slots.",
+        "80F011": "Activate the modal record.",
+        "80F015": "Use row and column three.",
+        "80F01B": "Select phase two.",
+        "80F025": "Output preparation service boundary.",
+        "80F02A": "CPU request with A=$28.",
+        "80F032": "Temporarily switch to global D.",
+        "80F035": "Stage selector $48.",
+        "80F038": "Explicit wait.",
+        "80F03D": "Stage selector $4A.",
+        "80F040": "Explicit wait.",
+        "80F045": "Stage selector $4C.",
+        "80F048": "Explicit wait.",
+        "80F04D": "Stage selector $56.",
+        "80F050": "Explicit wait.",
+        "80F055": "Palette selector $F8.",
+        "80F05D": "X=$40 and Y=$EC.",
+        "80F061": "Restore modal D and return. See x1-shared-87813b for the subsequent output phases."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E48",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte and modal phase offset.",
+      "refs": [
+        "80EEA3",
+        "80EEDF",
+        "80EF47",
+        "80EFA0",
+        "80EFDC",
+        "80F011",
+        "80F01B"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Zero-based cursor column.",
+      "refs": [
+        "80EF2C",
+        "80EF52",
+        "80EF75",
+        "80EFA8",
+        "80F017"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Cursor row. Three is the non-editable row.",
+      "refs": [
+        "80EF2E",
+        "80EF54",
+        "80EF62",
+        "80EF6B",
+        "80EF88",
+        "80F015"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$18",
+      "size": 12,
+      "meaning": "Editable cell choices.",
+      "refs": [
+        "80EF36",
+        "80EF78",
+        "80EF7D",
+        "80EF95",
+        "80EFAB",
+        "80EFB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Edge sample.",
+      "refs": [
+        "80EF64",
+        "80EF81",
+        "80EFB2"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFCB",
+      "size": 12,
+      "meaning": "Retained choices.",
+      "refs": [
+        "80EF32",
+        "80EF97"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80EED4",
+      "width": 2,
+      "bank": "80",
+      "target": "80EEDC",
+      "use": "80EEA5",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80EED6",
+      "width": 2,
+      "bank": "80",
+      "target": "80EF3C",
+      "use": "80EEA5",
+      "meaning": "Offset $02. Raise brightness."
+    },
+    {
+      "at": "80EED8",
+      "width": 2,
+      "bank": "80",
+      "target": "80EF4A",
+      "use": "80EEA5",
+      "meaning": "Offset $04. Edit."
+    },
+    {
+      "at": "80EEDA",
+      "width": 2,
+      "bank": "80",
+      "target": "80EFBA",
+      "use": "80EEA5",
+      "meaning": "Offset $06. Exit."
+    },
+    {
+      "at": "80F006",
+      "width": 2,
+      "bank": "80",
+      "target": "80F00E",
+      "use": "80EFDE",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80F008",
+      "width": 2,
+      "bank": "80",
+      "target": "80F063",
+      "use": "80EFDE",
+      "meaning": "Offset $02. Raise brightness."
+    },
+    {
+      "at": "80F00A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F074",
+      "use": "80EFDE",
+      "meaning": "Offset $04. Read held input."
+    },
+    {
+      "at": "80F00C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F087",
+      "use": "80EFDE",
+      "meaning": "Offset $06. Exit."
+    },
+    {
+      "at": "80EEDD",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80EEDC",
+      "meaning": "Reset the ordinary slots."
+    },
+    {
+      "at": "80EEF0",
+      "width": 3,
+      "target": "8087A2",
+      "use": "80EEEF",
+      "meaning": "Issue the CPU-side request with A=$28."
+    },
+    {
+      "at": "80EEFB",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EEFA",
+      "meaning": "Stage selector $48."
+    },
+    {
+      "at": "80EEFE",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EEFD",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80EF03",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EF02",
+      "meaning": "Stage selector $4A."
+    },
+    {
+      "at": "80EF06",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EF05",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80EF0B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EF0A",
+      "meaning": "Stage selector $4C."
+    },
+    {
+      "at": "80EF0E",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EF0D",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80EF13",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80EF12",
+      "meaning": "Stage selector $56."
+    },
+    {
+      "at": "80EF16",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EF15",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80EF1B",
+      "width": 3,
+      "target": "828011",
+      "use": "80EF1A",
+      "meaning": "Palette selector $F8."
+    },
+    {
+      "at": "80EF23",
+      "width": 3,
+      "target": "828000",
+      "use": "80EF22",
+      "meaning": "X=$40 and Y=$EC."
+    },
+    {
+      "at": "80EF29",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80EF28",
+      "meaning": "Only this editor appends inline selector $35."
+    },
+    {
+      "at": "80EF42",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80EF41",
+      "meaning": "Raise brightness with global D."
+    },
+    {
+      "at": "80EF4B",
+      "width": 3,
+      "target": "878118",
+      "use": "80EF4A",
+      "meaning": "Two independent axes. Up precedes down and left precedes right."
+    },
+    {
+      "at": "80EF8F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F1A2",
+      "use": "80EF8E",
+      "meaning": "Validation service boundary. Its internals are outside this UI review."
+    },
+    {
+      "at": "80EFBD",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "80EFBC",
+      "meaning": "Queue $F6 with Y four."
+    },
+    {
+      "at": "80EFC5",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80EFC4",
+      "meaning": "Fade in global D."
+    },
+    {
+      "at": "80EFCD",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EFCC",
+      "meaning": "Wait."
+    },
+    {
+      "at": "80EFD1",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80EFD0",
+      "meaning": "Reset ordinary slots after restoring the modal D."
+    },
+    {
+      "at": "80F00F",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80F00E",
+      "meaning": "Reset ordinary slots."
+    },
+    {
+      "at": "80F026",
+      "width": 2,
+      "bank": "80",
+      "target": "80F0A6",
+      "use": "80F025",
+      "meaning": "Output preparation service boundary."
+    },
+    {
+      "at": "80F02B",
+      "width": 3,
+      "target": "8087A2",
+      "use": "80F02A",
+      "meaning": "CPU request with A=$28."
+    },
+    {
+      "at": "80F036",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80F035",
+      "meaning": "Stage selector $48."
+    },
+    {
+      "at": "80F039",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80F038",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80F03E",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80F03D",
+      "meaning": "Stage selector $4A."
+    },
+    {
+      "at": "80F041",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80F040",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80F046",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80F045",
+      "meaning": "Stage selector $4C."
+    },
+    {
+      "at": "80F049",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80F048",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80F04E",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80F04D",
+      "meaning": "Stage selector $56."
+    },
+    {
+      "at": "80F051",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80F050",
+      "meaning": "Explicit wait."
+    },
+    {
+      "at": "80F056",
+      "width": 3,
+      "target": "828011",
+      "use": "80F055",
+      "meaning": "Palette selector $F8."
+    },
+    {
+      "at": "80F05E",
+      "width": 3,
+      "target": "828000",
+      "use": "80F05D",
+      "meaning": "X=$40 and Y=$EC."
+    }
+  ],
+  "gaps": [
+    "Regression case. Begin at row three, column three. Down, right and both edit edges together select cell zero and decrement it modulo eight. Up and left from the origin select the bottom row. There bit six requests validation even when bit seven is also pressed. Stop at the call target. Compare both setup traces for the same four explicit wait sites relative to their transfer calls.",
+    "X1PasswordScreen.Advance accepts a level-based confirm in output phase four. BaseEngine.AdvanceIntroPassword uses that output screen after the intro. A single held confirm does not represent the editor edge sample and its ordering. Existing X1PasswordScreenTests refer to a different revision. Check the intended revision separately.",
+    "The probes leave validation and output generation outside the test scope. They use hooks for output preparation, graphics, waits and the CPU command, so the explicit wait count excludes any internal staging waits. UI state and program order alone cannot establish presentation latency or the rules for other games."
+  ]
+}

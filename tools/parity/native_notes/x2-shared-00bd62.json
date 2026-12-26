@@ -1,0 +1,280 @@
+{
+  "id": "x2-shared-00bd62",
+  "title": "Stage Select conditionally appends two base and three independent template groups",
+  "game": "X2",
+  "summary": "Entry `$00:BD62` at file offset `$003D62` in the unheadered image. This phase runs immediately after initialization with D=$1E58, DBR=$06, byte registers and decimal clear. The five byte offsets at +$02 select one action per call. Count +$2C at least eight selects templates zero and one together. The next three actions each test bit six of a different weapon byte and may append template 3, 4 or 5. Last, ordinal +$27 increases once per additional request, producing template 6 and higher. The transition call issues no transfer and changes the outer phase to four.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-pool-f653-25.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3d.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "tools/parity/test_x2_bank00_select.py"
+  ],
+  "gaps": [
+    "All eight combinations of the three independent gates are exercised with the other bits set on rejected entries. In the integrated all-weapons case and variant four the queue ends after visits 2 through 9 are 160,44,64,22,64,40,46,46, draining the short queue between visits. In the zero-weapons, zero-variant case every end is zero. The offset four transition takes visit 10 or 6 respectively.",
+    "Forced variant five with prior ordinal four passes both comparisons. The subsequent increment selects 10, whose two directory bytes are also the start of template zero at $06:99A0. They resolve to $06:6D0C. The test stops before the dependent read. A prior ordinal of five and variant six hit the local cap. The known $9A6E variant-five branch takes a separate post-stage route. There is no evidence here that the injected selector reaches Stage Select normally.",
+    "NativeStageExitRules.CanExit applies a separate single-weapon and variant gate. Counting completed levels or reusing that Boolean cannot reproduce the three independent tests and the ordered requests. Confirm the permitted variant set at Stage Select admission before deciding how to handle selector ten in the host."
+  ],
+  "blocks": [
+    {
+      "at": "00BD62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second-level dispatch.",
+      "notes": {
+        "00BD64": "Five words addressed by +$02."
+      }
+    },
+    {
+      "at": "00BD71",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Combined base group.",
+      "notes": {
+        "00BD73": "Unsigned count from the previous initialization.",
+        "00BD75": "Below eight suppresses both calls.",
+        "00BD79": "Append template zero.",
+        "00BD7F": "Append template one after it without a wait.",
+        "00BD85": "Advance to the first independent gate."
+      }
+    },
+    {
+      "at": "00BD88",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Independent bit-six gate 1.",
+      "notes": {
+        "00BD88": "BIT copies bit six from the full byte to V.",
+        "00BD8B": "Skip the request if V is clear.",
+        "00BD8F": "Append template 3.",
+        "00BD95": "Advance to offset 4."
+      }
+    },
+    {
+      "at": "00BD98",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Independent bit-six gate 2.",
+      "notes": {
+        "00BD98": "BIT copies bit six from the full byte to V.",
+        "00BD9B": "Skip the request if V is clear.",
+        "00BD9F": "Append template 4.",
+        "00BDA5": "Advance to offset 6."
+      }
+    },
+    {
+      "at": "00BDA8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Independent bit-six gate 3.",
+      "notes": {
+        "00BDA8": "BIT copies bit six from the full byte to V.",
+        "00BDAB": "Skip the request if V is clear.",
+        "00BDAF": "Append template 5.",
+        "00BDB7": "Advance to offset 8.",
+        "00BDB3": "Reset the extra ordinal whether or not the call ran."
+      }
+    },
+    {
+      "at": "00BDBA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "One extra request per admitted visit.",
+      "notes": {
+        "00BDBA": "Read the game variant byte.",
+        "00BDBD": "Zero transitions immediately.",
+        "00BDC1": "Compare prior ordinal with variant.",
+        "00BDC4": "Equality stops.",
+        "00BDC8": "Reject a prior value of five or more.",
+        "00BDCA": "Increment before computing the selector.",
+        "00BDCE": "New ordinal plus five.",
+        "00BDD0": "Issue the single extra request, retaining this substate."
+      }
+    },
+    {
+      "at": "00BDD5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the brightness phase.",
+      "notes": {
+        "00BDD7": "Offset four.",
+        "00BDD9": "Clear the next substate.",
+        "00BDDD": "RTS with A.low four and N=Z=0."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte displacement into the local table.",
+      "refs": [
+        "00BD62",
+        "00BD85",
+        "00BD95",
+        "00BDA5",
+        "00BDB7",
+        "00BDD9"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Startup count compared with eight.",
+      "refs": [
+        "00BD71",
+        "00BD73"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC1",
+      "size": 1,
+      "meaning": "Bit six admits template three.",
+      "refs": [
+        "00BD88",
+        "00BD8B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC9",
+      "size": 1,
+      "meaning": "Bit six admits template four.",
+      "refs": [
+        "00BD98",
+        "00BD9B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBD",
+      "size": 1,
+      "meaning": "Bit six admits template five.",
+      "refs": [
+        "00BDA8",
+        "00BDAB"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Ordinal of the last extra request.",
+      "refs": [
+        "00BDB3",
+        "00BDBF",
+        "00BDCB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Unsigned limit tested before the local maximum.",
+      "refs": [
+        "00BDBA",
+        "00BDC1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BD67",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD71",
+      "use": "00BD64",
+      "meaning": "Base pair."
+    },
+    {
+      "at": "00BD69",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD88",
+      "use": "00BD64",
+      "meaning": "Template three."
+    },
+    {
+      "at": "00BD6B",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD98",
+      "use": "00BD64",
+      "meaning": "Template four."
+    },
+    {
+      "at": "00BD6D",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDA8",
+      "use": "00BD64",
+      "meaning": "Template five."
+    },
+    {
+      "at": "00BD6F",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDBA",
+      "use": "00BD64",
+      "meaning": "Additional variant templates."
+    },
+    {
+      "at": "00BD7A",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BD79",
+      "meaning": "Append template zero."
+    },
+    {
+      "at": "00BD80",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BD7F",
+      "meaning": "Append template one after it without a wait."
+    },
+    {
+      "at": "00BD90",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BD8F",
+      "meaning": "Append template 3."
+    },
+    {
+      "at": "00BDA0",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BD9F",
+      "meaning": "Append template 4."
+    },
+    {
+      "at": "00BDB0",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BDAF",
+      "meaning": "Append template 5."
+    },
+    {
+      "at": "00BDD1",
+      "width": 3,
+      "target": "2AAD17",
+      "use": "00BDD0",
+      "meaning": "Issue the single extra request, retaining this substate."
+    }
+  ]
+}

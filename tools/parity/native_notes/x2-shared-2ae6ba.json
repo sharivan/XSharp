@@ -1,0 +1,1031 @@
+{
+  "id": "x2-shared-2ae6ba",
+  "title": "Neo Sigma switches five contact and terrain descriptor pairs",
+  "game": "X2",
+  "summary": "Entry `$2A:E6BA` at file offset `$1566BA` in the unheadered image. Type 3 $67 at stage 05 record 50 uses eight near calls with D at the boss, DBR $06 and byte registers. Each adds an unsigned byte offset to $DC2D and replaces +$20 as a word. Five ten-byte rows provide separate body and terrain rectangles. The body can change before both contact passes in the same visit. The terrain row can become active before a side correction or survive until a floor test. The player pass also has an independent suppressor at +$36. Neither this gate nor the damage row at +$28 belongs to the rectangle.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-2f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-30.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-24.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/bosses/X2.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/NeoSigma.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
+    "tools/parity/test_x2_shared_services.py",
+    "tools/parity/test_x2_bank00_high.py",
+    "docs/parity/native-code/x2/x2-service-00d834.md"
+  ],
+  "gaps": [
+    "The probe tries all 256 selectors, including nonrows. For all five actual rows it checks both facings against a synthetic point at both inclusive body corners, then one pixel beyond X or Y. Separate terrain probes force side misses and stop at the first vertical sample. Row $28 has body radii 16 and 54 but terrain radii 8 and 31.",
+    "With $00CB initially zero, action six spends 31 increments and 16 double decrements before its script wait. The 27th advance of sheet $94 script eight then selects $1E before player contact, 74 further visits after setup. In action eight, side results 0,1,2,3 adjust X by 0,-16,+16,+16 in mode two. The test supplies the contacts. Capture their natural distribution and map corrections separately.",
+    "NeoSigma.cs is empty and XSharp.Bosses.X2 has no matching registration. FlameStagContact provides an example of separating body and terrain but uses one terrain box across shapes. Here both rectangles and the horizontal center depend on the active row. Preserve the suppressor independently. A synthetic +$36=$FF on approach entry wraps to zero and admits the player pass. Successive side collisions can reenter setup without rerunning the action chooser, but that many repeats in play are unconfirmed.",
+    "The fifth byte of each body description is zero. These overlap reads do not assign it a meaning. The last terrain byte is a verified side inset, also zero in every row. The scalar selector accepts arbitrary offsets but the eight direct callers use aligned values only.",
+    "The terminal jump at $2A:E671 (file $156671) reaches the admission service even on the countdown expiry visit. With a nonzero countdown on entry and $09CC bit one set, the code clears bits one through three of +$11 first. Tests fix the weapon flags and intercept the CPU command, then exercise the real admission boundary. A negative result exits through the separate defeat transition with no camera test. The emulator timing and visible blink remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "2AE6BA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "No lookup or bounds test is performed here. Binary arithmetic with decimal mode clear.",
+      "notes": {
+        "2AE6BA": "Widen only A.",
+        "2AE6BC": "Discard the previous high byte.",
+        "2AE6BF": "Ignore incoming carry.",
+        "2AE6C0": "Add the displacement exactly once, with no multiplication or alignment check.",
+        "2AE6C3": "Write a bank-relative word at actor offsets $20 and $21.",
+        "2AE6C5": "Return byte A. B:A still contains the word.",
+        "2AE6C7": "All byte displacements give N=1, Z=C=V=0. X, Y, D, DBR and index width survive."
+      }
+    },
+    {
+      "at": "2ADF28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Controller entered through the $67 bridge.",
+      "notes": {
+        "2ADF2A": "The active combat mode uses byte offset two."
+      }
+    },
+    {
+      "at": "2AE1B0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared combat loop. The selected action returns with byte widths.",
+      "notes": {
+        "2AE1B3": "Test player HP without bit seven.",
+        "2AE1B9": "Zero sets the weapon suppression byte.",
+        "2AE1C1": "Use the action byte without scaling.",
+        "2AE1C6": "Zero substep redispatches immediately. Only the final action reaches either contact service.",
+        "2AE1CA": "A nonzero suppressor bypasses player or ride contact only.",
+        "2AE1CC": "Test player contact with the last selected body.",
+        "2AE1D0": "Always reach the weapon receiver tail."
+      }
+    },
+    {
+      "at": "2AE235",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action chooser tail in x2-pool-fa37-30.",
+      "notes": {
+        "2AE237": "Force immediate dispatch of the new action.",
+        "2AE23B": "Restore row $1B before the action can change it.",
+        "2AE23D": "Reset the player contact suppressor."
+      }
+    },
+    {
+      "at": "2AE240",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable. Only entries relevant to descriptor changes are indexed here.",
+      "notes": {
+        "2AE242": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "2AE2BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable. Only entries relevant to descriptor changes are indexed here.",
+      "notes": {
+        "2AE2C1": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "2AE2EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable. Only entries relevant to descriptor changes are indexed here.",
+      "notes": {
+        "2AE2F1": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "2AE38A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable. Only entries relevant to descriptor changes are indexed here.",
+      "notes": {
+        "2AE38C": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "2AE4EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable. Only entries relevant to descriptor changes are indexed here.",
+      "notes": {
+        "2AE4EC": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "2AE265",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Approach entry after setting signed horizontal speed.",
+      "notes": {
+        "2AE267": "Select script four.",
+        "2AE26D": "Install the second row, displacement ten.",
+        "2AE270": "Increment the suppressor as a byte, without saturation.",
+        "2AE272": "Reset the producer alternation."
+      }
+    },
+    {
+      "at": "2AE29B",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Approach update with absolute X distance in A.",
+      "notes": {
+        "2AE29B": "Compare integer distance to 40.",
+        "2AE2A0": "Equality still takes the terrain path.",
+        "2AE2A8": "Otherwise request $30 subtype zero.",
+        "2AE2AD": "Select the follow-through even on allocation failure.",
+        "2AE2AF": "Redispatch with +$36 still set on an ordinary transition."
+      }
+    },
+    {
+      "at": "2AE2B2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Approach at distance 40 or greater.",
+      "notes": {
+        "2AE2B2": "Use the terrain half of row $0A.",
+        "2AE2B8": "Test either side result.",
+        "2AE2BC": "Repeat approach entry, including the INC, without going through the chooser."
+      }
+    },
+    {
+      "at": "2AE2C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Action four entry.",
+      "notes": {
+        "2AE2CA": "Select script five.",
+        "2AE2D0": "Install row $14, whose body center is 26 pixels left before mirroring.",
+        "2AE2D3": "Select damage row zero independently of +$36."
+      }
+    },
+    {
+      "at": "2AE300",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action six entry.",
+      "notes": {
+        "2AE300": "Face the player before choosing the script.",
+        "2AE306": "Select script eight.",
+        "2AE30C": "Restore the initial row at offset zero.",
+        "2AE30F": "Cancel the flash countdown.",
+        "2AE311": "Hold damage row zero through the preliminary pair of counters."
+      }
+    },
+    {
+      "at": "2AE318",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal sequence, step two.",
+      "notes": {
+        "2AE31B": "Increment both shadows from the current $CB.",
+        "2AE324": "Advance only at exactly 31."
+      }
+    },
+    {
+      "at": "2AE32B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal sequence, step four.",
+      "notes": {
+        "2AE32E": "Subtract two per visit.",
+        "2AE336": "Stop on the first negative result and clear both bytes.",
+        "2AE33E": "Face the player again.",
+        "2AE344": "Restore damage row $1B before animation starts to advance."
+      }
+    },
+    {
+      "at": "2AE34B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action six, step six.",
+      "notes": {
+        "2AE34B": "Advance the already selected script.",
+        "2AE351": "Zero retains the first pair.",
+        "2AE355": "Any nonzero marker selects $1E.",
+        "2AE358": "Consume the marker so the next step cannot reuse it.",
+        "2AE35C": "The shot-producing step keeps the new shape."
+      }
+    },
+    {
+      "at": "2AE39F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight, first setup.",
+      "notes": {
+        "2AE3A3": "Use the unsigned boss X threshold $0E80.",
+        "2AE3AA": "Equality sets bit six.",
+        "2AE3AC": "Below it clear bit six and choose negative speed."
+      }
+    },
+    {
+      "at": "2AE3B3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Action eight entry, continuing at $E3B8 from either speed selection.",
+      "notes": {
+        "2AE3B3": "Set the facing bit and speed $0400.",
+        "2AE3B8": "Store horizontal speed as a word.",
+        "2AE3BF": "Return to byte indices.",
+        "2AE3C9": "Select script four.",
+        "2AE3CF": "Share row $0A with the approach. There is no matching INC +$36 here."
+      }
+    },
+    {
+      "at": "2AE456",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight, after the delay from x2-pool-fa37-2f.",
+      "notes": {
+        "2AE458": "Post-decrement zero samples player X.",
+        "2AE464": "Move to Y=$0D40.",
+        "2AE471": "Install the tall body before checking terrain or allocating the child.",
+        "2AE474": "Side correction already uses the narrower terrain radius of eight.",
+        "2AE47B": "Set the low acceleration byte to $40."
+      }
+    },
+    {
+      "at": "2AE623",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "One caller-local adjustment. The second BIT uses direct page, with mode two in +$01.",
+      "notes": {
+        "2AE623": "Sample terrain using the installed row.",
+        "2AE629": "Only the two low result bits can enter.",
+        "2AE62F": "Default to minus sixteen.",
+        "2AE632": "Test the side result against mode two. Either two or three selects positive correction.",
+        "2AE636": "Choose plus sixteen.",
+        "2AE63D": "Adjust the X word and leave its fraction intact.",
+        "2AE641": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "2AE4BB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step twelve, after the separate two-arrival gate.",
+      "notes": {
+        "2AE4BB": "Apply motion with the tall row still selected.",
+        "2AE4BF": "Use its terrain half before reading contact.",
+        "2AE4C7": "No floor leaves the row as is even on a side result.",
+        "2AE4C9": "Face the player.",
+        "2AE4CF": "Select script $0B.",
+        "2AE4D5": "Restore row zero before the outer contact passes.",
+        "2AE4DA": "Enter step $0E."
+      }
+    },
+    {
+      "at": "2AE4F7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fan setup.",
+      "notes": {
+        "2AE4F7": "Face the player.",
+        "2AE4FD": "Select script $10.",
+        "2AE503": "Use row zero from entry."
+      }
+    },
+    {
+      "at": "2AE644",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon tail. Both player contact paths reach it.",
+      "notes": {
+        "2AE644": "Test weapons even when the boss skipped its own player pass.",
+        "2AE64A": "Negative branches to defeat.",
+        "2AE64E": "Submit command $21 on a positive result.",
+        "2AE654": "Start 60, including a decrement in this dispatch.",
+        "2AE658": "Change the damage row only.",
+        "2AE65E": "Immediate decrement gives 59 on entry.",
+        "2AE664": "Restore row $1B at expiration."
+      }
+    },
+    {
+      "at": "2AE666",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown display mask and normal long return path. Byte registers and D on the actor.",
+      "notes": {
+        "2AE666": "A countdown nonzero before DEC reaches this load even if it just expired.",
+        "2AE66A": "The second shift places clock bit one into C.",
+        "2AE66B": "If clear, preserve all bits of +$11.",
+        "2AE66F": "Clear mask $0E, preserving the facing bit and all other bits.",
+        "2AE671": "Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly."
+      }
+    },
+    {
+      "at": "2AE675",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Negative weapon result bypasses the countdown and admission.",
+      "notes": {
+        "2AE677": "Submit the same command $21 as on the positive result.",
+        "2AE67D": "Post one to the global control byte.",
+        "2AE680": "Clear actor +$33.",
+        "2AE682": "Clear the five consecutive low WRAM shadows through $00CD.",
+        "2AE693": "Select outer offset four.",
+        "2AE695": "Clear the two lower-level action bytes.",
+        "2AE699": "Return by RTL, bypassing the admission marker entirely."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap reader in x2-service-08d865. This applies separately to both player and weapon candidates.",
+      "notes": {
+        "08D89E": "X receives the selected boss pointer under DBR $06.",
+        "08D8A5": "Body horizontal half-size at displacement two.",
+        "08D8B0": "Body vertical half-size at displacement three."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal body center, D now zero.",
+      "notes": {
+        "08D8DD": "Extend the X offset from a signed byte.",
+        "08D8E5": "The high byte of this word contains the saved actor flags.",
+        "08D8E9": "Bit six negates the signed center."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical body center.",
+      "notes": {
+        "08D925": "Use the signed byte at displacement one, with no facing adjustment."
+      }
+    },
+    {
+      "at": "08CE59",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Lateral terrain reader in x2-terrain-slopes, D zero and X the actor address.",
+      "notes": {
+        "08CE59": "Use the same pointer as the body test.",
+        "08CE5B": "Read the second horizontal center.",
+        "08CE60": "Apply the actor facing bit independently.",
+        "08CE65": "Use the sign of the low movement byte.",
+        "08CE6A": "Subtract the terrain radius for the negative side."
+      }
+    },
+    {
+      "at": "08CE6F",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "First two terrain samples.",
+      "notes": {
+        "08CE70": "Add the radius on the positive side.",
+        "08CE75": "Read the terrain Y center.",
+        "08CE7A": "Probe at that center first.",
+        "08CE85": "Then subtract the terrain half-height.",
+        "08CE89": "Add the side inset, zero for these five rows."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Mode, action and substep. A zero substep at the end of an action can select a different descriptor immediately.",
+      "refs": [
+        "2ADF28",
+        "2AE1BF",
+        "2AE1C4",
+        "2AE1C6",
+        "2AE632",
+        "2AE693",
+        "2AE695",
+        "2AE697"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "First nonzero script marker moves the horizontal sequence to row $1E.",
+      "refs": [
+        "2AE34F",
+        "2AE358"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six mirrors both signed horizontal centers. During the countdown the display mask can also lose bits one through three.",
+      "refs": [
+        "2AE3AC",
+        "2AE3B3",
+        "08D8E5",
+        "08CE5E",
+        "2AE66F"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative descriptor pair. The selector writes both bytes, leaving the surrounding actor fields alone.",
+      "refs": [
+        "2AE6C3",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage receiver row, zero, five or $1B in these paths.",
+      "refs": [
+        "2AE23B",
+        "2AE2D3",
+        "2AE311",
+        "2AE344",
+        "2AE658"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain result. Bit two changes the row on landing. Bits zero and one contribute to side correction.",
+      "refs": [
+        "2AE4C3",
+        "2AE4C5",
+        "2AE627",
+        "2AE632"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero skips the player pass. Approach increments even on a side-triggered retry.",
+      "refs": [
+        "2AE1C8",
+        "2AE23D",
+        "2AE270",
+        "2AE2BC"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Positive hit countdown overwritten on entry to action six.",
+      "refs": [
+        "2AE30F",
+        "2AE654",
+        "2AE65E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 2,
+      "meaning": "Paired bytes that gate the first descriptor change in action six.",
+      "refs": [
+        "2AE31C",
+        "2AE31F",
+        "2AE330",
+        "2AE333",
+        "2AE688"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DC2D",
+      "size": 10,
+      "meaning": "Horizontal setup, landing and fan. Body (1, 6, 18, 26), terrain (2, 5, 16, 27), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero.",
+      "refs": [
+        "2AE30C",
+        "2AE4D5",
+        "2AE503",
+        "2AE6C0",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DC37",
+      "size": 10,
+      "meaning": "Approach and paired entry. Body (0, 8, 11, 22), terrain (0, 8, 17, 22), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero.",
+      "refs": [
+        "2AE26D",
+        "2AE3CF",
+        "2AE6C0",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DC41",
+      "size": 10,
+      "meaning": "Follow-through. Body (-26, 4, 24, 26), terrain (0, 8, 16, 22), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero.",
+      "refs": [
+        "2AE2D0",
+        "2AE6C0",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DC4B",
+      "size": 10,
+      "meaning": "Horizontal marker. Body (-30, -1, 21, 33), terrain (2, 5, 16, 27), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero.",
+      "refs": [
+        "2AE355",
+        "2AE6C0",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DC55",
+      "size": 10,
+      "meaning": "Relocation until landing. Body (0, 0, 16, 54), terrain (0, 0, 8, 31), each given as center X, center Y, half-width and half-height before mirroring. Both fifth bytes are zero.",
+      "refs": [
+        "2AE471",
+        "2AE6C0",
+        "08D89E",
+        "08CE59"
+      ]
+    },
+    {
+      "base": "Neo Sigma D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cleared on the negative weapon-result route.",
+      "refs": [
+        "2AE680"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Clock bit one determines whether to clear mask $0E on a countdown visit.",
+      "refs": [
+        "2AE666"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Set to one before the defeat reset.",
+      "refs": [
+        "2AE67D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AE6C1",
+      "width": 2,
+      "bank": "06",
+      "target": "06DC2D",
+      "use": "2AE6C0",
+      "meaning": "Base of five observed ten-byte descriptor pairs, interpreted by consumers in DBR $06."
+    },
+    {
+      "at": "2ADF2F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE1B0",
+      "use": "2ADF2A",
+      "meaning": "Combat mode of the first Sigma controller."
+    },
+    {
+      "at": "2AE1D3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE1DF",
+      "use": "2AE1C1",
+      "meaning": "Action chooser."
+    },
+    {
+      "at": "2AE1D5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE240",
+      "use": "2AE1C1",
+      "meaning": "Approach."
+    },
+    {
+      "at": "2AE1D7",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2BF",
+      "use": "2AE1C1",
+      "meaning": "Approach follow-through."
+    },
+    {
+      "at": "2AE1D9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2EF",
+      "use": "2AE1C1",
+      "meaning": "Horizontal shot."
+    },
+    {
+      "at": "2AE1DB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE38A",
+      "use": "2AE1C1",
+      "meaning": "Paired producers."
+    },
+    {
+      "at": "2AE1DD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4EA",
+      "use": "2AE1C1",
+      "meaning": "Fan."
+    },
+    {
+      "at": "2AE245",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE249",
+      "use": "2AE242",
+      "meaning": "Approach entry."
+    },
+    {
+      "at": "2AE247",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE27F",
+      "use": "2AE242",
+      "meaning": "Approach update."
+    },
+    {
+      "at": "2AE2C4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE2C8",
+      "use": "2AE2C1",
+      "meaning": "Follow-through entry."
+    },
+    {
+      "at": "2AE2F4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE300",
+      "use": "2AE2F1",
+      "meaning": "Horizontal setup."
+    },
+    {
+      "at": "2AE2F6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE318",
+      "use": "2AE2F1",
+      "meaning": "Increasing pair."
+    },
+    {
+      "at": "2AE2F8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE32B",
+      "use": "2AE2F1",
+      "meaning": "Decreasing pair."
+    },
+    {
+      "at": "2AE2FA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE34B",
+      "use": "2AE2F1",
+      "meaning": "First script marker."
+    },
+    {
+      "at": "2AE38F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE39F",
+      "use": "2AE38C",
+      "meaning": "Paired producer setup."
+    },
+    {
+      "at": "2AE397",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE456",
+      "use": "2AE38C",
+      "meaning": "Relocation."
+    },
+    {
+      "at": "2AE399",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4A0",
+      "use": "2AE38C",
+      "meaning": "Wait for exactly two arrivals."
+    },
+    {
+      "at": "2AE39B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4BB",
+      "use": "2AE38C",
+      "meaning": "Landing test."
+    },
+    {
+      "at": "2AE4EF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE4F7",
+      "use": "2AE4EC",
+      "meaning": "Fan setup."
+    },
+    {
+      "at": "2AE1CD",
+      "width": 3,
+      "target": "08D752",
+      "use": "2AE1CC",
+      "meaning": "Test player contact with the last selected body."
+    },
+    {
+      "at": "2AE1D1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE644",
+      "use": "2AE1D0",
+      "meaning": "Always reach the weapon receiver tail."
+    },
+    {
+      "at": "2AE268",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE267",
+      "meaning": "Select script four."
+    },
+    {
+      "at": "2AE26E",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE26D",
+      "meaning": "Install the second row, displacement ten."
+    },
+    {
+      "at": "2AE2A9",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE5A2",
+      "use": "2AE2A8",
+      "meaning": "Otherwise request $30 subtype zero."
+    },
+    {
+      "at": "2AE2B3",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "2AE2B2",
+      "meaning": "Use the terrain half of row $0A."
+    },
+    {
+      "at": "2AE2CB",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE2CA",
+      "meaning": "Select script five."
+    },
+    {
+      "at": "2AE2D1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE2D0",
+      "meaning": "Install row $14, whose body center is 26 pixels left before mirroring."
+    },
+    {
+      "at": "2AE301",
+      "width": 3,
+      "target": "0481A8",
+      "use": "2AE300",
+      "meaning": "Face the player before choosing the script."
+    },
+    {
+      "at": "2AE307",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE306",
+      "meaning": "Select script eight."
+    },
+    {
+      "at": "2AE30D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE30C",
+      "meaning": "Restore the initial row at offset zero."
+    },
+    {
+      "at": "2AE33F",
+      "width": 3,
+      "target": "0481A8",
+      "use": "2AE33E",
+      "meaning": "Face the player again."
+    },
+    {
+      "at": "2AE34C",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AE34B",
+      "meaning": "Advance the already selected script."
+    },
+    {
+      "at": "2AE356",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE355",
+      "meaning": "Any nonzero marker selects $1E."
+    },
+    {
+      "at": "2AE3CA",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE3C9",
+      "meaning": "Select script four."
+    },
+    {
+      "at": "2AE3D0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE3CF",
+      "meaning": "Share row $0A with the approach. There is no matching INC +$36 here."
+    },
+    {
+      "at": "2AE472",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE471",
+      "meaning": "Install the tall body before checking terrain or allocating the child."
+    },
+    {
+      "at": "2AE475",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE623",
+      "use": "2AE474",
+      "meaning": "Side correction already uses the narrower terrain radius of eight."
+    },
+    {
+      "at": "2AE624",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "2AE623",
+      "meaning": "Sample terrain using the installed row."
+    },
+    {
+      "at": "2AE4BC",
+      "width": 3,
+      "target": "00D919",
+      "use": "2AE4BB",
+      "meaning": "Apply motion with the tall row still selected."
+    },
+    {
+      "at": "2AE4C0",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "2AE4BF",
+      "meaning": "Use its terrain half before reading contact."
+    },
+    {
+      "at": "2AE4CA",
+      "width": 3,
+      "target": "0481A8",
+      "use": "2AE4C9",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "2AE4D0",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE4CF",
+      "meaning": "Select script $0B."
+    },
+    {
+      "at": "2AE4D6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE4D5",
+      "meaning": "Restore row zero before the outer contact passes."
+    },
+    {
+      "at": "2AE4F8",
+      "width": 3,
+      "target": "0481A8",
+      "use": "2AE4F7",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "2AE4FE",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AE4FD",
+      "meaning": "Select script $10."
+    },
+    {
+      "at": "2AE504",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AE6BA",
+      "use": "2AE503",
+      "meaning": "Use row zero from entry."
+    },
+    {
+      "at": "2AE645",
+      "width": 3,
+      "target": "08D79A",
+      "use": "2AE644",
+      "meaning": "Test weapons even when the boss skipped its own player pass."
+    },
+    {
+      "at": "2AE64F",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE64E",
+      "meaning": "Submit command $21 on a positive result."
+    },
+    {
+      "at": "08CE7B",
+      "width": 2,
+      "bank": "08",
+      "target": "08CEB5",
+      "use": "08CE7A",
+      "meaning": "Probe at that center first."
+    },
+    {
+      "at": "2AE672",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AE671",
+      "meaning": "Tail-jump to the narrow camera gate in x2-service-00d834. A zero countdown on entry reaches this directly."
+    },
+    {
+      "at": "2AE678",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AE677",
+      "meaning": "Submit the same command $21 as on the positive result."
+    }
+  ]
+}

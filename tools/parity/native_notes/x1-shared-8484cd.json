@@ -1,0 +1,317 @@
+{
+  "id": "x1-shared-8484cd",
+  "game": "X1",
+  "title": "Map inspection mode, signed viewport alignment and transition gates",
+  "summary": "X1 USA v1.0, $84:84CD at headerless file offset $0204CD. The two row views share a preparation handler. It adds 24 pixels to the full viewport coordinates for sampling, then sign-extends each original low nibble for the display offsets. The output range is -8 through +7. The first and second completed views also share a pause handler. Only the first leads to another row view.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-848705.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "84839B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update, with M8/X8, D at $1E08, DBR $86 and binary mode. $84:8393 and the exit loop are documented separately.",
+      "notes": {
+        "84839B": "Even byte offset.",
+        "84839D": "Short call through program bank $84."
+      }
+    },
+    {
+      "at": "84849A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End of phase two in x1-shared-848705. D is already restored after updating both camera records.",
+      "notes": {
+        "84849C": "Process point selection and painting before the mode switch.",
+        "8484A2": "Test bit six.",
+        "8484A4": "Clear keeps point inspection.",
+        "8484A8": "Commit phase four for the following visit."
+      }
+    },
+    {
+      "at": "8484AB",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Shared preparation at offsets four and ten.",
+      "notes": {
+        "8484AD": "Request four.",
+        "8484B2": "Clear display bit four.",
+        "8484B5": "Row zero.",
+        "8484B9": "Initial cell attribute.",
+        "8484BB": "A becomes 16-bit. X and Y stay bytes.",
+        "8484C0": "Add 24 to the full horizontal coordinate.",
+        "8484C3": "First column X, modulo 65536.",
+        "8484C8": "Add 24 to the full vertical coordinate.",
+        "8484CB": "First row Y.",
+        "8484CD": "Use the original X for the separate alignment calculation.",
+        "8484CF": "Nibble sign bit.",
+        "8484D2": "Zero takes the positive branch.",
+        "8484D6": "Set the upper twelve bits for negative offsets.",
+        "8484D9": "Commit X."
+      }
+    },
+    {
+      "at": "8484DB",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Nonnegative X and both signs of Y.",
+      "notes": {
+        "8484DD": "Isolate low nibble.",
+        "8484E0": "Commit signed X offset.",
+        "8484E3": "Read the original Y.",
+        "8484E8": "Clear sign bit gives zero through seven.",
+        "8484EC": "Negative eight through negative one."
+      }
+    },
+    {
+      "at": "8484F1",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Preparation exit.",
+      "notes": {
+        "8484F3": "Mask nonnegative Y.",
+        "8484F6": "Commit signed Y offset.",
+        "8484F9": "Restore M8 before the two increments.",
+        "8484FB": "Next phase six or twelve, leaving +$02 unchanged."
+      }
+    },
+    {
+      "at": "848500",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phases eight and fourteen. The test still runs the display and exit checks on every pause.",
+      "notes": {
+        "848503": "Same input bit as on leaving point inspection.",
+        "848505": "Zero waits without resetting the row.",
+        "848507": "Advance to ten or sixteen.",
+        "84850D": "Request four again.",
+        "848512": "Set display bit four. The next preparation can clear it again."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "84839B"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase.",
+      "refs": [
+        "8484A8",
+        "8484FB",
+        "8484FD",
+        "848507",
+        "848509"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Original X.",
+      "refs": [
+        "8484BD",
+        "8484CD",
+        "8484D4",
+        "8484DB"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Original Y.",
+      "refs": [
+        "8484C5",
+        "8484E3",
+        "8484EA",
+        "8484F1"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$25",
+      "size": 2,
+      "meaning": "X of the first sampled map cell.",
+      "refs": [
+        "8484C3"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Base Y of the first sampled row.",
+      "refs": [
+        "8484CB"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Current row.",
+      "refs": [
+        "8484B5"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Checkerboard attribute.",
+      "refs": [
+        "8484B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Request byte.",
+      "refs": [
+        "8484AD",
+        "84850D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Phase-advance control, bit six.",
+      "refs": [
+        "84849F",
+        "848500"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Display mask.",
+      "refs": [
+        "8484B2",
+        "848512"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BC",
+      "size": 2,
+      "meaning": "Signed X display offset.",
+      "refs": [
+        "8484E0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BE",
+      "size": 2,
+      "meaning": "Signed Y display offset.",
+      "refs": [
+        "8484F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8483C7",
+      "width": 2,
+      "bank": "84",
+      "target": "84845E",
+      "use": "84839D",
+      "meaning": "Offset $02. Viewport, point and cursor."
+    },
+    {
+      "at": "8483C9",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Offset $04. Start map rows."
+    },
+    {
+      "at": "8483CB",
+      "width": 2,
+      "bank": "84",
+      "target": "848516",
+      "use": "84839D",
+      "meaning": "Offset $06. Publish map IDs."
+    },
+    {
+      "at": "8483CD",
+      "width": 2,
+      "bank": "84",
+      "target": "848500",
+      "use": "84839D",
+      "meaning": "Offset $08. Wait after map rows."
+    },
+    {
+      "at": "8483CF",
+      "width": 2,
+      "bank": "84",
+      "target": "8484AB",
+      "use": "84839D",
+      "meaning": "Offset $0A. Start material rows."
+    },
+    {
+      "at": "8483D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8485C2",
+      "use": "84839D",
+      "meaning": "Offset $0C. Publish material IDs."
+    },
+    {
+      "at": "8483D3",
+      "width": 2,
+      "bank": "84",
+      "target": "848500",
+      "use": "84839D",
+      "meaning": "Offset $0E. Wait after material rows."
+    },
+    {
+      "at": "8483D5",
+      "width": 2,
+      "bank": "84",
+      "target": "8483D7",
+      "use": "84839D",
+      "meaning": "Offset $10. Restore labels."
+    },
+    {
+      "at": "84849D",
+      "width": 2,
+      "bank": "84",
+      "target": "848822",
+      "use": "84849C",
+      "meaning": "Process point selection and painting before the mode switch."
+    }
+  ],
+  "gaps": [
+    "Regression case. Sweep all sixteen low nibbles in both phases, pairing each value with its complement on Y. X $FFF8 samples at $0010 while publishing offset $FFF8. X $FFF7 samples at $000F with offset seven. The full stage 01 cycle consumes twelve row visits before each pause, then stays put for a missing advance signal.",
+    "Layout.GetMapFrom works in scene coordinates and returns null outside the current layout. Keep the signed display shift separate from the sampling origin in any managed inspector. The WRAM reader masks context coordinates to scene and cell fields. The input cases establish CPU writes, not final screen alignment.",
+    "The equivalent X3 preparation at $03:88C1 writes its alignment to $00BD and $00BF. The X1 probe enters by direct call and assumes binary arithmetic. It leaves controller polling and the rendering of these offsets unmeasured."
+  ]
+}

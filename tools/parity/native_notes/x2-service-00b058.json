@@ -1,0 +1,368 @@
+{
+  "id": "x2-service-00b058",
+  "game": "X2",
+  "title": "Deferred staging wrapper, selector lifetime and accumulated transfer offset",
+  "summary": "At $00:B03B, file $00303B, a long-call wrapper installs a task at slot offset $10. It restores D and the original index values. PLY and PLX update N and Z after PLP. The task reads $F2 only on entry at $00:B058 under D zero and DBR $06. REP and SEP establish M16/X8 for list lookup. Each staging job starts at the previous worker end. The first pair clears $02 but a continuing pair skips that clear, matching X1 and X3 scheduled readers. A zero-length list is represented by a single $FF identifier. The task exits by jumping to scheduler teardown. The verified entry context is synthetic and no live registration is assumed.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-resource-worker.md",
+    "tools/parity/native_notes/x2-service-00afde.json",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-event-11.md",
+    "tools/parity/test_native_stage_jobs.py",
+    "docs/parity/native-stage-jobs/x2.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00B03B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long wrapper in the byte-width fixture.",
+      "notes": {
+        "00B03B": "Call the nearby registration helper.",
+        "00B03E": "Return through the long frame."
+      }
+    },
+    {
+      "at": "00B03F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Save the caller indices and create a scheduler job under direct page zero.",
+      "notes": {
+        "00B03F": "Preserve X at the incoming width.",
+        "00B040": "Preserve Y.",
+        "00B041": "Save status before changing widths.",
+        "00B042": "Save the previous direct page.",
+        "00B043": "A16 for the entry word.",
+        "00B045": "Only a byte-sized slot offset is needed.",
+        "00B047": "Select direct page zero.",
+        "00B04A": "D now addresses scheduler state.",
+        "00B04B": "Load the near task address. The program bank remains zero.",
+        "00B04E": "Select $0030 + $10 = $0040.",
+        "00B050": "Write $B058 at $42 and $0101 at $40 via the scheduler.",
+        "00B053": "Restore D.",
+        "00B054": "Restore the original widths."
+      }
+    },
+    {
+      "at": "00B055",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The second test also exercises word index pushes and pulls.",
+      "notes": {
+        "00B055": "Restore Y with the caller width.",
+        "00B056": "Restore X, setting N and Z.",
+        "00B057": "Return to the local caller."
+      }
+    },
+    {
+      "at": "00B058",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the selector at execution time and retain the current queue cursor.",
+      "notes": {
+        "00B058": "Use word A.",
+        "00B05A": "Use byte indices independently of incoming P.",
+        "00B05C": "Start the first resource at offset zero.",
+        "00B05E": "Read the even byte displacement from $F2.",
+        "00B060": "Resolve a near list pointer relative to DBR $06.",
+        "00B063": "Store the near address.",
+        "00B065": "Start at byte zero of the list.",
+        "00B067": "Keep the public queue cursor private until $FF."
+      }
+    },
+    {
+      "at": "00B069",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Read one resource ID, launch the worker and wait at least once.",
+      "notes": {
+        "00B069": "Read two bytes but consume only the first.",
+        "00B06B": "Advance Y once, including for the terminator.",
+        "00B06C": "Drop the neighboring byte.",
+        "00B06F": "Only $FF ends the list.",
+        "00B072": "Z set commits X and retires.",
+        "00B074": "Select byte A.",
+        "00B076": "Pass the resource ID without touching the next byte.",
+        "00B078": "Return to word A.",
+        "00B07A": "Launch a staging worker using the current $F9.",
+        "00B07D": "Suspend at least once. The scheduler must retain X and Y.",
+        "00B080": "Check the complete busy word.",
+        "00B082": "Nonzero in either byte repeats the wait without a timeout."
+      }
+    },
+    {
+      "at": "00B084",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Look up the completed staging request.",
+      "notes": {
+        "00B084": "Save the private queue cursor as one byte across the lookup.",
+        "00B085": "Set X16 and Y16. A already holds words.",
+        "00B087": "Read the requested resource and an adjacent scratch byte.",
+        "00B089": "Discard the neighboring byte.",
+        "00B08C": "Convert the byte identifier to a word displacement.",
+        "00B08D": "Use a full index for the upper half of the publication table.",
+        "00B08E": "Read the staging start from $7F:8000 + 2*ID, after the busy word has cleared.",
+        "00B092": "Store the source base in $06. The worker end remains in $F9.",
+        "00B094": "Narrow both index registers. The list cursor in Y was already in the byte domain.",
+        "00B096": "Restore the old queue position."
+      }
+    },
+    {
+      "at": "00B097",
+      "count": 35,
+      "m": 16,
+      "x": 8,
+      "role": "Build the queue header and test the unmasked destination sign.",
+      "notes": {
+        "00B097": "Clear the displacement once per resource. The second descriptor enters two bytes later.",
+        "00B099": "Read the size at the current list offset in Y.",
+        "00B09B": "Step past the low byte.",
+        "00B09C": "Y now indexes the destination word.",
+        "00B09D": "Write the transfer byte count into the private queue entry.",
+        "00B0A0": "Keep the same count for the displacement calculation.",
+        "00B0A2": "Fetch the packed destination with the final-pair bit still present.",
+        "00B0A4": "Advance Y by one.",
+        "00B0A5": "Y now points to another pair or the next resource byte.",
+        "00B0A6": "Retain all 16 bits for the loop decision.",
+        "00B0A8": "Remove the final flag from the actual VRAM word.",
+        "00B0AB": "Store the destination at record +1.",
+        "00B0AE": "Begin building the source offset.",
+        "00B0B1": "No input carry.",
+        "00B0B2": "Use the word published by the worker.",
+        "00B0B4": "Do not add the previous carry a second time.",
+        "00B0B5": "Add the running byte displacement.",
+        "00B0B7": "Commit the offset at record +5. The bank is fixed.",
+        "00B0BA": "Reload the accumulated displacement.",
+        "00B0BC": "Clear carry before counting bytes.",
+        "00B0BD": "Advance by the transfer size.",
+        "00B0BF": "This result reaches the next pair for the same resource.",
+        "00B0C1": "M8 for single-byte header fields.",
+        "00B0C3": "Use the WRAM staging bank.",
+        "00B0C5": "Complete the long source with bank $7F.",
+        "00B0C8": "Set the transfer mode.",
+        "00B0CA": "Write the first header byte last.",
+        "00B0CD": "Use the private queue position for byte arithmetic.",
+        "00B0CE": "Clear incoming carry.",
+        "00B0CF": "Advance by eight modulo 256 with no capacity check.",
+        "00B0D1": "Keep the updated cursor in X until the final ID.",
+        "00B0D2": "Use word width for the loop flag.",
+        "00B0D4": "N is bit 15 of the unmasked destination.",
+        "00B0D6": "With bit 15 clear, resume after the clear at $B097. The running source offset survives.",
+        "00B0D8": "Another resource or the final $FF follows a marked pair."
+      }
+    },
+    {
+      "at": "00B0DA",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish only after the terminator compare.",
+      "notes": {
+        "00B0DA": "The matching byte was $FF. Z and C remain set.",
+        "00B0DC": "Publish the low queue cursor at $A4. The status bits are unchanged.",
+        "00B0DE": "Jump to task retirement with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$0098",
+      "size": 1,
+      "meaning": "Byte identifier used by the staging worker.",
+      "refs": [
+        "00B087"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000 + 2*ID",
+      "size": 2,
+      "meaning": "Starting displacement returned by the worker.",
+      "refs": [
+        "00B08E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Worker-provided source base for one resource.",
+      "refs": [
+        "00B092",
+        "00B0B2"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Per-resource byte count. The task preserves it between pairs.",
+      "refs": [
+        "00B097",
+        "00B0B5",
+        "00B0BF"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Packed VRAM address with bit 15 marking the last transfer for the current resource.",
+      "refs": [
+        "00B0A6",
+        "00B0D4"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Byte count in this transfer.",
+      "refs": [
+        "00B0A0",
+        "00B0BD"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00F3",
+      "size": 2,
+      "meaning": "Near list pointer under DBR $06.",
+      "refs": [
+        "00B099",
+        "00B0A2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + X",
+      "size": 8,
+      "meaning": "Mode, destination word, length word and source offset plus bank.",
+      "refs": [
+        "00B09D",
+        "00B0AB",
+        "00B0B7",
+        "00B0C5",
+        "00B0CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Only updated when the list ends.",
+      "refs": [
+        "00B0DC"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "Selector in byte units. The registration helper does not cache it.",
+      "refs": [
+        "00B05E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00F5",
+      "size": 2,
+      "meaning": "Worker busy word, zero resumes publication.",
+      "refs": [
+        "00B080",
+        "00B082"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00F9",
+      "size": 2,
+      "meaning": "Cleared at entry. The worker's final output position survives.",
+      "refs": [
+        "00B05C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00B03C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B03F",
+      "use": "00B03B",
+      "meaning": "Local helper."
+    },
+    {
+      "at": "00B04C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B058",
+      "use": "00B04B",
+      "meaning": "Immediate task pointer."
+    },
+    {
+      "at": "00B051",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A0",
+      "use": "00B050",
+      "meaning": "Scheduler setup."
+    },
+    {
+      "at": "00B061",
+      "width": 2,
+      "bank": "06",
+      "target": "06F831",
+      "use": "00B060",
+      "meaning": "Near pointer directory indexed by byte displacement."
+    },
+    {
+      "at": "00B07B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B23F",
+      "use": "00B07A",
+      "meaning": "Launch staging."
+    },
+    {
+      "at": "00B07E",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00B07D",
+      "meaning": "Yield while the worker is busy."
+    },
+    {
+      "at": "00B0DF",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "00B0DE",
+      "meaning": "Jump to teardown."
+    },
+    {
+      "at": "00B08F",
+      "width": 3,
+      "target": "7F8000",
+      "use": "00B08E",
+      "meaning": "Worker-provided near source table."
+    }
+  ],
+  "gaps": [
+    "No external long call to $00:B03B has been established. Both the injected wrapper call and the independently seeded task are execution evidence. Verify the original scheduling path before inferring reachability.",
+    "Exercise selectors $3C and $76 with a queue cursor of $F8. Both emit two headers at $05F8 and $0500. Only the deferred path addresses $7F:0800 for the second transfer. No staged bytes beyond the known output receive ROM credit.",
+    "The fixture supplies the busy transition and staging metadata. Slot replacement, interrupt delay and scene admission remain unmeasured."
+  ]
+}

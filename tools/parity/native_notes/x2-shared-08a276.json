@@ -1,0 +1,357 @@
+{
+  "id": "x2-shared-08a276",
+  "title": "Giga Crush midpoint extents and the zero-radius tail calls",
+  "game": "X2",
+  "summary": "Entry `$08:A276` at file offset `$042276` in the unheadered image. The player dispatch uses M8/X8, DBR=$06, D=$09D8 and binary arithmetic. Outer radius +$4E feeds $08:A276. Inner radius +$99 feeds $08:A302 at file $042302. A nonzero radius r seeds x=0, y=r and a word error of 3 minus 2r. While the unsigned low bytes satisfy y >= x, the walker stores x at scratch[128-y] then y at scratch[128-x]. A negative error adds 4x and 6. A nonnegative error adds 4(x-y) and 10, then decrements y. In both cases the carry from the first word addition participates in the second. Every iteration advances x. Nonzero returns are short, A.low=y, C clear and Y unchanged. Zero jumps to the corresponding plotter and inherits its outputs.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f9ea-00.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0f.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/x2-giga-crush-source.json",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "XSharp.Tests/X2GigaWindowTests.cs",
+    "tools/parity/test_x2_bank08_services.py"
+  ],
+  "gaps": [
+    "X2GigaWindowControl.Circle implements the intermediate carry and the same two stores. For radii 1, 2, 3, 15, 32, 49, 120, 126 and 127 the probe compares the ordered writes and final word error against an independent recurrence. The radius-127 inner test is synthetic. Captured attacks never require that argument.",
+    "At radius zero the host skips Circle and calls Plot once. The native JMP draws once and the caller draws again. The $04 borrow case executes twenty MVN byte transfers at $08:A3D6, not ten. In the normal cleared case the final buffers agree in all captured rows. Check interruption between draws before attributing any visible effect to the extra pass.",
+    "The lower index increments as a word after a byte-only initialization. Its inherited high byte survives the bounded inputs and is never read by LDX in this loop. Out-of-range radius behavior is not a managed input contract."
+  ],
+  "blocks": [
+    {
+      "at": "08A07A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C call order. Both midpoint walks precede both normal plot calls.",
+      "notes": {
+        "08A07A": "Outer midpoint or first outer plot.",
+        "08A07D": "Inner midpoint or first inner plot.",
+        "08A080": "Always draw the outer bounds.",
+        "08A083": "Always draw the inner bounds."
+      }
+    },
+    {
+      "at": "08A276",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Outer radius test.",
+      "notes": {
+        "08A276": "Load the current radius byte.",
+        "08A27A": "Zero takes the plot path with the original JSR return address."
+      }
+    },
+    {
+      "at": "08A27D",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Outer initialization.",
+      "notes": {
+        "08A27D": "Clear both bytes of x.",
+        "08A283": "Zero-extend the radius to a word y.",
+        "08A28E": "Only the low byte receives 127 minus r.",
+        "08A293": "Set the upper index to 127.",
+        "08A298": "Use word A with byte indexes.",
+        "08A29A": "Remove hidden B before the shift. Carry out is zero.",
+        "08A29E": "Twice r minus three.",
+        "08A2A1": "Negate as a word for the initial error."
+      }
+    },
+    {
+      "at": "08A2AA",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Outer extent stores and negative error.",
+      "notes": {
+        "08A2AD": "Unsigned low byte comparison.",
+        "08A2B0": "Exit when y is smaller than x.",
+        "08A2B8": "Store x at 128 minus y.",
+        "08A2C2": "Store y at 128 minus x.",
+        "08A2CB": "Test the sign of the word error.",
+        "08A2D3": "Add error to four times x.",
+        "08A2D6": "Retain the carry into the addition of six.",
+        "08A2D9": "Leave y unchanged."
+      }
+    },
+    {
+      "at": "08A2DB",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Outer nonnegative error.",
+      "notes": {
+        "08A2DF": "Form x minus y as a word.",
+        "08A2E5": "Add the error to the shifted difference.",
+        "08A2E8": "Retain the carry into the addition of ten.",
+        "08A2EB": "This path writes the new error twice.",
+        "08A2EE": "Decrement the full y word.",
+        "08A2F1": "Advance the lower offset as a word despite its byte initialization."
+      }
+    },
+    {
+      "at": "08A2F4",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Outer shared step.",
+      "notes": {
+        "08A2F4": "Store the new error.",
+        "08A2F9": "Increment the low x byte.",
+        "08A2FC": "Decrement the upper offset byte.",
+        "08A2FF": "Compare again."
+      }
+    },
+    {
+      "at": "08A301",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Outer normal return.",
+      "notes": {
+        "08A301": "Carry is clear from CMP on the failed y >= x test."
+      }
+    },
+    {
+      "at": "08A302",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Inner radius test.",
+      "notes": {
+        "08A302": "Load the current radius byte.",
+        "08A306": "Zero takes the plot path with the original JSR return address."
+      }
+    },
+    {
+      "at": "08A309",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Inner initialization.",
+      "notes": {
+        "08A309": "Clear both bytes of x.",
+        "08A30F": "Zero-extend the radius to a word y.",
+        "08A31A": "Only the low byte receives 127 minus r.",
+        "08A31F": "Set the upper index to 127.",
+        "08A324": "Use word A with byte indexes.",
+        "08A326": "Remove hidden B before the shift. Carry out is zero.",
+        "08A32A": "Twice r minus three.",
+        "08A32D": "Negate as a word for the initial error."
+      }
+    },
+    {
+      "at": "08A336",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Inner extent stores and negative error.",
+      "notes": {
+        "08A339": "Unsigned low byte comparison.",
+        "08A33C": "Exit when y is smaller than x.",
+        "08A344": "Store x at 128 minus y.",
+        "08A34E": "Store y at 128 minus x.",
+        "08A357": "Test the sign of the word error.",
+        "08A35F": "Add error to four times x.",
+        "08A362": "Retain the carry into the addition of six.",
+        "08A365": "Leave y unchanged."
+      }
+    },
+    {
+      "at": "08A367",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Inner nonnegative error.",
+      "notes": {
+        "08A36B": "Form x minus y as a word.",
+        "08A371": "Add the error to the shifted difference.",
+        "08A374": "Retain the carry into the addition of ten.",
+        "08A377": "This path writes the new error twice.",
+        "08A37A": "Decrement the full y word.",
+        "08A37D": "Advance the lower offset as a word despite its byte initialization."
+      }
+    },
+    {
+      "at": "08A380",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Inner shared step.",
+      "notes": {
+        "08A380": "Store the new error.",
+        "08A385": "Increment the low x byte.",
+        "08A388": "Decrement the upper offset byte.",
+        "08A38B": "Compare again."
+      }
+    },
+    {
+      "at": "08A38D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inner normal return.",
+      "notes": {
+        "08A38D": "Carry is clear from CMP on the failed y >= x test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Outer radius.",
+      "refs": [
+        "08A276"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BA01",
+      "size": 128,
+      "meaning": "Outer symmetric extents. The plotter starts at offset 127 relative to the preceding byte.",
+      "refs": [
+        "08A2B8",
+        "08A2C2"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$99",
+      "size": 1,
+      "meaning": "Inner radius.",
+      "refs": [
+        "08A302"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CC41",
+      "size": 128,
+      "meaning": "Inner symmetric extents. The plotter starts at offset 127 relative to the preceding byte.",
+      "refs": [
+        "08A344",
+        "08A34E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "x initialized as a word and incremented as a byte.",
+      "refs": [
+        "08A27D",
+        "08A2CD",
+        "08A2F9",
+        "08A359",
+        "08A385"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Zero-extended y with a word decrement.",
+      "refs": [
+        "08A283",
+        "08A2DF",
+        "08A2EE",
+        "08A36B",
+        "08A37A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Signed midpoint error, modulo 65536.",
+      "refs": [
+        "08A2A5",
+        "08A2C8",
+        "08A2D3",
+        "08A2F4",
+        "08A354",
+        "08A380"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Low index 127-y. Word INC, byte LDX.",
+      "refs": [
+        "08A28E",
+        "08A2B5",
+        "08A2F1",
+        "08A341",
+        "08A37D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 1,
+      "meaning": "Upper index 127-x.",
+      "refs": [
+        "08A293",
+        "08A2BF",
+        "08A2FC",
+        "08A34B",
+        "08A388"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A07B",
+      "width": 2,
+      "bank": "08",
+      "target": "08A276",
+      "use": "08A07A",
+      "meaning": "Outer midpoint or first outer plot."
+    },
+    {
+      "at": "08A07E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A302",
+      "use": "08A07D",
+      "meaning": "Inner midpoint or first inner plot."
+    },
+    {
+      "at": "08A081",
+      "width": 2,
+      "bank": "08",
+      "target": "08A38E",
+      "use": "08A080",
+      "meaning": "Always draw the outer bounds."
+    },
+    {
+      "at": "08A084",
+      "width": 2,
+      "bank": "08",
+      "target": "08A430",
+      "use": "08A083",
+      "meaning": "Always draw the inner bounds."
+    },
+    {
+      "at": "08A27B",
+      "width": 2,
+      "bank": "08",
+      "target": "08A38E",
+      "use": "08A27A",
+      "meaning": "Zero takes the plot path with the original JSR return address."
+    },
+    {
+      "at": "08A307",
+      "width": 2,
+      "bank": "08",
+      "target": "08A430",
+      "use": "08A306",
+      "meaning": "Zero takes the plot path with the original JSR return address."
+    }
+  ]
+}

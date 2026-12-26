@@ -1,0 +1,609 @@
+{
+  "id": "x1-shared-888ea4",
+  "game": "X1",
+  "title": "Sting Chameleon ground tongue gate and landing timeout",
+  "summary": "X1 USA v1.0, $88:8EA4 at headerless file offset $040EA4. The second tongue helper uses one inclusive box and returns carry, unlike the numbered aerial directions at $88:8E4F. A completed landing animation skips the ground test entirely. An earlier overlap enters action ten. When the landing times out, one low-nibble draw chooses rain or volley. The volley path replaces the low velocity byte instead of gravity.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-pool-f793-11.md",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "XSharp.Bosses.X1/Controllers/ChameleonContact.cs",
+    "tools/parity/native_notes/x1-shared-888e4f.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "88870E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sting Chameleon D, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "888710": "Action zero."
+      }
+    },
+    {
+      "at": "8887CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action zero.",
+      "notes": {
+        "8887CD": "Six substeps."
+      }
+    },
+    {
+      "at": "8887DC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Choose.",
+      "notes": {
+        "8887DE": "Grounded, jump.",
+        "8887E6": "Select one before falling.",
+        "8887EE": "Zero both speeds.",
+        "8887F4": "Gravity $40."
+      }
+    },
+    {
+      "at": "888879",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Fall.",
+      "notes": {
+        "888879": "Apply gravity and motion.",
+        "888882": "Terrain rectangle.",
+        "888886": "Resolve terrain.",
+        "88888E": "Keep falling until bit two.",
+        "888890": "Clear airborne flag.",
+        "888894": "Start landing pose.",
+        "88889A": "Enter substep four."
+      }
+    },
+    {
+      "at": "88889D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing.",
+      "notes": {
+        "88889D": "Advance first.",
+        "8888A3": "Test ground tongue only while marker is nonnegative.",
+        "8888A5": "On expiry choose a jump immediately."
+      }
+    },
+    {
+      "at": "8888A8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing window.",
+      "notes": {
+        "8888A8": "Face and test.",
+        "8888AB": "Carry clear leaves the landing running.",
+        "8888AF": "Select action ten.",
+        "8888B1": "Reset substep."
+      }
+    },
+    {
+      "at": "888C61",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Second caller on a negative ground tongue marker in x1-shared-888e4f.",
+      "notes": {
+        "888C68": "Skip after the third completion.",
+        "888C6A": "Reuse same test for a repeat.",
+        "888C71": "Restart selector seven on hit.",
+        "888C77": "CPU request $7C."
+      }
+    },
+    {
+      "at": "888EA4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ground gate.",
+      "notes": {
+        "888EA4": "Face right on player X >= boss X.",
+        "888EAD": "Keep ground tongue descriptor even on a miss.",
+        "888EAF": "Test player directly.",
+        "888EB2": "Shared overlap. Carry set includes exact edges. A missing player descriptor fails.",
+        "888EB6": "Only change index width, preserving C.",
+        "888EB8": "M8/X8. X = $A8. Y, D and DBR preserved. A and other flags are scratch."
+      }
+    },
+    {
+      "at": "8887F7",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Jump and rain path.",
+      "notes": {
+        "8887F9": "Selector one.",
+        "8887FF": "Airborne.",
+        "888803": "Clear facing bit.",
+        "888807": "Draw once.",
+        "88880F": "Zero through three select volley.",
+        "88881A": "Camera X plus 128 compared to boss X.",
+        "88881F": "Boss strictly to the right targets camera X plus 64.",
+        "888824": "Else target plus 192 and face right.",
+        "888830": "Horizontal 8.8 speed = (target - X) times eight.",
+        "888835": "Upward $0593.",
+        "88883B": "Gravity $30.",
+        "888842": "Substep six."
+      }
+    },
+    {
+      "at": "888845",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Volley path.",
+      "notes": {
+        "888853": "Right side targets camera X plus 48.",
+        "888857": "Else target plus 208.",
+        "888864": "Same scaling as rain.",
+        "888869": "Write $070D.",
+        "88886F": "Overwrite only the low byte with $40, leaving upward $0740. Gravity at +$1E retains its old value.",
+        "888876": "Substep eight."
+      }
+    },
+    {
+      "at": "8888B4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rain jump.",
+      "notes": {
+        "8888B4": "Apply gravity before motion.",
+        "8888C1": "Resolve terrain.",
+        "8888C7": "Wait for strictly negative upward speed.",
+        "8888CB": "Action six."
+      }
+    },
+    {
+      "at": "8888D0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Volley jump.",
+      "notes": {
+        "8888D0": "Apply gravity before motion.",
+        "8888DD": "Resolve terrain.",
+        "8888E3": "Negative speed advances to hang.",
+        "8888EB": "Start selector $12."
+      }
+    },
+    {
+      "at": "8888F0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hang.",
+      "notes": {
+        "8888F0": "Advance.",
+        "8888F6": "Hold until a signed marker.",
+        "8888FA": "Action eight."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep.",
+      "refs": [
+        "88870E",
+        "8887CB",
+        "8888AF",
+        "8888B1",
+        "8888CB",
+        "8888FA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker.",
+      "refs": [
+        "8888A1",
+        "8888F4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "888803",
+        "88883E",
+        "888872",
+        "888EA4"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 speed.",
+      "refs": [
+        "888830",
+        "888864"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed.",
+      "refs": [
+        "888835",
+        "888869",
+        "88886F",
+        "8888C5",
+        "8888E1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity.",
+      "refs": [
+        "8887F4",
+        "88883B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Active descriptor.",
+      "refs": [
+        "888882",
+        "888EAD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ground response.",
+      "refs": [
+        "88888A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne flag.",
+      "refs": [
+        "8887DC",
+        "8887FF",
+        "888890"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Tongue count.",
+      "refs": [
+        "888C61",
+        "888C64"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "888813",
+        "888827",
+        "888847",
+        "88885B"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:B485. Initial duration 8, marker $80 and image $03.",
+      "refs": [
+        "8887F9",
+        "888894",
+        "888C71",
+        "8888EB"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:B516. Initial duration 4, marker $00 and image $00.",
+      "refs": [
+        "8887F9",
+        "888894",
+        "888C71",
+        "8888EB"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:B527. Initial duration 4, marker $00 and image $16.",
+      "refs": [
+        "8887F9",
+        "888894",
+        "888C71",
+        "8888EB"
+      ]
+    },
+    {
+      "base": "Group $23 at $AF:B44B",
+      "offset": "+$0024",
+      "size": 2,
+      "meaning": "Selector $12. Add the word to the group base for $AF:B615. Initial duration 4, marker $00 and image $2F.",
+      "refs": [
+        "8887F9",
+        "888894",
+        "888C71",
+        "8888EB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8887BD",
+      "width": 2,
+      "bank": "88",
+      "target": "8887CB",
+      "use": "888710",
+      "meaning": "Action zero."
+    },
+    {
+      "at": "8887D0",
+      "width": 2,
+      "bank": "88",
+      "target": "8887DC",
+      "use": "8887CD",
+      "meaning": "Offset $00. Choose."
+    },
+    {
+      "at": "8887D2",
+      "width": 2,
+      "bank": "88",
+      "target": "888879",
+      "use": "8887CD",
+      "meaning": "Offset $02. Fall."
+    },
+    {
+      "at": "8887D4",
+      "width": 2,
+      "bank": "88",
+      "target": "88889D",
+      "use": "8887CD",
+      "meaning": "Offset $04. Land."
+    },
+    {
+      "at": "8887D6",
+      "width": 2,
+      "bank": "88",
+      "target": "8888B4",
+      "use": "8887CD",
+      "meaning": "Offset $06. Rain jump."
+    },
+    {
+      "at": "8887D8",
+      "width": 2,
+      "bank": "88",
+      "target": "8888D0",
+      "use": "8887CD",
+      "meaning": "Offset $08. Volley jump."
+    },
+    {
+      "at": "8887DA",
+      "width": 2,
+      "bank": "88",
+      "target": "8888F0",
+      "use": "8887CD",
+      "meaning": "Offset $0A. Hang."
+    },
+    {
+      "at": "888EAB",
+      "width": 2,
+      "bank": "86",
+      "target": "86C77B",
+      "use": "888EAA",
+      "meaning": "Ground aim and contact. Left center (-46, -2), radii (33, 4). Mirror X for bit six."
+    },
+    {
+      "at": "888880",
+      "width": 2,
+      "bank": "86",
+      "target": "86C771",
+      "use": "88887F",
+      "meaning": "Terrain descriptor."
+    },
+    {
+      "at": "8888BB",
+      "width": 2,
+      "bank": "86",
+      "target": "86C771",
+      "use": "8888BA",
+      "meaning": "Terrain descriptor."
+    },
+    {
+      "at": "8888D7",
+      "width": 2,
+      "bank": "86",
+      "target": "86C771",
+      "use": "8888D6",
+      "meaning": "Terrain descriptor."
+    },
+    {
+      "at": "8887E7",
+      "width": 3,
+      "target": "848F07",
+      "use": "8887E6",
+      "meaning": "Select one before falling."
+    },
+    {
+      "at": "88887A",
+      "width": 3,
+      "target": "8281E8",
+      "use": "888879",
+      "meaning": "Apply gravity and motion."
+    },
+    {
+      "at": "888887",
+      "width": 3,
+      "target": "8491BE",
+      "use": "888886",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "888895",
+      "width": 3,
+      "target": "848F07",
+      "use": "888894",
+      "meaning": "Start landing pose."
+    },
+    {
+      "at": "88889E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88889D",
+      "meaning": "Advance first."
+    },
+    {
+      "at": "8888A6",
+      "width": 2,
+      "bank": "88",
+      "target": "8887F7",
+      "use": "8888A5",
+      "meaning": "On expiry choose a jump immediately."
+    },
+    {
+      "at": "8888A9",
+      "width": 2,
+      "bank": "88",
+      "target": "888EA4",
+      "use": "8888A8",
+      "meaning": "Face and test."
+    },
+    {
+      "at": "888C6B",
+      "width": 2,
+      "bank": "88",
+      "target": "888EA4",
+      "use": "888C6A",
+      "meaning": "Reuse same test for a repeat."
+    },
+    {
+      "at": "888C72",
+      "width": 3,
+      "target": "848F07",
+      "use": "888C71",
+      "meaning": "Restart selector seven on hit."
+    },
+    {
+      "at": "888C78",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888C77",
+      "meaning": "CPU request $7C."
+    },
+    {
+      "at": "888EA5",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "888EA4",
+      "meaning": "Face right on player X >= boss X."
+    },
+    {
+      "at": "888EB3",
+      "width": 3,
+      "target": "849C0E",
+      "use": "888EB2",
+      "meaning": "Shared overlap. Carry set includes exact edges. A missing player descriptor fails."
+    },
+    {
+      "at": "8887FA",
+      "width": 3,
+      "target": "848F07",
+      "use": "8887F9",
+      "meaning": "Selector one."
+    },
+    {
+      "at": "888808",
+      "width": 3,
+      "target": "849086",
+      "use": "888807",
+      "meaning": "Draw once."
+    },
+    {
+      "at": "8888B5",
+      "width": 3,
+      "target": "8281E8",
+      "use": "8888B4",
+      "meaning": "Apply gravity before motion."
+    },
+    {
+      "at": "8888C2",
+      "width": 3,
+      "target": "8491BE",
+      "use": "8888C1",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "8888D1",
+      "width": 3,
+      "target": "8281E8",
+      "use": "8888D0",
+      "meaning": "Apply gravity before motion."
+    },
+    {
+      "at": "8888DE",
+      "width": 3,
+      "target": "8491BE",
+      "use": "8888DD",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "8888EC",
+      "width": 3,
+      "target": "848F07",
+      "use": "8888EB",
+      "meaning": "Start selector $12."
+    },
+    {
+      "at": "8888F1",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8888F0",
+      "meaning": "Advance."
+    },
+    {
+      "at": "AFA069",
+      "width": 3,
+      "target": "AFB44B",
+      "use": "888894",
+      "meaning": "Group $23. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With player descriptor $A552, ground overlap spans horizontal distance 7..85 and relative Y -19..17 inclusive. Approach on landing tick 15 for action ten. Approach on 16 for a jump. Compare volley draws zero and three under prior gravity $40 and $30. First negative speed occurs after 30 and 39 visits respectively, then 12 hang ticks. Rain starts at $0593 with gravity $30 and crosses on visit 30.",
+    "StingChameleonControl.Jump preserves Gravity for volley, writes $740 directly and selects the same targets at camera-center equality. Its Land and GroundTarget logic also prioritize expiry and use the same extents. The native and managed aerial pursuit delay difference belongs to x1-shared-888e4f.",
+    "Tests substitute terrain and omit the later body gate. A synthetic zero gravity would block the negative-speed transition without an external velocity write. Establish the live gravity providers and collision corrections before extrapolating jump length. No other title is covered."
+  ]
+}

@@ -1,0 +1,499 @@
+{
+  "id": "x3-shared-048cd4",
+  "game": "X3",
+  "title": "Window state restoration, the skipped mask save and both station exits",
+  "summary": "$04:8CD4 (headerless file offset $020CD4). The long call replays twelve bytes from $7F:CD40..CD4B into low WRAM. It writes two ports immediately, $212E then $212B. With byte A and DBR=$06, D can remain on either caller’s object. No flag is tested. RTL leaves A equal to $7F:CD48 with N and Z from that last load. C, V, B, X, Y, D and DBR survive. The full save starts at $04:8C7F. Entering at $04:8C86 skips the main-screen mask, leaving the older $7F:CD4B intact. Dialogue saves $00C1 separately at allocation. The station saves and restores once for the selector and, on deployment, again for the beam.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-event-1e.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs",
+    "XSharp/Engine/Players/X3CapsuleDialogueWindowControl.cs",
+    "XSharp.Tests/RideArmorStationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048C7F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Full save begins seven bytes before the partial entry.",
+      "notes": {
+        "048C7F": "Read the current main-screen enable shadow.",
+        "048C82": "Keep it in the last snapshot byte."
+      }
+    },
+    {
+      "at": "048C86",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Shared suffix. Both entries expect byte A and have no index operands.",
+      "notes": {
+        "048C89": "OBJ and color window selection.",
+        "048C90": "BG1 and BG2 window selection.",
+        "048C97": "BG3 and BG4 selection uses the nonadjacent slot +$0A.",
+        "048C9E": "Subscreen enable occupies +$09.",
+        "048CA5": "Save the $212E shadow.",
+        "048CAC": "Color source and window control.",
+        "048CB3": "Color operator and layer selection.",
+        "048CBA": "First fixed-color component.",
+        "048CC1": "Second component.",
+        "048CC8": "Third component.",
+        "048CCF": "Save the $212B shadow last.",
+        "048CD3": "Return with A=$1FAC and N/Z from that byte."
+      }
+    },
+    {
+      "at": "048CD4",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Restoration is unconditional. The order differs from both the save order and increasing snapshot offsets.",
+      "notes": {
+        "048CD8": "Restore OBJ and color window selection.",
+        "048CDF": "Restore BG1 and BG2 selection.",
+        "048CE6": "Restore BG3 and BG4. The adjacent $00C7 is not part of the snapshot.",
+        "048CED": "Restore the color-window control shadow.",
+        "048CF4": "Restore the color operator shadow.",
+        "048CFB": "First component.",
+        "048D02": "Second component.",
+        "048D09": "Third component.",
+        "048D10": "Restore the main mask even when $8C86 skipped its save.",
+        "048D17": "Restore the subscreen mask from +$09.",
+        "048D1E": "Restore the low WRAM mirror of TMW.",
+        "048D21": "Immediate hardware write to TMW.",
+        "048D24": "This final load determines the return flags N and Z.",
+        "048D28": "Restore the mirror of WOBJLOG.",
+        "048D2B": "Immediate hardware write to WOBJLOG.",
+        "048D2E": "The return does not transfer the other ten shadow bytes to the PPU."
+      }
+    },
+    {
+      "at": "02FCD9",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "The admitted dialogue record precedes the partial save.",
+      "notes": {
+        "02FCDC": "Preserve $C1 here before clearing BG3.",
+        "02FCE2": "Remove bit 2 in the live byte only."
+      }
+    },
+    {
+      "at": "02FA59",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Dialogue window setup avoids overwriting that earlier mask.",
+      "notes": {
+        "02FA5E": "Save the other eleven bytes.",
+        "02FA64": "Enable BG3 again.",
+        "02FA74": "WBGLOG is zeroed. Neither this port nor its mirror is part of the twelve-byte restore.",
+        "02FA7A": "Clear WOBJLOG and then its saved mirror in low WRAM.",
+        "02FA82": "The active window uses TMW=$13."
+      }
+    },
+    {
+      "at": "03B877",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Another partial-save caller uses 16-bit indexes at the JSL.",
+      "notes": {
+        "03B877": "REP establishes word registers for the block move.",
+        "03B883": "Move seven control bytes.",
+        "03B887": "Narrow A only.",
+        "03B889": "The suffix has no index-dependent instructions. The incoming X width is immaterial.",
+        "03B893": "Write $13 after the partial save."
+      }
+    },
+    {
+      "at": "02FB9D",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Small-record cleanup differentiates final and continuing messages.",
+      "notes": {
+        "02FBA0": "Original bit 2 set skips palette and window restoration.",
+        "02FBB6": "Return the palette backup separately.",
+        "02FBBF": "Replay the snapshot on the noncontinuation path.",
+        "02FBC3": "Recheck the gate after the call.",
+        "02FBCA": "Even if the saved $C1 included bit 2, the ordinary final path now removes it.",
+        "02FBCF": "Clear bits 2 and 3 before releasing the record."
+      }
+    },
+    {
+      "at": "02FBD4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Continuation path.",
+      "notes": {
+        "02FBD6": "Mark reuse without reloading the scene.",
+        "02FBD9": "Both paths release the small record."
+      }
+    },
+    {
+      "at": "02FD10",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Inverted continuation test.",
+      "notes": {
+        "02FD13": "Invert only bit 2.",
+        "02FD15": "Z=1 means the original bit was set."
+      }
+    },
+    {
+      "at": "03D737",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Station dispatch.",
+      "notes": {
+        "03D737": "Select one of the program-bank words with the byte at +$02."
+      }
+    },
+    {
+      "at": "03D821",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Station state four starts the selector.",
+      "notes": {
+        "03D825": "Full save before changing the window.",
+        "03D829": "Reset the boundary buffer separately."
+      }
+    },
+    {
+      "at": "03D91E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Selector closing at action $0A.",
+      "notes": {
+        "03D91E": "The original 52-count delay expires when the decrement produces zero.",
+        "03D920": "Any other value delays the restore.",
+        "03D924": "Publish $0C for cancel or $10 for deployment.",
+        "03D926": "Restore before the boundary reset and before the selected action runs."
+      }
+    },
+    {
+      "at": "03D930",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nonterminal close.",
+      "notes": {
+        "03D930": "Narrow the selector window without replaying the snapshot."
+      }
+    },
+    {
+      "at": "03D979",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Action $10 starts the beam after the first restore.",
+      "notes": {
+        "03D979": "Take a fresh full snapshot.",
+        "03D97D": "Install the beam setup after saving."
+      }
+    },
+    {
+      "at": "03DA7B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Final station action $1E waits for a negative timer byte.",
+      "notes": {
+        "03DA7D": "Zero still follows the nonnegative branch.",
+        "03DA81": "Clear the shared busy sign.",
+        "03DA84": "Clear the control byte.",
+        "03DA87": "Second restore on a deployment.",
+        "03DA8D": "Enter the release wait at $0E.",
+        "03DA93": "Restore a separate camera bound after the window state."
+      }
+    },
+    {
+      "at": "03DA98",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Nonnegative timer, then the submission tail.",
+      "notes": {
+        "03DA98": "Decrement only after the sign check, so a zero here becomes $FF.",
+        "03DA9A": "Move the two edges toward one another.",
+        "03DAA4": "Submit the station on either path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low WRAM $00C8, WOBJSEL.",
+      "refs": [
+        "048C89",
+        "048CD8"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Low WRAM $00C5, W12SEL.",
+      "refs": [
+        "048C90",
+        "048CDF"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Low WRAM $1FA9, TMW.",
+      "refs": [
+        "048CA5",
+        "048D1E"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Low WRAM $00C9, CGWSEL.",
+      "refs": [
+        "048CAC",
+        "048CED"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Low WRAM $00CA, CGADSUB.",
+      "refs": [
+        "048CB3",
+        "048CF4"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$05",
+      "size": 1,
+      "meaning": "Low WRAM $00CB, first fixed-color component.",
+      "refs": [
+        "048CBA",
+        "048CFB"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$06",
+      "size": 1,
+      "meaning": "Low WRAM $00CC, second fixed-color component.",
+      "refs": [
+        "048CC1",
+        "048D02"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Low WRAM $00CD, third fixed-color component.",
+      "refs": [
+        "048CC8",
+        "048D09"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Low WRAM $1FAC, WOBJLOG.",
+      "refs": [
+        "048CCF",
+        "048D28"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "Low WRAM $00C2, TS.",
+      "refs": [
+        "048C9E",
+        "048D17"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Low WRAM $00C6, W34SEL.",
+      "refs": [
+        "048C97",
+        "048CE6"
+      ]
+    },
+    {
+      "base": "WRAM $7F:CD40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low WRAM $00C1, TM.",
+      "refs": [
+        "048C82",
+        "048D10"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$212E",
+      "size": 1,
+      "meaning": "Main-screen window layers, written immediately after the mirror.",
+      "refs": [
+        "048D21"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$212B",
+      "size": 1,
+      "meaning": "Window logic for objects and color, written last.",
+      "refs": [
+        "048D2B"
+      ]
+    },
+    {
+      "base": "Station D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Selector closing tests the postdecrement for zero. Beam closing tests the old sign.",
+      "refs": [
+        "03D91E",
+        "03DA7B",
+        "03DA98"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Bit 2 requests continuation. Bit 3 tracks reuse.",
+      "refs": [
+        "02FD10",
+        "02FBCF",
+        "02FBD6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02FA5F",
+      "width": 3,
+      "target": "048C86",
+      "use": "02FA5E",
+      "meaning": "Partial save after the dialogue factory."
+    },
+    {
+      "at": "03B88A",
+      "width": 3,
+      "target": "048C86",
+      "use": "03B889",
+      "meaning": "Partial save with word indexes."
+    },
+    {
+      "at": "02FBC0",
+      "width": 3,
+      "target": "048CD4",
+      "use": "02FBBF",
+      "meaning": "Final dialogue restore."
+    },
+    {
+      "at": "03D826",
+      "width": 3,
+      "target": "048C7F",
+      "use": "03D825",
+      "meaning": "Save for selection."
+    },
+    {
+      "at": "03D927",
+      "width": 3,
+      "target": "048CD4",
+      "use": "03D926",
+      "meaning": "Restore for selection."
+    },
+    {
+      "at": "03D97A",
+      "width": 3,
+      "target": "048C7F",
+      "use": "03D979",
+      "meaning": "Save for deployment."
+    },
+    {
+      "at": "03DA88",
+      "width": 3,
+      "target": "048CD4",
+      "use": "03DA87",
+      "meaning": "Restore for deployment."
+    },
+    {
+      "at": "02FB9E",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FB9D",
+      "meaning": "First continuation test."
+    },
+    {
+      "at": "02FBC4",
+      "width": 2,
+      "bank": "02",
+      "target": "02FD10",
+      "use": "02FBC3",
+      "meaning": "Second continuation test."
+    },
+    {
+      "at": "03D740",
+      "width": 2,
+      "bank": "03",
+      "target": "03D821",
+      "use": "03D739",
+      "meaning": "Selector setup."
+    },
+    {
+      "at": "03D746",
+      "width": 2,
+      "bank": "03",
+      "target": "03D91E",
+      "use": "03D739",
+      "meaning": "Selector close."
+    },
+    {
+      "at": "03D74C",
+      "width": 2,
+      "bank": "03",
+      "target": "03D979",
+      "use": "03D739",
+      "meaning": "Deployment setup."
+    },
+    {
+      "at": "03D75A",
+      "width": 2,
+      "bank": "03",
+      "target": "03DA7B",
+      "use": "03D739",
+      "meaning": "Deployment close."
+    }
+  ],
+  "gaps": [
+    "Regression. Save distinct bytes through $8C7F, change $C1 and run $8C86. The prior $CD4B must survive. Run $8CD4 and verify all twelve destinations plus $212E and $212B in order. Test dialogue cleanup twice with the snapshot’s TM bit 2 set, once with $1F5F bit 2 clear and once with it set.",
+    "RideArmorStation.Window models an overlay and X3CapsuleDialogueWindowControl exposes RestorePreviousScene on the noncontinuation path. Neither interface alone establishes a shared twelve-byte lifetime. The native save area is a single buffer with no local nesting protection. A live overlap and the scanline when NMI publishes each other shadow are unverified."
+  ]
+}

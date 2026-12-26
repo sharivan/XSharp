@@ -1,0 +1,90 @@
+{
+  "romSha1": {
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs": "87913d87459f03cc2e5839547c771d408ce64f31dbe64f437b28e1d0510b91d4",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs": "f7ebe9f06501968eb1d059244c4d556dd78e32253ba75402ea21bbc135adc54d",
+    "XSharp/Engine/X3Water.cs": "168f90bcfe778a165398e6033cbd3a93425ed4e8f00fd2da8cff21a49e31a2b3",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/X3RideArmorMotionTests.cs": "b54addd0a638cec05cee47f87e0dc50c87211e8acf336c0d0e88eaaf00ffc151",
+    "XSharp.Tests/X3RideArmorSlotTests.cs": "bacbf03b26a3da8eaf3c046441e47d6a364813c9cee7927bd667b343ee81cf2b",
+    "tools/parity/test_x3_frog_motion.py": "b6d650b7bbc5e487e4700205eada18fe9ac2ca1ae61631cb0f3cb36f8ad45b63",
+    "tools/parity/native_frog_swim.py": "7b5815e0d8ca992ddb86f9f771cecb792b16667d1d3d00fadd1616d5c2b1ebb9",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "controls": [
+      {
+        "scenario": "frog-384-0",
+        "firstDry": [
+          null,
+          null
+        ],
+        "firstFall": [
+          46,
+          45
+        ],
+        "firstYDifference": 45,
+        "firstWindowDifferenceWhileSwimming": 28,
+        "firstGravityDifferenceWhileSwimming": null
+      },
+      {
+        "scenario": "frog-6080-0",
+        "firstDry": [
+          8,
+          8
+        ],
+        "firstFall": [
+          29,
+          18
+        ],
+        "firstYDifference": 8,
+        "firstWindowDifferenceWhileSwimming": null,
+        "firstGravityDifferenceWhileSwimming": 8
+      }
+    ],
+    "nativeRenewals": [
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "managedRenewals": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "differentDecisions": [
+      28,
+      44
+    ]
+  }
+}

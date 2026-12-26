@@ -1,0 +1,525 @@
+{
+  "id": "x3-service-7e26a0",
+  "game": "X3",
+  "title": "Cx4 command vectors, busy polling and interrupt control in WRAM",
+  "summary": "At $00:D8BF the reset helper copies the 335 bytes at $00:D770..$00:D8BE (file $005770..$0058BE) to $7E:26A0..$7E:27EE. This table has seven three-byte BRL instructions. Its relative displacements do not encode absolute source pointers. Each JSL reaches one branch, then the selected body returns directly to the caller with RTL. All bodies require M8. They preserve the hidden B byte, both index registers and their width, D, DBR, C, V and the interrupt flag. While bit 6 at $00:7F5E is high the current poll repeats with no timeout. The first five entries temporarily publish $00:00C3 AND 1 at $00:4200, then read the shadow again and restore it via DBR:$4200. DBR must select an I/O mirror for that last write. A low and N/Z then reflect the final shadow. The last two leave $4200 alone and return A low zero, Z set and N clear. X2 loads a byte-identical block at $7E:2680 instead. Apply the $20 difference to the runtime PCs only. The device registers do not move.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "tools/parity/test_native_relocation.py",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "docs/parity/native-code/x3/x3-shared-03822d.md",
+    "docs/parity/native-code/x3/x3-shared-05a216.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D770",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 0, file $005770, runtime $7E:26A0.",
+      "notes": {
+        "00D770": "BRL preserves the long return address. At runtime branch to $7E:26B5."
+      }
+    },
+    {
+      "at": "00D785",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the A byte, zero high selector, low X and low Y in that order. Poll before the first store and after each X or Y submission.",
+      "notes": {
+        "00D785": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D786": "Read device status. Only bit 6 gates continuation.",
+        "00D78A": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D78C": "Retry the read at $7E:26B6 while busy.",
+        "00D78E": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D792": "Keep automatic joypad enable only.",
+        "00D794": "Write the masked NMITIMEN value in bank zero.",
+        "00D798": "Recover the caller byte.",
+        "00D799": "Write the original low byte saved by PHA.",
+        "00D79F": "Supply a zero high byte.",
+        "00D7A3": "Transfer the low index byte. M8 preserves B.",
+        "00D7A4": "Submit the low X byte.",
+        "00D7A8": "Read device status. Only bit 6 gates continuation.",
+        "00D7AC": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D7AE": "Retry the read at $7E:26D8 while busy.",
+        "00D7B0": "Transfer the low index byte. M8 preserves B.",
+        "00D7B1": "Submit the low Y byte.",
+        "00D7B5": "Read device status. Only bit 6 gates continuation.",
+        "00D7B9": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D7BB": "Retry the read at $7E:26E5 while busy.",
+        "00D7BD": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D7C1": "Restore the reloaded control byte via DBR. The store preserves the flags.",
+        "00D7C4": "A low, N and Z reflect the second shadow load."
+      }
+    },
+    {
+      "at": "038494",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A caller with an established instruction boundary.",
+      "notes": {
+        "038494": "Publish the A byte, zero high selector, low X and low Y in that order. Poll before the first store and after each X or Y submission."
+      }
+    },
+    {
+      "at": "00D773",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 1, file $005773, runtime $7E:26A3.",
+      "notes": {
+        "00D773": "BRL preserves the long return address. At runtime branch to $7E:26F5."
+      }
+    },
+    {
+      "at": "00D7C5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the A byte and zero high selector before masking $4200. Submit Y low and poll again. X does not select a command.",
+      "notes": {
+        "00D7C5": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D7C6": "Read device status. Only bit 6 gates continuation.",
+        "00D7CA": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D7CC": "Retry the read at $7E:26F6 while busy.",
+        "00D7CE": "Recover the caller byte.",
+        "00D7CF": "Write the original low byte saved by PHA.",
+        "00D7D5": "Supply a zero high byte.",
+        "00D7D9": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D7DD": "Keep automatic joypad enable only.",
+        "00D7DF": "Write the masked NMITIMEN value in bank zero.",
+        "00D7E3": "Transfer the low index byte. M8 preserves B.",
+        "00D7E4": "Submit the low Y byte.",
+        "00D7E8": "Read device status. Only bit 6 gates continuation.",
+        "00D7EC": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D7EE": "Retry the read at $7E:2718 while busy.",
+        "00D7F0": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D7F4": "Restore the reloaded control byte via DBR. The store preserves the flags.",
+        "00D7F7": "A low, N and Z reflect the second shadow load."
+      }
+    },
+    {
+      "at": "038315",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A caller with an established instruction boundary.",
+      "notes": {
+        "038315": "Publish the A byte and zero high selector before masking $4200. Submit Y low and poll again. X does not select a command."
+      }
+    },
+    {
+      "at": "00D776",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 2, file $005776, runtime $7E:26A6.",
+      "notes": {
+        "00D776": "BRL preserves the long return address. At runtime branch to $7E:274A."
+      }
+    },
+    {
+      "at": "00D81A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the A byte, zero high selector and X low. No Y write.",
+      "notes": {
+        "00D81A": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D81B": "Read device status. Only bit 6 gates continuation.",
+        "00D81F": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D821": "Retry the read at $7E:274B while busy.",
+        "00D823": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D827": "Keep automatic joypad enable only.",
+        "00D829": "Write the masked NMITIMEN value in bank zero.",
+        "00D82D": "Recover the caller byte.",
+        "00D82E": "Write the original low byte saved by PHA.",
+        "00D834": "Supply a zero high byte.",
+        "00D838": "Transfer the low index byte. M8 preserves B.",
+        "00D839": "Submit the low X byte.",
+        "00D83D": "Read device status. Only bit 6 gates continuation.",
+        "00D841": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D843": "Retry the read at $7E:276D while busy.",
+        "00D845": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D849": "Restore the reloaded control byte via DBR. The store preserves the flags.",
+        "00D84C": "A low, N and Z reflect the second shadow load."
+      }
+    },
+    {
+      "at": "04DAEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A caller with an established instruction boundary.",
+      "notes": {
+        "04DAEE": "Publish the A byte, zero high selector and X low. No Y write."
+      }
+    },
+    {
+      "at": "00D779",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Vector 3, file $005779, runtime $7E:26A9.",
+      "notes": {
+        "00D779": "BRL preserves the long return address. At runtime branch to $7E:279F."
+      }
+    },
+    {
+      "at": "00D86F",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Use A for the $7F47 trigger. Both index registers survive. The descriptor cursor remains wide on the continuing-list path.",
+      "notes": {
+        "00D86F": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D870": "Read device status. Only bit 6 gates continuation.",
+        "00D874": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D876": "Retry the read at $7E:27A0 while busy.",
+        "00D878": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D87C": "Keep automatic joypad enable only.",
+        "00D87E": "Write the masked NMITIMEN value in bank zero.",
+        "00D882": "Recover the caller byte.",
+        "00D883": "Submit the A trigger after the descriptor registers have been programmed.",
+        "00D887": "Read device status. Only bit 6 gates continuation.",
+        "00D88B": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D88D": "Retry the read at $7E:27B7 while busy.",
+        "00D88F": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D893": "Restore the reloaded control byte via DBR. The store preserves the flags.",
+        "00D896": "A low, N and Z reflect the second shadow load."
+      }
+    },
+    {
+      "at": "04BD9B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "A caller with an established instruction boundary.",
+      "notes": {
+        "04BD9B": "Use A for the $7F47 trigger. Both index registers survive. The descriptor cursor remains wide on the continuing-list path."
+      }
+    },
+    {
+      "at": "00D77C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 4, file $00577C, runtime $7E:26AC.",
+      "notes": {
+        "00D77C": "BRL preserves the long return address. At runtime branch to $7E:27C7."
+      }
+    },
+    {
+      "at": "00D897",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use A as the only command write to $7F4F. A later immediate write of $81 by this caller supersedes the restored shadow.",
+      "notes": {
+        "00D897": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D898": "Read device status. Only bit 6 gates continuation.",
+        "00D89C": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D89E": "Retry the read at $7E:27C8 while busy.",
+        "00D8A0": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D8A4": "Keep automatic joypad enable only.",
+        "00D8A6": "Write the masked NMITIMEN value in bank zero.",
+        "00D8AA": "Recover the caller byte.",
+        "00D8AB": "Submit the restored A byte.",
+        "00D8AF": "Read device status. Only bit 6 gates continuation.",
+        "00D8B3": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D8B5": "Retry the read at $7E:27DF while busy.",
+        "00D8B7": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+        "00D8BB": "Restore the reloaded control byte via DBR. The store preserves the flags.",
+        "00D8BE": "A low, N and Z reflect the second shadow load."
+      }
+    },
+    {
+      "at": "038EA7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Tail of the DMA setup after the previous channel-zero start.",
+      "notes": {
+        "038EA7": "Pass zero.",
+        "038EA9": "Dispatch through WRAM.",
+        "038EAF": "Request $81 even if the shadow differs.",
+        "038EB2": "Local return."
+      }
+    },
+    {
+      "at": "00D77F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 5, file $00577F, runtime $7E:26AF.",
+      "notes": {
+        "00D77F": "BRL preserves the long return address. At runtime branch to $7E:277D."
+      }
+    },
+    {
+      "at": "00D84D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish A and zero high selector, then X low. Leave interrupt control to the caller.",
+      "notes": {
+        "00D84D": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D84E": "Read device status. Only bit 6 gates continuation.",
+        "00D852": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D854": "Retry the read at $7E:277E while busy.",
+        "00D856": "Recover the caller byte.",
+        "00D857": "Write the original low byte saved by PHA.",
+        "00D85D": "Supply a zero high byte.",
+        "00D861": "Transfer the low index byte. M8 preserves B.",
+        "00D862": "Submit the low X byte.",
+        "00D866": "Read device status. Only bit 6 gates continuation.",
+        "00D86A": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D86C": "Retry the read at $7E:2796 while busy.",
+        "00D86E": "The final AND produced zero. N clear, Z set."
+      }
+    },
+    {
+      "at": "0780AC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Caller owns the hardware mask and CPU interrupt flag.",
+      "notes": {
+        "0780AC": "Select $31 at NMITIMEN outside the service.",
+        "0780B1": "Mask the CPU IRQ during the call.",
+        "0780B2": "Program selector five.",
+        "0780B4": "X zero.",
+        "0780B6": "The callee neither masks nor restores $4200.",
+        "0780BA": "Explicit CLI. A and Z still describe the final poll."
+      }
+    },
+    {
+      "at": "00D782",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vector 6, file $005782, runtime $7E:26B2.",
+      "notes": {
+        "00D782": "BRL preserves the long return address. At runtime branch to $7E:2728."
+      }
+    },
+    {
+      "at": "00D7F8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish A and zero high selector, then Y low. Leave interrupt control to the caller.",
+      "notes": {
+        "00D7F8": "Save the caller byte across polling. The stack remains one byte deeper until PLA.",
+        "00D7F9": "Read device status. Only bit 6 gates continuation.",
+        "00D7FD": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D7FF": "Retry the read at $7E:2729 while busy.",
+        "00D801": "Recover the caller byte.",
+        "00D802": "Write the original low byte saved by PHA.",
+        "00D808": "Supply a zero high byte.",
+        "00D80C": "Transfer the low index byte. M8 preserves B.",
+        "00D80D": "Submit the low Y byte.",
+        "00D811": "Read device status. Only bit 6 gates continuation.",
+        "00D815": "Test busy only. Other status bits cannot prolong this wait.",
+        "00D817": "Retry the read at $7E:2741 while busy.",
+        "00D819": "The final AND produced zero. N clear, Z set."
+      }
+    },
+    {
+      "at": "0780D5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Caller owns the hardware mask and CPU interrupt flag.",
+      "notes": {
+        "0780D5": "Select $31 at NMITIMEN outside the service.",
+        "0780DA": "Mask the CPU IRQ during the call.",
+        "0780DB": "Program selector five.",
+        "0780DD": "Y zero.",
+        "0780DF": "The callee neither masks nor restores $4200.",
+        "0780E3": "Explicit CLI. A and Z still describe the final poll."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "CPU bus",
+      "offset": "$7F5E",
+      "size": 1,
+      "meaning": "Busy flag in bit six. Masking every other bit means even $BF permits progress.",
+      "refs": [
+        "00D786",
+        "00D7A8",
+        "00D7B5",
+        "00D7C6",
+        "00D7E8",
+        "00D81B",
+        "00D83D",
+        "00D870",
+        "00D887",
+        "00D898",
+        "00D8AF",
+        "00D84E",
+        "00D866",
+        "00D7F9",
+        "00D811"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Read the low-WRAM control shadow at a fixed address, independent of D.",
+      "refs": [
+        "00D78E",
+        "00D7BD",
+        "00D7D9",
+        "00D7F0",
+        "00D823",
+        "00D845",
+        "00D878",
+        "00D88F",
+        "00D8A0",
+        "00D8B7"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$4200",
+      "size": 1,
+      "meaning": "First five vectors use a long store to clear all bits except bit zero, then an absolute store to restore the current shadow. No shadow write here.",
+      "refs": [
+        "00D794",
+        "00D7C1",
+        "00D7DF",
+        "00D7F4",
+        "00D829",
+        "00D849",
+        "00D87E",
+        "00D893",
+        "00D8A6",
+        "00D8BB"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$7F4D",
+      "size": 1,
+      "meaning": "Write the original low byte saved by PHA.",
+      "refs": [
+        "00D799",
+        "00D7CF",
+        "00D82E",
+        "00D857",
+        "00D802"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$7F4E",
+      "size": 1,
+      "meaning": "Supply a zero high byte.",
+      "refs": [
+        "00D79F",
+        "00D7D5",
+        "00D834",
+        "00D85D",
+        "00D808"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$7F48",
+      "size": 1,
+      "meaning": "Submit the low X byte.",
+      "refs": [
+        "00D7A4",
+        "00D839",
+        "00D862"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$7F4F",
+      "size": 1,
+      "meaning": "Command byte. Y supplies it on vectors zero, one and six. Vector four forwards the original A instead.",
+      "refs": [
+        "00D7B1",
+        "00D7E4",
+        "00D8AB",
+        "00D80D"
+      ]
+    },
+    {
+      "base": "CPU bus",
+      "offset": "$7F47",
+      "size": 1,
+      "meaning": "Submit the A trigger after the descriptor registers have been programmed.",
+      "refs": [
+        "00D883"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038495",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "038494",
+      "meaning": "Vector 0. The ROM source is $00:D770."
+    },
+    {
+      "at": "038316",
+      "width": 3,
+      "target": "7E26A3",
+      "use": "038315",
+      "meaning": "Vector 1. The ROM source is $00:D773."
+    },
+    {
+      "at": "04DAEF",
+      "width": 3,
+      "target": "7E26A6",
+      "use": "04DAEE",
+      "meaning": "Vector 2. The ROM source is $00:D776."
+    },
+    {
+      "at": "04BD9C",
+      "width": 3,
+      "target": "7E26A9",
+      "use": "04BD9B",
+      "meaning": "Vector 3. The ROM source is $00:D779."
+    },
+    {
+      "at": "038EAA",
+      "width": 3,
+      "target": "7E26AC",
+      "use": "038EA9",
+      "meaning": "Vector 4. The ROM source is $00:D77C."
+    },
+    {
+      "at": "0780B7",
+      "width": 3,
+      "target": "7E26AF",
+      "use": "0780B6",
+      "meaning": "Vector 5. The ROM source is $00:D77F."
+    },
+    {
+      "at": "0780E0",
+      "width": 3,
+      "target": "7E26B2",
+      "use": "0780DF",
+      "meaning": "Vector 6. The ROM source is $00:D782."
+    }
+  ],
+  "gaps": [
+    "The regression connects each two-row producer to the corresponding consumer and the relocated transfer worker. A status fixture reports ready. The executed wrappers write selectors 8, 8, 2 and X values 1, 1, 0. Only the first two also submit Y values 1, 0. Starting at $1F67=$FF suppresses the transfer by wrapping to zero. A prior value of five still requests only one transfer. The test invokes each stage in turn, without modeling interrupt arrival.",
+    "The X2 and X3 USA copies match byte for byte. Their callers, input registers and subsequent consumers differ. X1 does not install these copies. No comparable X1 device timing is implied.",
+    "BaseEngine.UpdateSpriteLayer can describe a managed list. It does not establish the register traffic at $04:DADB or the $03:8315 projection delay. Test the device result separately from the queue drain and the preview cursor.",
+    "The probes execute the real loader and copied instructions against explicit status inputs. They check polling, register preservation and ordered writes. No device computation, interrupt timing, transfer contents or duration is simulated. Confirm caller reach and the control shadow on the relevant console paths."
+  ]
+}

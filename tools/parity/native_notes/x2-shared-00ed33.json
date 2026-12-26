@@ -1,0 +1,164 @@
+{
+  "id": "x2-shared-00ed33",
+  "title": "Options repeat requires shared direction bits and reverses tie priority",
+  "game": "X2",
+  "summary": "Entry `$00:ED33` at file offset `$006D33` in the unheadered image. The $00:EAEB call occurs only when the sampled high-byte edge has neither vertical bit. D=0, DBR=$06, M8/X8. The phase at $7E:FF84 selects one of two word pointers. Phase zero arms a forty-count timer on a vertical held bit. Phase two intersects current and previous held bytes before decrementing. Any vertical overlap sustains the timer. On zero the program chooses Up when bit three of current input is set, otherwise Down. It then stores four for subsequent repeats. The caller normalizes the resulting byte to one of eight rows.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_scene_services.py",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp.Tests/GamepadSettingsTests.cs",
+    "tools/parity/test_x2_bank00_options.py"
+  ],
+  "gaps": [
+    "With both directions continuously sampled through the relocated controller reader, the first loop visit moves from row one to two. The second arms forty. The first repeated step moves back to row one on visit 42 and the next to zero on visit 46. The row-zero visit has seven waits. Visits count options-loop entries, independently of scheduler and raw-sampling frequency.",
+    "A new opposite edge enters the direct motion path and leaves the armed phase and count intact. With no shared direction the next hold visit clears the phase only. An armed zero count decrements to 255. A forced overlap in only the Down bit still chooses Up on expiry when the current byte contains both directions. X3 $00:ECB6..ECFB matches the full seventy bytes of both handlers. The comparison verifies the two preceding X3 directory words separately.",
+    "JoystickInputMapper.Read combines physical directions into a flags word. PauseSettings.UpdatePauseSettings accepts a pressed mask. To model the title menu retain current and previous samples and track both the hold phase and timer. The observations do not prescribe the behavior of host settings pages."
+  ],
+  "blocks": [
+    {
+      "at": "00ED33",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by phase.",
+      "notes": {
+        "00ED33": "Byte displacement zero or two.",
+        "00ED38": "Two short handler addresses in program bank zero."
+      }
+    },
+    {
+      "at": "00ED3F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a held vertical bit.",
+      "notes": {
+        "00ED3F": "Current high input byte.",
+        "00ED43": "No vertical bit leaves the timer untouched.",
+        "00ED47": "Arm the repeated path.",
+        "00ED4D": "Store forty. No decrement on this call."
+      }
+    },
+    {
+      "at": "00ED52",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Require one direction common to the two samples.",
+      "notes": {
+        "00ED54": "Intersect with the previous sample before masking.",
+        "00ED58": "Any overlap suffices.",
+        "00ED5C": "Reset only phase. The old timer is retained until the next arm."
+      }
+    },
+    {
+      "at": "00ED61",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry prefers Up.",
+      "notes": {
+        "00ED65": "Eight-bit predecrement with wrap.",
+        "00ED66": "Nonzero saves the decremented count.",
+        "00ED6A": "Test current Up independently of which bit was shared.",
+        "00ED72": "Move up even when Down is also set."
+      }
+    },
+    {
+      "at": "00ED75",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Down, reload or remaining count.",
+      "notes": {
+        "00ED79": "Increment for Down.",
+        "00ED7A": "Store the raw resulting row without normalizing it.",
+        "00ED7E": "Four between repeats.",
+        "00ED80": "The nonzero-count path also stores here.",
+        "00ED84": "N and Z reflect the new count from DEC or LDA."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$A9",
+      "size": 1,
+      "meaning": "High byte of current raw controller state.",
+      "refs": [
+        "00ED3F",
+        "00ED52",
+        "00ED68"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$AB",
+      "size": 1,
+      "meaning": "High byte of the preceding raw state.",
+      "refs": [
+        "00ED54"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Row byte incremented or decremented upon expiry.",
+      "refs": [
+        "00ED6E",
+        "00ED75",
+        "00ED7A"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF84",
+      "size": 1,
+      "meaning": "Even byte offset selecting the next handler.",
+      "refs": [
+        "00ED33",
+        "00ED47",
+        "00ED5C"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF85",
+      "size": 1,
+      "meaning": "First delay forty, subsequent delay four.",
+      "refs": [
+        "00ED4D",
+        "00ED61",
+        "00ED80"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00ED3B",
+      "width": 2,
+      "bank": "00",
+      "target": "00ED3F",
+      "use": "00ED38",
+      "meaning": "Phase zero arms repeat."
+    },
+    {
+      "at": "00ED3D",
+      "width": 2,
+      "bank": "00",
+      "target": "00ED52",
+      "use": "00ED38",
+      "meaning": "Phase two tracks sustained motion."
+    }
+  ]
+}

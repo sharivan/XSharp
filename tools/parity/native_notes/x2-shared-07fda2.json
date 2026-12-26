@@ -10,14 +10,16 @@
     "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
     "XSharp/Engine/IO/NativePalettePlacement.cs",
     "ROMExporter/NativePalettePrograms.cs",
-    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "docs/parity/native-code/x2/x2-pool-f653-19.md",
+    "tools/parity/test_x2_weather_rows.py"
   ],
   "gaps": [
     "For source bytes a, b, c the word is a OR (b << 5) OR ((c AND $3F) << 10). With the observed bounds this matches the field order in XSharpShared SnesTileRenderer.SubtractFixedColor and the inverse masks in Color. The ROM lacks a general five-bit clamp, so arbitrary inputs can overlap fields. The host comparison is arithmetic only.",
     "With uninterrupted active dispatch and reset bytes, the first rising sample occurs on setup. The other fifteen are separated by two active dispatches, giving completion on dispatch 31 counting setup as one. A descent starting from the targets and retained interval two finishes on its 32nd uninterrupted dispatch. Override step eight, restricted pool processing or the player X gate can change observed timing.",
     "Stage 02 family one parameter zero appears twice at index 3 (128,944) and index 61 (2688,384). Both entries are also present in the XSharp 02.xlevel native event list. Each establishes a controller placement. Queue contents and player state determine its active mode.",
     "XSharp PaletteAnimation.Apply interprets words supplied by imported data or frames. NativePalettePlacement.Read admits type one ID $33. The ROMExporter NativePalettePrograms reader also identifies that separate controller. These sources do not establish the ID $19 runtime ramps or a verified transfer from this staging area. The reviewed HunterBaseStudio MMX2 symbol catalogs showed no exact helper match. No live timing or transfer comparison was performed.",
-    "Mode ten is a valid jump-table branch with two exact JSRs. The inspected $06:E938 candidate range contains only modes zero, two and eight. The queue helper can insert four or six. This path does not explain a request for ten. Another producer or initial state is unverified. The two Y=$12 calls describe conditional behavior only."
+    "The ordinary $06:E938 candidate range lacks mode ten. The enemy $20 bridge in x2-pool-f653-19 supplies it via $04:9935 for weapon responses 7 and 16. See x2-service-07fe93 and test_x2_weather_rows.py for the separate queue admission, setup and publication checks. The hit, transition timing and actual display remain conditional."
   ],
   "blocks": [
     {

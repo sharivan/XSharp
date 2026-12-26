@@ -1,0 +1,598 @@
+{
+  "id": "x1-shared-82bfec",
+  "game": "X1",
+  "title": "Linked head, horizontal entrance and bounded pursuit",
+  "summary": "X1 USA v1.0, $82:BFEC at headerless file offset $013FEC. The parameter-one entrance loads a byte delay and crosses 90 pixels in sixty moves. The following pursuit uses a word delay, a horizontal margin selected by orientation, vertical limits for nonzero parameters and a 32-way bearing reduced to four velocity pairs per facing. Neither timer expiry nor a forced turn integrates another pursuit step.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-event-12.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_bank82_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "82BE13",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked head $23, active lifecycle in x1-event-14. D is the regular actor, DBR $86, binary mode, M8 and X8.",
+      "notes": {
+        "82BE13": "Even byte offset, not an ordinal.",
+        "82BE15": "The selected action returns to $82:BE18 before terrain and movement history."
+      }
+    },
+    {
+      "at": "82BFCB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance. The initial speed and pose are in x1-event-14.",
+      "notes": {
+        "82BFCD": "Three even offsets."
+      }
+    },
+    {
+      "at": "82BFEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step two.",
+      "notes": {
+        "82BFEE": "Load a byte delay of 60 without moving.",
+        "82BFF2": "Choose step four."
+      }
+    },
+    {
+      "at": "82BFF5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step four.",
+      "notes": {
+        "82BFF5": "Decrement as a byte.",
+        "82BFFB": "Switch to pursuit when it reaches zero.",
+        "82BFFF": "Move left 384 subpixels even on expiration."
+      }
+    },
+    {
+      "at": "82C004",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Action two.",
+      "notes": {
+        "82C006": "Nonzero byte latch enters movement.",
+        "82C008": "Choose the pursuit velocity."
+      }
+    },
+    {
+      "at": "82C00B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Movement window. REP #$21 selects a word accumulator and clears carry.",
+      "notes": {
+        "82C010": "Read +$32 as a word. V takes bit six of the orientation byte +$33.",
+        "82C012": "Bit set keeps +96.",
+        "82C014": "Otherwise choose -96.",
+        "82C017": "Add the current integer X.",
+        "82C01C": "Unsigned below the minimum forces a turn.",
+        "82C01E": "The preceding successful comparison supplied carry for subtraction.",
+        "82C024": "At or above maximum plus 256 also forces the turn, with word wrapping.",
+        "82C026": "Word decrement of +$36 and +$37. Only nonzero moves.",
+        "82C02A": "Expiration does not raise the boundary marker."
+      }
+    },
+    {
+      "at": "82C02C",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Window violation or expiration.",
+      "notes": {
+        "82C02E": "Only a boundary rejection increments this byte.",
+        "82C034": "Select action four and clear the latch. No displacement."
+      }
+    },
+    {
+      "at": "82C039",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical guard for a nonzero parameter.",
+      "notes": {
+        "82C03B": "Zero bypasses the guard.",
+        "82C040": "Subtract 80 from integer Y before comparing.",
+        "82C046": "If at or above the unsigned lower bound, check the upper.",
+        "82C04A": "Below the lower bound, a negative upward speed already points inward.",
+        "82C050": "Negate only a nonnegative speed."
+      }
+    },
+    {
+      "at": "82C054",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Upper guard.",
+      "notes": {
+        "82C05D": "Below the maximum keeps the rate.",
+        "82C061": "At equality and beyond, only a negative rate is reversed.",
+        "82C067": "Store the upward-positive result."
+      }
+    },
+    {
+      "at": "82C069",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "In-bounds pursuit.",
+      "notes": {
+        "82C06B": "Integrate both signed velocities.",
+        "82C071": "HP byte sign selects a temporary pose and request.",
+        "82C075": "Arm eight.",
+        "82C079": "Position-dependent CPU command.",
+        "82C07F": "Group $30, pose eight.",
+        "82C087": "Decrement on the arming visit too.",
+        "82C08D": "Restore pose zero on the eighth admitted movement."
+      }
+    },
+    {
+      "at": "82C092",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit setup.",
+      "notes": {
+        "82C092": "Set the latch.",
+        "82C096": "Low timer byte 200.",
+        "82C09A": "Clear the high byte.",
+        "82C09C": "Get the 32-way bearing to the integer player origin.",
+        "82C0A1": "V reads bit six.",
+        "82C0A3": "Clear selects the left band.",
+        "82C0A9": "Right-facing headings below six use row six.",
+        "82C0AD": "Six through ten normally retain the bearing.",
+        "82C0B1": "Eleven through 23 choose ten.",
+        "82C0B3": "24 and above wrap to six."
+      }
+    },
+    {
+      "at": "82C0B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Right band, middle bearing.",
+      "notes": {
+        "82C0B9": "Only heading eight needs a vertical tie break.",
+        "82C0BD": "Choose seven if the player is above.",
+        "82C0C4": "Both integer Y values are words.",
+        "82C0C8": "Equal or lower player chooses nine."
+      }
+    },
+    {
+      "at": "82C0CC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Right velocity writes.",
+      "notes": {
+        "82C0CD": "Four bytes per row.",
+        "82C0D2": "Signed rightward word.",
+        "82C0D7": "Signed upward word.",
+        "82C0E0": "Pose zero. No integration during setup."
+      }
+    },
+    {
+      "at": "82C0E5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Left band.",
+      "notes": {
+        "82C0E7": "Headings 22 and above enter the upper clamp.",
+        "82C0EB": "Eight through 21 choose 22.",
+        "82C0ED": "Lower headings wrap to 26."
+      }
+    },
+    {
+      "at": "82C0F1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Left middle bearing.",
+      "notes": {
+        "82C0F5": "Keep 22 through 26 unless heading 24.",
+        "82C0F7": "27 or more choose 26.",
+        "82C0FD": "A level or lower player selects 23.",
+        "82C108": "Above selects 25."
+      }
+    },
+    {
+      "at": "82C10C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Left velocity writes.",
+      "notes": {
+        "82C10D": "Four bytes per row. This path uses a different operand base.",
+        "82C112": "Signed rightward word, negative throughout this band.",
+        "82C117": "Signed upward word.",
+        "82C120": "Pose zero without movement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $30 at $AF:BAB9",
+      "offset": "+$0010",
+      "size": 2,
+      "meaning": "Selector $08. Add the word to the group base for $AF:BB0B. Initial duration 6, marker $88 and image $10.",
+      "refs": [
+        "82C07F"
+      ]
+    },
+    {
+      "base": "Group $30 at $AF:BAB9",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:BAEF. Initial duration 12, marker $00 and image $00.",
+      "refs": [
+        "82C08D",
+        "82C0E0",
+        "82C120"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action.",
+      "refs": [
+        "82BE13",
+        "82BFFB",
+        "82C034"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entrance step, then pursuit latch.",
+      "refs": [
+        "82BFCB",
+        "82BFF2",
+        "82BFFD",
+        "82C004",
+        "82C036",
+        "82C092"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "82C017"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "82C03D",
+        "82C054",
+        "82C0C4",
+        "82C104"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter.",
+      "refs": [
+        "82C039"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed.",
+      "refs": [
+        "82C0D5",
+        "82C115"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed.",
+      "refs": [
+        "82C048",
+        "82C050",
+        "82C05F",
+        "82C067",
+        "82C0DA",
+        "82C11A"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP and hit indicator.",
+      "refs": [
+        "82C06F"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation bit six.",
+      "refs": [
+        "82C010",
+        "82C0A1"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Entrance byte countdown.",
+      "refs": [
+        "82BFEE",
+        "82BFF5"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Separate pursuit word countdown at the same offset.",
+      "refs": [
+        "82C026",
+        "82C096",
+        "82C09A"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Temporary pose delay.",
+      "refs": [
+        "82C075",
+        "82C083",
+        "82C087"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Forced turn marker.",
+      "refs": [
+        "82C02E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 2,
+      "meaning": "Minimum X.",
+      "refs": [
+        "82C019"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Maximum X.",
+      "refs": [
+        "82C021"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5A",
+      "size": 2,
+      "meaning": "Minimum Y.",
+      "refs": [
+        "82C043"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5C",
+      "size": 2,
+      "meaning": "Maximum Y.",
+      "refs": [
+        "82C05A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "82C0C1",
+        "82C101"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BE9F",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFCB",
+      "use": "82BE15",
+      "meaning": "Action 0."
+    },
+    {
+      "at": "82C000",
+      "width": 3,
+      "target": "82823E",
+      "use": "82BFFF",
+      "meaning": "Move left 384 subpixels even on expiration."
+    },
+    {
+      "at": "82C009",
+      "width": 2,
+      "bank": "82",
+      "target": "82C092",
+      "use": "82C008",
+      "meaning": "Choose the pursuit velocity."
+    },
+    {
+      "at": "82C06C",
+      "width": 3,
+      "target": "82820A",
+      "use": "82C06B",
+      "meaning": "Integrate both signed velocities."
+    },
+    {
+      "at": "82C07A",
+      "width": 3,
+      "target": "8088A2",
+      "use": "82C079",
+      "meaning": "Position-dependent CPU command."
+    },
+    {
+      "at": "82C080",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C07F",
+      "meaning": "Group $30, pose eight."
+    },
+    {
+      "at": "82C08E",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C08D",
+      "meaning": "Restore pose zero on the eighth admitted movement."
+    },
+    {
+      "at": "82C09D",
+      "width": 3,
+      "target": "84A07C",
+      "use": "82C09C",
+      "meaning": "Get the 32-way bearing to the integer player origin."
+    },
+    {
+      "at": "82C0E1",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C0E0",
+      "meaning": "Pose zero. No integration during setup."
+    },
+    {
+      "at": "82C121",
+      "width": 3,
+      "target": "848F07",
+      "use": "82C120",
+      "meaning": "Pose zero without movement."
+    },
+    {
+      "at": "82BFD0",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFD6",
+      "use": "82BFCD",
+      "meaning": "Offset $00. Initial speed."
+    },
+    {
+      "at": "82BFD2",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFEC",
+      "use": "82BFCD",
+      "meaning": "Offset $02. Arm."
+    },
+    {
+      "at": "82BFD4",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFF5",
+      "use": "82BFCD",
+      "meaning": "Offset $04. Move."
+    },
+    {
+      "at": "82BEA1",
+      "width": 2,
+      "bank": "82",
+      "target": "82C004",
+      "use": "82BE15",
+      "meaning": "Action two, bounded pursuit."
+    },
+    {
+      "at": "AFA090",
+      "width": 3,
+      "target": "AFBAB9",
+      "use": "82C07F",
+      "meaning": "Group $30. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. The parameter-one stage event yields X 6176. Visits 4 through 63 end at X 6086. Visit 64 sets (-376,+74) without moving, using upward-positive Y. With the requested bounds effective, the next 199 visits move. Visit 264 enters action four. In a separate fixture the word timer $0100 becomes $00FF and the newly armed hit pose counter is already seven.",
+    "The reviewed X1 level paths do not expose this two-stage entrance and steering contract. Compare clamp decisions and the no-motion expiration independently of the actor's later terrain checks. Neither a continuous heading nor a horizontal zero-rise vector reproduces the two tie breaks.",
+    "The angular probes supply player origins and effective bounds, leaving camera smoothing and follower scheduling outside the action checks. The negative HP test supplies a prior hit flag directly. No inference is made about corresponding controllers in X2 or X3."
+  ],
+  "dataReads": [
+    {
+      "at": "86CC22",
+      "uses": [
+        "82C0D2",
+        "82C0D7"
+      ],
+      "count": 2,
+      "stride": 4,
+      "meaning": "Right rows 6 and 7. The branch around heading eight excludes row eight.",
+      "firstIndex": 24
+    },
+    {
+      "at": "86CC22",
+      "uses": [
+        "82C0D2",
+        "82C0D7"
+      ],
+      "count": 2,
+      "stride": 4,
+      "meaning": "Right rows 9 and 10. The branch around heading eight excludes row eight.",
+      "firstIndex": 36
+    },
+    {
+      "at": "86CBF6",
+      "uses": [
+        "82C112",
+        "82C117"
+      ],
+      "count": 2,
+      "stride": 4,
+      "meaning": "Left rows 22 and 23. The branch around heading 24 excludes row 24.",
+      "firstIndex": 88
+    },
+    {
+      "at": "86CBF6",
+      "uses": [
+        "82C112",
+        "82C117"
+      ],
+      "count": 2,
+      "stride": 4,
+      "meaning": "Left rows 25 and 26. The branch around heading 24 excludes row 24.",
+      "firstIndex": 100
+    }
+  ]
+}

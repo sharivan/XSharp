@@ -1,0 +1,498 @@
+{
+  "id": "x1-shared-828538",
+  "game": "X1",
+  "title": "Boomerang Cutter item priority, delayed transport and shared release byte",
+  "summary": "X1 USA v1.0, $82:8538 at headerless file offset $010538. The ordinary cutter searches the item pool after motion, snapshots 32 scratch bytes and tests the accepted records in descending slot order. The first overlap stores a 16-bit slot address and increments that item's byte +$28. Coordinate transport starts on the next attached visit. Retirement can clear +$28 without checking for another carrier. This connects the pause cleanup and drop-motion observations to a specific producer.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boomerang-cutter.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-04.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "XSharp/Engine/Entities/Weapons/X1BoomerangCutterWeapon.cs",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Players/X1BoomerangCutterControl.cs",
+    "XSharp/Engine/NativeBoomerangCutter.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "8283B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary cutter entry. D is the weapon slot, DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "8283B2": "Even primary offset selects a handler via PBR $82."
+      }
+    },
+    {
+      "at": "8283CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization in x1-boomerang-cutter.",
+      "notes": {
+        "8283D3": "Clear the attachment latch."
+      }
+    },
+    {
+      "at": "8283EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Collision descriptor.",
+      "notes": {
+        "8283F4": "Store a bank-$86 offset."
+      }
+    },
+    {
+      "at": "828421",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Active path and range cleanup after motion.",
+      "notes": {
+        "828427": "Offset six increments the contact byte before joining the ordinary path.",
+        "82842B": "Motion subroutine can already have run the player catch check.",
+        "82842E": "Search or transport before advancing animation.",
+        "828439": "The separate range test returns C set outside its bounds.",
+        "82843D": "A clear result retains the weapon.",
+        "828445": "Read the saved address only if still attached.",
+        "828447": "Clear the whole attachment byte on range retirement.",
+        "82844A": "Reduce the active weapon count.",
+        "82844D": "Clear the weapon header."
+      }
+    },
+    {
+      "at": "828451",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "In-range return.",
+      "notes": {
+        "828451": "Return to the ordinary weapon bridge."
+      }
+    },
+    {
+      "at": "8284B0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier return-flight decision in x1-boomerang-cutter.",
+      "notes": {
+        "8284B9": "A nonzero attachment suppresses the player catch check before this visit's transport."
+      }
+    },
+    {
+      "at": "8284E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Independent primary offsets four and eight.",
+      "notes": {
+        "8284E6": "Use the same stored address on either retirement.",
+        "8284E8": "Reset the marked item's byte. No ownership comparison or decrement."
+      }
+    },
+    {
+      "at": "828538",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "No register arguments. The two local paths share the same short return.",
+      "notes": {
+        "82853A": "Nonzero bypasses gathering and overlap.",
+        "82853C": "Reuse the pause cleanup gatherer.",
+        "828540": "The returned Y8 counts bytes, from zero through 32.",
+        "828542": "An empty list returns with C set by CPY. Carry alone cannot indicate attachment.",
+        "828544": "Save one byte before widening.",
+        "82854D": "MVN count minus one. This is a WRAM snapshot.",
+        "828550": "Preserve DBR across the block move.",
+        "828551": "Always copy $00:0000..001F to $7F:B700..B71F, including unused tail bytes.",
+        "828557": "Restore the valid byte count after narrowing.",
+        "82855A": "Save the candidate offset, starting at count minus two.",
+        "82855E": "Fetch from the snapshot. Overlap can overwrite low scratch.",
+        "828563": "Enter M16/X16 with D on the blade and X naming the item.",
+        "828567": "The valid overlap exit yields M8/X16 and C set.",
+        "82856B": "Recover the offset in byte mode on a miss.",
+        "82856E": "Underflow to $FE means exhaustion. No candidate outside the valid count is examined."
+      }
+    },
+    {
+      "at": "828572",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Acquisition.",
+      "notes": {
+        "828572": "Store both address bytes on the weapon.",
+        "828574": "Increment one byte modulo 256 without checking for an owner. Neighbor +$29 survives.",
+        "828579": "The blade was unattached, so its own latch becomes one.",
+        "82857D": "Set the blade presentation offset to two.",
+        "82857F": "Return A low two, X the low slot byte, Y the saved candidate offset and Z set for list position zero. Carry remains set."
+      }
+    },
+    {
+      "at": "828581",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Transport branch. No generation, type, descriptor or marker check.",
+      "notes": {
+        "828583": "Use the saved slot address directly.",
+        "828587": "Replace integer X only.",
+        "82858C": "Replace integer Y only.",
+        "828591": "Read the activity byte after both writes, even if the slot was already inactive.",
+        "828596": "Clear only the blade latch. The pointer and presentation offset remain.",
+        "82859A": "A low and N/Z reflect activity. C/V and Y survive. X is the low pointer byte. Both paths return M8/X8 with D and DBR unchanged."
+      }
+    },
+    {
+      "at": "84AC63",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Bounded gatherer in x1-pause-open.",
+      "notes": {
+        "84AC68": "First of sixteen $30-byte records.",
+        "84AC6E": "Test the whole leading word, including the phase byte.",
+        "84AC75": "Exclude zero.",
+        "84AC79": "Exclude three.",
+        "84AC7D": "Accept one, two, four and five.",
+        "84AC81": "Only $0B qualifies above five.",
+        "84AC86": "Store accepted addresses as words in ascending order.",
+        "84AC93": "$1928 is the exclusive end.",
+        "84AC98": "Narrow Y to the bounded byte count."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Descriptor gate under the cutter candidate's word widths.",
+      "notes": {
+        "849C11": "A null blade descriptor returns C clear without entering the overlap arithmetic."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Candidate descriptor gate.",
+      "notes": {
+        "849C19": "A null candidate descriptor also misses."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Overlap scratch in x1-pool-f6a5-04. This explains the snapshot.",
+      "notes": {
+        "849C24": "Overwrite list positions two and three with item X and Y.",
+        "849C2F": "Overwrite positions six and seven with blade X and Y.",
+        "849C3C": "Record item and blade flags.",
+        "849C4D": "Temporarily switch D to zero for the descriptor arithmetic."
+      }
+    },
+    {
+      "at": "849D01",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Common tested overlap exit.",
+      "notes": {
+        "849D01": "M8, X16.",
+        "849D03": "Restore blade D, item X and saved Y. Preserve the comparison carry."
+      }
+    },
+    {
+      "at": "81E0F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "One downstream item use in x1-drop-motion.",
+      "notes": {
+        "81E0FB": "A nonzero +$28 suppresses this terrain refresh."
+      }
+    },
+    {
+      "at": "81E44C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Supported life-drop counter gate.",
+      "notes": {
+        "81E44E": "A nonzero +$28 also bypasses both counter decrements here."
+      }
+    },
+    {
+      "at": "80CE97",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-change cleanup from x1-pause-open.",
+      "notes": {
+        "80CE97": "Gather the same records without the overlap calls.",
+        "80CEA8": "Clear the byte on every gathered slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attachment latch. A live item can remain referenced even if its marker changes.",
+      "refs": [
+        "8283D3",
+        "8284B7",
+        "828538",
+        "828579",
+        "828596"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low RAM item pointer preserved on detach.",
+      "refs": [
+        "828572",
+        "828583",
+        "828445",
+        "8284E6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset selected on acquisition.",
+      "refs": [
+        "82857D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Blade descriptor. $86:BF68 contains zero offsets and extents seven on both axes.",
+      "refs": [
+        "8283F4",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X delivered on later visits.",
+      "refs": [
+        "828585"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y delivered on later visits.",
+      "refs": [
+        "82858A"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Leading word for admission. Transport checks only the low byte.",
+      "refs": [
+        "84AC6B",
+        "828591"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type filter.",
+      "refs": [
+        "84AC72"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Fraction at +$04 survives.",
+      "refs": [
+        "828587"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Fraction at +$07 survives.",
+      "refs": [
+        "82858C"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Item descriptor.",
+      "refs": [
+        "849C16"
+      ]
+    },
+    {
+      "base": "Item $1628 + $30 times slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment marker. Consumers can treat it as a Boolean even though acquisition increments it.",
+      "refs": [
+        "828574",
+        "828447",
+        "8284E8",
+        "81E0F9",
+        "81E44C",
+        "80CEA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 32,
+      "meaning": "Temporary address list. Only the first Y bytes after the gather are valid.",
+      "refs": [
+        "84AC86",
+        "828547",
+        "828551",
+        "849C24",
+        "849C2F"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$B700",
+      "size": 32,
+      "meaning": "Snapshot used for the reverse-order search. No writes on empty or attached entry.",
+      "refs": [
+        "82854A",
+        "828551",
+        "82855E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8283B5",
+      "width": 2,
+      "bank": "82",
+      "target": "8283BF",
+      "use": "8283B2",
+      "meaning": "Offset $00. Initialization."
+    },
+    {
+      "at": "8283B7",
+      "width": 2,
+      "bank": "82",
+      "target": "828429",
+      "use": "8283B2",
+      "meaning": "Offset $02. Ordinary motion."
+    },
+    {
+      "at": "8283B9",
+      "width": 2,
+      "bank": "82",
+      "target": "8284E0",
+      "use": "8283B2",
+      "meaning": "Offset $04. Retire."
+    },
+    {
+      "at": "8283BB",
+      "width": 2,
+      "bank": "82",
+      "target": "828421",
+      "use": "8283B2",
+      "meaning": "Offset $06. Increment contact counter and rejoin."
+    },
+    {
+      "at": "8283BD",
+      "width": 2,
+      "bank": "82",
+      "target": "8284E0",
+      "use": "8283B2",
+      "meaning": "Offset $08. Retire."
+    },
+    {
+      "at": "8283F2",
+      "width": 2,
+      "bank": "86",
+      "target": "86BF68",
+      "use": "8283F1",
+      "meaning": "Blade descriptor."
+    },
+    {
+      "at": "82842F",
+      "width": 2,
+      "bank": "82",
+      "target": "828538",
+      "use": "82842E",
+      "meaning": "Item handling."
+    },
+    {
+      "at": "82843A",
+      "width": 3,
+      "target": "82806E",
+      "use": "828439",
+      "meaning": "Range check."
+    },
+    {
+      "at": "82844E",
+      "width": 3,
+      "target": "8283A3",
+      "use": "82844D",
+      "meaning": "Clear."
+    },
+    {
+      "at": "8284EF",
+      "width": 3,
+      "target": "8283A3",
+      "use": "8284EE",
+      "meaning": "Clear."
+    },
+    {
+      "at": "82853D",
+      "width": 3,
+      "target": "84AC63",
+      "use": "82853C",
+      "meaning": "Gather."
+    },
+    {
+      "at": "828564",
+      "width": 3,
+      "target": "849C0E",
+      "use": "828563",
+      "meaning": "Overlap."
+    },
+    {
+      "at": "80CE98",
+      "width": 3,
+      "target": "84AC63",
+      "use": "80CE97",
+      "meaning": "Reuse the gatherer."
+    }
+  ],
+  "gaps": [
+    "Regression case. Place two valid overlapping candidates around a higher miss and verify descending slot priority after the miss overwrites scratch. Check a one-byte marker increment, no move on acquisition, preserved fractions during transport and the final move before a zero status clears the latch. Two separately seeded blades can mark the same record and either retirement clears it.",
+    "X1BoomerangCutterWeapon.CarryItem also preserves fractions but searches reversed entity enumeration and calls Item.TryAttachCollector, which rejects a live second carrier. Its detached path checks liveness and collection before moving. The ROM accesses a raw address, writes before checking activity and does not test +$28 before incrementing. Measure simultaneous eligible blades, reservation order and reuse before changing the managed safety policy.",
+    "The ordinary blade is specific to X1. No corresponding X2 or X3 pickup policy is inferred. Confirm player pickup on the same update as acquisition, behavior on slot reuse, and whether the two-blade and nonzero-phase fixtures are reachable in play."
+  ]
+}

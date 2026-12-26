@@ -1,0 +1,437 @@
+{
+  "id": "x1-shared-80cc56",
+  "game": "X1",
+  "title": "Pause HP packet, short end cell and reserve redraw order",
+  "summary": "X1 USA v1.0, $80:CC56 at headerless file offset $004C56. Both pause opening and a healing tick append an inline request to VRAM word $5B0B. For an ordinary even capacity of 16 through 32, let q be the integer quotient of capacity by four. The request occupies 2q + 8 bytes including its header. It always starts with one cap and q four-point cells. The last word is a flipped cap at capacities divisible by four or a separate short cell at the other even capacities. A full-health reserve drain skips only this HP packet.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "tools/parity/native_notes/x3-shared-00d521.json",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp.Tests/X1PauseMenuTests.cs",
+    "docs/native-pause-menus.md",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80C601",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Opening caller. D zero, DBR $86 and M8/X8.",
+      "notes": {
+        "80C601": "Prepare the owned reserve prefix.",
+        "80C60D": "The scheduler can drain earlier requests here.",
+        "80C610": "Then queue HP."
+      }
+    },
+    {
+      "at": "80C739",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Healing boundary from x1-sub-tanks. D = $1EC8, M8/X8.",
+      "notes": {
+        "80C73B": "No redraw or drain between four-visit ticks.",
+        "80C74A": "Cursor minus ten selects the draining slot.",
+        "80C755": "At capacity bypass the HP store and redraw only.",
+        "80C758": "Add the previously latched gain.",
+        "80C75D": "Clamp before storing.",
+        "80C765": "Protect the reserve index. The producer returns the inline cursor in X.",
+        "80C766": "Insert HP ahead of the reserve packets."
+      }
+    },
+    {
+      "at": "80C76A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The rest of the existing reserve tick.",
+      "notes": {
+        "80C76A": "Debit even if already at capacity.",
+        "80C76D": "Append both meter halves.",
+        "80C775": "Only an empty low nibble triggers compaction and the further prefix redraw.",
+        "80C783": "Restore the equipped cursor."
+      }
+    },
+    {
+      "at": "80CC56",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "The producer saves P and D and forces both registers to bytes. Absolute accesses use DBR $86. Binary arithmetic is required.",
+      "notes": {
+        "80CC5D": "Scratch always starts at page zero.",
+        "80CC5E": "Clear the end-cell flag and zero-extend the later counters.",
+        "80CC6D": "Capacity bit one requests a short final cell.",
+        "80CC75": "q = floor(capacity / 4).",
+        "80CC7C": "Health remainder modulo four.",
+        "80CC81": "Ignore the refresh bit for the full-cell count.",
+        "80CC85": "Store f = floor(masked HP / 4).",
+        "80CC8A": "Unsigned q minus f. There is no local health clamp.",
+        "80CC8E": "Preserve that original gap for the end cell.",
+        "80CC9B": "If a partial main cell fits, reserve it by subtracting one from the empty count."
+      }
+    },
+    {
+      "at": "80CC9D",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Header, left cap and full cells.",
+      "notes": {
+        "80CC9D": "Start at the published queue end.",
+        "80CCA2": "VMAIN $80.",
+        "80CCA9": "After the first cap, room for 2q + 2 data bytes.",
+        "80CCAD": "Header gives the full payload length 2q + 4.",
+        "80CCB5": "Word destination $5B0B.",
+        "80CCBF": "Left cap $0882.",
+        "80CCC6": "Exit the loop after f writes.",
+        "80CCCB": "Each full segment represents four HP.",
+        "80CCD2": "Spend two remaining payload bytes per word."
+      }
+    },
+    {
+      "at": "80CCD8",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Partial segment test.",
+      "notes": {
+        "80CCDA": "Discard the flag in the high byte.",
+        "80CCDD": "Zero remainder means no partial.",
+        "80CCE7": "With a short end cell and only two bytes left, leave the remainder for that end cell.",
+        "80CCEA": "Partial tile is $0883 plus the remainder.",
+        "80CCF2": "Charge two bytes."
+      }
+    },
+    {
+      "at": "80CCF6",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Empty loop.",
+      "notes": {
+        "80CCF8": "Stop at zero.",
+        "80CCFD": "$0883 represents zero HP.",
+        "80CD08": "Continue until the adjusted empty count is exhausted."
+      }
+    },
+    {
+      "at": "80CD0A",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Final cell and publication.",
+      "notes": {
+        "80CD0F": "Standard right cap $4882 when bit one was clear.",
+        "80CD16": "If any full-cell space was originally unfilled, leave the short end empty.",
+        "80CD1A": "Otherwise use the low two HP bits for that cell.",
+        "80CD1E": "Add to $0899.",
+        "80CD21": "Append the last word.",
+        "80CD26": "Publish X once, immediately past the last word, modulo 256.",
+        "80CD29": "Restore the caller's direct page.",
+        "80CD2A": "Restore P including original status flags and widths."
+      }
+    },
+    {
+      "at": "80CD2B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller return.",
+      "notes": {
+        "80CD2B": "Both reviewed callers use M8/X8. B:A still contains the final word. X is the new cursor. Y is scratch."
+      }
+    },
+    {
+      "at": "80CD50",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the missing arithmetic in x1-sub-tanks. The preceding code has clamped the tank low nibble to 14 and doubled X.",
+      "notes": {
+        "80CD51": "Upper half = max(energy minus six, zero).",
+        "80CD5C": "Upper base $1889.",
+        "80CD62": "Word destination for this slot.",
+        "80CD68": "Call with word A. The helper returns with byte A."
+      }
+    },
+    {
+      "at": "80CD6B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lower half.",
+      "notes": {
+        "80CD70": "Cap the low nibble at six.",
+        "80CD79": "Lower base $1892.",
+        "80CD83": "Advance one 32-word row.",
+        "80CD89": "Append the second packet. The existing epilogue restores X."
+      }
+    },
+    {
+      "at": "80CD8E",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Shared reserve packet helper. M16/X8 to M8/X8.",
+      "notes": {
+        "80CD8E": "Use Y so the doubled slot index in X survives.",
+        "80CD94": "First word.",
+        "80CD97": "Set horizontal flip on its neighbor.",
+        "80CDA0": "Destination word.",
+        "80CDA7": "Four data bytes.",
+        "80CDB3": "Publish eight more bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9A",
+      "size": 1,
+      "meaning": "HP capacity. Bit one selects the short end cell.",
+      "refs": [
+        "80C752",
+        "80C75F",
+        "80CC6A",
+        "80CC6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "HP in the low seven bits. The display producer leaves it intact.",
+      "refs": [
+        "80C74D",
+        "80C762",
+        "80CC77",
+        "80CC7E",
+        "80CC90"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Remainder at $00, short-end flag at $01. The reserve path later reuses $00 for energy.",
+      "refs": [
+        "80CC71",
+        "80CC7C",
+        "80CCDF",
+        "80CD18",
+        "80CD6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Full-width cell count q.",
+      "refs": [
+        "80CC75",
+        "80CC87",
+        "80CCA5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Full cell loop counter, later the reserve cell word.",
+      "refs": [
+        "80CC85",
+        "80CCC4",
+        "80CCCE",
+        "80CD5F",
+        "80CD7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Adjusted empty cell count, later the reserve destination.",
+      "refs": [
+        "80CC8C",
+        "80CC9B",
+        "80CD00",
+        "80CD65",
+        "80CD86"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Remaining bytes after the first cap, including the last word.",
+      "refs": [
+        "80CCA9",
+        "80CCD0",
+        "80CCE3",
+        "80CCF0",
+        "80CD02"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000A",
+      "size": 1,
+      "meaning": "Unadjusted q minus f.",
+      "refs": [
+        "80CC8E",
+        "80CD14"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte cursor into the inline queue.",
+      "refs": [
+        "80CC9D",
+        "80CD26",
+        "80CD8E",
+        "80CDB3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 256,
+      "meaning": "Mode, word destination, byte length then inline payload. No local space check.",
+      "refs": [
+        "80CCA2",
+        "80CCAD",
+        "80CCB5",
+        "80CCBF",
+        "80CD21",
+        "80CD94",
+        "80CD9A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F83",
+      "size": 4,
+      "meaning": "Packed reserves. Drain the absolute slot obtained from the cursor.",
+      "refs": [
+        "80C74A",
+        "80C76A",
+        "80C770"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Four-visit countdown.",
+      "refs": [
+        "80C739",
+        "80C73F"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Healing increment latched during activation.",
+      "refs": [
+        "80C758"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C602",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD2C",
+      "use": "80C601",
+      "meaning": "Reserve prefix."
+    },
+    {
+      "at": "80C60E",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80C60D",
+      "meaning": "Wait."
+    },
+    {
+      "at": "80C611",
+      "width": 2,
+      "bank": "80",
+      "target": "80CC56",
+      "use": "80C610",
+      "meaning": "Opening HP."
+    },
+    {
+      "at": "80C767",
+      "width": 2,
+      "bank": "80",
+      "target": "80CC56",
+      "use": "80C766",
+      "meaning": "Updated HP."
+    },
+    {
+      "at": "80C76E",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD3D",
+      "use": "80C76D",
+      "meaning": "Reserve halves."
+    },
+    {
+      "at": "80C778",
+      "width": 2,
+      "bank": "80",
+      "target": "80CDB7",
+      "use": "80C777",
+      "meaning": "Compaction."
+    },
+    {
+      "at": "80C77B",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD2C",
+      "use": "80C77A",
+      "meaning": "Redraw prefix."
+    },
+    {
+      "at": "80CD69",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD8E",
+      "use": "80CD68",
+      "meaning": "Upper pair."
+    },
+    {
+      "at": "80CD8A",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD8E",
+      "use": "80CD89",
+      "meaning": "Lower pair."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check every integer HP from zero through each even capacity 16..32 with the refresh bit clear and set. At capacity 18 the last word is $0899, $089A or $089B for health 16, 17 or 18. Test a fourth-visit reserve tick both at and below capacity, including the order of the two subsequent meter packets.",
+    "X1PauseMenuRaster.Draw uses the same segment and cap formulas on the validated domain. BaseEngine.GetNativePauseView floors capacity to an even value and clamps HP. The native producer trusts its inputs. At the synthetic odd pair 17/17 it writes an extra partial word beyond the declared length. The intermediate heart capacity in x1-life-cycle does not itself prove pause admission at that time.",
+    "X3 $00:D521 also uses a short end but targets $5953 and uses absolute accesses. This X1 routine changes D and targets $5B0B. Avoid transferring its scratch offsets to X2 or X3. Confirm live queue occupancy and the first frame displaying a newly healed point."
+  ],
+  "dataReads": [
+    {
+      "at": "86A105",
+      "use": "80CD62",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four upper meter word addresses. The lower halves use the same entries plus $20."
+    }
+  ]
+}

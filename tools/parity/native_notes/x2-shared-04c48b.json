@@ -1,0 +1,283 @@
+{
+  "id": "x2-shared-04c48b",
+  "title": "Flame Stag dash counts its opening visit and skips the terminal move",
+  "game": "X2",
+  "summary": "Entry `$04:C48B` at file offset `$02448B` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. Action six enters $04:C454. The opener in x2-pool-fa37-1a allocates ID $1A with argument zero, selects charge and stores 20 in +$34. Its unconditional branch reaches this decrement immediately. The first possible allocation sets the time origin. The random duration begins nineteen visits later, followed by up to 39 moving scans. Trail creation runs before both the timer and terrain tests. The final scan can still leave a trail.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-1a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-26.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagAnimation.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "tools/parity/test_x2_bank04_stag_rush.py"
+  ],
+  "gaps": [
+    "The owner fixture follows X2FlameStagControlTests.Decision. Hold player (100,256), minimum camera Y zero, scroll Y 128. Return a wall and floor at (100,256) on the third scan. Preserve the first combat jump X at its next air visit and set Y=63 with a wall. Return the original landing pair at the first drop. Keep other terrain responses clear. The room lock, loader completion, selector changes, HP refill and combat choice all run before the attack. Children remain allocated without receiving their own scheduler scans. Commands at $00:849D and $00:8457 are intercepted.",
+    "For rush_samples(image,4,blocked,draw,100) n=-1 supplies random 4 for the decision. Use n as the low frame byte, saturate eight hostile slots for n=0..blocked-1, then free $1318. On success its header becomes $00FF with ID $1A, argument zero and owner word $0D18 at +$37. The test also blocks twice. Failed passes leave substep zero, charge unselected, standing duration 14, stale timer two, and return to the collision tail with X8.",
+    "With blocked=0 n0 returns timer 19 and charge duration two. On n2 the flags already change from $02 to $83. At n19 supplying random low bits 0 through 3 yields timer 16,24,32,40. The command request precedes this draw. Equality of body and target X chooses right. At n20 a trail at (78,265) precedes X=104. Draw zero ends n35 at X=160, recovery 63. With blocked=1 the last visit is n36, requesting a trail even though terrain and integration are skipped. A wall on the first moving visit still advances the pose.",
+    "FlameStagControl.Rush returns after Select(Charge) and DashRetriesAllocationAndSkipsMovementOnItsLastTick explicitly asserts 20 after allocation. ROM leaves 19 with one advance already consumed. Compare signals, random requests and phase of the frame-modulo-four trail calls at a fixed global clock. These are synthetic owner inputs with the player descriptor unset. Simultaneous actor saturation and player motion require a separate run."
+  ],
+  "blocks": [
+    {
+      "at": "04C454",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the byte substep.",
+      "notes": {
+        "04C454": "Combat already called action six. Preserve its return while routing the child phase.",
+        "04C456": "X is the even byte offset, indexing bank $04 words. The caller resumes at $04:C099."
+      }
+    },
+    {
+      "at": "04C48B",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Charge, choose duration, install rush speed and tick once.",
+      "notes": {
+        "04C48B": "Enter via BRA $04:C486 on success or the phase table on later visits. DEC tests the byte after subtraction.",
+        "04C48D": "Nonzero joins the selector tick. No random call on that path.",
+        "04C491": "Install moving substep four before the selector changes.",
+        "04C495": "Select group $58 script four at age zero.",
+        "04C49B": "Enqueue command $74 through the ordinary request service.",
+        "04C49F": "Advance the shared random word once at the windup boundary.",
+        "04C4A3": "Retain two bits for an unscaled byte index.",
+        "04C4A6": "DBR $06 maps X=0..3 to 16,24,32,40.",
+        "04C4AB": "Widen A and both indexes for the descriptor, flip and velocity.",
+        "04C4AD": "Set the dash collision descriptor before the common receiver runs.",
+        "04C4B5": "Clear only bit six. +$12 is preserved by the word mask.",
+        "04C4B7": "Prepare signed left velocity of four pixels per visit.",
+        "04C4BF": "N of player X minus integer body X selects left within room distances. Equality goes right.",
+        "04C4C4": "Restore horizontal flip for the rightward case.",
+        "04C4C9": "Install signed 8.8 speed and cancel vertical motion.",
+        "04C4CD": "Resume byte register widths for all joins.",
+        "04C4CF": "Advance the selected charge or dash script. The new script also advances on its first visit.",
+        "04C4D3": "Return directly to the recovery and collision tail."
+      }
+    },
+    {
+      "at": "04C4FA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the timer before integration, then test walls.",
+      "notes": {
+        "04C4FA": "Both paths out of the emission test at $04:C4D4 rejoin here. The trail can use pre-motion X even on timeout.",
+        "04C4FC": "On zero take the same recovery exit as a wall without moving.",
+        "04C4FE": "Integrate both fixed point axes using the new rush speed.",
+        "04C502": "Collect terrain flags only after a real move.",
+        "04C508": "Either low bit is a wall. Floor alone does not end this action.",
+        "04C50C": "Set 64 before the common $04:C09D decrement on this same visit.",
+        "04C512": "Action four will begin with the next owner dispatch.",
+        "04C516": "Tick even on a wall and on timeout. Grab has a different wall exit.",
+        "04C51A": "Return M8/X8 with action and timer in the owner record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action. Four schedules wall jump.",
+      "refs": [
+        "04C512"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even dispatch offset for opener, charge and dash.",
+      "refs": [
+        "04C454",
+        "04C491",
+        "04C514"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer position used for the facing comparison.",
+      "refs": [
+        "04C4BD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Right-facing bit six. Word mask leaves the next byte unchanged.",
+      "refs": [
+        "04C4B5",
+        "04C4C4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixels.",
+      "refs": [
+        "04C4C9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed reset on launch.",
+      "refs": [
+        "04C4CB"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative pointer used by collision and terrain.",
+      "refs": [
+        "04C4B0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Wall flags in the two low bits.",
+      "refs": [
+        "04C506"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Windup and then dash timer. Zero after DEC triggers the boundary.",
+      "refs": [
+        "04C48B",
+        "04C4A9",
+        "04C4FA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Recovery observed as 63 on return from the full owner update.",
+      "refs": [
+        "04C50E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X sampled when windup reaches zero.",
+      "refs": [
+        "04C4BA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C459",
+      "width": 2,
+      "bank": "04",
+      "target": "04C45F",
+      "use": "04C456",
+      "meaning": "Dash phase offset $00."
+    },
+    {
+      "at": "04C45B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C48B",
+      "use": "04C456",
+      "meaning": "Dash phase offset $02."
+    },
+    {
+      "at": "04C45D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4D4",
+      "use": "04C456",
+      "meaning": "Dash phase offset $04."
+    },
+    {
+      "at": "04C4AE",
+      "width": 2,
+      "bank": "06",
+      "target": "06D058",
+      "use": "04C4AD",
+      "meaning": "Dash contact and terrain descriptor in DBR $06."
+    },
+    {
+      "at": "04C496",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C495",
+      "meaning": "Select group $58 script four at age zero."
+    },
+    {
+      "at": "04C49C",
+      "width": 3,
+      "target": "00851E",
+      "use": "04C49B",
+      "meaning": "Enqueue command $74 through the ordinary request service."
+    },
+    {
+      "at": "04C4A0",
+      "width": 3,
+      "target": "08CB42",
+      "use": "04C49F",
+      "meaning": "Advance the shared random word once at the windup boundary."
+    },
+    {
+      "at": "04C4D0",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C4CF",
+      "meaning": "Advance the selected charge or dash script. The new script also advances on its first visit."
+    },
+    {
+      "at": "04C4FF",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04C4FE",
+      "meaning": "Integrate both fixed point axes using the new rush speed."
+    },
+    {
+      "at": "04C503",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C502",
+      "meaning": "Collect terrain flags only after a real move."
+    },
+    {
+      "at": "04C517",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C516",
+      "meaning": "Tick even on a wall and on timeout. Grab has a different wall exit."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D078",
+      "use": "04C4A6",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four possible dash times after masking the shared draw by three."
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "id": "x3-shared-07fdd6",
+  "game": "X3",
+  "title": "Scene phase ten, conditional fixed-color setup and the 64-byte publication limit",
+  "summary": "$07:FDD6 (headerless file offset $03FDD6). Only a window result of one at $00:AD40 starts the color setup. It stages 73 bytes at $0962, nine beyond the ordinary interrupt source span. Channel six points at $0912. Its first 64 published bytes describe 213 lines, then $0952 contains the start of the staged window. This difference is observable in CPU memory. Scanline timing and visible color are open. D=$00D6 on the nested call, DBR=$06, M8/X8. Both copies force 16-bit registers temporarily.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-009571.md",
+    "docs/parity/native-code/x3/x3-event-01.md",
+    "XSharp/Engine/HighwayLighting.cs",
+    "tools/parity/test_x3_bank00_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "00AC55",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Local phase dispatch.",
+      "notes": {
+        "00AC57": "Even byte offsets eight and ten lead to the two reviewed moving-window phases."
+      }
+    },
+    {
+      "at": "00AC03",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Initial window.",
+      "notes": {
+        "00AC04": "The window begins at D=$00D6 with four bounds 56, 200, 32 and 127. D is restored later at $00:AC3E."
+      }
+    },
+    {
+      "at": "00ACD2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase eight countdown.",
+      "notes": {
+        "00ACD4": "Wait for the byte at $DE and the next byte, read together as a word, to clear."
+      }
+    },
+    {
+      "at": "00ACDB",
+      "m": 16,
+      "x": 8,
+      "count": 17,
+      "role": "Move both horizontal endpoints left.",
+      "notes": {
+        "00ACDB": "The scheduler can suspend the caller. Timing counts below refer to updates reaching the resumed code.",
+        "00ACE8": "After 56 active visits the endpoints are 0 and 144.",
+        "00ACF6": "Advance from eight to ten and rebuild the window. The nonfinal path retains word A."
+      }
+    },
+    {
+      "at": "00AD02",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Phase ten after the per-visit scheduler call.",
+      "notes": {
+        "00AD04": "The isolated update probe hooks this scheduler boundary.",
+        "00AD14": "Nonzero cached scroll and a zero clock residue enable the scroll and paired actor shifts.",
+        "00AD25": "The right edge advances by two before normalization.",
+        "00AD2C": "The top and bottom can change only when the low two clock bits are zero.",
+        "00AD38": "BPL uses the sign of the word subtraction. The initial bottom 127 advances at most to 159.",
+        "00AD3C": "A word count of remaining edges. With right clamped and top at zero only the bottom remains.",
+        "00AD43": "Bypassing the setup still calls the window service again with M16."
+      }
+    },
+    {
+      "at": "00AD45",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Completion route.",
+      "notes": {
+        "00AD47": "Phase ten becomes twelve.",
+        "00AD4D": "Install the descriptor and stage the fixed-color table.",
+        "00AD51": "Rebuild the window at $0952 after staging colors at $0962.",
+        "00AD55": "Restore scene D. This return has M8/X8 and the skipped route M16/X8."
+      }
+    },
+    {
+      "at": "07FDD6",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Seven-byte descriptor and 73-byte color table.",
+      "notes": {
+        "07FDD6": "CGWSEL shadow zero.",
+        "07FDDB": "CGADSUB shadow $84 requests BG3 subtraction. The boot copy writes both shadows at $7E:2101 and $7E:2106.",
+        "07FDEA": "Descriptor for channel six in direct mode zero targeting COLDATA at $2132. The indirect-bank byte $06 is unused in this mode.",
+        "07FDF6": "$48 plus one bytes. The final nine bytes at $09A2..09AA are outside the source span $0952..09A1 of $7E:2326.",
+        "07FDF9": "Restore DBR. N/Z from PLB. C/V preserved.",
+        "07FDFC": "Return M8/X8 with A=$FFFF, X=$79, Y=$AB and caller D unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene D=$0000",
+      "offset": "+$D4",
+      "size": 1,
+      "meaning": "Even byte offset into $00:AC60.",
+      "refs": [
+        "00AC55",
+        "00ACF6",
+        "00AD47",
+        "00AD4A"
+      ]
+    },
+    {
+      "base": "Temporary D=$00D6",
+      "offset": "+$00",
+      "size": 8,
+      "meaning": "Left, right, top and bottom as words. The shared service mutates clamped edges.",
+      "refs": [
+        "00AC0B",
+        "00AC10",
+        "00AC15",
+        "00AC1A",
+        "00AD25",
+        "00AD31",
+        "00AD3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color selection and subtraction shadows.",
+      "refs": [
+        "07FDD6",
+        "07FDDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D8",
+      "size": 7,
+      "meaning": "Channel six descriptor set on phase completion.",
+      "refs": [
+        "07FDE4",
+        "07FDEA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0962",
+      "size": 73,
+      "meaning": "Initial 64 bytes can be copied to $0912..0951 by the standard interrupt path. The trailing nine include four one-line color writes and the terminator.",
+      "refs": [
+        "07FDF0",
+        "07FDF6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00AC68",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACD2",
+      "use": "00AC57",
+      "meaning": "First move after a delay."
+    },
+    {
+      "at": "00AC6A",
+      "width": 2,
+      "bank": "00",
+      "target": "00AD02",
+      "use": "00AC57",
+      "meaning": "Second move with conditional color setup."
+    },
+    {
+      "at": "00AC1D",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AC1C",
+      "meaning": "Initial bounds."
+    },
+    {
+      "at": "00ACDC",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00ACDB",
+      "meaning": "Suspend in phase eight."
+    },
+    {
+      "at": "00ACFD",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00ACFC",
+      "meaning": "Rebuild after shifting left."
+    },
+    {
+      "at": "00AD05",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00AD04",
+      "meaning": "Suspend in phase ten."
+    },
+    {
+      "at": "00AD3D",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AD3C",
+      "meaning": "Edge count."
+    },
+    {
+      "at": "00AD4E",
+      "width": 3,
+      "target": "07FDD6",
+      "use": "00AD4D",
+      "meaning": "Start fixed-color setup."
+    },
+    {
+      "at": "00AD52",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AD51",
+      "meaning": "Rebuild on both paths."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise the shift from the initialized bounds. With one simulated clock increment per call starting at one, phase ten completes on call 128. Compare right edges 252 and 253 at top zero and bottom 159. Exercise both relocated register and publication paths with only channel six enabled.",
+    "HighwayLighting.BeginHighwayLighting treats the X3 intro pulse as a BG1/BG2 subtraction of $83. This separate scene requests $84 on BG3 and changes fixed color by line. The pulse controller cannot establish this case.",
+    "At these bounds the data following the 213-line prefix begins with the window pair $7F,$00. Capture the actual HDMA table fetches, any later staging changes and screen height before assigning the visible final rows. The CPU probe does not emulate horizontal blanking."
+  ],
+  "dataReads": [
+    {
+      "at": "06D005",
+      "use": "07FDEA",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Active channel descriptor with data address $00:0912."
+    },
+    {
+      "at": "06D030",
+      "use": "07FDF6",
+      "count": 73,
+      "stride": 1,
+      "meaning": "Pairs of repeat lengths and fixed-color writes, including the final zero count."
+    }
+  ]
+}

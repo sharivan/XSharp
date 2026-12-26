@@ -1,0 +1,411 @@
+{
+  "id": "x3-shared-039c28",
+  "game": "X3",
+  "title": "A dash strike consumes its remaining dash even at rest and keeps the step on exit",
+  "summary": "$03:9C28 (headerless file offset $019C28). Action $12 inherits the dash timer and speed. An expired return can skip the ordinary end pose because $03:9C6F changes only the action. The continuation at $03:9C4F complements the launch review in x3-pool-f7a8-19. The parallel body at $03:9C80 has an unconfirmed caller and a different marker sequence. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-shared-039b56.md",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039BA2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The dash action can return before its own decrement.",
+      "notes": {
+        "039BA2": "Consume the rising Shot mask.",
+        "039BA9": "With carry set, leave both the remaining timer and the position alone."
+      }
+    },
+    {
+      "at": "03A2D7",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Melee selection.",
+      "notes": {
+        "03A2D9": "Models with bit one take the separate ranged path.",
+        "03A2DF": "Set action $12, step zero. The owner has not yet called the allocator.",
+        "03A2E3": "SEC returns the early-exit condition."
+      }
+    },
+    {
+      "at": "039C28",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "The action-table route.",
+      "notes": {
+        "039C2A": "Every nonzero step skips setup.",
+        "039C2C": "Advance to one before the reservation.",
+        "039C34": "Incremented result $1A on success, two on exhaustion.",
+        "039C37": "Select script $08 on either result.",
+        "039C40": "Always decrement once, including this first visit. $00 wraps to $FF.",
+        "039C48": "Test support before inhibition and animation completion.",
+        "039C4C": "Lost support selects fall and clears the step through the ordinary setter."
+      }
+    },
+    {
+      "at": "039C4F",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Two holds and the exceptional exit.",
+      "notes": {
+        "039C53": "The countdown still ran. Bit one suppresses the side, marker and movement checks.",
+        "039C59": "Flood also allows only script advance.",
+        "039C61": "Side contact can leave while the weapon is still active.",
+        "039C65": "Check the previous marker before another horizontal integration.",
+        "039C67": "Default back to action $0E.",
+        "039C6B": "Use N of the remaining byte, independent of the cause of the exit.",
+        "039C6F": "Only the action changes. Step, selector, speed and marker survive. X is $0E or $10. A low is the timer. STX leaves flags unchanged."
+      }
+    },
+    {
+      "at": "039C72",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Optional movement and mandatory script step.",
+      "notes": {
+        "039C75": "Z set suppresses motion but leaves the original X velocity intact.",
+        "039C7B": "A terminal marker written here takes effect on the next owner visit."
+      }
+    },
+    {
+      "at": "039C80",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Parallel code under direct test only.",
+      "notes": {
+        "039C82": "Every nonzero step skips setup.",
+        "039C84": "Advance to one before the reservation.",
+        "039C8C": "Incremented result $1A on success, two on exhaustion.",
+        "039C8F": "Select script $12 on either result.",
+        "039C98": "Always decrement once, including this first visit. $00 wraps to $FF.",
+        "039CA0": "Test support before inhibition and animation completion.",
+        "039CA4": "Lost support selects fall and clears the step through the ordinary setter."
+      }
+    },
+    {
+      "at": "039CA7",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Two holds and the exceptional exit.",
+      "notes": {
+        "039CAB": "The countdown still ran. Bit one suppresses the side, marker and movement checks.",
+        "039CB1": "Flood also allows only script advance.",
+        "039CB9": "Side contact can leave while the weapon is still active.",
+        "039CBD": "Check the previous marker before another horizontal integration.",
+        "039CBF": "Default back to action $0E.",
+        "039CC3": "Use N of the remaining byte, independent of the cause of the exit.",
+        "039CC7": "Only the action changes. Step, selector, speed and marker survive. X is $0E or $10. A low is the timer. STX leaves flags unchanged."
+      }
+    },
+    {
+      "at": "039CCA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Optional movement and mandatory script step.",
+      "notes": {
+        "039CCD": "Z set suppresses motion but leaves the original X velocity intact.",
+        "039CD3": "A terminal marker written here takes effect on the next owner visit."
+      }
+    },
+    {
+      "at": "039BD4",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Why the ending step matters.",
+      "notes": {
+        "039BD6": "Retained step one branches past the end initializer.",
+        "039BE0": "Ordinary entry reduces the magnitude to $0130.",
+        "039BE7": "Install selector seven only on step zero."
+      }
+    },
+    {
+      "at": "039BF5",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "After dismount and movement gates.",
+      "notes": {
+        "039C01": "With a retained negative marker the very next visit can retire to idle.",
+        "039C07": "This change does clear the step."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039C28"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one inhibits the exit check but allows the script to progress.",
+      "refs": [
+        "039C4F",
+        "039CA7"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker sign requests exit in the absence of side contact. Bit six still feeds the weapon pass.",
+      "refs": [
+        "039C63",
+        "039CBB",
+        "039C01"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Union of the two terrain bytes. Bit two supplies support. The low pair supplies the side gate.",
+      "refs": [
+        "039C42",
+        "039C44",
+        "039C5B",
+        "039C5D"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Dash magnitude survives a retained step. An ordinary end action would reset this.",
+      "refs": [
+        "039BDC",
+        "039BE0"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit two blocks exit and movement until cleared or support is lost.",
+      "refs": [
+        "039C55",
+        "039CAD"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Unsigned decrement modulo 256, read back as a signed branch condition.",
+      "refs": [
+        "039C40",
+        "039C69",
+        "039C98",
+        "039CC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "Shared result byte cleared at $00:D973 before the owner.",
+      "refs": [
+        "039C34",
+        "039C8C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039528",
+      "width": 2,
+      "bank": "03",
+      "target": "039C28",
+      "use": "0394EA",
+      "meaning": "Dash melee. The adjacent $03:9C80 has no corresponding entry here."
+    },
+    {
+      "at": "039BA7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2D7",
+      "use": "039BA6",
+      "meaning": "Dash attack and carry result."
+    },
+    {
+      "at": "039C31",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5D4",
+      "use": "039C30",
+      "meaning": "Request ID $19 through the owner helper."
+    },
+    {
+      "at": "039C3A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039C39",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039C3D",
+      "width": 3,
+      "target": "04B967",
+      "use": "039C3C",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039C4D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039C4C",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039C73",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039C72",
+      "meaning": "Require the dash continuation input."
+    },
+    {
+      "at": "039C78",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039C77",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "039C7C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039C7B",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039C89",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5D4",
+      "use": "039C88",
+      "meaning": "Same ID in the unassigned variant."
+    },
+    {
+      "at": "039C92",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039C91",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039C95",
+      "width": 3,
+      "target": "04B967",
+      "use": "039C94",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039CA5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039CA4",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039CCB",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039CCA",
+      "meaning": "Check the same continuation predicate."
+    },
+    {
+      "at": "039CD0",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039CCF",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "039CD4",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039CD3",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039BE5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039BE4",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039BE8",
+      "width": 3,
+      "target": "04B967",
+      "use": "039BE7",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039BEC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039BEB",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039C08",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039C07",
+      "meaning": "Change action and clear step."
+    }
+  ],
+  "gaps": [
+    "Regression. In test_x3_vehicle_strikes.py, chimera_punches starts the mounted model zero on the stage 7 foreground and counts the first idle dispatch as one. Hold Dash only through three. Pulse Shot on 3, 20, 37 and 54. X advances 1024 subpixels each on one and two and stays fixed afterward. Each pulse selects the strike without decrementing. The next sixteen visits spend one count each. The first eight expose ID $19. Returns on 19, 36 and 53 preserve step one with counts 46, 30 and 14. Visit 70 sees $FE and selects $10 step one. The terminal marker $80 survives. On 71 the action skips $03:9BE7 and returns to idle.",
+    "Hold Dash instead and pulse Shot on three and twenty. At 28 X remains 4320 with contact $05. On 29 side contact bypasses the marker test and preserves the $60 strike into action $0E. The slot releases at 30. Ordinary $10 step zero follows at 31. Separate probes combine support loss, either hold and signed timer boundaries, and show no retry after a full nine-word allocation test.",
+    "Isolated comparison. Run $03:9C28 and $03:9C80 directly on copies after selection, holding the support state and sweeping weapons after each call. Script eight has eight active visits and exits on 16. Script $12 has bit six only on four, after the first sweep has already released its weapon. It exits on 18. A direct caller for the second body remains unverified.",
+    "XSharp. ChimeraRideArmor.UpdatePunch also decrements the counter while stationary and PunchStage provides eight active visits. Enter(DashEnd) starts a new age and UpdateVehicle can display the 20-tick ending. Check the retained-step case separately from the ordinary ending. SelectPunch runs on phase entry, one owner visit before the native allocation site in these vectors. The tests inject mapped words and exclude other attacks and enemies."
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "id": "x2-shared-13fa57",
+  "title": "Cx4 check labels, status records and NMI gates",
+  "game": "X2",
+  "summary": "Entry `$13:FA57` at file offset `$09FA57` in the unheadered image. Each check supplies its own byte index in A before and after testing, with D=0, DBR=$06 and M8/X8. The prefix requests a label and one count in detailed mode only. A failing check emits a label again even if already shown. The suffix omits successful short-route rows. All other rows append a four-byte header and either six or twelve bytes to the staging queue. Destination $08F8 + 64×index means the repeated register check targets the same row. The result returns via RTS with M8/X8. Appended rows leave Y at the terminator offset, X at the new queue cursor and Z set from the terminating word. No cursor or index limit is tested here.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression isolates calls to the general text and delay services while running the native status writer with a nonzero initial cursor. Successful checks in short mode append nothing. The same check in detailed mode appends ten bytes. A failure appends sixteen and can issue a second label. Another case verifies the next destination at $0938.",
+    "The test seeds NMITIMEN shadow $B1. The disable and restore pair requests $01 and $B1 at $4200. It would enable NMI on return even if bit seven had been clear on entry. Compare this pair and the repeated prefix against the X2NormalNmiWorkPlanner normal-frame scope before using that budget here.",
+    "Queue consumption, label rendering, interrupts between calls and the appearance of the resulting status remain unmeasured. The word records are identified by their readers and extents only."
+  ],
+  "blocks": [
+    {
+      "at": "13FA57",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prefix entered with the check index in A.",
+      "notes": {
+        "13FA57": "Save the byte index for the label calculation.",
+        "13FA5B": "Short route returns A=0 immediately.",
+        "13FA5F": "Clear carry before adding the label base.",
+        "13FA62": "General text request $4C..53.",
+        "13FA68": "Request exactly one scheduler count.",
+        "13FA6C": "Recover the index into A for detailed mode."
+      }
+    },
+    {
+      "at": "13FA6F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Status selection on the tail path of every test.",
+      "notes": {
+        "13FA6F": "Save the index again. X now addresses its result.",
+        "13FA72": "Any nonzero byte represents a failure.",
+        "13FA79": "No row for a successful short check.",
+        "13FA7D": "Detailed success requests six data bytes."
+      }
+    },
+    {
+      "at": "13FA80",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Silent success.",
+      "notes": {
+        "13FA80": "Return with A=0 and Z set."
+      }
+    },
+    {
+      "at": "13FA81",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Failure in either mode.",
+      "notes": {
+        "13FA86": "Request the check label. In detailed mode this repeats the prefix.",
+        "13FA8C": "Select the longer twelve-byte form."
+      }
+    },
+    {
+      "at": "13FA8F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Status words at DBR:$A2E0.",
+      "notes": {
+        "13FA91": "Only six selects the first list.",
+        "13FA95": "Success starts at index zero."
+      }
+    },
+    {
+      "at": "13FA97",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Write the command header, then the selected words.",
+      "notes": {
+        "13FA97": "Failure list starts at the next word after the first terminator.",
+        "13FA99": "Append at the existing byte cursor.",
+        "13FA9B": "Declared payload length in bytes.",
+        "13FAA0": "Control byte $80 precedes a two-byte destination and the count.",
+        "13FAA4": "Widen A while keeping both indexes narrow.",
+        "13FAA8": "Mask the high adjacent byte before six doublings.",
+        "13FAB2": "Compute $08F8 + 64 times the check number.",
+        "13FABB": "Read one word from $06:A2E0+Y.",
+        "13FABE": "Zero terminates without copying it.",
+        "13FAC0": "Copy a word, advance byte offsets by two."
+      }
+    },
+    {
+      "at": "13FAC9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the row.",
+      "notes": {
+        "13FAC9": "Publish the end cursor and restore M8."
+      }
+    },
+    {
+      "at": "13FACE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "After a test.",
+      "notes": {
+        "13FAD0": "Set the NMI bit in the shadow.",
+        "13FAD2": "Force the enabled shadow to NMITIMEN. Other bits follow the current shadow."
+      }
+    },
+    {
+      "at": "13FAD7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Before a test.",
+      "notes": {
+        "13FAD9": "Clear the NMI bit in the shadow.",
+        "13FADB": "Temporarily publish just bit zero of the shadow."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D",
+      "offset": "$C3",
+      "size": 1,
+      "meaning": "NMITIMEN shadow shared with the Cx4 command wrappers.",
+      "refs": [
+        "13FAD0",
+        "13FAD9"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$D8",
+      "size": 1,
+      "meaning": "Check identifier reused for the label and row arithmetic.",
+      "refs": [
+        "13FA57",
+        "13FA5D",
+        "13FA6C",
+        "13FA6F",
+        "13FAA6"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$DA",
+      "size": 1,
+      "meaning": "Zero suppresses labels and rows for successes.",
+      "refs": [
+        "13FA59",
+        "13FA77"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Byte cursor before and after the four-byte header and selected words.",
+      "refs": [
+        "13FA99",
+        "13FAC9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600+X",
+      "size": 4,
+      "meaning": "Status header, control byte, destination word and payload byte count. X is the incoming cursor.",
+      "refs": [
+        "13FA9B",
+        "13FAA0",
+        "13FAB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0604+X",
+      "size": 12,
+      "meaning": "Six or twelve bytes excluding the terminating zero word. X here denotes the incoming cursor.",
+      "refs": [
+        "13FABB",
+        "13FAC0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 8,
+      "meaning": "One status byte per test, addressed by the test index.",
+      "refs": [
+        "13FA72"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13FA63",
+      "width": 3,
+      "target": "008665",
+      "use": "13FA62",
+      "meaning": "General text request $4C..53."
+    },
+    {
+      "at": "13FA69",
+      "width": 3,
+      "target": "008180",
+      "use": "13FA68",
+      "meaning": "Request exactly one scheduler count."
+    },
+    {
+      "at": "13FA7E",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA8F",
+      "use": "13FA7D",
+      "meaning": "Detailed success requests six data bytes."
+    },
+    {
+      "at": "13FA87",
+      "width": 3,
+      "target": "008665",
+      "use": "13FA86",
+      "meaning": "Request the check label. In detailed mode this repeats the prefix."
+    },
+    {
+      "at": "13FA8D",
+      "width": 2,
+      "bank": "13",
+      "target": "13FA8F",
+      "use": "13FA8C",
+      "meaning": "Select the longer twelve-byte form."
+    },
+    {
+      "at": "13FAD3",
+      "width": 3,
+      "target": "08E47B",
+      "use": "13FAD2",
+      "meaning": "Force the enabled shadow to NMITIMEN. Other bits follow the current shadow."
+    },
+    {
+      "at": "13FADC",
+      "width": 3,
+      "target": "08E484",
+      "use": "13FADB",
+      "meaning": "Temporarily publish just bit zero of the shadow."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06A2E0",
+      "use": "13FABB",
+      "count": 11,
+      "stride": 2,
+      "meaning": "Three words and a terminator, then six words and a terminator. Success and failure start at byte offsets zero and eight respectively."
+    }
+  ]
+}

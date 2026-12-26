@@ -1,0 +1,316 @@
+{
+  "id": "x2-shared-0084e3",
+  "title": "Pause request pair, preserving close call and interrupt gates",
+  "game": "X2",
+  "summary": "Entry `$00:84E3` at file offset `$0004E3` in the unheadered image. The sole reviewed JSR at $00:9F96 submits ($FF,$80) after a task wait. The sibling at $00:84E9 (file $0004E9) supplies $FE. The opening sequence at $00:82CA uses it with Y=$FF. Pause close sends exactly the same ($FE,$FF) pair through the index-preserving long wrapper at $00:84FB. The CPU queue has 16 physical pairs, two even byte cursors and no full flag. The interrupt reader copied at boot sends at most one pair per invocation. Both command values force $2143=2 while $2141 still receives the original argument. This extends the $84EF queue study at the high end of its comparison chain.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0084ef.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/native-pause-menus.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharpShared/Engine/Menus/NativePauseMusicEnvelope.cs",
+    "XSharp.Tests/NativePauseMusicTests.cs",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_scene_services.py"
+  ],
+  "gaps": [
+    "XSharp calls Reduce(OpeningLoadInputAt) and Resume(). Its targets 128 and 255 agree with the two pause arguments. The managed envelope schedules a delay (X2 opening baseline 11, resume 2) without reading either cursor or $2142. Capture both sides of the handoff with $0040 busy and a pending reader acknowledgment before treating those delays as universal.",
+    "X2NmiAudioState.AdditionalMasterCycles distinguishes these two accepted commands at 510 from the $F0..$FD class at 478. This branch distinction agrees with the constant load for $2143. The cycle counts are outside the CPU probe.",
+    "The CPU regression releases $0040 on the third simulated resume and checks the pair, the saved $09D1 and the cleared page. It also fills all sixteen slots without draining. W then equals R, a reader sees no work and the next request replaces the first pair. Reachability of this overflow during normal play is unverified.",
+    "The reader test performs the real boot copy, sets both gate bytes and supplies explicit acknowledgments, including wrap from $FF. It measures CPU writes only. The command receiver, interrupt chronology and behavior across game revisions need separate observations."
+  ],
+  "blocks": [
+    {
+      "at": "0084E3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short pause entry. D is irrelevant to the writer. DBR=$06 maps low WRAM.",
+      "notes": {
+        "0084E3": "Narrow A and both indexes. B and Y low survive.",
+        "0084E5": "Select $FF independently of incoming A.",
+        "0084E7": "Join after the argument clear in $8507."
+      }
+    },
+    {
+      "at": "0084E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Sibling short entry used outside the pause page.",
+      "notes": {
+        "0084E9": "Same width contract and RTS as $84E3.",
+        "0084EB": "This variant selects $FE.",
+        "0084ED": "Keep the caller argument."
+      }
+    },
+    {
+      "at": "00850B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Common writer from the $84EF study. A valid cursor is even and below $20.",
+      "notes": {
+        "00850B": "Use W directly, without masking it or checking R.",
+        "00850E": "Store the command first.",
+        "008512": "Store Y low second.",
+        "008516": "X becomes W+2, including $20 on wrap.",
+        "008518": "A low becomes the next offset. C and V survive. N clears and Z marks zero.",
+        "00851A": "Publish only after the complete pair is present.",
+        "00851D": "Return M8/X8 to the short caller or to the wrapper."
+      }
+    },
+    {
+      "at": "009F84",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pause opening tail, D=0. The two earlier $F1 requests and $861F fade are in x2-pause-open.",
+      "notes": {
+        "009F84": "Suspend for one scheduler visit before testing the other slot.",
+        "009F8A": "A nonzero task status repeats the yield.",
+        "009F8F": "Save the byte outside the pause page.",
+        "009F91": "Clear its absolute source.",
+        "009F94": "Set the argument to $80.",
+        "009F96": "Queue the high command once when the gate clears.",
+        "009F99": "Enter the page reset without a nested return address."
+      }
+    },
+    {
+      "at": "00C0A4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reset opening dispatch bytes, preserving page byte zero.",
+      "notes": {
+        "00C0A6": "First clear at page offset one.",
+        "00C0AC": "Third and last clear.",
+        "00C0AF": "The page primer returns with the writer cursor still in A low."
+      }
+    },
+    {
+      "at": "00C331",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Close handler, D=$1ED8, M8/X8. The rest of this phase is in x2-pause-return.",
+      "notes": {
+        "00C331": "Argument $FF.",
+        "00C333": "Command $FE.",
+        "00C335": "Call the preserving entry. The next load uses D+$27."
+      }
+    },
+    {
+      "at": "0084FB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Long form saves both indexes at the incoming widths before saving status.",
+      "notes": {
+        "0084FB": "Save the caller index.",
+        "0084FE": "Force byte arithmetic for both queue fields.",
+        "008500": "Write the pair with the original A low and Y low.",
+        "008503": "Restore flags and widths before pulling the indexes."
+      }
+    },
+    {
+      "at": "008504",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Restored byte widths on this path.",
+      "notes": {
+        "008504": "Pull Y first.",
+        "008505": "The last pull sets N and Z from the original X. The cursor remains in A low."
+      }
+    },
+    {
+      "at": "00996D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later restoration, D=0 again.",
+      "notes": {
+        "00996D": "Read the stage-side copy.",
+        "00996F": "Restore the saved byte after the page route."
+      }
+    },
+    {
+      "at": "0082C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent opening sequence.",
+      "notes": {
+        "0082C8": "Argument $FF again.",
+        "0082CA": "Same pair as $C335, but X now returns W+2."
+      }
+    },
+    {
+      "at": "0883EC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "High branch of the existing $08:83C3 reader. At runtime the gate is $7E:2027 and the reader is $7E:23C3.",
+      "notes": {
+        "0883EC": "After W differs from R and $2142 matches the shadow, $2141 already holds the argument.",
+        "0883EF": "Only the final two byte codes reach this immediate.",
+        "0883F1": "Write constant 2 for both high commands.",
+        "0883F4": "Join at the command strobe. The complete reader and gates are listed in x2-shared-0084ef."
+      }
+    },
+    {
+      "at": "0883FC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reader publication point and early return target.",
+      "notes": {
+        "0883FC": "Write the saved command after all argument and auxiliary ports.",
+        "088402": "Wrap R independently of the producer.",
+        "088404": "Publish R only on acceptance.",
+        "088407": "Empty and unacknowledged calls take this return directly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Peer task status polled after each scheduler yield.",
+      "refs": [
+        "009F87",
+        "009F8A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Saved to $D6, cleared at open, restored on the later stage route.",
+      "refs": [
+        "009F8C",
+        "009F91",
+        "00996F"
+      ]
+    },
+    {
+      "base": "D=0",
+      "offset": "+$D6",
+      "size": 1,
+      "meaning": "Temporary stage-side byte spanning the pause session.",
+      "refs": [
+        "009F8F",
+        "00996D"
+      ]
+    },
+    {
+      "base": "Pause page $1ED8",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Three independently cleared dispatch bytes.",
+      "refs": [
+        "00C0A6",
+        "00C0A9",
+        "00C0AC"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09A2+W",
+      "size": 2,
+      "meaning": "Command followed by argument Y low.",
+      "refs": [
+        "00850E",
+        "008512"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D3",
+      "size": 1,
+      "meaning": "Producer W. Masking occurs after the indexed stores.",
+      "refs": [
+        "00850B",
+        "00851A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D4",
+      "size": 1,
+      "meaning": "Reader R. Equal cursors suppress all port access.",
+      "refs": [
+        "088402",
+        "088404"
+      ]
+    },
+    {
+      "base": "CPU ports",
+      "offset": "$2140",
+      "size": 4,
+      "meaning": "For these two commands the order is argument to port 1, zero to 2, constant two to 3, command to 0.",
+      "refs": [
+        "0883EC",
+        "0883F1",
+        "0883FC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009F85",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009F84",
+      "meaning": "Suspend for one scheduler visit before testing the other slot."
+    },
+    {
+      "at": "009F97",
+      "width": 2,
+      "bank": "00",
+      "target": "0084E3",
+      "use": "009F96",
+      "meaning": "Queue the high command once when the gate clears."
+    },
+    {
+      "at": "009F9A",
+      "width": 2,
+      "bank": "00",
+      "target": "00C0A4",
+      "use": "009F99",
+      "meaning": "Enter the page reset without a nested return address."
+    },
+    {
+      "at": "00C336",
+      "width": 3,
+      "target": "0084FB",
+      "use": "00C335",
+      "meaning": "Call the preserving entry. The next load uses D+$27."
+    },
+    {
+      "at": "008501",
+      "width": 2,
+      "bank": "00",
+      "target": "00850B",
+      "use": "008500",
+      "meaning": "Write the pair with the original A low and Y low."
+    },
+    {
+      "at": "0082CB",
+      "width": 2,
+      "bank": "00",
+      "target": "0084E9",
+      "use": "0082CA",
+      "meaning": "Same pair as $C335, but X now returns W+2."
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "id": "x3-shared-3ca9db",
+  "game": "X3",
+  "title": "Hell Crusher copies just three attribute bits to each nonzero drill pointer",
+  "summary": "$3C:A9DB (headerless file offset $1E29DB). D is the owner, DBR=$06 supplies the low WRAM mirror, and callers use byte A and indices. Both pointers are checked independently. A nonzero word is accepted without validation of slot activity, class, alignment or owner. The helper uses absolute $0000 as temporary storage. Normal active, hit response and defeat all reach this copy. A lethal transition skips the copy on that visit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherPart.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CA204",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "After the active body state.",
+      "notes": {
+        "3CA208": "N selects the defeat transition, bypassing both copy sites on this visit.",
+        "3CA20A": "Nonzero selects the hit branch.",
+        "3CA213": "After ordinary contact and the wall-slide check, forward the current bits."
+      }
+    },
+    {
+      "at": "3CA22E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Accepted hit branch.",
+      "notes": {
+        "3CA234": "Load a 96-count response.",
+        "3CA23A": "Clear bits 1 through 3 on the body first.",
+        "3CA23C": "The drill copy therefore clears the same mask immediately."
+      }
+    },
+    {
+      "at": "3CA5BD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Defeat dispatcher.",
+      "notes": {
+        "3CA5BD": "Run before checking +$3B, including each hidden visit."
+      }
+    },
+    {
+      "at": "3CA8FB",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Launcher before axis selection.",
+      "notes": {
+        "3CA8FD": "The initial attribute combines the saved masked value and the entire current attribute.",
+        "3CA906": "Y zero selects horizontal and one selects vertical through +$0B=2."
+      }
+    },
+    {
+      "at": "3CA91F",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Horizontal pointer publication.",
+      "notes": {
+        "3CA921": "Store owner DP with the projectile.",
+        "3CA928": "X is the newly allocated slot word."
+      }
+    },
+    {
+      "at": "3CA92E",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Vertical publication and common exit.",
+      "notes": {
+        "3CA92F": "Separate word immediately after the horizontal slot.",
+        "3CA935": "A low and Z indicate success. A failed allocation jumps directly to $A937."
+      }
+    },
+    {
+      "at": "3CA9DB",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Horizontal merge.",
+      "notes": {
+        "3CA9DD": "Read the complete slot pointer before the null check.",
+        "3CA9E8": "Extract palette bits from the direct-page owner.",
+        "3CA9EA": "Absolute WRAM scratch. The owner header remains intact.",
+        "3CA9F0": "Preserve high nibble and bit zero of the destination.",
+        "3CA9F5": "Update the attribute byte even if the slot header is zero."
+      }
+    },
+    {
+      "at": "3CA9FA",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Vertical test.",
+      "notes": {
+        "3CA9FA": "Both incoming paths use word A. A zero word leaves A=0 and Z set at exit."
+      }
+    },
+    {
+      "at": "3CAA00",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Vertical merge and common exit.",
+      "notes": {
+        "3CAA03": "Reload the owner instead of sharing the previous extracted value.",
+        "3CAA12": "A low, N and Z describe this merged value. B retains the high byte of the vertical slot address.",
+        "3CAA15": "Restore byte widths. X low is the last nonzero slot low byte or the original X. Y, C and V are unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Owner",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attributes. Only mask $0E propagates during the update.",
+      "refs": [
+        "3CA23A",
+        "3CA9E6",
+        "3CAA03"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Response countdown after accepted positive damage.",
+      "refs": [
+        "3CA236"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Last extracted mask, left alone when both pointers are null.",
+      "refs": [
+        "3CA9EA",
+        "3CA9F2",
+        "3CAA07",
+        "3CAA0F"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDC0",
+      "size": 2,
+      "meaning": "Horizontal slot address. The hidden cleanup can overwrite only its low byte.",
+      "refs": [
+        "3CA928",
+        "3CA9DD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDC2",
+      "size": 2,
+      "meaning": "Vertical slot address.",
+      "refs": [
+        "3CA92F",
+        "3CA9FA"
+      ]
+    },
+    {
+      "base": "Drill",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Old value masked with $F1, OR owner masked with $0E.",
+      "refs": [
+        "3CA901",
+        "3CA9ED",
+        "3CA9F5",
+        "3CAA0A",
+        "3CAA12"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA205",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3CA204",
+      "meaning": "Weapon contact check."
+    },
+    {
+      "at": "3CA211",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA884",
+      "use": "3CA210",
+      "meaning": "Horizontal impact restraint."
+    },
+    {
+      "at": "3CA214",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA9DB",
+      "use": "3CA213",
+      "meaning": "Ordinary copy."
+    },
+    {
+      "at": "3CA23D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA9DB",
+      "use": "3CA23C",
+      "meaning": "Hit copy."
+    },
+    {
+      "at": "3CA5BE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA9DB",
+      "use": "3CA5BD",
+      "meaning": "Defeat copy."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py exercises all four null combinations, including two inactive headers. Owner $27 converts $99 to $97 and $D0 to $D6. Absent pointers skip stores. A vertical launch at visit 34 followed by a side launch at 136 produces pointers $1318 and $1358 concurrently, with the side pointer clearing first.",
+    "XSharp. HellCrusherPart follows the owner palette. HellCrusherDrill sets its initial palette during creation, but OnThink has no corresponding mask copy. Verify palette changes after damage on both live drills. On the next projectile sweep $39:B3F3 first ORs the saved +$10 into +$11. The probe shows $21 becoming $29 with saved $29 before owner retirement. Actual palette colors and visible duration require separate checks.",
+    "Separate horizontal check. The existing actor note decodes the side path. With stationary body X=4240, arm X=4238, launch X=4223 and zero fraction, the first five link requests occur on active visits 1/7/13/19/26 after initialization. With 40, 4, 1 and 0 free effects, signal 2 arrives on visits 162,151,85,64 respectively. Initial fraction $FF with room for all links instead gives 161. The engine drill uses a fixed separation guard and omits these link requests."
+  ]
+}

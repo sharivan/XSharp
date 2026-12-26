@@ -1,0 +1,621 @@
+{
+  "id": "x2-shared-04bf3e",
+  "title": "Flame Stag room admission, the unchecked head slot and entrance rebound",
+  "game": "X2",
+  "summary": "Entry `$04:BF3E` at file offset `$023F3E` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. The skipped branch in x2-flame-stag joins an immediate comparison before a second position setup. The comparison cannot supply carry to the position addition because REP clears it. The air descriptor and owner address are installed first. The unguarded allocator then selects a record for role two. Its successful caller falls into the origin reset using the player position on the same visit. Both resets write integer coordinates only. The next visit begins integration.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-04c250.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Terrain.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagAnimation.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagProjectile.cs",
+    "XSharp.Bosses.X2/FlameStagShot.cs",
+    "XSharp.Tests/X2FlameStagTerrainTests.cs",
+    "XSharp.Tests/X2FlameStagProjectileTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "tools/parity/test_x2_bank04_stag.py"
+  ],
+  "gaps": [
+    "The fixtures enter the original placements 04#103 and 12#23. Stage 04 ignores the player mode and tests bit six of $1FC9, branching to the existing clear path on a win. Stage 12 postpones even its lock request for a busy player, then bypasses both the win bit and the stage loader. Under immediate decode and per-poll queue drain the stage 04 loader takes twelve polls, visiting $00:B25E and $00:AE17 twice each. Key $5D resolves to $00,$29. The next scan yields body +$11=$69, saved +$36=8 and head +$11=$6B.",
+    "For the motion traces supply loader completion before t1, hold the player and camera, and count t0 as admission. With stage 04 player (3384,671) and camera (3328,480), the temporary integer origin is (3536,256) then the player-based value is (3384,543). A separate reuse control retains fractional bytes 143,199 and the old +$3F while +$3E clears. The controller sets whole-pixel coordinates during Load. Whether a reused slot with those bytes reaches this event in play is unknown.",
+    "Under synthetic saturation of all fifteen actor slots the allocator returns X=$10D8 and A=1. $04:BF68 increments the first player weapon occupancy byte, sets ID and parameter to $38,$02 and overwrites the word at +$33 with D. A header $0201 becomes $0202. The fixture ends in the owner routine, before any dispatch of that changed record. The available-slot control leaves the weapon untouched. FlameStagShot.Launch returns on failed creation. This stress case establishes the memory writes only.",
+    "For stage 04 the wall occurs at t26 (3557,624.25), turn t41 and floor t58 (3480.5,663.5). For stage 12 player (1352,1455), camera (1280,1264), those times are 22,37,59 with wall (1493,1384.75) and floor (1394,1447). These are the inputs in EntryHitsTheWallAndReboundsOntoThePackagedFloor. A forced corner sees the integrated fall speed $F9C0 before clamping to $FA00. The floor wins over the wall.",
+    "From landing L the raise starts L+31, fill L+55, first HP L+115, last L+177, release L+179. This is t237 or t238 and leads directly to action four. The tests verify room motion and command boundaries. Player physics, full-stage admission and presentation timing remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "04BEB4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select ordinary or rematch gate.",
+      "notes": {
+        "04BEB4": "Read stage.",
+        "04BEB9": "Stage four bypasses the busy check.",
+        "04BEBE": "Any nonzero player mode postpones the rematch.",
+        "04BEC0": "Compare stage to twelve.",
+        "04BEC4": "The rematch skips the clear flag.",
+        "04BEC6": "BIT tests bit six through V.",
+        "04BECB": "Tail into the existing clear and retirement path."
+      }
+    },
+    {
+      "at": "04BECE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Lock now and poll on the next visit.",
+      "notes": {
+        "04BED0": "Set step two.",
+        "04BED2": "Request the player pose.",
+        "04BED8": "Issue the first command.",
+        "04BEE0": "A zero flag skips the second command.",
+        "04BEE4": "Issue the conditional command.",
+        "04BEE8": "Compare the stage again.",
+        "04BEEC": "A rematch returns without starting a loader.",
+        "04BEF0": "Install selector five.",
+        "04BEF3": "Request resource loading before returning."
+      }
+    },
+    {
+      "at": "04BF3E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Post-load origin and allocation.",
+      "notes": {
+        "04BF3E": "A still holds four, on either path.",
+        "04BF40": "Widen A and clear carry regardless of CMP.",
+        "04BF45": "Keep scroll bits eight through twelve.",
+        "04BF48": "Add 208 to this horizontal page origin.",
+        "04BF4B": "Write temporary integer X only.",
+        "04BF53": "Store the vertical page origin.",
+        "04BF55": "Clear both speed words.",
+        "04BF59": "Prepare the air descriptor in bank six.",
+        "04BF5F": "Store the body direct page as owner.",
+        "04BF64": "Search the fifteen actor records. Return X16 on both outcomes."
+      }
+    },
+    {
+      "at": "04BF68",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Unconditional child writes.",
+      "notes": {
+        "04BF68": "Increment the byte at X without testing Z.",
+        "04BF6D": "Set ID $38.",
+        "04BF72": "Head role two.",
+        "04BF78": "Store the owner direct-page word.",
+        "04BF7B": "Restore byte widths before body subdispatch."
+      }
+    },
+    {
+      "at": "04BF7D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing substep directory.",
+      "notes": {
+        "04BF7D": "Read the current introduction substep.",
+        "04BF7F": "Call a local handler, starting immediately on the load visit.",
+        "04BF82": "Submit after the handler, including HP additions.",
+        "04BF86": "Return short to the role dispatcher."
+      }
+    },
+    {
+      "at": "04BF93",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Overwrite the integer position before submission.",
+      "notes": {
+        "04BF95": "Load player integer X.",
+        "04BF98": "Replace the temporary X.",
+        "04BF9E": "Start 128 above player Y.",
+        "04BFA6": "Set horizontal speed seven.",
+        "04BFA8": "Clear vertical speed.",
+        "04BFAE": "Set gravity to 64 subpixels.",
+        "04BFB2": "Set right facing without clearing other attributes.",
+        "04BFB6": "Select movement.",
+        "04BFBA": "Install air animation twelve without ticking.",
+        "04BFBE": "Return short."
+      }
+    },
+    {
+      "at": "04BFBF",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Entry movement, clamp and floor priority.",
+      "notes": {
+        "04BFBF": "Integrate both axes after gravity.",
+        "04BFC3": "Correct terrain and publish contacts.",
+        "04BFCC": "Compare negative six pixels with the post-contact speed.",
+        "04BFCE": "N set retains the current velocity.",
+        "04BFD0": "Otherwise write the cap.",
+        "04BFD6": "Check floor before wall.",
+        "04BFDC": "Enter landing.",
+        "04BFE0": "Install animation sixteen.",
+        "04BFE4": "Tick the new pose immediately."
+      }
+    },
+    {
+      "at": "04BFE6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wall or airborne continuation.",
+      "notes": {
+        "04BFE8": "Either lateral bit indicates a wall.",
+        "04BFEA": "No contact keeps the current animation.",
+        "04BFEE": "Enter the wall wait.",
+        "04BFF2": "Install animation thirteen.",
+        "04BFF6": "Advance once on every path."
+      }
+    },
+    {
+      "at": "04BFFB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Turn without moving.",
+      "notes": {
+        "04BFFB": "Check the sign of the preceding animation flags.",
+        "04C001": "Return to the movement substep.",
+        "04C005": "Install the air animation.",
+        "04C00B": "Toggle horizontal orientation.",
+        "04C014": "Set horizontal speed to −4.5.",
+        "04C016": "Cancel vertical speed.",
+        "04C01A": "Advance with no motion on this visit."
+      }
+    },
+    {
+      "at": "04C01F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Landing marker.",
+      "notes": {
+        "04C01F": "Wait for bit seven.",
+        "04C025": "Select the raise wait.",
+        "04C029": "Install animation six.",
+        "04C02D": "Advance the selected animation."
+      }
+    },
+    {
+      "at": "04C032",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Raise marker.",
+      "notes": {
+        "04C032": "Read prior flags before advancing.",
+        "04C038": "Enter the previously reviewed fill routine.",
+        "04C03C": "Install the swing.",
+        "04C042": "Set 60 following visits before the first health point.",
+        "04C044": "Tick once on transition too."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Resource wait step two.",
+      "refs": [
+        "04BED0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep table for introduction.",
+      "refs": [
+        "04BF7D",
+        "04BFB6",
+        "04BFDC",
+        "04BFEE",
+        "04C001",
+        "04C025",
+        "04C038"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, first camera-relative then player-relative.",
+      "refs": [
+        "04BF4B",
+        "04BF98"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y overwritten twice, retaining the old fraction.",
+      "refs": [
+        "04BF53",
+        "04BFA1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit gates the three animation waits.",
+      "refs": [
+        "04BFFB",
+        "04C01F",
+        "04C032"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Set right facing then toggle on the first wall turn.",
+      "refs": [
+        "04BFB2",
+        "04C009",
+        "04C00D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed.",
+      "refs": [
+        "04BF55",
+        "04BFA6",
+        "04C014"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, capped after terrain.",
+      "refs": [
+        "04BF57",
+        "04BFA8",
+        "04BFCC",
+        "04BFD0",
+        "04C016"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude 64.",
+      "refs": [
+        "04BFAE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Air collision descriptor at $06:D04E.",
+      "refs": [
+        "04BF5C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit two has priority over either lateral bit.",
+      "refs": [
+        "04BFD4",
+        "04BFE6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initial fill counter.",
+      "refs": [
+        "04C042"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Head back pointer to the body. On failed allocation this store lands in the weapon pool.",
+      "refs": [
+        "04BF78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Player mode tested outside stage four.",
+      "refs": [
+        "04BEBB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used after the temporary origin.",
+      "refs": [
+        "04BF95"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y before the upward offset.",
+      "refs": [
+        "04BF9A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Scroll X, masked by $1F00.",
+      "refs": [
+        "04BF42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Scroll Y, masked by $1F00.",
+      "refs": [
+        "04BF4D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Ordinary resource selector five.",
+      "refs": [
+        "04BEF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Body address from TDC.",
+      "refs": [
+        "04BF5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC9",
+      "size": 1,
+      "meaning": "Clear flag in bit six.",
+      "refs": [
+        "04BEC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04BF5A",
+      "width": 2,
+      "bank": "06",
+      "target": "06D04E",
+      "use": "04BF59",
+      "meaning": "Physical contact descriptor for the entry arc."
+    },
+    {
+      "at": "04BF87",
+      "width": 2,
+      "bank": "04",
+      "target": "04BF93",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $00."
+    },
+    {
+      "at": "04BF89",
+      "width": 2,
+      "bank": "04",
+      "target": "04BFBF",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $02."
+    },
+    {
+      "at": "04BF8B",
+      "width": 2,
+      "bank": "04",
+      "target": "04BFFB",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $04."
+    },
+    {
+      "at": "04BF8D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C01F",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $06."
+    },
+    {
+      "at": "04BF8F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C032",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $08."
+    },
+    {
+      "at": "04BF91",
+      "width": 2,
+      "bank": "04",
+      "target": "04C049",
+      "use": "04BF7F",
+      "meaning": "Entry substep offset $0A."
+    },
+    {
+      "at": "04BEC1",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "04BEC0",
+      "meaning": "Compare stage to twelve."
+    },
+    {
+      "at": "04BECC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C2D8",
+      "use": "04BECB",
+      "meaning": "Tail into the existing clear and retirement path."
+    },
+    {
+      "at": "04BED3",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "04BED2",
+      "meaning": "Request the player pose."
+    },
+    {
+      "at": "04BED9",
+      "width": 3,
+      "target": "00849D",
+      "use": "04BED8",
+      "meaning": "Issue the first command."
+    },
+    {
+      "at": "04BEE5",
+      "width": 3,
+      "target": "008457",
+      "use": "04BEE4",
+      "meaning": "Issue the conditional command."
+    },
+    {
+      "at": "04BEE9",
+      "width": 3,
+      "target": "08E2DF",
+      "use": "04BEE8",
+      "meaning": "Compare the stage again."
+    },
+    {
+      "at": "04BEF4",
+      "width": 3,
+      "target": "00AD18",
+      "use": "04BEF3",
+      "meaning": "Request resource loading before returning."
+    },
+    {
+      "at": "04BF65",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04BF64",
+      "meaning": "Search the fifteen actor records. Return X16 on both outcomes."
+    },
+    {
+      "at": "04BF83",
+      "width": 3,
+      "target": "00D859",
+      "use": "04BF82",
+      "meaning": "Submit after the handler, including HP additions."
+    },
+    {
+      "at": "04BFBB",
+      "width": 3,
+      "target": "08C690",
+      "use": "04BFBA",
+      "meaning": "Install air animation twelve without ticking."
+    },
+    {
+      "at": "04BFC0",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04BFBF",
+      "meaning": "Integrate both axes after gravity."
+    },
+    {
+      "at": "04BFC4",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04BFC3",
+      "meaning": "Correct terrain and publish contacts."
+    },
+    {
+      "at": "04BFE1",
+      "width": 3,
+      "target": "08C690",
+      "use": "04BFE0",
+      "meaning": "Install animation sixteen."
+    },
+    {
+      "at": "04BFF3",
+      "width": 3,
+      "target": "08C690",
+      "use": "04BFF2",
+      "meaning": "Install animation thirteen."
+    },
+    {
+      "at": "04BFF7",
+      "width": 3,
+      "target": "08C673",
+      "use": "04BFF6",
+      "meaning": "Advance once on every path."
+    },
+    {
+      "at": "04C006",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C005",
+      "meaning": "Install the air animation."
+    },
+    {
+      "at": "04C01B",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C01A",
+      "meaning": "Advance with no motion on this visit."
+    },
+    {
+      "at": "04C02A",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C029",
+      "meaning": "Install animation six."
+    },
+    {
+      "at": "04C02E",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C02D",
+      "meaning": "Advance the selected animation."
+    },
+    {
+      "at": "04C03D",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C03C",
+      "meaning": "Install the swing."
+    },
+    {
+      "at": "04C045",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C044",
+      "meaning": "Tick once on transition too."
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "id": "x3-shared-3cb069",
+  "game": "X3",
+  "title": "Ganseki Carrier forward material probe and branch priority",
+  "summary": "$3C:B069 (headerless file offset $1E3069). Loaded and empty patrol call with byte registers, DBR=$06 and D on the carrier. After movement, the sign of the entire horizontal speed word chooses a single point 19 pixels left or right at the current integer Y. Zero speed probes right. The existing signed-probe review supplies the scene and map indexing. Here AND #$7F discards the material high bit. The callers branch on any remaining bit before testing patrol distance, firing or the empty countdown.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f8d8-18.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CB069",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "One forward sample.",
+      "notes": {
+        "3CB069": "No vertical displacement.",
+        "3CB06D": "Default signed byte −19.",
+        "3CB071": "Use word N from the live horizontal speed.",
+        "3CB075": "N survives SEP. Keep −19 only for negative speeds.",
+        "3CB079": "Speed zero and positive speeds use +19, independently of +$11.",
+        "3CB07B": "Pass the actor D to the signed point probe.",
+        "3CB07F": "Mask only the returned low byte. $80 becomes zero, $81 becomes one.",
+        "3CB081": "Return B=0, N=0, Z iff masked material is zero. X, C, V, D and DBR survive. Y holds the low byte of the map number."
+      }
+    },
+    {
+      "at": "3CAD1A",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Loaded patrol after horizontal integration.",
+      "notes": {
+        "3CAD1E": "Copy the new position to cargo.",
+        "3CAD24": "A pending cargo removal bypasses the terrain request entirely.",
+        "3CAD26": "Probe before any range or aiming tests.",
+        "3CAD29": "Turn on any nonzero low seven bits.",
+        "3CAD2E": "A separate distance failure uses the same turn path.",
+        "3CAD32": "Mine patrol skips the horizontal release test.",
+        "3CAD37": "Rock release can preempt the vertical firing test."
+      }
+    },
+    {
+      "at": "3CB1A3",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Earlier loaded-patrol veto.",
+      "notes": {
+        "3CB1A5": "Follow the link word at +$39.",
+        "3CB1AC": "Compare linked mode with four.",
+        "3CB1B0": "Report nonzero to $3C:AD24."
+      }
+    },
+    {
+      "at": "3CB1B3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Other linked modes.",
+      "notes": {
+        "3CB1B3": "Zero permits the probe."
+      }
+    },
+    {
+      "at": "3CAD6E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Empty patrol.",
+      "notes": {
+        "3CAD6E": "Integrate before the probe.",
+        "3CAD75": "Turn before both the range check and shot selection.",
+        "3CAD7F": "A shot also preempts the countdown.",
+        "3CAD81": "Only the remaining path decrements +$34."
+      }
+    },
+    {
+      "at": "04BE4F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared point-probe entry in x3-service-04be4f.",
+      "notes": {
+        "04BE4F": "Keep the caller’s short return separate from the long return."
+      }
+    },
+    {
+      "at": "04BE53",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Switch from actor D to scratch.",
+      "notes": {
+        "04BE54": "Save the byte X before widening.",
+        "04BE59": "X becomes the original actor D.",
+        "04BE5D": "Use D zero internally."
+      }
+    },
+    {
+      "at": "04BE69",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Form signed word coordinates.",
+      "notes": {
+        "04BE6F": "Sign extend the horizontal offset into the scratch high byte.",
+        "04BE78": "Include carry from the low-byte addition.",
+        "04BE7E": "The caller cleared the vertical offset.",
+        "04BE8B": "Save the aligned map-row origin.",
+        "04BE91": "Scratch Y equals actor integer Y."
+      }
+    },
+    {
+      "at": "04BEA3",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Resolve the current scene, map and material.",
+      "notes": {
+        "04BEA5": "The shared encoder selects the scene from $7E:E800 and returns the cell’s byte offset in X.",
+        "04BEA8": "Read the mutable map number.",
+        "04BEAC": "This word later truncates to low Y.",
+        "04BEAD": "Use the current material directory base.",
+        "04BEB7": "Read an unscaled material index through the long pointer.",
+        "04BEB9": "Clear B before restoring caller status.",
+        "04BEBC": "Restore M8/X8 and saved C/V. Subsequent pulls and AND replace N/Z."
+      }
+    },
+    {
+      "at": "04BEBD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Restore the caller’s X and D.",
+      "notes": {
+        "04BEBE": "The caller’s AND overwrites the flags from PLD and establishes the branch result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 speed. The sign bit belongs to +$1B.",
+      "refs": [
+        "3CB071",
+        "3CB075"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed byte pair (−19,0) or (19,0), left in the slot after the test.",
+      "refs": [
+        "3CB069",
+        "3CB06D",
+        "3CB079"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Cargo link. Mode four suppresses the loaded-patrol probe.",
+      "refs": [
+        "3CB1A5",
+        "3CB1A7",
+        "3CB1AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Sample X and Y words modulo 65536. No fractional position byte contributes.",
+      "refs": [
+        "04BE74",
+        "04BE7A",
+        "04BE87",
+        "04BE91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Current long material base. The next byte is also copied but is outside the indirect pointer.",
+      "refs": [
+        "04BEAD",
+        "04BEB2",
+        "04BEB7"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$2800 + cell offset",
+      "size": 2,
+      "meaning": "Mutable map number. Low seven material bits, not this map number, determine the turn.",
+      "refs": [
+        "04BEA8",
+        "04BEB7",
+        "3CB07F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CAD1B",
+      "width": 3,
+      "target": "02D78E",
+      "use": "3CAD1A",
+      "meaning": "Loaded movement."
+    },
+    {
+      "at": "3CAD22",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB1A3",
+      "use": "3CAD21",
+      "meaning": "Cargo removal check."
+    },
+    {
+      "at": "3CAD27",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB069",
+      "use": "3CAD26",
+      "meaning": "Loaded terrain check."
+    },
+    {
+      "at": "3CAD6F",
+      "width": 3,
+      "target": "02D78E",
+      "use": "3CAD6E",
+      "meaning": "Empty movement."
+    },
+    {
+      "at": "3CAD73",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB069",
+      "use": "3CAD72",
+      "meaning": "Empty terrain check."
+    },
+    {
+      "at": "3CB07C",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "3CB07B",
+      "meaning": "Signed material probe."
+    },
+    {
+      "at": "04BE50",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE53",
+      "use": "04BE4F",
+      "meaning": "Point-probe wrapper."
+    },
+    {
+      "at": "04BEA6",
+      "width": 2,
+      "bank": "04",
+      "target": "04BF2F",
+      "use": "04BEA5",
+      "meaning": "Scene and cell encoder."
+    }
+  ],
+  "gaps": [
+    "Regression. Cross a scene boundary from X=$00F5 with speeds $FF80, zero and $0080, deliberately reversing the facing bit. Seed scene and material RAM to distinguish $00, $80, $81 and $FF. A blocked sample skips range and leaves the countdown alone. Linked mode four skips the sample.",
+    "GansekiCarrier.Patrol uses the same 19-pixel distance and $7F mask but derives its sign from Direction. Normal half-speed deployment and reversal keep the signs consistent. Compare any zero-speed or interrupted patrol before treating the independent sign sources as a gameplay difference."
+  ]
+}

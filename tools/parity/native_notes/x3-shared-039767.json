@@ -1,0 +1,688 @@
+{
+  "id": "x3-shared-039767",
+  "game": "X3",
+  "title": "Frog ground steps and the two marker-gated leaps",
+  "summary": "$03:9767 (headerless file offset $019767). Five accepted walking updates schedule a short hop. A direct jump or a dry dash selects the longer launch. The actions share the marker, steering and contact code. A dry launch signs both the initial horizontal velocity and its stored steering operand. A wet launch saves a positive operand and reevaluates direction on every moving visit. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-0399b0.md",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039767",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Walk setup and first decision.",
+      "notes": {
+        "039769": "Any nonzero step skips setup.",
+        "03976F": "Low byte of the $0040 ground speed.",
+        "039777": "Five accepted movements, starting on this visit if no gate intervenes.",
+        "039779": "Select pose zero.",
+        "039782": "Test Up plus rising Jump before support."
+      }
+    },
+    {
+      "at": "03978C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Lost support.",
+      "notes": {
+        "03978C": "Either contact byte with bit two counts as support. If absent, queue falling."
+      }
+    },
+    {
+      "at": "039799",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Inhibition, turn and release.",
+      "notes": {
+        "03979D": "Inhibition advances the script without spending the counter.",
+        "03979F": "Left forces Z clear. Right returns Z from TSB, so a reversal from left changes facing but fails this movement test.",
+        "0397A6": "Release or a failed facing test selects idle before testing Jump."
+      }
+    },
+    {
+      "at": "0397A9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Jump before shot.",
+      "notes": {
+        "0397A9": "Rising Jump queues the full leap for model three."
+      }
+    },
+    {
+      "at": "0397B2",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Shot before moving.",
+      "notes": {
+        "0397B2": "BIT immediate reuses the edge byte. The capacity check runs in the attack selector."
+      }
+    },
+    {
+      "at": "0397B9",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Short ground steps.",
+      "notes": {
+        "0397B9": "The model-specific helper writes signed 64.",
+        "0397BC": "Integrate only X.",
+        "0397C0": "After moving, decrement the accepted-step count.",
+        "0397C6": "On the fifth, queue the hop and skip the local script tick."
+      }
+    },
+    {
+      "at": "0397C9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Walk continuation.",
+      "notes": {
+        "0397C9": "Advance the script after earlier movements or on inhibition."
+      }
+    },
+    {
+      "at": "0398CF",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Leap entry at $03:98CF, file $0198CF.",
+      "notes": {
+        "0398CF": "Raw byte offsets zero, two and four."
+      }
+    },
+    {
+      "at": "0398DA",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Horizontal launch sign.",
+      "notes": {
+        "0398DA": "Advance step by two.",
+        "0398DE": "Clear X acceleration, sample Y gravity once.",
+        "0398E5": "The low bit selects the wet path.",
+        "0398EC": "Dry launch uses 376 subpixels per visit and copies bit six of +$33 into V.",
+        "0398F3": "Negate the dry speed when facing left."
+      }
+    },
+    {
+      "at": "0398F9",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Velocity pair and transfer.",
+      "notes": {
+        "0398F9": "A wet start forces a positive steering operand.",
+        "0398FC": "All paths store both velocity and steering operand.",
+        "039900": "Set upward velocity to 832.",
+        "039905": "M16 on this transfer. The shared tail immediately restores M8."
+      }
+    },
+    {
+      "at": "039908",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Leap entry at $03:9908, file $019908.",
+      "notes": {
+        "039908": "Raw byte offsets zero, two and four."
+      }
+    },
+    {
+      "at": "039913",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Horizontal launch sign.",
+      "notes": {
+        "039913": "Advance step by two.",
+        "039917": "Clear X acceleration, sample Y gravity once.",
+        "03991E": "The low bit selects the wet path.",
+        "039925": "Dry launch uses 304 subpixels per visit and copies bit six of +$33 into V.",
+        "03992C": "Negate the dry speed when facing left."
+      }
+    },
+    {
+      "at": "039932",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Velocity pair and transfer.",
+      "notes": {
+        "039932": "A wet start forces a positive steering operand.",
+        "039935": "All paths store both velocity and steering operand.",
+        "039939": "Set upward velocity to 1363.",
+        "03993E": "M16 on this transfer. The shared tail immediately restores M8."
+      }
+    },
+    {
+      "at": "0399D1",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Shared launch tail also used by action eight.",
+      "notes": {
+        "0399D5": "Clear only the dash-launch bit.",
+        "0399DA": "Increment the motion flag.",
+        "0399DE": "Command $31.",
+        "0399E7": "Install selector three and return without integrating."
+      }
+    },
+    {
+      "at": "039941",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Step two at $03:9941, file $019941.",
+      "notes": {
+        "039941": "Advance the script first. Neither axis moves during this wait.",
+        "039947": "The sign alone is insufficient. Marker $81 opens the gate."
+      }
+    },
+    {
+      "at": "03994C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Step four can begin on the marker visit.",
+      "notes": {
+        "03994C": "Advance the step by two.",
+        "039952": "Clear support in both bytes before the first movement.",
+        "039956": "V reflects the attack interlock.",
+        "03995D": "Advance even if the helper cleared the interlock, then bypass new Shot."
+      }
+    },
+    {
+      "at": "039963",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Air shot.",
+      "notes": {
+        "039963": "The rising edge exits before dismount or movement."
+      }
+    },
+    {
+      "at": "03996C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Chord.",
+      "notes": {
+        "03996C": "If the shot tail was not taken, Up plus rising Jump can queue dismount."
+      }
+    },
+    {
+      "at": "039976",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Movement gates.",
+      "notes": {
+        "03997A": "Inhibition returns immediately.",
+        "039980": "When dry, keep the old X velocity regardless of input.",
+        "039986": "Wet visits start from zero and apply the stored operand on an accepted direction.",
+        "03998F": "A ceiling wins even when support is also set.",
+        "039997": "Otherwise support selects landing."
+      }
+    },
+    {
+      "at": "03999A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Contact and gravity.",
+      "notes": {
+        "03999A": "Ceiling contact zeroes upward speed before integration.",
+        "0399A0": "Load -1408. CMP followed by BMI uses the sign of this 16-bit difference, without signed overflow correction.",
+        "0399A7": "In the normal velocity range, limit downward speed before gravity.",
+        "0399AB": "Subtract the stored gravity and integrate both axes. The result can exceed the pre-gravity limit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039767"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Low seven bits open the launch gate.",
+      "refs": [
+        "039945"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed X and upward-positive Y speed, 256 units per pixel.",
+      "refs": [
+        "0398FC",
+        "039903",
+        "039935",
+        "03993C",
+        "039982",
+        "03999A",
+        "0399A7"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical then horizontal acceleration. Initial gravity follows the water sample.",
+      "refs": [
+        "0398DE",
+        "0398E0",
+        "039917",
+        "039919"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Contact union, support $04, ceiling $08.",
+      "refs": [
+        "03978C",
+        "03978E",
+        "039952",
+        "039954",
+        "039989",
+        "03998B"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Stored steering operand. Signed on a dry launch.",
+      "refs": [
+        "03976F",
+        "039773",
+        "0398FE",
+        "039937"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Rising Jump $80 and Shot $40.",
+      "refs": [
+        "0397A9",
+        "039963"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "Number of ground steps still available.",
+      "refs": [
+        "039777",
+        "0397C0"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Water bit zero, interlock bit six and launch bit seven.",
+      "refs": [
+        "0398E5",
+        "03991E",
+        "0399D5",
+        "039956",
+        "03997C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039534",
+      "width": 2,
+      "bank": "03",
+      "target": "039767",
+      "use": "0394EA",
+      "meaning": "Frog walking."
+    },
+    {
+      "at": "039536",
+      "width": 2,
+      "bank": "03",
+      "target": "0398CF",
+      "use": "0394EA",
+      "meaning": "Short hop."
+    },
+    {
+      "at": "039538",
+      "width": 2,
+      "bank": "03",
+      "target": "039908",
+      "use": "0394EA",
+      "meaning": "Full jump."
+    },
+    {
+      "at": "0398D4",
+      "width": 2,
+      "bank": "03",
+      "target": "0398DA",
+      "use": "0398D1",
+      "meaning": "Arm the impulse."
+    },
+    {
+      "at": "0398D6",
+      "width": 2,
+      "bank": "03",
+      "target": "039941",
+      "use": "0398D1",
+      "meaning": "Advance the pose and test the marker."
+    },
+    {
+      "at": "0398D8",
+      "width": 2,
+      "bank": "03",
+      "target": "039956",
+      "use": "0398D1",
+      "meaning": "Airborne movement."
+    },
+    {
+      "at": "03990D",
+      "width": 2,
+      "bank": "03",
+      "target": "039913",
+      "use": "03990A",
+      "meaning": "Arm the impulse."
+    },
+    {
+      "at": "03990F",
+      "width": 2,
+      "bank": "03",
+      "target": "039941",
+      "use": "03990A",
+      "meaning": "Advance the pose and test the marker."
+    },
+    {
+      "at": "039911",
+      "width": 2,
+      "bank": "03",
+      "target": "039956",
+      "use": "03990A",
+      "meaning": "Airborne movement."
+    },
+    {
+      "at": "03977C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03977B",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03977F",
+      "width": 3,
+      "target": "04B967",
+      "use": "03977E",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039783",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039782",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "03978A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039789",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039797",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039796",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "0397A0",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "03979F",
+      "meaning": "Return Z from the asymmetric facing update."
+    },
+    {
+      "at": "0397A7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "0397A6",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "0397B0",
+      "width": 2,
+      "bank": "03",
+      "target": "03A289",
+      "use": "0397AF",
+      "meaning": "Select jumping by model."
+    },
+    {
+      "at": "0397B7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A29B",
+      "use": "0397B6",
+      "meaning": "Ground attack selection."
+    },
+    {
+      "at": "0397BA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "0397B9",
+      "meaning": "Write model-specific walking speed."
+    },
+    {
+      "at": "0397BD",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "0397BC",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "0397C7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "0397C6",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "0397CA",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0397C9",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "0398E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "0398E0",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "039906",
+      "width": 2,
+      "bank": "03",
+      "target": "0399D1",
+      "use": "039905",
+      "meaning": "Shared launch tail, short impulse."
+    },
+    {
+      "at": "03991A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "039919",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "03993F",
+      "width": 2,
+      "bank": "03",
+      "target": "0399D1",
+      "use": "03993E",
+      "meaning": "Shared launch tail, full impulse."
+    },
+    {
+      "at": "0399D8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A67C",
+      "use": "0399D7",
+      "meaning": "Model two effect request."
+    },
+    {
+      "at": "0399DF",
+      "width": 3,
+      "target": "01802B",
+      "use": "0399DE",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "0399E5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "0399E4",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "0399E8",
+      "width": 3,
+      "target": "04B967",
+      "use": "0399E7",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039942",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039941",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03995B",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "03995A",
+      "meaning": "Clear the interlock on a negative marker."
+    },
+    {
+      "at": "03995E",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03995D",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03996A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2B6",
+      "use": "039969",
+      "meaning": "Air attack selection."
+    },
+    {
+      "at": "03996D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "03996C",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039974",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039973",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039987",
+      "width": 2,
+      "bank": "03",
+      "target": "03A35B",
+      "use": "039986",
+      "meaning": "Apply signed steering magnitude."
+    },
+    {
+      "at": "039998",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039997",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "0399AC",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "0399AB",
+      "meaning": "Apply acceleration and integrate both axes."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_frog_motion.py starts with a boarded, right-facing Frog on the stage 7 foreground at (4224,1439). Hold Right on idle visits one to six, then Left. Five steps add 320 horizontal subpixels through visit six. On 15 the first hop moves another 376 right and 768 up. Visit 41 queues landing. With a single Jump pulse on one and Left thereafter, launch moves 304 right and 1299 up on ten, landing is selected on 52. A dry Dash pulse instead enters the jump setup immediately, moving those events to nine and 51. With Right on one then neutral plus Jump on two the walk returns to idle. Either direction held with Jump on two selects the full jump.",
+    "Water. At (384,1759) on the stage 4 foreground with water enabled, Left during windup makes the first launch step move left. Switching to Right on the next visit sets facing but moves zero horizontally. Holding Right for one more visit moves right. An isolated dry left start with the water flag then injected uses the saved negative operand, negates it a second time on Left and retains gravity 64. This test establishes the sign dependency only. Another isolated step with old speed $FA70 and dry gravity yields $FA40. A ceiling plus support gives $FFC0 instead.",
+    "XSharp. X3RideArmorMotion.Leap matches the nominal impulses and UpdateVehicle counts five short steps. X3RideArmorMotion.Steer uses the direction immediately while submerged, with a positive stored frogSpeed. Compare the first left-to-right reversal and a dry-to-wet transition separately. The general landed Jump branch in UpdateVehicle also precedes the check for a released walking direction. No player, camera or stage-trigger updates are included in the native fixture."
+  ]
+}

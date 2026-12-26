@@ -1,0 +1,831 @@
+{
+  "id": "x2-shared-02a4ca",
+  "title": "Five drive classes and the asymmetric speed limit on descents",
+  "game": "X2",
+  "summary": "Entry `$02:A4CA` at file offset `$0124CA` in the unheadered image. With A and indices eight bits, D selects the vehicle at $0CC8 or a type 3 Road Rider. The bank-$02 dispatch chooses a slope class from +$2E and a direction from bit 6 of +$33. The program uses +$3D as a raw byte offset Y in ten pairs of signed 8.8 limits under DBR $06. An exact positive descent limit still accelerates for one update. An exact negative descent limit clamps before motion. On flat ground both signs integrate before clamping. All branches return by RTS directly to the movement dispatcher.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "tools/parity/test_x2_shared_queue.py"
+  ],
+  "gaps": [
+    "The downhill condition `sign * horizontal >= limit` in RoadRiderMotion.Drive clamps both signs at equality. Native grades 1 and 3 use BPL on limit minus velocity. At +$0480 or +$0440, with +$1F=$20, the right-facing step moves and stores +$04A0 or +$0460. The next equal-grade visit clamps before motion unless a caller changes the speed first. The negative limits do clamp at equality. Existing flat-surface checks do not exercise this asymmetry.",
+    "Check all five classes, both directions and both offsets ($00 normal, $02 boost) one subpixel below, exactly on and one above each limit. Compare both position and stored speed. A forced nonzero upward speed distinguishes the horizontal-only clamp from the two-axis paths. This does not establish which synthetic combinations occur in a stage.",
+    "All decisions use the N bit of wrapped 16-bit subtraction, without a signed overflow correction. Interpret the inequalities below in the ordinary controller range. Invalid +$3D values and special material codes have no dedicated guard here. Under the reviewed DBR, bit 6 of $0CD8 permits the rider to copy $0D05 directly from vehicle +$3D. RoadRiderMotion has no mounted-speed column or vehicle input in the inspected path."
+  ],
+  "blocks": [
+    {
+      "at": "02A13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle substate two first initializes motion and returns without integrating.",
+      "notes": {
+        "02A13F": "Check the entry latch.",
+        "02A141": "Subsequent visits test horizontal speed.",
+        "02A147": "Zero both speed words.",
+        "02A14B": "Set vertical decrement to zero and horizontal step to $20."
+      }
+    },
+    {
+      "at": "02A153",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle substate two also reaches the shared tail. This site precedes the listed ground-drive caller.",
+      "notes": {
+        "02A153": "Widen A and clear carry for the biased interval test.",
+        "02A15A": "Unsigned comparison after adding $0200.",
+        "02A15F": "Inside [-$0200,$0200), keep this substate and integrate.",
+        "02A163": "Select substate four and rearm its entry latch outside the interval.",
+        "02A168": "Both paths still tail-dispatch to the slope table."
+      }
+    },
+    {
+      "at": "02A18B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle substate four reaches the same tail after the crest and jump checks.",
+      "notes": {
+        "02A18B": "Use the vehicle boost column selected at $02:A339."
+      }
+    },
+    {
+      "at": "02A98F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The Road Rider copies the live vehicle column only in the controlled mode.",
+      "notes": {
+        "02A98F": "Set column zero.",
+        "02A991": "Absolute $0CD8 aliases vehicle +$10. BIT sets V from bit 6.",
+        "02A994": "Skip both the copy and the alternate effect when V is clear.",
+        "02A996": "Read vehicle +$3D, without scaling or masking.",
+        "02A999": "Store the column for this rider.",
+        "02A99B": "Attempt the alternate type 1 effect even for a zero column.",
+        "02A99E": "Tail-dispatch without an intervening return."
+      }
+    },
+    {
+      "at": "02A339",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle boost is evaluated before the crest. It can also request a second effect in the same update.",
+      "notes": {
+        "02A339": "Start with the ordinary column.",
+        "02A33B": "Test bit 7 of the copied held-input low byte.",
+        "02A33F": "The clear path stays in column zero.",
+        "02A344": "Command cadence is every sixteenth global count.",
+        "02A34A": "Issue request $77 on a matching count.",
+        "02A34E": "Call the $1F effect entry, whose own phase gate is every eight.",
+        "02A353": "Select byte offset two before the speed test.",
+        "02A355": "Use word A and clear carry before biasing the signed value.",
+        "02A35F": "Outside [-$0600,$0600), skip the extra adjustment. The selected column survives.",
+        "02A364": "Word BIT exposes the facing in bit 6 of +$33.",
+        "02A366": "Right adds $80 subpixels. Left adds minus $80.",
+        "02A36E": "Store the new speed without integrating yet."
+      }
+    },
+    {
+      "at": "02A373",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle ordinary column.",
+      "notes": {
+        "02A373": "The ordinary command uses the same phase.",
+        "02A37C": "Issue request $76 every sixteenth global count."
+      }
+    },
+    {
+      "at": "02A4CA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Select a handler in PBR $02 and clear the previous uphill latch before the new direction test.",
+      "notes": {
+        "02A4CA": "Use the raw class from $08:D6FA. No direction adjustment at this call.",
+        "02A4CE": "Double to a byte offset in a five-word directory.",
+        "02A4D0": "Y is already a byte displacement into a pair of 16-bit values.",
+        "02A4D4": "Clear only the previous bit 2. The uphill handlers set it again.",
+        "02A4D6": "No return address is pushed. Each leaf returns to the original dispatcher."
+      }
+    },
+    {
+      "at": "02A4E3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Class 0, left descent with ordinary limit -$0480.",
+      "notes": {
+        "02A4E3": "Test the facing bit, independently of the sign of vx.",
+        "02A4E5": "Facing right uses the uphill threshold.",
+        "02A4E9": "Fetch the left descent limit in the selected column.",
+        "02A4EC": "Compute limit minus vx for N, Z and C.",
+        "02A4EE": "Only N set enters the decreasing-speed path. Equality clamps.",
+        "02A4F0": "Install the limit before displacement.",
+        "02A4F4": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+      }
+    },
+    {
+      "at": "02A4F9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Class 0 descent without a clamp.",
+      "notes": {
+        "02A4F9": "The branch enters with word A. Restore byte mode before the call.",
+        "02A4FB": "Use $00:D919 to subtract the horizontal step, reduce upward speed and then integrate both coordinates."
+      }
+    },
+    {
+      "at": "02A500",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Class 0, right ascent with ordinary threshold +$0380.",
+      "notes": {
+        "02A502": "Mark the uphill branch for a possible crest on the next visit.",
+        "02A506": "Read vx first. This reverses the comparison order used on descent.",
+        "02A508": "Use N from vx minus the signed threshold.",
+        "02A50D": "When N is set, increase vx.",
+        "02A50F": "Decrease vx, including at equality, before both axis updates."
+      }
+    },
+    {
+      "at": "02A514",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Class 0 uphill correction with N set.",
+      "notes": {
+        "02A514": "Increase vx before integrating both axes."
+      }
+    },
+    {
+      "at": "02A519",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Class 1, right descent with ordinary limit +$0480.",
+      "notes": {
+        "02A519": "Test the facing bit, independently of the sign of vx.",
+        "02A51B": "Facing left uses the uphill threshold.",
+        "02A51F": "Fetch the right descent limit in the selected column.",
+        "02A522": "Compute limit minus vx for N, Z and C.",
+        "02A524": "N clear includes equality. Take the increasing-speed path.",
+        "02A526": "Install the limit before displacement.",
+        "02A52A": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+      }
+    },
+    {
+      "at": "02A52F",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Class 1 descent without a clamp.",
+      "notes": {
+        "02A52F": "The branch enters with word A. Restore byte mode before the call.",
+        "02A531": "Use $00:D93A to add the horizontal step, reduce upward speed and then integrate both coordinates."
+      }
+    },
+    {
+      "at": "02A536",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Class 1, left ascent with ordinary threshold -$0380.",
+      "notes": {
+        "02A538": "Mark the uphill branch for a possible crest on the next visit.",
+        "02A53C": "Read vx first. This reverses the comparison order used on descent.",
+        "02A53E": "Use N from vx minus the signed threshold.",
+        "02A543": "When N is set, increase vx.",
+        "02A545": "Decrease vx, including at equality, before both axis updates."
+      }
+    },
+    {
+      "at": "02A54A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Class 1 uphill correction with N set.",
+      "notes": {
+        "02A54A": "Increase vx before integrating both axes."
+      }
+    },
+    {
+      "at": "02A54F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Class 2, left descent with ordinary limit -$0440.",
+      "notes": {
+        "02A54F": "Test the facing bit, independently of the sign of vx.",
+        "02A551": "Facing right uses the uphill threshold.",
+        "02A555": "Fetch the left descent limit in the selected column.",
+        "02A558": "Compute limit minus vx for N, Z and C.",
+        "02A55A": "Only N set enters the decreasing-speed path. Equality clamps.",
+        "02A55C": "Install the limit before displacement.",
+        "02A560": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+      }
+    },
+    {
+      "at": "02A565",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Class 2 descent without a clamp.",
+      "notes": {
+        "02A565": "The branch enters with word A. Restore byte mode before the call.",
+        "02A567": "Use $00:D919 to subtract the horizontal step, reduce upward speed and then integrate both coordinates."
+      }
+    },
+    {
+      "at": "02A56C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Class 2, right ascent with ordinary threshold +$03C0.",
+      "notes": {
+        "02A56E": "Mark the uphill branch for a possible crest on the next visit.",
+        "02A572": "Read vx first. This reverses the comparison order used on descent.",
+        "02A574": "Use N from vx minus the signed threshold.",
+        "02A579": "When N is set, increase vx.",
+        "02A57B": "Decrease vx, including at equality, before both axis updates."
+      }
+    },
+    {
+      "at": "02A580",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Class 2 uphill correction with N set.",
+      "notes": {
+        "02A580": "Increase vx before integrating both axes."
+      }
+    },
+    {
+      "at": "02A585",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Class 3, right descent with ordinary limit +$0440.",
+      "notes": {
+        "02A585": "Test the facing bit, independently of the sign of vx.",
+        "02A587": "Facing left uses the uphill threshold.",
+        "02A58B": "Fetch the right descent limit in the selected column.",
+        "02A58E": "Compute limit minus vx for N, Z and C.",
+        "02A590": "N clear includes equality. Take the increasing-speed path.",
+        "02A592": "Install the limit before displacement.",
+        "02A596": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+      }
+    },
+    {
+      "at": "02A59B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Class 3 descent without a clamp.",
+      "notes": {
+        "02A59B": "The branch enters with word A. Restore byte mode before the call.",
+        "02A59D": "Use $00:D93A to add the horizontal step, reduce upward speed and then integrate both coordinates."
+      }
+    },
+    {
+      "at": "02A5A2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Class 3, left ascent with ordinary threshold -$03C0.",
+      "notes": {
+        "02A5A4": "Mark the uphill branch for a possible crest on the next visit.",
+        "02A5A8": "Read vx first. This reverses the comparison order used on descent.",
+        "02A5AA": "Use N from vx minus the signed threshold.",
+        "02A5AF": "When N is set, increase vx.",
+        "02A5B1": "Decrease vx, including at equality, before both axis updates."
+      }
+    },
+    {
+      "at": "02A5B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Class 3 uphill correction with N set.",
+      "notes": {
+        "02A5B6": "Increase vx before integrating both axes."
+      }
+    },
+    {
+      "at": "02A5BB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Class four, left. Displacement uses the accelerated speed, even if it is then limited.",
+      "notes": {
+        "02A5BB": "The flag set by BIT selects direction without checking the sign of vx.",
+        "02A5BD": "Right uses the positive limit.",
+        "02A5BF": "Subtract horizontal acceleration and integrate first.",
+        "02A5C5": "Read the negative flat limit.",
+        "02A5CA": "Skip the store if limit minus vx has bit 15 set.",
+        "02A5CC": "Clamp the stored speed after movement."
+      }
+    },
+    {
+      "at": "02A5D1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Class four, right. A control case is +$0400 moving +$0420 before ending at +$0400.",
+      "notes": {
+        "02A5D1": "Add horizontal acceleration and integrate first.",
+        "02A5D7": "Read the positive flat limit.",
+        "02A5DC": "An equal value or a lower speed in the ordinary range needs no write.",
+        "02A5DE": "Replace only the stored velocity."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "16.8 X followed by 16.8 Y. The horizontal-only descent clamp omits the second coordinate.",
+      "refs": [
+        "02A4F4",
+        "02A52A",
+        "02A560",
+        "02A596",
+        "02A5BF",
+        "02A5D1"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 2 is cleared on entry, then set on the four uphill paths. It can be consumed by $02:A381 on the next update.",
+      "refs": [
+        "02A4D4",
+        "02A502",
+        "02A538",
+        "02A56E",
+        "02A5A4"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. Descents compare limit minus speed, ascents compare speed minus threshold.",
+      "refs": [
+        "02A4EC",
+        "02A506",
+        "02A522",
+        "02A53C",
+        "02A5C8",
+        "02A5DA"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed. The two-axis helpers subtract +$1E and then subtract the resulting speed from Y.",
+      "refs": [
+        "02A149",
+        "02A4FB",
+        "02A531"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Unsigned vertical and horizontal acceleration magnitudes. $2000 sets gravity to zero and the lateral step to $20.",
+      "refs": [
+        "02A14E",
+        "02A5BF",
+        "02A5D1"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Surface code. For $00..$3F, inputs 1..2, 3..4, 5..8 and 9..12 select classes 0..3. Other values in that range select class 4.",
+      "refs": [
+        "02A4CA"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit 6 set means facing right. BIT sets V. Each return leaves X=twice the grade and Y=column. A is scratch and M/X return to 8/8.",
+      "refs": [
+        "02A4E3",
+        "02A519",
+        "02A54F",
+        "02A585",
+        "02A5BB"
+      ]
+    },
+    {
+      "base": "Vehicle or Road Rider D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Byte offset Y in all ten limit pairs. Zero for ordinary travel or two for boost.",
+      "refs": [
+        "02A339",
+        "02A353",
+        "02A98F",
+        "02A999",
+        "02A4D0"
+      ]
+    },
+    {
+      "base": "Vehicle D=$0CC8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Copied held-input byte. Bit 7 selects boost.",
+      "refs": [
+        "02A33B",
+        "02A33D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD8",
+      "size": 1,
+      "meaning": "Vehicle +$10 bit 6 authorizes the rider mirror.",
+      "refs": [
+        "02A991",
+        "02A994"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D05",
+      "size": 1,
+      "meaning": "Vehicle +$3D, copied verbatim when authorized.",
+      "refs": [
+        "02A996",
+        "02A999"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Command cadence uses the low four bits. The separate effect check uses the low three.",
+      "refs": [
+        "02A341",
+        "02A373"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$B2FC",
+      "size": 40,
+      "meaning": "Ten pairs in order of use. Ordinary/boosted descent and ascent words alternate by class. Boost magnitudes are all $0600, with the sign of the ordinary word.",
+      "refs": [
+        "02A4E9",
+        "02A508",
+        "02A51F",
+        "02A53E",
+        "02A555",
+        "02A574",
+        "02A58B",
+        "02A5AA",
+        "02A5C5",
+        "02A5D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A4EA",
+      "width": 2,
+      "bank": "06",
+      "target": "06B2FC",
+      "use": "02A4E9",
+      "meaning": "Class 0 descent pair, indexed by the raw Y displacement."
+    },
+    {
+      "at": "02A509",
+      "width": 2,
+      "bank": "06",
+      "target": "06B300",
+      "use": "02A508",
+      "meaning": "Class 0 uphill threshold pair indexed by Y."
+    },
+    {
+      "at": "02A4D9",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4E3",
+      "use": "02A4D6",
+      "meaning": "Raw grade 0, with left descent and right ascent."
+    },
+    {
+      "at": "02A520",
+      "width": 2,
+      "bank": "06",
+      "target": "06B304",
+      "use": "02A51F",
+      "meaning": "Class 1 descent pair, indexed by the raw Y displacement."
+    },
+    {
+      "at": "02A53F",
+      "width": 2,
+      "bank": "06",
+      "target": "06B308",
+      "use": "02A53E",
+      "meaning": "Class 1 uphill threshold pair indexed by Y."
+    },
+    {
+      "at": "02A4DB",
+      "width": 2,
+      "bank": "02",
+      "target": "02A519",
+      "use": "02A4D6",
+      "meaning": "Raw grade 1, with right descent and left ascent."
+    },
+    {
+      "at": "02A556",
+      "width": 2,
+      "bank": "06",
+      "target": "06B30C",
+      "use": "02A555",
+      "meaning": "Class 2 descent pair, indexed by the raw Y displacement."
+    },
+    {
+      "at": "02A575",
+      "width": 2,
+      "bank": "06",
+      "target": "06B310",
+      "use": "02A574",
+      "meaning": "Class 2 uphill threshold pair indexed by Y."
+    },
+    {
+      "at": "02A4DD",
+      "width": 2,
+      "bank": "02",
+      "target": "02A54F",
+      "use": "02A4D6",
+      "meaning": "Raw grade 2, with left descent and right ascent."
+    },
+    {
+      "at": "02A58C",
+      "width": 2,
+      "bank": "06",
+      "target": "06B314",
+      "use": "02A58B",
+      "meaning": "Class 3 descent pair, indexed by the raw Y displacement."
+    },
+    {
+      "at": "02A5AB",
+      "width": 2,
+      "bank": "06",
+      "target": "06B318",
+      "use": "02A5AA",
+      "meaning": "Class 3 uphill threshold pair indexed by Y."
+    },
+    {
+      "at": "02A4DF",
+      "width": 2,
+      "bank": "02",
+      "target": "02A585",
+      "use": "02A4D6",
+      "meaning": "Raw grade 3, with right descent and left ascent."
+    },
+    {
+      "at": "02A4E1",
+      "width": 2,
+      "bank": "02",
+      "target": "02A5BB",
+      "use": "02A4D6",
+      "meaning": "Raw grade four uses the flat path."
+    },
+    {
+      "at": "02A5C6",
+      "width": 2,
+      "bank": "06",
+      "target": "06B31C",
+      "use": "02A5C5",
+      "meaning": "Negative flat limits, ordinary and boosted."
+    },
+    {
+      "at": "02A5D8",
+      "width": 2,
+      "bank": "06",
+      "target": "06B320",
+      "use": "02A5D7",
+      "meaning": "Positive flat limits, ordinary and boosted."
+    },
+    {
+      "at": "02A164",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A163",
+      "meaning": "Select substate four and rearm its entry latch outside the interval."
+    },
+    {
+      "at": "02A169",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4CA",
+      "use": "02A168",
+      "meaning": "Both paths still tail-dispatch to the slope table."
+    },
+    {
+      "at": "02A18C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4CA",
+      "use": "02A18B",
+      "meaning": "Use the vehicle boost column selected at $02:A339."
+    },
+    {
+      "at": "02A99C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A832",
+      "use": "02A99B",
+      "meaning": "Attempt the alternate type 1 effect even for a zero column."
+    },
+    {
+      "at": "02A99F",
+      "width": 2,
+      "bank": "02",
+      "target": "02A4CA",
+      "use": "02A99E",
+      "meaning": "Tail-dispatch without an intervening return."
+    },
+    {
+      "at": "02A34B",
+      "width": 3,
+      "target": "00851E",
+      "use": "02A34A",
+      "meaning": "Issue request $77 on a matching count."
+    },
+    {
+      "at": "02A34F",
+      "width": 2,
+      "bank": "02",
+      "target": "02A832",
+      "use": "02A34E",
+      "meaning": "Call the $1F effect entry, whose own phase gate is every eight."
+    },
+    {
+      "at": "02A37D",
+      "width": 3,
+      "target": "00851E",
+      "use": "02A37C",
+      "meaning": "Issue request $76 every sixteenth global count."
+    },
+    {
+      "at": "02A4CB",
+      "width": 3,
+      "target": "08D6FA",
+      "use": "02A4CA",
+      "meaning": "Use the raw class from $08:D6FA. No direction adjustment at this call."
+    },
+    {
+      "at": "02A4F5",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "02A4F4",
+      "meaning": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+    },
+    {
+      "at": "02A4FC",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A4FB",
+      "meaning": "Use $00:D919 to subtract the horizontal step, reduce upward speed and then integrate both coordinates."
+    },
+    {
+      "at": "02A510",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A50F",
+      "meaning": "Decrease vx, including at equality, before both axis updates."
+    },
+    {
+      "at": "02A515",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A514",
+      "meaning": "Increase vx before integrating both axes."
+    },
+    {
+      "at": "02A52B",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "02A52A",
+      "meaning": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+    },
+    {
+      "at": "02A532",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A531",
+      "meaning": "Use $00:D93A to add the horizontal step, reduce upward speed and then integrate both coordinates."
+    },
+    {
+      "at": "02A546",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A545",
+      "meaning": "Decrease vx, including at equality, before both axis updates."
+    },
+    {
+      "at": "02A54B",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A54A",
+      "meaning": "Increase vx before integrating both axes."
+    },
+    {
+      "at": "02A561",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "02A560",
+      "meaning": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+    },
+    {
+      "at": "02A568",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A567",
+      "meaning": "Use $00:D919 to subtract the horizontal step, reduce upward speed and then integrate both coordinates."
+    },
+    {
+      "at": "02A57C",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A57B",
+      "meaning": "Decrease vx, including at equality, before both axis updates."
+    },
+    {
+      "at": "02A581",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A580",
+      "meaning": "Increase vx before integrating both axes."
+    },
+    {
+      "at": "02A597",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "02A596",
+      "meaning": "Move only X at the clamped speed. Preserve Y and both acceleration bytes."
+    },
+    {
+      "at": "02A59E",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A59D",
+      "meaning": "Use $00:D93A to add the horizontal step, reduce upward speed and then integrate both coordinates."
+    },
+    {
+      "at": "02A5B2",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A5B1",
+      "meaning": "Decrease vx, including at equality, before both axis updates."
+    },
+    {
+      "at": "02A5B7",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A5B6",
+      "meaning": "Increase vx before integrating both axes."
+    },
+    {
+      "at": "02A5C0",
+      "width": 3,
+      "target": "00D919",
+      "use": "02A5BF",
+      "meaning": "Subtract horizontal acceleration and integrate first."
+    },
+    {
+      "at": "02A5D2",
+      "width": 3,
+      "target": "00D93A",
+      "use": "02A5D1",
+      "meaning": "Add horizontal acceleration and integrate first."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # X2 — Bubble Crab creates small-slot ID $1C for a moving level and two transient variants
 
-X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No direct type 1 event has ID $1C. Bubble Crab allocates it from the $1818 pool in three distinct ways. Offsets $00 and $02 share a sequence-driven effect. Offset $04 controls the height in $1F40 through a 16-row schedule. It waits after reaching each target and tests the sign of $7FCD91 only while moving. The summon command value $01 therefore does not retire this controller, whereas $FF can. Placement, dispatch and creation are static evidence, with no claim of observed execution.
+X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. No direct type 1 event has ID $1C. Bubble Crab allocates it from the $1818 pool in three distinct ways. Offsets $00 and $02 share a sequence-driven effect. Offset $04 controls the height in $1F40 through a 16-row schedule. It waits after reaching each target and tests the sign of $7FCD91 only while moving. The summon command value $01 therefore does not retire this controller, whereas $FF can. The moving variant at `$04:D971` (unheadered offset `$025971`) is also exercised in a bounded CPU probe, with a separate ascending-pass test against the BG3 reader. These fixtures seed an allocated slot.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -68,6 +68,16 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `04:D9CB` | `09 EA` | `06` | `06:EA09` | `04:D9CA` | Target index for direction selection. |
 | `04:D9FA` | `09 EA` | `06` | `06:EA09` | `04:D9F9` | Target index for the active comparison. |
 | `04:D9FD` | `49 EA` | `06` | `06:EA49` | `04:D9FC` | Ten target bytes indexed by the first row byte. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:EA09` | `036A09` | `04:D9CA`, `04:D9C4`, `04:D9BF` | 16 | 4 | 1 + 1 + 2 | 64 | DBR $06 and X=4*(+$1E & 15). The first byte indexes the height, the second gives a byte offset in the velocity list and the final word is the hold duration. The 4,180-visit test wraps to row zero. |
+| `06:EA49` | `036A49` | `04:D9FC` | 10 | 1 | 1 | 10 | DBR $06. All ten target IDs occur in the 16 rows. Motion reads the selected byte before comparing with the published relative height. |
+| `06:EA53` | `036A53` | `04:D9C7` | 3 | 2 | 2 | 6 | DBR $06. Row speed offsets 0, 2, 4 select 512, 256, 64 units of 1/256 pixel. Direction follows the target ID comparison. |
 
 ## Annotated 65C816 instructions
 
@@ -671,9 +681,15 @@ Summon setup writes a different command.
 - `docs/parity/native-code/x2/x2-service-04b2eb.md`
 - `docs/parity/native-code/x2/x2-event-09.md`
 - `docs/parity/native-code/x2/x2-service-08ba64.md`
+- `docs/parity/native-code/x2/x2-pool-f653-20.md`
+- `XSharp.Bosses.X2/BubbleCrab.cs`
+- `XSharp.Bosses.X2/Controllers/BubbleCrabWater.cs`
+- `tools/parity/test_x2_water.py`
 
 ## Open questions
 
 - The table values use DBR $06 as in the local X2 catalog. A bank setup exists at $008038, but the complete register history from startup to each call was not traced. The two jump tables and the role table use the program bank independently.
-- The data flow suggests a water height for Bubble Crab. Exact environmental behavior, active-frame duration, command timing, alternate creators and live gameplay were not traced. Equality uses the published low relative byte, so camera changes or external writers can change when a row completes.
+- With camera Y=1024, shared $1F40=0 and entry counted as visit 0, the local integer starts at 1264 and $1F40 stays zero. Visit 1 publishes 1263. Visit 128 publishes 1136 and visit 129 starts the 180-visit hold. Visit 309 arms the next move. The fifth target retains fraction $C0 at visit 942. The last hold starts at 3939, then visit 4179 reuses the first row while the unmasked index is 16. These are dispatch visits. Pauses, camera changes and other writers can change elapsed frames.
+- Order and teardown. $00:D008 visits small slots in ascending order. With the writer at $1818 and reader at $1838 a new height reaches BG3 on the same pass. Reversing those slots delays it by one pass. In the signed-stop test, $7F:CD91=$80/$FF during a hold leaves the slot live until the next motion call, then $00:DB5C clears it without removing the published line. $01/$7F continue motion. No complete stage route is assumed.
+- Engine comparison. BubbleCrabWater.Start exposes the local camera+240 and Advance compares its own low relative byte. $04:D9E6 instead reads the shared word. If camera Y=1024 and $1F40 is already 1136 or 1392 at creation, both have low relative byte 112. The first ROM motion visit immediately enters a hold at local 1264 without a write. The C# expression using local 1264 gives 240 and moves to 1263. $1F40=0,1135,1137 all permit that move in the probe. A conflicting entry value during real gameplay remains unconfirmed.
 - The earlier actor allocation at $07C183 is a separate pool with no visible failure check before actor writes. No conclusion about runtime exhaustion of that pool follows from the checked small-slot failure branches.

@@ -1,0 +1,261 @@
+{
+  "id": "x3-shared-04dbc6",
+  "game": "X3",
+  "title": "Anchored Gravity Beetle field and the player Y displacement",
+  "summary": "$04:DBC6 (headerless file offset $025BC6). The anchored projectile tries to move the player up 32 subpixels before the independent contact pass. Visibility and the distance between the two records never enter this displacement. The service preserves the caller status except for C, which is clear exactly on an applied displacement. D is the projectile slot and DBR=$06. The shown caller uses M8/X8, with binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-23.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-0e.md",
+    "docs/parity/native-code/x3/x3-gravity-beetle.md",
+    "XSharp.Bosses.X3/GravityBeetleProjectile.cs",
+    "XSharp.Bosses.X3/Controllers/GravityBeetleFieldControl.cs",
+    "XSharp.Tests/X3GravityBeetleFieldControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "08A71F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Projectile dispatch.",
+      "notes": {
+        "08A721": "Action two selects the anchored entry."
+      }
+    },
+    {
+      "at": "08A759",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Anchored entry.",
+      "notes": {
+        "08A759": "Try the displacement even when contact will be skipped.",
+        "08A75D": "Independent contact work. Carry from the pull is unused."
+      }
+    },
+    {
+      "at": "04DBC6",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Initial floor veto.",
+      "notes": {
+        "04DBCC": "Bit two prevents even the scratch write.",
+        "04DBD1": "Signed word minus 32."
+      }
+    },
+    {
+      "at": "04DBD6",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Early refusal.",
+      "notes": {
+        "04DBD6": "Restore status before publishing carry."
+      }
+    },
+    {
+      "at": "04DBD7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Early refusal return.",
+      "notes": {
+        "04DBD7": "C set."
+      }
+    },
+    {
+      "at": "04DBD9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Separate experimental entry at file $025BD9.",
+      "notes": {
+        "04DBD9": "This entry negates B:A as a word. No direct X3 long caller established.",
+        "04DBDF": "Two’s complement, including the self-negating $8000."
+      }
+    },
+    {
+      "at": "04DBE0",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Common health and action checks, negative displacement branch.",
+      "notes": {
+        "04DBE0": "Publish the delta before checking health.",
+        "04DBE8": "Zero result vetoes both signs.",
+        "04DBF4": "Bit three blocks an upward movement. The main entry has already excluded bit two."
+      }
+    },
+    {
+      "at": "04DBFB",
+      "m": 16,
+      "x": 8,
+      "count": 15,
+      "role": "Nonnegative gate and shared 24-bit addition.",
+      "notes": {
+        "04DBFE": "Bit two blocks nonnegative movements at the alternative entry.",
+        "04DC07": "Add to the low 16 bits of the 16.8 position.",
+        "04DC11": "BIT preserves the carry and takes N from the delta sign byte.",
+        "04DC16": "Produce $FF as sign extension for negative increments.",
+        "04DC17": "Include carry out of the fraction and low integer byte.",
+        "04DC1D": "Restore widths and caller flags."
+      }
+    },
+    {
+      "at": "04DC1E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Successful return.",
+      "notes": {
+        "04DC1E": "C clear, indexes and D/DBR unchanged. B:A scratch."
+      }
+    },
+    {
+      "at": "04DC20",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Other refusals.",
+      "notes": {
+        "04DC20": "Health and action exits reach PLP with M8. Contact exits arrive with M16."
+      }
+    },
+    {
+      "at": "04DC21",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Refused return.",
+      "notes": {
+        "04DC21": "C set with no player position write."
+      }
+    },
+    {
+      "at": "04DC23",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Existing shared gate used for both axes.",
+      "notes": {
+        "04DC26": "Ignore HP bit seven.",
+        "04DC2D": "Reject $10, $12, $4A and $4C by early equality.",
+        "04DC3D": "Reject $2C by returning its Z directly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 2,
+      "meaning": "Bits two and three mark vertical contacts.",
+      "refs": [
+        "04DBC9",
+        "04DBCC",
+        "04DBF1",
+        "04DBFB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed displacement scratch.",
+      "refs": [
+        "04DBE0",
+        "04DBEC",
+        "04DC07",
+        "04DC11"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven health bits.",
+      "refs": [
+        "04DC23",
+        "04DC26"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action exclusion set.",
+      "refs": [
+        "04DC2A",
+        "04DC2D",
+        "04DC31",
+        "04DC35",
+        "04DC39",
+        "04DC3D"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y position. Vertical velocity remains unchanged.",
+      "refs": [
+        "04DC03",
+        "04DC0A",
+        "04DC17",
+        "04DC1A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A72E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A759",
+      "use": "08A721",
+      "meaning": "Anchored action."
+    },
+    {
+      "at": "08A75A",
+      "width": 3,
+      "target": "04DBC6",
+      "use": "08A759",
+      "meaning": "Pull."
+    },
+    {
+      "at": "08A75E",
+      "width": 3,
+      "target": "04CB31",
+      "use": "08A75D",
+      "meaning": "Contact."
+    },
+    {
+      "at": "08A725",
+      "width": 3,
+      "target": "02D636",
+      "use": "08A724",
+      "meaning": "Submission."
+    },
+    {
+      "at": "08A729",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08A728",
+      "meaning": "Tick."
+    },
+    {
+      "at": "04DBE6",
+      "width": 2,
+      "bank": "04",
+      "target": "04DC23",
+      "use": "04DBE5",
+      "meaning": "HP and action gate."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise both terrain bits separately, low-seven-bit zero HP and all five actions. Verify 24-bit underflow, preserved P except C and unchanged velocity. Start the anchored action with the previous visibility byte zero. Exercise both signs of the separate negating entry in isolation.",
+    "GravityBeetleFieldControl.CanPull matches the native gates for byte inputs. GravityBeetleProjectile.Pull runs after player motion and maps wall states, mounting and ground arm firing to four nonzero actions. Its local mapping never emits $4C. Check which managed states must represent that action and whether another guard excludes them. GodMode, NoClip and Dying are additional host conditions."
+  ]
+}

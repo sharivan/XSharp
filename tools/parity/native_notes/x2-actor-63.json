@@ -10,7 +10,15 @@
     "XSharp.Bosses.X2/Module.cs",
     "XSharp.Enemies.X2/Roster.cs",
     "docs/parity/native-code/x2/x2-service-08c690.md",
-    "docs/parity/native-code/x2/x2-service-08d865.md"
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-actor-61.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/parity/native-code/x2/x2-actor-53.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "tools/parity/test_x2_boss_exceptions.py"
   ],
   "blocks": [
     {
@@ -781,7 +789,7 @@
       "role": "Wait on the global flag.",
       "notes": {
         "02D089": "Wait while $1F3F bit 7 is set.",
-        "02D08D": "Advance to step 6."
+        "02D08D": "Admit offset six after observing a clear sign. It runs on the next visit."
       },
       "count": 5
     },
@@ -791,6 +799,7 @@
       "x": 8,
       "role": "Begin the falling sequence.",
       "notes": {
+        "02D090": "Request $02/$05 at the current origin before the four $37 requests. The test sees this on t68 after a controlled dialogue close.",
         "02D094": "Clear absolute $0000.",
         "02D099": "Make three requests with Y equal to $30.",
         "02D0AB": "Set +$11 to $39.",
@@ -2061,11 +2070,15 @@
     }
   ],
   "gaps": [
+    "Clock origin. Load both stage-$0A map layers, run $03:D114 and exercise the allocations. With otherwise vacant enemy slots the $61 body occupies $0D18, the controller $0ED8 and the linked follower $0F18. Seed the final gun-count change from one to zero at body X=2824. $03:D2FC executes edits 4, 5 and 6 before the $63 handoff. Earlier gun destruction and approach timing are excluded. With X=2816 and Y=343, a centered buster against one HP at t0 gives $80 and mode six. Offset +78 misses. HP 24 gives $97 and timer 59. The hit still submits source $11:B98E.",
+    "The first freeze starts at t1 and clears $1EAA. t61 releases, sets $1EAA=$0A and requests dialogue $3A. Supply the last close visit at $02:E642 after t66 to control the reader delay. If no small slot is free, a prior clear sign at $1F3F permits immediate progress and a prior set sign keeps the wait. t67 sees the close. t68 requests $02/$05 at $08:E0F0, then $37/$B0 three times and $37/$B1 once via $2A:D034. It selects pose eight, resolves terrain, advances and submits $11:B9D0. These early debris requests are separate from the later common burst.",
+    "The follower consumes $7F:CD96=$0A in the later slot on t68. At t101 the controller is at Y=417. t102 hits the floor at Y=419 and writes $0A to $7F:CD9C. In the ordered peer probe the earlier owner remains mode two at Y=352 until t103, then changes to four and Y=360. t142 enters mode eight. Its first visit initializes another offset. The common machine begins on t144 and registers the palette task at R=205. $09CC=t gives the first common burst at t206 and the independent $09/$80 opportunity at t208.",
+    "The body-only clock supplies the measured shared-task statuses on the next actor visit. Status five reaches the controller at t694. Final palette restoration is t725. Status $FF is read at t726 and +$33 becomes negative at t786. Victory t787 increments $1F36 and writes two at $1FAE. Grounded player t788 selects $1A/$00 and t789 runs $08:B0C2 to $1A/$04. Elapsed dialogue time, camera and the chosen height can shift these values. Queue captures use fixed device reads. No live gameplay or playable XSharp parity is claimed.",
     "The $61 association comes from dispatch and initialization. No independent character name or playable XSharp parity was established from the reviewed module and roster.",
-    "$00:DAE5 scans words in $0D18 through $10D7 in $40-byte steps, returning M8 and X16. Neither $03:D21C nor $02:CCF9 checks success. The projectile request checks Z and uses a separate $1318 through $1517 pool. Free slots and same-update scheduling remain unobserved.",
+    "$00:DAE5 scans words in $0D18 through $10D7 in $40-byte steps, returning M8 and X16. Neither $03:D21C nor $02:CCF9 checks success. The projectile request checks Z and uses a separate $1318 through $1517 pool. Other initial pool pressures remain open.",
     "Uninterrupted setup step 4 increments health on call 60, reaches 32 on call 122 and advances on call 124. Upward motion integrates immediately while downward motion waits one call. These counts assume actor updates, independent of displayed frames.",
     "In phase 4, $02:CF0E could set action $0A on a late interrupt. Only five action words precede code at $02:CF7F. No late producer or execution of another entry was established. The row loop relies on valid aligned coordinates.",
-    "Follower phase 4 entry, cleanup order, intermediate shared completion steps and subsequent projectile behavior remain unresolved."
+    "Follower phase four entry, cleanup order beyond the measured handoff and subsequent projectile behavior remain unresolved."
   ],
-  "summary": "No $63 appears among 550 X2 type 3 placements. Stage $0A event index 69 (decimal) places $61 subtype 0 at ($0A40,$0170). The catalog and boss documentation associate that entry with Serges Tank. Its setup at $03:D218 requests $63 subtype 0, which in turn requests a same-ID subtype 2 follower holding a word back-pointer. The controller waits for a signal, fills health, coordinates four heights with component flags, gains contact and weapon checks after the outer phase changes, then handles a delayed defeat. This static creation path does not establish successful allocation or gameplay timing."
+  "summary": "No $63 appears among 550 X2 type 3 placements. Stage $0A event index 69 (decimal) places $61 subtype 0 at ($0A40,$0170). The catalog and boss documentation associate that entry with Serges Tank. Its setup at $03:D218 requests $63 subtype 0, which in turn requests a same-ID subtype 2 follower holding a word back-pointer. The controller waits for a signal, fills health, coordinates four heights with component flags, gains contact and weapon checks after the outer phase changes, then handles a delayed defeat. The controlled allocation test joins the receiver at $02:CF35, file $014F35, to the defeat callback at $02:D045, file $015045. Both use D at the controller, DBR=$06, M8 X8 and decimal clear. Dialogue, debris, fall and landing precede the common task."
 }

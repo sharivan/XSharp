@@ -1,0 +1,561 @@
+{
+  "id": "x3-shared-13d299",
+  "game": "X3",
+  "title": "Press Disposer changes the main screen after the flash countdown and before checking cargo",
+  "summary": "$13:D299 (headerless file offset $09D299). Active core $5A uses D at its enemy record and DBR=$06, M8/X8 with binary arithmetic. The flash tick precedes the main layer decision. A surviving hit clears bit 1 now, the next 59 core visits toggle it and the 60th forces it on. The same update path chooses a warning, requests cancellation or waits for the flood projectile. Timers below count scheduled visits, independent of rendering.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-5a.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1b.md",
+    "docs/parity/native-code/x3/x3-shared-13cfe6.md",
+    "XSharp.Bosses.X3/PressDisposer.cs",
+    "XSharp.Bosses.X3/PressDisposerShot.cs",
+    "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
+    "XSharp.Tests/PressDisposerTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C7D5",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Order of one active core update.",
+      "notes": {
+        "13C7D9": "Decrement +$37 here if nonzero, before the layer test.",
+        "13C7DD": "Read the post-decrement count.",
+        "13C7E2": "Dispatch using the even byte offset. Submission and contacts follow the state work.",
+        "13C7F1": "Negative selects defeat. Other nonzero results branch to the new flash after this state update."
+      }
+    },
+    {
+      "at": "13C84B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Surviving hit.",
+      "notes": {
+        "13C853": "Set or restart 60 visits.",
+        "13C857": "Install temporary receiver 1.",
+        "13C85B": "Clear bit 1 immediately. There is no simultaneous write to $00C2.",
+        "13C860": "Clear palette bits 1..3 independently."
+      }
+    },
+    {
+      "at": "02DF64",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "No previous flash.",
+      "notes": {
+        "02DF64": "Reapply the saved attribute bits if the counter is zero."
+      }
+    },
+    {
+      "at": "02DF6D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Active flash maintenance.",
+      "notes": {
+        "02DF71": "Use bit 1 of the global counter for palette flicker.",
+        "02DF7C": "Decrement locally on every visit regardless of that bit.",
+        "02DF87": "On expiry restore the saved receiver before the layer flag is computed."
+      }
+    },
+    {
+      "at": "13D299",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Toggle only while the countdown survives.",
+      "notes": {
+        "13D29B": "When the prior count was one take the force-on branch immediately.",
+        "13D2A0": "Toggle only main bit 1. N/Z describe the entire resulting byte.",
+        "13D2A5": "A low holds the new value. Both paths preserve B, X, Y, D, DBR, C, V and widths."
+      }
+    },
+    {
+      "at": "13D2A6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No flash left.",
+      "notes": {
+        "13D2A8": "A low=2. TSB reports Z from the previous masked value and leaves N clear from LDA."
+      }
+    },
+    {
+      "at": "13C86F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Idle state warning test.",
+      "notes": {
+        "13C86F": "A nonzero result is already accompanied by request 4.",
+        "13C87A": "Install 48 for the newly selected warning. No decrement on this visit."
+      }
+    },
+    {
+      "at": "13C87D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Normal idle path.",
+      "notes": {
+        "13C881": "Any outstanding request freezes +$39.",
+        "13C887": "Flooded idle requests a different child.",
+        "13C889": "The first active idle pass inherits two from the HP sequence.",
+        "13C88F": "Request 2 when the timer reaches zero."
+      }
+    },
+    {
+      "at": "13C898",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Flooded idle.",
+      "notes": {
+        "13C898": "Use request 1 on expiry. Both timer paths reset to 60."
+      }
+    },
+    {
+      "at": "13CEC4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Priorities for starting a warning.",
+      "notes": {
+        "13CEC8": "A completed flood blocks this decision.",
+        "13CED0": "Requests 5 or 6 are already cancellations.",
+        "13CEDE": "Request 3 sets the broken latch and forces cancellation 6 before any warning."
+      }
+    },
+    {
+      "at": "13CEE4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Below the X threshold.",
+      "notes": {
+        "13CEE8": "A prior broken latch bypasses the position tests.",
+        "13CEEF": "Compare absolute player X to 5840. BPL tests the wrapped subtraction sign. Room-local 208 branches to Y.",
+        "13CEF6": "Only the lower X case loads the saved cargo address. There is no local activity test.",
+        "13CF00": "Cargo X threshold 5824, local 192. The boundary fixtures avoid signed overflow."
+      }
+    },
+    {
+      "at": "13CF07",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "X at or beyond the threshold.",
+      "notes": {
+        "13CF0A": "Compare absolute player Y to 1664, local 128. The lower Y branch never reads cargo."
+      }
+    },
+    {
+      "at": "13CF11",
+      "m": 16,
+      "x": 8,
+      "count": 17,
+      "role": "Positive position or broken-latch route.",
+      "notes": {
+        "13CF17": "Request 1 becomes 6.",
+        "13CF29": "Request 2 becomes 5.",
+        "13CF33": "Commit warning request 4 and return A low=1."
+      }
+    },
+    {
+      "at": "13CF3A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Tether cancellation.",
+      "notes": {
+        "13CF3A": "Store 6 and return false through the common path."
+      }
+    },
+    {
+      "at": "13CF42",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Nozzle cancellation and shared rejection.",
+      "notes": {
+        "13CF44": "Store 5.",
+        "13CF48": "Entry may still have a 16-bit accumulator on a failed position test. Both widths decode SEP identically.",
+        "13CF4A": "Return A low=0, Z set."
+      }
+    },
+    {
+      "at": "13C909",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "End of descent.",
+      "notes": {
+        "13C909": "A completed flood or an intact nozzle chooses the ordinary 120-count hold.",
+        "13C913": "Only a broken nozzle with no completion byte attempts the projectile."
+      }
+    },
+    {
+      "at": "13C922",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Enter the wait unconditionally.",
+      "notes": {
+        "13C922": "Try to create family $1B, subtype 4.",
+        "13C925": "The LDY width hazard of the introduction is absent here. These instructions only depend on accumulator width.",
+        "13C927": "Select phase $0A even with an exhausted pool and 16-bit indices."
+      }
+    },
+    {
+      "at": "13CE11",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Projectile search.",
+      "notes": {
+        "13CE11": "Eight 64-byte records starting at $1318.",
+        "13CE15": "The exhausted branch skips the local width reset with X=$1518."
+      }
+    },
+    {
+      "at": "13CE17",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Successful projectile request.",
+      "notes": {
+        "13CE31": "Attributes derive from the saved core value plus two, with bits 4 and 5 set.",
+        "13CE36": "Parameter 4 selects flood.",
+        "13CE3E": "Place at absolute (5813,1684) or local (181,148).",
+        "13CE48": "Publish the owner pointer.",
+        "13CE4D": "M8/X8 on success. The subsequent contact and submission path returns the tested full-pool case to byte indices as well."
+      }
+    },
+    {
+      "at": "13C967",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Poll the completion byte.",
+      "notes": {
+        "13C96B": "No countdown or allocation retry in the unacknowledged branch.",
+        "13C96F": "After acknowledgement set 50, patch the conveyor and enter the ordinary hold."
+      }
+    },
+    {
+      "at": "08D1FD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Projectile pour phase.",
+      "notes": {
+        "08D1FD": "Visit the vertical scroll helper before each decrement.",
+        "08D206": "96 decrements include the last visit.",
+        "08D212": "Phase 4 waits for the final animation marker."
+      }
+    },
+    {
+      "at": "08D42C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Flood surface.",
+      "notes": {
+        "08D432": "Start at $0138. BPL holds the value at $0150 in the measured range.",
+        "08D43C": "Mirror each of the first 24 increments into BG3 vertical scroll."
+      }
+    },
+    {
+      "at": "08D215",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Acknowledgement.",
+      "notes": {
+        "08D217": "Wait for bit seven of the animation marker.",
+        "08D21B": "The owner can proceed on its next scheduled visit.",
+        "08D22C": "Reposition to (camera X+128, camera Y+184).",
+        "08D244": "Select stationary state 6."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Core",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flash counter set to 60 on hit and decremented before layer selection.",
+      "refs": [
+        "13C853",
+        "02DF7C",
+        "13D299"
+      ]
+    },
+    {
+      "base": "Core",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Temporary receiver. Restored from $1F57.",
+      "refs": [
+        "13C857",
+        "02DF87"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main screen bit 1, toggled from its own prior value.",
+      "refs": [
+        "13C85B",
+        "13D2A2",
+        "13D2A8"
+      ]
+    },
+    {
+      "base": "Core",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even state byte. $02 warns, $06 holds and $0A waits for the projectile.",
+      "refs": [
+        "13C7E0",
+        "13C876",
+        "13C927",
+        "13C978"
+      ]
+    },
+    {
+      "base": "Core",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Idle timer or phase duration.",
+      "refs": [
+        "13C87A",
+        "13C889",
+        "13C895",
+        "13C96F"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Shared request. Nonzero freezes normal idle time.",
+      "refs": [
+        "13C87D",
+        "13CECA",
+        "13CF33",
+        "13CF3C",
+        "13CF44"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD92",
+      "size": 2,
+      "meaning": "Offset to cargo whose integer X is at +5.",
+      "refs": [
+        "13CEF6",
+        "13CEFB"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD96",
+      "size": 1,
+      "meaning": "Latched nozzle destruction.",
+      "refs": [
+        "13CEDE",
+        "13CEE4",
+        "13C90F"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD97",
+      "size": 1,
+      "meaning": "Acknowledgement set by the flood projectile.",
+      "refs": [
+        "13C909",
+        "13C967",
+        "08D21B"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "96-visit pour timer.",
+      "refs": [
+        "08D206"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD9A",
+      "size": 2,
+      "meaning": "Rising water scroll, mirrored to $00BF.",
+      "refs": [
+        "08D42E",
+        "08D438",
+        "08D43C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C863",
+      "width": 2,
+      "bank": "13",
+      "target": "13C86F",
+      "use": "13C7E2",
+      "meaning": "Idle."
+    },
+    {
+      "at": "13C865",
+      "width": 2,
+      "bank": "13",
+      "target": "13C8A7",
+      "use": "13C7E2",
+      "meaning": "Warning."
+    },
+    {
+      "at": "13C867",
+      "width": 2,
+      "bank": "13",
+      "target": "13C8DC",
+      "use": "13C7E2",
+      "meaning": "Descending."
+    },
+    {
+      "at": "13C869",
+      "width": 2,
+      "bank": "13",
+      "target": "13C92A",
+      "use": "13C7E2",
+      "meaning": "Hold."
+    },
+    {
+      "at": "13C86B",
+      "width": 2,
+      "bank": "13",
+      "target": "13C937",
+      "use": "13C7E2",
+      "meaning": "Rising."
+    },
+    {
+      "at": "13C86D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C967",
+      "use": "13C7E2",
+      "meaning": "Flood wait."
+    },
+    {
+      "at": "13C7DA",
+      "width": 3,
+      "target": "02DF64",
+      "use": "13C7D9",
+      "meaning": "Tick flash."
+    },
+    {
+      "at": "13C7DE",
+      "width": 2,
+      "bank": "13",
+      "target": "13D299",
+      "use": "13C7DD",
+      "meaning": "Set layer."
+    },
+    {
+      "at": "13C7E6",
+      "width": 3,
+      "target": "02D636",
+      "use": "13C7E5",
+      "meaning": "Submit core."
+    },
+    {
+      "at": "13C7EA",
+      "width": 3,
+      "target": "04CB31",
+      "use": "13C7E9",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "13C7EE",
+      "width": 3,
+      "target": "04CB74",
+      "use": "13C7ED",
+      "meaning": "Attack contact."
+    },
+    {
+      "at": "13C84E",
+      "width": 3,
+      "target": "018000",
+      "use": "13C84D",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "13C870",
+      "width": 2,
+      "bank": "13",
+      "target": "13CEC4",
+      "use": "13C86F",
+      "meaning": "Request decision."
+    },
+    {
+      "at": "13C923",
+      "width": 2,
+      "bank": "13",
+      "target": "13CE11",
+      "use": "13C922",
+      "meaning": "Create the projectile."
+    },
+    {
+      "at": "13CE12",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "13CE11",
+      "meaning": "Projectile allocation."
+    },
+    {
+      "at": "13C974",
+      "width": 2,
+      "bank": "13",
+      "target": "13CF6B",
+      "use": "13C973",
+      "meaning": "Conveyor patch."
+    },
+    {
+      "at": "08D1FE",
+      "width": 2,
+      "bank": "08",
+      "target": "08D42C",
+      "use": "08D1FD",
+      "meaning": "Scroll helper."
+    },
+    {
+      "at": "08D203",
+      "width": 3,
+      "target": "01802B",
+      "use": "08D202",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "08D20D",
+      "width": 3,
+      "target": "04B967",
+      "use": "08D20C",
+      "meaning": "Finish animation."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks13_3f.py runs two setup visits and 94 fill visits, intercepting the CPU command at $00:84BC. press_waiting_cases then schedules only the core, with synthetic cargo and player coordinates. At (208,127,192) it stays idle with timer 1. At (207,127,192) and (208,128,100) it warns for 48. At (207,128,191) it remains idle. PressDisposerControl.Advance admits the first tuple via the independent cargo OR, decrements its timer during pending work and can issue a warning directly on request 3. Measure reachable child order separately.",
+    "A new hit always starts with bit 1 clear. PressDisposer.BackgroundVisible uses global frame parity while invincible. Compare hits on both frame parities. Neither final rendering nor contact onset is verified.",
+    "For a staged last descent visit and an available projectile, dispatch $00:DC59 before the core. Projectile visits 34, 130 and 163 start pouring, enter finish wait and publish completion. Visits 35..58 increment scroll. The core accepts the signal on visit 163. PressDisposerShot uses the same 96 and 24 thresholds. No other children or interrupts were scheduled.",
+    "With eight occupied projectile headers the same impact enters wait and stays there for 164 further isolated core updates after a vacancy returns. Injecting completion then releases it. PressDisposer.OnThink calls FinishFlood on failed creation. Pool occupancy and recovery by other actors in a live stage remain unverified."
+  ]
+}

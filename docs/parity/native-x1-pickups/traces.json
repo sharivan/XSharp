@@ -1,0 +1,3414 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "inputs": {
+    "XSharp/Engine/Entities/Items/Item.cs": "0cbbbd7e8dd17c4273f902903813ede4ed3baa7e16703b05d40b7c8a5fa43169",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs": "02be878dbd9cfa181eceed19a970ac36577e753dad80f812b261d62caed9d279",
+    "XSharp/Engine/Games/GameManager.cs": "7165c9b564ed8d99ec9ed798fea5e8c6afb198024bf4cf3f35a2bd424c166b67",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs": "aafecda2bc938a732fc6cfa9e70c261a07e5309ae4c0ddc5a4f78e752e7a2b2b",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_x1_pickups.py": "7778fa1260c5edfbf09a1427750fbbda2b0d2ec6382342ec02d3786c5a95b032",
+    "tools/parity/test_x1_bank81_effects.py": "ad6adfa177c04a9190e6dfdcf905eae8d658beff35cebd9116fe4927516bf8a9"
+  },
+  "placements": [
+    {
+      "stage": 0,
+      "selector": 2,
+      "parameter": 128,
+      "x": 2832,
+      "y": 632,
+      "visits": [
+        {
+          "x": 724992,
+          "y": 161792,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 161792,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 161847,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 161902,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162012,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162177,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162141,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162160,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162160,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 724992,
+          "y": 162160,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 0,
+      "selector": 2,
+      "parameter": 130,
+      "x": 2896,
+      "y": 632,
+      "visits": [
+        {
+          "x": 741376,
+          "y": 161792,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 161792,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 161847,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 161902,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162012,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162177,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162397,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162672,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162746,
+          "vx": 0,
+          "vy": 330,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162619,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162619,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 741376,
+          "y": 162619,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 1,
+      "selector": 2,
+      "parameter": 128,
+      "x": 4808,
+      "y": 345,
+      "visits": [
+        {
+          "x": 1230848,
+          "y": 88320,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88320,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88375,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88430,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88540,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88449,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88413,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88413,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1230848,
+          "y": 88413,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 1,
+      "selector": 11,
+      "parameter": 128,
+      "x": 6344,
+      "y": 1204,
+      "visits": [
+        {
+          "x": 1624064,
+          "y": 308224,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 308224,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 308279,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 309102,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 309212,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 309212,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1624064,
+          "y": 309212,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "selector": 11,
+      "parameter": 8,
+      "x": 1647,
+      "y": 890,
+      "visits": [
+        {
+          "x": 421632,
+          "y": 227840,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227840,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227895,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227182,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227292,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227292,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 421632,
+          "y": 227292,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "selector": 2,
+      "parameter": 128,
+      "x": 6128,
+      "y": 313,
+      "visits": [
+        {
+          "x": 1568768,
+          "y": 80128,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80128,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80183,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80238,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80348,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80257,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80221,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80221,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1568768,
+          "y": 80221,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "selector": 11,
+      "parameter": 2,
+      "x": 1226,
+      "y": 2359,
+      "visits": [
+        {
+          "x": 313856,
+          "y": 603904,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 603904,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 603959,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 604014,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 604124,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 604124,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 313856,
+          "y": 604124,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "selector": 5,
+      "parameter": 32,
+      "x": 2580,
+      "y": 880,
+      "visits": [
+        {
+          "x": 660480,
+          "y": 225280,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225280,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225335,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225390,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225500,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225665,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 225885,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 226160,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 226490,
+          "vx": 0,
+          "vy": 330,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 226875,
+          "vx": 0,
+          "vy": 385,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 227315,
+          "vx": 0,
+          "vy": 440,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 227298,
+          "vx": 0,
+          "vy": 495,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 227080,
+          "vx": 0,
+          "vy": 550,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 227080,
+          "vx": 0,
+          "vy": 550,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 660480,
+          "y": 227080,
+          "vx": 0,
+          "vy": 550,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "selector": 2,
+      "parameter": 128,
+      "x": 3607,
+      "y": 810,
+      "visits": [
+        {
+          "x": 923392,
+          "y": 207360,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207360,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207415,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207214,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 923392,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "selector": 2,
+      "parameter": 128,
+      "x": 3657,
+      "y": 810,
+      "visits": [
+        {
+          "x": 936192,
+          "y": 207360,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207360,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207415,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207214,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 936192,
+          "y": 207324,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "selector": 2,
+      "parameter": 128,
+      "x": 4810,
+      "y": 2410,
+      "visits": [
+        {
+          "x": 1231360,
+          "y": 616960,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 616960,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 617015,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 616814,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 616924,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 616924,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1231360,
+          "y": 616924,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "selector": 2,
+      "parameter": 128,
+      "x": 2160,
+      "y": 665,
+      "visits": [
+        {
+          "x": 552960,
+          "y": 170240,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170240,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170295,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170350,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170460,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170369,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170333,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170333,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 552960,
+          "y": 170333,
+          "vx": 0,
+          "vy": 220,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "selector": 5,
+      "parameter": 128,
+      "x": 2874,
+      "y": 630,
+      "visits": [
+        {
+          "x": 735744,
+          "y": 161280,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161280,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161335,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161390,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161500,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161665,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161629,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161648,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161648,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 735744,
+          "y": 161648,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "selector": 2,
+      "parameter": 128,
+      "x": 3470,
+      "y": 636,
+      "visits": [
+        {
+          "x": 888320,
+          "y": 162816,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162816,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162871,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162158,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162268,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162268,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 888320,
+          "y": 162268,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "selector": 11,
+      "parameter": 16,
+      "x": 4024,
+      "y": 983,
+      "visits": [
+        {
+          "x": 1030144,
+          "y": 251648,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 251648,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 251703,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 251758,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 251868,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 252033,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 252253,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 252272,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 252272,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1030144,
+          "y": 252272,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 11,
+      "parameter": 4,
+      "x": 32,
+      "y": 1392,
+      "visits": [
+        {
+          "x": 8192,
+          "y": 356352,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356352,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356407,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356462,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356572,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356737,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 356957,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 357232,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 358330,
+          "vx": 0,
+          "vy": 330,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 358203,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 358203,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 8192,
+          "y": 358203,
+          "vx": 0,
+          "vy": 385,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 2,
+      "parameter": 128,
+      "x": 888,
+      "y": 1144,
+      "visits": [
+        {
+          "x": 227328,
+          "y": 292864,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 292864,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 292919,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 292974,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293084,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293249,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293213,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293232,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293232,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227328,
+          "y": 293232,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 2,
+      "parameter": 128,
+      "x": 887,
+      "y": 1383,
+      "visits": [
+        {
+          "x": 227072,
+          "y": 354048,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354048,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354103,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354158,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354268,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354433,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354653,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 354928,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 355258,
+          "vx": 0,
+          "vy": 330,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 355643,
+          "vx": 0,
+          "vy": 385,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 356083,
+          "vx": 0,
+          "vy": 440,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 356578,
+          "vx": 0,
+          "vy": 495,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 357128,
+          "vx": 0,
+          "vy": 550,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 357733,
+          "vx": 0,
+          "vy": 605,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 358393,
+          "vx": 0,
+          "vy": 660,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 358852,
+          "vx": 0,
+          "vy": 715,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 358854,
+          "vx": 0,
+          "vy": 770,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 358854,
+          "vx": 0,
+          "vy": 770,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 358854,
+          "vx": 0,
+          "vy": 770,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 2,
+      "parameter": 128,
+      "x": 887,
+      "y": 1645,
+      "visits": [
+        {
+          "x": 227072,
+          "y": 421120,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421120,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421175,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421230,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421340,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421505,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 421725,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 422000,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 422330,
+          "vx": 0,
+          "vy": 330,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 422715,
+          "vx": 0,
+          "vy": 385,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 423155,
+          "vx": 0,
+          "vy": 440,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 423650,
+          "vx": 0,
+          "vy": 495,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 424200,
+          "vx": 0,
+          "vy": 550,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 424293,
+          "vx": 0,
+          "vy": 605,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 424441,
+          "vx": 0,
+          "vy": 660,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 424441,
+          "vx": 0,
+          "vy": 660,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 227072,
+          "y": 424441,
+          "vx": 0,
+          "vy": 660,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 5,
+      "parameter": 16,
+      "x": 1872,
+      "y": 648,
+      "visits": [
+        {
+          "x": 479232,
+          "y": 165888,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165888,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165943,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165742,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165852,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165852,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 479232,
+          "y": 165852,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "selector": 2,
+      "parameter": 128,
+      "x": 6384,
+      "y": 359,
+      "visits": [
+        {
+          "x": 1634304,
+          "y": 91904,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 91904,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 91959,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92014,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92124,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92289,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92509,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92528,
+          "vx": 0,
+          "vy": 275,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92602,
+          "vx": 0,
+          "vy": 330,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92602,
+          "vx": 0,
+          "vy": 330,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1634304,
+          "y": 92602,
+          "vx": 0,
+          "vy": 330,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "selector": 5,
+      "parameter": 64,
+      "x": 1072,
+      "y": 920,
+      "visits": [
+        {
+          "x": 274432,
+          "y": 235520,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235520,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235575,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235374,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235484,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235484,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 274432,
+          "y": 235484,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "selector": 11,
+      "parameter": 64,
+      "x": 5590,
+      "y": 828,
+      "visits": [
+        {
+          "x": 1431040,
+          "y": 211968,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 211968,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 212023,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 210798,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 210908,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 210908,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1431040,
+          "y": 210908,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "selector": 11,
+      "parameter": 32,
+      "x": 1618,
+      "y": 874,
+      "visits": [
+        {
+          "x": 414208,
+          "y": 223744,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223744,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223799,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223086,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223196,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223196,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 414208,
+          "y": 223196,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "selector": 11,
+      "parameter": 1,
+      "x": 5260,
+      "y": 692,
+      "visits": [
+        {
+          "x": 1346560,
+          "y": 177152,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 177152,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 177207,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 178030,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 178140,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 178140,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 1346560,
+          "y": 178140,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "selector": 2,
+      "parameter": 128,
+      "x": 724,
+      "y": 316,
+      "visits": [
+        {
+          "x": 185344,
+          "y": 80896,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80896,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80951,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80238,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80348,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80348,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 185344,
+          "y": 80348,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "selector": 2,
+      "parameter": 128,
+      "x": 1168,
+      "y": 616,
+      "visits": [
+        {
+          "x": 299008,
+          "y": 157696,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 157696,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 157751,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 157806,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 157916,
+          "vx": 0,
+          "vy": 110,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 158081,
+          "vx": 0,
+          "vy": 165,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 158045,
+          "vx": 0,
+          "vy": 220,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 158064,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 158064,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 299008,
+          "y": 158064,
+          "vx": 0,
+          "vy": 275,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "selector": 2,
+      "parameter": 128,
+      "x": 2235,
+      "y": 828,
+      "visits": [
+        {
+          "x": 572160,
+          "y": 211968,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 211968,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 212023,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 211310,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 211420,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 211420,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 572160,
+          "y": 211420,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "selector": 2,
+      "parameter": 128,
+      "x": 3107,
+      "y": 572,
+      "visits": [
+        {
+          "x": 795392,
+          "y": 146432,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 0,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146432,
+          "vx": 0,
+          "vy": 0,
+          "phase": 0,
+          "step": 1,
+          "visible": 0,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146487,
+          "vx": 0,
+          "vy": 0,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 0,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146286,
+          "vx": 0,
+          "vy": 55,
+          "phase": 2,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146396,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 0,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146396,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        },
+        {
+          "x": 795392,
+          "y": 146396,
+          "vx": 0,
+          "vy": 110,
+          "phase": 4,
+          "step": 1,
+          "visible": 1,
+          "floor": 1,
+          "collected": 0
+        }
+      ]
+    }
+  ],
+  "claim": {
+    "before": {
+      "state": [
+        2,
+        4,
+        1
+      ],
+      "mask": 0,
+      "link": 0,
+      "subTanks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "locks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "contact": {
+      "state": [
+        2,
+        6,
+        0
+      ],
+      "mask": 0,
+      "link": 6,
+      "subTanks": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "locks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "following": {
+      "same": {
+        "state": [
+          2,
+          6,
+          2
+        ],
+        "mask": 32,
+        "link": 6,
+        "subTanks": [
+          128,
+          0,
+          0,
+          0
+        ],
+        "locks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "move": {
+        "state": [
+          2,
+          6,
+          2
+        ],
+        "mask": 32,
+        "link": 6,
+        "subTanks": [
+          128,
+          0,
+          0,
+          0
+        ],
+        "locks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "zeroHp": {
+        "state": [
+          4,
+          6,
+          0
+        ],
+        "mask": 0,
+        "link": 6,
+        "subTanks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "locks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "full": {
+        "state": [
+          4,
+          6,
+          0
+        ],
+        "mask": 0,
+        "link": 6,
+        "subTanks": [
+          129,
+          130,
+          131,
+          132
+        ],
+        "locks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outside": {
+        "state": [
+          0,
+          0,
+          0
+        ],
+        "mask": 0,
+        "link": 6,
+        "subTanks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "locks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "managed": {
+    "before": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "contact": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "repeated": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "comparison": {
+    "nativeMaskAtContact": false,
+    "nativeMaskNextVisit": true,
+    "managedOwnedAtContact": true
+  }
+}

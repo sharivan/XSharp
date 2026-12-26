@@ -1,0 +1,532 @@
+{
+  "id": "x1-shared-809e36",
+  "game": "X1",
+  "title": "Checkpoint loader, paired task gates and stage resource publication",
+  "summary": "X1 USA v1.0, $80:9E36 at headerless file offset $001E36. The stage-five background condition has three exits to the same loader, after skipping the second pass for other stages, skipping for selector zero, or resuming after that pass. This joins $80:9DE6 (file $001DE6) to $80:9E62 (file $001E62) and the event index tail. The foreground and background camera activity bytes increment only after two ordered wait loops and the final palette service.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-shared-80bad7.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-service-80b42c.md",
+    "docs/parity/native-code/x1/x1-service-80b4f3.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/IO/JsonLevelLoader.cs",
+    "tools/parity/test_x1_bank80_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "809DB4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stage task. D zero, DBR $86, M8/X8, binary arithmetic. Setup from x1-checkpoint-loader and x1-life-cycle.",
+      "notes": {
+        "809DB9": "Resolve stage and point through two directory levels.",
+        "809DBF": "Object group.",
+        "809DC5": "Tile group.",
+        "809DCB": "Palette group.",
+        "809DDD": "Set player health byte $A0.",
+        "809DE0": "Clear both bytes of active boss D."
+      }
+    },
+    {
+      "at": "809DE6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "First reset and requests.",
+      "notes": {
+        "809DE6": "Clear $7F:8000..83FF, stopping before $8400.",
+        "809DEB": "Common palette program $12.",
+        "809DF7": "Stage program $60 plus twice stage.",
+        "809DFE": "Branch displacement zero. Both outcomes enter $9E00.",
+        "809E00": "Stage layout setup in x1-shared-80bad7.",
+        "809E05": "Initialize VRAM using selector zero.",
+        "809E08": "Suspend for one scheduler count."
+      }
+    },
+    {
+      "at": "80B12D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared reset.",
+      "notes": {
+        "80B130": "Word index begins at $03FE.",
+        "80B136": "Write zero words in descending order.",
+        "80B13C": "512 iterations including offset zero.",
+        "80B13E": "Restore caller P. X reaches $FFFE before restoring the index width."
+      }
+    },
+    {
+      "at": "80B13F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Byte-mode return to the reviewed caller.",
+      "notes": {
+        "80B13F": "X = $FE and low A = zero. Status, Y, D and DBR preserved."
+      }
+    },
+    {
+      "at": "809E0B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Background exception from x1-checkpoint-loader.",
+      "notes": {
+        "809E0B": "Install selected camera values and scroll program.",
+        "809E0E": "First foreground pass.",
+        "809E11": "First background pass.",
+        "809E14": "Suspend before consulting live selectors.",
+        "809E1C": "Other stages go directly to $9E36.",
+        "809E21": "Stage five also skips the repeat for object group zero.",
+        "809E2B": "Add 256 to current background X only.",
+        "809E30": "Repeat background pass.",
+        "809E33": "Additional suspension."
+      }
+    },
+    {
+      "at": "809E36",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Three-way join and two independent serial waits.",
+      "notes": {
+        "809E3A": "Displaced palette call X $10, Y zero.",
+        "809E42": "Displaced palette call X $30, Y $40.",
+        "809E48": "Submit the transfer list at byte offset zero in x1-shared-80b301. Its own waits are separate.",
+        "809E4F": "Displaced palette call X $20, Y $1C.",
+        "809E55": "Ordinary palette program $A0.",
+        "809E59": "Suspend after requests.",
+        "809E5C": "Register the object group worker at slot $40.",
+        "809E5F": "Suspend at least once before inspecting slot $40.",
+        "809E62": "Test the low state byte only.",
+        "809E65": "No timeout or group retry.",
+        "809E67": "Register the tile worker at slot $50 only after slot $40 clears.",
+        "809E6A": "Suspend at least once again.",
+        "809E70": "Wait for the low state byte at $50.",
+        "809E72": "Load stage palette list in x1-service-80b4f3. The completion word at $00A1 increments even for an empty list.",
+        "809E75": "Increment foreground activity.",
+        "809E78": "Increment background activity. This last INC determines N and Z.",
+        "809E7B": "Tail jump to the stage event index builder with M8/X8, D zero and DBR $86. The original short call still owns the return."
+      }
+    },
+    {
+      "at": "80B08B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Object group wrapper from x1-service-80b087.",
+      "notes": {
+        "80B097": "Worker $80:B0A7.",
+        "80B09C": "Temporary byte $10 at $0040.",
+        "80B09F": "Register entry and $0101 at slot $40."
+      }
+    },
+    {
+      "at": "80B0A4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte index caller.",
+      "notes": {
+        "80B0A6": "Return after registration."
+      }
+    },
+    {
+      "at": "80B430",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Tile group wrapper from x1-service-80b42c.",
+      "notes": {
+        "80B43C": "Worker $80:B44C.",
+        "80B441": "Temporary byte $20 at $0050.",
+        "80B444": "Register entry and $0101 at slot $50."
+      }
+    },
+    {
+      "at": "80B449",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Byte index caller.",
+      "notes": {
+        "80B44B": "Return after registration."
+      }
+    },
+    {
+      "at": "80813B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Register A16 at slot offset X8.",
+      "notes": {
+        "80813E": "Entry word.",
+        "808143": "State and delay one each."
+      }
+    },
+    {
+      "at": "808146",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Worker wrapper return.",
+      "notes": {
+        "808146": "RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "Object worker state, delay and entry word.",
+      "refs": [
+        "80B09C",
+        "80B09F",
+        "809E62"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0050",
+      "size": 4,
+      "meaning": "Tile worker state, delay and entry word.",
+      "refs": [
+        "80B441",
+        "80B444",
+        "809E6D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Stage list publication counter.",
+      "refs": [
+        "809E72"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E48",
+      "size": 1,
+      "meaning": "Foreground active.",
+      "refs": [
+        "809E75"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Background active.",
+      "refs": [
+        "809E78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8D",
+      "size": 2,
+      "meaning": "Current background X.",
+      "refs": [
+        "809E25",
+        "809E2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F08",
+      "size": 3,
+      "meaning": "Object, tile and palette selectors.",
+      "refs": [
+        "809DBF",
+        "809DC5",
+        "809DCB",
+        "809E1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Active boss D.",
+      "refs": [
+        "809DE0",
+        "809DE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage.",
+      "refs": [
+        "809DEF",
+        "809E17"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F82",
+      "size": 1,
+      "meaning": "Read before the zero-displacement branch.",
+      "refs": [
+        "809DFB",
+        "809DFE"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000",
+      "size": 1024,
+      "meaning": "Reset range.",
+      "refs": [
+        "80B136"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80B098",
+      "width": 2,
+      "bank": "80",
+      "target": "80B0A7",
+      "use": "80B097",
+      "meaning": "Task entry word."
+    },
+    {
+      "at": "80B43D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B44C",
+      "use": "80B43C",
+      "meaning": "Task entry word."
+    },
+    {
+      "at": "809DBA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6A4",
+      "use": "809DB9",
+      "meaning": "Resolve stage and point through two directory levels."
+    },
+    {
+      "at": "809DE7",
+      "width": 2,
+      "bank": "80",
+      "target": "80B12D",
+      "use": "809DE6",
+      "meaning": "Clear $7F:8000..83FF, stopping before $8400."
+    },
+    {
+      "at": "809DEC",
+      "width": 3,
+      "target": "828011",
+      "use": "809DEB",
+      "meaning": "Common palette program $12."
+    },
+    {
+      "at": "809DF8",
+      "width": 3,
+      "target": "828011",
+      "use": "809DF7",
+      "meaning": "Stage program $60 plus twice stage."
+    },
+    {
+      "at": "809E01",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "809E00",
+      "meaning": "Stage layout setup in x1-shared-80bad7."
+    },
+    {
+      "at": "809E06",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809E05",
+      "meaning": "Initialize VRAM using selector zero."
+    },
+    {
+      "at": "809E09",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E08",
+      "meaning": "Suspend for one scheduler count."
+    },
+    {
+      "at": "809E0C",
+      "width": 2,
+      "bank": "80",
+      "target": "80E60D",
+      "use": "809E0B",
+      "meaning": "Install selected camera values and scroll program."
+    },
+    {
+      "at": "809E0F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "809E0E",
+      "meaning": "First foreground pass."
+    },
+    {
+      "at": "809E12",
+      "width": 2,
+      "bank": "80",
+      "target": "80B58D",
+      "use": "809E11",
+      "meaning": "First background pass."
+    },
+    {
+      "at": "809E15",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E14",
+      "meaning": "Suspend before consulting live selectors."
+    },
+    {
+      "at": "809E31",
+      "width": 2,
+      "bank": "80",
+      "target": "80B58D",
+      "use": "809E30",
+      "meaning": "Repeat background pass."
+    },
+    {
+      "at": "809E34",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E33",
+      "meaning": "Additional suspension."
+    },
+    {
+      "at": "809E3B",
+      "width": 3,
+      "target": "828000",
+      "use": "809E3A",
+      "meaning": "Displaced palette call X $10, Y zero."
+    },
+    {
+      "at": "809E43",
+      "width": 3,
+      "target": "828000",
+      "use": "809E42",
+      "meaning": "Displaced palette call X $30, Y $40."
+    },
+    {
+      "at": "809E49",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809E48",
+      "meaning": "Submit the transfer list at byte offset zero in x1-shared-80b301. Its own waits are separate."
+    },
+    {
+      "at": "809E50",
+      "width": 3,
+      "target": "828000",
+      "use": "809E4F",
+      "meaning": "Displaced palette call X $20, Y $1C."
+    },
+    {
+      "at": "809E56",
+      "width": 3,
+      "target": "828011",
+      "use": "809E55",
+      "meaning": "Ordinary palette program $A0."
+    },
+    {
+      "at": "809E5A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E59",
+      "meaning": "Suspend after requests."
+    },
+    {
+      "at": "809E5D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "809E5C",
+      "meaning": "Register the object group worker at slot $40."
+    },
+    {
+      "at": "809E60",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E5F",
+      "meaning": "Suspend at least once before inspecting slot $40."
+    },
+    {
+      "at": "809E68",
+      "width": 2,
+      "bank": "80",
+      "target": "80B430",
+      "use": "809E67",
+      "meaning": "Register the tile worker at slot $50 only after slot $40 clears."
+    },
+    {
+      "at": "809E6B",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809E6A",
+      "meaning": "Suspend at least once again."
+    },
+    {
+      "at": "809E73",
+      "width": 2,
+      "bank": "80",
+      "target": "80B4FD",
+      "use": "809E72",
+      "meaning": "Load stage palette list in x1-service-80b4f3. The completion word at $00A1 increments even for an empty list."
+    },
+    {
+      "at": "809E7C",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB87",
+      "use": "809E7B",
+      "meaning": "Tail jump to the stage event index builder with M8/X8, D zero and DBR $86. The original short call still owns the return."
+    },
+    {
+      "at": "80B0A0",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B09F",
+      "meaning": "Register entry and $0101 at slot $40."
+    },
+    {
+      "at": "80B445",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "80B444",
+      "meaning": "Register entry and $0101 at slot $50."
+    }
+  ],
+  "gaps": [
+    "Regression case. Exercise all 44 physical checkpoint records. Stage five points one and two load groups four and seven. Both change current background X from $0300 to $0400 while $1EAA stays $0300. Compare point zero and other stages. Delay each worker independently and check registration order, one minimum wait per worker and the palette counter carry from $00FF to $0100.",
+    "MMXCore.BackgroundPos reads the raw checkpoint position. JsonLevelLoader extracts camera, background and LevelResourceState from a package. Those reads alone do not describe the extra stage-five pass or prove the order in which runtime resources become usable. Compare the published stage resources separately from intermediate presents.",
+    "The CPU probes execute selector lookup, camera installation, task registration and final list handling. Transfer preparation and wait calls are substituted. No asynchronous worker or asset output is generated. Verify live scheduling and actual completion in X1 gameplay. No other title is assumed to share these offsets."
+  ]
+}

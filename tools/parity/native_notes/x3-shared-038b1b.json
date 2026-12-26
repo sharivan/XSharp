@@ -1,0 +1,588 @@
+{
+  "id": "x3-shared-038b1b",
+  "game": "X3",
+  "title": "Map inspection, previous point, new cursor and shared map writes",
+  "summary": "X3 USA, $03:8B1B at headerless file offset $018B1B. In phase two the viewport changes first. Five numeric records still use the preceding world point and selected map. The cursor then computes a new world point. A sample command overrides the increment or decrement and can copy all sixteen bits into the next cell on this same visit. The mutable foreground word changes before the camera-dependent refresh. The final marker writes target the Cx4 window.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00b87b.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-service-01e317.md",
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/native-code/x1/x1-shared-848705.md",
+    "tools/parity/test_x3_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "0387B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update with D at $1E18, DBR $06, M8/X8 and binary mode. The camera study x3-shared-00b87b identifies the same phase-two entry.",
+      "notes": {
+        "0387B1": "Even byte offset.",
+        "0387B3": "Short call through program bank $03. No bounds check."
+      }
+    },
+    {
+      "at": "038874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The movement details at $03:8AA8 are in x3-shared-00b87b. The direction byte at $00A9 chooses Y before X, the step is two or eight and simultaneous opposites favor subtraction.",
+      "notes": {
+        "038874": "Adjust the viewport, returning with M16/X8."
+      }
+    },
+    {
+      "at": "038877",
+      "count": 32,
+      "m": 16,
+      "x": 8,
+      "role": "Copy the adjusted viewport into the primary camera record before the inspector reads its previous point.",
+      "notes": {
+        "038879": "Save D = $1E18.",
+        "03887D": "Use D = $1E58 for both bridges.",
+        "038880": "Previous X.",
+        "038884": "Previous Y.",
+        "038889": "Current X.",
+        "03888E": "Current Y.",
+        "038890": "Secondary camera update.",
+        "038894": "Primary seam producer.",
+        "038898": "Back to inspection D.",
+        "03889B": "Publish five values before cursor motion.",
+        "0388A2": "X scroll shadow.",
+        "0388A7": "Y scroll shadow.",
+        "0388AA": "Clear both fine scroll words.",
+        "0388B2": "Update the cursor, selection and possible map change.",
+        "0388B8": "Only bit 6 advances.",
+        "0388BE": "Select row setup for the next signaled update."
+      }
+    },
+    {
+      "at": "038B1B",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Read the prior point. The entry code resets the selected and sampled IDs but leaves +$1B/1D untouched, so the first displayed coordinates are input-dependent.",
+      "notes": {
+        "038B25": "World X low and high.",
+        "038B2F": "Record at $084A.",
+        "038B3C": "World Y low and high.",
+        "038B46": "Record at $086A.",
+        "038B53": "Selected map before this visit's buttons.",
+        "038B5D": "Record at $088F.",
+        "038B64": "Place X and Y in absolute $0000 and $0002.",
+        "038B70": "D = 0, M16/X16 for the address resolver.",
+        "038B71": "Foreground scene and cell displacement through $7E:E800.",
+        "038B75": "Read live map word at that byte offset.",
+        "038B79": "Stage this word for the display.",
+        "038B7B": "Restore mode D.",
+        "038B7C": "Remember this sample for the optional pickup.",
+        "038B86": "Record at $0857.",
+        "038B8B": "Use all 16 bits as an index.",
+        "038B8D": "Read a single unmasked material byte.",
+        "038B92": "Present it with two leading zeroes.",
+        "038B9D": "Record at $0877."
+      }
+    },
+    {
+      "at": "038BA1",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Each record uses an eight-bit base X plus fixed absolute displacements. The payload has four uppercase digits with attribute $28, high nibble first.",
+      "notes": {
+        "038BA1": "Existing end offset.",
+        "038BA6": "Control $80.",
+        "038BAC": "Destination low and high.",
+        "038BB7": "Eight payload bytes.",
+        "038BC2": "Bits 15..12.",
+        "038BD3": "Bits 11..8.",
+        "038BE6": "Bits 7..4.",
+        "038BF7": "Bits 3..0.",
+        "038C04": "Advance by twelve.",
+        "038C06": "Only the published cursor wraps at 256."
+      }
+    },
+    {
+      "at": "038C38",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate movement byte for the on-screen marker. Both coordinates are unsigned bytes.",
+      "notes": {
+        "038C3A": "Ordinary step two.",
+        "038C40": "Bit seven selects eight.",
+        "038C4C": "Horizontal movement bits.",
+        "038C50": "Left wins a tie.",
+        "038C5A": "If no borrow, keep the difference.",
+        "038C5C": "Otherwise clamp to zero."
+      }
+    },
+    {
+      "at": "038C60",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Right then vertical selection.",
+      "notes": {
+        "038C66": "No carry permits addition.",
+        "038C68": "Otherwise clamp at 255.",
+        "038C6A": "Publish X.",
+        "038C73": "Up wins a vertical tie.",
+        "038C7D": "No borrow.",
+        "038C7F": "Clamp up at zero."
+      }
+    },
+    {
+      "at": "038C83",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "The cursor's nominal vertical range ends at 223. Either axis adds to a 16-bit viewport origin with wrap.",
+      "notes": {
+        "038C89": "Compare the updated byte with 224.",
+        "038C8D": "Clamp down at 223.",
+        "038C8F": "Publish Y.",
+        "038C95": "Zero-extend X.",
+        "038C9B": "Absolute scratch for refresh.",
+        "038C9E": "World X for the next point phase.",
+        "038CA2": "Zero-extend Y.",
+        "038CAB": "World Y for the next point phase.",
+        "038CB2": "No change if both bits clear.",
+        "038CB6": "Bit five takes precedence over bit four.",
+        "038CBA": "REP leaves the BIT zero result available.",
+        "038CBC": "Increase the selected word."
+      }
+    },
+    {
+      "at": "038CC0",
+      "count": 34,
+      "m": 16,
+      "x": 8,
+      "role": "After arithmetic clear the top three bits. The later copy input can override that limit. Only test writes to the probe's transient foreground.",
+      "notes": {
+        "038CC0": "Decrease instead.",
+        "038CC5": "Apply the thirteen-bit limit after either arithmetic command.",
+        "038CCC": "Bit seven requests the old sample.",
+        "038CD4": "Copy all 16 bits without a second mask.",
+        "038CDB": "Separate write command.",
+        "038CE1": "Split the selected map into $0008/9.",
+        "038CE9": "Commit the word through the current scene grid.",
+        "038CED": "Check visibility and append two refresh records if admitted.",
+        "038CF3": "Start marker metadata.",
+        "038CF8": "Second constant byte.",
+        "038CFE": "Subtract four from X with byte wrap.",
+        "038D06": "Likewise for Y.",
+        "038D0B": "Clear the associated byte. No device interpretation inferred."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "0387B1"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Viewport X.",
+      "refs": [
+        "038886",
+        "0388A0",
+        "038C99"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Viewport Y.",
+      "refs": [
+        "03888B",
+        "0388A5",
+        "038CA6"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected map for optional writing.",
+      "refs": [
+        "038B53",
+        "038CBC",
+        "038CC0",
+        "038CC5",
+        "038CD4",
+        "038CDF"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Unmasked material pointer.",
+      "refs": [
+        "038B8D"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$1B",
+      "size": 2,
+      "meaning": "Previous point X, then current X.",
+      "refs": [
+        "038B62",
+        "038C9E"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$1D",
+      "size": 2,
+      "meaning": "Previous point Y, then current Y.",
+      "refs": [
+        "038B67",
+        "038CAB"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$1F",
+      "size": 2,
+      "meaning": "Unsigned cursor X and Y.",
+      "refs": [
+        "038C6A",
+        "038C8F"
+      ]
+    },
+    {
+      "base": "D = $1E18, inspection state",
+      "offset": "+$21",
+      "size": 2,
+      "meaning": "Last full map sample.",
+      "refs": [
+        "038B7C",
+        "038B8B",
+        "038CD2"
+      ]
+    },
+    {
+      "base": "D = $1E58, camera",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Primary X.",
+      "refs": [
+        "03887E",
+        "038889"
+      ]
+    },
+    {
+      "base": "D = $1E58, camera",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Primary Y.",
+      "refs": [
+        "038882",
+        "03888E"
+      ]
+    },
+    {
+      "base": "D = $1E58, camera",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Prior X.",
+      "refs": [
+        "038880"
+      ]
+    },
+    {
+      "base": "D = $1E58, camera",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Prior Y.",
+      "refs": [
+        "038884"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Destination and number while formatting, world X/Y while writing.",
+      "refs": [
+        "038B1D",
+        "038B27",
+        "038C9B",
+        "038CA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Map word supplied to the patch routine.",
+      "refs": [
+        "038CE1",
+        "038CE6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A5",
+      "size": 1,
+      "meaning": "Inline cursor.",
+      "refs": [
+        "038BA1",
+        "038C06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Advance.",
+      "refs": [
+        "0388B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AF",
+      "size": 1,
+      "meaning": "Marker direction and step.",
+      "refs": [
+        "038C3D",
+        "038C49",
+        "038C6C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B2",
+      "size": 1,
+      "meaning": "Increment, decrement and copy.",
+      "refs": [
+        "038CAF",
+        "038CC9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B3",
+      "size": 1,
+      "meaning": "Commit control.",
+      "refs": [
+        "038CD8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 4,
+      "meaning": "Scroll X/Y.",
+      "refs": [
+        "0388A2",
+        "0388A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Fine offsets.",
+      "refs": [
+        "0388AA",
+        "0388AD"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$61FC",
+      "size": 4,
+      "meaning": "Wrapped X−4, Y−4, $80 and $30. The two constants are written first.",
+      "refs": [
+        "038D00",
+        "038D08",
+        "038CF3",
+        "038CF8"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$621F",
+      "size": 1,
+      "meaning": "Final marker-side store.",
+      "refs": [
+        "038D0B"
+      ]
+    },
+    {
+      "base": "WRAM $7E",
+      "offset": "$2800 + X",
+      "size": 2,
+      "meaning": "Scene-indexed live foreground word.",
+      "refs": [
+        "038B75"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0387DD",
+      "width": 2,
+      "bank": "03",
+      "target": "038874",
+      "use": "0387B3",
+      "meaning": "Offset $02. Viewport, point and cursor."
+    },
+    {
+      "at": "038875",
+      "width": 2,
+      "bank": "03",
+      "target": "038AA8",
+      "use": "038874",
+      "meaning": "Adjust the viewport, returning with M16/X8."
+    },
+    {
+      "at": "038891",
+      "width": 3,
+      "target": "00D768",
+      "use": "038890",
+      "meaning": "Secondary camera update."
+    },
+    {
+      "at": "038895",
+      "width": 3,
+      "target": "00D76C",
+      "use": "038894",
+      "meaning": "Primary seam producer."
+    },
+    {
+      "at": "03889C",
+      "width": 2,
+      "bank": "03",
+      "target": "038B1B",
+      "use": "03889B",
+      "meaning": "Publish five values before cursor motion."
+    },
+    {
+      "at": "0388B3",
+      "width": 2,
+      "bank": "03",
+      "target": "038C38",
+      "use": "0388B2",
+      "meaning": "Update the cursor, selection and possible map change."
+    },
+    {
+      "at": "038B30",
+      "width": 2,
+      "bank": "03",
+      "target": "038BA1",
+      "use": "038B2F",
+      "meaning": "Record at $084A."
+    },
+    {
+      "at": "038B47",
+      "width": 2,
+      "bank": "03",
+      "target": "038BA1",
+      "use": "038B46",
+      "meaning": "Record at $086A."
+    },
+    {
+      "at": "038B5E",
+      "width": 2,
+      "bank": "03",
+      "target": "038BA1",
+      "use": "038B5D",
+      "meaning": "Record at $088F."
+    },
+    {
+      "at": "038B72",
+      "width": 3,
+      "target": "04BF1B",
+      "use": "038B71",
+      "meaning": "Foreground scene and cell displacement through $7E:E800."
+    },
+    {
+      "at": "038B87",
+      "width": 2,
+      "bank": "03",
+      "target": "038BA1",
+      "use": "038B86",
+      "meaning": "Record at $0857."
+    },
+    {
+      "at": "038B9E",
+      "width": 2,
+      "bank": "03",
+      "target": "038BA1",
+      "use": "038B9D",
+      "meaning": "Record at $0877."
+    },
+    {
+      "at": "038CEA",
+      "width": 3,
+      "target": "04BEC0",
+      "use": "038CE9",
+      "meaning": "Commit the word through the current scene grid."
+    },
+    {
+      "at": "038CEE",
+      "width": 3,
+      "target": "00BB6C",
+      "use": "038CED",
+      "meaning": "Check visibility and append two refresh records if admitted."
+    }
+  ],
+  "gaps": [
+    "Regression case. Load stage two with viewport (704,560). One point visit computes (832,672) after displaying the old coordinates. The next sees $00B4 and $8C. Increment and copy together choose the sampled $00B4. Move the cursor right by eight, increment and write. $7E:3148 becomes $00B5 before refresh. The next read at (840,672) shows $008B as the material.",
+    "The alias test sets two grid entries to scene three. A write at X = 8192 wraps to the first grid entry and changes the map seen at X = 256, but the refresh rejects the offscreen position. x3-service-01e317 shows that the refresh tail accesses $00A6 through the map descriptor bank. All 17 tested rows use low-memory mirrors. Substituting a synthetic descriptor in bank $7F moves the cursor write to $7F:00A6, leaving the low cursor unchanged.",
+    "X1 x1-shared-848705 uses $7E:2000 and stores the marker at $08FC..08FF and $091F. X3 addresses $7E:2800 and the Cx4 window instead. Only the CPU stores were observed. Device-side marker handling remains open.",
+    "Layout.GetMapFrom and GetMapAtCell reject coordinates outside the live dimensions. SetMap uses the scene at the requested cell. Compare alias propagation for repeated native scenes separately from level-editor updates. No production call or managed equivalent of the inspection command has been established."
+  ],
+  "dataReads": [
+    {
+      "at": "06A619",
+      "use": "038BC2",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. Four shifts or the low-nibble mask constrain Y8 to 0..15."
+    },
+    {
+      "at": "06A619",
+      "use": "038BD3",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. Four shifts or the low-nibble mask constrain Y8 to 0..15."
+    },
+    {
+      "at": "06A619",
+      "use": "038BE6",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. Four shifts or the low-nibble mask constrain Y8 to 0..15."
+    },
+    {
+      "at": "06A619",
+      "use": "038BF7",
+      "count": 16,
+      "stride": 1,
+      "meaning": "DBR $06. Four shifts or the low-nibble mask constrain Y8 to 0..15."
+    }
+  ]
+}

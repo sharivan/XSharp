@@ -1,0 +1,181 @@
+{
+  "id": "x2-shared-00c838",
+  "title": "Direct pause bars, ownership and quarter-cell energy",
+  "game": "X2",
+  "summary": "Entry `$00:C838` at file offset `$004838` in the unheadered image. Pause setup calls $00:C838 under forced blank with D=0, DBR=$06 and M8/X8. It first writes a full fixed bar for index ten. The optional scan then visits indices nine through zero in descending order. Each uses bit six of $1FBB + twice the index for ownership, ignores bit seven and clamps the low five bits to 28. Each present bar writes nine consecutive VRAM words through $2118 and $2119. The seven interior cells represent four units each. The two highest optional indices use high byte $3C. All others including the fixed bar use $28. There is no inline queue or wait in this routine.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-shared-00ca79.md",
+    "docs/parity/native-code/x2/x2-shared-00c96c.md",
+    "docs/native-pause-menus.md",
+    "tools/PauseMenuExtractor/Program.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharp.Tests/X2PauseMenuTests.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "X2PauseMenuRaster.Row computes the same seven values from display energy and uses the high attribute for indices eight and nine. Its input validates -1 through 28, whereas the CPU can receive 29 through 31 and clamps them locally. The host composes each row as a unit. Native opening emits all bars before any dynamic labels.",
+    "Compare the 22 bar-position bytes in the existing package against the two interleaved ROM reads. Run all 256 raw input bytes on rotating slot indices, then verify the all-owned ordering and the fixed row. The table addresses are VRAM word positions. The two byte loads use an even selector and a stride of two.",
+    "The tests observe CPU data-port writes in VMAIN $80 order. They do not simulate the display blank interval or whether a subsequent writer replaces a word. The $0600 health and reserve producers execute separately."
+  ],
+  "blocks": [
+    {
+      "at": "00C446",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Call from the display-off opening sequence.",
+      "notes": {
+        "00C446": "Build all bars before the first label or icon."
+      }
+    },
+    {
+      "at": "00C838",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed bar and the ten optional high bytes.",
+      "notes": {
+        "00C83A": "VMAIN $80 increments the VRAM word address after writing its high byte.",
+        "00C83F": "Use $28 as the initial high attribute.",
+        "00C844": "X=$14 is a byte offset for row ten, with A=28.",
+        "00C846": "Write the always-present full bar.",
+        "00C849": "Begin at index nine.",
+        "00C84B": "Read the high byte of the inventory pair.",
+        "00C850": "Bit six clear skips the row entirely.",
+        "00C856": "Byte offsets below $10 keep $28.",
+        "00C858": "Offsets $10 and $12 use $3C.",
+        "00C85D": "Remove the ownership and high status bits.",
+        "00C861": "Accept zero through 28.",
+        "00C863": "Clamp 29 through 31 to 28.",
+        "00C865": "Save the outer selector because the writer consumes X.",
+        "00C866": "Write the selected bar at its position.",
+        "00C86D": "Two decrements reach the previous word offset.",
+        "00C870": "Return M8/X8, X=$FE, N set and Z clear from the final DEX. C is path-dependent."
+      }
+    },
+    {
+      "at": "00C871",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "The helper needs byte registers, D=0 for counters and DBR=$06 for the position table.",
+      "notes": {
+        "00C871": "Save the energy before reading the VRAM address.",
+        "00C873": "Low byte of the selected word position in the eleven-entry table at $06:9C86.",
+        "00C879": "Load the high byte from the same position plus one.",
+        "00C881": "Write the leading cap.",
+        "00C887": "Commit the high attribute to advance the VRAM address.",
+        "00C88A": "X becomes the energy remaining.",
+        "00C88E": "Seven interior positions remain.",
+        "00C890": "Spend at most four units at this position.",
+        "00C892": "Start at the empty cell value.",
+        "00C895": "DEX from zero to $FF stops before applying another increment.",
+        "00C897": "Each successfully consumed unit increases the cell value once.",
+        "00C89B": "Write the resulting interior word, low byte first.",
+        "00C8A6": "After seven cells jump straight to the trailing cap.",
+        "00C8AA": "Continue the regular loop unless energy has underflowed.",
+        "00C8AC": "Use the remaining position count as a fill counter.",
+        "00C8B0": "Write an empty interior cell at each unfilled position.",
+        "00C8BE": "Write the trailing cap.",
+        "00C8C7": "Return with the attribute in A. The optional caller restores its own X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB + X",
+      "size": 1,
+      "meaning": "Ownership bit six and five-bit energy for even offsets zero through $12.",
+      "refs": [
+        "00C84B",
+        "00C84E",
+        "00C85D"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9C86",
+      "size": 22,
+      "meaning": "Eleven little-endian VRAM word positions, read as two bytes at the same even offset.",
+      "refs": [
+        "00C873",
+        "00C879"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Clamped energy before transfer to X.",
+      "refs": [
+        "00C871",
+        "00C88A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 1,
+      "meaning": "Interior positions remaining until the fill path reuses X.",
+      "refs": [
+        "00C88E",
+        "00C8A4",
+        "00C8AC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Attribute byte common to every word of the selected bar.",
+      "refs": [
+        "00C83F",
+        "00C85A",
+        "00C884",
+        "00C89E",
+        "00C8B3",
+        "00C8C1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C447",
+      "width": 2,
+      "bank": "00",
+      "target": "00C838",
+      "use": "00C446",
+      "meaning": "Build all bars before the first label or icon."
+    },
+    {
+      "at": "00C847",
+      "width": 2,
+      "bank": "00",
+      "target": "00C871",
+      "use": "00C846",
+      "meaning": "Write the always-present full bar."
+    },
+    {
+      "at": "00C867",
+      "width": 2,
+      "bank": "00",
+      "target": "00C871",
+      "use": "00C866",
+      "meaning": "Write the selected bar at its position."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "069C86",
+      "uses": [
+        "00C873",
+        "00C879"
+      ],
+      "stride": 2,
+      "count": 11,
+      "meaning": "Eleven VRAM positions. Two byte loads share X, offset zero through twenty in steps of two."
+    }
+  ]
+}

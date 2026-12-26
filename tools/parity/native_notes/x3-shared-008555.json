@@ -1,0 +1,323 @@
+{
+  "id": "x3-shared-008555",
+  "game": "X3",
+  "title": "Pause admission and the final parameterized CPU command",
+  "summary": "$00:8555 (headerless file offset $000555). The pause caller at $00:A369 supplies Y=$80 to the short $FF producer after two ($F1,$00) appends, the list snapshot, display submission, fade and task-$40 gate. It saves and clears $09D1 independently of the ring cursors. This extends the existing $8561 queue review to the high-command branch and its differing parameter and control-port writes. The reviewed caller has D zero, DBR=$06, byte A and byte indexes. No receiving-processor state is inferred.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008561.md",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/NativePauseMusicEnvelope.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008555",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Final short producer.",
+      "notes": {
+        "008555": "Force byte registers. The low Y byte remains the supplied parameter.",
+        "008557": "Command $FF.",
+        "008559": "Bypass the zero-parameter load at $857B."
+      }
+    },
+    {
+      "at": "008579",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Shared append body and preceding zero-parameter producer.",
+      "notes": {
+        "00857B": "Only the two preceding $F1 calls enter here.",
+        "00857D": "Load the unmasked write displacement w.",
+        "008580": "Command first.",
+        "008584": "Then the caller parameter.",
+        "00858A": "Mask after writing both bytes. No full-ring test.",
+        "00858F": "X=(w+2) modulo 256, A low=X AND $1E. Z means next displacement zero, N clears. B, low Y, C, V, D and DBR survive."
+      }
+    },
+    {
+      "at": "00A2FA",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Pause admission including the alternate trigger.",
+      "notes": {
+        "00A2FD": "Nonzero $1F4F rejects either trigger.",
+        "00A303": "Reject bit zero of $0A56.",
+        "00A30A": "Require at least one low-seven-bit health point.",
+        "00A311": "Without bit five test mapped Start.",
+        "00A318": "Action $76 still requires mapped Start.",
+        "00A31A": "Consume bit five.",
+        "00A31E": "Set bit six and bypass the Stage 2 brightness save."
+      }
+    },
+    {
+      "at": "00A323",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Mapped Start and common setup.",
+      "notes": {
+        "00A326": "Mapped Start edge, high byte bit four.",
+        "00A32F": "Save brightness only for stage two on this path.",
+        "00A335": "Save the low nibble.",
+        "00A33A": "First append ($F1,$00).",
+        "00A33F": "Set pause control to one.",
+        "00A345": "Take the 396-byte snapshot.",
+        "00A348": "Call the display submission path before the next command.",
+        "00A34D": "Second append ($F1,$00).",
+        "00A354": "One-count delay and two-unit steps in the existing fade service."
+      }
+    },
+    {
+      "at": "00A357",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Task gate and final append.",
+      "notes": {
+        "00A357": "Always yield at least once after the fade returns.",
+        "00A35D": "Repeat the yield while task $40 remains nonzero.",
+        "00A362": "Save the pre-pause control byte outside the snapshot.",
+        "00A364": "Clearing $09D1 changes neither ring cursor.",
+        "00A367": "Use parameter 128.",
+        "00A369": "Append ($FF,$80), without waiting for a consumer acknowledgment.",
+        "00A36C": "Tail-enter the local pause-state reset."
+      }
+    },
+    {
+      "at": "00A36F",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rejected admission.",
+      "notes": {
+        "00A36F": "Return without an append."
+      }
+    },
+    {
+      "at": "00C5BC",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Tail reset.",
+      "notes": {
+        "00C5BE": "Clear three adjacent state bytes.",
+        "00C5C7": "Clear two additional bytes before RTS."
+      }
+    },
+    {
+      "at": "088409",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Existing ring reader at $7E:2409, specialized to the high command.",
+      "notes": {
+        "088411": "Equal displacements skip all device I/O even if writes have wrapped to the reader.",
+        "08841A": "A mismatched status leaves the command pending.",
+        "08841D": "Advance the expected status modulo 256.",
+        "088424": "Parameter $80 goes to port one.",
+        "088430": "$F1 branches. Both $FE and $FF continue.",
+        "088432": "Clear port two.",
+        "088437": "Port three receives two independently of the parameter."
+      }
+    },
+    {
+      "at": "08843C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Lower control range and shared publication.",
+      "notes": {
+        "08843F": "For $F1 use the supplied zero parameter on port three.",
+        "088442": "Publish the command to port zero last.",
+        "08844A": "Advance one record only."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09A2",
+      "size": 32,
+      "meaning": "Sixteen two-byte command and parameter records.",
+      "refs": [
+        "008580",
+        "008584",
+        "088421",
+        "088427"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D3",
+      "size": 2,
+      "meaning": "Write displacement then independent read displacement. Equality suppresses consumption.",
+      "refs": [
+        "00857D",
+        "00858C",
+        "08840B",
+        "08840E",
+        "08844A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D1",
+      "size": 1,
+      "meaning": "Saved to D+$D6 and then cleared before appending $FF.",
+      "refs": [
+        "00A35F",
+        "00A362",
+        "00A364"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Task status polled after every yield.",
+      "refs": [
+        "00A35A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Alternate trigger bit five becomes bit six unless action $76 forces the normal input test.",
+      "refs": [
+        "00A30C",
+        "00A31A",
+        "00A31E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5B",
+      "size": 1,
+      "meaning": "Stage-two brightness limit for the mapped Start path.",
+      "refs": [
+        "00A335"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "Mapped edge high byte.",
+      "refs": [
+        "00A323"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Pause control initialized before snapshot.",
+      "refs": [
+        "00A33F"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7E:FFFE",
+      "size": 1,
+      "meaning": "Expected status supplied by a matching read of $2142, incremented on acceptance.",
+      "refs": [
+        "088416",
+        "08841D"
+      ]
+    },
+    {
+      "base": "CPU I/O",
+      "offset": "$2140",
+      "size": 4,
+      "meaning": "Write order one, two, three, zero for each of these three accepted commands.",
+      "refs": [
+        "088424",
+        "088432",
+        "088437",
+        "08843C",
+        "08843F",
+        "088442"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A33B",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00A33A",
+      "meaning": "First zero parameter."
+    },
+    {
+      "at": "00A346",
+      "width": 2,
+      "bank": "00",
+      "target": "00A370",
+      "use": "00A345",
+      "meaning": "Save lists."
+    },
+    {
+      "at": "00A349",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD59",
+      "use": "00A348",
+      "meaning": "Consume lists."
+    },
+    {
+      "at": "00A34E",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00A34D",
+      "meaning": "Second zero parameter."
+    },
+    {
+      "at": "00A355",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00A354",
+      "meaning": "Fade."
+    },
+    {
+      "at": "00A358",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A357",
+      "meaning": "Wait one visit."
+    },
+    {
+      "at": "00A36A",
+      "width": 2,
+      "bank": "00",
+      "target": "008555",
+      "use": "00A369",
+      "meaning": "Append high command."
+    },
+    {
+      "at": "00A36D",
+      "width": 2,
+      "bank": "00",
+      "target": "00C5BC",
+      "use": "00A36C",
+      "meaning": "Reset local pause state."
+    }
+  ],
+  "gaps": [
+    "Regression. Admit the Start and alternate paths separately. Seed write and read at $1C, allow one busy and one ready task sample and inspect the three ordered pairs across wrap. Withhold the first acknowledgment and then accept all three. Also test an isolated append wrapping to the reader.",
+    "OpenNativePauseMenu schedules Reduce at OpeningLoadInputAt. The managed target 128 agrees with the command parameter. The local schedule does not poll task $40 or compare $2142 to $7E:FFFE. Measure the CPU acceptance time relative to the menu phase under delayed acknowledgment. This trace establishes only the CPU command sequence."
+  ]
+}

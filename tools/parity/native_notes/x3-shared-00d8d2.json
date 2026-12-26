@@ -1,0 +1,203 @@
+{
+  "id": "x3-shared-00d8d2",
+  "game": "X3",
+  "title": "Startup probes the cartridge mapping before selecting the diagnostic",
+  "summary": "$00:D8D2 (headerless file offset $0058D2). A near call from $00:820A with D=0, DBR=$06, M8 X8 reaches an eight-pair read from two ROM banks. A count of matching bytes governs a possible second trial and the value checked later at $05:F8C3. The pinned image takes the first success path when both ROM windows return the reviewed bytes. Device registers in bank $06 and WRAM bank $7F are distinct.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0087d7.md",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00820A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Caller.",
+      "notes": {
+        "00820A": "Return via the final scheduler suspension.",
+        "00820D": "The cold initialization decision uses this load, not a returned flag."
+      }
+    },
+    {
+      "at": "00D8D2",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Default configuration and comparison.",
+      "notes": {
+        "00D8D6": "Rising shadow transition with delay one and step two.",
+        "00D8D9": "Reinstall the cartridge control registers.",
+        "00D8DD": "Initial expected value zero.",
+        "00D8E0": "Select zero at the separate cartridge register.",
+        "00D8E7": "Copy the last eight bytes of the first test range in descending order.",
+        "00D8EE": "Read a second bank at the same offset.",
+        "00D8FD": "DBR=$06 supplies the reference sequence.",
+        "00D902": "Count equal bytes in Y. All sixteen positions are visited.",
+        "00D908": "If Y=$10, go directly to the diagnostic."
+      }
+    },
+    {
+      "at": "00D90A",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Second trial on a mismatch.",
+      "notes": {
+        "00D90C": "Select one before sampling the same ROM windows again.",
+        "00D917": "Use a different destination so both samples survive.",
+        "00D929": "Compare against the same reference.",
+        "00D934": "Only a full match reaches $D93B.",
+        "00D936": "On a second mismatch, expected zero is retained. There is no matching reset of $7F52 here."
+      }
+    },
+    {
+      "at": "00D93B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Convergence and scheduler return.",
+      "notes": {
+        "00D93D": "Repeat the selection of one on the second success path.",
+        "00D940": "This time save one as expected readback.",
+        "00D943": "The diagnostic compares $7F52 against $088F before the other register pairs.",
+        "00D94A": "Request the descending shadow transition with both parameters one.",
+        "00D950": "The final JMP yields on the existing near-call stack. Resume at $00:820D in byte widths. A, X, Y and arithmetic flags are temporary."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$088F",
+      "size": 1,
+      "meaning": "Expected value of the mapping register for the later diagnostic.",
+      "refs": [
+        "00D8DD",
+        "00D936",
+        "00D940"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0890",
+      "size": 16,
+      "meaning": "First two eight-byte windows concatenated in increasing address order.",
+      "refs": [
+        "00D8EB",
+        "00D8F2",
+        "00D8FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A0",
+      "size": 16,
+      "meaning": "Optional second sample after switching the register.",
+      "refs": [
+        "00D917",
+        "00D91E",
+        "00D926"
+      ]
+    },
+    {
+      "base": "Cartridge register in DBR $06",
+      "offset": "$7F52",
+      "size": 1,
+      "meaning": "Initial zero, changed to one only on a first mismatch.",
+      "refs": [
+        "00D8E0",
+        "00D90C",
+        "00D93D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00820B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8D2",
+      "use": "00820A",
+      "meaning": "Enter the startup mapping probe."
+    },
+    {
+      "at": "00D8D7",
+      "width": 2,
+      "bank": "00",
+      "target": "008625",
+      "use": "00D8D6",
+      "meaning": "Rising transition."
+    },
+    {
+      "at": "00D8DA",
+      "width": 3,
+      "target": "0080C1",
+      "use": "00D8D9",
+      "meaning": "Install the control register defaults."
+    },
+    {
+      "at": "00D944",
+      "width": 3,
+      "target": "05F800",
+      "use": "00D943",
+      "meaning": "Invoke the diagnostic."
+    },
+    {
+      "at": "00D94B",
+      "width": 2,
+      "bank": "00",
+      "target": "008647",
+      "use": "00D94A",
+      "meaning": "Descending transition."
+    },
+    {
+      "at": "00D94E",
+      "width": 2,
+      "bank": "00",
+      "target": "0086F5",
+      "use": "00D94D",
+      "meaning": "Display cleanup."
+    },
+    {
+      "at": "00D951",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00D950",
+      "meaning": "Yield once on the caller stack."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_boot_tail.py executes the actual startup before the first stage-zero request on two input routes. Neither reaches $00:D90A. The test supplies normal ROM reads for both windows and echo behavior for the control register. The fallback description follows instructions only and cannot establish the alternate hardware mapping.",
+    "XSharp. BizHawkStart handles an imported state. Its stored WRAM values are separate evidence from these diagnostic samples at power-on. A write to the short operand $7F52 under DBR=$06 is not a write to any part of the stage buffer in bank $7F."
+  ],
+  "dataReads": [
+    {
+      "at": "00FEF0",
+      "use": "00D8E7",
+      "count": 8,
+      "stride": 1,
+      "meaning": "First read window."
+    },
+    {
+      "at": "32FEF0",
+      "use": "00D8EE",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Second read window."
+    },
+    {
+      "at": "06A629",
+      "use": "00D8FD",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Reference bytes compared in descending order."
+    }
+  ]
+}

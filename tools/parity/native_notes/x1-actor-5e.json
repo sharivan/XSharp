@@ -2,7 +2,7 @@
   "id": "x1-actor-5e",
   "game": "X1",
   "title": "Rangda Bangda eye commands and attack timing",
-  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $5E occurs in the thirteen stage streams. The source is the stage $0A room actor $5D at index 76, parameter zero, (5344,128). It allocates right then left and keeps their slot addresses. Each eye publishes idle, busy or destroyed in its own status byte. Commands $02, $04, $06 and $08 select one shot, chase, split and volley. The split integrates 59 updates per leg. Chase integrates its outbound count in full and one fewer step on return, then overwrites only the integer coordinates. The hit countdown is decremented on its start update.",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $5E occurs in the thirteen stage streams. The source is the stage $0A room actor $5D at index 76, parameter zero, (5344,128). It allocates right then left and keeps their slot addresses. Each eye publishes idle, busy or destroyed in its own status byte. Commands $02, $04, $06 and $08 select one shot, chase, split and volley. The split integrates 59 updates per leg. Chase integrates its outbound count in full and one fewer step on return, then overwrites only the integer coordinates. The hit countdown is decremented on its start update. A control starting at the $5D room uses the $88:AE0B eye dispatch (file $042E0B). Right command two and left command eight each admit the weapon service 29 scans after issue.",
   "sources": [
     "docs/bosses/encounters/X1-Rangda.md",
     "MegaEDXCore/Research/mmx1-rangda-bangda.json",
@@ -12,7 +12,10 @@
     "XSharp.Bosses.X1/RangdaShot.cs",
     "XSharp.Tests/X1RangdaTests.cs",
     "EnemyExtractor/RomImage.cs",
-    "MegaEDXCore/MegaEDX/MMXCore.cs"
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/test_x1_fortress_victory.py",
+    "docs/parity/native-code/x1/x1-actor-5d.md",
+    "docs/parity/native-code/x1/x1-rangda-bangda.md"
   ],
   "blocks": [
     {
@@ -233,9 +236,10 @@
         "88AE48": "Initially suppress the weapon path.",
         "88AE4C": "When bit 6 of +$33 is set skip both collision helpers, including body damage.",
         "88AE4E": "Otherwise clear the gate before weapon checks.",
-        "88AE50": "The weapon helper returns a classification in byte A.",
+        "88AE50": "The weapon helper returns a classification in byte A. The controlled room uses real weapon ID zero centered on (5304,83) or (5192,83), descriptor $D537.",
         "88AE54": "Zero bypasses hit handling but still reaches body contact.",
         "88AE56": "A positive result skips the destruction setup.",
+        "88AE58": "On the last HP the right hit is at t133 and the left at t166. HP two survives at one.",
         "88AE5A": "A negative result schedules primary phase four for the following dispatch.",
         "88AE5C": "Attempt the local burst.",
         "88AE5F": "Run the shared destruction service before the common nonzero-hit path.",
@@ -722,7 +726,7 @@
       "role": "Publish the destroyed state on the following lifecycle dispatch.",
       "notes": {
         "88B135": "Index zero selects left and one selects right.",
-        "88B137": "Store $80 in the matching room status.",
+        "88B137": "Store $80 in the matching room status. The status appears one update after impact at t134 or t167. Both cleanup paths leave +$27 at $80.",
         "88B13A": "Clear the local slot without following an event link."
       }
     },
@@ -1753,10 +1757,10 @@
     }
   ],
   "gaps": [
-    "No emulator run. Command reachability, weapon interactions, pool pressure and full encounter timing have no dynamic verification here. Data pointers use the usual DBR $86.",
+    "The stage 10 fixture drives regular slots in order with DBR $86. Separate launch controls use HP two and a horizontal miss. It does not establish weapon travel time, other command timings or a live route.",
     "RangdaPart.CloseEye resets the entire position and velocity. The local ROM return writes integer X and Y only and retains the fractions and reversed velocities. The first movement of a later command may therefore need a fractional-state test.",
     "RangdaPart clamps chase duration to at least one. The ROM shifts the distance and decrements a word before checking zero. A computed zero wraps to $FFFF on the first decrement. A live zero-distance chase was not demonstrated.",
-    "RangdaRoom chooses only the surviving eye in its solo branch. The native solo branch writes both saved slot addresses. Whether a released slot can be reused before that write is unresolved.",
-    "The duration of the opening and closing scripts was not measured. The managed fixed timers, precise collision frame order and the external destruction helper need separate checks."
+    "RangdaRoom selects only the surviving eye in its solo branch. Native control writes both saved addresses, demonstrated both for an empty right slot and an injected different occupant. Live reuse in this specific interval still needs measurement.",
+    "RangdaPart.Begin sets a 28-count delay. Measure the order of managed thought and collision relative to Begin before comparing against the two 29-visit native intervals. Closing and recovery after pursuit are separate cases."
   ]
 }

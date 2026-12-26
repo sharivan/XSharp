@@ -1,0 +1,132 @@
+{
+  "id": "x2-shared-07bd72",
+  "title": "Crystal Snail flash reload, frame mask and expiry",
+  "game": "X2",
+  "summary": "Entry `$07:BD72` at file offset `$03BD72` in the unheadered image. In the live combat tail the push precedes the flash and the time service follows it. D selects the $1D body, DBR=$06 mirrors low WRAM and A and indexes are bytes. A nonzero +$38 reloads +$11 from +$37, clears bits one to three on frame bit one and consumes one count. Expiry restores the original byte in the same call. X and Y survive. A zero count returns with Z set, preserving the old attribute.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "CrystalSnailControl decrements HurtTicks on the accepted damage update and SyncBody tests remaining ticks with frame bit one. Compare the later facing merge separately. The native helper overwrites the entire attribute from +$37 before any mask.",
+    "Probe ordinary and separated bodies on both ejecting columns and neighboring values. After the first flash call the remaining count is 119 or 59. Cross all four low frame states with count zero, one, two and 255. Confirm the transient mask and immediate same-visit restore on count one. The tests intercept only the CPU request and stop before the time helper."
+  ],
+  "blocks": [
+    {
+      "at": "07B666",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted nonlethal damage starts the clock.",
+      "notes": {
+        "07B668": "Ordinary duration is sixty.",
+        "07B66C": "Submit CPU request $21 before changing action.",
+        "07B672": "Select recoil and clear its subphase.",
+        "07B678": "Already detached retains the short clock.",
+        "07B67D": "Column $0D can extend the duration.",
+        "07B681": "Column $16 can do so too.",
+        "07B687": "Select ejection.",
+        "07B68B": "Replace sixty with 120 before the same tail call."
+      }
+    },
+    {
+      "at": "07B690",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Existing body caller.",
+      "notes": {
+        "07B690": "Process flash before slow time."
+      }
+    },
+    {
+      "at": "07BD72",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Frame mask with immediate expiry restoration.",
+      "notes": {
+        "07BD74": "Zero returns without writing +$11.",
+        "07BD78": "Start from the saved byte.",
+        "07BD7E": "Carry takes original frame bit one.",
+        "07BD83": "Clear mask $0E on selected frames.",
+        "07BD85": "Consume one call.",
+        "07BD8B": "Restore the complete saved attribute when the counter reaches zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Snail body at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Saved attribute read on every active visit.",
+      "refs": [
+        "07BD76",
+        "07BD89"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining calls including the accepting visit.",
+      "refs": [
+        "07B668",
+        "07B68B",
+        "07BD72",
+        "07BD85"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Transient masked attribute. The later facing merge is separate.",
+      "refs": [
+        "07BD78",
+        "07BD83",
+        "07BD8B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Bit one controls the attribute mask.",
+      "refs": [
+        "07BD7A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Damage column used to distinguish ejection.",
+      "refs": [
+        "07B67A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B66D",
+      "width": 3,
+      "target": "00851E",
+      "use": "07B66C",
+      "meaning": "Submit CPU request $21 before changing action."
+    },
+    {
+      "at": "07B691",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD72",
+      "use": "07B690",
+      "meaning": "Process flash before slow time."
+    }
+  ]
+}

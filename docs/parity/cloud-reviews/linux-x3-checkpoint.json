@@ -1,0 +1,3156 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "emulator": "BizHawk 2.11 Linux",
+  "core": "BSNESv115+",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "bsnesWbxZstSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "warnings": {
+    "passage": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "restart": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "start-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "start-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "start-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "start-noobj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "walk-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "walk-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "walk-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "walk-noobj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "dash-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "dash-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "dash-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "dash-noobj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "life": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "respawn-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "respawn-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "respawn-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "respawn-noobj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  },
+  "routes": {
+    "passage": "3C44498C1601725C542ED34E4A3E3DFC06AF341FA63815303D07BAB985ED77D1",
+    "restart": "B1F4EAC44571980C550DDE6186C2EC0F91DE7943AE58AA7603C9A1D64DA9D330",
+    "life": "91B7A81114156DD692C144391FB6BAC7C202CF279E1F06DA24F4889B7DB0C90F"
+  },
+  "runs": {
+    "start": {
+      "samples": 45,
+      "frameTableSha256": "0A1BD49EE3FC28A1F2495E61915574E31EA9ACB53D373CD30B53856D70EB7BBE",
+      "rgbaSequences": {
+        "normal": "360F2992332DB983CE8DE8E70E0C020CEF737FCCBFEFFC4D1CCC78A6ADE8B9A1",
+        "bg1": "68DC2F41EA0D038331FA715612FE637265AB4D1ECCC44442506CAE5D5A6E822C",
+        "bg2": "C42E6E12058B1B17A9F8B86D5300CAD8657C4E19665C346D07CA699F227E6666",
+        "noobj": "A2B3DC8EFD49925B9FC72CB98BF1B7285A576B41E8E88CD3666D0A79FB49AC75"
+      }
+    },
+    "walk": {
+      "samples": 57,
+      "frameTableSha256": "15376384EC35F780B10BF53253E12F4FAECA768FDD1AD06C98967FC4C84D9A38",
+      "rgbaSequences": {
+        "normal": "EAED9112EF94EBE6A12BAC349C280697930F86285354CA1DD017AFDB7D5B1116",
+        "bg1": "03FC8407563E8462D21DC3DE36259C90507FAA7892F8E04ACA9B0D39535FAF0F",
+        "bg2": "59D15E9350080446ACE686CF55363351777D3065D1F9F5199FF43815B84F63E0",
+        "noobj": "F297B3AAD0E2A5B644B99EE3C7A97CED2CF6499DA6CF7EBAECA525B5721E0CE2"
+      }
+    },
+    "dash": {
+      "samples": 35,
+      "frameTableSha256": "56F899EC5569748059AAF9D37BD3F45EA6E2FE3A146D6C40099623DBEE973087",
+      "rgbaSequences": {
+        "normal": "9453314C73DDA26E1230F2D92518E3E9D5E164835997BCD6B1DABA8F7D3554DE",
+        "bg1": "03C60C31D3DF6719828109347ADBDA06CF0151B481B0A6A95D61831BE5F03711",
+        "bg2": "B2E61730E12B4BE0764C876B26D013FC1C4FAE6888AAF35191A7839BB6FBA97F",
+        "noobj": "7CE0A0B746AE75A21EB7683946C7141E7631DDF71BAA45E36665B0748434C86D"
+      }
+    },
+    "respawn": {
+      "samples": 45,
+      "frameTableSha256": "961169CE69362223515B65AEF431E7B385EC39B9F44A39D7E9112B5D00328AB5",
+      "rgbaSequences": {
+        "normal": "360F2992332DB983CE8DE8E70E0C020CEF737FCCBFEFFC4D1CCC78A6ADE8B9A1",
+        "bg1": "68DC2F41EA0D038331FA715612FE637265AB4D1ECCC44442506CAE5D5A6E822C",
+        "bg2": "C42E6E12058B1B17A9F8B86D5300CAD8657C4E19665C346D07CA699F227E6666",
+        "noobj": "A2B3DC8EFD49925B9FC72CB98BF1B7285A576B41E8E88CD3666D0A79FB49AC75"
+      }
+    }
+  },
+  "busBeforeAdvance": [
+    {
+      "beforeAdvance": 5883,
+      "cpu": "3CBFF3",
+      "x": 2582,
+      "checkpoint": 0,
+      "listBefore": 0
+    },
+    {
+      "beforeAdvance": 6123,
+      "cpu": "3CC38D",
+      "x": 2582,
+      "checkpoint": 0,
+      "listBefore": 0
+    },
+    {
+      "beforeAdvance": 6208,
+      "cpu": "39C05A",
+      "x": 2689,
+      "checkpoint": 0,
+      "listBefore": 0
+    },
+    {
+      "beforeAdvance": 6653,
+      "cpu": "39C05A",
+      "x": 2945,
+      "checkpoint": 0,
+      "listBefore": 1
+    },
+    {
+      "beforeAdvance": 6653,
+      "cpu": "3DFF59",
+      "x": 2945,
+      "checkpoint": 0,
+      "listBefore": 2
+    }
+  ],
+  "timeline": {
+    "walk": [
+      {
+        "frame": 3447,
+        "x": 2533,
+        "sub": 218,
+        "y": 1439,
+        "state": 1028,
+        "hp": 10,
+        "action": 4,
+        "step": 2,
+        "left": 2304,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 0
+      },
+      {
+        "frame": 3750,
+        "x": 2587,
+        "sub": 82,
+        "y": 1439,
+        "state": 1028,
+        "hp": 10,
+        "action": 30,
+        "step": 4,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1
+      },
+      {
+        "frame": 3990,
+        "x": 2587,
+        "sub": 82,
+        "y": 1439,
+        "state": 1028,
+        "hp": 10,
+        "action": 30,
+        "step": 4,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1,
+        "body": 3416,
+        "bhp": 0,
+        "bact": 0,
+        "bmode": 2
+      },
+      {
+        "frame": 3991,
+        "x": 2587,
+        "sub": 82,
+        "y": 1439,
+        "state": 1028,
+        "hp": 10,
+        "action": 30,
+        "step": 4,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1,
+        "body": 3416,
+        "bhp": 18,
+        "bact": 0,
+        "bmode": 4
+      },
+      {
+        "frame": 4258,
+        "x": 2587,
+        "sub": 82,
+        "y": 1439,
+        "state": 1028,
+        "hp": 10,
+        "action": 30,
+        "step": 4,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1,
+        "body": 3416,
+        "bhp": 18,
+        "bact": 2,
+        "bmode": 2
+      },
+      {
+        "frame": 5883,
+        "x": 2582,
+        "sub": 150,
+        "y": 1439,
+        "state": 1028,
+        "hp": 4,
+        "action": 8,
+        "step": 2,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1,
+        "body": 3416,
+        "bhp": 1,
+        "bact": 2,
+        "bmode": 2
+      },
+      {
+        "frame": 5884,
+        "x": 2582,
+        "sub": 150,
+        "y": 1439,
+        "state": 1028,
+        "hp": 4,
+        "action": 10,
+        "step": 2,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 1,
+        "body": 3416,
+        "bhp": 128,
+        "bact": 4,
+        "bmode": 2
+      },
+      {
+        "frame": 6124,
+        "x": 2582,
+        "sub": 150,
+        "y": 1439,
+        "state": 1028,
+        "hp": 4,
+        "action": 0,
+        "step": 2,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 0,
+        "lock": 0
+      },
+      {
+        "frame": 6209,
+        "x": 2689,
+        "sub": 102,
+        "y": 1439,
+        "state": 1028,
+        "hp": 6,
+        "action": 4,
+        "step": 2,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 1,
+        "lock": 0
+      },
+      {
+        "frame": 6277,
+        "x": 2789,
+        "sub": 70,
+        "y": 1439,
+        "state": 1028,
+        "hp": 6,
+        "action": 4,
+        "step": 2,
+        "left": 2560,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 1,
+        "lock": 0
+      },
+      {
+        "frame": 6579,
+        "x": 2842,
+        "sub": 190,
+        "y": 1439,
+        "state": 1028,
+        "hp": 6,
+        "action": 30,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 1,
+        "lock": 0
+      },
+      {
+        "frame": 6580,
+        "x": 2842,
+        "sub": 190,
+        "y": 1439,
+        "state": 1028,
+        "hp": 6,
+        "action": 30,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 0,
+        "fgpal": 1,
+        "lock": 0
+      }
+    ],
+    "respawn": [
+      {
+        "frame": 7051,
+        "x": 3321,
+        "sub": 54,
+        "y": 1183,
+        "state": 1028,
+        "hp": 4,
+        "action": 6,
+        "step": 2,
+        "left": 3193,
+        "top": 1087,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7230,
+        "x": 3423,
+        "sub": 60,
+        "y": 1167,
+        "state": 1028,
+        "hp": 2,
+        "action": 4,
+        "step": 2,
+        "left": 3295,
+        "top": 1071,
+        "cp": 1,
+        "fgpal": 3,
+        "lock": 0
+      },
+      {
+        "frame": 7338,
+        "x": 3441,
+        "sub": 98,
+        "y": 1167,
+        "state": 1540,
+        "hp": 0,
+        "action": 0,
+        "step": 2,
+        "left": 3313,
+        "top": 1064,
+        "cp": 1,
+        "fgpal": 3,
+        "lock": 0
+      },
+      {
+        "frame": 7339,
+        "x": 3441,
+        "sub": 98,
+        "y": 1167,
+        "state": 1540,
+        "hp": 0,
+        "action": 12,
+        "step": 2,
+        "left": 3313,
+        "top": 1064,
+        "cp": 1,
+        "fgpal": 3,
+        "lock": 0
+      },
+      {
+        "frame": 7595,
+        "x": 0,
+        "sub": 0,
+        "y": 0,
+        "state": 4,
+        "hp": 0,
+        "action": 0,
+        "step": 0,
+        "left": 3313,
+        "top": 1064,
+        "cp": 1,
+        "fgpal": 3,
+        "lock": 0
+      },
+      {
+        "frame": 7607,
+        "x": 0,
+        "sub": 0,
+        "y": 0,
+        "state": 4,
+        "hp": 160,
+        "action": 0,
+        "step": 0,
+        "left": 0,
+        "top": 0,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7678,
+        "x": 2880,
+        "sub": 0,
+        "y": 1280,
+        "state": 516,
+        "hp": 160,
+        "action": 0,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7736,
+        "x": 2880,
+        "sub": 0,
+        "y": 1280,
+        "state": 516,
+        "hp": 16,
+        "action": 0,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7901,
+        "x": 2880,
+        "sub": 0,
+        "y": 1280,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7922,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 2,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7923,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7930,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 7931,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 0,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      }
+    ],
+    "start": [
+      {
+        "frame": 1180,
+        "x": 2880,
+        "sub": 0,
+        "y": 1280,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 1201,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 2,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 1202,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 1209,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 34,
+        "step": 4,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      },
+      {
+        "frame": 1210,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "state": 1028,
+        "hp": 16,
+        "action": 0,
+        "step": 0,
+        "left": 2816,
+        "top": 1280,
+        "cp": 1,
+        "fgpal": 2,
+        "lock": 0
+      }
+    ]
+  },
+  "afterLife": {
+    "rows": 45,
+    "matchingRgba": {
+      "normal": 45,
+      "bg1": 45,
+      "bg2": 45,
+      "noobj": 45
+    },
+    "differingFields": {}
+  },
+  "sampledStates": {
+    "start": [
+      {
+        "frame": 1204,
+        "x": 2880,
+        "sub": 0,
+        "y": 1439,
+        "health": 16,
+        "action": 34,
+        "step": 4,
+        "image": 66,
+        "marker": 0,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          1,
+          0
+        ],
+        "doors": [
+          [
+            5448,
+            2808,
+            2,
+            0,
+            0
+          ]
+        ],
+        "programs": [
+          [
+            6,
+            2,
+            0,
+            0
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 1231,
+        "x": 2881,
+        "sub": 0,
+        "y": 1439,
+        "health": 16,
+        "action": 2,
+        "step": 2,
+        "image": 81,
+        "marker": 128,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          1,
+          0
+        ],
+        "doors": [
+          [
+            5448,
+            2808,
+            2,
+            0,
+            0
+          ]
+        ],
+        "programs": [
+          [
+            6,
+            2,
+            0,
+            0
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 1276,
+        "x": 2944,
+        "sub": 56,
+        "y": 1439,
+        "health": 16,
+        "action": 4,
+        "step": 2,
+        "image": 9,
+        "marker": 6,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          1,
+          0
+        ],
+        "doors": [
+          [
+            5448,
+            2808,
+            2,
+            0,
+            0
+          ]
+        ],
+        "programs": [
+          [
+            6,
+            2,
+            0,
+            0
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 1362,
+        "x": 3070,
+        "sub": 136,
+        "y": 1439,
+        "health": 16,
+        "action": 4,
+        "step": 2,
+        "image": 12,
+        "marker": 137,
+        "cameras": [
+          2942,
+          1280,
+          959,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          0,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            6,
+            2,
+            0,
+            0
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 1363,
+        "x": 3072,
+        "sub": 0,
+        "y": 1439,
+        "health": 16,
+        "action": 4,
+        "step": 2,
+        "image": 12,
+        "marker": 137,
+        "cameras": [
+          2944,
+          1280,
+          960,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          0,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            6,
+            4,
+            33265,
+            16
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      }
+    ],
+    "walk": [
+      {
+        "frame": 6579,
+        "x": 2842,
+        "sub": 190,
+        "y": 1439,
+        "health": 6,
+        "action": 30,
+        "step": 4,
+        "image": 2,
+        "marker": 0,
+        "cameras": [
+          2816,
+          1280,
+          768,
+          640
+        ],
+        "resources": [
+          4,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 1,
+        "doorFlag": 128,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [
+          [
+            5496,
+            2808,
+            8,
+            0,
+            0
+          ]
+        ],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33191,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            0,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            312,
+            328,
+            328,
+            313,
+            329,
+            329
+          ]
+        ],
+        "paletteSha256": "91b3e76a97227e522eb1e9f9ec849c98d921160fb3eb42758cd7e3f5373d58f4"
+      },
+      {
+        "frame": 6580,
+        "x": 2842,
+        "sub": 190,
+        "y": 1439,
+        "health": 6,
+        "action": 30,
+        "step": 4,
+        "image": 1,
+        "marker": 0,
+        "cameras": [
+          2816,
+          1280,
+          768,
+          640
+        ],
+        "resources": [
+          4,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 128,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            4
+          ],
+          [
+            4,
+            4,
+            33191,
+            4
+          ],
+          [
+            5,
+            4,
+            33220,
+            4
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "91b3e76a97227e522eb1e9f9ec849c98d921160fb3eb42758cd7e3f5373d58f4"
+      },
+      {
+        "frame": 6581,
+        "x": 2842,
+        "sub": 190,
+        "y": 1439,
+        "health": 6,
+        "action": 0,
+        "step": 2,
+        "image": 0,
+        "marker": 0,
+        "cameras": [
+          2816,
+          1280,
+          784,
+          624
+        ],
+        "resources": [
+          4,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            3
+          ],
+          [
+            4,
+            4,
+            33191,
+            3
+          ],
+          [
+            5,
+            4,
+            33220,
+            3
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          6409,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "91b3e76a97227e522eb1e9f9ec849c98d921160fb3eb42758cd7e3f5373d58f4"
+      },
+      {
+        "frame": 6642,
+        "x": 2927,
+        "sub": 134,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 4,
+        "marker": 1,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            6
+          ],
+          [
+            4,
+            4,
+            33203,
+            6
+          ],
+          [
+            5,
+            4,
+            33220,
+            6
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "33187bea662df9e4de9bad56cde6653c30189c9377022a6ff1625b18d2d75cb7"
+      },
+      {
+        "frame": 6652,
+        "x": 2942,
+        "sub": 54,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 8,
+        "marker": 5,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          136,
+          1364,
+          136,
+          2349
+        ],
+        "cgram": [
+          136,
+          1364,
+          136,
+          2349
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "eb111adbcaf926fcf2035fa96d1edeba378416c545a93fada072d6cfed758838"
+      },
+      {
+        "frame": 6653,
+        "x": 2943,
+        "sub": 174,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 8,
+        "marker": 5,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          136,
+          1364,
+          136,
+          2349
+        ],
+        "cgram": [
+          136,
+          1364,
+          136,
+          2349
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "eb111adbcaf926fcf2035fa96d1edeba378416c545a93fada072d6cfed758838"
+      },
+      {
+        "frame": 6654,
+        "x": 2945,
+        "sub": 38,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 9,
+        "marker": 6,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          136,
+          1364,
+          136,
+          2349
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6655,
+        "x": 2946,
+        "sub": 158,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 9,
+        "marker": 6,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6740,
+        "x": 3071,
+        "sub": 118,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 12,
+        "marker": 137,
+        "cameras": [
+          2943,
+          1280,
+          959,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6741,
+        "x": 3072,
+        "sub": 238,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 12,
+        "marker": 137,
+        "cameras": [
+          2944,
+          1280,
+          960,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33177,
+            12
+          ],
+          [
+            4,
+            4,
+            33206,
+            12
+          ],
+          [
+            5,
+            4,
+            33223,
+            12
+          ],
+          [
+            6,
+            4,
+            33265,
+            16
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      }
+    ],
+    "dash": [
+      {
+        "frame": 6643,
+        "x": 2941,
+        "sub": 246,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 10,
+        "marker": 7,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "33187bea662df9e4de9bad56cde6653c30189c9377022a6ff1625b18d2d75cb7"
+      },
+      {
+        "frame": 6644,
+        "x": 2943,
+        "sub": 110,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 10,
+        "marker": 7,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          1,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "cgram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "33187bea662df9e4de9bad56cde6653c30189c9377022a6ff1625b18d2d75cb7"
+      },
+      {
+        "frame": 6645,
+        "x": 2944,
+        "sub": 230,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 11,
+        "marker": 8,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 0,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          1
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          1226,
+          3373,
+          1226,
+          3472
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6646,
+        "x": 2946,
+        "sub": 94,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 11,
+        "marker": 8,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6731,
+        "x": 3071,
+        "sub": 54,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 4,
+        "marker": 1,
+        "cameras": [
+          2943,
+          1280,
+          959,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            2,
+            34227,
+            2
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 6732,
+        "x": 3072,
+        "sub": 174,
+        "y": 1439,
+        "health": 6,
+        "action": 4,
+        "step": 2,
+        "image": 4,
+        "marker": 1,
+        "cameras": [
+          2944,
+          1280,
+          960,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          1,
+          1,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            3,
+            4,
+            33174,
+            5
+          ],
+          [
+            4,
+            4,
+            33203,
+            5
+          ],
+          [
+            5,
+            4,
+            33220,
+            5
+          ],
+          [
+            6,
+            4,
+            33265,
+            16
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      }
+    ],
+    "respawn": [
+      {
+        "frame": 7997,
+        "x": 2944,
+        "sub": 56,
+        "y": 1439,
+        "health": 16,
+        "action": 4,
+        "step": 2,
+        "image": 9,
+        "marker": 6,
+        "cameras": [
+          2816,
+          1280,
+          896,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          1,
+          0
+        ],
+        "doors": [
+          [
+            5448,
+            2808,
+            2,
+            0,
+            0
+          ]
+        ],
+        "programs": [
+          [
+            6,
+            2,
+            0,
+            0
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      },
+      {
+        "frame": 8084,
+        "x": 3072,
+        "sub": 0,
+        "y": 1439,
+        "health": 16,
+        "action": 4,
+        "step": 2,
+        "image": 12,
+        "marker": 137,
+        "cameras": [
+          2944,
+          1280,
+          960,
+          608
+        ],
+        "resources": [
+          5,
+          0,
+          2,
+          3
+        ],
+        "checkpoint": 1,
+        "mask": 0,
+        "doorFlag": 0,
+        "events": [
+          0,
+          0,
+          0
+        ],
+        "doors": [],
+        "programs": [
+          [
+            6,
+            4,
+            33265,
+            16
+          ]
+        ],
+        "wram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "cgram": [
+          3472,
+          17968,
+          15888,
+          7432
+        ],
+        "mapCells": [
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ],
+          [
+            15,
+            31,
+            47,
+            15,
+            31,
+            47
+          ]
+        ],
+        "paletteSha256": "dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4"
+      }
+    ]
+  },
+  "reference": {
+    "group": "start",
+    "frame": 1231
+  },
+  "fixedCameraComparisons": [
+    {
+      "group": "start",
+      "frame": 1204,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 601,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "start",
+      "frame": 1213,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 0,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "start",
+      "frame": 1231,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 0,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "start",
+      "frame": 1276,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 940,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "walk",
+      "frame": 6642,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 925,
+      "fgColor": 1226,
+      "bgColor": 3373
+    },
+    {
+      "group": "walk",
+      "frame": 6653,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 1048,
+      "fgColor": 136,
+      "bgColor": 1364
+    },
+    {
+      "group": "walk",
+      "frame": 6654,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 1048,
+      "fgColor": 136,
+      "bgColor": 1364
+    },
+    {
+      "group": "walk",
+      "frame": 6655,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 1026,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "dash",
+      "frame": 6643,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 1229,
+      "fgColor": 1226,
+      "bgColor": 3373
+    },
+    {
+      "group": "dash",
+      "frame": 6644,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 1230,
+      "fgColor": 1226,
+      "bgColor": 3373
+    },
+    {
+      "group": "dash",
+      "frame": 6645,
+      "bg1": {
+        "differing": 48,
+        "throughNoObj": 48,
+        "throughNormal": 48,
+        "byIndex": {
+          "1C": 12,
+          "1D": 12,
+          "1E": 12,
+          "1F": 12
+        }
+      },
+      "bg2": {
+        "differing": 55168,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {
+          "41": 137,
+          "42": 269,
+          "43": 385,
+          "44": 367,
+          "45": 1149,
+          "46": 2873,
+          "47": 133,
+          "48": 325,
+          "49": 800,
+          "4A": 1678,
+          "4B": 20312,
+          "4C": 71,
+          "4D": 56,
+          "4E": 61,
+          "4F": 56,
+          "61": 442,
+          "62": 2251,
+          "63": 3349,
+          "64": 3704,
+          "65": 1876,
+          "66": 820,
+          "67": 641,
+          "68": 793,
+          "69": 1059,
+          "6A": 16,
+          "6B": 26,
+          "6C": 121,
+          "6D": 144,
+          "6E": 191,
+          "6F": 11063
+        }
+      },
+      "fullDifferences": 1222,
+      "fgColor": 1226,
+      "bgColor": 3373
+    },
+    {
+      "group": "dash",
+      "frame": 6646,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 1124,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "respawn",
+      "frame": 7925,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 601,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "respawn",
+      "frame": 7934,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 0,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "respawn",
+      "frame": 7952,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 0,
+      "fgColor": 3472,
+      "bgColor": 17968
+    },
+    {
+      "group": "respawn",
+      "frame": 7997,
+      "bg1": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "bg2": {
+        "differing": 0,
+        "throughNoObj": 0,
+        "throughNormal": 0,
+        "byIndex": {}
+      },
+      "fullDifferences": 940,
+      "fgColor": 3472,
+      "bgColor": 17968
+    }
+  ],
+  "decodedLayerDots": 1835008
+}

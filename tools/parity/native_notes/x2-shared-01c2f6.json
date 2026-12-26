@@ -1,0 +1,209 @@
+{
+  "id": "x2-shared-01c2f6",
+  "title": "Hanged Reploid gravity uses the raw field parameter",
+  "game": "X2",
+  "summary": "Entry `$01:C2F6` at file offset `$00C2F6` in the unheadered image. The active ID $11 caller at $01:BE25 updates +$1E before its movement dispatch. Assume D on the actor, DBR=$06 and binary arithmetic. The helper forces byte registers and widens A only for unsigned world-X comparisons. It initializes downward acceleration to 64 and substitutes 64, 32 or 128 according to $1F53 only inside a half-open interval. The interval uses $1F54 directly as a byte displacement. The field owner stores the raw parameter there, although the separate player predicate multiplies that parameter by nine. No actor Y or player coordinate participates in this helper.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-pararoid-v1.md",
+    "docs/parity/native-placements/x2.md",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp/Engine/Entities/Logical/MagneticField.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "HangedReploid calls motion.Advance with the collision and shot hooks and omits the gravity argument. HangedReploidMotion.Advance defaults to 64. MagneticField assigns player.FieldGravity. In a bounded native call with owner parameter zero, global mode one, actor X=1696 and player X=1728, the actor receives 32 while the player receives 64. The next airborne step from rest subtracts 32 from upward speed.",
+    "The four raw intervals in parameter order are [928,1728), [$C003,$1806), [1728,792) and [$1806,$C003). The middle two are empty. Test both edges of every pair for all three known global modes, including word wrap neighbors. Seven of fifteen stage-one ID $11 placement X values pass the first window, at source indices 13, 14, 17, 18, 37, 40 and 41. No placement passes the other three.",
+    "The placement intersection is a spatial screen only. Field assignment order, camera activity, release timing and actor movement may alter the observed modes. The movement probe supplies a no-contact terrain response. Capture the concurrent field and actor states before inferring a visible divergence. No range guard exists here for other mode bytes."
+  ],
+  "blocks": [
+    {
+      "at": "01BE21",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Already reviewed active actor preamble.",
+      "notes": {
+        "01BE21": "Merge the saved attribute before updating acceleration.",
+        "01BE25": "Select the vertical magnitude for this call.",
+        "01BE28": "The child action replaces X immediately after return.",
+        "01BE2A": "Use the actor action as an even program-bank table offset."
+      }
+    },
+    {
+      "at": "01C2F6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned test and three-way magnitude lookup.",
+      "notes": {
+        "01C2F6": "Normalize both register widths.",
+        "01C2FA": "Write 64 before checking either bound.",
+        "01C2FE": "Load the integer actor X as a word.",
+        "01C300": "X remains a byte despite word A. Use the raw owner parameter.",
+        "01C306": "C clear rejects below the left edge.",
+        "01C30B": "C set rejects equality with the right edge and greater coordinates.",
+        "01C30F": "Switch to the global mode only inside the interval.",
+        "01C312": "Select the magnitude from the data bank. N and Z now describe this byte.",
+        "01C315": "Overwrite only the vertical acceleration byte.",
+        "01C319": "Return M8/X8 with Y untouched. Outside, flags describe the rejecting word CMP. Inside, C is clear."
+      }
+    },
+    {
+      "at": "29D003",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Field owner retains the unscaled parameter before its own dispatch.",
+      "notes": {
+        "29D005": "Save +$0B before multiplying by nine.",
+        "29D00C": "Only the subsequent lookup uses the nine-byte stride.",
+        "29D012": "Install the field pattern as a byte offset.",
+        "29D01A": "Return after promoting the owner to its active state."
+      }
+    },
+    {
+      "at": "29D0AB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The upward owner publishes the global mode first.",
+      "notes": {
+        "29D0AD": "Set mode one before the separate player test.",
+        "29D0B2": "Prepare the player magnitude of 32 in absolute scratch.",
+        "29D0B5": "Evaluate the player X with the full row stride."
+      }
+    },
+    {
+      "at": "01BF8C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne continuation exercising the selected magnitude.",
+      "notes": {
+        "01BF8C": "Refresh the contact flags.",
+        "01BF94": "A floor flag skips the free movement here.",
+        "01BF96": "Use +$1E to reduce the signed upward speed and integrate position."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ID $11 actor",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X. Placement X is only an initial value.",
+      "refs": [
+        "01C2FE"
+      ]
+    },
+    {
+      "base": "ID $11 actor",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical magnitude in units of 1/256 pixel per update squared.",
+      "refs": [
+        "01C2FA",
+        "01C315",
+        "01BF96"
+      ]
+    },
+    {
+      "base": "ID $11 actor",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two suppresses the airborne step.",
+      "refs": [
+        "01BF90",
+        "01BF92"
+      ]
+    },
+    {
+      "base": "Field owner",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw parameter zero through three in the stage-one placement stream.",
+      "refs": [
+        "29D003",
+        "29D00C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Raw owner parameter reused as an unscaled displacement into two word operands.",
+      "refs": [
+        "29D005",
+        "01C300"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Global field mode, sampled only after both comparisons pass.",
+      "refs": [
+        "29D0AD",
+        "01C30F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BE26",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2F6",
+      "use": "01BE25",
+      "meaning": "Select the vertical magnitude for this call."
+    },
+    {
+      "at": "29D0B6",
+      "width": 2,
+      "bank": "29",
+      "target": "29D298",
+      "use": "29D0B5",
+      "meaning": "Evaluate the player X with the full row stride."
+    },
+    {
+      "at": "01BF8D",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01BF8C",
+      "meaning": "Refresh the contact flags."
+    },
+    {
+      "at": "01BF97",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01BF96",
+      "meaning": "Use +$1E to reduce the signed upward speed and integrate position."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E9DA",
+      "use": "01C303",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four overlapping left-edge words, including unaligned parameters one and three."
+    },
+    {
+      "at": "06E9DC",
+      "use": "01C308",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Four overlapping right-edge words, likewise with a one-byte stride."
+    },
+    {
+      "at": "06C31D",
+      "use": "01C312",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Acceleration magnitudes for neutral, upward and downward field modes."
+    }
+  ]
+}

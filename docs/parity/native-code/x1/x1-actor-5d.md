@@ -1,6 +1,6 @@
 # X1 — Rangda Bangda room dispatch, component synchronization and defeat
 
-X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only type 3 ID $5D in thirteen streams is stage $0A, index 76, block $A7, ROM $85:A2B3, parameter 0, flags 4, match 0 at (5344,128). This matches the stage package and the optional X1 boss registration for RangdaRoom. The native controller has separate dispatches for player alignment, camera alignment and allocation. Combat uses three component flags for victory and reads three slot pointers separately for its gauge. A single eye destruction changes both the number of random draws and the destinations of the next command. Wall completion is a shared byte. The defeat burst uses a global frame gate, with three RNG calls before each attempted allocation.
+X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The only type 3 ID $5D in thirteen streams is stage $0A, index 76, block $A7, ROM $85:A2B3, parameter 0, flags 4, match 0 at (5344,128). This matches the stage package and the optional X1 boss registration for RangdaRoom. The native controller has separate dispatches for player alignment, camera alignment and allocation. Combat uses three component flags for victory and reads three slot pointers separately for its gauge. A single eye destruction changes both the number of random draws and the destinations of the next command. Wall completion is a shared byte. The defeat burst uses a global frame gate, with three RNG calls before each attempted allocation. A scan from $88:A985 (file $042985) with seed $1239 and three one-HP targets reaches progression two on t868. The next player check selects action $1A. The room itself keeps its terminal slot.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -290,7 +290,7 @@ Align camera X and attempt the parts once.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 88:A9E0   8   8   REP #$20
-88:A9E2  16   8   LDA $1E56         ; Read camera X independently of player X.
+88:A9E2  16   8   LDA $1E56         ; Read camera X independently of player X. A prior player X of 5120 advances the phase. On the next dispatch even 5119 is accepted if this camera word now equals 5120.
 88:A9E5  16   8   CMP #$1400
 88:A9E8  16   8   SEP #$20
 88:A9EA   8   8   BNE $88:A9FA      ; Require exact equality to $1400. SEP preserved the comparison.
@@ -299,7 +299,7 @@ Align camera X and attempt the parts once.
 88:A9F0   8   8   LDA #$08
 88:A9F2   8   8   STA $3B           ; Start the first eight-tick interval.
 88:A9F4   8   8   JSR $ACDD         ; Attempt eye one, then eye zero.
-88:A9F7   8   8   JSR $AD1A         ; Attempt the nose even after a failed eye allocation.
+88:A9F7   8   8   JSR $AD1A         ; Attempt the nose even after a failed eye allocation. Zero, one, two and three free regular slots produce 2,3,3,3 total allocation attempts. A missing eye does not cancel the nose attempt.
 88:A9FA   8   8   RTL
 ```
 
@@ -378,7 +378,7 @@ Release control on a subsequent full-gauge check.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:AA46   8   8   LDA #$02
+88:AA46   8   8   LDA #$02          ; Gauge setup t35 leads to 32 increments on t37..99 odd and release on t101.
 88:AA48   8   8   STA $01           ; Enter combat lifecycle $02.
 88:AA4A   8   8   STZ $02           ; Select the eye branch.
 88:AA4C   8   8   JSL $849FFE       ; Clear the player state fields before the external tail call.
@@ -413,7 +413,7 @@ Victory depends on retirement flags and a living player.
 88:AA5B   8   8   BEQ $88:AA80      ; Once waiting for defeat, bypass the victory gate.
 88:AA5D   8   8   LDA $1F3F
 88:AA60   8   8   AND $1F40
-88:AA63   8   8   AND $1F41         ; Combine both eye flags and the nose flag by bitwise AND.
+88:AA63   8   8   AND $1F41         ; Combine both eye flags and the nose flag by bitwise AND. The two eye retirements precede the last nose hit at t315. The nose writes $80 on t316. Victory becomes eligible at t317.
 88:AA66   8   8   CMP #$80
 88:AA68   8   8   BNE $88:AA80      ; Only a combined byte exactly equal to $80 qualifies.
 88:AA6A   8   8   LDA $0BCF
@@ -424,7 +424,7 @@ Victory depends on retirement flags and a living player.
 88:AA75   8   8   STZ $03           ; Reset its local phase.
 88:AA77   8   8   STA $0BD8         ; Write four to the player exclusion byte.
 88:AA7A   8   8   LDA #$02
-88:AA7C   8   8   JML $848000       ; Tail-call map command two to remove spikes. This dispatch skips the usual health recomputation.
+88:AA7C   8   8   JML $848000       ; Tail-call map command two to remove spikes. This dispatch skips the usual health recomputation. The $84:BA8E program changes six map IDs from 3 to 4, X=5200..5280 at 16-pixel intervals and Y=208.
 ```
 
 ### 88:AA80
@@ -450,7 +450,7 @@ Start the defeat delay on the next combat dispatch.
 88:AA93   8   8   INC $03           ; Initialize only once.
 88:AA95   8   8   LDA #$28
 88:AA97   8   8   STA $3B           ; Load 40 without decrementing on this dispatch.
-88:AA99   8   8   JSL $849F85       ; Request the shared player-state transition to $18.
+88:AA99   8   8   JSL $849F85       ; Request the shared player-state transition to $18. The player is already excluded at t317. Action $18 begins on t318 and action $1E on t358.
 88:AA9D   8   8   LDA #$01
 88:AA9F   8   8   STA $1F13         ; Set the first global update flag.
 88:AAA2   8   8   STA $1F14         ; Set the second.
@@ -494,7 +494,7 @@ Draw the round count on a separate update.
 ; Source    M   X   Instruction       Interpretation
 88:AACC   8   8   LDA #$02
 88:AACE   8   8   STA $03           ; Set command-issue substate.
-88:AAD0   8   8   JSL $849086       ; Draw once. The generator preserves status and indices.
+88:AAD0   8   8   JSL $849086       ; Draw once. The generator preserves status and indices. For seed $1239 the first result leaves $366F and selects two rounds on t102.
 88:AAD4   8   8   AND #$0F          ; Use the low nibble as a byte index.
 88:AAD6   8   8   TAX
 88:AAD7   8   8   LDA $D4F4,X       ; Read one of sixteen counts, all between one and three.
@@ -514,7 +514,7 @@ Choose an attack pair and then one side.
 88:AAE4   8   8   ORA $1F40
 88:AAE7   8   8   BMI $88:AB25      ; Either eye flag with bit 7 set selects the reduced path, including the case where both are set.
 88:AAE9   8   8   REP #$10
-88:AAEB   8  16   JSL $849086       ; First draw supplies a pair offset.
+88:AAEB   8  16   JSL $849086       ; First draw supplies a pair offset. Three draws on t103 leave $BDB8 and issue command two to the right eye.
 88:AAEF   8  16   AND #$1E          ; Even offsets from zero to thirty select sixteen pairs.
 88:AAF1   8  16   XBA
 88:AAF2   8  16   LDA #$00
@@ -583,7 +583,7 @@ The reduced path writes both saved eye addresses.
 88:AB47   8  16   STA $003A,X       ; Write the left count.
 88:AB4A   8  16   LDX $35           ; Switch to the right pointer without rechecking its flag.
 88:AB4C   8  16   LDA $D524,Y       ; Y still indexes the same reduced entry.
-88:AB4F   8  16   STA $0002,X       ; Write the right command.
+88:AB4F   8  16   STA $0002,X       ; Write the right command. On t136 the retired right eye still receives command eight and repeat four. The live left eye also receives both fields.
 88:AB52   8  16   STZ $0003,X       ; Reset the right phase.
 88:AB55   8  16   LDA $3A
 88:AB57   8  16   STA $003A,X       ; Reuse the saved count. No additional random draw occurs.
@@ -662,7 +662,7 @@ A single nonzero wall signal releases the nose.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:AB9A   8   8   LDA $1F42
+88:AB9A   8   8   LDA $1F42         ; The right wall acknowledges on t234. The t235 nose command precedes the second wall retirement on t236.
 88:AB9D   8   8   BEQ $88:ABB1      ; Wait only while the shared byte is zero.
 88:AB9F   8   8   LDA #$04
 88:ABA1   8   8   STA $03           ; Select the nose monitor.
@@ -799,7 +799,7 @@ Gate tremor with the global clock and request burst effects.
 88:AC37  16   8   SEP #$20
 88:AC39   8   8   LDA #$03
 88:AC3B   8   8   STA $0008         ; Set the global clock mask to three.
-88:AC3E   8   8   JML $84A4C6       ; Tail-call the shared effect service on every burst update, including the terminal one.
+88:AC3E   8   8   JML $84A4C6       ; Tail-call the shared effect service on every burst update, including the terminal one. All 255 calls run on t360..614. The mask admits t360,364,...,612 and consumes 192 RNG calls even with no vacancy.
 ```
 
 ### 88:AC42
@@ -858,7 +858,7 @@ CPU command handoff.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:AC92   8   8   JSL $8088CD       ; Return to the same timer decrement.
+88:AC92   8   8   JSL $8088CD       ; Return to the same timer decrement. The pre-decrement comparison fires on t632.
 ```
 
 ### 88:AC96
@@ -916,7 +916,7 @@ Apply 31 even-tick decrements and publish completion.
 88:ACC8   8   8   DEC $00CD         ; Decrement byte three, setting the flags for termination.
 88:ACCB   8   8   BNE $88:ACDB      ; Return while the third level is nonzero.
 88:ACCD   8   8   LDA #$01
-88:ACCF   8   8   STA $1F23         ; Set the completion flag to one.
+88:ACCF   8   8   STA $1F23         ; Set the completion flag to one. At t868, 553 visits after the third pellet, the room sets the player request. $81:8258 then selects $1A and returns at $81:96E4.
 88:ACD2   8   8   LDA #$02
 88:ACD4   8   8   STA $1F7B         ; Set the stage control byte to two.
 88:ACD7   8   8   LDA #$0A
@@ -1238,11 +1238,17 @@ Each retiring wall signals independently.
 - `XSharp/Engine/RNG.cs`
 - `XSharp.Tests/X1RangdaTests.cs`
 - `tests/XSharp.LevelSmoke/RangdaSmoke.cs`
+- `tools/parity/test_x1_fortress_victory.py`
+- `docs/parity/native-code/x1/x1-actor-5e.md`
+- `docs/parity/native-code/x1/x1-actor-5f.md`
+- `docs/parity/native-code/x1/x1-rangda-bangda.md`
+- `docs/parity/native-code/x1/x1-actor-62.md`
+- `docs/parity/native-code/x1/x1-service-8196dc.md`
 
 ## Open questions
 
-- RangdaRoom.AwaitCamera combines both position tests and retries Admit on allocation failure. Native code changes state between tests, reads only the camera X word at $88:A9E2 and advances before allocating. Nothing here retries missing components or checks the three pointers before summing. Test slot pressure and temporary camera misalignment. Actual reachability under slot pressure remains unknown.
-- Choose draws a round count and can issue an attack in the same managed update. The native count and command are separate dispatches. When either eye has retired the native reduced command is written through both saved addresses, even if both eyes are gone. The managed code targets a surviving eye or skips to the nose. The actual lifetime and reuse of the former slots require a trace.
-- MoveWalls requires capacity for two actors and waits for both. The native allocator can leave a partial pair and one shared completion write can release the wait. While in the nose phase, a negative nose flag resets the native room to eye selection. Managed code checks the active eyes after the nose stops being busy. Compare destruction orders independently.
-- The managed victory test uses the live HP sum. Native entry additionally tests the low seven player HP bits and all three retired flags. Managed explosions use the local countdown modulo four and two draws for position. Native timing uses $0B9C and consumes an extra draw first. A global RNG or frame divergence was not measured. The managed fade is uniform. No display timing, live gameplay or full-scene parity is claimed.
-- Static review uses the normal $86 data bank for socket and decision tables, consistent with the checked source spans. Peripheral command arguments are omitted. The room logic neither identifies the exact admission frame for the placed event nor guarantees a complete controller-only clear.
+- RangdaRoom.AwaitCamera combines both position tests and retries Admit on allocation failure. Native code changes state between tests, reads only the camera X word at $88:A9E2 and advances before allocating. Nothing here retries missing components or checks the three pointers before summing. With three null links, the controlled sum counts $0027 three times. Synthetic pressure verifies that missing actors are not retried. Actual reachability under slot pressure remains unknown.
+- Choose draws a round count and can issue an attack in the same managed update. The native count and command are separate dispatches. When either eye has retired the native reduced command is written through both saved addresses, even if both eyes are gone. The managed code targets a surviving eye or skips to the nose. The right address is inactive at t136 but receives the reduced command. A test replacement also receives the write. The ordinary trace later reuses both slots for walls.
+- MoveWalls requires capacity for two actors and waits for both. The native allocator can leave a partial pair and one shared completion write can release the wait. While in the nose phase, a negative nose flag resets the native room to eye selection. Managed code checks the active eyes after the nose stops being busy. Test alternate destruction orders and the managed wall scheduler against the one-wall result.
+- The managed victory test checks the live HP sum. Native entry combines three flags and also checks masked player HP. RangdaRoom uses a local 255 countdown for 63 explosion attempts, with two explicit position draws in OnThink. The tested ROM alignment has 64 attempts and three draws before allocation. The managed fade has a fixed 62 visits. The native even-clock fade takes 61 or 62. Compare the full RNG stream and rendered result independently.
+- Controlled CPU visits from $80:D267 with DBR $86 and M8/X8. The fixture holds $1F19=1, drives the actors before the small slots, sets target HP to one at each launch and reserves small capacity with nonzero header words. The APU worker is observed by selector only. A single free effect slot reaches $84:A46D, where the probe stops. These times omit live weapon travel, player input, NMI and display delivery.

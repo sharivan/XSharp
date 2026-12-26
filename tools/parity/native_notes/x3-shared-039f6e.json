@@ -1,0 +1,929 @@
+{
+  "id": "x3-shared-039f6e",
+  "game": "X3",
+  "title": "Ride Armor centering walks or leaps toward a whole-pixel goal",
+  "summary": "$03:9F6E (headerless file offset $019F6E). The mounted command $26 has ten step handlers. Three models walk toward the supplied X after any required landing. Frog waits for a jump pose, then integrates at least one step even if already centered. The station has a separate counter keyed to the pilot, support and shake. It can start opening before the vehicle selects the holding pose. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "docs/parity/native-code/x3/x3-shared-039a5e.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-shared-03a39e.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs",
+    "XSharp.Tests/RideArmorStationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "03D799",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Station request.",
+      "notes": {
+        "03D799": "D addresses the station here. Pass its center as a full word.",
+        "03D79D": "The caller has already advanced the station state to two."
+      }
+    },
+    {
+      "at": "04D24B",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Shared goal router.",
+      "notes": {
+        "04D24B": "Save P and copy the full goal word to low WRAM.",
+        "04D258": "Player mask $10 restores P without a request.",
+        "04D25D": "Memory BIT copies the mounted bit into V."
+      }
+    },
+    {
+      "at": "04D25F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "On-foot route.",
+      "notes": {
+        "04D261": "Queue the player action, bypassing the vehicle.",
+        "04D27B": "Store the same goal in player memory.",
+        "04D284": "Account for the accepted request."
+      }
+    },
+    {
+      "at": "04D288",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary return.",
+      "notes": {
+        "04D288": "PLP has restored the M16 caller."
+      }
+    },
+    {
+      "at": "04D289",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Mounted route.",
+      "notes": {
+        "04D289": "Increment vehicle +$30 modulo 256.",
+        "04D28E": "Replace the current action even when boarding began earlier on this same sweep.",
+        "04D291": "Enter at step zero.",
+        "04D297": "Copy the target to vehicle +$3C.",
+        "04D2A0": "Count the accepted command."
+      }
+    },
+    {
+      "at": "04D2A4",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Mounted return.",
+      "notes": {
+        "04D2A4": "The saved P restores the widths and flags."
+      }
+    },
+    {
+      "at": "039F6E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Substep dispatch.",
+      "notes": {
+        "039F6E": "The even offset selects a program-bank word. D now addresses the vehicle."
+      }
+    },
+    {
+      "at": "039F87",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Initial facing.",
+      "notes": {
+        "039F8B": "N from target minus integer X selects left on a negative result. No overflow correction.",
+        "039F93": "Clear the facing bit."
+      }
+    },
+    {
+      "at": "039F97",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Model and support.",
+      "notes": {
+        "039F99": "Equality also faces right.",
+        "039F9B": "Both facing paths clear the recoil substep.",
+        "039FA1": "Models zero through two branch to their own support test.",
+        "039FA9": "Either contact byte can supply bit two.",
+        "039FAD": "Airborne Frog selects step $0A without arming a fresh impulse."
+      }
+    },
+    {
+      "at": "039FB0",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Supported Frog.",
+      "notes": {
+        "039FB2": "Step $10 even if already within the target band.",
+        "039FB9": "Install selector three, no immediate script tick."
+      }
+    },
+    {
+      "at": "039FBE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Other supported models.",
+      "notes": {
+        "039FC4": "If unsupported, prepare to drop first.",
+        "039FC8": "Step eight will check proximity before each walk movement.",
+        "039FD3": "Write signed 304 subpixels, with no movement on this setup."
+      }
+    },
+    {
+      "at": "039FD7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Drop setup falls through.",
+      "notes": {
+        "039FD7": "Steps zero to two.",
+        "039FDB": "Sample gravity. Clear horizontal acceleration and both velocities.",
+        "039FE8": "Set motion by increment.",
+        "039FEF": "Selector $1A, followed by an airborne update immediately."
+      }
+    },
+    {
+      "at": "039FF3",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Airborne checks, file $019FF3.",
+      "notes": {
+        "039FF3": "Recurring Frog step $0A enters here. Ordinary setup also falls through here.",
+        "03A000": "Compare absolute integer separation with two.",
+        "03A005": "Compute the comparison a second time. The carry consumed next belongs to this helper.",
+        "03A00A": "Clear horizontal speed if already within one pixel.",
+        "03A00E": "Recurring ordinary step two enters here directly.",
+        "03A016": "On support select step four or $0C, without moving."
+      }
+    },
+    {
+      "at": "03A01B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Airborne movement.",
+      "notes": {
+        "03A020": "Test the sign of -1408 minus the Y speed.",
+        "03A024": "Limit normal downward speeds before applying gravity.",
+        "03A026": "Both axes integrate. The call enters with M16."
+      }
+    },
+    {
+      "at": "03A02D",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Frog landing choice.",
+      "notes": {
+        "03A030": "A separation of two or more chooses the common increment path.",
+        "03A034": "A closer Frog sets step $12 before landing."
+      }
+    },
+    {
+      "at": "03A038",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Landing and first pose advance.",
+      "notes": {
+        "03A038": "Step four becomes six, or $0C becomes $0E.",
+        "03A03C": "Step $12 joins here without another increment.",
+        "03A044": "Vertical shake A=10, X=2, Y=1.",
+        "03A04C": "Skip the landing burst when wet.",
+        "03A053": "Command $32.",
+        "03A05C": "Install landing selector four.",
+        "03A062": "Set terrain support.",
+        "03A064": "Ordinary step six enters here.",
+        "03A06C": "A negative marker advances to walk and recomputes facing.",
+        "03A07B": "The setup pass also advances the landing pose."
+      }
+    },
+    {
+      "at": "03A080",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Walk completion.",
+      "notes": {
+        "03A085": "Subtract target from integer X.",
+        "03A092": "Take the movement route at absolute separation two or more.",
+        "03A099": "Already close, install selector zero without snapping X or its fraction.",
+        "03A09F": "Change to action $28 step zero. The long jump preserves the existing return address."
+      }
+    },
+    {
+      "at": "03A0A3",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Walk movement.",
+      "notes": {
+        "03A0A3": "Reapply the sign from the facing bit.",
+        "03A0A6": "Integrate 304 subpixels horizontally.",
+        "03A0AA": "Use the ordinary walking script and marker commands."
+      }
+    },
+    {
+      "at": "03A0AD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Interrupted approach needs another hop.",
+      "notes": {
+        "03A0AF": "Keep advancing the landing script until its existing marker is negative.",
+        "03A0B5": "Face the goal again.",
+        "03A0BD": "Install the jump selector for step $10.",
+        "03A0C1": "Advance it on this same visit, explaining the shorter second windup."
+      }
+    },
+    {
+      "at": "03A0C6",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Launch after a negative marker.",
+      "notes": {
+        "03A0C8": "A nonnegative marker only advances the script.",
+        "03A0CA": "Sample the target direction again at the instant of launch.",
+        "03A0D2": "Memory BIT in M16 reads V from bit six of +$33.",
+        "03A0DA": "Signed 304 even when integer X already matches.",
+        "03A0DF": "Store 832 upward.",
+        "03A0E4": "Fixed gravity 64 and no horizontal acceleration, regardless of wet status.",
+        "03A0EC": "The first integration precedes the first proximity test. Movement starts with 768 upward.",
+        "03A0F0": "Advance the launch script once."
+      }
+    },
+    {
+      "at": "03A0F5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Final Frog landing.",
+      "notes": {
+        "03A0F7": "Only the existing sign ends the pose.",
+        "03A104": "Set action $28 and reset its step."
+      }
+    },
+    {
+      "at": "03A107",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Final pose wait.",
+      "notes": {
+        "03A107": "Advance until the sign changes."
+      }
+    },
+    {
+      "at": "03A10C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Reorient.",
+      "notes": {
+        "03A110": "The sign of target minus integer X survives SEP.",
+        "03A118": "Face left."
+      }
+    },
+    {
+      "at": "03A11C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nonnegative target distance.",
+      "notes": {
+        "03A11C": "Face right including equality."
+      }
+    },
+    {
+      "at": "03A121",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Integer target distance.",
+      "notes": {
+        "03A126": "Ignore both fraction bytes.",
+        "03A12A": "Take the two’s complement for a negative result.",
+        "03A12E": "Carry clear means a difference of zero or one. The absolute distance remains in B:A.",
+        "03A131": "Restore M8 without disturbing C."
+      }
+    },
+    {
+      "at": "03D7CE",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Independent station countdown.",
+      "notes": {
+        "03D7D3": "D is the station again. Use current integer pilot X.",
+        "03D7DF": "At local distances, skip unless zero or one pixel from the station.",
+        "03D7E4": "Also require the same integer as before this sweep.",
+        "03D7F3": "The mounted route tests deck contact.",
+        "03D7F5": "Only the external contact byte counts here.",
+        "03D800": "Spending the last count does not start opening."
+      }
+    },
+    {
+      "at": "03D804",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Station can proceed without vehicle action $28.",
+      "notes": {
+        "03D804": "Check the current shake mask before the later camera pass decrements it.",
+        "03D818": "Select station state four. Setup runs on the next dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039F6E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, distinct from the fraction at +$04.",
+      "refs": [
+        "039F8B",
+        "039FF5",
+        "03A082",
+        "03A110",
+        "03A123"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The existing marker sign controls changes of pose.",
+      "refs": [
+        "03A064",
+        "03A0AD",
+        "03A0C6",
+        "03A0F5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Horizontal and upward-positive vertical velocity words, gravity and X acceleration bytes.",
+      "refs": [
+        "039FE2",
+        "039FE4",
+        "03A00A",
+        "03A024",
+        "03A0DA",
+        "03A0DF",
+        "03A0E4"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Terrain and external contacts. Their union drives vehicle decisions.",
+      "refs": [
+        "039FA3",
+        "039FA5",
+        "039FBE",
+        "039FC0",
+        "03A00E",
+        "03A010",
+        "03A062"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit six is right-facing. It also supplies V on word BIT from +$32.",
+      "refs": [
+        "039F93",
+        "039F99",
+        "03A0D2",
+        "03A118",
+        "03A11E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Commanded integer X at $0D04.",
+      "refs": [
+        "04D297",
+        "04D29D",
+        "039F89",
+        "039FF8",
+        "03A085",
+        "03A10E",
+        "03A126"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$40",
+      "size": 1,
+      "meaning": "Recoil substep cleared once at command entry.",
+      "refs": [
+        "039F9B"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4B",
+      "size": 2,
+      "meaning": "Model number and flags. Three selects Frog. The adjacent wet bit gates landing effects.",
+      "refs": [
+        "039F9D",
+        "03A048"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Deck center from the station table. This can differ from the event X.",
+      "refs": [
+        "03D79B",
+        "03D7D0"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Centering countdown separate from vehicle +$03.",
+      "refs": [
+        "03D7FC",
+        "03D800"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X compared to the old value in $09FA.",
+      "refs": [
+        "03D7D3",
+        "03D7E1",
+        "03D7E4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E88",
+      "size": 1,
+      "meaning": "Shake mask before the camera pass.",
+      "refs": [
+        "03D804"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03953C",
+      "width": 2,
+      "bank": "03",
+      "target": "039F6E",
+      "use": "0394EA",
+      "meaning": "Approach the target X."
+    },
+    {
+      "at": "03953E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A134",
+      "use": "0394EA",
+      "meaning": "Hold pose after centering."
+    },
+    {
+      "at": "039F73",
+      "width": 2,
+      "bank": "03",
+      "target": "039F87",
+      "use": "039F70",
+      "meaning": "Orient and choose by model and support."
+    },
+    {
+      "at": "039F75",
+      "width": 2,
+      "bank": "03",
+      "target": "03A00E",
+      "use": "039F70",
+      "meaning": "Ordinary airborne wait."
+    },
+    {
+      "at": "039F77",
+      "width": 2,
+      "bank": "03",
+      "target": "03A038",
+      "use": "039F70",
+      "meaning": "Ordinary landing."
+    },
+    {
+      "at": "039F79",
+      "width": 2,
+      "bank": "03",
+      "target": "03A064",
+      "use": "039F70",
+      "meaning": "Wait before walking."
+    },
+    {
+      "at": "039F7B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A080",
+      "use": "039F70",
+      "meaning": "Walk or hold."
+    },
+    {
+      "at": "039F7D",
+      "width": 2,
+      "bank": "03",
+      "target": "039FF3",
+      "use": "039F70",
+      "meaning": "Frog airborne approach."
+    },
+    {
+      "at": "039F7F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A02D",
+      "use": "039F70",
+      "meaning": "Choose landing continuation."
+    },
+    {
+      "at": "039F81",
+      "width": 2,
+      "bank": "03",
+      "target": "03A0AD",
+      "use": "039F70",
+      "meaning": "Prepare another hop."
+    },
+    {
+      "at": "039F83",
+      "width": 2,
+      "bank": "03",
+      "target": "03A0C6",
+      "use": "039F70",
+      "meaning": "Wait for the launch pose."
+    },
+    {
+      "at": "039F85",
+      "width": 2,
+      "bank": "03",
+      "target": "03A0F5",
+      "use": "039F70",
+      "meaning": "Wait before holding."
+    },
+    {
+      "at": "03D79E",
+      "width": 3,
+      "target": "04D24B",
+      "use": "03D79D",
+      "meaning": "Send integer goal to player or vehicle."
+    },
+    {
+      "at": "039FB7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039FB6",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039FBA",
+      "width": 3,
+      "target": "04B967",
+      "use": "039FB9",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039FCD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039FCC",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039FD0",
+      "width": 3,
+      "target": "04B967",
+      "use": "039FCF",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039FD4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "039FD3",
+      "meaning": "Write model-specific walking speed."
+    },
+    {
+      "at": "039FDC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "039FDB",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "039FED",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039FEC",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039FF0",
+      "width": 3,
+      "target": "04B967",
+      "use": "039FEF",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A006",
+      "width": 2,
+      "bank": "03",
+      "target": "03A121",
+      "use": "03A005",
+      "meaning": "Repeat the distance test."
+    },
+    {
+      "at": "03A027",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03A026",
+      "meaning": "Apply acceleration and integrate both axes."
+    },
+    {
+      "at": "03A02E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A121",
+      "use": "03A02D",
+      "meaning": "Carry determines whether to repeat the hop."
+    },
+    {
+      "at": "03A045",
+      "width": 3,
+      "target": "04D5A2",
+      "use": "03A044",
+      "meaning": "Arm the stepped camera shake."
+    },
+    {
+      "at": "03A04F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A6D9",
+      "use": "03A04E",
+      "meaning": "Dry landing effects."
+    },
+    {
+      "at": "03A054",
+      "width": 3,
+      "target": "01802B",
+      "use": "03A053",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "03A05A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A059",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03A05D",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A05C",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A06D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A10C",
+      "use": "03A06C",
+      "meaning": "Reorient before walking."
+    },
+    {
+      "at": "03A072",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A071",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03A075",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A074",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A079",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "03A078",
+      "meaning": "Write model-specific walking speed."
+    },
+    {
+      "at": "03A07C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03A07B",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03A097",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A096",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03A09A",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A099",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A0A0",
+      "width": 3,
+      "target": "03A272",
+      "use": "03A09F",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "03A0A4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "03A0A3",
+      "meaning": "Write model-specific walking speed."
+    },
+    {
+      "at": "03A0A7",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "03A0A6",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "03A0AB",
+      "width": 2,
+      "bank": "03",
+      "target": "039755",
+      "use": "03A0AA",
+      "meaning": "Walk marker handling."
+    },
+    {
+      "at": "03A0B6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A10C",
+      "use": "03A0B5",
+      "meaning": "Orient at preparation."
+    },
+    {
+      "at": "03A0BB",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A0BA",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03A0BE",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A0BD",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A0C2",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03A0C1",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03A0CB",
+      "width": 2,
+      "bank": "03",
+      "target": "03A10C",
+      "use": "03A0CA",
+      "meaning": "Orient at launch."
+    },
+    {
+      "at": "03A0ED",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03A0EC",
+      "meaning": "Apply acceleration and integrate both axes."
+    },
+    {
+      "at": "03A0F1",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03A0F0",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03A0FC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A0FB",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "03A0FF",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A0FE",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03A105",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03A104",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "03A108",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03A107",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03D81F",
+      "width": 2,
+      "bank": "03",
+      "target": "03DAA4",
+      "use": "03D81E",
+      "meaning": "Station return."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_station.py station_approach uses the stage 4 foreground and event 62 at $3C:DE5B. The $00:DE3A camera crossing from X=2623 to 2624 at Y=512 creates ID $2F at (2896,624). Recenter directly to (2864,464). The station selects (2992,624) independently. Supply all four ownership bits, a right-facing empty vehicle, a player descriptor and overlapping pilot. Run $00:D957 with the player pass suppressed until boarding, then allow that pass with phase two. Input is supplied as mapped words. Clear $09D3 and $E8 through $ED before each visit. Hardware, unrelated stage content and the camera trip between the two test positions are omitted.",
+    "Lower floor. Start at (2912,607) after 22 boarding visits. Pulse Jump once, then hold Right from visit two on Chimera only. The station sends the mounted command on 35 for Frog and 36 for Chimera. Relabel that visit zero. Both vehicles end admission at (2942.875,584.28515625). The pilot still has Y=585 because the station resolves contact after the pilot copy. Chimera moves by 304 per visit from two through 42, holds on 43 and selects opening on 63. Frog arms its first hop on one. An existing $81 marker with image 18 on nine launches on ten. Contact returns on 34, step $0C begins on 35 and landing begins on 36. The next impulse is on 58. Horizontal motion ends after 41 movements in total, at X=2991.5625 for both models. The final Frog contact on 82 starts the countdown. Action $28 begins on 98 and the station selects opening on 102.",
+    "Controlled deck starts. Supply an overlap directly above the station, admitting on the same pass as pilot handoff. With initial X offsets -32, 0 and +32 from center, Chimera selects station state four on visits 49, 21 and 48. Frog selects it on 102, 46 and 102. A centered Frog advances 304 right on its launch, then has horizontal speed cleared. The remaining station count stays 11 from nine through 33, reaches zero on 44, and waits for the shake to end. The station reads a set mask on 45 before the camera clears it at $00:E374. It proceeds on 46, still in vehicle action $26 step $12. Window setup belongs to the next visit.",
+    "Scope. A separate isolated airborne command supplies support on the third visit and checks the ordinary drop and landing in models zero through two. An isolated wet flag and changed target during Frog windup establish the fixed 64 gravity and resampled facing. Those controls neither reproduce a live underwater station nor establish ordinary airborne admission through the station support gate.",
+    "XSharp. RideArmorStation.Centering calls ChimeraRideArmor.WalkToStation until the integer tolerance is met. The reviewed method uses horizontal WalkSpeed of 304 for Chimera or 64 for Frog after its setup visit. It selects a jump pose for Frog without integrating a vertical arc. Compare the motion from admission onward, including Frog launches at ten and 58 and the centered launch at ten. The native station also pauses its countdown while airborne and checks shake independently of the hold pose. A replay in the engine should compare the admission boundary separately from the centering trajectory."
+  ]
+}

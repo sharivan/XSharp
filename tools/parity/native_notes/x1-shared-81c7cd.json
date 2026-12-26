@@ -1,0 +1,315 @@
+{
+  "id": "x1-shared-81c7cd",
+  "game": "X1",
+  "title": "Launch Octopus escape, drain and captured player",
+  "summary": "X1 USA v1.0, $81:C7CD at headerless file offset $00C7CD. Holding step six follows the overlap and integer positioning path in x1-pool-f793-1d. A mapped press other than Start subtracts sixteen before the unconditional word decrement at $81:C7DA (file $00C7DA). Starting at sixteen with a press leaves $FFFF. Natural expiry on visit 481 follows fifteen possible drains, one every 32 visits. The boss can rise after expiry or a finishing hit. Only expiry subtracts eight from boss Y.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f793-1d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-launch-octopus.md",
+    "XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs",
+    "XSharp.Bosses.X1/Octopus.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "tools/parity/test_x1_bank81_actors.py"
+  ],
+  "blocks": [
+    {
+      "at": "81C7CD",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "D the boss, DBR $86, word A and byte indexes, binary arithmetic. The BEQ after $C7C9 REP keeps Z from ($0BE3 AND $EF) OR $0BE2.",
+      "notes": {
+        "81C7D0": "One extra subtraction per nonzero mapped press word after masking, independent of button count.",
+        "81C7D3": "No borrow includes equality. From sixteen store zero, allowing the next decrement to wrap.",
+        "81C7D5": "A borrow substitutes one for the intermediate value.",
+        "81C7DA": "The no-press route enters here directly. Decrement the full word.",
+        "81C7DE": "SEP preserves Z. Expiry takes priority over a drain due this visit."
+      }
+    },
+    {
+      "at": "81C7E0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only a remaining nonzero timer consumes a drain tick.",
+      "notes": {
+        "81C7E2": "Nonzero skips both HP writes.",
+        "81C7E9": "For a live player, exactly one point selects the finishing hit.",
+        "81C7EE": "Pending damage two passes through the armor check.",
+        "81C7F1": "Prime hurt and apply damage. Even rounding two down to one kills a player with one HP.",
+        "81C7F5": "Skip healing and the eight-pixel boss lift."
+      }
+    },
+    {
+      "at": "81C7F7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving player.",
+      "notes": {
+        "81C7F9": "Charge one point and mark for refresh. No armor division on this direct write.",
+        "81C7FC": "Reapply capture status and reset player action $16 to step zero.",
+        "81C805": "For valid boss HP through 32, do not increase past 32.",
+        "81C80C": "Mark for refresh even when already full.",
+        "81C810": "Queue CPU request $4F.",
+        "81C816": "Restart the independent byte clock at 32."
+      }
+    },
+    {
+      "at": "81C818",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ongoing hold, with or without a debit.",
+      "notes": {
+        "81C81A": "Nonnegative image means no pending palette request.",
+        "81C81E": "Consume its sign bit.",
+        "81C824": "Use seven marker bits as an unsigned index, including on a negative marker.",
+        "81C82B": "Double $009F plus that index for Y.",
+        "81C830": "Request with X=$0040 and Y a word offset.",
+        "81C836": "Byte widths. Return through the attack dispatch for the weapon sweep."
+      }
+    },
+    {
+      "at": "81C837",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Timer expiry after the last integer position transfer.",
+      "notes": {
+        "81C837": "Release into player action eight.",
+        "81C840": "Subtract eight pixels from the boss only. The player is still 32 below the pre-lift owner."
+      }
+    },
+    {
+      "at": "81C847",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared rise transition.",
+      "notes": {
+        "81C849": "Select group $76 pose eight.",
+        "81C84D": "Clear the capture clock before the calling body-contact decision.",
+        "81C854": "Upward speed 512 subpixels per visit.",
+        "81C85A": "Step eight. The extended collider remains until a later ceiling response.",
+        "81C864": "Request the base palette with byte A, word indexes.",
+        "81C86A": "Byte widths restored. $81:C539 still resolves the resistance row and tests weapons."
+      }
+    },
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate player visit. D=$0BA8 and DBR $86, byte widths.",
+      "notes": {
+        "81829E": "Action byte $16 selects the word at $81:82B7."
+      }
+    },
+    {
+      "at": "818B31",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Player action $16, first visit or first visit after each debit.",
+      "notes": {
+        "818B33": "An established pose advances instead.",
+        "818B35": "Mark initialization done.",
+        "818B39": "Select player pose $45 without integrating either coordinate."
+      }
+    },
+    {
+      "at": "818B3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent captured player visits.",
+      "notes": {
+        "818B3E": "Advance the pose. There is no player position write here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Boss whirlpool step.",
+      "refs": [
+        "81C85A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Boss integer Y. Fraction +$07 untouched.",
+      "refs": [
+        "81C83D",
+        "81C843"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Rise velocity.",
+      "refs": [
+        "81C854"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Boss health with high refresh bit.",
+      "refs": [
+        "81C800",
+        "81C80C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Escape duration. Starting value 481 at $81:C7A0.",
+      "refs": [
+        "81C7CD",
+        "81C7D8",
+        "81C7DA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Drain clock, also used to suppress body contact while capturing.",
+      "refs": [
+        "81C7E0",
+        "81C816",
+        "81C84D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCE",
+      "size": 1,
+      "meaning": "Damage submitted only for the finishing hit.",
+      "refs": [
+        "81C7EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health with high refresh bit.",
+      "refs": [
+        "81C7E4",
+        "81C7F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action.",
+      "refs": [
+        "81829C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player pose initialization latch.",
+      "refs": [
+        "818B31",
+        "818B35"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81C7F2",
+      "width": 3,
+      "target": "849F2A",
+      "use": "81C7F1",
+      "meaning": "Prime hurt and apply damage. Even rounding two down to one kills a player with one HP."
+    },
+    {
+      "at": "81C7FD",
+      "width": 3,
+      "target": "849F14",
+      "use": "81C7FC",
+      "meaning": "Reapply capture status and reset player action $16 to step zero."
+    },
+    {
+      "at": "81C811",
+      "width": 3,
+      "target": "8088CD",
+      "use": "81C810",
+      "meaning": "Queue CPU request $4F."
+    },
+    {
+      "at": "81C831",
+      "width": 3,
+      "target": "828000",
+      "use": "81C830",
+      "meaning": "Request with X=$0040 and Y a word offset."
+    },
+    {
+      "at": "81C838",
+      "width": 3,
+      "target": "849F79",
+      "use": "81C837",
+      "meaning": "Release into player action eight."
+    },
+    {
+      "at": "81C84A",
+      "width": 3,
+      "target": "848F07",
+      "use": "81C849",
+      "meaning": "Select group $76 pose eight."
+    },
+    {
+      "at": "81C865",
+      "width": 3,
+      "target": "828000",
+      "use": "81C864",
+      "meaning": "Request the base palette with byte A, word indexes."
+    },
+    {
+      "at": "818B3A",
+      "width": 3,
+      "target": "848F07",
+      "use": "818B39",
+      "meaning": "Select player pose $45 without integrating either coordinate."
+    },
+    {
+      "at": "818B3F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "818B3E",
+      "meaning": "Advance the pose. There is no player position write here."
+    },
+    {
+      "at": "8182B7",
+      "width": 2,
+      "bank": "81",
+      "target": "818B31",
+      "use": "81829E",
+      "meaning": "Captured player pose."
+    }
+  ],
+  "gaps": [
+    "Regression case. After admission with 32 player HP and 25 boss HP, execute both handlers for 481 holds without input. The last debit at 480 leaves 17 and 32. With player fractions 17 and 233 and the boss at (128,112), positions through release are (32785,37097) player subpixels. The boss rises to integer Y=104. To reach the wrap boundary from 481, use 27 alternating non-Start presses followed by six neutral visits and another press.",
+    "LaunchOctopusControl.Whirlpool agrees on timing, priority and lift. Octopus.OnThink passes integer Control.X and Control.Y + 32 to Player.SetCapturedPose, which assigns Origin. This would yield (32768,36864) subpixels for the same hold. The ROM writes only the integer parts at $0BAD and $0BB0, preserving the fractions at $0BAC and $0BAF. Compare the first free-fall update after releasing a player who entered with nonzero fractions.",
+    "The probes isolate the player handler and boss with no active vortex child. Its last pull can separately change the X fraction. Verify ordering with the full projectile scan and compare physical host edges with mapped presses after remapping. Palette transfer, live stage timing and any equivalent X2 or X3 captures remain unverified."
+  ]
+}

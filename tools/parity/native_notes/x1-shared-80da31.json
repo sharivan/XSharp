@@ -1,0 +1,379 @@
+{
+  "id": "x1-shared-80da31",
+  "game": "X1",
+  "title": "Boss gauge reservation, dirty health and five display phases",
+  "summary": "X1 USA v1.0, $80:DA31 at headerless file offset $005A31. A nonzero tracked record pointer expands the reservation to 24 entries and six high-table bytes. Initialization switches to phase two before marking +$27 dirty and writing the first bar. Phase two consumes that flag. A second visit with clean health leaves every gauge entry untouched. The two hide paths both suppress seven entries, but only phase four clears the tracked pointer.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80d902.md",
+    "docs/parity/native-code/x1/x1-shared-80d90b.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/BossHealthHUD.cs",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "tools/parity/native_notes/x2-shared-00d7e6.json",
+    "tools/parity/native_notes/x3-shared-00dd55.json",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "80C48A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pause open in x1-pause-open. D = $1EC8.",
+      "notes": {
+        "80C48C": "Player and weapon selectors become four.",
+        "80C494": "Hide but retain this third owner."
+      }
+    },
+    {
+      "at": "80C558",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pause close.",
+      "notes": {
+        "80C55E": "All three selectors receive zero for reinitialization."
+      }
+    },
+    {
+      "at": "84AA5B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "High-stage completion in x1-boss-victory.",
+      "notes": {
+        "84AA5D": "Request hide with release."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Display pass, D zero, DBR $86 and binary arithmetic.",
+      "notes": {
+        "80D589": "Keep A at eight bits and widen indexes.",
+        "80D58B": "Player gauge reserves 16 entries.",
+        "80D58E": "Weapon gauge.",
+        "80D591": "Optional gauge before the display bank switch."
+      }
+    },
+    {
+      "at": "80DA23",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared return for no owner and hold.",
+      "notes": {
+        "80DA23": "RTS, no writes here."
+      }
+    },
+    {
+      "at": "80DA24",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Tracked owner and dispatch.",
+      "notes": {
+        "80DA24": "Read full word, including when the low byte is zero.",
+        "80DA27": "Null owner preserves existing reservation and skips selector dispatch.",
+        "80DA2B": "Low table index 24.",
+        "80DA2F": "Packed index six.",
+        "80DA33": "Clear hidden high byte B.",
+        "80DA37": "Zero-extend the phase to X16.",
+        "80DA38": "No doubling. Use even byte offsets in the five-word table."
+      }
+    },
+    {
+      "at": "80DA45",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Phase zero.",
+      "notes": {
+        "80DA47": "Select phase two before initializing.",
+        "80DA4C": "Set three high-table bytes beginning at $0903, also touching the byte for slots 12..15.",
+        "80DA5A": "Eight records. X = 232.",
+        "80DA5F": "Start hidden, Y = $E0.",
+        "80DA64": "Initial tile $80.",
+        "80DA69": "Attributes $34.",
+        "80DA70": "Stop after 32 bytes.",
+        "80DA77": "Base Y = 80.",
+        "80DA7C": "Base tile $AA.",
+        "80DA87": "Mark the tracked health dirty and continue."
+      }
+    },
+    {
+      "at": "80DA8A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Phase two.",
+      "notes": {
+        "80DA8D": "Bit seven indicates a pending update.",
+        "80DA92": "Clean value returns without component writes."
+      }
+    },
+    {
+      "at": "80DA95",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Full portions.",
+      "notes": {
+        "80DA95": "Keep seven bits, no 32-point clamp.",
+        "80DA9B": "Current Y starts at 64.",
+        "80DA9D": "First writable component is record one.",
+        "80DAA2": "No filled portion left.",
+        "80DAA9": "A negative remainder after subtracting eight needs a partial component.",
+        "80DAAD": "Filled tile Y.",
+        "80DAB3": "Next Y is 16 pixels earlier.",
+        "80DAB7": "Filled tile $80.",
+        "80DABE": "Repeat with X advanced by four."
+      }
+    },
+    {
+      "at": "80DAC0",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Partial filled portion.",
+      "notes": {
+        "80DAC0": "Double the negative remainder.",
+        "80DAC7": "Subtracting it places the partial tile at 80 minus twice HP.",
+        "80DACD": "Next Y is 64 minus twice HP.",
+        "80DAD1": "Same filled tile."
+      }
+    },
+    {
+      "at": "80DAD8",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Complement.",
+      "notes": {
+        "80DADD": "Consume the dirty bit on the actual owner.",
+        "80DAE3": "Empty points = 32 minus health.",
+        "80DAEF": "A negative result selects the final empty component, even if all points were filled.",
+        "80DAF3": "Empty tile Y.",
+        "80DAFD": "Use tile $82.",
+        "80DB04": "Repeat in chunks of eight."
+      }
+    },
+    {
+      "at": "80DB06",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Empty tail, cap and common return.",
+      "notes": {
+        "80DB06": "Double the final negative remainder.",
+        "80DB0D": "For HP zero through 32, this Y is always 16.",
+        "80DB17": "Final empty tile. Exact multiples of eight can duplicate an earlier Y.",
+        "80DB20": "Cap Y is zero.",
+        "80DB25": "Tile $84. For ordinary HP, X=$18, Y retains the owner word, N set and Z clear.",
+        "80DB28": "RTS, M8/X16. Clean path skips all writes after the reservation."
+      }
+    },
+    {
+      "at": "80DB29",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Phase four.",
+      "notes": {
+        "80DB2E": "Hide entries six through zero by changing only Y.",
+        "80DB35": "Stop after X underflows.",
+        "80DB37": "Clear selector.",
+        "80DB3A": "Clear both bytes of pointer.",
+        "80DB40": "Reservation persists through this visit. Next null call skips it."
+      }
+    },
+    {
+      "at": "80DB41",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Phase six.",
+      "notes": {
+        "80DB46": "Hide the same seven entries.",
+        "80DB51": "Hold at offset eight, retaining the owner and the reservation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Remaining points and current Y.",
+      "refs": [
+        "80DA97",
+        "80DA9B",
+        "80DAA7",
+        "80DACD",
+        "80DAE6",
+        "80DB13"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E4",
+      "size": 2,
+      "meaning": "Next low-table entry and high-table index.",
+      "refs": [
+        "80DA2B",
+        "80DA2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0740",
+      "size": 32,
+      "meaning": "Eight four-byte descriptors, X, Y, tile and attributes.",
+      "refs": [
+        "80DA5A",
+        "80DA5F",
+        "80DA64",
+        "80DA69",
+        "80DB25",
+        "80DB2E",
+        "80DB46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0903",
+      "size": 3,
+      "meaning": "Packed high bytes, four records per byte.",
+      "refs": [
+        "80DA4C",
+        "80DA4F",
+        "80DA52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Low-memory actor pointer.",
+      "refs": [
+        "80DA24",
+        "80DA7F",
+        "80DA8A",
+        "80DB3A",
+        "80DB3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F10",
+      "size": 1,
+      "meaning": "Even gauge selector.",
+      "refs": [
+        "80C494",
+        "80C55E",
+        "84AA5D",
+        "80DA34",
+        "80DA47",
+        "80DB37",
+        "80DB51"
+      ]
+    },
+    {
+      "base": "Record selected by $1F0E",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health and pending-update bit.",
+      "refs": [
+        "80DA82",
+        "80DA87",
+        "80DA8D",
+        "80DADD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80DA3B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA45",
+      "use": "80DA38",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "80DA3D",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA8A",
+      "use": "80DA38",
+      "meaning": "Offset $02. Update dirty value."
+    },
+    {
+      "at": "80DA3F",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB29",
+      "use": "80DA38",
+      "meaning": "Offset $04. Hide and release."
+    },
+    {
+      "at": "80DA41",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB41",
+      "use": "80DA38",
+      "meaning": "Offset $06. Hide and hold."
+    },
+    {
+      "at": "80DA43",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA23",
+      "use": "80DA38",
+      "meaning": "Offset $08. Return."
+    },
+    {
+      "at": "80D58C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D7E4",
+      "use": "80D58B",
+      "meaning": "Player gauge reserves 16 entries."
+    },
+    {
+      "at": "80D58F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D90B",
+      "use": "80D58E",
+      "meaning": "Weapon gauge."
+    },
+    {
+      "at": "80D592",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA24",
+      "use": "80D591",
+      "meaning": "Optional gauge before the display bank switch."
+    },
+    {
+      "at": "80DA93",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB28",
+      "use": "80DA92",
+      "meaning": "Clean value returns without component writes."
+    }
+  ],
+  "gaps": [
+    "Regression case. Sweep health zero through 32 on initialization and on the dirty phase-two path. Verify six Y and tile pairs, then a clean visit without any component write. Exercise phase six followed by eight and four. A pointer with only its high byte set still reserves 24 entries.",
+    "For the same 27-point fixture, X2 $00:D6E5 and X3 $03:92BF produce the same 46 low-table writes by relative offset on initialization. Both still have selector zero at $1F21 afterward, so an immediate second call repeats all 46 writes. X1 changes to two and emits none on the second visit. The comparison excludes changes by other routines between visits.",
+    "BossHealthHUD.OnPostThink reads Boss.MaxHealth and Boss.Health. Boss starts at capacity 32 and BOSS_HP_LEFT is 233. HealthHUD repeats two-pixel rows. Native uses a fixed complement of 32 and X byte 232. Compare visible bounds and update ownership before treating the origin difference as a host defect.",
+    "Artificial values 33 and 127 reach final offsets $1C and $48. The latter exceeds the initialized region. Verify valid live inputs. CPU writes alone do not establish clipping, overlap priority or a reachable display defect."
+  ]
+}

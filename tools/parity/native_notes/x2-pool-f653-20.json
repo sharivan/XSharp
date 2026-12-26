@@ -2,13 +2,34 @@
   "id": "x2-pool-f653-20",
   "game": "X2",
   "title": "BG3 waterline bands and duplicate suppression",
-  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, matching the local mmx2-us-1.0 profile. Of the 13 streams indexed by $29:D3D1, six type 1 ID $20 markers have parameter zero. Stage $03 rows 1, 9, 121 and 148 at $29:DE0D, $29:DE48, $29:E18A and $29:E253 are at (128,384), (360,1104), (3104,1392) and (3712,624). Stage $0A row 4 at $29:F82C is at (128,640). Stage $0C row 6 at $29:FD5D is at (384,1152). These admit a shared screen controller, with no subtype or marker-coordinate read in the handler. The controller writes screen masks and color math once, then uses an independent camera-relative BG3 position. Stage $0A selects a fixed reference and delays its first scroll write. Other stages can use a live waterline or four horizontal bands. Data tables use the normal bank $06 selected at $00:8038..803B.",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, matching the local mmx2-us-1.0 profile. Across all 16 streams indexed by $29:D3D1, six type 1 ID $20 markers have parameter zero. Stage $03 rows 1, 9, 121 and 148 at $29:DE0D, $29:DE48, $29:E18A and $29:E253 are at (128,384), (360,1104), (3104,1392) and (3712,624). Stage $0A row 4 at $29:F82C is at (128,640). Stage $0C row 6 at $29:FD5D is at (384,1152). The entry at `$02:E389` (unheadered offset `$016389`) runs a shared screen controller, with no subtype or marker-coordinate read in the handler. The controller writes screen masks and color math once, then uses an independent camera-relative BG3 position. Stage $0A selects a fixed reference and delays its first scroll write. Other stages can use a live waterline or four horizontal bands. Data tables use the normal bank $06 selected at $00:8038..803B.",
   "sources": [
     "MegaEDXCore/MegaEDX/MMXCore.cs",
     "ROMExporter/MegaEDX/MMXCoreLoader.cs",
     "MegaEDXCore/Research/mmx2-usa-runtime.json",
     "MegaEDXCore/Research/mmx2-bubble-crab.json",
-    "docs/parity/native-code/x2/x2-interrupts.md"
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-12.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-009eee.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-shared-00d4bb.md",
+    "docs/parity/native-code/x2/x2-shared-03963f.md",
+    "docs/parity/native-code/x2/x2-shared-039671.md",
+    "docs/parity/native-code/x2/x2-pool-f59a-10.md",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "docs/parity/native-code/x2/x2-pool-f653-36.md",
+    "docs/parity/native-code/x2/x2-pool-f653-1c.md",
+    "tools/parity/native_stage_jobs.py",
+    "tools/parity/native_resource_streams.py",
+    "tools/parity/native_stage_palettes.py",
+    "XSharpShared/Graphics/Snes/SnesWindowColorFrame.cs",
+    "XSharp.Bosses.X2/BubbleCrab.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "tools/parity/test_x2_water.py"
   ],
   "blocks": [
     {
@@ -98,10 +119,10 @@
       "role": "Initialize the screen shadows and choose the exceptional stage.",
       "notes": {
         "02E3A1": "Default to state 2.",
-        "02E3A5": "Replace the main screen mask with $17.",
-        "02E3AA": "Replace the sub screen mask with $13.",
-        "02E3AF": "Set the color-math selection shadow to $02.",
-        "02E3B4": "Write $5F to the color-math operation shadow.",
+        "02E3A5": "Replace the main screen mask with $17 (BG1, BG2, BG3, OBJ). The resource loader initially omits BG3.",
+        "02E3AA": "Replace the sub screen mask with $13 (BG1, BG2, OBJ). BG3 is absent from the second operand.",
+        "02E3AF": "CGWSEL $02 selects the sub screen. No color window clipping is requested here.",
+        "02E3B4": "CGADSUB $5F requests half addition for backgrounds and eligible objects. Backdrop bit 5 is clear.",
         "02E3BC": "Any stage except $0A continues to the checkpoint-dependent initialization.",
         "02E3C0": "Stage $0A selects state 4, bypassing the waterline chooser.",
         "02E3C7": "Store the fixed reference Y = 738.",
@@ -170,7 +191,7 @@
       "x": 8,
       "role": "Check the shared waterline before applying any player-position rules.",
       "notes": {
-        "02E413": "Read the shared word updated by the independent controller at $04:DA2D.",
+        "02E413": "Read the shared word published by $04:DA2D, $2A:F57F/$F5A7 and $29:D36C/$D37C among other writers. There is no owner ID test.",
         "02E416": "A zero value enables the coordinate fallback.",
         "02E418": "A nonzero value always replaces the reference, even above the player Y threshold."
       },
@@ -374,7 +395,7 @@
       "base": "Low WRAM",
       "offset": "$0060",
       "size": 1,
-      "meaning": "Nonzero suppresses BG3 scroll writes and additionally retires the stage $0A instance.",
+      "meaning": "Nonzero suppresses BG3 scroll writes and additionally retires the stage $0A instance. Text startup stores $30 at $00:EA28, release clears it at $00:E843. Dynamic height still refreshes behind this gate.",
       "refs": [
         "02E3E2",
         "02E3E5",
@@ -493,7 +514,30 @@
     }
   ],
   "gaps": [
-    "The type 1 exporter switch in ROMExporter/MegaEDX/MMXCoreLoader.cs has a dedicated X2 path for $3B, with no corresponding $20 branch there. Other host systems could affect BG3. No rendered behavior or full stage route was measured.",
-    "The meaning of $0060 and complete writer lifetimes of the shared waterline remain open. Stage $0A clears its own slot on a nonzero gate. Other paths can overwrite the display shadows before NMI."
+    "Admission and resources. The regression scans 16 placement streams and executes the water decision at $00:9DCC after all 63 checkpoint selectors. Only $03 checkpoints 0..5, $0A 0..1 and $0C checkpoint 4 ($1F18=4) request Y=$6A then $22 at $00:9DE8/$9DF0. TM starts at $13. A surviving ID $20 must separately enable BG3. The direct job probe verifies publication, and the worker probe separately executes decompression. The scheduler and PPU transfers are outside those probes.",
+    "Layout. $00:8568 sets BGMODE=$09, BG3SC=$0A and BG34NBA=0. The $00:86CD clear requests $1000 bytes of zero from $7E:25DC into VRAM word $0800 via $7E:219D. List $06:F9C1 then stages resource $22 from $1E:AF4D over the first $800 bytes. The second page stays zero in this sequence. $06:F919 stages resource $1C from $1E:A035 into the first 96 bytes at VRAM word zero. The probe checks all 1,024 map entries, all 64 transparent dots of tile 0, the solid body tile and the opacity of all four edge tiles. It exports no graphics.",
+    "First wet dot model. The main high-priority BG3 row repeats $2802..$2805 eight times (palette 2, CGRAM 9..11). The following 31 rows use $2C01 (palette 3, CGRAM 13). For visible zero-based (x,y) without HDMA/window overrides, use u=(x+HOFS)&255 and v=(y+1+VOFS)&511 in non-interlaced mode 1. The first PPU line is 1. Let d=height-cameraY. For game-range d>=225 the visible page is dry. For d in 1..224 the first wet row is d-1 with up to eight edge rows. For d<=0 the +8 snap shows the body from row zero. The test checks the CPU scroll writes, then samples decoded tile selectors. It does not emulate scanout.",
+    "Color inputs. Stage $03 uses palette command $66 at $00:9E6E. After the equipment calls and $00:9F2A, staged CGRAM 9/10/11/13 are $28C2/$1840/$1840/$1840 for checkpoints 0,1,2,3,5. Selector 6 at checkpoint 4 instead copies $05:F68A over row zero and clears those four colors. $0A has the first set and $0C checkpoint 4 gives $2082/$1840/$1400/$1400. The upload probe checks $2121=0, $4301=$22, source $00:0300 and length $0200. Later palette jobs or fades can replace them.",
+    "Edge animation. The stage $03 ID $33/$0E events 7/27/119/150 use $05:801C → $05:81CC. Through $01:F1BB, $08:C956 starts the program and $08:C92B advances it. $08:C9A3 writes exactly three words at $0312..0317 from $05:E1C8, $E1CE, $E1D4 and $E1DA in order. Source changes every 14 eligible updates and wraps in 56. CGRAM 13 stays unchanged. Stage $0A events 3 and 64 use $33/$41, $05:8082 → $05:846D and a 60-update loop. The first eligible load ignores $1F2C. Later updates freeze on $1F2C, zero masked player HP or player X=$1FFF. Header $81 remains eligible in the restricted pass. These are CPU phase clocks. Apply the scroll and palette actually transferred by NMI before evaluating a captured frame.",
+    "Color fixtures. Mode 1 with bit 3 set ranks opaque high-priority BG3 above priority-3 OBJ. With $2130/$2131=$02/$5F and an opaque sub pixel, each BGR555 channel is floor((main+sub)/2). A white $7FFF object gives $5250 under CGRAM 9 and $4A0F under 10/11/13. $00:D4A7 initializes the HP bar with attr $34. Palette 2 escapes object math as a main source, yet its pixels can still supply the sub color beneath BG3. Sub color $3B9F (staged OBJ $A2) predicts $3230 or $29EF. These are inputs to a color model, without assuming a sprite occupies any particular dot. A transparent sub uses fixed color without halving.",
+    "Overrides. Sea Canthller $03:96CC changes $C9/$CA to $82/$7F and $C6/$C8 to $02 and parity-dependent $22/$00. $03:963F clears window selections and leaves $02/$7F. Another state-2 tick preserves them. Dialogue suppresses scroll while state 2 can still replace +$14. With checkpoint zero, camera (272,754), player (397,882), $1F40=0 and a fresh controller, the initial 626 gives VOFS=8. Visiting player Y=1024 changes the saved height to 882, then returning to Y=882 leaves VOFS=-128 at that camera.",
+    "Moving heights. In the stage $03 record 117 fixture at (3104,1384), approach from X=3103 then cross to 3105 with camera (2976,1280). The next 224 admitted visits move the shared height from 1280 to 1504. Leaving the admission rectangle interrupts this local sequence. Record 126 can instead seed 688 when a hunter is eligible and player Y<688. With matching camera limits, the 48th increment changes $02DF to $02E0 then $10E0. With one extra wait the handoff is $10E1. The separate Bubble Crab sequence is in x2-pool-f653-1c.",
+    "Engine boundary. The inspected type 1 switch in ROMExporter/MegaEDX/MMXCoreLoader.cs handles X2 $3B without a dedicated $20 branch. BubbleCrab.RenderSceneOverlay paints two translucent rectangles from Waterline. Its top stripe spans one row. SnesWindowColorFrame.Apply documents a transparent second operand. The BG3 selector model here requires eight potential edge rows and an opaque second operand where the sub screen has content. PlayerWaterEffects checks splash conditions separately. Compare the composed frame and active masks before attributing any particular screen difference to one of these paths."
+  ],
+  "dataReads": [
+    {
+      "at": "06EAD9",
+      "use": "02E42A",
+      "count": 3,
+      "stride": 2,
+      "meaning": "Three DBR $06 cut points. With player Y at least 1024 and $1F40 clear, X8 takes byte offsets 0, 2, 4 until a strict less-than or loop end."
+    },
+    {
+      "at": "06EADF",
+      "use": "02E434",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four DBR $06 heights. The final failed comparison advances X to six. The regression exercises both sides of all three boundaries."
+    }
   ]
 }

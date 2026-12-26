@@ -1,0 +1,208 @@
+{
+  "id": "x3-shared-07829b",
+  "game": "X3",
+  "title": "CX4 opening request carries 36 triplets and 54 endpoint pairs",
+  "summary": "$07:829B (headerless file offset $03829B). Every admitted iteration runs the WRAM-port fill, $07:82DA (file $0382DA) to stage the records and $07:829B to fill the parameter window, then calls the boot-installed $7E:26B2 with A=5 and Y=0. This ordering is independent of the later phase update. D=0, DBR=$06, binary M8/X8. This is CPU-side evidence. The projected coordinates are not inferred from the input.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008bb4.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07800E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Initial phase values.",
+      "notes": {
+        "078011": "Load the three input bytes in order before the first request.",
+        "078023": "The fourth parameter begins at zero. Later admitted iterations use the current four bytes."
+      }
+    },
+    {
+      "at": "0780CC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Request order.",
+      "notes": {
+        "0780CF": "Build the vertex and endpoint records only after programming the zero fill in x3-shared-078321.",
+        "0780D2": "Publish parameters after the count and endpoint copy.",
+        "0780DA": "Mask CPU interrupts around the WRAM request.",
+        "0780DF": "The relocated service polls bit six, writes $05, $00, $00 to $7F4D..4F and waits again.",
+        "0780E4": "Consume the returned records after CLI. See the separate drawing loop review."
+      }
+    },
+    {
+      "at": "07829B",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Five three-byte parameter fields.",
+      "notes": {
+        "07829E": "Count 36, extended with two zero bytes.",
+        "0782AA": "Second field low byte from $0A58.",
+        "0782B6": "Third field low byte from $0A59.",
+        "0782C2": "Fourth field starts with $0A5A.",
+        "0782C7": "Only this middle byte is nonzero, a fixed $90.",
+        "0782D0": "Fifth field starts with the current ramp byte.",
+        "0782D9": "A low and N/Z reflect $0A5B. Last two STZ operations preserve flags. C/V, B, X, Y, D, DBR and widths unchanged."
+      }
+    },
+    {
+      "at": "0782DA",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Sparse coordinate records and descending endpoint copy.",
+      "notes": {
+        "0782DD": "Set the page-zero word to 36 by clearing the adjacent byte.",
+        "0782E4": "Widen both A and indexes only after clearing X and Y.",
+        "0782E6": "Three zero words precede three unaligned word stores. They leave low bytes at +0, +4 and +8 zero.",
+        "0782F2": "Write the three ROM words at offsets one, five and nine. Bytes three, seven and eleven through fifteen are untouched.",
+        "078303": "Advance source by six bytes.",
+        "078309": "Advance destination by sixteen bytes.",
+        "07830D": "Count down as a word. The fixed revision has a positive count.",
+        "078311": "Start at index 110 and descend by two through index two.",
+        "078317": "The base operands precede the first actual records by two bytes. Copy 55 words from $06:B1FA..B267 to $6B00..6B6D, writing the count last.",
+        "078320": "Return B:A=$0036, X=0, Y=$D8, Z set by DEX and N/C/V clear. Page-zero count exhausted and both widths narrow."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Input copy loop counter. The adjacent byte is explicitly zeroed before widening.",
+      "refs": [
+        "0782DD",
+        "0782DF",
+        "07830D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A58",
+      "size": 4,
+      "meaning": "Three current parameters and the phase ramp.",
+      "refs": [
+        "078011",
+        "078017",
+        "07801D",
+        "078023",
+        "0782A7",
+        "0782B3",
+        "0782BF",
+        "0782CD"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6000 + 16i",
+      "size": 16,
+      "meaning": "Only the three low-byte and word pairs are initialized.",
+      "refs": [
+        "0782E6",
+        "0782E9",
+        "0782EC",
+        "0782F2",
+        "0782F8",
+        "0782FE"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6B00",
+      "size": 110,
+      "meaning": "Count followed by 54 pairs of vertex indices.",
+      "refs": [
+        "078317"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$7F80",
+      "size": 15,
+      "meaning": "Five consecutive parameter fields.",
+      "refs": [
+        "07829E",
+        "0782AA",
+        "0782B6",
+        "0782C2",
+        "0782C7",
+        "0782D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0780CD",
+      "width": 2,
+      "bank": "07",
+      "target": "078367",
+      "use": "0780CC",
+      "meaning": "Recurring fill."
+    },
+    {
+      "at": "0780D0",
+      "width": 2,
+      "bank": "07",
+      "target": "0782DA",
+      "use": "0780CF",
+      "meaning": "Record preparation."
+    },
+    {
+      "at": "0780D3",
+      "width": 2,
+      "bank": "07",
+      "target": "07829B",
+      "use": "0780D2",
+      "meaning": "Parameter block."
+    },
+    {
+      "at": "0780E0",
+      "width": 3,
+      "target": "7E26B2",
+      "use": "0780DF",
+      "meaning": "Relocated request."
+    },
+    {
+      "at": "0780E5",
+      "width": 2,
+      "bank": "07",
+      "target": "07839E",
+      "use": "0780E4",
+      "meaning": "CPU response consumer."
+    }
+  ],
+  "gaps": [
+    "Regression. Use the real boot copy, admit the wait once and seed ready device status. Inspect all sparse records, the descending 110 bytes, the fixed $90, the three command bytes and the final poll. Repeat with four distinct parameter bytes.",
+    "X2Cx4Geometry computes heading and polar velocity for X2. Its result is not a fixture for the X3 opening record format. Capture projected $6001 and $6005 words and the $6600 region at the $07:80E4 handoff for a managed comparison.",
+    "No device response is synthesized on the real request path. The consumer tests use separate, explicitly seeded fixtures."
+  ],
+  "dataReads": [
+    {
+      "at": "06B122",
+      "uses": [
+        "0782EF",
+        "0782F5",
+        "0782FB"
+      ],
+      "count": 36,
+      "stride": 6,
+      "meaning": "Three short words per input vertex. The positive count at $06:B121 supplies the loop bound."
+    },
+    {
+      "at": "06B1F8",
+      "use": "078314",
+      "count": 55,
+      "stride": 2,
+      "meaning": "Count word and 54 endpoint pairs. The read order is descending and excludes index zero.",
+      "firstIndex": 2
+    }
+  ]
+}

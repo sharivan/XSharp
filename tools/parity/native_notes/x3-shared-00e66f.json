@@ -1,0 +1,1236 @@
+{
+  "id": "x3-shared-00e66f",
+  "game": "X3",
+  "title": "Dialogue task, banked reader, thirteen control handlers and transfer timing",
+  "summary": "$00:E66F (headerless file offset $00666F). The visible-signal writer $00:E90F belongs to a larger cooperative task. $00:E97B installs $00:E624 at slot $60. The worker enters with D zero and uses M8/X8 except for explicit word operations. The reader at $00:E921 (file $006921) always leaves DBR=$06 after reading a byte in bank $39. Thirteen reviewed command words cover low nibbles zero through twelve. High-bit-clear values draw, while bits seven and six together set attributes. The existing capsule extraction confirms thirteen message pointers. Other callers can select different messages and modes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-shared-0081c0.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-shared-008555.md",
+    "docs/parity/native-code/x3/x3-shared-0085c5.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "tools/parity/extract_x3_capsule_dialogue.py",
+    "docs/parity/x3-capsule-dialogue-source.json",
+    "XSharp/Engine/Players/X3CapsuleDialogueTextControl.cs",
+    "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
+    "XSharp/Engine/Entities/HUD/X3CapsuleDialogueHUD.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00E981",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Existing dialogue registration.",
+      "notes": {
+        "00E981": "Save the byte request including the optional skip flag.",
+        "00E984": "Disable the trailing mark and randomized command mode.",
+        "00E987": "Clear slow-scroll mode.",
+        "00E98C": "One glyph per default batch.",
+        "00E991": "Default BG3 scroll step is two.",
+        "00E99F": "Set bank-zero task PC. X=$30 selects $30+$30."
+      }
+    },
+    {
+      "at": "00E624",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Admit resources and initialize the stream.",
+      "notes": {
+        "00E624": "D zero and normal DBR=$06. Force both widths to eight.",
+        "00E626": "Wait until queue index is less than $40.",
+        "00E62C": "Bit seven set skips the font request, retaining the startup wait.",
+        "00E630": "Resource $0E through the ordinary graphics request path.",
+        "00E633": "One cooperative wait precedes all stream state initialization.",
+        "00E638": "Enable BG3 in TM.",
+        "00E63C": "Stage the BG3 screen setting.",
+        "00E643": "Double only the seven-bit selector.",
+        "00E647": "Load the near stream address from a long indexed directory in bank $39. The thirteen reviewed capsule IDs are a sparse subset.",
+        "00E64D": "Column starts at zero. The cursor base at $6A is left for a command.",
+        "00E64F": "Clear attributes and delay together.",
+        "00E651": "Word test includes $1F76. Either nonzero byte preserves all three scroll words.",
+        "00E656": "Reset BG3 X, Y and the last rendered Y when both gate bytes are zero.",
+        "00E65F": "Reset visibility and mouth signals.",
+        "00E665": "Default character delay one.",
+        "00E667": "Y is the byte displacement from $68.",
+        "00E66C": "Initial batch size, before any post-character Start override."
+      }
+    },
+    {
+      "at": "00E965",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Resource backpressure.",
+      "notes": {
+        "00E968": "Unsigned threshold. Wait on $40 as well as larger values.",
+        "00E96F": "Read the live queue again after every wait."
+      }
+    },
+    {
+      "at": "00E971",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ready.",
+      "notes": {
+        "00E971": "C clear. Y unmodified on the immediate path."
+      }
+    },
+    {
+      "at": "00E921",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Near byte reader, including its bank postcondition.",
+      "notes": {
+        "00E921": "Push $06 then $39.",
+        "00E924": "Set DBR=$39. The incoming DBR was never pushed.",
+        "00E925": "Read from the word at D+$68 plus byte Y.",
+        "00E927": "Y wraps modulo 256 and does not automatically advance the base.",
+        "00E928": "Install DBR=$06 and clear N/Z regardless of the byte read.",
+        "00E929": "M8/X8, A low=byte, B, X, D, C and V preserved. Stack balanced."
+      }
+    },
+    {
+      "at": "00E66F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch one byte.",
+      "notes": {
+        "00E66F": "Fetch at $39:($68)+Y.",
+        "00E672": "The reader leaves Z clear. This immediate BIT sets Z from the returned data itself.",
+        "00E676": "Bit seven set enters command or attribute processing."
+      }
+    },
+    {
+      "at": "00E679",
+      "m": 8,
+      "x": 8,
+      "count": 54,
+      "role": "Ordinary and escaped glyphs.",
+      "notes": {
+        "00E67B": "Store the glyph and its attribute after the four-byte header.",
+        "00E685": "Queue marker $80.",
+        "00E688": "Word A, C clear, X8. Add cursor base and column then discard carry before the row offset.",
+        "00E698": "Word address $0800 OR ((base + column + $20) AND $07FF).",
+        "00E69B": "Advance exactly one word column even in the extra-mark mode.",
+        "00E6A1": "Two bytes of data.",
+        "00E6A8": "Advance the byte queue cursor by six with wrap. No local capacity check.",
+        "00E6AD": "The normal installer suppresses the next block.",
+        "00E6B1": "Read two bytes behind the new cursor. This is the just-written glyph only when the cursor did not wrap.",
+        "00E6B6": "A space suppresses the trailing mark.",
+        "00E6BA": "Write the marker glyph with the same attributes at the next column.",
+        "00E6D7": "No second column increment. A later glyph can overwrite this location.",
+        "00E6E5": "Advance by another six bytes.",
+        "00E6EA": "Bit seven skips decrement and enters delay handling.",
+        "00E6EC": "Zero wraps to $FF on decrement and admits another glyph before the next delay check.",
+        "00E6EF": "One becomes zero and enters the delay path.",
+        "00E6F1": "Otherwise fetch immediately."
+      }
+    },
+    {
+      "at": "00E6F4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Character delay and optional command.",
+      "notes": {
+        "00E6F6": "Delay zero skips both command and wait.",
+        "00E6FA": "Delay one skips only the command.",
+        "00E6FF": "A nonzero suppression byte also bypasses the command.",
+        "00E701": "Keep the stream displacement across the command service.",
+        "00E707": "Alternative mode advances the shared random state at $09D6.",
+        "00E70E": "Choose a command in 1..4 from the low two bits."
+      }
+    },
+    {
+      "at": "00E712",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Wait and reload the next batch.",
+      "notes": {
+        "00E712": "Default command $1E when the delay exceeds one and suppression is clear.",
+        "00E714": "Queue the byte only. No device output is modeled.",
+        "00E71A": "Combine both mapped button bytes.",
+        "00E71F": "An advance input reduces a nonzero delay to one.",
+        "00E722": "Wait using A as a byte duration.",
+        "00E728": "Read input again after the wait.",
+        "00E72F": "Only bit four of $0A0F overrides the next batch to eight.",
+        "00E731": "Otherwise reload the configured size."
+      }
+    },
+    {
+      "at": "00E972",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Shared input predicate.",
+      "notes": {
+        "00E978": "A low=($0A0E OR $0A0F) AND $F0. Z means no qualifying input, N reflects bit seven, C/V unaffected."
+      }
+    },
+    {
+      "at": "00E737",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Command family.",
+      "notes": {
+        "00E739": "Both upper bits set select a palette and priority update.",
+        "00E73B": "For $80..BF the middle two bits do not contribute.",
+        "00E73F": "No range guard. Only the first thirteen words fit before code resumes at $E75C."
+      }
+    },
+    {
+      "at": "00E75C",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Attribute command.",
+      "notes": {
+        "00E760": "Only bits zero through two of the command contribute to attribute bits two through four.",
+        "00E76A": "Add bit five when $1F5E bit six is set."
+      }
+    },
+    {
+      "at": "00E76F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Nibble 0, newline and stream rebase.",
+      "notes": {
+        "00E776": "Advance the base by one row, wrapping to the BG3 page.",
+        "00E77E": "Clear the column.",
+        "00E781": "Add Y to the stream pointer, including carry from the row addition. Normal page addresses clear that carry.",
+        "00E787": "Y restarts at zero, allowing messages longer than one byte index."
+      }
+    },
+    {
+      "at": "00E78C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Nibble 1, page pause.",
+      "notes": {
+        "00E78C": "Increment the mouth signal before the mandatory wait.",
+        "00E792": "Input is tested only after the wait.",
+        "00E797": "Frame bit four selects marker versus blank.",
+        "00E79E": "Queue a visible marker."
+      }
+    },
+    {
+      "at": "00E7A3",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "No input yet.",
+      "notes": {
+        "00E7A3": "Blank the same cell on the opposite frame phase.",
+        "00E7A6": "One wait per marker update."
+      }
+    },
+    {
+      "at": "00E7AB",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume the page.",
+      "notes": {
+        "00E7AB": "Clear the mouth signal and erase the marker without moving the cursor."
+      }
+    },
+    {
+      "at": "00E92A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Marker off.",
+      "notes": {
+        "00E92A": "Low byte zero."
+      }
+    },
+    {
+      "at": "00E930",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Marker on and common queue helper.",
+      "notes": {
+        "00E930": "Low byte $25.",
+        "00E936": "Both alternatives have fixed attribute $20.",
+        "00E954": "Use the ordinary glyph formula without incrementing the column.",
+        "00E959": "One word from scratch.",
+        "00E962": "Advance the byte cursor by six."
+      }
+    },
+    {
+      "at": "00E7B4",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Nibble 2, finish.",
+      "notes": {
+        "00E7B4": "Explicitly clear slot $60.",
+        "00E7B7": "Hide and leave the mouth signal at one.",
+        "00E7BF": "Clear the priority flag byte.",
+        "00E7C2": "Retire the current scheduler slot. No ordinary RTS."
+      }
+    },
+    {
+      "at": "00E7C5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Nibble 3, advance column.",
+      "notes": {
+        "00E7C7": "B zero-extends the next byte.",
+        "00E7CD": "Add the unsigned parameter to the word column, modulo 65536."
+      }
+    },
+    {
+      "at": "00E7D6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nibble 4, first upper mark.",
+      "notes": {
+        "00E7D6": "The upper glyph is $49."
+      }
+    },
+    {
+      "at": "00E7DC",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Nibble 5 and shared two-row packet.",
+      "notes": {
+        "00E7DC": "Select the other upper glyph, $47.",
+        "00E7E4": "Both headers are $81, distinct from the single-glyph path.",
+        "00E7F6": "Upper location uses base plus column.",
+        "00E803": "Lower location adds one row and wraps to the same page.",
+        "00E806": "Only one column consumed.",
+        "00E81C": "One literal parameter supplies the bottom glyph, even if bit seven is set.",
+        "00E824": "Same attribute on each row.",
+        "00E82B": "Commit twelve bytes without the normal character delay branch."
+      }
+    },
+    {
+      "at": "00E830",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Nibble 6, begin scrolling and poll for a changed row.",
+      "notes": {
+        "00E836": "Byte count decremented only after a row transfer. Zero allows 256 decrements.",
+        "00E839": "Word A and carry clear. X remains byte-sized.",
+        "00E83E": "Fast mode advances on every admitted visit.",
+        "00E846": "Slow mode admits only frames divisible by eight.",
+        "00E84B": "Zero-extend the byte step at $1F48.",
+        "00E850": "Advance BG3 Y even when no new row is visible yet.",
+        "00E85D": "Compare the new and last rendered Y after ignoring the low three bits.",
+        "00E861": "Wait in word accumulator mode for either a skipped visit or unchanged row."
+      }
+    },
+    {
+      "at": "00E866",
+      "m": 16,
+      "x": 8,
+      "count": 39,
+      "role": "Clear the newly exposed row.",
+      "notes": {
+        "00E868": "Save the full unrounded scroll word.",
+        "00E86E": "Address uses Y plus 224 pixels, rounded down to eight, times four.",
+        "00E87C": "Wrap to the same $0800..0FFF tilemap page.",
+        "00E888": "Length 64 bytes.",
+        "00E88B": "Save the initial byte index.",
+        "00E891": "Clear 32 words. X remains byte-sized and can wrap independently of A.",
+        "00E8A1": "Restore the saved X byte into A.",
+        "00E8A5": "Commit four header and sixty-four data bytes.",
+        "00E8A7": "Yield once after every cleared row.",
+        "00E8AA": "Decrement the row count only after that wait.",
+        "00E8AF": "Clear the mouth signal at completion.",
+        "00E8B7": "Only if $1FB3 is zero, wait once more."
+      }
+    },
+    {
+      "at": "00E8BD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Nibble 7, optional delay.",
+      "notes": {
+        "00E8C0": "Always wait before sampling input.",
+        "00E8C8": "Advance consumes the delay operand even when skipping the counted wait."
+      }
+    },
+    {
+      "at": "00E8CD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "No advance and common delay exit.",
+      "notes": {
+        "00E8D0": "Byte zero passed to the scheduler represents 256 decrements.",
+        "00E8D9": "Restore the configured batch with no Start override."
+      }
+    },
+    {
+      "at": "00E8DF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nibble 8, speed.",
+      "notes": {
+        "00E8E2": "Set delay byte, including zero for unpaced glyphs."
+      }
+    },
+    {
+      "at": "00E8E7",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Nibble 9, cursor.",
+      "notes": {
+        "00E8EF": "Little-endian word from two consecutive parameters.",
+        "00E8F5": "Add four times BG3 Y bits three through eight. No page mask until the glyph calculation.",
+        "00E8FF": "Reset the column."
+      }
+    },
+    {
+      "at": "00E906",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Nibble A, increment visibility.",
+      "notes": {
+        "00E906": "Increment the byte with wrap, wait once and continue."
+      }
+    },
+    {
+      "at": "00E90F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Nibble B, assign visibility.",
+      "notes": {
+        "00E912": "Write the literal byte before the mandatory wait. This is the previously reviewed signal site."
+      }
+    },
+    {
+      "at": "00E91B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Nibble C, escaped glyph.",
+      "notes": {
+        "00E91E": "Bypass the top-bit test for this parameter only. Delay and trailing-mark rules still apply."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "+$60",
+      "size": 1,
+      "meaning": "Task status. Cleared explicitly on command 2.",
+      "refs": [
+        "00E99C",
+        "00E9A2",
+        "00E7B4"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$68",
+      "size": 2,
+      "meaning": "Bank-$39 stream base, rebased at each newline.",
+      "refs": [
+        "00E64B",
+        "00E781",
+        "00E783",
+        "00E925"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$6A",
+      "size": 2,
+      "meaning": "Base tilemap position. The installer leaves this word unchanged.",
+      "refs": [
+        "00E68A",
+        "00E77C",
+        "00E8EA",
+        "00E8EF",
+        "00E8FD"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$6C",
+      "size": 2,
+      "meaning": "Column in words. Cleared at setup, newline and cursor selection.",
+      "refs": [
+        "00E64D",
+        "00E69B",
+        "00E77E",
+        "00E7CF",
+        "00E806",
+        "00E8FF"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$6E",
+      "size": 1,
+      "meaning": "Current tile attribute byte.",
+      "refs": [
+        "00E680",
+        "00E762",
+        "00E76A",
+        "00E819"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Character delay, one at startup. Zero bypasses the wait routine.",
+      "refs": [
+        "00E64F",
+        "00E665",
+        "00E6F4",
+        "00E718",
+        "00E8E2"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Byte-sized transfer cursor. Typical increments 6, 12 and 68.",
+      "refs": [
+        "00E6A8",
+        "00E6E5",
+        "00E82B",
+        "00E8A5",
+        "00E962"
+      ]
+    },
+    {
+      "base": "Queue $0600 + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Marker byte, little-endian destination word and byte length.",
+      "refs": [
+        "00E685",
+        "00E698",
+        "00E6A1",
+        "00E7E4",
+        "00E87C",
+        "00E888"
+      ]
+    },
+    {
+      "base": "Queue $0600 + X",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "First payload word. A row clear continues for 32 words.",
+      "refs": [
+        "00E67B",
+        "00E680",
+        "00E814",
+        "00E819",
+        "00E896",
+        "00E959"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Resource admission threshold, separate from the transfer cursor.",
+      "refs": [
+        "00E965",
+        "00E968"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F46",
+      "size": 1,
+      "meaning": "Bit seven suppresses resource request. Bits 0..6 select a word.",
+      "refs": [
+        "00E981",
+        "00E629",
+        "00E63E",
+        "00E643"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F47",
+      "size": 1,
+      "meaning": "Initial and normal batch size.",
+      "refs": [
+        "00E98C",
+        "00E669",
+        "00E725",
+        "00E8D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F48",
+      "size": 1,
+      "meaning": "Scroll step, normally two pixels.",
+      "refs": [
+        "00E991",
+        "00E848",
+        "00E84B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Optional trailing mark and variable command. Cleared by the ordinary installer.",
+      "refs": [
+        "00E984",
+        "00E6AA",
+        "00E702"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4A",
+      "size": 1,
+      "meaning": "Live batch counter with a signed high-bit bypass.",
+      "refs": [
+        "00E66C",
+        "00E6E7",
+        "00E6EC",
+        "00E731",
+        "00E8D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4B",
+      "size": 1,
+      "meaning": "Slow scroll flag.",
+      "refs": [
+        "00E987",
+        "00E83B",
+        "00E846"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4C",
+      "size": 2,
+      "meaning": "Last rendered BG3 Y. Compare only the upper thirteen bits.",
+      "refs": [
+        "00E65A",
+        "00E857",
+        "00E85A",
+        "00E868"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4E",
+      "size": 1,
+      "meaning": "Remaining scroll row count.",
+      "refs": [
+        "00E836",
+        "00E8AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Visibility signal observed by the parent.",
+      "refs": [
+        "00E65F",
+        "00E7B7",
+        "00E906",
+        "00E912"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Mouth signal incremented while waiting and left at one on finish.",
+      "refs": [
+        "00E662",
+        "00E78C",
+        "00E7AB",
+        "00E7BC",
+        "00E830",
+        "00E8AF",
+        "00E8BD",
+        "00E8D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Priority source bit six. Cleared at termination.",
+      "refs": [
+        "00E764",
+        "00E7BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F75",
+      "size": 2,
+      "meaning": "Word gating the initial BG3 reset. The NMI path instead reads the first byte only.",
+      "refs": [
+        "00E651",
+        "00E654",
+        "00E656",
+        "00E658",
+        "00E65A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB3",
+      "size": 1,
+      "meaning": "Suppresses ordinary command emission and the extra scroll-tail wait.",
+      "refs": [
+        "00E6FC",
+        "00E8B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 2,
+      "meaning": "Any high-nibble bit in either byte admits advance. Only the second byte bit four admits a batch of eight.",
+      "refs": [
+        "00E728",
+        "00E72B",
+        "00E972",
+        "00E975",
+        "00E978"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$BF",
+      "size": 2,
+      "meaning": "BG3 Y. Drives scroll clears and explicit cursor placement.",
+      "refs": [
+        "00E658",
+        "00E84E",
+        "00E850",
+        "00E8F3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00E9A0",
+      "width": 2,
+      "bank": "00",
+      "target": "00E624",
+      "use": "00E99F",
+      "meaning": "Bank-zero task PC."
+    },
+    {
+      "at": "00E742",
+      "width": 2,
+      "bank": "00",
+      "target": "00E76F",
+      "use": "00E73F",
+      "meaning": "Newline."
+    },
+    {
+      "at": "00E744",
+      "width": 2,
+      "bank": "00",
+      "target": "00E78C",
+      "use": "00E73F",
+      "meaning": "Page pause."
+    },
+    {
+      "at": "00E746",
+      "width": 2,
+      "bank": "00",
+      "target": "00E7B4",
+      "use": "00E73F",
+      "meaning": "Finish."
+    },
+    {
+      "at": "00E748",
+      "width": 2,
+      "bank": "00",
+      "target": "00E7C5",
+      "use": "00E73F",
+      "meaning": "Column offset."
+    },
+    {
+      "at": "00E74A",
+      "width": 2,
+      "bank": "00",
+      "target": "00E7D6",
+      "use": "00E73F",
+      "meaning": "First upper mark."
+    },
+    {
+      "at": "00E74C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E7DC",
+      "use": "00E73F",
+      "meaning": "Second upper mark."
+    },
+    {
+      "at": "00E74E",
+      "width": 2,
+      "bank": "00",
+      "target": "00E830",
+      "use": "00E73F",
+      "meaning": "Scroll rows."
+    },
+    {
+      "at": "00E750",
+      "width": 2,
+      "bank": "00",
+      "target": "00E8BD",
+      "use": "00E73F",
+      "meaning": "Optional delay."
+    },
+    {
+      "at": "00E752",
+      "width": 2,
+      "bank": "00",
+      "target": "00E8DF",
+      "use": "00E73F",
+      "meaning": "Speed."
+    },
+    {
+      "at": "00E754",
+      "width": 2,
+      "bank": "00",
+      "target": "00E8E7",
+      "use": "00E73F",
+      "meaning": "Set cursor."
+    },
+    {
+      "at": "00E756",
+      "width": 2,
+      "bank": "00",
+      "target": "00E906",
+      "use": "00E73F",
+      "meaning": "Increment visibility."
+    },
+    {
+      "at": "00E758",
+      "width": 2,
+      "bank": "00",
+      "target": "00E90F",
+      "use": "00E73F",
+      "meaning": "Set visibility."
+    },
+    {
+      "at": "00E75A",
+      "width": 2,
+      "bank": "00",
+      "target": "00E91B",
+      "use": "00E73F",
+      "meaning": "Literal glyph."
+    },
+    {
+      "at": "39C1D2",
+      "width": 2,
+      "bank": "39",
+      "target": "39CBF4",
+      "use": "00E647",
+      "meaning": "Capsule selector $0B."
+    },
+    {
+      "at": "39C1D4",
+      "width": 2,
+      "bank": "39",
+      "target": "39CCD0",
+      "use": "00E647",
+      "meaning": "Capsule selector $0C."
+    },
+    {
+      "at": "39C1D6",
+      "width": 2,
+      "bank": "39",
+      "target": "39CDF8",
+      "use": "00E647",
+      "meaning": "Capsule selector $0D."
+    },
+    {
+      "at": "39C1D8",
+      "width": 2,
+      "bank": "39",
+      "target": "39CEE5",
+      "use": "00E647",
+      "meaning": "Capsule selector $0E."
+    },
+    {
+      "at": "39C1E4",
+      "width": 2,
+      "bank": "39",
+      "target": "39D902",
+      "use": "00E647",
+      "meaning": "Capsule selector $14."
+    },
+    {
+      "at": "39C23C",
+      "width": 2,
+      "bank": "39",
+      "target": "39D069",
+      "use": "00E647",
+      "meaning": "Capsule selector $40."
+    },
+    {
+      "at": "39C23E",
+      "width": 2,
+      "bank": "39",
+      "target": "39D12E",
+      "use": "00E647",
+      "meaning": "Capsule selector $41."
+    },
+    {
+      "at": "39C240",
+      "width": 2,
+      "bank": "39",
+      "target": "39D20B",
+      "use": "00E647",
+      "meaning": "Capsule selector $42."
+    },
+    {
+      "at": "39C242",
+      "width": 2,
+      "bank": "39",
+      "target": "39D338",
+      "use": "00E647",
+      "meaning": "Capsule selector $43."
+    },
+    {
+      "at": "39C244",
+      "width": 2,
+      "bank": "39",
+      "target": "39D779",
+      "use": "00E647",
+      "meaning": "Capsule selector $44."
+    },
+    {
+      "at": "39C246",
+      "width": 2,
+      "bank": "39",
+      "target": "39D81E",
+      "use": "00E647",
+      "meaning": "Capsule selector $45."
+    },
+    {
+      "at": "39C248",
+      "width": 2,
+      "bank": "39",
+      "target": "39D899",
+      "use": "00E647",
+      "meaning": "Capsule selector $46."
+    },
+    {
+      "at": "39C24A",
+      "width": 2,
+      "bank": "39",
+      "target": "39D946",
+      "use": "00E647",
+      "meaning": "Capsule selector $47."
+    },
+    {
+      "at": "00E9A3",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "00E9A2",
+      "meaning": "Install."
+    },
+    {
+      "at": "00E627",
+      "width": 2,
+      "bank": "00",
+      "target": "00E965",
+      "use": "00E626",
+      "meaning": "Admission."
+    },
+    {
+      "at": "00E631",
+      "width": 2,
+      "bank": "00",
+      "target": "00873B",
+      "use": "00E630",
+      "meaning": "Font."
+    },
+    {
+      "at": "00E634",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00E633",
+      "meaning": "Startup wait."
+    },
+    {
+      "at": "00E670",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E66F",
+      "meaning": "Opcode fetch."
+    },
+    {
+      "at": "00E677",
+      "width": 2,
+      "bank": "00",
+      "target": "00E737",
+      "use": "00E676",
+      "meaning": "Control."
+    },
+    {
+      "at": "00E708",
+      "width": 3,
+      "target": "04BE35",
+      "use": "00E707",
+      "meaning": "Advance random state."
+    },
+    {
+      "at": "00E715",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00E714",
+      "meaning": "Queue command."
+    },
+    {
+      "at": "00E71B",
+      "width": 2,
+      "bank": "00",
+      "target": "00E972",
+      "use": "00E71A",
+      "meaning": "Advance buttons."
+    },
+    {
+      "at": "00E723",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00E722",
+      "meaning": "Wait for glyph."
+    },
+    {
+      "at": "00E793",
+      "width": 2,
+      "bank": "00",
+      "target": "00E972",
+      "use": "00E792",
+      "meaning": "Page input."
+    },
+    {
+      "at": "00E79F",
+      "width": 2,
+      "bank": "00",
+      "target": "00E930",
+      "use": "00E79E",
+      "meaning": "Show marker."
+    },
+    {
+      "at": "00E7A4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E92A",
+      "use": "00E7A3",
+      "meaning": "Hide marker."
+    },
+    {
+      "at": "00E7AF",
+      "width": 2,
+      "bank": "00",
+      "target": "00E92A",
+      "use": "00E7AE",
+      "meaning": "Erase marker."
+    },
+    {
+      "at": "00E7C3",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00E7C2",
+      "meaning": "Retire task."
+    },
+    {
+      "at": "00E7C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E7C8",
+      "meaning": "Column byte."
+    },
+    {
+      "at": "00E81D",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E81C",
+      "meaning": "Lower glyph."
+    },
+    {
+      "at": "00E834",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E833",
+      "meaning": "Row count."
+    },
+    {
+      "at": "00E862",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00E861",
+      "meaning": "Scroll poll."
+    },
+    {
+      "at": "00E8A8",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00E8A7",
+      "meaning": "Row wait."
+    },
+    {
+      "at": "00E8B8",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00E8B7",
+      "meaning": "Optional tail."
+    },
+    {
+      "at": "00E8C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E972",
+      "use": "00E8C3",
+      "meaning": "Delay input."
+    },
+    {
+      "at": "00E8D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00E8D0",
+      "meaning": "Counted wait."
+    },
+    {
+      "at": "00E8E0",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E8DF",
+      "meaning": "Speed byte."
+    },
+    {
+      "at": "00E8E8",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E8E7",
+      "meaning": "Cursor low."
+    },
+    {
+      "at": "00E8ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E8EC",
+      "meaning": "Cursor high."
+    },
+    {
+      "at": "00E910",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E90F",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "00E919",
+      "width": 2,
+      "bank": "00",
+      "target": "00E66F",
+      "use": "00E918",
+      "meaning": "Loop."
+    },
+    {
+      "at": "00E91C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E921",
+      "use": "00E91B",
+      "meaning": "Literal."
+    },
+    {
+      "at": "00E91F",
+      "width": 2,
+      "bank": "00",
+      "target": "00E679",
+      "use": "00E91E",
+      "meaning": "Bypass opcode dispatch."
+    }
+  ],
+  "gaps": [
+    "Regression. Read each of the thirteen capsule programs from the verified image, execute its installation and actual task loop with acknowledged waits and compare the final reader position to the pre-existing source receipt. Use synthetic low-WRAM streams through the bank-$39 mirror for the five commands outside the capsule subset, aliases, word overflow, row timing, input sampling, queue wrap and the reader flags.",
+    "X3CapsuleDialogueTextControl validates only the documented capsule subset. It excludes the two upper marks, escaped glyph, column displacement, direct visibility assignment and aliased opcodes. Its linear program index omits byte-Y wrap. The thirteen reviewed capsule streams end at the expected positions. Extending that class to other messages requires separating these additional behaviors from verified capsule parity.",
+    "X3CapsuleDialogueHUD.Advance passes input and frame only, leaving PreserveScrollState, SlowScroll, ResourceQueueBlocked and HighPriorityGlyphs false. Native startup reads both $1F75 and $1F76, although the ordinary work clear ends at $1F75 and the NMI path checks only that byte. An isolated high-byte fixture preserves all three words. No live capsule scene with that high byte set has been established.",
+    "The existing cross-title resource test places the same $40 threshold at X2 $00:E9F1 and X3 $00:E965. Both successors read $0A0E and $0A0F for the advance predicate.",
+    "X3 suppresses the ordinary command for a delay of one and uses $1E for longer paced glyphs. The X1 capsule controller instead issues its own command for a nonzero delay when allowed. Do not share these timing rules across titles without a native comparison.",
+    "The synthetic tests supply scheduler admission and transfer-queue draining. They do not measure real task preemption, rendered text, arbitrary stream validity or input remapping. The command table has no guard for nibbles D through F. No handler is inferred for them."
+  ],
+  "dataReads": [
+    {
+      "at": "39C1BC",
+      "use": "00E647",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Only the reviewed capsule IDs starting at $0B.",
+      "firstIndex": 22
+    },
+    {
+      "at": "39C1BC",
+      "use": "00E647",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Only the reviewed capsule IDs starting at $14.",
+      "firstIndex": 40
+    },
+    {
+      "at": "39C1BC",
+      "use": "00E647",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Only the reviewed capsule IDs starting at $40.",
+      "firstIndex": 128
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "id": "x2-shared-08d509",
+  "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+  "game": "X2",
+  "summary": "Entry `$08:D509` at file offset `$045509` in the unheadered image. In X2 the tick suffix at $00:CF10 sets $1F2E=$80 and can call $08:C314 with D switched to $09D8. The world resolver at $08:CD5E uses D=0, DBR=$06, A8/X16 at the two material dispatches, with the slot address saved in $2C. Floor $08:D509 and ceiling $08:D116 (file $045116) write two to $09FE for player contact with material $3E. Sibling $3F requests $7F. Side contacts reuse the documented $08:CFD6 path. Each accepted player contact checks $0A62 after correcting position. A nonzero byte skips the health reaction while keeping the request and contact flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-spin-wheel.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/parity/native-code/x2/x2-body-giga-crush.md",
+    "docs/parity/native-code/x2/x2-shared-00d4bb.md",
+    "docs/parity/native-code/x3/x3-shared-04c8e4.md",
+    "tools/parity/test_x3_collision_dynamic.py",
+    "tools/parity/native_layouts.py",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_bank08_spikes.py"
+  ],
+  "gaps": [
+    "The spike_damage regression loads static foregrounds and uses the $06:A153 descriptor, current and previous player coordinates, 16 HP and one ordinary terrain pass with the global and local skip gates open. The 384 supported $3E cells are distributed across stages 0,1,4,9 as 8,30,325,21. The count omits stage nine map words $04FE and $0BFE, beyond the reviewed 1,024-entry material range. Dynamic changes and ability to enter each location in normal play remain separate questions.",
+    "On stage nine the inputs (1816,1073), (1816,1137), (1829,1096) and (2010,1448) cover down, up, left and right. Move one integer pixel into each test from the opposite side. Corrected positions are (1816,1073), (1816,1138), (1830,1096), (2009,1448), with respective flags 4,8,2,1. A downward test at Y=1072 already requests two but fails the floor threshold. It produces no floor flag and leaves HP unchanged. The global $1F2B and local $0A3C gates can instead prevent the request entirely.",
+    "Health reaches 14 normally, 15 with $1FD0 bit two and 16 when immune in all seven tested routes. The shared $08:DBE4 service marks the changed health byte, increments $0A08 and selects command $8E for these surviving hits. The existing HUD pass at $00:D4A7 consumes the marker once on the stage-nine floor and ceiling tests. A controlled $3F case requests 127 and depletes the supplied 16 HP even with body armor. The sister floor comparison in test_x3_collision_dynamic.py fixes the raw $3E requests for X1, X2 and X3 at 8, 2 and 2 respectively.",
+    "The engine constant NON_LETHAN_SPIKE_DAMAGE is four. Separate X2-profile Player.Tick probes on synthetic floor and wall geometry measured 12 HP without armor, 13 with body armor and 16 with immunity. The native result differs before mitigation. The controlled engine ceiling case initially retained 16 HP, so compare the path to Player.OnBlockedUp as well as the amount. The original foreground tests establish CPU contact and HUD state. They do not compare rendered frames or prove the stage collision representation in XSharp."
+  ],
+  "blocks": [
+    {
+      "at": "08D023",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Bind the vertical upper material entries to the ceiling directory.",
+      "notes": {
+        "08D023": "Mask the raw material to six bits, double the index and zero-extend through B.",
+        "08D02B": "JSR through $08:D044 with X=$007C for $3E or $007E for $3F."
+      }
+    },
+    {
+      "at": "08D116",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Ceiling $3E requests two only in player context.",
+      "notes": {
+        "08D119": "Z set skips the player request and still corrects position.",
+        "08D11D": "Write the pre-armor health cost.",
+        "08D120": "Join the shared correction and immunity gate."
+      }
+    },
+    {
+      "at": "08D122",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Ceiling $3F requests 127.",
+      "notes": {
+        "08D125": "Z set bypasses the request for other actors.",
+        "08D129": "Replace the cost with $7F for this material."
+      }
+    },
+    {
+      "at": "08D12C",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the ceiling correction before immunity.",
+      "notes": {
+        "08D12C": "Reload X from $2C and correct integer Y with $11 minus local depth.",
+        "08D132": "No player context means a collision result without a player reaction.",
+        "08D139": "Copy player facing bit six into $1F2D.",
+        "08D13C": "Clear the slot word at +$A7 before testing immunity.",
+        "08D143": "Any nonzero immunity byte skips damage but still reports contact.",
+        "08D145": "Apply the shared reaction, mitigation and health update.",
+        "08D149": "Ensure word indices before returning.",
+        "08D14B": "A=1, Z clear. The caller sets the ceiling flag."
+      }
+    },
+    {
+      "at": "08D18C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Bind both floor entries to the floor directory.",
+      "notes": {
+        "08D18E": "JSR through $08:D1AA at the doubled six-bit material index."
+      }
+    },
+    {
+      "at": "08D509",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Floor $3E requests two before checking depth.",
+      "notes": {
+        "08D50C": "A nonplayer probe skips the cost and still tests geometry.",
+        "08D510": "The raw cost can be visible even if the upcoming depth check fails.",
+        "08D513": "Join the common depth test."
+      }
+    },
+    {
+      "at": "08D515",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Floor $3F requests 127 before the same depth check.",
+      "notes": {
+        "08D518": "Z set skips the cost.",
+        "08D51C": "The shared damage handler consumes this only after acceptance."
+      }
+    },
+    {
+      "at": "08D51F",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the two-pixel offset before the common solid-floor adjustment.",
+      "notes": {
+        "08D523": "Keep the low seven bits of the lookahead byte.",
+        "08D528": "Subtract that amount from the local vertical sample.",
+        "08D52C": "BPL accepts a difference of at least two in the ordinary probe range.",
+        "08D52E": "Reject with A=0 and Z set, leaving any earlier request byte intact."
+      }
+    },
+    {
+      "at": "08D531",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Adjust floor depth, correct the slot and check immunity.",
+      "notes": {
+        "08D531": "Remove the two extra pixels before the solid-floor helper.",
+        "08D535": "Reload X from $2C, adjust integer Y and clear +$2F.",
+        "08D53B": "When the player flag is absent skip all reaction work.",
+        "08D542": "Record the player facing bit for the response.",
+        "08D545": "Clear the word at +$A7 before immunity.",
+        "08D54C": "A nonzero $0A62 bypasses damage while preserving contact.",
+        "08D54E": "Use the same player damage path as for ceiling and wall spikes.",
+        "08D552": "Return with 16-bit indices.",
+        "08D554": "A=1 signals contact. The caller ORs bit two into +$2B."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Low-seven-bit floor lookahead used in the depth test.",
+      "refs": [
+        "08D51F",
+        "08D521",
+        "08D523"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "Local vertical sample adjusted by two only after floor acceptance.",
+      "refs": [
+        "08D525",
+        "08D531",
+        "08D533"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Saved slot base. Both position helpers reload X before the +$A7 clear.",
+      "refs": [
+        "08D12C",
+        "08D535"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Cleared on player contact before the immunity check. Later use is unresolved.",
+      "refs": [
+        "08D13C",
+        "08D13E",
+        "08D545",
+        "08D547"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Raw cost, two or 127. This byte alone does not imply health loss.",
+      "refs": [
+        "08D11D",
+        "08D129",
+        "08D510",
+        "08D51C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Seven health bits and the HUD refresh marker updated by the common reaction.",
+      "refs": [
+        "08D145",
+        "08D54E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Nonzero suppresses damage after correction.",
+      "refs": [
+        "08D140",
+        "08D143",
+        "08D549",
+        "08D54C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Facing bit copied before the reaction.",
+      "refs": [
+        "08D139",
+        "08D542"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Player-context flag. The ordinary player terrain pass sets $80 then clears it.",
+      "refs": [
+        "08D116",
+        "08D122",
+        "08D12F",
+        "08D509",
+        "08D515",
+        "08D538"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08D0C0",
+      "width": 2,
+      "bank": "08",
+      "target": "08D116",
+      "use": "08D02B",
+      "meaning": "Ceiling material $3E."
+    },
+    {
+      "at": "08D0C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08D122",
+      "use": "08D02B",
+      "meaning": "Ceiling material $3F."
+    },
+    {
+      "at": "08D226",
+      "width": 2,
+      "bank": "08",
+      "target": "08D509",
+      "use": "08D18E",
+      "meaning": "Floor material $3E."
+    },
+    {
+      "at": "08D228",
+      "width": 2,
+      "bank": "08",
+      "target": "08D515",
+      "use": "08D18E",
+      "meaning": "Floor material $3F."
+    },
+    {
+      "at": "08D12D",
+      "width": 2,
+      "bank": "08",
+      "target": "08D0DC",
+      "use": "08D12C",
+      "meaning": "Reload X from $2C and correct integer Y with $11 minus local depth."
+    },
+    {
+      "at": "08D146",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "08D145",
+      "meaning": "Apply the shared reaction, mitigation and health update."
+    },
+    {
+      "at": "08D52F",
+      "width": 2,
+      "bank": "08",
+      "target": "08D351",
+      "use": "08D52E",
+      "meaning": "Reject with A=0 and Z set, leaving any earlier request byte intact."
+    },
+    {
+      "at": "08D536",
+      "width": 2,
+      "bank": "08",
+      "target": "08D242",
+      "use": "08D535",
+      "meaning": "Reload X from $2C, adjust integer Y and clear +$2F."
+    },
+    {
+      "at": "08D54F",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "08D54E",
+      "meaning": "Use the same player damage path as for ceiling and wall spikes."
+    }
+  ]
+}

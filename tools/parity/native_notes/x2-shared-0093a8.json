@@ -1,0 +1,407 @@
+{
+  "id": "x2-shared-0093a8",
+  "title": "Boss defeat palette task, six flashes and the alternate status-four exit",
+  "game": "X2",
+  "summary": "Entry `$00:93A8` at file offset `$0013A8` in the unheadered image. Two callers register $93A8 in slot $20. The ordinary defeat code at $2A:C016 waits for status five and later the sign bit. The $2A:D8B2 sequence waits for four. With D=0, DBR=$06, M8/X8 and decimal clear, task entry writes zero to $0058 and saves two palette ranges. For $1F72=0, the subsequent status writes are 1 at 62 counts, 2 at 154, 3 at 246, 4 at 368, 5 at 488 and $FF at 520. Time zero is the first execution of $93A8 and counts are the accumulated wait requests on a continuously resumed task. The two calls to $95FA add three white pulses each. With a stable nonzero $1F72, status three and then four are written at 246 without a yield between them. This route returns to the scheduler without ever posting five or $FF.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Tests/X2FlameStagContactTests.cs",
+    "XSharp.Bosses.X2/FlameStag.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x2_bank00_defeat.py"
+  ],
+  "gaps": [
+    "The existing Flame Stag contact review and source test derive the normal 488 and 520 totals. The CPU regression runs the real wait-control flow, outer copies, counters and both registrations. The wait hooks accumulate requested counts. Each long palette walk is represented by a separate native walk on its first word. The full flash helper and component arithmetic have separate tests. For initially black words at $0300 and $0480, time 70 yields $7FFF and $7FFF, time 150 yields $7FA0 and $7C00, and time 520 restores both to zero.",
+    "Boss.OnThink in the default non-X1 branch requests its three white pulses beginning at counter values 150, 154 and 158. This ROM task requests six beginning at 70, 80, 90, 162, 172 and 182. Its final 32 restoration steps use counts 489..520. The host background fade descends at 390..421. The timing patterns differ even allowing a constant origin shift. Compare the slot order, palette lookup and final composite before inferring displayed frames from these CPU and source observations.",
+    "FlameStag maps counters 489 and 521 to statuses five and $FF. The one-count offset is consistent with the ordinary slot-zero polling order in the contact review. Earlier status values and the alternate exit cannot be recovered from those two thresholds. The alternate control is read repeatedly. A synthetic change during the 60-count wait still allows the fourth walk but terminates at 368. Confirm which live callers can change $1F72 then.",
+    "The snapshots omit the 128 bytes at $0400..047F throughout. Nonzero $1F72 suppresses several walks on $0480 but both flash helpers still touch that range. No assumption is made that every modified slot is displayed. Palette transfers and task interruptions need independent traces."
+  ],
+  "blocks": [
+    {
+      "at": "0093A8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Slot $20 initialization and persistent snapshots.",
+      "notes": {
+        "0093A8": "Clear status when the task executes. Registration alone leaves the old byte intact.",
+        "0093AB": "Widen both A and indexes.",
+        "0093AD": "Both MVN operations update DBR, so preserve it.",
+        "0093B7": "Copy 256 bytes from $00:0300 to $7F:A400.",
+        "0093C3": "Copy 128 bytes from $00:0480 to $7F:A500, skipping $0400..047F.",
+        "0093C6": "Restore the caller bank.",
+        "0093CB": "Use a byte counter of 31 for each component ramp."
+      }
+    },
+    {
+      "at": "0093CE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "First ramp and first three flashes.",
+      "notes": {
+        "0093D0": "Request two counts before the change.",
+        "0093D3": "Widen indexes for byte offsets in the palette.",
+        "0093D8": "Delta $0400 raises blue by one.",
+        "0093E1": "Saturating addition on the first 128 words.",
+        "0093E7": "Any nonzero control skips the second range on this iteration.",
+        "0093EF": "Apply the same blue step to 64 words at $0480.",
+        "0093F4": "Decrement only after both range decisions.",
+        "0093F9": "Status one at 62.",
+        "0093FC": "Three pulses starting after counts 70, 80 and 90. The helper returns at 92.",
+        "009401": "Reload the counter after the helper consumes it."
+      }
+    },
+    {
+      "at": "009404",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Second ramp and second three flashes.",
+      "notes": {
+        "009406": "Two counts before each green change.",
+        "00940E": "Delta $0020.",
+        "009417": "Only the first range receives green.",
+        "00941C": "Count the 31 changes.",
+        "009421": "Status two at 154.",
+        "009424": "Three pulses beginning at 162, 172 and 182. Return at 184.",
+        "009429": "Reload 31."
+      }
+    },
+    {
+      "at": "00942C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Third ramp and early branch.",
+      "notes": {
+        "00942E": "Two counts before each red change.",
+        "009436": "Delta one.",
+        "00943F": "Add red in the first range.",
+        "009445": "Read the control again on each iteration.",
+        "00944A": "Select one level in all three components.",
+        "009453": "Subtract in the second range, clamping at zero.",
+        "009458": "Decrement the shared counter.",
+        "00945D": "Status three at 246.",
+        "009463": "A nonzero control goes directly to the status-four increment."
+      }
+    },
+    {
+      "at": "009465",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Fourth ramp, or completion for a nonzero control.",
+      "notes": {
+        "009467": "Hold 60 counts before the repeated two-count waits.",
+        "00946C": "Thirty-one iterations.",
+        "009471": "First change at 308.",
+        "009479": "All components receive one level.",
+        "009482": "Add to the second range only.",
+        "009487": "Last update at 368.",
+        "00948C": "Status four at 368 or directly after three at 246.",
+        "009492": "Check the current byte again. Only zero proceeds to the long hold.",
+        "009494": "Retire through the slot service, preserving status four."
+      }
+    },
+    {
+      "at": "009497",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Long hold and restoration from the persistent snapshots.",
+      "notes": {
+        "009499": "Wait another 120 counts.",
+        "00949C": "Status five at 488.",
+        "0094A4": "Start all three additive components at 31.",
+        "0094A9": "One count before each restoration.",
+        "0094AC": "Rebuild both ranges from the original snapshots on every pass.",
+        "0094B4": "Supply the same delta to both calls.",
+        "0094BD": "Brighten the original first range.",
+        "0094C6": "Brighten the original second range.",
+        "0094CF": "Subtract one in each five-bit channel after the writes.",
+        "0094D7": "Test the 16-bit subtraction sign through SEP. Zero is still processed. The final decrement leaves $FBDF.",
+        "0094DB": "Publish $FF on the same visit as the zero-delta restoration.",
+        "0094DE": "Clear the current task state and resume dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Observable status for the two distinct defeat consumers.",
+      "refs": [
+        "0093A8",
+        "0093F9",
+        "009421",
+        "00945D",
+        "00948C",
+        "00949C",
+        "0094DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0059",
+      "size": 1,
+      "meaning": "Ramp count, reused by the triple-flash helper.",
+      "refs": [
+        "0093CB",
+        "0093F4",
+        "009401",
+        "00941C",
+        "009429",
+        "009458",
+        "00946C",
+        "009487"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$005A",
+      "size": 2,
+      "meaning": "Final packed additive delta from $7FFF through zero in steps of $0421.",
+      "refs": [
+        "0094A4",
+        "0094B1",
+        "0094CB",
+        "0094D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Nonzero suppresses selected secondary passes and gates retirement at status four.",
+      "refs": [
+        "0093E4",
+        "009442",
+        "009460",
+        "00948F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Delta passed to both word walkers. Positive and negative changes select different callees.",
+      "refs": [
+        "0093D8",
+        "00940E",
+        "009436",
+        "00944A",
+        "009479",
+        "0094B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "First 128 words. Raise blue, green, then red before the final restoration.",
+      "refs": [
+        "0093B7",
+        "0093E1",
+        "009417",
+        "00943F",
+        "0094BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0480",
+      "size": 128,
+      "meaning": "Second 64 words. Blue rise, combined darkening, combined rise and final restoration for the normal route.",
+      "refs": [
+        "0093C3",
+        "0093EF",
+        "009453",
+        "009482",
+        "0094C6"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:A400",
+      "size": 384,
+      "meaning": "Persistent snapshots, packed consecutively without the live-buffer gap.",
+      "refs": [
+        "0093B7",
+        "0093C3",
+        "0094AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0093D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "0093D0",
+      "meaning": "Request two counts before the change."
+    },
+    {
+      "at": "0093E2",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "0093E1",
+      "meaning": "Saturating addition on the first 128 words."
+    },
+    {
+      "at": "0093F0",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "0093EF",
+      "meaning": "Apply the same blue step to 64 words at $0480."
+    },
+    {
+      "at": "0093FD",
+      "width": 2,
+      "bank": "00",
+      "target": "0095FA",
+      "use": "0093FC",
+      "meaning": "Three pulses starting after counts 70, 80 and 90. The helper returns at 92."
+    },
+    {
+      "at": "009407",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009406",
+      "meaning": "Two counts before each green change."
+    },
+    {
+      "at": "009418",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "009417",
+      "meaning": "Only the first range receives green."
+    },
+    {
+      "at": "009425",
+      "width": 2,
+      "bank": "00",
+      "target": "0095FA",
+      "use": "009424",
+      "meaning": "Three pulses beginning at 162, 172 and 182. Return at 184."
+    },
+    {
+      "at": "00942F",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "00942E",
+      "meaning": "Two counts before each red change."
+    },
+    {
+      "at": "009440",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "00943F",
+      "meaning": "Add red in the first range."
+    },
+    {
+      "at": "009454",
+      "width": 2,
+      "bank": "00",
+      "target": "0095A3",
+      "use": "009453",
+      "meaning": "Subtract in the second range, clamping at zero."
+    },
+    {
+      "at": "009468",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009467",
+      "meaning": "Hold 60 counts before the repeated two-count waits."
+    },
+    {
+      "at": "009472",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009471",
+      "meaning": "First change at 308."
+    },
+    {
+      "at": "009483",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "009482",
+      "meaning": "Add to the second range only."
+    },
+    {
+      "at": "009495",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "009494",
+      "meaning": "Retire through the slot service, preserving status four."
+    },
+    {
+      "at": "00949A",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "009499",
+      "meaning": "Wait another 120 counts."
+    },
+    {
+      "at": "0094AA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0094A9",
+      "meaning": "One count before each restoration."
+    },
+    {
+      "at": "0094AD",
+      "width": 2,
+      "bank": "00",
+      "target": "00951D",
+      "use": "0094AC",
+      "meaning": "Rebuild both ranges from the original snapshots on every pass."
+    },
+    {
+      "at": "0094BE",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "0094BD",
+      "meaning": "Brighten the original first range."
+    },
+    {
+      "at": "0094C7",
+      "width": 2,
+      "bank": "00",
+      "target": "009545",
+      "use": "0094C6",
+      "meaning": "Brighten the original second range."
+    },
+    {
+      "at": "0094DF",
+      "width": 2,
+      "bank": "00",
+      "target": "008157",
+      "use": "0094DE",
+      "meaning": "Clear the current task state and resume dispatch."
+    }
+  ]
+}

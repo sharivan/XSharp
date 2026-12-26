@@ -27,20 +27,32 @@ def opcode_table():
     return table
 
 
-# Both loaders at $00:801A copy words into bank $7E before installing
-# interrupt handlers. Only the verified source interval is relocated.
+# $00:801A copies words to $7E:2000. The preceding JSL at $00:8016
+# copies a distinct block in descending bytes, with no intervening gap
+# included in either mapping. The final twelve bytes at $06:8075
+# form three long jumps in the bank-zero mirror. These are the reset
+# templates only, before any IRQ redirection. Source ends are exclusive.
 COPY_END = {"X2": 0x0885DE, "X3": 0x088624}
+COPIES = {
+    "X2": ((0x088000, COPY_END["X2"], 0x7E2000), (0x00CCF2, 0x00CE41, 0x7E2680),
+           (0x068075, 0x068081, 0x001FEF)),
+    "X3": ((0x088000, COPY_END["X3"], 0x7E2000), (0x00D770, 0x00D8BF, 0x7E26A0),
+           (0x068075, 0x068081, 0x001FF3)),
+}
 
 
 def runtime(game, bus):
-    if 0x088000 <= bus < COPY_END.get(game, 0):
-        return bus - 0x088000 + 0x7E2000
+    for start, end, target in COPIES.get(game, ()):
+        if start <= bus < end:
+            return target + bus - start
     return bus
 
 
 def storage(game, pc):
-    src = pc - 0x7E2000 + 0x088000
-    return src if 0x088000 <= src < COPY_END.get(game, 0) else pc
+    for start, end, target in COPIES.get(game, ()):
+        if 0 <= pc - target < end - start:
+            return start + pc - target
+    return pc
 
 
 OPCODES = opcode_table()
@@ -95,10 +107,11 @@ class Instruction(NamedTuple):
     comment: str
 
 
-def decode(image, bus, m, x, comment=""):
+def decode(image, bus, m, x, comment="", *, reader=read):
+    """Use the LoROM reader by default. Probes may supply an initialized WRAM reader."""
     if m not in (8, 16) or x not in (8, 16):
         raise ValueError("M and X must each specify 8 or 16 bits")
-    op, mode = OPCODES[read(image, bus, 1)[0]]
+    op, mode = OPCODES[reader(image, bus, 1)[0]]
     if mode in ("m", "x"):
         length = 1 + (m if mode == "m" else x) // 8
     elif mode in ("i", "a"):
@@ -109,7 +122,7 @@ def decode(image, bus, m, x, comment=""):
         length = 4
     else:
         length = 2
-    raw = read(image, bus, length)
+    raw = reader(image, bus, length)
     number = int.from_bytes(raw[1:], "little")
     if mode in ("r", "R"):
         delta = int.from_bytes(raw[1:], "little", signed=True)
@@ -187,6 +200,87 @@ def pointer(image, row):
     return source, raw, target
 
 
+def indexed_width(op, start, count, step, first=0):
+    mode = OPCODES[op.raw[0]][1]
+    if mode not in ("wx", "wy", "lx") or op.mnemonic not in (
+            "LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT", "CMP"):
+        raise ValueError(f"Unsupported table reader at {label(op.bus)}")
+    mask = 0xFFFFFF if mode == "lx" else 0xFFFF
+    if (type(first) is not int or first < 0 or int.from_bytes(op.raw[1:], "little") != start & mask
+            or first + (count - 1) * step >= (1 << op.x)):
+        raise ValueError(f"Wrong table operand or index range at {label(op.bus)}")
+    return (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
+
+
+def data_read(image, row, instructions):
+    """Verify a contiguous table footprint, including any overlapping word loads.
+
+    For indexed loads the caller supplies the bank of a short operand and a
+    reviewed index range. For a block move require an immediately preceding
+    LDX/LDY/LDA setup with word immediates. Neither form guesses a table end.
+    """
+    start, use = address(row["at"]), address(row["use"])
+    count, step = row["count"], row["stride"]
+    if any(type(v) is not int or v < 1 for v in (count, step)) or use not in instructions:
+        raise ValueError("Expected a data read with a reviewed use, positive count and byte stride")
+    op = instructions[use]
+    if op.mnemonic == "MVN":
+        if "firstIndex" in row:
+            raise ValueError("A block move takes its starting index from the verified setup")
+        init = [instructions.get(use - k) for k in (9, 6, 3)]
+        if (any(i is None or len(i.raw) != 3 or i.m != 16 or i.x != 16 for i in init)
+                or {i.mnemonic: OPCODES[i.raw[0]][1] for i in init} != {"LDX": "x", "LDY": "x", "LDA": "m"}
+                or op.m != 16 or op.x != 16):
+            raise ValueError(f"Missing word move setup at {label(use)}")
+        values = {i.mnemonic: int.from_bytes(i.raw[1:], "little") for i in init}
+        source, dest, last = values["LDX"], values["LDY"], values["LDA"]
+        if (start != (op.raw[2] << 16 | source) or count != last + 1
+                or dest + count > 0x10000):
+            raise ValueError(f"Wrong move source, count or destination at {label(use)}")
+        width = 1
+    else:
+        first = row.get("firstIndex", 0)
+        width = indexed_width(op, start, count, step, first)
+        start += first
+    if step > width:
+        raise ValueError("A data read cannot claim gaps between elements")
+    size = (count - 1) * step + width
+    span = receipt(image, start, size)
+    return start, use, width, span
+
+
+def table_footprint(image, row, instructions):
+    """Resolve a single reader or ordered fields covering exactly one full stride.
+
+    For a group, use the same index register and width for every operand.
+    The review and its tests establish which indices reach the listed sites.
+    """
+    if "uses" not in row:
+        start, use, width, span = data_read(image, row, instructions)
+        return start, [(use, width)], span
+    start, count, step = address(row["at"]), row["count"], row["stride"]
+    first = row.get("firstIndex", 0)
+    uses = [address(pc) for pc in nonempty(row["uses"])]
+    if ("use" in row or len(set(uses)) != len(uses) or len(uses) < 2
+            or any(type(v) is not int or v < 1 for v in (count, step))):
+        raise ValueError("Expected distinct table readers with a positive count and stride")
+    readers, index, size = [], None, 0
+    for use in uses:
+        op = instructions.get(use)
+        if op is None:
+            raise ValueError(f"Missing table reader at {label(use)}")
+        width = indexed_width(op, start + size, count, step, first)
+        actual = OPCODES[op.raw[0]][1][-1], op.x
+        if index is not None and index != actual:
+            raise ValueError("Inconsistent index register or width in a table record")
+        readers.append((use, width))
+        size += width
+        index = actual
+    if size != step:
+        raise ValueError("Grouped reads must cover exactly one stride")
+    return start + first, readers, receipt(image, start + first, count * step)
+
+
 def destination(game, item):
     """Resolve only statically encoded control transfers, preserving the runtime bank."""
     mode = OPCODES[item.raw[0]][1]
@@ -208,6 +302,7 @@ class Review:
     def __init__(self, game):
         self.game = game
         self.code = {}
+        self.by_note = {}
         self.owners = {}
         self.covered = {}
         self.pointer_sites = set()
@@ -217,6 +312,7 @@ class Review:
 
     def add(self, note, instructions):
         key = note["id"]
+        self.by_note[key] = instructions
         for bus, item in instructions.items():
             start = offset(bus)
             if start in self.code and item.raw != self.code[start].raw:
@@ -251,7 +347,8 @@ class Review:
                 f"{len(self.pointer_sites):,} pointer locations and {self.fields:,} field descriptions. "
                 "Descriptions can refer to the same field in different contexts.")
 
-    def index(self):
+    def direct_calls(self):
+        """Return validated destination/offset pairs and their physical call sites."""
         calls = {}
         for site, item in self.code.items():
             target = destination(self.game, item)
@@ -274,6 +371,10 @@ class Review:
                     raise ValueError(f"{label(item.bus)} targets an operand at {label(target)}")
             if item.mnemonic in ("JSR", "JSL", "JML", "JMP"):
                 calls.setdefault((target, pos), set()).add(site)
+        return calls
+
+    def index(self):
+        calls = self.direct_calls()
 
         def link(key, title):
             return f"[{title}]({self.game.lower()}/{key}.md)"
@@ -282,7 +383,7 @@ class Review:
                  "The first column gives the runtime destination. The middle column links to the "
                  "review that contains the destination, when available. The final column links to "
                  "the source instruction in one of its reviews. Addresses in RAM are mapped to their "
-                 "ROM source only for the interrupt copy established by the reset code.", "",
+                 "ROM sources only for the interrupt and cartridge service copies established at reset.", "",
                  "The counts fold LoROM mirrors and overlapping reviews. An instruction reached with "
                  "different register widths counts once when its bytes agree. The table covers direct "
                  "JSR, JSL, JMP and JML instructions. Relative branches are checked for landing inside "
@@ -327,7 +428,10 @@ def render_note(note, image, revision, review=None):
             raise ValueError(f"Missing commentary for {label(start)}")
         decoded = list(walk(image, start, block["count"], block["m"], block["x"], block["notes"]))
         pc = runtime(game, start)
-        if runtime(game, decoded[-1].bus) != pc + decoded[-1].bus - start:
+        last = decoded[-1].bus + len(decoded[-1].raw) - 1
+        if (runtime(game, last) != pc + last - start or
+                any(start < boundary <= last for lo, hi, _ in COPIES.get(game, ())
+                    for boundary in (lo, hi))):
             raise ValueError("Split the block at the boundary of the relocated code")
         heading = "; Source    M   X   Instruction       Interpretation"
         assembly += [f"### {label(start)}", "", text(block["role"]), ""]
@@ -384,6 +488,24 @@ def render_note(note, image, revision, review=None):
             if any(at in occupied for at in range(start + 1, start + len(raw))):
                 raise ValueError(f"Pointer crosses into code at {label(start)}")
             ranges.append(receipt(image, start, len(raw)))
+    data = []
+    if "dataReads" in note:
+        data = ["## Verified table reads", "",
+                "The source is a SNES address. The file offset is hexadecimal in the headerless image. "
+                "The count and stride describe the reviewed source indices. A word load can read past the "
+                "last selected byte. Short operands assume the data bank established in the review.", "",
+                "| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |",
+                "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
+        for row in nonempty(note["dataReads"]):
+            start, readers, span = table_footprint(image, row, instructions)
+            sites = ", ".join(f"`{label(use)}`" for use, _ in readers)
+            widths = " + ".join(str(width) for _, width in readers)
+            base = (f"Operand `{label(address(row['at']))}`, first byte index {row['firstIndex']}. "
+                    if row.get("firstIndex") else "")
+            data.append(f"| `{label(start)}` | `{offset(start):06X}` | {sites} | "
+                        f"{row['count']} | {row['stride']} | {widths} | {span['length']} | {base}{cell(row['meaning'])} |")
+            ranges.append(span)
+        data.append("")
     if review is not None:
         review.add(note, instructions)
 
@@ -394,7 +516,7 @@ def render_note(note, image, revision, review=None):
         f"USA revision with SHA-1 `{revision}`. [Review index](../README.md).", "",
         "## Structures and working memory", "", *fields, "",
         "## Pointers", "", *pointers, "",
-        "## Annotated 65C816 instructions", "",
+        *data, "## Annotated 65C816 instructions", "",
         "M and X give the accumulator and index widths in bits before each instruction. "
         "Each block starts with the indicated widths.", "",
         *assembly, "## Sources", "", *sources, "", "## Open questions", "", *gaps, ""
@@ -415,12 +537,16 @@ def read_note(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=reject_duplicates)
 
 
-def compile_notes(paths, images):
+def compile_notes(paths, images, *, reviews=None):
+    """Render notes, optionally retaining the same decoded reviews for a follow-up audit."""
     files = {}
     evidence = []
     summaries = {}
     seen = set()
-    reviews = {}
+    if reviews is None:
+        reviews = {}
+    elif reviews:
+        raise ValueError("Expected an empty review collection")
     for path in sorted(paths, key=lambda path: path.name):
         try:
             note = read_note(path)
@@ -456,11 +582,36 @@ def compile_notes(paths, images):
         "The [stage event tables](../native-placements/README.md) include each original record. "
         "The [object dispatch tables](../native-dispatch/README.md) link selectors to code. "
         "Use each game's call index to find the callers of a routine and the unreviewed destinations.", "",
+        "Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each "
+        "revision's bank-zero stubs, copied handlers and first scheduler boundary. "
+        "The [layout and scene comparison](../native-layouts/README.md) follows both layers from "
+        "their ROM directories to WRAM and the level packages. The "
+        "[material audit](../native-materials/README.md) follows the foreground IDs to terrain "
+        "samples and indexed floor calls. The [staging workers](../native-resource-streams/README.md) "
+        "link the five-byte resource directories to compressed stream bounds and scheduler polls. "
+        "The [sprite assembly directory](../native-sprite-assemblies/README.md) follows both "
+        "pointer levels into the X1 OAM writer and the X2/X3 Cx4 command records. See "
+        "[object load sets](../native-object-programs/README.md) for transfer commands "
+        "and palette programs selected by stage and set.", "",
+        "Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the "
+        "verified source spans covering a headerless hexadecimal file offset. The query uses the "
+        "high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching "
+        "hashes from tracked documentation and includes the byte index within each span. "
+        "Use `python -B tools/parity/native_lookup.py X2 --bus 7E:2680` to follow a copied "
+        "service to its cartridge source. Ordinary WRAM has no file offset.", "",
         "Each review links the control flow to fields and pointers used by that code. "
         "The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. "
         "The instruction listings retain the CPU address and the width of both register groups.", "",
         "The local ROM verifies the instructions and pointer values. Field names and branch meanings are "
         "reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.", "",
+        "For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and "
+        "`meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record "
+        "read in several pieces, list `uses` in field order. Their indexed operands must cover one "
+        "complete stride without gaps or overlaps, using the same index register and index width. "
+        "An optional `firstIndex` is a byte displacement for indexed reads. The operand remains "
+        "`at` and the verified span begins at `at + firstIndex`. "
+        "Document the data bank and index bounds separately. The operand checks alone cannot prove "
+        "all iterations run.", "",
         "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "
         "`XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` paths set. "
         "To refresh the documentation after editing `tools/parity/native_notes`, add `--write`. "

@@ -1,0 +1,612 @@
+{
+  "id": "x1-shared-848705",
+  "game": "X1",
+  "title": "Foreground inspection mode, five numeric records and the following cursor update",
+  "summary": "X1 USA v1.0, $84:8705 at headerless file offset $020705. Phase two of the mode entered at $84:833D queues the previous point's world coordinates and selection, samples the live WRAM map, then queues the map word and one material byte. The subsequent input pass computes the next point. Simultaneous pickup and paint can therefore transfer the old map word to a different coordinate. This extends the isolated scene lookup in x1-shared-849156. Retail reachability of the mode remains unresolved.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "docs/parity/native-code/x1/x1-event-02.md",
+    "docs/parity/native-code/x1/x1-service-80b5e6.md",
+    "docs/parity/native-code/x1/x1-service-819e97.md",
+    "XSharp/Engine/World/Layout.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "848343",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Setup from x1-shared-849156. DBR $86 for absolute low-WRAM mirrors and digit lookup.",
+      "notes": {
+        "848349": "Set D=$1E08.",
+        "84834E": "Clear selection.",
+        "848350": "Clear sampled word.",
+        "848357": "Start at camera X.",
+        "84835E": "Camera Y.",
+        "848365": "Copy low 16 bits of material pointer.",
+        "84836A": "Cursor starts at 128,112.",
+        "848371": "Copy bank. The point reader uses this saved pointer."
+      }
+    },
+    {
+      "at": "84839B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode dispatch.",
+      "notes": {
+        "84839D": "Phase byte offset two selects $845E."
+      }
+    },
+    {
+      "at": "84845E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two.",
+      "notes": {
+        "84845E": "Move the viewport from the first input byte. RTS leaves M16/X8."
+      }
+    },
+    {
+      "at": "848461",
+      "count": 32,
+      "m": 16,
+      "x": 8,
+      "role": "Update both camera records, inspect, then move the separate cursor.",
+      "notes": {
+        "848467": "Temporary D=$1E48.",
+        "84846A": "Save previous foreground coordinates.",
+        "848473": "Install the inspection viewport.",
+        "84847A": "Background update.",
+        "84847E": "Foreground update.",
+        "848482": "Restore D=$1E08.",
+        "848485": "Sample and queue before moving the cursor.",
+        "84848C": "Publish viewport X.",
+        "848491": "Publish Y.",
+        "84849C": "Calculate the next point and process edits.",
+        "8484A8": "Bit six of $AC advances to phase four."
+      }
+    },
+    {
+      "at": "80D1FB",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Background wrapper.",
+      "notes": {
+        "80D1FB": "Common background mode dispatcher."
+      }
+    },
+    {
+      "at": "80D1FF",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Foreground wrapper.",
+      "notes": {
+        "80D1FF": "Append strips for changes in the foreground camera."
+      }
+    },
+    {
+      "at": "848692",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Viewport step.",
+      "notes": {
+        "848692": "Clear the high byte.",
+        "84869E": "Ordinary step two."
+      }
+    },
+    {
+      "at": "8486A3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Fast or ordinary viewport movement.",
+      "notes": {
+        "8486A5": "Fast step eight.",
+        "8486AC": "Move Y.",
+        "8486B6": "Move X.",
+        "8486B9": "Return M16/X8."
+      }
+    },
+    {
+      "at": "8486BC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Viewport Y.",
+      "notes": {
+        "8486BC": "Up wins ties.",
+        "8486CD": "Clamp negative word result to zero."
+      }
+    },
+    {
+      "at": "8486D4",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Down.",
+      "notes": {
+        "8486D7": "No upper clamp."
+      }
+    },
+    {
+      "at": "8486DC",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Y return.",
+      "notes": {
+        "8486DE": "Recover input."
+      }
+    },
+    {
+      "at": "8486E2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Viewport X.",
+      "notes": {
+        "8486E2": "Left wins ties.",
+        "8486F3": "Clamp negative word result to zero."
+      }
+    },
+    {
+      "at": "8486FA",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Right.",
+      "notes": {
+        "8486FD": "No upper clamp."
+      }
+    },
+    {
+      "at": "848702",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "X return.",
+      "notes": {
+        "848702": "Restore byte A."
+      }
+    },
+    {
+      "at": "848705",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Point reader with M8/X8 and mode D. Five calls always occur.",
+      "notes": {
+        "84870F": "Previous point X.",
+        "848719": "Queue at $084A.",
+        "848726": "Previous point Y.",
+        "848730": "Queue at $086A.",
+        "84873D": "Selected value.",
+        "848747": "Queue at $088F.",
+        "84875A": "Temporary D=0 for coordinate scratch.",
+        "84875B": "Foreground lookup. Use five scene bits per axis and four cell bits per axis.",
+        "84875F": "Read live map word at the resulting byte offset.",
+        "848763": "Value for record four.",
+        "848766": "Keep in mode storage after restoring D.",
+        "848770": "Queue at $0857.",
+        "848775": "Use all 16 map bits as the index.",
+        "848777": "Long indirect byte. No selection mask.",
+        "84877C": "Zero extend.",
+        "848787": "Queue at $0877. No further flag changes."
+      }
+    },
+    {
+      "at": "84878B",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Four uppercase hexadecimal digits with fixed attributes. Each absolute indexed store uses the same X.",
+      "notes": {
+        "84878B": "Read the one-byte cursor.",
+        "848790": "Control byte.",
+        "848796": "Destination, low then high.",
+        "8487A1": "Eight payload bytes.",
+        "8487AC": "Highest nibble, then attribute $28.",
+        "8487BD": "Bits 11..8.",
+        "8487D0": "Bits 7..4.",
+        "8487E1": "Lowest nibble.",
+        "8487EE": "Advance modulo 256 after the entire record. No capacity test.",
+        "8487F3": "M8/X8. X is the old cursor, low A is the new cursor, Y the low nibble. N,Z,C,V from the final ADC in binary mode. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "848822",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor movement, separate input.",
+      "notes": {
+        "848827": "Step two or eight with bit seven.",
+        "84883A": "Left wins ties.",
+        "848846": "Saturate at zero on borrow."
+      }
+    },
+    {
+      "at": "84884A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Right and up.",
+      "notes": {
+        "848852": "Saturate at 255 on carry.",
+        "84885D": "Up wins ties.",
+        "848869": "Saturate at zero on borrow."
+      }
+    },
+    {
+      "at": "84886D",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Down, world position and selection.",
+      "notes": {
+        "848877": "Saturate at 223 for a valid starting Y.",
+        "848888": "Viewport plus local X.",
+        "848895": "Viewport plus local Y.",
+        "8488A0": "Bit five wins when both directions are held.",
+        "8488A6": "Increment selection."
+      }
+    },
+    {
+      "at": "8488AA",
+      "count": 34,
+      "m": 16,
+      "x": 8,
+      "role": "Selection, pickup and optional write.",
+      "notes": {
+        "8488AA": "Bit four alone decrements.",
+        "8488AF": "Wrap edited selection to 13 bits.",
+        "8488BC": "Bit seven replaces the selection with the full previous sample.",
+        "8488C5": "Paint at the newly computed coordinate on bit six.",
+        "8488D3": "Write the selected word to the WRAM foreground.",
+        "8488D7": "Request a conditional refresh after the write.",
+        "8488EA": "Store local X minus four with byte wrap.",
+        "8488F2": "Local Y minus four."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset.",
+      "refs": [
+        "84839B",
+        "8484A8"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Viewport X.",
+      "refs": [
+        "848357",
+        "8486F6",
+        "848700",
+        "848883"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Viewport Y.",
+      "refs": [
+        "84835E",
+        "8486D0",
+        "8486DA",
+        "848890"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selection. Only increments and decrements mask to 13 bits.",
+      "refs": [
+        "84834E",
+        "84873D",
+        "8488A6",
+        "8488AF",
+        "8488BE",
+        "8488C9"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Saved material base from $0B92..94.",
+      "refs": [
+        "848365",
+        "848371",
+        "848777"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$1B",
+      "size": 4,
+      "meaning": "Word point X and Y. Read before recomputing.",
+      "refs": [
+        "84870F",
+        "848726",
+        "84874C",
+        "848751",
+        "848888",
+        "848895"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$1F",
+      "size": 2,
+      "meaning": "Local cursor X and Y.",
+      "refs": [
+        "84836A",
+        "848854",
+        "848879"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$21",
+      "size": 2,
+      "meaning": "Last sampled map word.",
+      "refs": [
+        "848350",
+        "848766",
+        "848775",
+        "8488BC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Destination and value for numeric output, also point scratch.",
+      "refs": [
+        "848707",
+        "848711",
+        "84874E",
+        "848753",
+        "848763",
+        "848885",
+        "848892"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "New foreground word.",
+      "refs": [
+        "8488CB",
+        "8488D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Queue cursor. Five records advance by 60 bytes.",
+      "refs": [
+        "84878B",
+        "8487F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 1,
+      "meaning": "Viewport directions and speed modifier.",
+      "refs": [
+        "848695",
+        "8486AF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AE",
+      "size": 1,
+      "meaning": "Cursor directions and speed modifier.",
+      "refs": [
+        "848827",
+        "848833",
+        "848856"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B1",
+      "size": 2,
+      "meaning": "Selection, pickup and paint.",
+      "refs": [
+        "848899",
+        "8488B3",
+        "8488C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 12,
+      "meaning": "At each cursor. Header $80, destination word, eight. Four digit and attribute pairs follow.",
+      "refs": [
+        "848790",
+        "848796",
+        "84879C",
+        "8487A1",
+        "8487AF",
+        "8487E9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8483C7",
+      "width": 2,
+      "bank": "84",
+      "target": "84845E",
+      "use": "84839D",
+      "meaning": "Phase two."
+    },
+    {
+      "at": "84845F",
+      "width": 2,
+      "bank": "84",
+      "target": "848692",
+      "use": "84845E",
+      "meaning": "Move the viewport from the first input byte. RTS leaves M16/X8."
+    },
+    {
+      "at": "84847B",
+      "width": 3,
+      "target": "80D1FB",
+      "use": "84847A",
+      "meaning": "Background update."
+    },
+    {
+      "at": "84847F",
+      "width": 3,
+      "target": "80D1FF",
+      "use": "84847E",
+      "meaning": "Foreground update."
+    },
+    {
+      "at": "848486",
+      "width": 2,
+      "bank": "84",
+      "target": "848705",
+      "use": "848485",
+      "meaning": "Sample and queue before moving the cursor."
+    },
+    {
+      "at": "84849D",
+      "width": 2,
+      "bank": "84",
+      "target": "848822",
+      "use": "84849C",
+      "meaning": "Calculate the next point and process edits."
+    },
+    {
+      "at": "80D1FC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEF1",
+      "use": "80D1FB",
+      "meaning": "Common background mode dispatcher."
+    },
+    {
+      "at": "80D200",
+      "width": 2,
+      "bank": "80",
+      "target": "80B5E6",
+      "use": "80D1FF",
+      "meaning": "Append strips for changes in the foreground camera."
+    },
+    {
+      "at": "8486AD",
+      "width": 2,
+      "bank": "84",
+      "target": "8486BC",
+      "use": "8486AC",
+      "meaning": "Move Y."
+    },
+    {
+      "at": "8486B7",
+      "width": 2,
+      "bank": "84",
+      "target": "8486E2",
+      "use": "8486B6",
+      "meaning": "Move X."
+    },
+    {
+      "at": "84871A",
+      "width": 2,
+      "bank": "84",
+      "target": "84878B",
+      "use": "848719",
+      "meaning": "Queue at $084A."
+    },
+    {
+      "at": "848731",
+      "width": 2,
+      "bank": "84",
+      "target": "84878B",
+      "use": "848730",
+      "meaning": "Queue at $086A."
+    },
+    {
+      "at": "848748",
+      "width": 2,
+      "bank": "84",
+      "target": "84878B",
+      "use": "848747",
+      "meaning": "Queue at $088F."
+    },
+    {
+      "at": "84875C",
+      "width": 3,
+      "target": "849156",
+      "use": "84875B",
+      "meaning": "Foreground lookup. Use five scene bits per axis and four cell bits per axis."
+    },
+    {
+      "at": "848771",
+      "width": 2,
+      "bank": "84",
+      "target": "84878B",
+      "use": "848770",
+      "meaning": "Queue at $0857."
+    },
+    {
+      "at": "848788",
+      "width": 2,
+      "bank": "84",
+      "target": "84878B",
+      "use": "848787",
+      "meaning": "Queue at $0877. No further flag changes."
+    },
+    {
+      "at": "8488D4",
+      "width": 3,
+      "target": "849111",
+      "use": "8488D3",
+      "meaning": "Write the selected word to the WRAM foreground."
+    },
+    {
+      "at": "8488D8",
+      "width": 3,
+      "target": "80B8D7",
+      "use": "8488D7",
+      "meaning": "Request a conditional refresh after the write."
+    }
+  ],
+  "gaps": [
+    "Regression case. Move right across a map boundary with pickup and paint together. The records still name the previous location and selection. The full old map word reaches the next location before the refresh request. At queue cursor $FA, six bytes of a 12-byte record spill beyond $06FF before the cursor wraps to six.",
+    "Layout.GetMapFrom checks live layout dimensions. The native inspection path delegates to a fixed 32-by-32 scene grid with high coordinate bits masked and writes shared WRAM map storage. Compare valid scene aliases before mapping this to a managed scene edit.",
+    "Probe fixtures seed points, WRAM and the material pointer. They verify queue bytes and foreground writes without graphical output. Capture initial point provenance, real queue capacity, input sampling and an entry trace before identifying this as a player-accessible tool. No X2 or X3 mode is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "86A58F",
+      "use": "8487AC",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Byte codes for 0..9 and A..F. All four reads use the same 16-byte table."
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "id": "x3-shared-03960e",
+  "game": "X3",
+  "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+  "summary": "$03:960E (headerless file offset $01960E). The empty and boarding actions use separate scripts around a real overlap and player handoff. The second action is $03:9CD8 (file $019CD8). Neither action waits for a second overlap after the box change. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-03a39e.md",
+    "docs/parity/native-code/x3/x3-shared-13c0b2.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-service-00872f.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-0a.md",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "03960E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "First empty visit.",
+      "notes": {
+        "039610": "Any nonzero step skips installation.",
+        "039619": "Set the empty contact descriptor. The terrain tests use their own shape.",
+        "03961F": "Install selector nine with no boarding attempt."
+      }
+    },
+    {
+      "at": "039624",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Support gate.",
+      "notes": {
+        "039628": "Mask four in either contact byte is enough.",
+        "03962E": "Unsupported empty armor queues fall before any overlap test."
+      }
+    },
+    {
+      "at": "039631",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Admission.",
+      "notes": {
+        "039633": "Negative flags or mask two exclude the actor.",
+        "03963E": "Exclude player action $76.",
+        "03964A": "Keep A narrow, widen both indexes.",
+        "03964F": "Test rectangle at the vehicle descriptor against the $09D8 player. On return C means both axes overlap.",
+        "039653": "SEP does not replace carry.",
+        "03965A": "The $1F36 lock runs after overlap.",
+        "03965F": "A high HP bit alone is insufficient.",
+        "039666": "A nonzero $0A60 still vetoes an exact overlap.",
+        "039668": "Select boarding action $14."
+      }
+    },
+    {
+      "at": "03966A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Commit to boarding.",
+      "notes": {
+        "03966C": "Step zero, no action redispatch.",
+        "039673": "Switch to $06:B503. The new box has X center zero, Y minus one, radii 15 and 33.",
+        "039675": "The word store clears $0A80 too.",
+        "03967C": "Request pilot selector nine.",
+        "03967F": "Hand over control now. The boarding script itself starts on the next action dispatch."
+      }
+    },
+    {
+      "at": "03A149",
+      "m": 8,
+      "x": 8,
+      "count": 48,
+      "role": "Prepare the pilot and transfer request.",
+      "notes": {
+        "03A14B": "Write pending player action $AC.",
+        "03A150": "Clear bit zero only.",
+        "03A155": "Clear the high bit of $0A7D and carry A=$80 to the next three stores.",
+        "03A161": "Reset seven separate player bytes, leaving $0A31 and $0A32 untouched by this sequence.",
+        "03A178": "Mark the player for submission.",
+        "03A17D": "Request command three.",
+        "03A188": "The equipment low bit chooses between $6A and $6B.",
+        "03A190": "Set three record bytes spaced $20 apart and clear their corresponding earlier bytes.",
+        "03A1A2": "Widen A, X and Y with C clear.",
+        "03A1A4": "The palette wrapper restores status so both following immediate loads remain word-sized.",
+        "03A1B1": "Player rectangle pointer becomes $B51B.",
+        "03A1B8": "Set occupied bit six independently of other flags.",
+        "03A1C1": "Request directory byte offset $5E. This writes a queue, with no proof of displayed output.",
+        "03A1C7": "Synchronize integer position and copy +$33 to $0A41 through the existing return address."
+      }
+    },
+    {
+      "at": "039CD8",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Boarding action $14.",
+      "notes": {
+        "039CDC": "First visit alone increments the step.",
+        "039CE0": "Request selector nine again, now also for the vehicle.",
+        "039CE9": "Check the sign of the existing script marker before advancing.",
+        "039CEF": "At terminal, clear +$30 only with no remaining countdown.",
+        "039CF3": "Queue idle action two even when +$26 suppressed that clear."
+      }
+    },
+    {
+      "at": "039CF8",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Nonterminal marker.",
+      "notes": {
+        "039CF8": "Move old bit zero into C.",
+        "039CFB": "The callee is just RTS on this revision.",
+        "039CFE": "The next dispatch will see any terminal bit produced here."
+      }
+    },
+    {
+      "at": "03A6B3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Marker stub.",
+      "notes": {
+        "03A6B3": "No side effects beyond the near return."
+      }
+    },
+    {
+      "at": "04CC9C",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Rectangle radii after the common setup.",
+      "notes": {
+        "04CC9C": "D=0, X=$B50D and Y=$B404 for the supplied boarding pair. DBR=$06. The X sum is 22.",
+        "04CCA7": "The Y sum is 20. The two byte additions do not carry into the high scratch bytes."
+      }
+    },
+    {
+      "at": "04CCCE",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Resolve the horizontal vehicle center.",
+      "notes": {
+        "04CCCE": "Word X load from the vehicle descriptor followed by a low-byte mask.",
+        "04CCDC": "V is bit six of vehicle +$11.",
+        "04CCE0": "Mirror the +10 offset to minus 10 when V is set.",
+        "04CCE4": "Add the source integer X.",
+        "04CCEA": "Subtract the already signed target offset."
+      }
+    },
+    {
+      "at": "04CD24",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Resolve the vertical vehicle center.",
+      "notes": {
+        "04CD24": "Read byte one with a word load.",
+        "04CD32": "Vertical mirroring depends on bit seven. Both orientations still give zero for the empty vehicle.",
+        "04CD41": "With player +$11 zero the target center offset is minus one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "03960E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Warning bit seven and inhibition bit one block boarding. Success sets bit six.",
+      "refs": [
+        "039631",
+        "03A1B8"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor in DBR $06. Empty $B50D, occupied $B503.",
+      "refs": [
+        "039619",
+        "039673"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Cooldown gate on the terminal write to +$30.",
+      "refs": [
+        "039CEB"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared at the end of boarding only with +$26 zero.",
+      "refs": [
+        "039CEF"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Either byte may carry the support bit.",
+      "refs": [
+        "039624",
+        "039626"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flag byte. Negative ends boarding. Bit zero on a nonnegative marker calls the stub.",
+      "refs": [
+        "039CE7",
+        "039CF8"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Replace the target pointer at $09F8 on handoff.",
+      "refs": [
+        "03A1B1"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven HP bits must be nonzero.",
+      "refs": [
+        "03965C"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending action $AC at $0A7B.",
+      "refs": [
+        "03A14B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039516",
+      "width": 2,
+      "bank": "03",
+      "target": "03960E",
+      "use": "0394EA",
+      "meaning": "Empty."
+    },
+    {
+      "at": "03952A",
+      "width": 2,
+      "bank": "03",
+      "target": "039CD8",
+      "use": "0394EA",
+      "meaning": "Boarding."
+    },
+    {
+      "at": "039620",
+      "width": 3,
+      "target": "04B967",
+      "use": "03961F",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "03962F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "03962E",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039650",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "03964F",
+      "meaning": "Rectangle pair, C set on overlap."
+    },
+    {
+      "at": "03967D",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03967C",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039680",
+      "width": 2,
+      "bank": "03",
+      "target": "03A149",
+      "use": "03967F",
+      "meaning": "Pilot handoff."
+    },
+    {
+      "at": "03A17E",
+      "width": 3,
+      "target": "01802B",
+      "use": "03A17D",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "03A1A5",
+      "width": 3,
+      "target": "04B6D0",
+      "use": "03A1A4",
+      "meaning": "Refresh the player palette with restored status."
+    },
+    {
+      "at": "03A1C2",
+      "width": 3,
+      "target": "00872F",
+      "use": "03A1C1",
+      "meaning": "Append transfer descriptors."
+    },
+    {
+      "at": "03A1C8",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "03A1C7",
+      "meaning": "Synchronize pilot position."
+    },
+    {
+      "at": "039CE1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039CE0",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039CE4",
+      "width": 3,
+      "target": "04B967",
+      "use": "039CE3",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039CFC",
+      "width": 2,
+      "bank": "03",
+      "target": "03A6B3",
+      "use": "039CFB",
+      "meaning": "Empty marker hook."
+    },
+    {
+      "at": "039CFF",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039CFE",
+      "meaning": "Advance the current vehicle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_controls.py checks the exact inclusive extremes with a supplied $06:B404 player rectangle and player +$11 zero. Player minus armor X may be -12 through 32 with source bit six clear or -32 through 12 with that bit set. Y may be -19 through 21. The eight veto probes separate pre-contact from post-contact checks. In the stage 7 Kangaroo fixture the first visit gives support at (4224,1439), visit two admits, visit three installs the boarding script, visits 20 and 21 finish with markers $01 and $80, and visit 22 queues idle. The 20 boarding dispatches include the terminal observation.",
+    "XSharp. ChimeraRideArmor.TryBoard uses inclusive rectangle edges and Player.MountVehicle applies player-state guards. Its Boarding age >= 19 gives 20 visits if age starts at zero. Compare orientation and blocked-state mappings independently. Mapped player input and a live player rectangle are supplied. Player dispatch, execution of pending action $AC and presentation are outside this test."
+  ],
+  "dataReads": [
+    {
+      "at": "060000",
+      "use": "04CCCE",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Empty sensor center offsets, X plus ten and Y zero.",
+      "firstIndex": 46349
+    },
+    {
+      "at": "060002",
+      "firstIndex": 46349,
+      "uses": [
+        "04CC9C",
+        "04CCA7"
+      ],
+      "count": 1,
+      "stride": 2,
+      "meaning": "Empty sensor radii sixteen and six."
+    }
+  ]
+}

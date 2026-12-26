@@ -1,0 +1,212 @@
+{
+  "id": "x2-shared-00cb05",
+  "title": "Saving and restoring a VRAM window through DMA channel zero",
+  "game": "X2",
+  "summary": "Entry `$00:CB05` at file offset `$004B05` in the unheadered image. The opening call at $00:C3D2 prepares a readback from VRAM word $5800 to $7F:A400. Its counterpart at $00:CB43 (file $004B43) requests the reverse direction on close. Both bracket one 4096-byte mode-one channel-zero request with writes to $4200, disable HDMA and select VMAIN $80. Only readback accesses $213A once after loading the VRAM address and before starting DMA. Both use M8/X8, DBR=$06 and a mirrored register bank. D=0 on these paths but the helpers do not use direct-page storage. B:A returns with B=$58 and low byte $C3 shadow OR $80, N set, Z clear and C/V unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/native-pause-menus.md",
+    "XSharpShared/Engine/Menus/NativePauseMenuVideo.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "gaps": [
+    "NativePauseMenuVideo maintains front and queued views. X2PauseMenuRaster restores host template cells independently. This CPU path instead programs a 4096-byte backup and restore using the same WRAM window. View-level agreement alone does not establish which original VRAM contents survive the transition.",
+    "Verify the exact twelve register setup bytes through $2117, the single read only on save, the channel-zero request and the final $4200 write. The test uses four different interrupt shadows and explicitly supplies the $213A read. Neither helper writes the old HDMA mask back.",
+    "The probes cover the two transfer requests. No VRAM buffer hardware, transfer progress, data value, NMI race or display interval was simulated. A capture must verify the actual read buffer state and the first and last words restored."
+  ],
+  "blocks": [
+    {
+      "at": "00C3D2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forced-blank pause setup under the system direct page.",
+      "notes": {
+        "00C3D2": "Save the existing VRAM window before the menu setup requests."
+      }
+    },
+    {
+      "at": "00C47E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forced-blank pause close.",
+      "notes": {
+        "00C47E": "Restore the same window before rebuilding the foreground."
+      }
+    },
+    {
+      "at": "00CB05",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Readback. The address is in words while the DMA length is in bytes.",
+      "notes": {
+        "00CB05": "Write only bit zero of the interrupt shadow to $4200.",
+        "00CB09": "Disable HDMA channels together.",
+        "00CB0E": "Use high-byte increment for the VRAM read ports.",
+        "00CB13": "Target the $2139/$213A read pair.",
+        "00CB18": "A-bus destination bank $7F.",
+        "00CB1D": "Mode one, B-bus to A-bus.",
+        "00CB25": "Start the A-bus pointer at $A400.",
+        "00CB2B": "Set the transfer length to $1000 bytes.",
+        "00CB31": "Write the VRAM word address to $2116 and $2117.",
+        "00CB36": "Read the high data port once. The following immediate discards its value.",
+        "00CB3B": "Request channel zero only.",
+        "00CB3E": "Reenable interrupt-shadow bits plus NMI through $4200.",
+        "00CB42": "Return with byte A and unchanged indexes."
+      }
+    },
+    {
+      "at": "00CB43",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse transfer. The fixed window and length are identical.",
+      "notes": {
+        "00CB43": "Select only the controller bit in $4200.",
+        "00CB47": "Clear HDMAEN before changing channel zero.",
+        "00CB4C": "Advance VRAM after the high-byte write.",
+        "00CB51": "Use $2118/$2119 for the write pair.",
+        "00CB56": "A-bus source bank $7F.",
+        "00CB5B": "Mode one, A-bus to B-bus.",
+        "00CB63": "Use the same $A400 start.",
+        "00CB69": "Request $1000 bytes.",
+        "00CB6F": "Install the same VRAM word base.",
+        "00CB76": "Start channel zero directly without reading a VRAM port.",
+        "00CB79": "Restore the shadow OR $80 to $4200.",
+        "00CB7D": "Return without touching the saved shadow or HDMAEN again."
+      }
+    },
+    {
+      "at": "08E47B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Final interrupt-mask write.",
+      "notes": {
+        "08E47B": "Read the full unmodified shadow.",
+        "08E47E": "Force NMI enable. This determines final N and Z.",
+        "08E480": "Write NMITIMEN without changing the shadow."
+      }
+    },
+    {
+      "at": "08E484",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initial interrupt-mask write.",
+      "notes": {
+        "08E484": "Read the same shadow.",
+        "08E487": "Retain only automatic controller read enable.",
+        "08E489": "Write NMITIMEN. This is a device write and does not set the CPU I flag."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Source of both NMITIMEN values.",
+      "refs": [
+        "08E47B",
+        "08E484"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$A400",
+      "size": 4096,
+      "meaning": "Backup interval through $B3FF inclusive. A request alone does not prove the transfer completed.",
+      "refs": [
+        "00CB18",
+        "00CB25",
+        "00CB2B",
+        "00CB56",
+        "00CB63",
+        "00CB69"
+      ]
+    },
+    {
+      "base": "VRAM word",
+      "offset": "$5800",
+      "size": 4096,
+      "meaning": "Programmed transfer start and byte count.",
+      "refs": [
+        "00CB31",
+        "00CB36",
+        "00CB6F"
+      ]
+    },
+    {
+      "base": "DMA channel zero",
+      "offset": "$4300",
+      "size": 7,
+      "meaning": "Direction, B-bus port, A-bus address and bank, length in bytes.",
+      "refs": [
+        "00CB13",
+        "00CB18",
+        "00CB1D",
+        "00CB25",
+        "00CB2B",
+        "00CB51",
+        "00CB56",
+        "00CB5B",
+        "00CB63",
+        "00CB69"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C3D3",
+      "width": 2,
+      "bank": "00",
+      "target": "00CB05",
+      "use": "00C3D2",
+      "meaning": "Save the existing VRAM window before the menu setup requests."
+    },
+    {
+      "at": "00C47F",
+      "width": 2,
+      "bank": "00",
+      "target": "00CB43",
+      "use": "00C47E",
+      "meaning": "Restore the same window before rebuilding the foreground."
+    },
+    {
+      "at": "00CB06",
+      "width": 3,
+      "target": "08E484",
+      "use": "00CB05",
+      "meaning": "Write only bit zero of the interrupt shadow to $4200."
+    },
+    {
+      "at": "00CB3F",
+      "width": 3,
+      "target": "08E47B",
+      "use": "00CB3E",
+      "meaning": "Reenable interrupt-shadow bits plus NMI through $4200."
+    },
+    {
+      "at": "00CB44",
+      "width": 3,
+      "target": "08E484",
+      "use": "00CB43",
+      "meaning": "Select only the controller bit in $4200."
+    },
+    {
+      "at": "00CB7A",
+      "width": 3,
+      "target": "08E47B",
+      "use": "00CB79",
+      "meaning": "Restore the shadow OR $80 to $4200."
+    }
+  ]
+}

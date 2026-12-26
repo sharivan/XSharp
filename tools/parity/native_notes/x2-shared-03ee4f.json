@@ -1,0 +1,343 @@
+{
+  "id": "x2-shared-03ee4f",
+  "title": "Wire Sponge guard links return directly after reversal",
+  "game": "X2",
+  "summary": "Entry `$03:EE4F` at file offset `$01EE4F` in the unheadered image. X2 USA type 1 ID $1F subtype $02 with D at a small link, DBR=$06, M8, X8 and binary arithmetic. The reported continuation at $03:EE4F follows a conditional secondary request inside a contiguous fragment starting at $03:EE3D. Its code can wait for an ordinal and set phase eight. The live guard table at $03:EDBA instead dispatches offsets zero, two, four and six directly to setup, wait, outbound and return. A release negates velocity and sets six. The preceding submission ends in RTS at $03:EE3C. No caller into the intervening fragment was established.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-pool-f653-1f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-10.md",
+    "XSharp.Bosses.X2/WireSponge.cs",
+    "XSharp.Bosses.X2/WireSpongeShot.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "XSharp.Bosses.X2/Controllers/WireSpongeHook.cs",
+    "XSharp.Tests/X2WireSpongeControlTests.cs",
+    "XSharp.Tests/X2WireSpongeHookTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "XSharp.Tests/X2WireSpongeTerrainTests.cs",
+    "tools/parity/test_x2_bank03_wire.py",
+    "tools/parity/test_x2_bank03_wire_order.py"
+  ],
+  "gaps": [
+    "Regular scheduler evidence in test_x2_bank03_wire_order.py runs $00:CEAB up to $00:CF3C each visit. With the gates clear, $00:CED4 scans main projectiles, $00:CEEE scans bodies and $00:CF39 scans small effects. scheduled_guard_link_samples uses owner (208,160), target X 150, seed 11 and empty terrain. Combat visit 144 is n=0. The hook is still at X=208, all ten links at 182. From n=1 through 40 each row equals the previous row of the body-first control below. At n=20 the hook is at 41 with signal zero. At n=21 it reverses without moving. At n=22 all ten links reach $03:EE60 and move seven pixels, yielding X=189,175,161,147,133,119,105,91,77,63 with extension one. At n=41 the hook at 174 publishes two, the owner selects Choose, then $03:EDB2 retires the last link in the owner check. The main hook remains allocated until n=42. Its final extension increment reaches eleven before $03:D70E. The same order on the original stage 2 and stage 12 maps yields reversal at n=21 and n=18, Choose at n=41 and n=35, then main retirement at n=42 and n=36. This measures a scheduled CPU slice with controlled positions and load completion.",
+    "These visit counts describe a controller comparison. The probe calls the body before the main projectile and then the small effects. In the game loop $00:CED4 precedes $00:CEEE. A newly cast hook waits for the next main projectile scan there. Do not use the hook and link frame numbers below as a game-loop timeline.",
+    "guard_link_samples runs type-three bodies, eight main projectiles and forty small effects in that order. Start with body (208,160), player X=150, seed eleven and empty terrain. Count the actual cast marker on combat visit 144 as n=0. The hook begins at X=174 and links at 182. At n=20 the hook reverses at 41 with signal one, extension zero. The ten link X values in ordinal order are 182,168,154,140,126,112,98,84,70,56. Every link executes $03:EE60 on n=21 and adds seven pixels even though the new extension is one. Retire link i at n=23+2i. On n=40 only the last remains at 196. The n=41 body update returns to Choose, then the last link and hook disappear.",
+    "The original stage 2 event 107 produces the same timing with camera (6144,0), body (6352,166) and player X 58 left at Choose. The stage 12 event 19 control places the body at (960,1174). Reversal at n=17 there comes from a terrain query before timer expiry. Both original-room tests run through body admission and HP fill. They supply loader completion before the first busy poll. They do not remove or replace link timing. The separate threshold test moves the owner vertically and shows that phase six ignores the changed Y. Distances 17, 18 and 19 confirm removal strictly below 18 in either direction.",
+    "WireSpongeHook.Reverse enters Anchored. GuardLink then follows the owner Y and waits for Index == Extension before entering Returning. This resembles the isolated fragment. WireSpongeShot.AdvanceHook passes the main hook to each link. Compare the n=21 positions and later retirement visits even when the final hook signal agrees. The direct $03:EE3D control tests equal and unequal ordinals in isolation and supplies no evidence of encounter reachability. Do not add a fifth pointer beyond the existing four words."
+  ],
+  "blocks": [
+    {
+      "at": "03ECBE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing link subtype dispatch anchoring the bank-local table.",
+      "notes": {
+        "03ECBE": "Read an even byte offset.",
+        "03ECC0": "Use the word at that displacement in the local table."
+      }
+    },
+    {
+      "at": "03EDA0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The existing guard table contains four words before its initializer.",
+      "notes": {
+        "03EDA0": "Read the phase byte.",
+        "03EDA2": "Call the selected state. The linked-owner guard runs after return."
+      }
+    },
+    {
+      "at": "03EE02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Existing waiting state makes the outbound ordinal test only before release.",
+      "notes": {
+        "03EE02": "Inspect the shared signal first.",
+        "03EE06": "A nonzero signal skips the ordinal test and reverses velocity.",
+        "03EE0A": "Equality admits this link to the outgoing path.",
+        "03EE12": "Set phase four before submitting.",
+        "03EE14": "Submit the link without moving."
+      }
+    },
+    {
+      "at": "03EE19",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active state and shared reversal edge.",
+      "notes": {
+        "03EE19": "Test the boosted secondary request.",
+        "03EE20": "No release means another outbound step.",
+        "03EE26": "Negate velocity in a word.",
+        "03EE30": "Store phase six, whose table word points to $03:EE60.",
+        "03EE32": "Submit now without moving on the reversal visit."
+      }
+    },
+    {
+      "at": "03EE34",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing move and submission boundary.",
+      "notes": {
+        "03EE34": "Integrate horizontal velocity.",
+        "03EE38": "Submit the link.",
+        "03EE3C": "Return before the intervening fragment."
+      }
+    },
+    {
+      "at": "03EE3D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Isolated fragment tested by direct entry only.",
+      "notes": {
+        "03EE3D": "Word accumulator and indices.",
+        "03EE3F": "Read the owner pointer.",
+        "03EE45": "Subtract seven from owner Y.",
+        "03EE48": "Update the local integer Y.",
+        "03EE4C": "Existing optional secondary request.",
+        "03EE4F": "Read the local ordinal after the request.",
+        "03EE51": "Compare to the current extension.",
+        "03EE55": "A mismatch skips the phase write.",
+        "03EE59": "Equality writes eight, outside the reviewed guard table.",
+        "03EE5B": "Submit without horizontal movement."
+      }
+    },
+    {
+      "at": "03EE60",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Existing live phase six ignores ordinal and owner Y.",
+      "notes": {
+        "03EE62": "Read owner pointer.",
+        "03EE68": "Form owner X minus local X.",
+        "03EE6C": "Negate a negative difference.",
+        "03EE70": "Compare absolute distance to eighteen.",
+        "03EE75": "N set retires in the measured arena range.",
+        "03EE77": "Test the optional secondary request.",
+        "03EE7A": "Move immediately without waiting for the ordinal.",
+        "03EE7E": "Submit the new position."
+      }
+    },
+    {
+      "at": "03EE83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing proximity retirement.",
+      "notes": {
+        "03EE83": "Clear the current small slot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Even phase byte. The isolated write of eight is outside the live guard table.",
+      "refs": [
+        "03EDA0",
+        "03EE12",
+        "03EE30",
+        "03EE59"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Owner direct page used for coordinate reads.",
+      "refs": [
+        "03EE3F",
+        "03EE62"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Integer X used before each return step.",
+      "refs": [
+        "03EE68"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Integer Y refreshed by the isolated fragment only in this comparison.",
+      "refs": [
+        "03EE48"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "Zero-based ordinal.",
+      "refs": [
+        "03EE08",
+        "03EE4F"
+      ]
+    },
+    {
+      "base": "Type 1 ID $1F subtype $02",
+      "offset": "$1A",
+      "size": 2,
+      "meaning": "Signed Q8 horizontal velocity.",
+      "refs": [
+        "03EE24",
+        "03EE2A"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Current extension for outgoing links, also read by the isolated fragment.",
+      "refs": [
+        "03EE0A",
+        "03EE51"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Release signal.",
+      "refs": [
+        "03EE02",
+        "03EE1C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03ECC3",
+      "width": 2,
+      "bank": "03",
+      "target": "03ECD3",
+      "use": "03ECC0",
+      "meaning": "link subtype offset $00."
+    },
+    {
+      "at": "03ECC5",
+      "width": 2,
+      "bank": "03",
+      "target": "03EDA0",
+      "use": "03ECC0",
+      "meaning": "link subtype offset $02."
+    },
+    {
+      "at": "03EDBA",
+      "width": 2,
+      "bank": "03",
+      "target": "03EDC2",
+      "use": "03EDA2",
+      "meaning": "Guard link phase 0."
+    },
+    {
+      "at": "03EDBC",
+      "width": 2,
+      "bank": "03",
+      "target": "03EE02",
+      "use": "03EDA2",
+      "meaning": "Guard link phase 2."
+    },
+    {
+      "at": "03EDBE",
+      "width": 2,
+      "bank": "03",
+      "target": "03EE19",
+      "use": "03EDA2",
+      "meaning": "Guard link phase 4."
+    },
+    {
+      "at": "03EDC0",
+      "width": 2,
+      "bank": "03",
+      "target": "03EE60",
+      "use": "03EDA2",
+      "meaning": "Guard link phase 6."
+    },
+    {
+      "at": "03EE15",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EE14",
+      "meaning": "Submit the link without moving."
+    },
+    {
+      "at": "03EE1A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F242",
+      "use": "03EE19",
+      "meaning": "Test the boosted secondary request."
+    },
+    {
+      "at": "03EE35",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "03EE34",
+      "meaning": "Integrate horizontal velocity."
+    },
+    {
+      "at": "03EE39",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EE38",
+      "meaning": "Submit the link."
+    },
+    {
+      "at": "03EE4D",
+      "width": 2,
+      "bank": "03",
+      "target": "03F242",
+      "use": "03EE4C",
+      "meaning": "Existing optional secondary request."
+    },
+    {
+      "at": "03EE5C",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EE5B",
+      "meaning": "Submit without horizontal movement."
+    },
+    {
+      "at": "03EE78",
+      "width": 2,
+      "bank": "03",
+      "target": "03F242",
+      "use": "03EE77",
+      "meaning": "Test the optional secondary request."
+    },
+    {
+      "at": "03EE7B",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "03EE7A",
+      "meaning": "Move immediately without waiting for the ordinal."
+    },
+    {
+      "at": "03EE7F",
+      "width": 3,
+      "target": "00D859",
+      "use": "03EE7E",
+      "meaning": "Submit the new position."
+    },
+    {
+      "at": "03EE84",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03EE83",
+      "meaning": "Clear the current small slot."
+    }
+  ]
+}

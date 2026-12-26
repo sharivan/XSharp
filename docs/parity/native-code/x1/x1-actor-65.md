@@ -1,6 +1,6 @@
 # X1 — Sigma encounter and handoffs in stage $0C
 
-X1 USA 1.0 has one type 3 $65 record in stage $0C, at $85:A576 in block $04 of the stream $85:A56D (pointer $85:82DA). It is index 1 in the stage type 3 list, parameter zero, upper X flags zero, (128,176). The catalog and BaseEngine map it to Sigma. The same direct page orchestrates a paired introduction with $26, two combat phases separated by three $43 effect handshakes and two $6B actors, then sets fortress progress to four. The two health fills both reach 32. JediSigma.cs has a deterministic opening approach but a fixed trigger delay, simpler attack selection and empty firing and wall handlers. Reproducing timing requires the external handshakes. This is a static trace of the local revision.
+X1 USA 1.0 has one type 3 $65 record in stage $0C, at $85:A576 in block $04 of the stream $85:A56D (pointer $85:82DA). It is index 1 in the stage type 3 list, parameter zero, upper X flags zero, (128,176). The catalog and BaseEngine map it to Sigma. The same direct page orchestrates a paired introduction with $26, two combat phases separated by three $43 effect handshakes and two $6B actors, then sets fortress progress to four. The two health fills both reach 32. JediSigma.cs has a deterministic opening approach but a fixed trigger delay, simpler attack selection and empty firing and wall handlers. Reproducing timing requires the external handshakes. The $88:CA36 call at file $044A36 starts conversion on the same visit that the shared defeat step advances to $14. The second form can still take damage while waiting for a missing hand. A separate scan of the final fall needs the entrance map changes to reproduce the two landings.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -53,6 +53,8 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Low WRAM | $1F49 | 1 | Initial trigger latch released by camera condition. | `88:C3F1`, `88:C415` |
 | Low WRAM | $1F7B | 1 | Fortress progression set to four after closing request. | `88:CE6D` |
 | Data bank $86 | $D7A9 | 12 | Four rows of three one-byte weights, each totaling sixteen. Loop subtracts last two in reverse order. | `88:CF30`, `88:CF3A` |
+| Stage $0C foreground | $7E:21AC | 8 | Four map words at X=96 through 159, Y=208 through 223. Selectors zero and one update the outer pair and inner pair respectively. | `88:C41F`, `88:C432` |
+| Shared task list | $0040 | 4 | Status word and local target. The conversion tests only the first status byte. | `88:CA5D`, `88:CA61` |
 
 ## Pointers
 
@@ -286,7 +288,7 @@ Issue the first request after 30 decrements.
 88:C419   8   8   DEC $33
 88:C41B   8   8   BNE $88:C42B
 88:C41D   8   8   LDA #$00
-88:C41F   8   8   JSL $848000       ; Pass zero to $848000.
+88:C41F   8   8   JSL $848000       ; Pass zero to $848000. Thirty visits after the camera gate, the center floor row at $7E:21AC becomes $22,0,0,$25.
 88:C423   8   8   LDA #$10
 88:C425   8   8   STA $33           ; Arm sixteen.
 88:C427   8   8   LDA #$04
@@ -303,7 +305,7 @@ Issue the second request.
 88:C42C   8   8   DEC $33
 88:C42E   8   8   BNE $88:C446
 88:C430   8   8   LDA #$01
-88:C432   8   8   JSL $848000       ; Pass one.
+88:C432   8   8   JSL $848000       ; Pass one. Sixteen visits later install $23 and $24 in the intervening cells. This closes the shaft at Y=208.
 88:C436   8   8   LDA #$3C
 88:C438   8   8   STA $33           ; Arm sixty.
 88:C43A   8   8   LDA #$06
@@ -1400,9 +1402,9 @@ Run common defeat controller.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:CA36   8   8   JSL $84A66D       ; $84A66D dispatches by +$03.
+88:CA36   8   8   JSL $84A66D       ; $84A66D dispatches by +$03. The controlled conversion starts at t0 with +$03=$12, $7FE000=0 and $7FE001=1. The return already qualifies for $CA52.
 88:CA3A   8   8   BPL $88:CA48      ; Nonnegative permits intermediate setup.
-88:CA3C   8   8   LDA #$0E
+88:CA3C   8   8   LDA #$0E          ; The last eligible conversion attempt is t129. t130 takes this branch even if a slot or worker first becomes available now.
 88:CA3E   8   8   STA $01           ; Stage $0C skips player reset at $84AA43 and returns $80 via $84AA60. Advance to phase $0E.
 88:CA40   8   8   STZ $02
 88:CA42   8   8   STZ $03
@@ -1432,7 +1434,7 @@ Check conversion latch.
 88:CA56   8   8   BNE $88:CA61      ; Positive skips the initial request.
 88:CA58   8   8   INC $3D           ; Increment latch and $1F08 before calling $80B087.
 88:CA5A   8   8   INC $1F08
-88:CA5D   8   8   JML $80B087
+88:CA5D   8   8   JML $80B087       ; The fixture observes worker $B0A7 and status $0101 at $0040. It supplies completion before t3.
 ```
 
 ### 88:CA61
@@ -1471,7 +1473,7 @@ Create $43 subtype zero.
 88:CA8F   8  16   STA $000A,X
 88:CA92   8  16   STZ $000B,X
 88:CA95   8  16   LDA #$80
-88:CA97   8  16   STA $3D           ; Set $80 before either $6B request.
+88:CA97   8  16   STA $3D           ; Set $80 before either $6B request. Opening either missing regular slot afterwards cannot restart this path.
 88:CA99   8  16   REP #$20
 88:CA9B  16  16   TDC
 88:CA9C  16  16   STA $000C,X       ; Store D at child +$0C.
@@ -1647,7 +1649,7 @@ Refill the same slot.
 88:CB70   8   8   LDA $27
 88:CB72   8   8   AND #$7F
 88:CB74   8   8   INC A
-88:CB75   8   8   STA $27
+88:CB75   8   8   STA $27           ; The 32 increments run on t583,585,...,645 when $0B9C is the visit low byte.
 88:CB77   8   8   CMP #$20
 88:CB79   8   8   BCC $88:CB83      ; At 32 start thirty-count delay.
 88:CB7B   8   8   LDA #$0A
@@ -1688,7 +1690,7 @@ Open second combat.
 88:CBB5   8   8   STA $34
 88:CBB7   8   8   LDA #$0A
 88:CBB9   8   8   STA $26
-88:CBBB   8   8   JSL $849FFE
+88:CBBB   8   8   JSL $849FFE       ; Release the player at t675 in this fixture, 30 visits after the last increment.
 88:CBBF   8   8   DEC $1F3B         ; Balance the $1F3B increment.
 88:CBC2   8   8   INC $1F08
 88:CBC5   8   8   RTS
@@ -1722,10 +1724,10 @@ Handle second combat hits.
 88:CBDE   8   8   BEQ $88:CBE2
 88:CBE0   8   8   LDA #$00
 88:CBE2   8   8   STA $28           ; Index $13 normally or zero under timer.
-88:CBE4   8   8   JSL $849B43       ; No prior player health check here.
+88:CBE4   8   8   JSL $849B43       ; No prior player health check here. At (128,39) the weapon pass and receiver confirm $86:F199 row values for IDs $00, $02, $09 and $12. Results are reflection, one, two and two damage.
 88:CBE8   8   8   BEQ $88:CC19
 88:CBEA   8   8   BPL $88:CC0F
-88:CBEC   8   8   LDA #$12
+88:CBEC   8   8   LDA #$12          ; The lethal branch still runs during the $CC8C channel wait. Both later $6B records enter $0A on this scan.
 88:CBEE   8   8   STA $01           ; Negative result advances to phase $12.
 88:CBF0   8   8   STZ $02
 88:CBF2   8   8   STZ $03
@@ -1832,7 +1834,7 @@ Wait on linked requests.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 88:CC8C   8   8   REP #$20
-88:CC8E  16   8   LDA $1F40         ; Word read covers both channels.
+88:CC8E  16   8   LDA $1F40         ; Word read covers both channels. After a hand clears its channel, the same scan can release a higher-address owner. An earlier owner waits until its next update.
 88:CC91  16   8   SEP #$20
 88:CC93   8   8   BNE $88:CCA2      ; $6B acknowledges at $88:E70A or $88:E710.
 88:CC95   8   8   JSL $849086
@@ -1985,7 +1987,7 @@ Begin second delay.
 ; Source    M   X   Instruction       Interpretation
 88:CD7E   8   8   DEC $33
 88:CD80   8   8   BNE $88:CDAF
-88:CD82   8   8   JSL $849FAD       ; Restore and enter player state $1E.
+88:CD82   8   8   JSL $849FAD       ; Restore and enter player state $1E. Reached 61 scans after a two-HP hit with weapon $09. The probe ends at the first external read in the callee.
 88:CD86   8   8   JSL $849FE6
 88:CD8A   8   8   DEC $1F13         ; Lower $1F13 through $1F18 and $1F1A.
 88:CD8D   8   8   DEC $1F14
@@ -2024,7 +2026,7 @@ Prepare final fall.
 88:CDCA   8   8   STA $2F
 88:CDCC   8   8   LDA #$06
 88:CDCE   8   8   STA $02
-88:CDD0   8   8   JSR $CEB4         ; Run both local services.
+88:CDD0   8   8   JSR $CEB4         ; Run both local services. Independent fall t0 starts at (128,62), +$33=1. The two entrance programs supply the floor.
 88:CDD3   8   8   JSR $CEC1
 88:CDD6   8   8   JML $8280B4
 ```
@@ -2044,7 +2046,7 @@ First floor test.
 88:CDEA   8   8   STA $02
 88:CDEC   8   8   REP #$20
 88:CDEE  16   8   LDA #$0200
-88:CDF1  16   8   STA $1C           ; Rebound at +2.
+88:CDF1  16   8   STA $1C           ; Rebound at +2. At t31 Y is 181. The apex is 174 at t39. With neither map update Y reaches 257 at t39.
 88:CDF3  16   8   SEP #$20
 88:CDF5   8   8   JSR $CEB4
 88:CDF8   8   8   JSR $CEC1
@@ -2065,7 +2067,7 @@ Second floor test.
 88:CE0D   8   8   LDA #$0A
 88:CE0F   8   8   STA $02
 88:CE11   8   8   LDA #$3C
-88:CE13   8   8   STA $33           ; Arm sixty.
+88:CE13   8   8   STA $33           ; Arm sixty. At t45 Y is 181 plus 64 subpixels. The $D793 box is wide enough for either entrance program on its own.
 88:CE15   8   8   JSR $CEB4
 88:CE18   8   8   JSR $CEC1
 88:CE1B   8   8   JML $8280B4
@@ -2106,7 +2108,7 @@ Submit closing request.
 88:CE4C   8   8   STA $0006
 88:CE4F   8   8   LDA #$1E
 88:CE51   8   8   STA $0008         ; Same scratch layout, final byte $1E.
-88:CE54   8   8   JSL $83F74A
+88:CE54   8   8   JSL $83F74A       ; At t106 try $2A once. On success its argument is $1E and $1F2C now has bit seven set.
 88:CE58   8   8   JSR $CEC1
 88:CE5B   8   8   JSR $CEB4
 88:CE5E   8   8   JML $8280B4
@@ -2119,7 +2121,7 @@ Advance fortress progression.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 88:CE62   8   8   LDA $1F2C
-88:CE65   8   8   BMI $88:CE81      ; Wait for sign clear.
+88:CE65   8   8   BMI $88:CE81      ; Wait for sign clear. With a full pool and an initially clear sign, progress becomes four on t107. A previously set sign still holds after failure.
 88:CE67   8   8   LDA #$10
 88:CE69   8   8   STA $02
 88:CE6B   8   8   LDA #$04
@@ -2153,7 +2155,7 @@ Ramp three global bytes.
 88:CE9F   8   8   STA $00CD         ; Mirror increment to $CB,$CC,$CD.
 88:CEA2   8   8   CMP #$18
 88:CEA4   8   8   BNE $88:CEAA
-88:CEA6   8   8   JSL $84A014       ; At 24 install player state $34.
+88:CEA6   8   8   JSL $84A014       ; At 24 install player state $34. The no-window path reaches this call on t155 with clock parity aligned to the fall visit.
 88:CEAA   8   8   JSR $CEC1
 88:CEAD   8   8   JSR $CEB4
 88:CEB0   8   8   JML $8280B4
@@ -2666,9 +2668,19 @@ Start intervals.
 - `XSharp/Engine/BaseEngine.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs`
 - `docs/parity/native-code/x1/x1-stage-route.md`
+- `XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs`
+- `docs/parity/native-code/x1/x1-actor-6b.md`
+- `docs/parity/native-code/x1/x1-pool-f3cf-43.md`
+- `docs/parity/native-code/x1/x1-shared-84a014.md`
+- `docs/parity/native-code/x1/x1-capsule.md`
+- `docs/parity/native-code/x2/x2-shared-2ad674.md`
+- `docs/parity/native-code/x3/x3-event-20.md`
+- `tools/parity/native_map_programs.py`
+- `tools/parity/test_x1_sigma_handoff.py`
 
 ## Open questions
 
-- The static placement gives no runtime activation frame, random distribution or live slot order. The linked actors are identified by selector and observed communication only.
-- The setup latch commits before both $6B allocations succeed. A missing request channel could hold the later wait. Its reachability with the actual pool occupancy needs a trace.
-- The full damage tables, terrain services and subsequent outer stage transition remain outside this analysis.
+- The tests drive $80:D267 through the two actor scans, DBR $86, M8/X8, D=0 before the walkers, and hold $1F19 nonzero. Each visit starts with empty presentation counts and clear player contact. Combat time, live resource pressure, text and worker completion still require a movie. A command hook at $80:87A2 records only the CPU selector.
+- Capacity controls use occupied words with zero low bytes so unrelated slots have no update code. Live-header controls stop before the other regular slots. A failed $6B allocation holds the corresponding attack request in this cohort. A lethal weapon still exits that wait. Whether a real encounter can produce the same shortage remains open.
+- JediSigma.OnDying selects DYING. WolfSigma has no local controller. Check the shared $65 slot, the first worker deadline, the hand order and the $2A allocation branch when implementing the handoff in XSharp. The last live defeat probe stops at $84:9FBF. Falling and the ramp use an independent late state with no cartridge response assumed.
+- X2 x2-shared-2ad674 documents a replacement $5E, palette status four and variant five. X3 x3-event-20 traces a conditional $5E to $5F to $60 chain and dynamic event $20. Their final timing needs separate comparisons. The X1 form change here preserves D and ID $65.

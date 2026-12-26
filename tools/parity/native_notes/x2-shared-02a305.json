@@ -1,0 +1,213 @@
+{
+  "id": "x2-shared-02a305",
+  "title": "Vehicle grade changes adjust the pose base before release",
+  "game": "X2",
+  "summary": "Entry `$02:A305` at file offset `$012305` in the unheadered image. The active singleton at D=$0CC8 calls $02:A305 before the rider release check at $02:A3CA. Byte A and indexes, binary arithmetic and DBR=$06 apply. Bit mask $82 in +$10 or equal current and previous grades suppresses the entire operation. A changed destination grade of four subtracts six from the pose base. Every other changed grade adds six, including transitions between unequal slope grades. Both operations wrap as bytes. The new pose is assigned immediately, followed by player notification only when control bit six is set.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-25.md",
+    "docs/parity/native-code/x2/x2-shared-02a381.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RoadRiderMotion.Drive assigns frame zero or two on a grade change. That matches the enemy selector at $02:AA17. This vehicle instead adjusts a mutable base which the firing path can already have shifted by three. The two rules diverge on transitions between nonflat grades.",
+    "Check $16 to $10 on flattening, $10 to $16 entering a slope and $16 to $1C on a slope change. Changing $19 to $13 preserves the shot offset. Compare the resulting live animation pointer with the direct selector call on sheet $22. The wrap probes intercept invalid animation selectors and assert the requested low byte only.",
+    "The sampled history is updated later by $02:A0B7 and $02:A0BF. Whether a direct slope-to-slope transition occurs on a live course, and which shifted bases occur during weapon fire, still require gameplay traces."
+  ],
+  "blocks": [
+    {
+      "at": "02A0A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active order.",
+      "notes": {
+        "02A0A0": "Check the saved grades first.",
+        "02A0A3": "Run the separate release predicate afterwards."
+      }
+    },
+    {
+      "at": "02A2E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared early exit.",
+      "notes": {
+        "02A2E3": "Use the same RTS as the preceding firing helper."
+      }
+    },
+    {
+      "at": "02A305",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Suppression checks and the flat target.",
+      "notes": {
+        "02A307": "BIT immediate changes Z without copying N or V from the mask.",
+        "02A309": "Abort when either the turn or jump inhibition bit is set.",
+        "02A30D": "Compare the two byte grades directly.",
+        "02A30F": "The shared return preserves comparison equality.",
+        "02A313": "Any unequal nonflat destination uses the other adjustment.",
+        "02A318": "Add two with carry explicitly cleared.",
+        "02A31B": "Then subtract eight with no borrow, net minus six.",
+        "02A31D": "Store the base before the animation call.",
+        "02A31F": "Assign the resulting selector immediately.",
+        "02A324": "Tail-call the controlled-player notifier with $7F."
+      }
+    },
+    {
+      "at": "02A327",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Every other changed grade.",
+      "notes": {
+        "02A32A": "Add two to the old base.",
+        "02A32C": "Discard the carry of the first byte addition.",
+        "02A32F": "Store the base plus six.",
+        "02A331": "Assign the new selector even without a controlling player.",
+        "02A336": "Tail-call the notifier with $7B."
+      }
+    },
+    {
+      "at": "02A619",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing animation adapter.",
+      "notes": {
+        "02A619": "Resolve sheet and selector through the shared long service."
+      }
+    },
+    {
+      "at": "02A431",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing controlled-player notification.",
+      "notes": {
+        "02A431": "BIT copies +$10 bit six into V.",
+        "02A433": "V clear suppresses both writes.",
+        "02A435": "Set the requested player marker.",
+        "02A438": "Clear the player entry latch.",
+        "02A43B": "Return byte A containing the notification value on both paths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bits one and seven suppress the update. Bit six permits player notification.",
+      "refs": [
+        "02A305",
+        "02A307",
+        "02A431"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Mutable animation base with an optional active shot adjustment.",
+      "refs": [
+        "02A315",
+        "02A31D",
+        "02A327",
+        "02A32F"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Current grade then previous grade. Four means flat.",
+      "refs": [
+        "02A30B",
+        "02A30D",
+        "02A311"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A53",
+      "size": 1,
+      "meaning": "Player marker $7F or $7B.",
+      "refs": [
+        "02A322",
+        "02A334",
+        "02A435"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DB",
+      "size": 1,
+      "meaning": "Player entry latch cleared on a controlled update.",
+      "refs": [
+        "02A438"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A0A1",
+      "width": 2,
+      "bank": "02",
+      "target": "02A305",
+      "use": "02A0A0",
+      "meaning": "Check the saved grades first."
+    },
+    {
+      "at": "02A0A4",
+      "width": 2,
+      "bank": "02",
+      "target": "02A3CA",
+      "use": "02A0A3",
+      "meaning": "Run the separate release predicate afterwards."
+    },
+    {
+      "at": "02A320",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A31F",
+      "meaning": "Assign the resulting selector immediately."
+    },
+    {
+      "at": "02A325",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A324",
+      "meaning": "Tail-call the controlled-player notifier with $7F."
+    },
+    {
+      "at": "02A332",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A331",
+      "meaning": "Assign the new selector even without a controlling player."
+    },
+    {
+      "at": "02A337",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A336",
+      "meaning": "Tail-call the notifier with $7B."
+    },
+    {
+      "at": "02A61A",
+      "width": 3,
+      "target": "08C690",
+      "use": "02A619",
+      "meaning": "Resolve sheet and selector through the shared long service."
+    }
+  ]
+}

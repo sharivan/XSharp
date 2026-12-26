@@ -1,0 +1,355 @@
+{
+  "id": "x2-shared-29d2da",
+  "title": "Magnetic field restoration copies three neutral colors on both release paths",
+  "game": "X2",
+  "summary": "Entry `$29:D2DA` at file offset `$14D2DA` in the unheadered image. Both JSRs follow $29:D2F1 with D at the type 1 $1B owner, DBR $06 and byte A and indices. The first path is retirement outside the field region. The second replaces a timed phase update. Both copy three words from $05:D01A to $03BA and increment the pending transfer byte even if neither child existed. The source is separate from the two type 1 $33 program headers, but the six bytes compare equal to their shared first row at $05:E9F4 on this revision.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "docs/parity/native-code/x2/x2-actor-02.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/levels/native-level-animation.md",
+    "XSharpShared/Engine/Levels/MagneticFieldControl.cs",
+    "XSharp/Engine/Entities/Logical/MagneticField.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp.Tests/MagneticFieldTests.cs",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "Tests compare both frame-zero sources to the restoration range and verify the 9, 9, 9, 13 countdowns, the loop back to the first duration and the descending write order. Starting with $00A1=$FF and $00A2=$5A gives $00A1=0 and leaves $00A2=$5A. The alternate IRQ path in x2-service-07d081 checks the low byte. A wrap can leave no request visible there.",
+    "MagneticField.ApplyPalette calls PaletteAnimation.RestoreFirstFrame for an existing palette and can return before restoration if the direction is unchanged. Its choice of frame zero agrees with both ROM programs for this revision. The ROM invokes this fixed copy without testing the prior palette handle, including on a first neutral-to-up transition or after failed allocation. Compare the shared color row while another writer is active to measure the consequence.",
+    "The transition dispatch replaces the phase writer. On the final upward visit $1F53 and $09F6 may therefore still show 1 and $20 even though the neutral colors are already staged. MagneticFieldControl.Step instead sets Polarity to Off and the host recomputes gravity in that update. Capture actor, player and interrupt order before attributing a visible or physics difference."
+  ],
+  "blocks": [
+    {
+      "at": "29D020",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Outer-region rejection from $29:D25A. The owner is being retired.",
+      "notes": {
+        "29D020": "Clear the global selector before any release work.",
+        "29D023": "Release both saved child addresses, skipping zero links.",
+        "29D026": "Restore the row regardless of the result of either release.",
+        "29D029": "Rearm the owner placement after staging the colors."
+      }
+    },
+    {
+      "at": "29D060",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternating phase update before the timer branch.",
+      "notes": {
+        "29D064": "Decrement the full duration word.",
+        "29D068": "Zero replaces the normal selector and gravity writer with the transition path."
+      }
+    },
+    {
+      "at": "29D070",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The transition calls the same pair without clearing the global selector.",
+      "notes": {
+        "29D070": "Release old children first.",
+        "29D073": "Copy the same neutral colors even when there were no children.",
+        "29D078": "Then compute the next phase from the old byte."
+      }
+    },
+    {
+      "at": "29D2DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restoration at mirror indices $5D through $5F. There is no direct palette-port write.",
+      "notes": {
+        "29D2DA": "Use word A for the copy.",
+        "29D2DC": "Force byte indices. The callers already supply them.",
+        "29D2DE": "Start at byte displacement four.",
+        "29D2E0": "Read $05:D01E, $05:D01C and $05:D01A in order. The source bank is encoded.",
+        "29D2E4": "Write $03BE, $03BC and $03BA under DBR $06.",
+        "29D2E7": "Two decrements step backward one word.",
+        "29D2E9": "Exit after X wraps from zero to $FE.",
+        "29D2EB": "Return to byte A before incrementing.",
+        "29D2ED": "INC affects only $A1. It replaces the final DEX result in N/Z.",
+        "29D2F0": "RTS leaves X=$FE, B:A equal to the first source word and Y, D, DBR, C and V unchanged."
+      }
+    },
+    {
+      "at": "29D08E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "New phase two chooses the upward companion.",
+      "notes": {
+        "29D08E": "Prepare selector $1C.",
+        "29D090": "Use the shared allocator."
+      }
+    },
+    {
+      "at": "29D092",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "New phase six chooses the downward companion.",
+      "notes": {
+        "29D092": "Prepare selector $1D.",
+        "29D094": "The first allocation is type 1 ID $33, the second type 3 ID $02."
+      }
+    },
+    {
+      "at": "01F200",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First eligible palette update as described by x2-pool-f653-33. D now points to the child.",
+      "notes": {
+        "01F202": "Select the running state.",
+        "01F204": "Read the full selector.",
+        "01F206": "Load the program and initial colors."
+      }
+    },
+    {
+      "at": "08C956",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The separate generic loader joins these programs to the same destination.",
+      "notes": {
+        "08C957": "The first PLB selects bank $05.",
+        "08C960": "Double the selector.",
+        "08C962": "Selectors $1C and $1D read pointers at $05:8038 and $05:803A.",
+        "08C965": "Install the header address in the child."
+      }
+    },
+    {
+      "at": "08C983",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Record fetch at header plus two on entry, then in steps of three until the relative redirect.",
+      "notes": {
+        "08C983": "Install one duration byte.",
+        "08C98B": "Read the source word at cursor plus one. Both first records select $05:E9F4.",
+        "08C98D": "The loop in x2-pool-f653-33 copies from this source in ascending order."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Field owner D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Alternating countdown. A decrement to zero schedules the restoration even if the outgoing phase was neutral.",
+      "refs": [
+        "29D064",
+        "29D068"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Cleared explicitly on retirement, untouched by both helpers during a transition.",
+      "refs": [
+        "29D020",
+        "29D070",
+        "29D073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03BA",
+      "size": 6,
+      "meaning": "Three consecutive words at color indices 93..95. Both companion programs target this same slice of the mirror.",
+      "refs": [
+        "29D2E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette transfer byte. Zero after wrap, independent of the next byte.",
+      "refs": [
+        "29D2ED"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$D01A",
+      "size": 6,
+      "meaning": "Fixed source whose contents match the first row at $E9F4 for this revision.",
+      "refs": [
+        "29D2E0",
+        "08C98B"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$80EE",
+      "size": 17,
+      "meaning": "Upward program. Two-byte header, four duration and pointer triples, zero and a displacement of -13 relative to its own word.",
+      "refs": [
+        "08C962",
+        "08C983",
+        "08C98B"
+      ]
+    },
+    {
+      "base": "Bank $05",
+      "offset": "$80FF",
+      "size": 17,
+      "meaning": "Downward program. Same timing and first source. The three following source words differ.",
+      "refs": [
+        "08C962",
+        "08C983",
+        "08C98B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D2E1",
+      "width": 3,
+      "target": "05D01A",
+      "use": "29D2E0",
+      "meaning": "Long source base used by the restoration loop."
+    },
+    {
+      "at": "058038",
+      "width": 2,
+      "bank": "05",
+      "target": "0580EE",
+      "use": "08C962",
+      "meaning": "Selector $1C header, destination offset $BA and three words."
+    },
+    {
+      "at": "0580F1",
+      "width": 2,
+      "bank": "05",
+      "target": "05E9F4",
+      "use": "08C98B",
+      "meaning": "Selector $1C frame 0, duration 9."
+    },
+    {
+      "at": "0580F4",
+      "width": 2,
+      "bank": "05",
+      "target": "05E9FA",
+      "use": "08C98B",
+      "meaning": "Selector $1C frame 1, duration 9."
+    },
+    {
+      "at": "0580F7",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA00",
+      "use": "08C98B",
+      "meaning": "Selector $1C frame 2, duration 9."
+    },
+    {
+      "at": "0580FA",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA06",
+      "use": "08C98B",
+      "meaning": "Selector $1C frame 3, duration 13."
+    },
+    {
+      "at": "05803A",
+      "width": 2,
+      "bank": "05",
+      "target": "0580FF",
+      "use": "08C962",
+      "meaning": "Selector $1D header, destination offset $BA and three words."
+    },
+    {
+      "at": "058102",
+      "width": 2,
+      "bank": "05",
+      "target": "05E9F4",
+      "use": "08C98B",
+      "meaning": "Selector $1D frame 0, duration 9."
+    },
+    {
+      "at": "058105",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA0C",
+      "use": "08C98B",
+      "meaning": "Selector $1D frame 1, duration 9."
+    },
+    {
+      "at": "058108",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA12",
+      "use": "08C98B",
+      "meaning": "Selector $1D frame 2, duration 9."
+    },
+    {
+      "at": "05810B",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA18",
+      "use": "08C98B",
+      "meaning": "Selector $1D frame 3, duration 13."
+    },
+    {
+      "at": "29D024",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D023",
+      "meaning": "Release both saved child addresses, skipping zero links."
+    },
+    {
+      "at": "29D027",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D026",
+      "meaning": "Restore the row regardless of the result of either release."
+    },
+    {
+      "at": "29D02A",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "29D029",
+      "meaning": "Rearm the owner placement after staging the colors."
+    },
+    {
+      "at": "29D071",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D070",
+      "meaning": "Release old children first."
+    },
+    {
+      "at": "29D074",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D073",
+      "meaning": "Copy the same neutral colors even when there were no children."
+    },
+    {
+      "at": "29D095",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D094",
+      "meaning": "The first allocation is type 1 ID $33, the second type 3 ID $02."
+    },
+    {
+      "at": "01F207",
+      "width": 3,
+      "target": "08C956",
+      "use": "01F206",
+      "meaning": "Load the program and initial colors."
+    }
+  ]
+}

@@ -1,0 +1,695 @@
+{
+  "id": "x3-shared-03822d",
+  "game": "X3",
+  "title": "Stage Select preview, cursor changes, arrival test and three-part transfer",
+  "summary": "$03:822D (headerless file offset $01822D). The Stage Select input and exit loops call with D=$1E58 and DBR=$06. The helper forces byte registers, installs D=$0D98 and restores the caller D before RTL. A nonzero map movement flag at $1EC1 forces state two and bypasses all preview work. Otherwise each state returns to $03:843A, even when the selected row is special or a position update was skipped. Three completed visits collect consecutive 512-byte slices before scheduling six transfer records. The controller and the CPU-facing CX4 requests can be tested independently of the displayed result.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-14.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-stage-route.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Stages/MenuLayout.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03822D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Install the preview direct page and test map motion.",
+      "notes": {
+        "03822D": "Force M8/X8 without saving incoming P.",
+        "03822F": "Preserve the Stage Select D.",
+        "038233": "Install $0D98.",
+        "038234": "The map helper ran immediately before this call.",
+        "03823B": "While moving force phase two, leaving the countdown and slice unchanged.",
+        "03823D": "Skip both dispatch and output."
+      }
+    },
+    {
+      "at": "03823F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Admitted visit and common return.",
+      "notes": {
+        "03823F": "Phase is already an even byte displacement.",
+        "038241": "JSR through the program-bank table.",
+        "038244": "Every state returns here. No new range check gates this output.",
+        "038247": "Restore D. N and Z follow the restored 16-bit value. For $1E58 both clear.",
+        "038248": "Return M8/X8. Do not treat A, X, Y, C or V as preserved across an admitted visit."
+      }
+    },
+    {
+      "at": "00C43E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Input phase in x3-stage-route.",
+      "notes": {
+        "00C43E": "Map update first.",
+        "00C442": "Use the cursor copied on an earlier visit.",
+        "00C446": "A separate object follows the preview.",
+        "00C44E": "The branch consumes the later $03:8000 result."
+      }
+    },
+    {
+      "at": "00C483",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Cursor publication.",
+      "notes": {
+        "00C483": "Read the selected nine-byte record displacement.",
+        "00C487": "Store at preview +$34 after the earlier call.",
+        "00C48A": "A second object gets the same byte."
+      }
+    },
+    {
+      "at": "00C518",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Exit phase.",
+      "notes": {
+        "00C51C": "Continue the preview before exit substeps.",
+        "00C520": "Read the selector’s own state via restored D."
+      }
+    },
+    {
+      "at": "038251",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Phase zero, initialize.",
+      "notes": {
+        "038255": "Default attributes $3B.",
+        "038260": "Relative descriptor directory at $05:F6EA.",
+        "038265": "Initial parameter $7FFF.",
+        "03826B": "Timing group $57.",
+        "03826D": "First slice zero.",
+        "038271": "Start the wait at two.",
+        "038275": "Remember the current cursor.",
+        "038279": "Next visit uses phase two."
+      }
+    },
+    {
+      "at": "03827C",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Phase two, wait or reload.",
+      "notes": {
+        "03827F": "Branch displacement zero. Either result reaches the next instruction.",
+        "038285": "A changed offset bypasses the wait.",
+        "03828B": "With an unchanged offset, reload only if the old count is at least 16.",
+        "03828E": "Reaching 16 by increment is still a wait visit."
+      }
+    },
+    {
+      "at": "038291",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Reload gate.",
+      "notes": {
+        "038293": "Clear the wait before checking the row.",
+        "038297": "Ninth byte of the nine-byte record at $06:9C04 + offset.",
+        "03829C": "Tags $80 and $FF leave without replacing +$35. The common output still runs."
+      }
+    },
+    {
+      "at": "03829D",
+      "m": 8,
+      "x": 8,
+      "count": 40,
+      "role": "Ordinary row, select timing and stage a palette row.",
+      "notes": {
+        "03829D": "Remember the new cursor.",
+        "0382A1": "The eight entries at $06:9C66 are zero through seven. Index by stage tag minus one.",
+        "0382A7": "Group $57 uses $3F:DB0F. All eight initial selector values equal the mapped index after masking bit seven.",
+        "0382B3": "Use only the low mapped byte.",
+        "0382BC": "Start at mapped index × 32 + 30.",
+        "0382C7": "Copy sixteen words backwards to $04A0..04BF.",
+        "0382D2": "Signal a palette update.",
+        "0382DA": "Default target X is 48.",
+        "0382DE": "Read the fourth word as source Y.",
+        "0382E4": "Read the third word as source X.",
+        "0382ED": "Unsigned X at least 128 keeps the left destination.",
+        "0382F2": "A source left of 128 uses target X=208."
+      }
+    },
+    {
+      "at": "0382F4",
+      "m": 16,
+      "x": 8,
+      "count": 59,
+      "role": "Construct two device requests and install their returned speeds.",
+      "notes": {
+        "0382F7": "Target Y is 112.",
+        "0382FD": "Target Y minus source Y.",
+        "038306": "Target X minus source X.",
+        "038315": "A=2, Y=$15. The device response is external.",
+        "03831B": "Read the returned word.",
+        "038327": "Write six times that word modulo 65536.",
+        "038330": "Repeat the same X difference.",
+        "038339": "Reverse the Y subtraction for the second request.",
+        "03834B": "A=2, Y=$0D.",
+        "038354": "Use the response at $7F89 as the horizontal velocity.",
+        "038359": "Use the response at $7F8C as the upward velocity.",
+        "03835E": "Initialize both integer positions from the selected row.",
+        "038368": "Parameter decrement $0740.",
+        "03836D": "Restart at $7FFF.",
+        "038377": "Wait six visits before the first integration.",
+        "03837B": "Select phase four."
+      }
+    },
+    {
+      "at": "03837E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phase four, movement delay.",
+      "notes": {
+        "038380": "Only zero on entry permits integration.",
+        "038385": "Even the decrement to zero skips movement but reaches the cursor and arrival checks."
+      }
+    },
+    {
+      "at": "038387",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Integrate before checking whether the cursor changed.",
+      "notes": {
+        "038387": "Use the two signed speeds.",
+        "03838B": "Attempt a range submission before the change test.",
+        "038393": "An unchanged offset proceeds to scale and arrival tests.",
+        "03839D": "On change set the parameter to $1002 and slice zero.",
+        "0383A1": "Return to phase two. The common output uses the reset slice immediately."
+      }
+    },
+    {
+      "at": "0383A4",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Parameter step and proximity test.",
+      "notes": {
+        "0383A6": "Only slice zero performs a subtraction.",
+        "0383AD": "Subtract the decrement modulo 65536.",
+        "0383B2": "Clamp unsigned results below $1002. The subtraction can wrap before comparison.",
+        "0383BB": "Advance timing even during the six-visit delay.",
+        "0383C5": "X tolerance four.",
+        "0383C9": "Y tolerance one.",
+        "0383CB": "Test integer differences, ignoring position fractions.",
+        "0383D0": "Z clear means still outside."
+      }
+    },
+    {
+      "at": "03840F",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Absolute word differences and strict comparisons.",
+      "notes": {
+        "03841B": "Negate a difference whose high bit is set.",
+        "03841E": "Reject horizontal magnitude four or more.",
+        "03842D": "Accept vertical magnitude below one, which requires equal integer Y.",
+        "038431": "Explicitly clear Z on failure."
+      }
+    },
+    {
+      "at": "038434",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Arrival success.",
+      "notes": {
+        "038434": "Explicitly set M and Z."
+      }
+    },
+    {
+      "at": "0383D1",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Arrival snap.",
+      "notes": {
+        "0383D5": "Replace integer X and Y with the target words.",
+        "0383DE": "Set $1002.",
+        "0383E4": "Load six before the hold.",
+        "0383E8": "Enter phase six."
+      }
+    },
+    {
+      "at": "0383EB",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Phase six, hold.",
+      "notes": {
+        "0383EF": "Decrement only if nonzero.",
+        "0383F6": "An unchanged cursor goes directly to the range request.",
+        "0383FA": "Test the sign of the offset itself, not the tag in the record.",
+        "038404": "A changed nonnegative offset resets the slice.",
+        "038408": "Select phase two.",
+        "03840A": "Attempt submission even after that phase change."
+      }
+    },
+    {
+      "at": "03843A",
+      "m": 8,
+      "x": 8,
+      "count": 45,
+      "role": "Common CX4 argument setup and slice advance.",
+      "notes": {
+        "03843A": "Resolve the masked selector and return with DBR=$06.",
+        "038440": "Clear the upper bytes of the first five three-byte fields.",
+        "03845A": "The five low bytes are 0, 32, 24, 64, 48.",
+        "038473": "Write the same parameter word to $7F8F and $7F92 with high extension bytes cleared.",
+        "038483": "Byte $10 accompanies the slice selector.",
+        "038488": "$06:9C96 contains $00, $10, $20.",
+        "038494": "Request command three with X=1 and Y=0.",
+        "03849A": "Copy the selected slice before incrementing the index.",
+        "0384A3": "Only the result three resets the index.",
+        "0384A9": "Schedule six transfer records after the third slice."
+      }
+    },
+    {
+      "at": "0384AE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Intermediate slice.",
+      "notes": {
+        "0384AE": "Retain the incremented index."
+      }
+    },
+    {
+      "at": "04BD4F",
+      "m": 8,
+      "x": 8,
+      "count": 43,
+      "role": "Descriptor traversal for the phase-zero table.",
+      "notes": {
+        "04BD56": "Clear the selector high bit in the slot.",
+        "04BD58": "Stack two data banks. PLB selects five for this lookup and six on exit.",
+        "04BD66": "Read a relative word from $05:F6EA + 2 × selector.",
+        "04BD68": "The eight relative offsets are $10 + 6i.",
+        "04BD70": "Zero first byte ends an empty list.",
+        "04BD86": "Length is the first byte times sixteen.",
+        "04BD92": "The terminal bit is set in each of the eight initial records here.",
+        "04BDA2": "A nonterminal record would advance six bytes."
+      }
+    },
+    {
+      "at": "04BDA8",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Terminal descriptor.",
+      "notes": {
+        "04BDA8": "Remove the terminal flag before writing the destination.",
+        "04BDB2": "Issue the final request.",
+        "04BDB6": "Select data bank six from the stacked pair.",
+        "04BDB7": "Restore the saved status."
+      }
+    },
+    {
+      "at": "04BDB8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to common output.",
+      "notes": {
+        "04BDB8": "Return with byte registers on this route."
+      }
+    },
+    {
+      "at": "04D98B",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Copy a single result slice.",
+      "notes": {
+        "04D994": "Use an eight-byte descriptor stride.",
+        "04D995": "Source bases $6000, $6200 and $6400 in bank zero.",
+        "04D999": "Destination bases $C040, $C240 and $C440 in bank $7F.",
+        "04D99C": "Each length minus one is $01FF.",
+        "04D9A0": "Copy 512 bytes.",
+        "04D9A5": "Restore DBR after MVN."
+      }
+    },
+    {
+      "at": "04D8F3",
+      "m": 8,
+      "x": 8,
+      "count": 61,
+      "role": "Batch transfer with X=0.",
+      "notes": {
+        "04D8FF": "Append at the current byte cursor.",
+        "04D909": "First destination word address $7000.",
+        "04D90F": "Six records.",
+        "04D921": "Initial source $7F:C040.",
+        "04D92D": "Length $0100 each.",
+        "04D93A": "Length divided by 32 equals eight.",
+        "04D941": "Each record starts with $80.",
+        "04D95D": "Account for eight units per record, 48 in total.",
+        "04D975": "Increase source by $0100.",
+        "04D97A": "Advance destination by $0100 too.",
+        "04D981": "Advance byte cursor by eight.",
+        "04D987": "Store the final cursor after all six records."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1EC1",
+      "size": 1,
+      "meaning": "Map motion inhibits both state work and the common transfer.",
+      "refs": [
+        "038234",
+        "03823D"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase displacement 0, 2, 4 or 6.",
+      "refs": [
+        "03823F",
+        "038279",
+        "03837B",
+        "0383E8"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward speed words obtained from device reads.",
+      "refs": [
+        "038354",
+        "038359"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$27",
+      "size": 4,
+      "meaning": "Word tolerances four and one, strict on each axis.",
+      "refs": [
+        "0383C5",
+        "0383C9",
+        "03841C",
+        "03842B"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative descriptor directory base in bank five.",
+      "refs": [
+        "038260",
+        "04BD66"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Current and last accepted cursor displacements. Current is absolute $0DCC.",
+      "refs": [
+        "00C487",
+        "038275",
+        "03829D",
+        "038391"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$36",
+      "size": 4,
+      "meaning": "Target X and Y as words. X is 208 or 48, Y is 112.",
+      "refs": [
+        "0382DA",
+        "0382F2",
+        "0382F7"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$3A",
+      "size": 4,
+      "meaning": "Repeated parameter and decrement words. Ordinary reload sets $7FFF and $0740.",
+      "refs": [
+        "038368",
+        "03836D",
+        "0383AD",
+        "0383B7"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Wait counter, then six-visit movement delay, then hold countdown.",
+      "refs": [
+        "03828E",
+        "038377",
+        "038383",
+        "0383E4",
+        "0383F0"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Slice index advances on every admitted visit, including the setup visit.",
+      "refs": [
+        "03826D",
+        "038486",
+        "0384A5",
+        "0384AE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9C04",
+      "size": 90,
+      "meaning": "Ten rows of nine bytes. Source X and Y at +4 and +6, final tags 1, 2, $80, 3, 4, 5, 6, $FF, 7, 8.",
+      "refs": [
+        "038297",
+        "0382DE",
+        "0382E4"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9C66",
+      "size": 8,
+      "meaning": "Zero-based timing and palette indices after subtracting one from the tag.",
+      "refs": [
+        "0382A1"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$9C96",
+      "size": 3,
+      "meaning": "Per-slice parameter bytes $00, $10 and $20.",
+      "refs": [
+        "038488"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B4D3",
+      "size": 24,
+      "meaning": "Three source, destination and length-minus-one triples in eight-byte rows.",
+      "refs": [
+        "04D995",
+        "04D999",
+        "04D99C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + old $A4",
+      "size": 48,
+      "meaning": "Six eight-byte transfer records after the third slice. Byte cursor wraps independently of the source word.",
+      "refs": [
+        "04D941",
+        "04D965",
+        "04D96B",
+        "04D987"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C443",
+      "width": 3,
+      "target": "03822D",
+      "use": "00C442",
+      "meaning": "Input loop."
+    },
+    {
+      "at": "00C51D",
+      "width": 3,
+      "target": "03822D",
+      "use": "00C51C",
+      "meaning": "Exit loop."
+    },
+    {
+      "at": "038245",
+      "width": 2,
+      "bank": "03",
+      "target": "03843A",
+      "use": "038244",
+      "meaning": "Output after any state."
+    },
+    {
+      "at": "0382A8",
+      "width": 3,
+      "target": "04B967",
+      "use": "0382A7",
+      "meaning": "Timing loader."
+    },
+    {
+      "at": "038316",
+      "width": 3,
+      "target": "7E26A3",
+      "use": "038315",
+      "meaning": "First device operation."
+    },
+    {
+      "at": "03834C",
+      "width": 3,
+      "target": "7E26A3",
+      "use": "03834B",
+      "meaning": "Second device operation."
+    },
+    {
+      "at": "038388",
+      "width": 3,
+      "target": "02D78E",
+      "use": "038387",
+      "meaning": "Position integration."
+    },
+    {
+      "at": "03838C",
+      "width": 3,
+      "target": "02D636",
+      "use": "03838B",
+      "meaning": "Moving range request."
+    },
+    {
+      "at": "0383BC",
+      "width": 3,
+      "target": "04B94A",
+      "use": "0383BB",
+      "meaning": "Timing step."
+    },
+    {
+      "at": "0383CC",
+      "width": 2,
+      "bank": "03",
+      "target": "03840F",
+      "use": "0383CB",
+      "meaning": "Arrival predicate."
+    },
+    {
+      "at": "03840B",
+      "width": 3,
+      "target": "02D636",
+      "use": "03840A",
+      "meaning": "Holding range request."
+    },
+    {
+      "at": "03843B",
+      "width": 3,
+      "target": "04BD4F",
+      "use": "03843A",
+      "meaning": "Descriptor loader."
+    },
+    {
+      "at": "04BDB3",
+      "width": 3,
+      "target": "7E26A9",
+      "use": "04BDB2",
+      "meaning": "Terminal descriptor request."
+    },
+    {
+      "at": "038495",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "038494",
+      "meaning": "Command three."
+    },
+    {
+      "at": "03849B",
+      "width": 3,
+      "target": "04D98B",
+      "use": "03849A",
+      "meaning": "Slice copy."
+    },
+    {
+      "at": "0384AA",
+      "width": 3,
+      "target": "04D8F3",
+      "use": "0384A9",
+      "meaning": "Batch scheduling."
+    },
+    {
+      "at": "038249",
+      "width": 2,
+      "bank": "03",
+      "target": "038251",
+      "use": "038241",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "03824B",
+      "width": 2,
+      "bank": "03",
+      "target": "03827C",
+      "use": "038241",
+      "meaning": "Wait and reload."
+    },
+    {
+      "at": "03824D",
+      "width": 2,
+      "bank": "03",
+      "target": "03837E",
+      "use": "038241",
+      "meaning": "Travel."
+    },
+    {
+      "at": "03824F",
+      "width": 2,
+      "bank": "03",
+      "target": "0383EB",
+      "use": "038241",
+      "meaning": "Hold."
+    },
+    {
+      "at": "03825E",
+      "width": 2,
+      "bank": "05",
+      "target": "05F6EA",
+      "use": "03825D",
+      "meaning": "Immediate directory base. The later PEA selects bank five."
+    }
+  ],
+  "gaps": [
+    "Regression. Hold $1EC1 nonzero across a partially collected batch. Then admit visits through the old-count 15 and 16 boundary and try all ten cursor rows. Use synthetic device responses to test the word arithmetic, delayed integration, strict (4,1) arrival threshold and six requests after three slices.",
+    "The X3 table in NativeStageExitRules addresses weapon ownership. CampaignGameManager.OnNativePauseMenuExit loads a configured selection level. Neither establishes the preview’s two special tags, arrival rule or the interrupted three-visit transfer. Trace the actual device responses, the input-to-publication delay and the effect of changing rows mid-batch before assigning visual parity."
+  ]
+}

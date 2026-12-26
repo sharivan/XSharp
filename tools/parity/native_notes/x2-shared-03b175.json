@@ -1,0 +1,292 @@
+{
+  "id": "x2-shared-03b175",
+  "title": "Morph Moth roof pairs, shared explosion slots and adult scheduling",
+  "game": "X2",
+  "summary": "Entry `$03:B175` at file offset `$01B175` in the unheadered image. X2 USA type 3 ID $3B with D at the cocoon, DBR=$06, M8, X8 and binary arithmetic on dispatch. This fills the command body between the two existing $03:B16C and $03:B218 excerpts. On each expiry the cocoon edits two vertical cells on the left, requests a small explosion, edits two cells on the right and requests another. The separate $23 command follows both attempts. On the eighth pair two shell requests enter the same pool. Later the $4B adult is a separate actor. The tests extend the existing split and loader traces through the first regular adult setup.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-shared-03b364.md",
+    "docs/parity/native-code/x2/x2-shared-03b4ac.md",
+    "docs/parity/native-code/x2/x2-shared-03b650.md",
+    "XSharp.Bosses.X2/MorphMoth.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-actor-4b.md",
+    "docs/parity/native-code/x2/x2-event-15.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Bosses.X2/MorphMothShot.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothTerrain.cs",
+    "XSharp.Tests/X2MorphMothTerrainTests.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/LayoutMapChanges.cs",
+    "XSharp/Engine/World/Scene.cs",
+    "tools/parity/test_x2_bank03_moth.py"
+  ],
+  "gaps": [
+    "roof_samples runs stages 1 and 12 with their original foregrounds and camera at the room top left. Count the first roof pair as visit 1. Other pairs occur on 5,9,13,17,21,25,29. The center X and top-cell Y are (5248,1800) or (1152,1288). Both sides move out by 8 + 16 × pair index. The last four map IDs are $285,$2AF,$161,$162 or $10D,$10E,$0EF,$10F. Each side requests ID $02, parameter five, group eight at the lower cell center. With zero or one free slot at the first pair both map edits and the command survive the failed requests.",
+    "Start with all forty small slots free. Run $00:D008 after each of the first 28 roof visits with queue cursors reset. In both rooms the first two pairs retire at 23 and 27. The last two pairs reuse those addresses. Before scanning on visit 29, twelve explosions occupy $1818 through $1978. The two $37 parameter-two shell pieces then take $1998 and $19B8 with signed horizontal words −128 and +128. Other actors or a restricted scan can change these slots.",
+    "MorphMothTerrain.OpenRoofPair has the same map writes for both rooms. MorphMoth.Handle forwards RoofPair to the thread and layout. Neither MorphMothThread.Handle nor the Layout.SetMapLocal path requests the two explosions. MorphMothShot.Launch reserves small slots for SplitShell. The difference is already present after the first pair in the ordinary room. Module.cs explicitly excludes the stage 12 placement pending teleporter admission, so the rematch comparison concerns the controller alone.",
+    "In a separate type-three scan at split expiry, a retired destination seeded with +$04=$99 and +$07=$BB retains these fractions through both the integer transfer and adult setup. The old cocoon still calls $03:B364, $08:C673 and $00:D859. A replacement at $0D58 after $0D18 requests the loader on the same scan. Reversing those addresses delays the request one scan. $1F1F still points to the old slot while $0040 blocks $29:8854. On release the adult takes the pointer, creates wing $10/$21 and sets the room limits. The retained fractions are a slot-history control. Their frequency in play remains open.",
+    "The loader test starts the real $00:AD18 request with index 15 or 1. It runs the scheduler, both $00:B25E tasks and the upload planner until $00:ADC6. At each scheduler poll the fixture supplies $09CE=1 and drains $A4 and $1F38. With no mid-decode interruption there are twelve polls in either room, with two source IDs $4B and $73. This is a controlled task count. It does not establish elapsed display frames, NMI timing or hardware output. MorphMothControl clears position fractions and MorphMoth.OnThink does not feed the native busy flag to Inputs.Loading."
+  ],
+  "blocks": [
+    {
+      "at": "03B16C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing countdown and idle return.",
+      "notes": {
+        "03B16C": "Delay starts at one and later reloads to four.",
+        "03B16E": "Only expiry issues the pair."
+      }
+    },
+    {
+      "at": "03B171",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Left half of a roof pair and its own explosion.",
+      "notes": {
+        "03B173": "Reload four before any map or allocation attempt.",
+        "03B179": "Mask the stage-dependent byte offset from +$1F.",
+        "03B17D": "Read the first left sample X for this room.",
+        "03B183": "Read the left top-cell Y.",
+        "03B18B": "Mask the current pair number.",
+        "03B192": "Four shifts form a distance increment of sixteen pixels per pair.",
+        "03B198": "Subtract that distance for the left half.",
+        "03B19A": "Set the X sample for the foreground command.",
+        "03B19F": "Reload the pair number as a byte index.",
+        "03B1A7": "The rematch adds sixteen to the selector index.",
+        "03B1AA": "Read the left map command byte.",
+        "03B1AD": "Execute the room-local command and update both foreground cells.",
+        "03B1BD": "Add sixteen pixels to target the lower cell.",
+        "03B1C6": "Prepare group eight and parameter five.",
+        "03B1CB": "Attempt an ID $02 small effect after the left edit."
+      }
+    },
+    {
+      "at": "03B1CF",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Right half recomputes coordinates before its own request.",
+      "notes": {
+        "03B1D3": "Select the original or rematch coordinate row.",
+        "03B1D7": "Read the initial right sample X.",
+        "03B1DB": "Add the saved distance for the opposite direction.",
+        "03B1E0": "Read the right top-cell Y.",
+        "03B1E8": "Select the same pair number.",
+        "03B1F0": "The rematch again adds sixteen.",
+        "03B1F3": "Read from the right command column.",
+        "03B1F6": "Update the two right cells even if the left allocation failed.",
+        "03B1FC": "Prepare right explosion X.",
+        "03B206": "Advance sixteen to the lower cell.",
+        "03B20F": "Prepare the same group and parameter.",
+        "03B214": "Attempt the second small effect before the shared command."
+      }
+    },
+    {
+      "at": "03B218",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing command and final-pair test.",
+      "notes": {
+        "03B21A": "Queue command $23 regardless of effect allocation.",
+        "03B221": "Advance the pair count once for both halves.",
+        "03B225": "The eighth pair proceeds immediately to the shell requests."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$1F",
+      "size": 1,
+      "meaning": "Coordinate row byte offset zero or eight. Any nonzero offset chooses the later command rows.",
+      "refs": [
+        "03B177",
+        "03B1A1",
+        "03B1D1",
+        "03B1EA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$34",
+      "size": 1,
+      "meaning": "Roof delay in body visits.",
+      "refs": [
+        "03B16C",
+        "03B173"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$36",
+      "size": 1,
+      "meaning": "Zero-based pair number.",
+      "refs": [
+        "03B189",
+        "03B19F",
+        "03B1E8",
+        "03B21E",
+        "03B221"
+      ]
+    },
+    {
+      "base": "Type 3 ID $3B",
+      "offset": "$38",
+      "size": 2,
+      "meaning": "Pair number times sixteen, used on both sides.",
+      "refs": [
+        "03B192",
+        "03B198",
+        "03B1DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Left X temporary and later explosion X.",
+      "refs": [
+        "03B180",
+        "03B194",
+        "03B1B6",
+        "03B1FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Explosion Y.",
+      "refs": [
+        "03B1C0",
+        "03B209"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Explosion group and parameter, little endian.",
+      "refs": [
+        "03B1C6",
+        "03B20F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Map command X coordinate.",
+      "refs": [
+        "03B19A",
+        "03B1B3",
+        "03B1DD",
+        "03B1FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002E",
+      "size": 2,
+      "meaning": "Map command Y coordinate.",
+      "refs": [
+        "03B186",
+        "03B1B9",
+        "03B1E3",
+        "03B202"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B1AE",
+      "width": 3,
+      "target": "2AA811",
+      "use": "03B1AD",
+      "meaning": "Execute the room-local command and update both foreground cells."
+    },
+    {
+      "at": "03B1CC",
+      "width": 3,
+      "target": "08E0BE",
+      "use": "03B1CB",
+      "meaning": "Attempt an ID $02 small effect after the left edit."
+    },
+    {
+      "at": "03B1F7",
+      "width": 3,
+      "target": "2AA811",
+      "use": "03B1F6",
+      "meaning": "Update the two right cells even if the left allocation failed."
+    },
+    {
+      "at": "03B215",
+      "width": 3,
+      "target": "08E0BE",
+      "use": "03B214",
+      "meaning": "Attempt the second small effect before the shared command."
+    },
+    {
+      "at": "03B21B",
+      "width": 3,
+      "target": "00851E",
+      "use": "03B21A",
+      "meaning": "Queue command $23 regardless of effect allocation."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D380",
+      "uses": [
+        "03B17D",
+        "03B183",
+        "03B1D7",
+        "03B1E0"
+      ],
+      "stride": 8,
+      "count": 2,
+      "meaning": "Two room origins as words for left X, left Y, right X and right Y."
+    },
+    {
+      "at": "06D360",
+      "firstIndex": 0,
+      "use": "03B1AA",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Left map command selectors, stage one."
+    },
+    {
+      "at": "06D360",
+      "firstIndex": 16,
+      "use": "03B1AA",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Left map command selectors, rematch."
+    },
+    {
+      "at": "06D368",
+      "firstIndex": 0,
+      "use": "03B1F3",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Right map command selectors, stage one."
+    },
+    {
+      "at": "06D368",
+      "firstIndex": 16,
+      "use": "03B1F3",
+      "stride": 1,
+      "count": 8,
+      "meaning": "Right map command selectors, rematch."
+    }
+  ]
+}

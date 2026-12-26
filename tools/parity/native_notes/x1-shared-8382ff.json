@@ -1,0 +1,506 @@
+{
+  "id": "x1-shared-8382ff",
+  "game": "X1",
+  "title": "Ride Armor and two Vile landings, marker consumption and input priority",
+  "summary": "X1 USA v1.0, $83:82FF at headerless file offset $0182FF. The vehicle completes setup at $83:82FF. The Intro passenger reaches $83:D3B7 and stage 09 actor $67 reaches $83:EC22. These are three consumers of the same selector timing in two pose groups. The uninterrupted paths first see the negative marker after fourteen advances. Visit fifteen changes to actions $02, $04 and $00 respectively without ticking again.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-ride-armor.md",
+    "docs/parity/native-code/x1/x1-shared-83871d.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "8380E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle at $0E18. M8/X8, DBR $86 and binary arithmetic. $83:8000 reaches this call after copying the rider inputs.",
+      "notes": {
+        "8380E1": "Even action byte. X is a byte offset.",
+        "8380E3": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $32 in x1-actor-scrap. M8/X8, DBR $86, binary mode and D at the passenger. Return to visibility, weapon contact, recoil, body checks and terrain.",
+      "notes": {
+        "83CFB4": "Even action byte. X is a byte offset.",
+        "83CFB6": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "83E866",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage 09 actor $67. M8/X8, DBR $86, binary mode and D at the actor. Return to the response pass in x1-shared-83cbb2.",
+      "notes": {
+        "83E866": "Even action byte. X is a byte offset.",
+        "83E868": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "8382D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First visit gate in x1-shared-83cd41. The omitted prefix sets a 120-count value and calls the shake and landing-effect helpers.",
+      "notes": {
+        "8382D9": "Nonzero latch skips all first-visit requests.",
+        "8382DB": "Reenter at the exit chord."
+      }
+    },
+    {
+      "at": "8382F9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle after both effect requests.",
+      "notes": {
+        "8382FB": "Queue CPU command $39.",
+        "8382FF": "Select rider pose four.",
+        "838301": "Publish rider selector and reset player step.",
+        "838304": "Select vehicle pose four independently.",
+        "838306": "Start group $4A selector four.",
+        "83830C": "Set floor bit two before any landing test. TSB leaves the other bits alone.",
+        "83830E": "Z clear on held Up and fresh Jump.",
+        "838311": "No chord. Check the pose end flag.",
+        "838315": "Dismount wins even over an already finished pose."
+      }
+    },
+    {
+      "at": "838318",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle pose gate reused from x1-shared-83871d.",
+      "notes": {
+        "838318": "Load marker and derive N.",
+        "83831A": "Nonnegative can still turn, attack or lose support.",
+        "83831E": "Return to idle."
+      }
+    },
+    {
+      "at": "838321",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary input gates in x1-shared-83871d.",
+      "notes": {
+        "838323": "Negative mode suppresses active controls.",
+        "838327": "So does bit one.",
+        "83832B": "Test current support.",
+        "838331": "Unsupported on a later visit selects fall."
+      }
+    },
+    {
+      "at": "838334",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Punch.",
+      "notes": {
+        "838336": "Fresh shot bit.",
+        "83833C": "Select action six."
+      }
+    },
+    {
+      "at": "83833F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Movement and pose. No input still advances the pose.",
+      "notes": {
+        "83833F": "Read held left before right. Left clears facing without changing Z.",
+        "838342": "Neither direction.",
+        "838344": "Load horizontal speed from facing.",
+        "838347": "Apply signed 376 subpixels.",
+        "83834B": "Advance once, including the first landing call."
+      }
+    },
+    {
+      "at": "8386EA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Player writes are distinct from vehicle pose selection.",
+      "notes": {
+        "8386EA": "A = 4 on this path.",
+        "8386ED": "Clear player substate."
+      }
+    },
+    {
+      "at": "83D395",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro actor $32. The intermediate first-visit shake, command $39 and effects are in x1-shared-83cd41.",
+      "notes": {
+        "83D395": "Load latch.",
+        "83D397": "Skip setup on repeat calls."
+      }
+    },
+    {
+      "at": "83D3B1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Intro actor $32. Selector four and marker.",
+      "notes": {
+        "83D3B3": "Initialize group $52 selector four once.",
+        "83D3B7": "Read the current marker before advancing.",
+        "83D3B9": "N clear keeps the same action.",
+        "83D3BD": "Commit action four."
+      }
+    },
+    {
+      "at": "83D3C0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intro actor $32. Still landing.",
+      "notes": {
+        "83D3C0": "Advance selector four. A marker reached here waits for the next visit."
+      }
+    },
+    {
+      "at": "83EC00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress actor $67. The intermediate first-visit shake, command $39 and effects are in x1-shared-83cd41.",
+      "notes": {
+        "83EC00": "Load latch.",
+        "83EC02": "Skip setup on repeat calls."
+      }
+    },
+    {
+      "at": "83EC1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress actor $67. Selector four and marker.",
+      "notes": {
+        "83EC1E": "Initialize group $52 selector four once.",
+        "83EC22": "Read the current marker before advancing.",
+        "83EC24": "N clear keeps the same action.",
+        "83EC28": "Commit action zero."
+      }
+    },
+    {
+      "at": "83EC2B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fortress actor $67. Still landing.",
+      "notes": {
+        "83EC2B": "Advance selector four. A marker reached here waits for the next visit."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared transition used by three different action tables. JMP here reuses the caller's short return address.",
+      "notes": {
+        "8386F1": "A is the new action, already doubled.",
+        "8386F3": "Reset the one-time latch or substate.",
+        "8386F5": "Return to the caller of the current action."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $4A at $AF:C2CE",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:C34B. Initial duration 2, marker $00 and image $10.",
+      "refs": [
+        "838306"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:C673. Initial duration 2, marker $00 and image $10.",
+      "refs": [
+        "83D3B3",
+        "83EC1E"
+      ]
+    },
+    {
+      "base": "D = vehicle, Intro or fortress actor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset from the corresponding table.",
+      "refs": [
+        "8380E1",
+        "83CFB4",
+        "83E866",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "D = vehicle, Intro or fortress actor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time latch.",
+      "refs": [
+        "8382D9",
+        "83D395",
+        "83EC00",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "D = vehicle, Intro or fortress actor",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven marks the end.",
+      "refs": [
+        "838318",
+        "83D3B7",
+        "83EC22"
+      ]
+    },
+    {
+      "base": "D = vehicle",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Mode flags.",
+      "refs": [
+        "838321"
+      ]
+    },
+    {
+      "base": "D = vehicle",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. Mask four is floor.",
+      "refs": [
+        "83830C",
+        "838329"
+      ]
+    },
+    {
+      "base": "D = vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of newly pressed controls.",
+      "refs": [
+        "838334"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C23",
+      "size": 1,
+      "meaning": "Rider pose selector.",
+      "refs": [
+        "8386EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAB",
+      "size": 1,
+      "meaning": "Player step.",
+      "refs": [
+        "8386ED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "838119",
+      "width": 2,
+      "bank": "83",
+      "target": "8382D9",
+      "use": "8380E3",
+      "meaning": "Action $0A. Landing."
+    },
+    {
+      "at": "83D052",
+      "width": 2,
+      "bank": "83",
+      "target": "83D395",
+      "use": "83CFB6",
+      "meaning": "Action $16. Landing."
+    },
+    {
+      "at": "83E8D8",
+      "width": 2,
+      "bank": "83",
+      "target": "83EC00",
+      "use": "83E868",
+      "meaning": "Action $12. Landing."
+    },
+    {
+      "at": "8382FC",
+      "width": 3,
+      "target": "8088CD",
+      "use": "8382FB",
+      "meaning": "Queue CPU command $39."
+    },
+    {
+      "at": "838302",
+      "width": 2,
+      "bank": "83",
+      "target": "8386EA",
+      "use": "838301",
+      "meaning": "Publish rider selector and reset player step."
+    },
+    {
+      "at": "838307",
+      "width": 3,
+      "target": "848F07",
+      "use": "838306",
+      "meaning": "Start group $4A selector four."
+    },
+    {
+      "at": "83830F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386DF",
+      "use": "83830E",
+      "meaning": "Z clear on held Up and fresh Jump."
+    },
+    {
+      "at": "838316",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838315",
+      "meaning": "Dismount wins even over an already finished pose."
+    },
+    {
+      "at": "83831F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83831E",
+      "meaning": "Return to idle."
+    },
+    {
+      "at": "838332",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "838331",
+      "meaning": "Unsupported on a later visit selects fall."
+    },
+    {
+      "at": "83833D",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83833C",
+      "meaning": "Select action six."
+    },
+    {
+      "at": "838340",
+      "width": 2,
+      "bank": "83",
+      "target": "838735",
+      "use": "83833F",
+      "meaning": "Read held left before right. Left clears facing without changing Z."
+    },
+    {
+      "at": "838345",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F6",
+      "use": "838344",
+      "meaning": "Load horizontal speed from facing."
+    },
+    {
+      "at": "838348",
+      "width": 3,
+      "target": "82823E",
+      "use": "838347",
+      "meaning": "Apply signed 376 subpixels."
+    },
+    {
+      "at": "83834C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83834B",
+      "meaning": "Advance once, including the first landing call."
+    },
+    {
+      "at": "83D3B4",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D3B3",
+      "meaning": "Initialize group $52 selector four once."
+    },
+    {
+      "at": "83D3BE",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D3BD",
+      "meaning": "Commit action four."
+    },
+    {
+      "at": "83D3C1",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D3C0",
+      "meaning": "Advance selector four. A marker reached here waits for the next visit."
+    },
+    {
+      "at": "83EC1F",
+      "width": 3,
+      "target": "848F07",
+      "use": "83EC1E",
+      "meaning": "Initialize group $52 selector four once."
+    },
+    {
+      "at": "83EC29",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83EC28",
+      "meaning": "Commit action zero."
+    },
+    {
+      "at": "83EC2C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83EC2B",
+      "meaning": "Advance selector four. A marker reached here waits for the next visit."
+    },
+    {
+      "at": "AFA0DE",
+      "width": 3,
+      "target": "AFC2CE",
+      "use": "838306",
+      "meaning": "Group $4A. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "83D3B3",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Enter each landing directly, use the full dispatchers, and compare delay, marker and image every visit. Despite different script addresses $AF:C34B and $AF:C673, all fifteen triples match. With no incoming floor, the vehicle sets it. A later cleared floor selects action $18. The Up and Jump chord plus shot selects $16. A lone shot selects $06 when enabled. Held right or left moves 376 subpixels in that direction on entry.",
+    "RideArmorControl.Enter and the Land case force landed on entry, test exit before pose completion and check the shot before turning. IntroArmorCombat.Advance case 22 tests Ended before AdvanceShared. BaseEngine.AddRideArmorVile routes $67 to RideArmorVile, whose checked class declares no matching controller. Inspect the inherited scheduling and the actual stage encounter separately.",
+    "The probes force these three action entries. They compare CPU requests and timing without proving an uninterrupted jump to each entry, concurrent dust updates or display timing. The vehicle has no terrain descriptor in the input fixture and the fortress case uses the original stage 09 foreground."
+  ]
+}

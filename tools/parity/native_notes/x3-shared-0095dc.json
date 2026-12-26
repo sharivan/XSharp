@@ -1,0 +1,752 @@
+{
+  "id": "x3-shared-0095dc",
+  "game": "X3",
+  "title": "Window edge normalization, HDMA run lengths and four-boundary completion",
+  "summary": "$00:95DC (headerless file offset $0015DC). The bank-zero wrapper points D to $00DA, calls $03:B97C (file $01B97C) and restores D and P. The long form accepts a caller-selected block. Both reach $03:B984 (file $01B984), which modifies four bounds in place and emits a staged mode-one HDMA table. X and the low byte of A count the boundaries still open. A negative left or top is clamped to zero. Right and bottom use the sign of a wrapped word subtraction from $00FF. This distinction matters for out-of-range inputs. Only the final low bytes contribute to the table. The observed callers use DBR=$06 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-carry-arm.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArm.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0095DC",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Short wrapper shown for the word-A call at $9353.",
+      "notes": {
+        "0095DC": "Preserve caller status including the M and X widths.",
+        "0095DF": "Narrow indexes even when the caller had word indexes.",
+        "0095E2": "Absolute block address, independent of incoming D.",
+        "0095E6": "The result registers survive both status restorations.",
+        "0095EA": "Restore original D. PLP then replaces its N/Z result."
+      }
+    },
+    {
+      "at": "0095EC",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Short return.",
+      "notes": {
+        "0095EC": "RTS with original P, D and DBR. X/Y are results, zero-extended if restored to word width."
+      }
+    },
+    {
+      "at": "03B97C",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Caller-selected block. Shown for $95E6.",
+      "notes": {
+        "03B97D": "Guarantee byte indexes. $B984 establishes its own M width.",
+        "03B97F": "Other long callers supply $0002 or $00D6. Direct short calls to $B984 also use $0D05.",
+        "03B982": "Discard the final TXA flags. Callers testing the count must compare again."
+      }
+    },
+    {
+      "at": "03B983",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Long return.",
+      "notes": {
+        "03B983": "Return with the original status, D and bank."
+      }
+    },
+    {
+      "at": "03B984",
+      "m": 16,
+      "x": 8,
+      "count": 26,
+      "role": "Raw service. Require byte indexes. Compare words and overwrite only completed bounds.",
+      "notes": {
+        "03B986": "Start with all four bounds outstanding.",
+        "03B988": "Reserve one prefix row unless top is zero or needs a split.",
+        "03B98C": "Zero is already complete and still counts as a clamp.",
+        "03B98E": "Positive left remains unresolved.",
+        "03B998": "Only N from right minus $00FF is tested. Clamp $00FF through $80FE inclusive.",
+        "03B9A4": "As for left, keep $0001 through $7FFF unchanged.",
+        "03B9AE": "Same wrapped comparison as right. An unclamped bottom at $80FF or above can leave nonzero B.",
+        "03B9B6": "Use the low bytes from this point on."
+      }
+    },
+    {
+      "at": "03B9B8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "No leading run.",
+      "notes": {
+        "03B9BC": "A zero low byte skips both prefix writes, even if the word is nonzero."
+      }
+    },
+    {
+      "at": "03B9C0",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Leading outside runs.",
+      "notes": {
+        "03B9C2": "Tops 1 through 126 use a single record.",
+        "03B9C5": "Split at 127 inclusive. Exactly 127 leaves a zero count in the second record, a potential early terminator.",
+        "03B9C7": "Write the second count before the first.",
+        "03B9CF": "The outside pair is $FF then $00.",
+        "03B9D2": "Start the active run six bytes into the table.",
+        "03B9D6": "First count is min(top low,127)."
+      }
+    },
+    {
+      "at": "03B9E1",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Active runs.",
+      "notes": {
+        "03B9E4": "Length is bottom minus top modulo 256. There is no extra row and no reversal guard.",
+        "03B9E6": "Absolute scratch byte, distinct from D+$00 in the reviewed callers.",
+        "03B9EB": "Store left and right before the count on every pass.",
+        "03B9F8": "A remainder of 127 fits here, unlike the leading split.",
+        "03BA03": "Subtract 127 and repeat. Even 255 needs only three active records."
+      }
+    },
+    {
+      "at": "03BA0B",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Trailing run and terminator.",
+      "notes": {
+        "03BA0E": "Write the final active count even when zero.",
+        "03BA15": "Bottom low $FF omits the closing outside run.",
+        "03BA26": "Otherwise append one row with the outside pair.",
+        "03BA2E": "A single zero byte terminates the list. Nothing clears the old suffix.",
+        "03BA31": "A low and N/Z from X, C from comparing bottom low with $FF, V from the last subtraction.",
+        "03BA32": "Raw return in byte widths with Y the terminator offset and B the high byte of normalized bottom. D and DBR survive."
+      }
+    },
+    {
+      "at": "009340",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "First custom block, after installing channel seven.",
+      "notes": {
+        "009342": "Left zero.",
+        "009347": "Right 255.",
+        "00934C": "Top 64.",
+        "009351": "Bottom 159. Active length 95.",
+        "009353": "X returns two.",
+        "009358": "Proceed to the existing transition installer."
+      }
+    },
+    {
+      "at": "0093E0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Byte-A use of the same wrapper.",
+      "notes": {
+        "0093E5": "No new bounds written at this site."
+      }
+    },
+    {
+      "at": "00944A",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Two rebuilds during one dispatch.",
+      "notes": {
+        "00944A": "Use the existing block before resetting the edges.",
+        "00946D": "Top 112.",
+        "009470": "Bottom 113.",
+        "009472": "Second rebuild writes a one-row active span."
+      }
+    },
+    {
+      "at": "009400",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase table.",
+      "notes": {
+        "009402": "Offset four selects expansion. Offset ten selects the later bottom-edge change."
+      }
+    },
+    {
+      "at": "00947B",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Expand from the center.",
+      "notes": {
+        "00947D": "Build before changing the edges. The first visit repeats the seeded one-row span.",
+        "009485": "Top progresses 112, 110, ... , 24. On visit 45 the length is 177.",
+        "009487": "Move the top up by two.",
+        "00948B": "Move the bottom down by two."
+      }
+    },
+    {
+      "at": "009491",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Final expansion visit.",
+      "notes": {
+        "009495": "Advance $3B by two.",
+        "00949E": "Reset the two adjacent timer bytes.",
+        "0094A0": "Start the next interval."
+      }
+    },
+    {
+      "at": "0094F9",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Later contraction.",
+      "notes": {
+        "009500": "Stop at bottom 159.",
+        "009502": "Decrement before the table rebuild this time.",
+        "009504": "Starting at 201 gives 42 writes and a separate completion visit."
+      }
+    },
+    {
+      "at": "009509",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Stop rebuilding.",
+      "notes": {
+        "00950D": "Advance $3B after reaching the target."
+      }
+    },
+    {
+      "at": "07B325",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Carry Arm supplies an independent block.",
+      "notes": {
+        "07B329": "Record the complete screen Y word.",
+        "07B32F": "Record camera top separately.",
+        "07B33D": "Only the low byte enters the top calculation.",
+        "07B347": "Top is 96 minus the screen Y byte. A negative result clamps to zero.",
+        "07B350": "Bottom always 110.",
+        "07B357": "D becomes two.",
+        "07B358": "A long call, skipping the bank-zero wrapper.",
+        "07B35C": "Restore the arena slot."
+      }
+    },
+    {
+      "at": "03B867",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage-zero dedicated actor after submission.",
+      "notes": {
+        "03B86C": "D=$0CC8. The prior checkpoint review traces substep six to progression five."
+      }
+    },
+    {
+      "at": "03B877",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Substep zero.",
+      "notes": {
+        "03B883": "Same channel-seven descriptor as $00:9571, targeting $2126 and $2127.",
+        "03B88F": "Advance before setting up the coordinates."
+      }
+    },
+    {
+      "at": "03B8BF",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Create the initial narrow region.",
+      "notes": {
+        "03B8C1": "Use the low-RAM source pointer.",
+        "03B8C9": "Left from integer X low.",
+        "03B8CC": "Right from that value plus one.",
+        "03B8D4": "Bottom from integer Y low.",
+        "03B8D7": "Top from that value minus one.",
+        "03B8DF": "A failed allocation skips the companion writes but still calls the region helper."
+      }
+    },
+    {
+      "at": "03B908",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Rejoin after the companion attempt.",
+      "notes": {
+        "03B910": "D now points to the four words at slot +$3D.",
+        "03B911": "Build once without testing the result."
+      }
+    },
+    {
+      "at": "03B914",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Recover the actor.",
+      "notes": {
+        "03B914": "Raw helper returned byte A."
+      }
+    },
+    {
+      "at": "03B916",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Substep two.",
+      "notes": {
+        "03B91E": "Left decreases by four.",
+        "03B926": "Right increases by four.",
+        "03B92D": "Rebuild after both writes."
+      }
+    },
+    {
+      "at": "03B930",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Test remaining count.",
+      "notes": {
+        "03B935": "Stay while X is three or four. Any two completed bounds suffice, including vertical bounds already clamped.",
+        "03B939": "Advance to substep four."
+      }
+    },
+    {
+      "at": "03B93C",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Substep four.",
+      "notes": {
+        "03B944": "Decrease top by four.",
+        "03B94C": "Increase bottom by four.",
+        "03B953": "Rebuild after moving the vertical edges."
+      }
+    },
+    {
+      "at": "03B956",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "All four bounds must now be complete.",
+      "notes": {
+        "03B959": "Refresh Z from the returned X after PLD.",
+        "03B95A": "A nonzero count leaves this substep in place.",
+        "03B962": "Start the 240-visit wait on the zero-result visit."
+      }
+    },
+    {
+      "at": "00AC03",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Second bank-zero block.",
+      "notes": {
+        "00AC07": "D=$00D6, four bytes earlier than the short-wrapper block.",
+        "00AC1C": "Initial left, right, top and bottom are 56, 200, 32 and 127. The long wrapper restores word indexes."
+      }
+    },
+    {
+      "at": "00ACE1",
+      "m": 16,
+      "x": 8,
+      "count": 15,
+      "role": "Translate horizontally.",
+      "notes": {
+        "00ACE6": "Both X bounds decrease by one.",
+        "00ACEC": "Word A on the taken branch. Reaching zero selects byte A before the long call.",
+        "00ACFC": "Both widths are valid because $B984 starts with REP #$20."
+      }
+    },
+    {
+      "at": "00AD20",
+      "m": 16,
+      "x": 8,
+      "count": 23,
+      "role": "Rebuild twice around a count test.",
+      "notes": {
+        "00AD27": "Right increases by two.",
+        "00AD2F": "Only each fourth counter phase updates Y.",
+        "00AD3C": "The return count is a word for the documented in-range bottom.",
+        "00AD43": "Skip the progression writes unless only one edge remains outstanding.",
+        "00AD51": "Repeat the call also on the skipped path, which retains word A."
+      }
+    },
+    {
+      "at": "00B050",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Vertical closure.",
+      "notes": {
+        "00B058": "Increase top by four.",
+        "00B060": "Decrease bottom by four.",
+        "00B064": "A negative difference skips the update. Equality still reaches it."
+      }
+    },
+    {
+      "at": "00AF1D",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Closure tail shown with incoming word A.",
+      "notes": {
+        "00AF22": "Use $00D6 and restore D explicitly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Edges at D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Left, clamped to zero at zero or with bit 15 set.",
+      "refs": [
+        "03B98A",
+        "03B991",
+        "03B9E9"
+      ]
+    },
+    {
+      "base": "Edges at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Right, clamped to 255 when the sign of the word difference is clear.",
+      "refs": [
+        "03B993",
+        "03B99D",
+        "03B9EE"
+      ]
+    },
+    {
+      "base": "Edges at D",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Top. Only the low byte contributes to the prefix and span.",
+      "refs": [
+        "03B9A0",
+        "03B9A6",
+        "03B9B8",
+        "03B9E4"
+      ]
+    },
+    {
+      "base": "Edges at D",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Bottom. The low byte governs the optional final row.",
+      "refs": [
+        "03B9A9",
+        "03B9B3",
+        "03B9E1",
+        "03BA11"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Remaining active count, left at the last chunk size.",
+      "refs": [
+        "03B9E6",
+        "03BA03",
+        "03BA0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 19,
+      "meaning": "Upper bound of two leading, three active and one trailing triplet plus a one-byte terminator. Ordinarily fewer records are written.",
+      "refs": [
+        "03B9C7",
+        "03B9D6",
+        "03B9EB",
+        "03B9F0",
+        "03BA0E",
+        "03BA26",
+        "03BA2E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DA",
+      "size": 8,
+      "meaning": "Short-wrapper block. The script at $947B emits its old bounds before expanding.",
+      "refs": [
+        "0095E2",
+        "009342",
+        "009347",
+        "00934C",
+        "009351",
+        "009487",
+        "00948B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D6",
+      "size": 8,
+      "meaning": "Alternative block for the direct bank-zero calls.",
+      "refs": [
+        "00AC04",
+        "00ACE2",
+        "00AD21",
+        "00AF1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 8,
+      "meaning": "Carry Arm block, full horizontal extent and a variable vertical range.",
+      "refs": [
+        "07B332",
+        "07B338",
+        "07B34A",
+        "07B350"
+      ]
+    },
+    {
+      "base": "Dedicated slot $0CC8",
+      "offset": "+$3D",
+      "size": 8,
+      "meaning": "Four mutable words at $0D05. Later stages use X to test completion.",
+      "refs": [
+        "03B8C9",
+        "03B8CC",
+        "03B8D4",
+        "03B8D7",
+        "03B90D",
+        "03B929",
+        "03B94F"
+      ]
+    },
+    {
+      "base": "Dedicated slot $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substeps zero, two, four and six.",
+      "refs": [
+        "03B86A",
+        "03B88F",
+        "03B939",
+        "03B95E"
+      ]
+    },
+    {
+      "base": "Dedicated slot $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Countdown seeded on the last vertical expansion visit.",
+      "refs": [
+        "03B962"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009354",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "009353",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "0093E6",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "0093E5",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "00944B",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "00944A",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "009473",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "009472",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "00947E",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "00947D",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "009505",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "009504",
+      "meaning": "Short window wrapper."
+    },
+    {
+      "at": "0095E7",
+      "width": 3,
+      "target": "03B97C",
+      "use": "0095E6",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "00AC1D",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AC1C",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "00ACFD",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00ACFC",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "00AD3D",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AD3C",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "00AD52",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AD51",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "00AF23",
+      "width": 3,
+      "target": "03B97C",
+      "use": "00AF22",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "07B359",
+      "width": 3,
+      "target": "03B97C",
+      "use": "07B358",
+      "meaning": "Preserve status and use the caller’s D."
+    },
+    {
+      "at": "03B980",
+      "width": 2,
+      "bank": "03",
+      "target": "03B984",
+      "use": "03B97F",
+      "meaning": "Count outstanding bounds and stage the HDMA records."
+    },
+    {
+      "at": "03B912",
+      "width": 2,
+      "bank": "03",
+      "target": "03B984",
+      "use": "03B911",
+      "meaning": "Count outstanding bounds and stage the HDMA records."
+    },
+    {
+      "at": "03B92E",
+      "width": 2,
+      "bank": "03",
+      "target": "03B984",
+      "use": "03B92D",
+      "meaning": "Count outstanding bounds and stage the HDMA records."
+    },
+    {
+      "at": "03B954",
+      "width": 2,
+      "bank": "03",
+      "target": "03B984",
+      "use": "03B953",
+      "meaning": "Count outstanding bounds and stage the HDMA records."
+    },
+    {
+      "at": "009409",
+      "width": 2,
+      "bank": "00",
+      "target": "00947B",
+      "use": "009402",
+      "meaning": "Open before moving the next pair."
+    },
+    {
+      "at": "00940F",
+      "width": 2,
+      "bank": "00",
+      "target": "0094EE",
+      "use": "009402",
+      "meaning": "Later vertical contraction."
+    },
+    {
+      "at": "03B86F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B877",
+      "use": "03B86C",
+      "meaning": "Seed."
+    },
+    {
+      "at": "03B871",
+      "width": 2,
+      "bank": "03",
+      "target": "03B916",
+      "use": "03B86C",
+      "meaning": "Expand X."
+    },
+    {
+      "at": "03B873",
+      "width": 2,
+      "bank": "03",
+      "target": "03B93C",
+      "use": "03B86C",
+      "meaning": "Expand Y."
+    },
+    {
+      "at": "03B875",
+      "width": 2,
+      "bank": "03",
+      "target": "03B965",
+      "use": "03B86C",
+      "meaning": "Countdown."
+    }
+  ],
+  "gaps": [
+    "Regression. Test prefix heights 126, 127 and 128, zero and inverted spans, all sixteen clamp combinations, and right or bottom at $80FE and $80FF. Confirm the first zero count separately from the last terminator. Keep the unmodified suffix and compare raw flags against both wrappers.",
+    "For a synthetic dedicated actor seeded from (128,112), substep two takes 32 visits and substep four takes 36. Verify the countdown is still 240 when all bounds first clamp. An already clamped vertical edge can satisfy the horizontal count test early. Measure which coordinates occur during actual progression.",
+    "CarryArmEncounter tracks ScreenY through the low-byte thresholds. CarryArm.DispatchArena has no PrepareScreen branch that generates these row triplets. Test the aperture separately from camera bounds using $0973, $0976, $0952 and the active table after NMI. Actual HDMA truncation at an early zero count and compositing remain unmeasured."
+  ],
+  "dataReads": [
+    {
+      "at": "06B557",
+      "use": "03B883",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Direct channel-seven configuration."
+    }
+  ]
+}

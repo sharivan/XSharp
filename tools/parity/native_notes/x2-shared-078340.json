@@ -1,0 +1,300 @@
+{
+  "id": "x2-shared-078340",
+  "title": "Opening CPU consumer for synthetic Cx4 result records",
+  "game": "X2",
+  "summary": "Entry `$07:8340` at file offset `$038340` in the unheadered image. The local call at $07:80E5 follows copied vector six. D must be zero, DBR=$06, A and indexes byte-sized and arithmetic binary. The consumer reads one endpoint selector per edge from bank $06, the associated two coordinates from the device window and a separate count and two step words per edge. It updates eight working row bytes in blocks aligned to eight-pixel coordinates. Only the block-change path loads or conditionally flushes those bytes. The final flush uses explicit long writes. The routine restores the data bank on each edge and returns with byte registers.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-008df8.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "tools/parity/test_x2_scene_services.py",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "X2StageOpening models normal entry into a Maverick level. A renderer implementing the preceding opening separately needs the command boundary and this returned-record contract. The CPU does not recompute device coordinates in this consumer. It uses transformed results, including a per-edge sample count and signed fixed-point increments.",
+    "For each of the 54 descriptors supply a synthetic horizontal or vertical three-point line crossing a block boundary, with both fractional steps and unused dimensions explicitly initialized. The CPU visits 162 points. The two probes each observe 108 changes, 107 intermediate writes of eight bytes and one unconditional final write. Check the addresses and preservation of DBR, independent of visual output.",
+    "The count is masked to its low byte and decremented after the point. A zero low byte can wrap to 255 and continue. An offset of zero suppresses the intermediate writeback even if it previously represented a block. Neither case establishes that normal device output reaches it. No test here computes Cx4 geometry, assembles a frame or exports image data."
+  ],
+  "blocks": [
+    {
+      "at": "0780E5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Command completion caller.",
+      "notes": {
+        "0780E5": "Consume returned device words before the request increment."
+      }
+    },
+    {
+      "at": "078340",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the block address and edge index.",
+      "notes": {
+        "078340": "Clear the last block offset in two byte writes.",
+        "078344": "Clear the aligned low-coordinate cache.",
+        "078348": "Load the descriptor count, 54 on this revision.",
+        "07834D": "Clear the upper byte of the word count.",
+        "078352": "Use word X and Y for the descriptor and result offsets."
+      }
+    },
+    {
+      "at": "078354",
+      "count": 60,
+      "m": 16,
+      "x": 16,
+      "role": "Edge setup and fixed-point sample loop.",
+      "notes": {
+        "078354": "Save both offsets and the word-mode status.",
+        "078357": "Read a descriptor word with byte stride two.",
+        "07835A": "Keep the starting endpoint number.",
+        "078361": "Multiply by sixteen for the device record.",
+        "078362": "Read the horizontal coordinate word.",
+        "078365": "Clear the fractional workspace before storing the coordinate.",
+        "078369": "Read the vertical coordinate word.",
+        "078370": "A different device array contains the sample count.",
+        "078373": "Only the low count byte participates.",
+        "07837B": "Save the X step word.",
+        "078380": "Save the Y step word.",
+        "078384": "Keep DBR while selecting $7E for the working buffer.",
+        "07838B": "Align low X down to a multiple of eight.",
+        "07838F": "A different X block requires the change helper.",
+        "078397": "Stay in the current block when aligned Y also matches.",
+        "078399": "Flush a prior nonzero-offset block and fetch the new one.",
+        "0783A0": "X indexes the row inside the block.",
+        "0783A5": "Y indexes the two mask groups inside WRAM.",
+        "0783A8": "Apply the clearing mask.",
+        "0783AB": "Apply the setting mask.",
+        "0783B0": "Widen A and clear carry for the X step.",
+        "0783B6": "Update the fractional byte and low X byte together.",
+        "0783BD": "Update the fractional byte and low Y byte together.",
+        "0783C1": "Consume one sample after the update.",
+        "0783C5": "Restore the incoming DBR.",
+        "0783C6": "Restore word A and indexes for the descriptor loop."
+      }
+    },
+    {
+      "at": "0783C7",
+      "count": 29,
+      "m": 16,
+      "x": 16,
+      "role": "Advance both offsets and flush the last block.",
+      "notes": {
+        "0783C7": "Recover saved Y into A.",
+        "0783C9": "The device results advance by eight bytes.",
+        "0783CD": "Restore descriptor X and advance it twice.",
+        "0783D0": "Decrement the word edge count.",
+        "0783D6": "Load the cached block offset into word X.",
+        "0783DA": "Write the first of eight rows at stride 64 with explicit bank $7E.",
+        "078404": "Write the final row regardless of the block offset.",
+        "078408": "Narrow both register classes before returning."
+      }
+    },
+    {
+      "at": "07840B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Continue the next edge.",
+      "notes": {
+        "07840B": "Return to the offset and status saves."
+      }
+    },
+    {
+      "at": "07840E",
+      "count": 58,
+      "m": 8,
+      "x": 8,
+      "role": "Block change with DBR already set to $7E.",
+      "notes": {
+        "078412": "Cache aligned X in the low byte.",
+        "078418": "Cache aligned Y in the high byte.",
+        "07841C": "Read the previous offset with word X.",
+        "07841E": "A zero old offset skips the intermediate flush.",
+        "078422": "Write row zero of the previous block.",
+        "078445": "Finish with row seven.",
+        "07844A": "Treat both aligned bytes as one word.",
+        "07844E": "Keep the horizontal term, aligned X divided by four.",
+        "078457": "Keep the vertical term, aligned Y times 64.",
+        "07845B": "Combine the two nonoverlapping terms.",
+        "07845E": "Publish the new cached offset.",
+        "078462": "Fetch the first row from long WRAM through DBR.",
+        "078485": "Fetch the last of eight rows.",
+        "07848A": "Restore byte indexes for the next sample."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$0C",
+      "size": 2,
+      "meaning": "Number of remaining descriptors.",
+      "refs": [
+        "07834B",
+        "07834D",
+        "0783D0"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0E",
+      "size": 2,
+      "meaning": "Low eight bits of the point count. DEC operates on one byte.",
+      "refs": [
+        "078376",
+        "0783C1"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$11",
+      "size": 2,
+      "meaning": "X fraction and low integer byte advanced together.",
+      "refs": [
+        "078365",
+        "078367",
+        "0783B2",
+        "0783B6"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$15",
+      "size": 2,
+      "meaning": "Y fraction and low integer byte advanced together.",
+      "refs": [
+        "07836C",
+        "07836E",
+        "0783B9",
+        "0783BD"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$19",
+      "size": 2,
+      "meaning": "Horizontal fixed-point step.",
+      "refs": [
+        "07837B",
+        "0783B4"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$1D",
+      "size": 2,
+      "meaning": "Vertical fixed-point step.",
+      "refs": [
+        "078380",
+        "0783BB"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$20",
+      "size": 8,
+      "meaning": "Working row bytes flushed on change and after the last edge.",
+      "refs": [
+        "0783A6",
+        "0783AE",
+        "0783D8",
+        "078402",
+        "078465",
+        "078488"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$2C",
+      "size": 2,
+      "meaning": "Previous block offset and zero sentinel.",
+      "refs": [
+        "078340",
+        "078342",
+        "0783D6",
+        "07841C",
+        "07845E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$06",
+      "size": 2,
+      "meaning": "Aligned X and Y bytes used as a single word.",
+      "refs": [
+        "078344",
+        "078346",
+        "07838D",
+        "078395",
+        "078412",
+        "078418",
+        "07844A"
+      ]
+    },
+    {
+      "base": "Device results",
+      "offset": "$6000 + 16*i",
+      "size": 7,
+      "meaning": "Coordinate words at record offsets one and five.",
+      "refs": [
+        "078362",
+        "078369"
+      ]
+    },
+    {
+      "base": "Device results",
+      "offset": "$6600 + 8*i",
+      "size": 7,
+      "meaning": "Count word followed by step words at offsets two and five.",
+      "refs": [
+        "078370",
+        "078378",
+        "07837D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0780E6",
+      "width": 2,
+      "bank": "07",
+      "target": "078340",
+      "use": "0780E5",
+      "meaning": "Consume returned device words before the request increment."
+    },
+    {
+      "at": "07839A",
+      "width": 2,
+      "bank": "07",
+      "target": "07840E",
+      "use": "078399",
+      "meaning": "Flush a prior nonzero-offset block and fetch the new one."
+    },
+    {
+      "at": "07840C",
+      "width": 2,
+      "bank": "07",
+      "target": "078354",
+      "use": "07840B",
+      "meaning": "Return to the offset and status saves."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06ADD9",
+      "use": "078357",
+      "count": 54,
+      "stride": 2,
+      "meaning": "Descriptor words indexed in ascending order. Gate and endpoint logic use only the low byte here."
+    }
+  ]
+}

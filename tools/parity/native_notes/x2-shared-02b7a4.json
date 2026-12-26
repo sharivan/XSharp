@@ -1,0 +1,316 @@
+{
+  "id": "x2-shared-02b7a4",
+  "title": "Opening actor $13 terrain impact, ten fragment reservations and retirement",
+  "game": "X2",
+  "summary": "Entry `$02:B7A4` at file offset `$0137A4` in the unheadered image. After Mecha Arm clears the selected pointer, $02:B780 zeros velocity and sets gravity $40. On each subsequent action-eight visit $02:B793 tests the current material before movement. Any nonzero byte enters $02:B7A4. It schedules ten type 1 ID $2B records, one per successful phase-four dispatch through $02:B7AF. Allocation failure retries without decrement. D is the original $13 body, DBR=$06 and A and indices are eight bits on entry. A successful fragment visit returns with word indexes. The outer enemy walker resets both widths before the next actor.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-07.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
+    "docs/parity/native-code/x2/x2-shared-078e68.md",
+    "docs/parity/native-code/x2/x2-shared-07f4f9.md",
+    "docs/parity/native-code/x2/x2-shared-07f50f.md",
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x2/x2-shared-02a6b2.md",
+    "docs/enemies/native/review/X2-MechaArm.md",
+    "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Scrambler.cs",
+    "XSharp.Tests/X2MechaArmReviewTests.cs",
+    "tools/parity/test_x2_bank02_actors.py"
+  ],
+  "gaps": [
+    "Use the $02:B5F7 route with weapon zero. Tick 777 selects action eight at (6401,915). For 25 successful falling visits the downward subpixel displacement after n integrations is 32*n*(n+1). The body is at Y=996+64/256 on 802, with stored upward speed $F9C0. The next visit sees nonzero foreground material at the integer origin before applying another step. On 803 phase four begins with count ten. Ticks 804 through 813 each issue one fragment, 814 requests the common effect followed by the direct command and 815 clears the record and population count.",
+    "With all 80 small slots occupied, $02:B7CF returns without spending one of the ten counts. Free a single slot per visit to observe all ten arguments and attribute masks. The test verifies the four header and argument stores, integer origins and that the inherited $11 byte is combined by OR. Neither these records nor the CPU requests establish fragment pixels, duration, or any downstream output.",
+    "The alternate Mecha Arm target and its release path are missing from the reviewed player-centric controller. Reproduce by releasing at (6401,915) with zero fractions on stage 0, using the current material byte before the fall step, keeping $1F61 occupied until the last retirement visit, and treating small-pool exhaustion as a stall. The caller also checks weapon damage on the action-eight visit, so its lethal path may use a different initial count."
+  ],
+  "blocks": [
+    {
+      "at": "02B793",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain entry from the last $02:B685 action table word.",
+      "notes": {
+        "02B793": "Zero signed local offsets for the foreground test.",
+        "02B797": "Read the complete material byte at the actor origin.",
+        "02B79D": "Any nonzero result suppresses the gravity step.",
+        "02B79F": "On zero subtract the two acceleration bytes and integrate signed velocity once.",
+        "02B7A3": "Return to $02:B61B for weapon resolution."
+      }
+    },
+    {
+      "at": "02B7A4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Impact posts retirement for the following visit.",
+      "notes": {
+        "02B7A6": "Seed ten future fragment allocations.",
+        "02B7AA": "Choose main phase four.",
+        "02B7AC": "Start in the retrying zero substep."
+      }
+    },
+    {
+      "at": "02B7AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase-four dispatch.",
+      "notes": {
+        "02B7B1": "Any nonzero substep skips all reservations and proceeds to population accounting."
+      }
+    },
+    {
+      "at": "02B7B3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A zero count after all fragments requests a final effect.",
+      "notes": {
+        "02B7B3": "Normalize both widths before testing the counter.",
+        "02B7B7": "A positive number requests one allocation.",
+        "02B7B9": "Advance to retirement, leaving the body alive for this visit.",
+        "02B7BB": "The common impact routine itself calls $00:851E with command $23.",
+        "02B7C1": "Issue a second $23 CPU request by tail call. Queue acceptance is outside this observation."
+      }
+    },
+    {
+      "at": "02B7C5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve one type 1 slot or retry indefinitely.",
+      "notes": {
+        "02B7C5": "Widen the slot index.",
+        "02B7C7": "Scan for a zero word in the first two bytes of each small-object slot.",
+        "02B7CB": "Z set returns the free address in X.",
+        "02B7CD": "Failure restores byte indexes and preserves the counter and substep."
+      }
+    },
+    {
+      "at": "02B7D0",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "The new remaining count controls both child fields.",
+      "notes": {
+        "02B7D0": "Set activity to one while the high header byte remains zero.",
+        "02B7D5": "Use small actor ID $2B.",
+        "02B7DB": "Only a successful reservation consumes one count.",
+        "02B7DF": "OR $80 with the remaining count divided by four, giving two $82, four $81 and four $80.",
+        "02B7E9": "Clear the two-byte placement link.",
+        "02B7EE": "Copy integer X without touching fractional storage.",
+        "02B7F3": "Copy integer Y at impact.",
+        "02B7FA": "Clear hidden accumulator high B before the upcoming byte-to-word TAX.",
+        "02B7FD": "Save the allocated address in word Y.",
+        "02B801": "Combine inherited attributes with a mask indexed by the full count 9 down to zero.",
+        "02B804": "Restore the address from Y.",
+        "02B808": "Return with A8 and X16. There is no further decrement this visit."
+      }
+    },
+    {
+      "at": "02B809",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after balancing the shared count.",
+      "notes": {
+        "02B80C": "Avoid underflow if an independent reset already cleared the population.",
+        "02B80F": "Release exactly one reservation.",
+        "02B812": "Retire the current slot via the shared cleaner."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Opening body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Four posts retirement after an impact.",
+      "refs": [
+        "02B7AA"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero retries reservations. A positive value retires immediately.",
+      "refs": [
+        "02B7AC",
+        "02B7AF",
+        "02B7B9"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer impact X.",
+      "refs": [
+        "02B7EC"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer impact Y.",
+      "refs": [
+        "02B7F1"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes inherited by the fragments.",
+      "refs": [
+        "02B7FF"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed offsets, both zero at the material sample.",
+      "refs": [
+        "02B793",
+        "02B795"
+      ]
+    },
+    {
+      "base": "Opening body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining successful reservations, initially ten.",
+      "refs": [
+        "02B7A6",
+        "02B7B5",
+        "02B7D8",
+        "02B7DB",
+        "02B7FB"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied flag set to one.",
+      "refs": [
+        "02B7D0"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X.",
+      "refs": [
+        "02B7EE"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y.",
+      "refs": [
+        "02B7F3"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B with high-bit argument and descriptor group 2, 1 or 0.",
+      "refs": [
+        "02B7D5",
+        "02B7E1"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "No stage placement backlink.",
+      "refs": [
+        "02B7E9"
+      ]
+    },
+    {
+      "base": "Type 1 child via X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes OR the per-count mask.",
+      "refs": [
+        "02B805"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Shared population also used by ordinary Scramblers.",
+      "refs": [
+        "02B809",
+        "02B80F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02B798",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "02B797",
+      "meaning": "Read the complete material byte at the actor origin."
+    },
+    {
+      "at": "02B7A0",
+      "width": 3,
+      "target": "00D919",
+      "use": "02B79F",
+      "meaning": "On zero subtract the two acceleration bytes and integrate signed velocity once."
+    },
+    {
+      "at": "02B7BC",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "02B7BB",
+      "meaning": "The common impact routine itself calls $00:851E with command $23."
+    },
+    {
+      "at": "02B7C2",
+      "width": 3,
+      "target": "00851E",
+      "use": "02B7C1",
+      "meaning": "Issue a second $23 CPU request by tail call. Queue acceptance is outside this observation."
+    },
+    {
+      "at": "02B7C8",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02B7C7",
+      "meaning": "Scan for a zero word in the first two bytes of each small-object slot."
+    },
+    {
+      "at": "02B813",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "02B812",
+      "meaning": "Retire the current slot via the shared cleaner."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C3B1",
+      "use": "02B801",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Orientation masks applied to the saved parent attributes, indexed by post-decrement count 0 through 9."
+    }
+  ]
+}

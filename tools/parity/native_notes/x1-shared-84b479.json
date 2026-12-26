@@ -1,0 +1,484 @@
+{
+  "id": "x1-shared-84b479",
+  "game": "X1",
+  "title": "Thunder Slimer landing, alternating BG2 scroll buffers and the staged HDMA list",
+  "summary": "X1 USA v1.0, $84:B479 at headerless file offset $023479. The two open targets belong to a single auxiliary update. The first builds a constant word and a 96-word vertical scroll profile, returning with both widths still wide. The tail at $84:B514 (file $025514) writes count and indirect-address triples in low WRAM, then restores byte widths. The same amplitude is used twice, once in each buffer. This fills the gap between the landing trigger in x1-actor-03 and the live list copy in x1-shared-80c18d.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-03.md",
+    "docs/parity/native-code/x1/x1-shared-80c18d.md",
+    "XSharpShared/Engine/Enemies/X1/ThunderSlimerControl.cs",
+    "XSharp/Engine/Entities/Enemies/Minibosses/ThunderSlimer/ThunderSlimer.cs",
+    "tools/parity/test_x1_bank03.py"
+  ],
+  "blocks": [
+    {
+      "at": "84AEFA",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Auxiliary descriptor initialization. Thunder Slimer direct page and DBR $86.",
+      "notes": {
+        "84AEFA": "Save the bank across the block move.",
+        "84AF04": "Seven bytes to $00:0AA1. Start disabled. Indirect HDMA mode two targets BG2VOFS through $2110. The list address is $00:0AD2, data bank $7F."
+      }
+    },
+    {
+      "at": "84AFFE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "One arming path in x1-actor-03.",
+      "notes": {
+        "84B004": "Auxiliary offset two.",
+        "84B008": "Set bit seven without selecting a buffer."
+      }
+    },
+    {
+      "at": "84B26B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate arming path.",
+      "notes": {
+        "84B26D": "Floor bit.",
+        "84B273": "Arm offset two."
+      }
+    },
+    {
+      "at": "84AF1D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary call after the main behavior and companion updates.",
+      "notes": {
+        "84AF1D": "Dispatch with actor D and DBR $86.",
+        "84AF22": "Toggle buffer selection after the call, including idle visits."
+      }
+    },
+    {
+      "at": "84B43B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offset zero.",
+      "notes": {
+        "84B43B": "Idle."
+      }
+    },
+    {
+      "at": "84B43C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatcher.",
+      "notes": {
+        "84B43E": "Byte offset in program bank $84."
+      }
+    },
+    {
+      "at": "84B447",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two falls into offset four.",
+      "notes": {
+        "84B449": "Select continued update.",
+        "84B44D": "Initialize to minus one.",
+        "84B44F": "Increment descriptor enable.",
+        "84B454": "First decrement expires immediately.",
+        "84B458": "Request $45 with relative X.",
+        "84B45C": "Predecrement. The second visit for each index reuses the previous amplitude.",
+        "84B464": "Next byte, starting at zero.",
+        "84B468": "Test sign at the new index.",
+        "84B46F": "Entry 63 is $FF. Disable and skip both builders on uninterrupted visit 127."
+      }
+    },
+    {
+      "at": "84B473",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative amplitude or pending delay.",
+      "notes": {
+        "84B473": "Build the selected data buffer. RTS retains REP #$30."
+      }
+    },
+    {
+      "at": "84B476",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "The JMP encoding is width independent. Its caller listing in x1-actor-03 shows byte widths, but the callee at $B479 has just set both widths to 16.",
+      "notes": {
+        "84B476": "Continue at the three-byte immediate load, with the dispatcher's original return address."
+      }
+    },
+    {
+      "at": "84B479",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Word profile builder. Binary arithmetic wraps at 16 bits.",
+      "notes": {
+        "84B47D": "Discard adjacent scratch byte.",
+        "84B481": "Overlapping word at index 0..62.",
+        "84B484": "Amplitude n = low byte, range 0..6.",
+        "84B48D": "Word BIT places bit six of +$33 into V.",
+        "84B491": "Alternate base displacement, 97 words.",
+        "84B495": "Baseline q.",
+        "84B498": "Constant source at offset $C0.",
+        "84B49F": "Leading n copies of q."
+      }
+    },
+    {
+      "at": "84B4A7",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Negative steps.",
+      "notes": {
+        "84B4B1": "Start at q minus n.",
+        "84B4B4": "Each of n steps repeats seven times.",
+        "84B4C4": "One higher. Last emitted step is q minus one."
+      }
+    },
+    {
+      "at": "84B4C7",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Middle area.",
+      "notes": {
+        "84B4CE": "Two blocks of eight per unused amplitude step.",
+        "84B4DB": "Middle plateau of 16 times (6 minus n) baseline words."
+      }
+    },
+    {
+      "at": "84B4E6",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Positive steps.",
+      "notes": {
+        "84B4EE": "First positive step is q plus one.",
+        "84B4F6": "Seven copies per step through q plus n."
+      }
+    },
+    {
+      "at": "84B502",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Trailing edge.",
+      "notes": {
+        "84B50B": "Final n baseline words."
+      }
+    },
+    {
+      "at": "84B513",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Profile return.",
+      "notes": {
+        "84B513": "RTS with A=q, X=base+$C0, Y=$FFFF and N set. V is no longer a buffer selector."
+      }
+    },
+    {
+      "at": "84B514",
+      "count": 37,
+      "m": 16,
+      "x": 16,
+      "role": "Indirect list builder. Both widths are still 16.",
+      "notes": {
+        "84B517": "Repeat the V test.",
+        "84B51E": "Reuse amplitude scratch for buffer displacement.",
+        "84B52B": "Actor Y minus 48 minus camera Y.",
+        "84B530": "Negative result becomes zero. Still call the writer.",
+        "84B533": "One or two constant counts above.",
+        "84B536": "Repeat flag plus 96, advancing the data source each line.",
+        "84B543": "Overwrite the high byte of the count store with the first byte of the indirect address.",
+        "84B54F": "Actor Y plus 48.",
+        "84B55A": "Camera Y plus 224 minus that edge.",
+        "84B55D": "Only a negative result skips the lower constant area.",
+        "84B55F": "One or two constant counts below.",
+        "84B562": "Zero word at the next free byte. Old bytes beyond it are not cleared.",
+        "84B565": "RTS with byte widths. X is the zero-word displacement. A, Y and arithmetic flags are scratch. D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "84B568",
+      "count": 27,
+      "m": 16,
+      "x": 16,
+      "role": "Constant count writer, including a literal zero count.",
+      "notes": {
+        "84B568": "Unsigned comparison. Exactly 127 takes the split.",
+        "84B572": "Cap at 224.",
+        "84B579": "Save 0..97.",
+        "84B57D": "Prefix of 127.",
+        "84B587": "Constant word of this buffer.",
+        "84B58E": "Always emit the residual count. A zero count can end HDMA before later records in memory.",
+        "84B598": "Same word as the prefix.",
+        "84B59D": "Advance X to the following count. Preserve word widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "World Y. Both edges use the integer component.",
+      "refs": [
+        "84B524",
+        "84B549"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Auxiliary state offset 0, 2 or 4.",
+      "refs": [
+        "84B004",
+        "84B273",
+        "84B43C",
+        "84B449",
+        "84B46D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Countdown 1 on entry, then 2 after selecting a byte.",
+      "refs": [
+        "84B454",
+        "84B45C",
+        "84B462"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Byte index. Negative amplitude at index 63 ends the run.",
+      "refs": [
+        "84B464",
+        "84B466",
+        "84B47B"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Signed predecrement loop count.",
+      "refs": [
+        "84B4AA",
+        "84B4B4",
+        "84B4CF",
+        "84B4D4",
+        "84B4EF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit six selects displacement $00 or $C2. Word BIT reads this as bit 14.",
+      "refs": [
+        "84AF22",
+        "84B48D",
+        "84B517"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary amplitude, then buffer displacement.",
+      "refs": [
+        "84B487",
+        "84B4CB",
+        "84B51E",
+        "84B540",
+        "84B595"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "World Y of the lower edge.",
+      "refs": [
+        "84B54F",
+        "84B55A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 7,
+      "meaning": "Enable and HDMA descriptor.",
+      "refs": [
+        "84AF04",
+        "84B44F",
+        "84B46F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 14,
+      "meaning": "At most one constant area can split. Up to four triples and a zero word. The interrupt-side service publishes the staged list separately.",
+      "refs": [
+        "84B539",
+        "84B543",
+        "84B562",
+        "84B587",
+        "84B58E",
+        "84B598"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "84B52B",
+        "84B552"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E90",
+      "size": 2,
+      "meaning": "BG2 baseline word.",
+      "refs": [
+        "84B495",
+        "84B4B1",
+        "84B4D1",
+        "84B4EB",
+        "84B502"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D000 or $D0C2",
+      "size": 194,
+      "meaning": "96 advancing words and one constant word. The 16n outer entries plus 16(6-n) middle entries exactly fill the advancing area.",
+      "refs": [
+        "84B498",
+        "84B49F",
+        "84B4BB",
+        "84B4DB",
+        "84B4F6",
+        "84B50B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84B441",
+      "width": 2,
+      "bank": "84",
+      "target": "84B43B",
+      "use": "84B43E",
+      "meaning": "Offset $00. Idle."
+    },
+    {
+      "at": "84B443",
+      "width": 2,
+      "bank": "84",
+      "target": "84B447",
+      "use": "84B43E",
+      "meaning": "Offset $02. Arm and fall through."
+    },
+    {
+      "at": "84B445",
+      "width": 2,
+      "bank": "84",
+      "target": "84B45C",
+      "use": "84B43E",
+      "meaning": "Offset $04. Tick."
+    },
+    {
+      "at": "84AF1E",
+      "width": 2,
+      "bank": "84",
+      "target": "84B43C",
+      "use": "84AF1D",
+      "meaning": "Dispatch with actor D and DBR $86."
+    },
+    {
+      "at": "84B459",
+      "width": 3,
+      "target": "8088A2",
+      "use": "84B458",
+      "meaning": "Request $45 with relative X."
+    },
+    {
+      "at": "84B474",
+      "width": 2,
+      "bank": "84",
+      "target": "84B479",
+      "use": "84B473",
+      "meaning": "Build the selected data buffer. RTS retains REP #$30."
+    },
+    {
+      "at": "84B477",
+      "width": 2,
+      "bank": "84",
+      "target": "84B514",
+      "use": "84B476",
+      "meaning": "Continue at the three-byte immediate load, with the dispatcher's original return address."
+    },
+    {
+      "at": "84B534",
+      "width": 2,
+      "bank": "84",
+      "target": "84B568",
+      "use": "84B533",
+      "meaning": "One or two constant counts above."
+    },
+    {
+      "at": "84B560",
+      "width": 2,
+      "bank": "84",
+      "target": "84B568",
+      "use": "84B55F",
+      "meaning": "One or two constant counts below."
+    }
+  ],
+  "gaps": [
+    "Regression case. Update 127 times without interruption. The first two visits share amplitude zero on opposite buffers. The first peak appears on visits 13 and 14. At actor screen Y 175 the upper counts are 127 and zero, so the center triple is stored behind a zero. Screen Y 174 and 176 avoid that early terminator.",
+    "ThunderSlimerControl.StartFlatten uses 23 visits and Stretch starts at 114. Those main-action durations do not describe this independent 126-update buffer sequence. ThunderSlimer.cs animates and patches the room without a corresponding pair of BG2 scanline buffers at this boundary.",
+    "The probes check WRAM, descriptor installation and both return widths. Capture the real interrupt latch, the camera-relative Y range and any rearming or death interruption before drawing conclusions about visible deformation. X2 and X3 reuse is unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "86C4D5",
+      "use": "84AF04",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Descriptor source. DMAP $42, BBAD $10, table $00:0AD2, indirect bank $7F."
+    },
+    {
+      "at": "86C4F7",
+      "use": "84B468",
+      "count": 64,
+      "stride": 1,
+      "meaning": "63 amplitudes and one stop byte. Peaks decrease from six to one."
+    },
+    {
+      "at": "86C4F7",
+      "use": "84B481",
+      "count": 63,
+      "stride": 1,
+      "meaning": "Overlapping word reads include the terminator as the unused high byte on the last valid index."
+    }
+  ]
+}

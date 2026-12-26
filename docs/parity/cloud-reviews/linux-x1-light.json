@@ -1,0 +1,8018 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "emulator": "BizHawk 2.11 Linux",
+  "core": "BSNESv115+",
+  "emuHawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+  "bsnesWbxZstSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+  "warnings": {
+    "water-route": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-route": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-bg12obj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-bg123": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-obj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-empty": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "water-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-bg123": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-obj": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-empty": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-bg1": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-bg2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-bg3": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "hot-beam": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  },
+  "routes": {
+    "water-route": "776A090FA31D8258C50A638ED1718E256C7287B191E6E036FA01B2FABDFE45C6",
+    "hot-route": "0B9124C477F7EFEC67BB46EF40CF224D1FACDA2945A1CE07774A5BAB5B51A5B9"
+  },
+  "water": {
+    "samples": 46,
+    "frameTableSha256": "C52B29D9B4640595950934D80E826921E950626F328C889A8BB3E317AFE27890",
+    "rgbaSequences": {
+      "normal": "18B4A2B272A78669A7FDF2A1C93101586CA984986183AFCA5D44FB1E82FAF1CD",
+      "bg12obj": "86DD930205F2F30E71C26571B6222946C8B5AF6360115689FD44575A3205F752",
+      "bg123": "6226A28A76D3E53DEC7F07AA699D2166B7248B26B256E9746A6F508E78F001B4",
+      "obj": "F773A2E86E16790E4B24CEAB6C76160E62283D8A604245ABC81D6E1F045820B2",
+      "empty": "1D577886A54EDB91833EEE704B0BC06B2029AF6076163916A8F905366E45140D",
+      "bg1": "8F3BFAAB47AE10D15DADCC36A23B8C7CF807C770E9B8854BCFA5C2CB5172A0EC",
+      "bg2": "AEE142E781CC41A800DA87E4DBD1B08D0304B6787218F6CF95ABF737CA580C3F"
+    },
+    "points": [
+      {
+        "frame": 1075,
+        "x": 10,
+        "y": 87,
+        "slot": 0,
+        "tile": 134,
+        "attr": 52,
+        "index": 161,
+        "source": 32767,
+        "player": {
+          "x": 144,
+          "y": 256,
+          "action": 0,
+          "step": 0,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 32767,
+        "withoutObj": 25094,
+        "empty": 10240
+      },
+      {
+        "frame": 1199,
+        "x": 126,
+        "y": 128,
+        "slot": 18,
+        "tile": 5,
+        "attr": 114,
+        "index": 152,
+        "source": 30976,
+        "player": {
+          "x": 144,
+          "y": 415,
+          "action": 34,
+          "step": 2,
+          "imageByte": 60,
+          "marker": 128,
+          "group": 0
+        },
+        "final": 25890,
+        "withoutObj": 22949,
+        "empty": 10240
+      },
+      {
+        "frame": 1209,
+        "x": 128,
+        "y": 153,
+        "slot": 22,
+        "tile": 232,
+        "attr": 229,
+        "index": 161,
+        "source": 32767,
+        "player": {
+          "x": 144,
+          "y": 415,
+          "action": 0,
+          "step": 2,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 27314,
+        "withoutObj": 21861,
+        "empty": 10240
+      }
+    ],
+    "observations": [
+      {
+        "frame": 1012,
+        "firstRow": null,
+        "brightness": 128,
+        "scroll": 0,
+        "wram": 16683,
+        "cgram": 16683,
+        "descriptor": 0
+      },
+      {
+        "frame": 1013,
+        "firstRow": null,
+        "brightness": 2,
+        "scroll": 0,
+        "wram": 16683,
+        "cgram": 16683,
+        "descriptor": 0
+      },
+      {
+        "frame": 1014,
+        "firstRow": null,
+        "brightness": 2,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 16683,
+        "descriptor": 0
+      },
+      {
+        "frame": 1015,
+        "firstRow": 128,
+        "brightness": 3,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194
+      },
+      {
+        "frame": 1016,
+        "firstRow": 128,
+        "brightness": 3,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194
+      },
+      {
+        "frame": 1075,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1076,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1077,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1078,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1169,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1170,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1171,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1183,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1184,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1185,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1186,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1187,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1188,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1189,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1190,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1191,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1192,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1193,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1194,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1195,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1196,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1197,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 0
+      },
+      {
+        "frame": 1198,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 4
+      },
+      {
+        "frame": 1199,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 64
+      },
+      {
+        "frame": 1200,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 146
+      },
+      {
+        "frame": 1201,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 323
+      },
+      {
+        "frame": 1202,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 323
+      },
+      {
+        "frame": 1203,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 427
+      },
+      {
+        "frame": 1204,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 406
+      },
+      {
+        "frame": 1205,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 377
+      },
+      {
+        "frame": 1206,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 351
+      },
+      {
+        "frame": 1207,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 406
+      },
+      {
+        "frame": 1208,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 409
+      },
+      {
+        "frame": 1209,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 408
+      },
+      {
+        "frame": 1210,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 392
+      },
+      {
+        "frame": 1211,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 393
+      },
+      {
+        "frame": 1212,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2031,
+        "halved": 22545,
+        "distinctObj": 395
+      },
+      {
+        "frame": 1213,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 342
+      },
+      {
+        "frame": 1220,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 321
+      },
+      {
+        "frame": 1221,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 321
+      },
+      {
+        "frame": 1222,
+        "firstRow": 128,
+        "brightness": 15,
+        "scroll": 111,
+        "wram": 21861,
+        "cgram": 21861,
+        "descriptor": 8194,
+        "full": 2048,
+        "halved": 22528,
+        "distinctObj": 320
+      }
+    ]
+  },
+  "hot": {
+    "samples": 66,
+    "frameTableSha256": "86D75F43E7BE1FEB6EC14FC6AD7171D8E9E39470951CBED5A67BB922E681212C",
+    "rgbaSequences": {
+      "normal": "56C406F13575ADC106AE669E3C1A95D388D395B3B393D377F8E64E9355C03CC5",
+      "bg123": "952E09B6E1433263521F37A0A9D8556B01F0746275873A6ACAB6042A55DEA7B0",
+      "obj": "F273F27A9A03D8EBCEF5E24672CC4BD7E38BE0F58BF533A78D0CDF7E3945C35E",
+      "empty": "0612773A04BA7C4E0B4FFACC427CADB97123B8AC317DE20D2447B1EE256FB1A9",
+      "bg1": "8E80F551D434375024554A6751333852DA6979B70DAB5B947C0BBD7D4A7FC342",
+      "bg2": "054817DAAB48B1F948F7F04BBCF6D9709E87842083BBEE36B7813ED5CE1F7076",
+      "bg3": "0612773A04BA7C4E0B4FFACC427CADB97123B8AC317DE20D2447B1EE256FB1A9",
+      "beam": "56C406F13575ADC106AE669E3C1A95D388D395B3B393D377F8E64E9355C03CC5"
+    },
+    "points": [
+      {
+        "frame": 2694,
+        "x": 234,
+        "y": 26,
+        "slot": 26,
+        "tile": 27,
+        "attr": 41,
+        "index": 207,
+        "source": 4262,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 4262,
+        "withoutObj": 0,
+        "empty": 0,
+        "edges": [
+          235,
+          255
+        ]
+      },
+      {
+        "frame": 2694,
+        "x": 234,
+        "y": 27,
+        "slot": 26,
+        "tile": 27,
+        "attr": 41,
+        "index": 207,
+        "source": 4262,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 4262,
+        "withoutObj": 12585,
+        "empty": 3136,
+        "edges": [
+          234,
+          255
+        ]
+      },
+      {
+        "frame": 2718,
+        "x": 107,
+        "y": 63,
+        "slot": 36,
+        "tile": 10,
+        "attr": 169,
+        "index": 204,
+        "source": 29564,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 29564,
+        "withoutObj": 14666,
+        "empty": 3136,
+        "edges": [
+          107,
+          255
+        ]
+      },
+      {
+        "frame": 2718,
+        "x": 107,
+        "y": 64,
+        "slot": 36,
+        "tile": 10,
+        "attr": 169,
+        "index": 204,
+        "source": 29564,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 0,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 29564,
+        "withoutObj": 0,
+        "empty": 0,
+        "edges": [
+          108,
+          255
+        ]
+      },
+      {
+        "frame": 2731,
+        "x": 21,
+        "y": 48,
+        "slot": 3,
+        "tile": 131,
+        "attr": 52,
+        "index": 161,
+        "source": 32767,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 30,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 32767,
+        "withoutObj": 31641,
+        "empty": 3136,
+        "edges": [
+          21,
+          255
+        ]
+      },
+      {
+        "frame": 2731,
+        "x": 21,
+        "y": 49,
+        "slot": 3,
+        "tile": 131,
+        "attr": 52,
+        "index": 161,
+        "source": 32767,
+        "player": {
+          "x": 1376,
+          "y": 655,
+          "action": 0,
+          "step": 2,
+          "imageByte": 30,
+          "marker": 0,
+          "group": 0
+        },
+        "final": 32767,
+        "withoutObj": 0,
+        "empty": 0,
+        "edges": [
+          22,
+          255
+        ]
+      }
+    ],
+    "observations": [
+      {
+        "frame": 2595,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1120,
+            527
+          ],
+          [
+            560,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2179,
+          34361,
+          20804
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1321,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2596,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1121,
+            527
+          ],
+          [
+            560,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2173,
+          34380,
+          20791
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1145,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2597,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1123,
+            527
+          ],
+          [
+            561,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2162,
+          34419,
+          20763
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1125,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2598,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1124,
+            527
+          ],
+          [
+            562,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2156,
+          34447,
+          20741
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1182,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2599,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1126,
+            527
+          ],
+          [
+            563,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2143,
+          34504,
+          20697
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1182,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2600,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1127,
+            527
+          ],
+          [
+            563,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2135,
+          34539,
+          20670
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1248,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2601,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 0,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1129,
+            527
+          ],
+          [
+            564,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2128,
+          34591,
+          20625
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1235,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2602,
+        "actor": null,
+        "visibleLevel": 0,
+        "nextLevel": 1,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1130,
+            527
+          ],
+          [
+            565,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2122,
+          34609,
+          20613
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1236,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2603,
+        "actor": null,
+        "visibleLevel": 1,
+        "nextLevel": 1,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1132,
+            527
+          ],
+          [
+            566,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2113,
+          34655,
+          20576
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1252,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2644,
+        "actor": null,
+        "visibleLevel": 21,
+        "nextLevel": 21,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1190,
+            527
+          ],
+          [
+            595,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2136,
+          34881,
+          20327
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1255,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2645,
+        "actor": null,
+        "visibleLevel": 21,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1192,
+            527
+          ],
+          [
+            596,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2125,
+          34869,
+          20350
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1255,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2646,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1193,
+            527
+          ],
+          [
+            596,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2133,
+          34855,
+          20356
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1234,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2647,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1195,
+            527
+          ],
+          [
+            597,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2148,
+          34836,
+          20360
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1234,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2648,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1196,
+            527
+          ],
+          [
+            598,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2147,
+          34836,
+          20361
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1234,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2649,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1198,
+            527
+          ],
+          [
+            599,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2152,
+          34846,
+          20346
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1104,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2650,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1199,
+            527
+          ],
+          [
+            599,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2161,
+          34851,
+          20332
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1104,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2651,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1201,
+            527
+          ],
+          [
+            600,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2169,
+          34859,
+          20316
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1133,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2679,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1242,
+            527
+          ],
+          [
+            621,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2021,
+          33529,
+          21794
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1229,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2680,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1243,
+            527
+          ],
+          [
+            621,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2009,
+          33479,
+          21856
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1229,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2681,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1245,
+            527
+          ],
+          [
+            622,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2006,
+          33381,
+          21957
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1229,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2682,
+        "actor": {
+          "x": 278,
+          "y": 41,
+          "step": 0,
+          "imageByte": 130,
+          "marker": 0,
+          "group": 124,
+          "bufferBit": 0,
+          "owns": 0
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1246,
+            527
+          ],
+          [
+            623,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2004,
+          33333,
+          22007
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1232,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2683,
+        "actor": {
+          "x": 278,
+          "y": 41,
+          "step": 0,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1232,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2684,
+        "actor": {
+          "x": 272,
+          "y": 41,
+          "step": 0,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1232,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2685,
+        "actor": {
+          "x": 266,
+          "y": 41,
+          "step": 0,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1240,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2686,
+        "actor": {
+          "x": 260,
+          "y": 41,
+          "step": 0,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1240,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2687,
+        "actor": {
+          "x": 254,
+          "y": 41,
+          "step": 0,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1294,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2688,
+        "actor": {
+          "x": 248,
+          "y": 41,
+          "step": 0,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1406,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2689,
+        "actor": {
+          "x": 242,
+          "y": 41,
+          "step": 0,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1504,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2690,
+        "actor": {
+          "x": 236,
+          "y": 41,
+          "step": 0,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1604,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2691,
+        "actor": {
+          "x": 230,
+          "y": 41,
+          "step": 0,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1796,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2692,
+        "actor": {
+          "x": 224,
+          "y": 41,
+          "step": 0,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 2008,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2693,
+        "actor": {
+          "x": 218,
+          "y": 41,
+          "step": 2,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 2218,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2694,
+        "actor": {
+          "x": 212,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1070,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          27,
+          0,
+          1043
+        ],
+        "objOverProtected": 585,
+        "objOverRemainder": 1663,
+        "line56": [
+          234,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            242,
+            255
+          ],
+          [
+            19,
+            19,
+            241,
+            255
+          ],
+          [
+            20,
+            20,
+            240,
+            255
+          ],
+          [
+            21,
+            21,
+            239,
+            255
+          ],
+          [
+            22,
+            22,
+            238,
+            255
+          ],
+          [
+            23,
+            23,
+            237,
+            255
+          ],
+          [
+            24,
+            24,
+            236,
+            255
+          ],
+          [
+            25,
+            26,
+            235,
+            255
+          ],
+          [
+            27,
+            28,
+            234,
+            255
+          ],
+          [
+            29,
+            31,
+            233,
+            255
+          ],
+          [
+            32,
+            35,
+            232,
+            255
+          ],
+          [
+            36,
+            39,
+            231,
+            255
+          ],
+          [
+            40,
+            44,
+            230,
+            255
+          ],
+          [
+            45,
+            48,
+            231,
+            255
+          ],
+          [
+            49,
+            52,
+            232,
+            255
+          ],
+          [
+            53,
+            55,
+            233,
+            255
+          ],
+          [
+            56,
+            57,
+            234,
+            255
+          ],
+          [
+            58,
+            59,
+            235,
+            255
+          ],
+          [
+            60,
+            60,
+            236,
+            255
+          ],
+          [
+            61,
+            61,
+            237,
+            255
+          ],
+          [
+            62,
+            62,
+            238,
+            255
+          ],
+          [
+            63,
+            63,
+            239,
+            255
+          ],
+          [
+            64,
+            64,
+            240,
+            255
+          ],
+          [
+            65,
+            65,
+            241,
+            255
+          ],
+          [
+            66,
+            66,
+            242,
+            255
+          ]
+        ],
+        "nextLine56": [
+          234,
+          255
+        ]
+      },
+      {
+        "frame": 2695,
+        "actor": {
+          "x": 206,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1070,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          27,
+          0,
+          1043
+        ],
+        "objOverProtected": 312,
+        "objOverRemainder": 1938,
+        "line56": [
+          234,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            242,
+            255
+          ],
+          [
+            19,
+            19,
+            241,
+            255
+          ],
+          [
+            20,
+            20,
+            240,
+            255
+          ],
+          [
+            21,
+            21,
+            239,
+            255
+          ],
+          [
+            22,
+            22,
+            238,
+            255
+          ],
+          [
+            23,
+            23,
+            237,
+            255
+          ],
+          [
+            24,
+            24,
+            236,
+            255
+          ],
+          [
+            25,
+            26,
+            235,
+            255
+          ],
+          [
+            27,
+            28,
+            234,
+            255
+          ],
+          [
+            29,
+            31,
+            233,
+            255
+          ],
+          [
+            32,
+            35,
+            232,
+            255
+          ],
+          [
+            36,
+            39,
+            231,
+            255
+          ],
+          [
+            40,
+            44,
+            230,
+            255
+          ],
+          [
+            45,
+            48,
+            231,
+            255
+          ],
+          [
+            49,
+            52,
+            232,
+            255
+          ],
+          [
+            53,
+            55,
+            233,
+            255
+          ],
+          [
+            56,
+            57,
+            234,
+            255
+          ],
+          [
+            58,
+            59,
+            235,
+            255
+          ],
+          [
+            60,
+            60,
+            236,
+            255
+          ],
+          [
+            61,
+            61,
+            237,
+            255
+          ],
+          [
+            62,
+            62,
+            238,
+            255
+          ],
+          [
+            63,
+            63,
+            239,
+            255
+          ],
+          [
+            64,
+            64,
+            240,
+            255
+          ],
+          [
+            65,
+            65,
+            241,
+            255
+          ],
+          [
+            66,
+            66,
+            242,
+            255
+          ]
+        ],
+        "nextLine56": [
+          234,
+          255
+        ]
+      },
+      {
+        "frame": 2696,
+        "actor": {
+          "x": 200,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1070,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          27,
+          0,
+          1043
+        ],
+        "objOverProtected": 92,
+        "objOverRemainder": 2182,
+        "line56": [
+          234,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            242,
+            255
+          ],
+          [
+            19,
+            19,
+            241,
+            255
+          ],
+          [
+            20,
+            20,
+            240,
+            255
+          ],
+          [
+            21,
+            21,
+            239,
+            255
+          ],
+          [
+            22,
+            22,
+            238,
+            255
+          ],
+          [
+            23,
+            23,
+            237,
+            255
+          ],
+          [
+            24,
+            24,
+            236,
+            255
+          ],
+          [
+            25,
+            26,
+            235,
+            255
+          ],
+          [
+            27,
+            28,
+            234,
+            255
+          ],
+          [
+            29,
+            31,
+            233,
+            255
+          ],
+          [
+            32,
+            35,
+            232,
+            255
+          ],
+          [
+            36,
+            39,
+            231,
+            255
+          ],
+          [
+            40,
+            44,
+            230,
+            255
+          ],
+          [
+            45,
+            48,
+            231,
+            255
+          ],
+          [
+            49,
+            52,
+            232,
+            255
+          ],
+          [
+            53,
+            55,
+            233,
+            255
+          ],
+          [
+            56,
+            57,
+            234,
+            255
+          ],
+          [
+            58,
+            59,
+            235,
+            255
+          ],
+          [
+            60,
+            60,
+            236,
+            255
+          ],
+          [
+            61,
+            61,
+            237,
+            255
+          ],
+          [
+            62,
+            62,
+            238,
+            255
+          ],
+          [
+            63,
+            63,
+            239,
+            255
+          ],
+          [
+            64,
+            64,
+            240,
+            255
+          ],
+          [
+            65,
+            65,
+            241,
+            255
+          ],
+          [
+            66,
+            66,
+            242,
+            255
+          ]
+        ],
+        "nextLine56": [
+          228,
+          255
+        ]
+      },
+      {
+        "frame": 2697,
+        "actor": {
+          "x": 194,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1364,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          39,
+          0,
+          1325
+        ],
+        "objOverProtected": 80,
+        "objOverRemainder": 2182,
+        "line56": [
+          228,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            236,
+            255
+          ],
+          [
+            19,
+            19,
+            235,
+            255
+          ],
+          [
+            20,
+            20,
+            234,
+            255
+          ],
+          [
+            21,
+            21,
+            233,
+            255
+          ],
+          [
+            22,
+            22,
+            232,
+            255
+          ],
+          [
+            23,
+            23,
+            231,
+            255
+          ],
+          [
+            24,
+            24,
+            230,
+            255
+          ],
+          [
+            25,
+            26,
+            229,
+            255
+          ],
+          [
+            27,
+            28,
+            228,
+            255
+          ],
+          [
+            29,
+            31,
+            227,
+            255
+          ],
+          [
+            32,
+            35,
+            226,
+            255
+          ],
+          [
+            36,
+            39,
+            225,
+            255
+          ],
+          [
+            40,
+            44,
+            224,
+            255
+          ],
+          [
+            45,
+            48,
+            225,
+            255
+          ],
+          [
+            49,
+            52,
+            226,
+            255
+          ],
+          [
+            53,
+            55,
+            227,
+            255
+          ],
+          [
+            56,
+            57,
+            228,
+            255
+          ],
+          [
+            58,
+            59,
+            229,
+            255
+          ],
+          [
+            60,
+            60,
+            230,
+            255
+          ],
+          [
+            61,
+            61,
+            231,
+            255
+          ],
+          [
+            62,
+            62,
+            232,
+            255
+          ],
+          [
+            63,
+            63,
+            233,
+            255
+          ],
+          [
+            64,
+            64,
+            234,
+            255
+          ],
+          [
+            65,
+            65,
+            235,
+            255
+          ],
+          [
+            66,
+            66,
+            236,
+            255
+          ]
+        ],
+        "nextLine56": [
+          222,
+          255
+        ]
+      },
+      {
+        "frame": 2698,
+        "actor": {
+          "x": 188,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1658,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          45,
+          81,
+          1532
+        ],
+        "objOverProtected": 92,
+        "objOverRemainder": 2182,
+        "line56": [
+          222,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            230,
+            255
+          ],
+          [
+            19,
+            19,
+            229,
+            255
+          ],
+          [
+            20,
+            20,
+            228,
+            255
+          ],
+          [
+            21,
+            21,
+            227,
+            255
+          ],
+          [
+            22,
+            22,
+            226,
+            255
+          ],
+          [
+            23,
+            23,
+            225,
+            255
+          ],
+          [
+            24,
+            24,
+            224,
+            255
+          ],
+          [
+            25,
+            26,
+            223,
+            255
+          ],
+          [
+            27,
+            28,
+            222,
+            255
+          ],
+          [
+            29,
+            31,
+            221,
+            255
+          ],
+          [
+            32,
+            35,
+            220,
+            255
+          ],
+          [
+            36,
+            39,
+            219,
+            255
+          ],
+          [
+            40,
+            44,
+            218,
+            255
+          ],
+          [
+            45,
+            48,
+            219,
+            255
+          ],
+          [
+            49,
+            52,
+            220,
+            255
+          ],
+          [
+            53,
+            55,
+            221,
+            255
+          ],
+          [
+            56,
+            57,
+            222,
+            255
+          ],
+          [
+            58,
+            59,
+            223,
+            255
+          ],
+          [
+            60,
+            60,
+            224,
+            255
+          ],
+          [
+            61,
+            61,
+            225,
+            255
+          ],
+          [
+            62,
+            62,
+            226,
+            255
+          ],
+          [
+            63,
+            63,
+            227,
+            255
+          ],
+          [
+            64,
+            64,
+            228,
+            255
+          ],
+          [
+            65,
+            65,
+            229,
+            255
+          ],
+          [
+            66,
+            66,
+            230,
+            255
+          ]
+        ],
+        "nextLine56": [
+          216,
+          255
+        ]
+      },
+      {
+        "frame": 2699,
+        "actor": {
+          "x": 182,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 1952,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          60,
+          222,
+          1670
+        ],
+        "objOverProtected": 161,
+        "objOverRemainder": 2150,
+        "line56": [
+          216,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            224,
+            255
+          ],
+          [
+            19,
+            19,
+            223,
+            255
+          ],
+          [
+            20,
+            20,
+            222,
+            255
+          ],
+          [
+            21,
+            21,
+            221,
+            255
+          ],
+          [
+            22,
+            22,
+            220,
+            255
+          ],
+          [
+            23,
+            23,
+            219,
+            255
+          ],
+          [
+            24,
+            24,
+            218,
+            255
+          ],
+          [
+            25,
+            26,
+            217,
+            255
+          ],
+          [
+            27,
+            28,
+            216,
+            255
+          ],
+          [
+            29,
+            31,
+            215,
+            255
+          ],
+          [
+            32,
+            35,
+            214,
+            255
+          ],
+          [
+            36,
+            39,
+            213,
+            255
+          ],
+          [
+            40,
+            44,
+            212,
+            255
+          ],
+          [
+            45,
+            48,
+            213,
+            255
+          ],
+          [
+            49,
+            52,
+            214,
+            255
+          ],
+          [
+            53,
+            55,
+            215,
+            255
+          ],
+          [
+            56,
+            57,
+            216,
+            255
+          ],
+          [
+            58,
+            59,
+            217,
+            255
+          ],
+          [
+            60,
+            60,
+            218,
+            255
+          ],
+          [
+            61,
+            61,
+            219,
+            255
+          ],
+          [
+            62,
+            62,
+            220,
+            255
+          ],
+          [
+            63,
+            63,
+            221,
+            255
+          ],
+          [
+            64,
+            64,
+            222,
+            255
+          ],
+          [
+            65,
+            65,
+            223,
+            255
+          ],
+          [
+            66,
+            66,
+            224,
+            255
+          ]
+        ],
+        "nextLine56": [
+          210,
+          255
+        ]
+      },
+      {
+        "frame": 2700,
+        "actor": {
+          "x": 176,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 2246,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          60,
+          384,
+          1802
+        ],
+        "objOverProtected": 159,
+        "objOverRemainder": 2150,
+        "line56": [
+          210,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            218,
+            255
+          ],
+          [
+            19,
+            19,
+            217,
+            255
+          ],
+          [
+            20,
+            20,
+            216,
+            255
+          ],
+          [
+            21,
+            21,
+            215,
+            255
+          ],
+          [
+            22,
+            22,
+            214,
+            255
+          ],
+          [
+            23,
+            23,
+            213,
+            255
+          ],
+          [
+            24,
+            24,
+            212,
+            255
+          ],
+          [
+            25,
+            26,
+            211,
+            255
+          ],
+          [
+            27,
+            28,
+            210,
+            255
+          ],
+          [
+            29,
+            31,
+            209,
+            255
+          ],
+          [
+            32,
+            35,
+            208,
+            255
+          ],
+          [
+            36,
+            39,
+            207,
+            255
+          ],
+          [
+            40,
+            44,
+            206,
+            255
+          ],
+          [
+            45,
+            48,
+            207,
+            255
+          ],
+          [
+            49,
+            52,
+            208,
+            255
+          ],
+          [
+            53,
+            55,
+            209,
+            255
+          ],
+          [
+            56,
+            57,
+            210,
+            255
+          ],
+          [
+            58,
+            59,
+            211,
+            255
+          ],
+          [
+            60,
+            60,
+            212,
+            255
+          ],
+          [
+            61,
+            61,
+            213,
+            255
+          ],
+          [
+            62,
+            62,
+            214,
+            255
+          ],
+          [
+            63,
+            63,
+            215,
+            255
+          ],
+          [
+            64,
+            64,
+            216,
+            255
+          ],
+          [
+            65,
+            65,
+            217,
+            255
+          ],
+          [
+            66,
+            66,
+            218,
+            255
+          ]
+        ],
+        "nextLine56": [
+          204,
+          255
+        ]
+      },
+      {
+        "frame": 2701,
+        "actor": {
+          "x": 170,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 2540,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          60,
+          546,
+          1934
+        ],
+        "objOverProtected": 161,
+        "objOverRemainder": 2150,
+        "line56": [
+          204,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            212,
+            255
+          ],
+          [
+            19,
+            19,
+            211,
+            255
+          ],
+          [
+            20,
+            20,
+            210,
+            255
+          ],
+          [
+            21,
+            21,
+            209,
+            255
+          ],
+          [
+            22,
+            22,
+            208,
+            255
+          ],
+          [
+            23,
+            23,
+            207,
+            255
+          ],
+          [
+            24,
+            24,
+            206,
+            255
+          ],
+          [
+            25,
+            26,
+            205,
+            255
+          ],
+          [
+            27,
+            28,
+            204,
+            255
+          ],
+          [
+            29,
+            31,
+            203,
+            255
+          ],
+          [
+            32,
+            35,
+            202,
+            255
+          ],
+          [
+            36,
+            39,
+            201,
+            255
+          ],
+          [
+            40,
+            44,
+            200,
+            255
+          ],
+          [
+            45,
+            48,
+            201,
+            255
+          ],
+          [
+            49,
+            52,
+            202,
+            255
+          ],
+          [
+            53,
+            55,
+            203,
+            255
+          ],
+          [
+            56,
+            57,
+            204,
+            255
+          ],
+          [
+            58,
+            59,
+            205,
+            255
+          ],
+          [
+            60,
+            60,
+            206,
+            255
+          ],
+          [
+            61,
+            61,
+            207,
+            255
+          ],
+          [
+            62,
+            62,
+            208,
+            255
+          ],
+          [
+            63,
+            63,
+            209,
+            255
+          ],
+          [
+            64,
+            64,
+            210,
+            255
+          ],
+          [
+            65,
+            65,
+            211,
+            255
+          ],
+          [
+            66,
+            66,
+            212,
+            255
+          ]
+        ],
+        "nextLine56": [
+          198,
+          255
+        ]
+      },
+      {
+        "frame": 2702,
+        "actor": {
+          "x": 164,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 2834,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          60,
+          708,
+          2066
+        ],
+        "objOverProtected": 70,
+        "objOverRemainder": 2206,
+        "line56": [
+          198,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            206,
+            255
+          ],
+          [
+            19,
+            19,
+            205,
+            255
+          ],
+          [
+            20,
+            20,
+            204,
+            255
+          ],
+          [
+            21,
+            21,
+            203,
+            255
+          ],
+          [
+            22,
+            22,
+            202,
+            255
+          ],
+          [
+            23,
+            23,
+            201,
+            255
+          ],
+          [
+            24,
+            24,
+            200,
+            255
+          ],
+          [
+            25,
+            26,
+            199,
+            255
+          ],
+          [
+            27,
+            28,
+            198,
+            255
+          ],
+          [
+            29,
+            31,
+            197,
+            255
+          ],
+          [
+            32,
+            35,
+            196,
+            255
+          ],
+          [
+            36,
+            39,
+            195,
+            255
+          ],
+          [
+            40,
+            44,
+            194,
+            255
+          ],
+          [
+            45,
+            48,
+            195,
+            255
+          ],
+          [
+            49,
+            52,
+            196,
+            255
+          ],
+          [
+            53,
+            55,
+            197,
+            255
+          ],
+          [
+            56,
+            57,
+            198,
+            255
+          ],
+          [
+            58,
+            59,
+            199,
+            255
+          ],
+          [
+            60,
+            60,
+            200,
+            255
+          ],
+          [
+            61,
+            61,
+            201,
+            255
+          ],
+          [
+            62,
+            62,
+            202,
+            255
+          ],
+          [
+            63,
+            63,
+            203,
+            255
+          ],
+          [
+            64,
+            64,
+            204,
+            255
+          ],
+          [
+            65,
+            65,
+            205,
+            255
+          ],
+          [
+            66,
+            66,
+            206,
+            255
+          ]
+        ],
+        "nextLine56": [
+          192,
+          255
+        ]
+      },
+      {
+        "frame": 2712,
+        "actor": {
+          "x": 104,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 5774,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          147,
+          1456,
+          4171
+        ],
+        "objOverProtected": 72,
+        "objOverRemainder": 2212,
+        "line56": [
+          138,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            146,
+            255
+          ],
+          [
+            19,
+            19,
+            145,
+            255
+          ],
+          [
+            20,
+            20,
+            144,
+            255
+          ],
+          [
+            21,
+            21,
+            143,
+            255
+          ],
+          [
+            22,
+            22,
+            142,
+            255
+          ],
+          [
+            23,
+            23,
+            141,
+            255
+          ],
+          [
+            24,
+            24,
+            140,
+            255
+          ],
+          [
+            25,
+            26,
+            139,
+            255
+          ],
+          [
+            27,
+            28,
+            138,
+            255
+          ],
+          [
+            29,
+            31,
+            137,
+            255
+          ],
+          [
+            32,
+            35,
+            136,
+            255
+          ],
+          [
+            36,
+            39,
+            135,
+            255
+          ],
+          [
+            40,
+            44,
+            134,
+            255
+          ],
+          [
+            45,
+            48,
+            135,
+            255
+          ],
+          [
+            49,
+            52,
+            136,
+            255
+          ],
+          [
+            53,
+            55,
+            137,
+            255
+          ],
+          [
+            56,
+            57,
+            138,
+            255
+          ],
+          [
+            58,
+            59,
+            139,
+            255
+          ],
+          [
+            60,
+            60,
+            140,
+            255
+          ],
+          [
+            61,
+            61,
+            141,
+            255
+          ],
+          [
+            62,
+            62,
+            142,
+            255
+          ],
+          [
+            63,
+            63,
+            143,
+            255
+          ],
+          [
+            64,
+            64,
+            144,
+            255
+          ],
+          [
+            65,
+            65,
+            145,
+            255
+          ],
+          [
+            66,
+            66,
+            146,
+            255
+          ]
+        ],
+        "nextLine56": [
+          132,
+          255
+        ]
+      },
+      {
+        "frame": 2713,
+        "actor": {
+          "x": 98,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 6068,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          159,
+          1456,
+          4453
+        ],
+        "objOverProtected": 72,
+        "objOverRemainder": 2212,
+        "line56": [
+          132,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            140,
+            255
+          ],
+          [
+            19,
+            19,
+            139,
+            255
+          ],
+          [
+            20,
+            20,
+            138,
+            255
+          ],
+          [
+            21,
+            21,
+            137,
+            255
+          ],
+          [
+            22,
+            22,
+            136,
+            255
+          ],
+          [
+            23,
+            23,
+            135,
+            255
+          ],
+          [
+            24,
+            24,
+            134,
+            255
+          ],
+          [
+            25,
+            26,
+            133,
+            255
+          ],
+          [
+            27,
+            28,
+            132,
+            255
+          ],
+          [
+            29,
+            31,
+            131,
+            255
+          ],
+          [
+            32,
+            35,
+            130,
+            255
+          ],
+          [
+            36,
+            39,
+            129,
+            255
+          ],
+          [
+            40,
+            44,
+            128,
+            255
+          ],
+          [
+            45,
+            48,
+            129,
+            255
+          ],
+          [
+            49,
+            52,
+            130,
+            255
+          ],
+          [
+            53,
+            55,
+            131,
+            255
+          ],
+          [
+            56,
+            57,
+            132,
+            255
+          ],
+          [
+            58,
+            59,
+            133,
+            255
+          ],
+          [
+            60,
+            60,
+            134,
+            255
+          ],
+          [
+            61,
+            61,
+            135,
+            255
+          ],
+          [
+            62,
+            62,
+            136,
+            255
+          ],
+          [
+            63,
+            63,
+            137,
+            255
+          ],
+          [
+            64,
+            64,
+            138,
+            255
+          ],
+          [
+            65,
+            65,
+            139,
+            255
+          ],
+          [
+            66,
+            66,
+            140,
+            255
+          ]
+        ],
+        "nextLine56": [
+          126,
+          255
+        ]
+      },
+      {
+        "frame": 2714,
+        "actor": {
+          "x": 92,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 6362,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          165,
+          1456,
+          4741
+        ],
+        "objOverProtected": 122,
+        "objOverRemainder": 2182,
+        "line56": [
+          126,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            134,
+            255
+          ],
+          [
+            19,
+            19,
+            133,
+            255
+          ],
+          [
+            20,
+            20,
+            132,
+            255
+          ],
+          [
+            21,
+            21,
+            131,
+            255
+          ],
+          [
+            22,
+            22,
+            130,
+            255
+          ],
+          [
+            23,
+            23,
+            129,
+            255
+          ],
+          [
+            24,
+            24,
+            128,
+            255
+          ],
+          [
+            25,
+            26,
+            127,
+            255
+          ],
+          [
+            27,
+            28,
+            126,
+            255
+          ],
+          [
+            29,
+            31,
+            125,
+            255
+          ],
+          [
+            32,
+            35,
+            124,
+            255
+          ],
+          [
+            36,
+            39,
+            123,
+            255
+          ],
+          [
+            40,
+            44,
+            122,
+            255
+          ],
+          [
+            45,
+            48,
+            123,
+            255
+          ],
+          [
+            49,
+            52,
+            124,
+            255
+          ],
+          [
+            53,
+            55,
+            125,
+            255
+          ],
+          [
+            56,
+            57,
+            126,
+            255
+          ],
+          [
+            58,
+            59,
+            127,
+            255
+          ],
+          [
+            60,
+            60,
+            128,
+            255
+          ],
+          [
+            61,
+            61,
+            129,
+            255
+          ],
+          [
+            62,
+            62,
+            130,
+            255
+          ],
+          [
+            63,
+            63,
+            131,
+            255
+          ],
+          [
+            64,
+            64,
+            132,
+            255
+          ],
+          [
+            65,
+            65,
+            133,
+            255
+          ],
+          [
+            66,
+            66,
+            134,
+            255
+          ]
+        ],
+        "nextLine56": [
+          120,
+          255
+        ]
+      },
+      {
+        "frame": 2715,
+        "actor": {
+          "x": 86,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 6656,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          183,
+          1494,
+          4979
+        ],
+        "objOverProtected": 108,
+        "objOverRemainder": 2182,
+        "line56": [
+          120,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            128,
+            255
+          ],
+          [
+            19,
+            19,
+            127,
+            255
+          ],
+          [
+            20,
+            20,
+            126,
+            255
+          ],
+          [
+            21,
+            21,
+            125,
+            255
+          ],
+          [
+            22,
+            22,
+            124,
+            255
+          ],
+          [
+            23,
+            23,
+            123,
+            255
+          ],
+          [
+            24,
+            24,
+            122,
+            255
+          ],
+          [
+            25,
+            26,
+            121,
+            255
+          ],
+          [
+            27,
+            28,
+            120,
+            255
+          ],
+          [
+            29,
+            31,
+            119,
+            255
+          ],
+          [
+            32,
+            35,
+            118,
+            255
+          ],
+          [
+            36,
+            39,
+            117,
+            255
+          ],
+          [
+            40,
+            44,
+            116,
+            255
+          ],
+          [
+            45,
+            48,
+            117,
+            255
+          ],
+          [
+            49,
+            52,
+            118,
+            255
+          ],
+          [
+            53,
+            55,
+            119,
+            255
+          ],
+          [
+            56,
+            57,
+            120,
+            255
+          ],
+          [
+            58,
+            59,
+            121,
+            255
+          ],
+          [
+            60,
+            60,
+            122,
+            255
+          ],
+          [
+            61,
+            61,
+            123,
+            255
+          ],
+          [
+            62,
+            62,
+            124,
+            255
+          ],
+          [
+            63,
+            63,
+            125,
+            255
+          ],
+          [
+            64,
+            64,
+            126,
+            255
+          ],
+          [
+            65,
+            65,
+            127,
+            255
+          ],
+          [
+            66,
+            66,
+            128,
+            255
+          ]
+        ],
+        "nextLine56": [
+          114,
+          255
+        ]
+      },
+      {
+        "frame": 2716,
+        "actor": {
+          "x": 80,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 6950,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          189,
+          1527,
+          5234
+        ],
+        "objOverProtected": 110,
+        "objOverRemainder": 2182,
+        "line56": [
+          114,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            122,
+            255
+          ],
+          [
+            19,
+            19,
+            121,
+            255
+          ],
+          [
+            20,
+            20,
+            120,
+            255
+          ],
+          [
+            21,
+            21,
+            119,
+            255
+          ],
+          [
+            22,
+            22,
+            118,
+            255
+          ],
+          [
+            23,
+            23,
+            117,
+            255
+          ],
+          [
+            24,
+            24,
+            116,
+            255
+          ],
+          [
+            25,
+            26,
+            115,
+            255
+          ],
+          [
+            27,
+            28,
+            114,
+            255
+          ],
+          [
+            29,
+            31,
+            113,
+            255
+          ],
+          [
+            32,
+            35,
+            112,
+            255
+          ],
+          [
+            36,
+            39,
+            111,
+            255
+          ],
+          [
+            40,
+            44,
+            110,
+            255
+          ],
+          [
+            45,
+            48,
+            111,
+            255
+          ],
+          [
+            49,
+            52,
+            112,
+            255
+          ],
+          [
+            53,
+            55,
+            113,
+            255
+          ],
+          [
+            56,
+            57,
+            114,
+            255
+          ],
+          [
+            58,
+            59,
+            115,
+            255
+          ],
+          [
+            60,
+            60,
+            116,
+            255
+          ],
+          [
+            61,
+            61,
+            117,
+            255
+          ],
+          [
+            62,
+            62,
+            118,
+            255
+          ],
+          [
+            63,
+            63,
+            119,
+            255
+          ],
+          [
+            64,
+            64,
+            120,
+            255
+          ],
+          [
+            65,
+            65,
+            121,
+            255
+          ],
+          [
+            66,
+            66,
+            122,
+            255
+          ]
+        ],
+        "nextLine56": [
+          108,
+          255
+        ]
+      },
+      {
+        "frame": 2717,
+        "actor": {
+          "x": 74,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 7244,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          201,
+          1594,
+          5449
+        ],
+        "objOverProtected": 189,
+        "objOverRemainder": 2150,
+        "line56": [
+          108,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            116,
+            255
+          ],
+          [
+            19,
+            19,
+            115,
+            255
+          ],
+          [
+            20,
+            20,
+            114,
+            255
+          ],
+          [
+            21,
+            21,
+            113,
+            255
+          ],
+          [
+            22,
+            22,
+            112,
+            255
+          ],
+          [
+            23,
+            23,
+            111,
+            255
+          ],
+          [
+            24,
+            24,
+            110,
+            255
+          ],
+          [
+            25,
+            26,
+            109,
+            255
+          ],
+          [
+            27,
+            28,
+            108,
+            255
+          ],
+          [
+            29,
+            31,
+            107,
+            255
+          ],
+          [
+            32,
+            35,
+            106,
+            255
+          ],
+          [
+            36,
+            39,
+            105,
+            255
+          ],
+          [
+            40,
+            44,
+            104,
+            255
+          ],
+          [
+            45,
+            48,
+            105,
+            255
+          ],
+          [
+            49,
+            52,
+            106,
+            255
+          ],
+          [
+            53,
+            55,
+            107,
+            255
+          ],
+          [
+            56,
+            57,
+            108,
+            255
+          ],
+          [
+            58,
+            59,
+            109,
+            255
+          ],
+          [
+            60,
+            60,
+            110,
+            255
+          ],
+          [
+            61,
+            61,
+            111,
+            255
+          ],
+          [
+            62,
+            62,
+            112,
+            255
+          ],
+          [
+            63,
+            63,
+            113,
+            255
+          ],
+          [
+            64,
+            64,
+            114,
+            255
+          ],
+          [
+            65,
+            65,
+            115,
+            255
+          ],
+          [
+            66,
+            66,
+            116,
+            255
+          ]
+        ],
+        "nextLine56": [
+          102,
+          255
+        ]
+      },
+      {
+        "frame": 2718,
+        "actor": {
+          "x": 68,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 7538,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          218,
+          1678,
+          5642
+        ],
+        "objOverProtected": 177,
+        "objOverRemainder": 2150,
+        "line56": [
+          102,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            110,
+            255
+          ],
+          [
+            19,
+            19,
+            109,
+            255
+          ],
+          [
+            20,
+            20,
+            108,
+            255
+          ],
+          [
+            21,
+            21,
+            107,
+            255
+          ],
+          [
+            22,
+            22,
+            106,
+            255
+          ],
+          [
+            23,
+            23,
+            105,
+            255
+          ],
+          [
+            24,
+            24,
+            104,
+            255
+          ],
+          [
+            25,
+            26,
+            103,
+            255
+          ],
+          [
+            27,
+            28,
+            102,
+            255
+          ],
+          [
+            29,
+            31,
+            101,
+            255
+          ],
+          [
+            32,
+            35,
+            100,
+            255
+          ],
+          [
+            36,
+            39,
+            99,
+            255
+          ],
+          [
+            40,
+            44,
+            98,
+            255
+          ],
+          [
+            45,
+            48,
+            99,
+            255
+          ],
+          [
+            49,
+            52,
+            100,
+            255
+          ],
+          [
+            53,
+            55,
+            101,
+            255
+          ],
+          [
+            56,
+            57,
+            102,
+            255
+          ],
+          [
+            58,
+            59,
+            103,
+            255
+          ],
+          [
+            60,
+            60,
+            104,
+            255
+          ],
+          [
+            61,
+            61,
+            105,
+            255
+          ],
+          [
+            62,
+            62,
+            106,
+            255
+          ],
+          [
+            63,
+            63,
+            107,
+            255
+          ],
+          [
+            64,
+            64,
+            108,
+            255
+          ],
+          [
+            65,
+            65,
+            109,
+            255
+          ],
+          [
+            66,
+            66,
+            110,
+            255
+          ]
+        ],
+        "nextLine56": [
+          96,
+          255
+        ]
+      },
+      {
+        "frame": 2726,
+        "actor": {
+          "x": 20,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 9890,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          2602,
+          6988
+        ],
+        "objOverProtected": 191,
+        "objOverRemainder": 2143,
+        "line56": [
+          54,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            62,
+            255
+          ],
+          [
+            19,
+            19,
+            61,
+            255
+          ],
+          [
+            20,
+            20,
+            60,
+            255
+          ],
+          [
+            21,
+            21,
+            59,
+            255
+          ],
+          [
+            22,
+            22,
+            58,
+            255
+          ],
+          [
+            23,
+            23,
+            57,
+            255
+          ],
+          [
+            24,
+            24,
+            56,
+            255
+          ],
+          [
+            25,
+            26,
+            55,
+            255
+          ],
+          [
+            27,
+            28,
+            54,
+            255
+          ],
+          [
+            29,
+            31,
+            53,
+            255
+          ],
+          [
+            32,
+            35,
+            52,
+            255
+          ],
+          [
+            36,
+            39,
+            51,
+            255
+          ],
+          [
+            40,
+            44,
+            50,
+            255
+          ],
+          [
+            45,
+            48,
+            51,
+            255
+          ],
+          [
+            49,
+            52,
+            52,
+            255
+          ],
+          [
+            53,
+            55,
+            53,
+            255
+          ],
+          [
+            56,
+            57,
+            54,
+            255
+          ],
+          [
+            58,
+            59,
+            55,
+            255
+          ],
+          [
+            60,
+            60,
+            56,
+            255
+          ],
+          [
+            61,
+            61,
+            57,
+            255
+          ],
+          [
+            62,
+            62,
+            58,
+            255
+          ],
+          [
+            63,
+            63,
+            59,
+            255
+          ],
+          [
+            64,
+            64,
+            60,
+            255
+          ],
+          [
+            65,
+            65,
+            61,
+            255
+          ],
+          [
+            66,
+            66,
+            62,
+            255
+          ]
+        ],
+        "nextLine56": [
+          48,
+          255
+        ]
+      },
+      {
+        "frame": 2727,
+        "actor": {
+          "x": 14,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 10184,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          2896,
+          6988
+        ],
+        "objOverProtected": 177,
+        "objOverRemainder": 2126,
+        "line56": [
+          48,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            56,
+            255
+          ],
+          [
+            19,
+            19,
+            55,
+            255
+          ],
+          [
+            20,
+            20,
+            54,
+            255
+          ],
+          [
+            21,
+            21,
+            53,
+            255
+          ],
+          [
+            22,
+            22,
+            52,
+            255
+          ],
+          [
+            23,
+            23,
+            51,
+            255
+          ],
+          [
+            24,
+            24,
+            50,
+            255
+          ],
+          [
+            25,
+            26,
+            49,
+            255
+          ],
+          [
+            27,
+            28,
+            48,
+            255
+          ],
+          [
+            29,
+            31,
+            47,
+            255
+          ],
+          [
+            32,
+            35,
+            46,
+            255
+          ],
+          [
+            36,
+            39,
+            45,
+            255
+          ],
+          [
+            40,
+            44,
+            44,
+            255
+          ],
+          [
+            45,
+            48,
+            45,
+            255
+          ],
+          [
+            49,
+            52,
+            46,
+            255
+          ],
+          [
+            53,
+            55,
+            47,
+            255
+          ],
+          [
+            56,
+            57,
+            48,
+            255
+          ],
+          [
+            58,
+            59,
+            49,
+            255
+          ],
+          [
+            60,
+            60,
+            50,
+            255
+          ],
+          [
+            61,
+            61,
+            51,
+            255
+          ],
+          [
+            62,
+            62,
+            52,
+            255
+          ],
+          [
+            63,
+            63,
+            53,
+            255
+          ],
+          [
+            64,
+            64,
+            54,
+            255
+          ],
+          [
+            65,
+            65,
+            55,
+            255
+          ],
+          [
+            66,
+            66,
+            56,
+            255
+          ]
+        ],
+        "nextLine56": [
+          42,
+          255
+        ]
+      },
+      {
+        "frame": 2728,
+        "actor": {
+          "x": 8,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 10478,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          3190,
+          6988
+        ],
+        "objOverProtected": 177,
+        "objOverRemainder": 2117,
+        "line56": [
+          42,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            50,
+            255
+          ],
+          [
+            19,
+            19,
+            49,
+            255
+          ],
+          [
+            20,
+            20,
+            48,
+            255
+          ],
+          [
+            21,
+            21,
+            47,
+            255
+          ],
+          [
+            22,
+            22,
+            46,
+            255
+          ],
+          [
+            23,
+            23,
+            45,
+            255
+          ],
+          [
+            24,
+            24,
+            44,
+            255
+          ],
+          [
+            25,
+            26,
+            43,
+            255
+          ],
+          [
+            27,
+            28,
+            42,
+            255
+          ],
+          [
+            29,
+            31,
+            41,
+            255
+          ],
+          [
+            32,
+            35,
+            40,
+            255
+          ],
+          [
+            36,
+            39,
+            39,
+            255
+          ],
+          [
+            40,
+            44,
+            38,
+            255
+          ],
+          [
+            45,
+            48,
+            39,
+            255
+          ],
+          [
+            49,
+            52,
+            40,
+            255
+          ],
+          [
+            53,
+            55,
+            41,
+            255
+          ],
+          [
+            56,
+            57,
+            42,
+            255
+          ],
+          [
+            58,
+            59,
+            43,
+            255
+          ],
+          [
+            60,
+            60,
+            44,
+            255
+          ],
+          [
+            61,
+            61,
+            45,
+            255
+          ],
+          [
+            62,
+            62,
+            46,
+            255
+          ],
+          [
+            63,
+            63,
+            47,
+            255
+          ],
+          [
+            64,
+            64,
+            48,
+            255
+          ],
+          [
+            65,
+            65,
+            49,
+            255
+          ],
+          [
+            66,
+            66,
+            50,
+            255
+          ]
+        ],
+        "nextLine56": [
+          36,
+          255
+        ]
+      },
+      {
+        "frame": 2729,
+        "actor": {
+          "x": 2,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 10772,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          3484,
+          6988
+        ],
+        "objOverProtected": 88,
+        "objOverRemainder": 2142,
+        "line56": [
+          36,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            44,
+            255
+          ],
+          [
+            19,
+            19,
+            43,
+            255
+          ],
+          [
+            20,
+            20,
+            42,
+            255
+          ],
+          [
+            21,
+            21,
+            41,
+            255
+          ],
+          [
+            22,
+            22,
+            40,
+            255
+          ],
+          [
+            23,
+            23,
+            39,
+            255
+          ],
+          [
+            24,
+            24,
+            38,
+            255
+          ],
+          [
+            25,
+            26,
+            37,
+            255
+          ],
+          [
+            27,
+            28,
+            36,
+            255
+          ],
+          [
+            29,
+            31,
+            35,
+            255
+          ],
+          [
+            32,
+            35,
+            34,
+            255
+          ],
+          [
+            36,
+            39,
+            33,
+            255
+          ],
+          [
+            40,
+            44,
+            32,
+            255
+          ],
+          [
+            45,
+            48,
+            33,
+            255
+          ],
+          [
+            49,
+            52,
+            34,
+            255
+          ],
+          [
+            53,
+            55,
+            35,
+            255
+          ],
+          [
+            56,
+            57,
+            36,
+            255
+          ],
+          [
+            58,
+            59,
+            37,
+            255
+          ],
+          [
+            60,
+            60,
+            38,
+            255
+          ],
+          [
+            61,
+            61,
+            39,
+            255
+          ],
+          [
+            62,
+            62,
+            40,
+            255
+          ],
+          [
+            63,
+            63,
+            41,
+            255
+          ],
+          [
+            64,
+            64,
+            42,
+            255
+          ],
+          [
+            65,
+            65,
+            43,
+            255
+          ],
+          [
+            66,
+            66,
+            44,
+            255
+          ]
+        ],
+        "nextLine56": [
+          30,
+          255
+        ]
+      },
+      {
+        "frame": 2730,
+        "actor": {
+          "x": -4,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 11066,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          3778,
+          6988
+        ],
+        "objOverProtected": 74,
+        "objOverRemainder": 1976,
+        "line56": [
+          30,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            38,
+            255
+          ],
+          [
+            19,
+            19,
+            37,
+            255
+          ],
+          [
+            20,
+            20,
+            36,
+            255
+          ],
+          [
+            21,
+            21,
+            35,
+            255
+          ],
+          [
+            22,
+            22,
+            34,
+            255
+          ],
+          [
+            23,
+            23,
+            33,
+            255
+          ],
+          [
+            24,
+            24,
+            32,
+            255
+          ],
+          [
+            25,
+            26,
+            31,
+            255
+          ],
+          [
+            27,
+            28,
+            30,
+            255
+          ],
+          [
+            29,
+            31,
+            29,
+            255
+          ],
+          [
+            32,
+            35,
+            28,
+            255
+          ],
+          [
+            36,
+            39,
+            27,
+            255
+          ],
+          [
+            40,
+            44,
+            26,
+            255
+          ],
+          [
+            45,
+            48,
+            27,
+            255
+          ],
+          [
+            49,
+            52,
+            28,
+            255
+          ],
+          [
+            53,
+            55,
+            29,
+            255
+          ],
+          [
+            56,
+            57,
+            30,
+            255
+          ],
+          [
+            58,
+            59,
+            31,
+            255
+          ],
+          [
+            60,
+            60,
+            32,
+            255
+          ],
+          [
+            61,
+            61,
+            33,
+            255
+          ],
+          [
+            62,
+            62,
+            34,
+            255
+          ],
+          [
+            63,
+            63,
+            35,
+            255
+          ],
+          [
+            64,
+            64,
+            36,
+            255
+          ],
+          [
+            65,
+            65,
+            37,
+            255
+          ],
+          [
+            66,
+            66,
+            38,
+            255
+          ]
+        ],
+        "nextLine56": [
+          24,
+          255
+        ]
+      },
+      {
+        "frame": 2731,
+        "actor": {
+          "x": -10,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 11360,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          300,
+          4072,
+          6988
+        ],
+        "objOverProtected": 81,
+        "objOverRemainder": 1778,
+        "line56": [
+          24,
+          255
+        ],
+        "activeRanges": [
+          [
+            18,
+            18,
+            32,
+            255
+          ],
+          [
+            19,
+            19,
+            31,
+            255
+          ],
+          [
+            20,
+            20,
+            30,
+            255
+          ],
+          [
+            21,
+            21,
+            29,
+            255
+          ],
+          [
+            22,
+            22,
+            28,
+            255
+          ],
+          [
+            23,
+            23,
+            27,
+            255
+          ],
+          [
+            24,
+            24,
+            26,
+            255
+          ],
+          [
+            25,
+            26,
+            25,
+            255
+          ],
+          [
+            27,
+            28,
+            24,
+            255
+          ],
+          [
+            29,
+            31,
+            23,
+            255
+          ],
+          [
+            32,
+            35,
+            22,
+            255
+          ],
+          [
+            36,
+            39,
+            21,
+            255
+          ],
+          [
+            40,
+            44,
+            20,
+            255
+          ],
+          [
+            45,
+            48,
+            21,
+            255
+          ],
+          [
+            49,
+            52,
+            22,
+            255
+          ],
+          [
+            53,
+            55,
+            23,
+            255
+          ],
+          [
+            56,
+            57,
+            24,
+            255
+          ],
+          [
+            58,
+            59,
+            25,
+            255
+          ],
+          [
+            60,
+            60,
+            26,
+            255
+          ],
+          [
+            61,
+            61,
+            27,
+            255
+          ],
+          [
+            62,
+            62,
+            28,
+            255
+          ],
+          [
+            63,
+            63,
+            29,
+            255
+          ],
+          [
+            64,
+            64,
+            30,
+            255
+          ],
+          [
+            65,
+            65,
+            31,
+            255
+          ],
+          [
+            66,
+            66,
+            32,
+            255
+          ]
+        ],
+        "nextLine56": [
+          18,
+          255
+        ]
+      },
+      {
+        "frame": 2751,
+        "actor": {
+          "x": -130,
+          "y": 41,
+          "step": 4,
+          "imageByte": 129,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 208,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          96,
+          112
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1255,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            207
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2752,
+        "actor": {
+          "x": -136,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 184,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          80,
+          104
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1248,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            183
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2753,
+        "actor": {
+          "x": -142,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 160,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          64,
+          96
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1255,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            159
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2754,
+        "actor": {
+          "x": -148,
+          "y": 41,
+          "step": 4,
+          "imageByte": 130,
+          "marker": 128,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 136,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          64,
+          72
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1242,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            135
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2755,
+        "actor": {
+          "x": -154,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 112,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          64,
+          48
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1243,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            111
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2756,
+        "actor": {
+          "x": -160,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 1,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 88,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          64,
+          24
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1242,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            87
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2757,
+        "actor": {
+          "x": -166,
+          "y": 41,
+          "step": 4,
+          "imageByte": 128,
+          "marker": 0,
+          "group": 86,
+          "bufferBit": 0,
+          "owns": 64
+        },
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 32,
+        "reservation": 64,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 64,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          64,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1243,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            63
+          ]
+        ],
+        "nextLine56": [
+          255,
+          0
+        ]
+      },
+      {
+        "frame": 2758,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 192,
+        "visibleCgwsel": 32,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 40,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          40,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1241,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [
+          [
+            42,
+            42,
+            0,
+            39
+          ]
+        ],
+        "nextLine56": null
+      },
+      {
+        "frame": 2759,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1243,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2760,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1241,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2761,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1241,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      },
+      {
+        "frame": 2762,
+        "actor": null,
+        "visibleLevel": 22,
+        "nextLevel": 22,
+        "mask": 0,
+        "visibleCgwsel": 0,
+        "nextCgwsel": 0,
+        "reservation": 0,
+        "camera": [
+          [
+            1248,
+            527
+          ],
+          [
+            624,
+            647
+          ]
+        ],
+        "protected": 0,
+        "sources": [
+          2002,
+          33237,
+          22105
+        ],
+        "protectedSources": [
+          0,
+          0,
+          0
+        ],
+        "objOverProtected": 0,
+        "objOverRemainder": 1241,
+        "line56": [
+          255,
+          0
+        ],
+        "activeRanges": [],
+        "nextLine56": null
+      }
+    ]
+  },
+  "ports": {
+    "frames": 213,
+    "csvSha256": "01DDB3A1080250D006BFF04B8DD1D39329F6C2D2195681F7ADD82BCA3C298370",
+    "boundaries": {
+      "2602": [
+        {
+          "frame": 2601,
+          "site": "808264",
+          "V": 232,
+          "H": 303,
+          "A": 0,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2601,
+          "site": "808269",
+          "V": 232,
+          "H": 314,
+          "A": 175,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2601,
+          "site": "808270",
+          "V": 232,
+          "H": 327,
+          "A": 32,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2601,
+          "site": "808277",
+          "V": 233,
+          "H": 1,
+          "A": 64,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2601,
+          "site": "80827E",
+          "V": 233,
+          "H": 15,
+          "A": 128,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2601,
+          "site": "80840C",
+          "V": 234,
+          "H": 204,
+          "A": 0,
+          "D": 0,
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        }
+      ],
+      "2603": [
+        {
+          "frame": 2602,
+          "site": "808264",
+          "V": 229,
+          "H": 215,
+          "A": 0,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2602,
+          "site": "808269",
+          "V": 229,
+          "H": 226,
+          "A": 175,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2602,
+          "site": "808270",
+          "V": 229,
+          "H": 240,
+          "A": 33,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2602,
+          "site": "808277",
+          "V": 229,
+          "H": 254,
+          "A": 65,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2602,
+          "site": "80827E",
+          "V": 229,
+          "H": 268,
+          "A": 129,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2602,
+          "site": "80840C",
+          "V": 244,
+          "H": 229,
+          "A": 0,
+          "D": 0,
+          "red": 1,
+          "green": 1,
+          "blue": 1,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        }
+      ],
+      "2646": [
+        {
+          "frame": 2645,
+          "site": "808264",
+          "V": 229,
+          "H": 213,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2645,
+          "site": "808269",
+          "V": 229,
+          "H": 224,
+          "A": 175,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2645,
+          "site": "808270",
+          "V": 229,
+          "H": 238,
+          "A": 54,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2645,
+          "site": "808277",
+          "V": 229,
+          "H": 252,
+          "A": 86,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2645,
+          "site": "80827E",
+          "V": 229,
+          "H": 266,
+          "A": 150,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2645,
+          "site": "80840C",
+          "V": 237,
+          "H": 249,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        }
+      ],
+      "2693": [
+        {
+          "frame": 2692,
+          "site": "808264",
+          "V": 229,
+          "H": 213,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "808269",
+          "V": 229,
+          "H": 224,
+          "A": 175,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "808270",
+          "V": 229,
+          "H": 238,
+          "A": 54,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "808277",
+          "V": 229,
+          "H": 252,
+          "A": 86,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "80827E",
+          "V": 229,
+          "H": 266,
+          "A": 150,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "80840C",
+          "V": 231,
+          "H": 104,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "87A6A1",
+          "V": 258,
+          "H": 318,
+          "A": 255,
+          "D": 3816,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2692,
+          "site": "87F69D",
+          "V": 67,
+          "H": 205,
+          "A": 116,
+          "D": 6536,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        }
+      ],
+      "2694": [
+        {
+          "frame": 2693,
+          "site": "808264",
+          "V": 229,
+          "H": 215,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "808269",
+          "V": 229,
+          "H": 226,
+          "A": 175,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "808270",
+          "V": 229,
+          "H": 240,
+          "A": 54,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "808277",
+          "V": 229,
+          "H": 254,
+          "A": 86,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "80827E",
+          "V": 229,
+          "H": 268,
+          "A": 150,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "80840C",
+          "V": 238,
+          "H": 274,
+          "A": 192,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "87A740",
+          "V": 4,
+          "H": 79,
+          "A": 0,
+          "D": 3816,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "87A749",
+          "V": 4,
+          "H": 98,
+          "A": 32,
+          "D": 3816,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2693,
+          "site": "87F69D",
+          "V": 41,
+          "H": 243,
+          "A": 116,
+          "D": 6536,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        }
+      ],
+      "2758": [
+        {
+          "frame": 2757,
+          "site": "808264",
+          "V": 229,
+          "H": 213,
+          "A": 32,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "808269",
+          "V": 229,
+          "H": 224,
+          "A": 175,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "808270",
+          "V": 229,
+          "H": 238,
+          "A": 54,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "808277",
+          "V": 229,
+          "H": 252,
+          "A": 86,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "80827E",
+          "V": 229,
+          "H": 266,
+          "A": 150,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "80840C",
+          "V": 231,
+          "H": 275,
+          "A": 192,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "87A74D",
+          "V": 15,
+          "H": 71,
+          "A": 0,
+          "D": 3816,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 64
+        },
+        {
+          "frame": 2757,
+          "site": "87A970",
+          "V": 55,
+          "H": 81,
+          "A": 0,
+          "D": 3816,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 32,
+          "owner": 0
+        },
+        {
+          "frame": 2757,
+          "site": "87F69D",
+          "V": 73,
+          "H": 153,
+          "A": 116,
+          "D": 6536,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        }
+      ],
+      "2759": [
+        {
+          "frame": 2758,
+          "site": "808264",
+          "V": 232,
+          "H": 301,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "808269",
+          "V": 232,
+          "H": 312,
+          "A": 175,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "808270",
+          "V": 232,
+          "H": 325,
+          "A": 54,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "808277",
+          "V": 232,
+          "H": 339,
+          "A": 86,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "80827E",
+          "V": 233,
+          "H": 13,
+          "A": 150,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 192,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "80840C",
+          "V": 234,
+          "H": 201,
+          "A": 0,
+          "D": 0,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        },
+        {
+          "frame": 2758,
+          "site": "87F69D",
+          "V": 4,
+          "H": 323,
+          "A": 116,
+          "D": 6536,
+          "red": 22,
+          "green": 22,
+          "blue": 22,
+          "hdma": 0,
+          "cgwsel": 0,
+          "owner": 0
+        }
+      ]
+    }
+  }
+}

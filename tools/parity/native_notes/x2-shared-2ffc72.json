@@ -1,0 +1,205 @@
+{
+  "id": "x2-shared-2ffc72",
+  "title": "Two followers track the same actor but draw on different visits",
+  "game": "X2",
+  "summary": "Entry `$2F:FC72` at file offset `$17FC72` in the unheadered image. The fixed scene at $00:A765 calls this entry with D=$0D58 and calls $2F:FC94 (file $17FC94) with D=$0E58. DBR=$06, M8/X8 and binary arithmetic. Each first visit binds sheet $3A and returns via the long selector. Neither copies the position on that visit. Both later call $2F:FD67 (file $17FD67) to copy the same integer position words and advance. The first follower always enters $00:D859. The last follower enters the same tail on odd values of $09CC. The even path returns with C=0 from LSR and A.low equal to half the counter rounded down.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-29c7a7.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_shared_services.py",
+    "XSharpShared/Engine/Players/X2/NativeAnimation.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "tools/parity/test_x2_bank00_scenes.py"
+  ],
+  "gaps": [
+    "The eight-mask probe supplies mixed high and low bits, confirming that the first follower inherits $30 or $32 from the primary. The last follower keeps $34. The integrated scene verifies copied positions and parity on visits 2 through 71. The primary clears both enable bytes on visit 72 and the walker omits them immediately.",
+    "X2ActorCulling.IsInsideDrawWindow reproduces the arithmetic of the final gate. An entity implementation that skips the entire even update for the last follower would also skip position synchronization and animation. Capture actual sprite packing and device output to test whether the alternating gate produces visible flicker."
+  ],
+  "blocks": [
+    {
+      "at": "2FFC72",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the first follower.",
+      "notes": {
+        "2FFC72": "Skip setup when +1 is nonzero.",
+        "2FFC7A": "Read the primary attribute after its inventory test.",
+        "2FFC81": "Draw group byte two.",
+        "2FFC85": "Mark initialized.",
+        "2FFC89": "Select script seven and return long."
+      }
+    },
+    {
+      "at": "2FFC8D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common submission tail.",
+      "notes": {
+        "2FFC8D": "Copy both coordinates and advance.",
+        "2FFC90": "Enter the small draw window. The last follower shares this jump."
+      }
+    },
+    {
+      "at": "2FFC94",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the last follower.",
+      "notes": {
+        "2FFC94": "Test its own initialization byte.",
+        "2FFC9C": "Constant attribute independent of the part bytes.",
+        "2FFCA2": "Use the same draw group as the first follower.",
+        "2FFCAA": "Select script fourteen and return long."
+      }
+    },
+    {
+      "at": "2FFCAE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submission uses the already incremented counter.",
+      "notes": {
+        "2FFCAE": "Always update position and animation before the gate.",
+        "2FFCB1": "Read the low counter byte.",
+        "2FFCB4": "Copy bit zero to C.",
+        "2FFCB5": "Odd reaches the shared draw tail.",
+        "2FFCB7": "Even returns early."
+      }
+    },
+    {
+      "at": "2FFD67",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Only integer position words are copied.",
+      "notes": {
+        "2FFD67": "Set M16 with byte indexes.",
+        "2FFD69": "Read primary integer X.",
+        "2FFD6E": "Read primary integer Y.",
+        "2FFD73": "M8 before advancement.",
+        "2FFD75": "Advance this follower once and return to its own gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Follower D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Each first visit increments its own initialization byte.",
+      "refs": [
+        "2FFC72",
+        "2FFC85",
+        "2FFC94",
+        "2FFCA6"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Attribute and draw group. $0D58 inherits the first byte from $0D29.",
+      "refs": [
+        "2FFC7A",
+        "2FFC7D",
+        "2FFC81",
+        "2FFC9E",
+        "2FFCA2"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Common sheet with different selectors.",
+      "refs": [
+        "2FFC78",
+        "2FFC89",
+        "2FFC9A",
+        "2FFCAA"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copy of $0D1D after the primary moved.",
+      "refs": [
+        "2FFD69",
+        "2FFD6C"
+      ]
+    },
+    {
+      "base": "Follower D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Copy of $0D20.",
+      "refs": [
+        "2FFD6E",
+        "2FFD71"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low bit gates the last follower draw attempt.",
+      "refs": [
+        "2FFCB1",
+        "2FFCB4",
+        "2FFCB5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FFC8A",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFC89",
+      "meaning": "Select script seven and return long."
+    },
+    {
+      "at": "2FFC8E",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFD67",
+      "use": "2FFC8D",
+      "meaning": "Copy both coordinates and advance."
+    },
+    {
+      "at": "2FFC91",
+      "width": 3,
+      "target": "00D859",
+      "use": "2FFC90",
+      "meaning": "Enter the small draw window. The last follower shares this jump."
+    },
+    {
+      "at": "2FFCAB",
+      "width": 3,
+      "target": "08C690",
+      "use": "2FFCAA",
+      "meaning": "Select script fourteen and return long."
+    },
+    {
+      "at": "2FFCAF",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FFD67",
+      "use": "2FFCAE",
+      "meaning": "Always update position and animation before the gate."
+    },
+    {
+      "at": "2FFD76",
+      "width": 3,
+      "target": "08C673",
+      "use": "2FFD75",
+      "meaning": "Advance this follower once and return to its own gate."
+    }
+  ]
+}

@@ -1,0 +1,808 @@
+{
+  "id": "x3-shared-3cb0f6",
+  "game": "X3",
+  "title": "Ganseki Carrier recoil, release and patrol script selectors",
+  "summary": "$3C:B0F6 (headerless file offset $1E30F6). Three byte-entry RTS routines share D on the carrier and DBR=$06. Recoil reads placement +$0B even after cargo allocation failed. Release at $3C:B136 (file $1E3136) starts a 24- or 18-advance script. Patrol restore at $3C:B149 (file $1E3149) reuses the recoil tail for placement zero. The first patrol shot resumes after 16 visits to action $0C. Subsequent shots spend one extra visit there. These are state handler counts, excluding the launch pass and any skipped actor visits.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f8d8-18.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-actor-rolling-rock.md",
+    "docs/parity/native-code/x3/x3-shared-3cb082.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CB0F6",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Recoil for a moving shot.",
+      "notes": {
+        "3CB0F6": "Read the original variant. There is no cargo-link check.",
+        "3CB0FA": "Only one selects the rock recoil.",
+        "3CB0FE": "Every variant above one selects seven."
+      }
+    },
+    {
+      "at": "3CB102",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Mine recoil.",
+      "notes": {
+        "3CB102": "Select five."
+      }
+    },
+    {
+      "at": "3CB106",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rock recoil.",
+      "notes": {
+        "3CB106": "Select six."
+      }
+    },
+    {
+      "at": "3CB108",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared selector tail.",
+      "notes": {
+        "3CB108": "Also reached from $B157 with zero, bypassing both recoil constants.",
+        "3CB10C": "The script loader restores P. For recoil, N=Z=0 and C=1 for nonzero variants. Variant zero retains incoming C."
+      }
+    },
+    {
+      "at": "3CB136",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Release selector.",
+      "notes": {
+        "3CB138": "Zero uses the same starting script as four.",
+        "3CB13A": "Compare to the diving variant.",
+        "3CB13E": "For the rock, start six visits closer to the terminal record."
+      }
+    },
+    {
+      "at": "3CB142",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Mine or dive release and common tail.",
+      "notes": {
+        "3CB142": "Selector two.",
+        "3CB144": "Load the first record without advancing.",
+        "3CB148": "N=Z=0. C is unchanged for zero, set for variants at least four and clear for one through three."
+      }
+    },
+    {
+      "at": "3CB149",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Return to patrol.",
+      "notes": {
+        "3CB149": "Use the same raw variant as recoil.",
+        "3CB151": "Select the empty pose for variants above one."
+      }
+    },
+    {
+      "at": "3CB155",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Mine patrol.",
+      "notes": {
+        "3CB157": "Continue at $B108. The preserved Z is one although the returned A byte is $80."
+      }
+    },
+    {
+      "at": "3CB159",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Rock and empty patrol tail.",
+      "notes": {
+        "3CB159": "Select one.",
+        "3CB15F": "N=Z=0 and C=1 for these nonzero inputs. V survives all three selectors."
+      }
+    },
+    {
+      "at": "3CAB6F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial latch and deployment dispatch.",
+      "notes": {
+        "3CAB71": "The first shot sees a nonzero latch.",
+        "3CAB77": "Five reviewed deployment indices, without a local range check."
+      }
+    },
+    {
+      "at": "3CAB9E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Mine admission.",
+      "notes": {
+        "3CABA3": "A failed request reaches the empty patrol with variant zero still present."
+      }
+    },
+    {
+      "at": "3CABB9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Rock admission.",
+      "notes": {
+        "3CABBC": "A failed request also reaches the empty patrol, retaining variant one."
+      }
+    },
+    {
+      "at": "3CABE8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Empty patrol or failed cargo allocation.",
+      "notes": {
+        "3CABEE": "Always start from pose four.",
+        "3CABF6": "Action two. This does not change +$0B or +$37."
+      }
+    },
+    {
+      "at": "3CAC82",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action table after the submission gate.",
+      "notes": {
+        "3CAC84": "Use the byte displacement in +$02."
+      }
+    },
+    {
+      "at": "3CAD21",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Loaded patrol decision order.",
+      "notes": {
+        "3CAD24": "When cargo retires enter $AD4C, skipping the write to cargo.",
+        "3CAD32": "Skip the rock-specific range check for the mine.",
+        "3CAD37": "A rock in range takes priority over shooting.",
+        "3CAD3C": "A nonzero aim test enters the loaded launch."
+      }
+    },
+    {
+      "at": "3CAD43",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Rock drop and common patrol release.",
+      "notes": {
+        "3CAD49": "Signal the payload.",
+        "3CAD52": "Signal the attachment through a different slot pointer.",
+        "3CAD57": "Select two for a mine or three for a rock.",
+        "3CAD5C": "Enter action six without consuming a timer tick."
+      }
+    },
+    {
+      "at": "3CAD5F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Loaded launch.",
+      "notes": {
+        "3CAD61": "Retain the action in +$03.",
+        "3CAD65": "Action $0C.",
+        "3CAD67": "Attempt a projectile.",
+        "3CAD6A": "Recoil is unconditional, including on allocation failure."
+      }
+    },
+    {
+      "at": "3CAD8E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Empty launch.",
+      "notes": {
+        "3CAD90": "Retain the action in +$03.",
+        "3CAD94": "Action $0C.",
+        "3CAD96": "Attempt a projectile.",
+        "3CAD99": "Recoil is unconditional, including on allocation failure."
+      }
+    },
+    {
+      "at": "3CAD6E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Empty patrol decision order.",
+      "notes": {
+        "3CAD7F": "A successful aim test bypasses the countdown.",
+        "3CAD81": "Only a non-firing visit can reach the timer here."
+      }
+    },
+    {
+      "at": "3CAFA6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Projectile admission.",
+      "notes": {
+        "3CAFAC": "A full pool skips the successful launch and its command."
+      }
+    },
+    {
+      "at": "3CAFE3",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Projectile return.",
+      "notes": {
+        "3CAFE3": "Restore byte indexes on either path."
+      }
+    },
+    {
+      "at": "3CAE55",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Action $0C, after the launching visit.",
+      "notes": {
+        "3CAE55": "Advance first. Each four-tick selector reaches a negative flag on visit 16.",
+        "3CAE5B": "Leave action unchanged until then.",
+        "3CAE5F": "The first shot has $80, so it bypasses reloading the patrol script.",
+        "3CAE63": "Restore action zero or two.",
+        "3CAE65": "Later shots encounter zero on visit 16."
+      }
+    },
+    {
+      "at": "3CAE68",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "One more visit for later shots.",
+      "notes": {
+        "3CAE68": "The new script already has bit seven set and a timer of $FF.",
+        "3CAE6B": "Next visit drops the timer to $FE and consumes this latch."
+      }
+    },
+    {
+      "at": "3CADE5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Release to hover.",
+      "notes": {
+        "3CADE5": "Test before advancing. Selectors two and three finish on visits 25 and 19 respectively.",
+        "3CADEB": "Select the empty script.",
+        "3CADF8": "Set the former exhaust link to one.",
+        "3CAE00": "48 visits of hover follow.",
+        "3CAE06": "Also advance on the transition visit."
+      }
+    },
+    {
+      "at": "3CAE6E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dive subtable.",
+      "notes": {
+        "3CAE70": "Action $0E uses +$03 as a byte displacement."
+      }
+    },
+    {
+      "at": "3CAEC0",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Dive release.",
+      "notes": {
+        "3CAEC6": "Release the mine.",
+        "3CAECD": "Retract its attachment.",
+        "3CAED2": "Variant four selects two.",
+        "3CAED9": "Complement the speed with no increment.",
+        "3CAEE2": "Select the retraction handler."
+      }
+    },
+    {
+      "at": "3CAEE5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Dive retraction.",
+      "notes": {
+        "3CAEE5": "The same test before advancement as action six.",
+        "3CAEF1": "On visit 25 choose ascent.",
+        "3CAEF3": "The empty script has begun counting by the time the next substate runs."
+      }
+    },
+    {
+      "at": "04B967",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Existing script service specialized to set $91.",
+      "notes": {
+        "04B96B": "Save the entire B:A word. Only the low byte selects the script.",
+        "04B97B": "Three times $91 gives $01B3.",
+        "04B97C": "The directory word is $A312.",
+        "04B984": "The bank byte is $3F.",
+        "04B992": "Doubling a masked byte clears carry.",
+        "04B994": "For selectors zero through seven the displacements are $26, $2B, $30, $41, $4F, $54, $65 and $76.",
+        "04B996": "Add the directory base. A word displacement here is relative to $3F:A312."
+      }
+    },
+    {
+      "at": "04B99A",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Load timer, flags and pose.",
+      "notes": {
+        "04B99E": "Byte countdown.",
+        "04B9A4": "Only bit seven is tested by the carrier actions above.",
+        "04B9AD": "Tag the pose byte.",
+        "04B9B0": "Restore selector status and register widths after recovering the caller bank. For these eight initial records B:A=$A380, X=$B3 and Y=2. D is unchanged."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Script return.",
+      "notes": {
+        "04B9B1": "Long return to the selector or advancing caller."
+      }
+    },
+    {
+      "at": "04B94A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Existing script advance service.",
+      "notes": {
+        "04B950": "A nonzero remaining time skips all record reads.",
+        "04B95A": "Move by three bytes.",
+        "04B95F": "For an ordinary record load its successor directly.",
+        "04B963": "A terminal record instead supplies an extra relative word after it. The reviewed exits already switched action or reloaded before another terminal expiry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Zero loaded, two empty, six release, eight hover, $0C recoil, $0E dive.",
+      "refs": [
+        "3CABF6",
+        "3CAC82",
+        "3CAD5C",
+        "3CAD65",
+        "3CAD94",
+        "3CAE04",
+        "3CAE63"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Interrupted action during recoil or separate selector during dive.",
+      "refs": [
+        "3CAD61",
+        "3CAD90",
+        "3CAE61",
+        "3CAE6E",
+        "3CAEE2",
+        "3CAEF1"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Deployment variant. A failed mine or rock admission leaves this byte alone.",
+      "refs": [
+        "3CAB73",
+        "3CB0F6",
+        "3CB136",
+        "3CB149"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags, negative upon reaching the end record.",
+      "refs": [
+        "04B9A4",
+        "3CAE59",
+        "3CADE5",
+        "3CAEE5"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining visits to current record. Four per recoil step or six per release step.",
+      "refs": [
+        "04B99E",
+        "04B94E"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script directory then live record pointer in bank $3F.",
+      "refs": [
+        "04B980",
+        "04B994",
+        "04B998",
+        "04B958"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation set $91 after carrier initialization.",
+      "refs": [
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Record pose OR $80.",
+      "refs": [
+        "04B9A9",
+        "04B9AD"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Empty patrol timeout or hover countdown.",
+      "refs": [
+        "3CAD81",
+        "3CAE00"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Patrol recoil latch initialized to $80, cleared on resume and set to one after reloading the patrol script. Stationary action four uses different logic.",
+      "refs": [
+        "3CAB71",
+        "3CAE5D",
+        "3CAE65",
+        "3CAE6B"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Raw cargo slot pointer. The signal target is that slot plus $3B.",
+      "refs": [
+        "3CAD45",
+        "3CAD49",
+        "3CAEC2",
+        "3CAEC6"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Raw attachment pointer. The signal target is that slot plus $35.",
+      "refs": [
+        "3CAD4E",
+        "3CAD52",
+        "3CAEC9",
+        "3CAECD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$000C",
+      "size": 4,
+      "meaning": "Word scratch for masked set followed by unmasked B:A.",
+      "refs": [
+        "04B96B",
+        "04B973",
+        "04B98C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3F81B3",
+      "width": 3,
+      "target": "3FA312",
+      "use": "04B97C",
+      "meaning": "Set $91 directory. Its first eight words are relative offsets."
+    },
+    {
+      "at": "3CAB94",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAB9E",
+      "use": "3CAB77",
+      "meaning": "Mine."
+    },
+    {
+      "at": "3CAB96",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABB9",
+      "use": "3CAB77",
+      "meaning": "Rock."
+    },
+    {
+      "at": "3CAB98",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABD2",
+      "use": "3CAB77",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "3CAB9A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABE8",
+      "use": "3CAB77",
+      "meaning": "Empty."
+    },
+    {
+      "at": "3CAB9C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABF9",
+      "use": "3CAB77",
+      "meaning": "Dive."
+    },
+    {
+      "at": "3CACAF",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAD1A",
+      "use": "3CAC84",
+      "meaning": "Loaded."
+    },
+    {
+      "at": "3CACB1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAD6E",
+      "use": "3CAC84",
+      "meaning": "Empty."
+    },
+    {
+      "at": "3CACB3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAD9D",
+      "use": "3CAC84",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "3CACB5",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CADE5",
+      "use": "3CAC84",
+      "meaning": "Release."
+    },
+    {
+      "at": "3CACB7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAE0B",
+      "use": "3CAC84",
+      "meaning": "Hover."
+    },
+    {
+      "at": "3CACB9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAE1D",
+      "use": "3CAC84",
+      "meaning": "Fall."
+    },
+    {
+      "at": "3CACBB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAE55",
+      "use": "3CAC84",
+      "meaning": "Recoil."
+    },
+    {
+      "at": "3CACBD",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAE6E",
+      "use": "3CAC84",
+      "meaning": "Dive."
+    },
+    {
+      "at": "3CAE76",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAEC0",
+      "use": "3CAE70",
+      "meaning": "Dive release."
+    },
+    {
+      "at": "3CAE78",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAEE5",
+      "use": "3CAE70",
+      "meaning": "Dive retraction."
+    },
+    {
+      "at": "3CB109",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CB108",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CB145",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CB144",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CB15C",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CB15B",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CABF1",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CABF0",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CADEC",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CADEB",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CAEEC",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CAEEB",
+      "meaning": "Load a script immediately."
+    },
+    {
+      "at": "3CAE56",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CAE55",
+      "meaning": "Advance an existing script."
+    },
+    {
+      "at": "3CAE07",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CAE06",
+      "meaning": "Advance an existing script."
+    },
+    {
+      "at": "3CAEF4",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CAEF3",
+      "meaning": "Advance an existing script."
+    },
+    {
+      "at": "3CAD6B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0F6",
+      "use": "3CAD6A",
+      "meaning": "Choose recoil after the attempt."
+    },
+    {
+      "at": "3CAD9A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0F6",
+      "use": "3CAD99",
+      "meaning": "Choose recoil after the attempt."
+    },
+    {
+      "at": "3CAD58",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB136",
+      "use": "3CAD57",
+      "meaning": "Choose release after the signals."
+    },
+    {
+      "at": "3CAED3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB136",
+      "use": "3CAED2",
+      "meaning": "Choose release after the signals."
+    },
+    {
+      "at": "3CAD68",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAFA6",
+      "use": "3CAD67",
+      "meaning": "Request projectile $18."
+    },
+    {
+      "at": "3CAD97",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAFA6",
+      "use": "3CAD96",
+      "meaning": "Request projectile $18."
+    },
+    {
+      "at": "3CAE69",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB149",
+      "use": "3CAE68",
+      "meaning": "Restore patrol."
+    },
+    {
+      "at": "3CAFA9",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3CAFA8",
+      "meaning": "Try a free projectile slot."
+    },
+    {
+      "at": "3CABA1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF75",
+      "use": "3CABA0",
+      "meaning": "Try a mine."
+    },
+    {
+      "at": "3CABBA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF1B",
+      "use": "3CABB9",
+      "meaning": "Try a rock."
+    }
+  ],
+  "gaps": [
+    "Regression. Check every variant byte on each selector with both carry inputs. Launch twice from each patrol, with and without a free projectile slot. Check 16 then 17 advances, both release durations, and +$03 reaching six on the 25th dive retraction visit.",
+    "GansekiCarrier.BeginUnload and AdvanceShot encode the ordinary timing, including the six-visit rock offset and shorter first shot. On failed cargo admission BeginPatrol uses pose four as the ROM does. FiringPose then uses the empty recoil whenever cargo is null. The native empty patrol still uses selector five or six for a failed variant zero or one. The corresponding base pose also returns on the terminal record.",
+    "An occupied $0D58 through $1098 enemy pool forces the mismatch in a synthetic fixture. Verify actual event admission, slot pressure and the display pass in stage $07 before treating the variant-one case as an observed visible difference. Variants above four exercise the isolated selectors only."
+  ]
+}

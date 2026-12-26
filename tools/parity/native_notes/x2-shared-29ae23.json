@@ -1,0 +1,176 @@
+{
+  "id": "x2-shared-29ae23",
+  "title": "Violen pre-volley effect in the forty-slot pool",
+  "game": "X2",
+  "summary": "Entry `$29:AE23` at file offset `$14AE23` in the unheadered image. Action $08 reaches $29:A54D while arming the ten-attempt volley. Every nonterminal interval visit calls this helper before the ordinary animation step. D points to Violen, DBR=$06 and M8/X8. Only ticks divisible by four attempt allocation through $00:DA97. Success creates small type $10 argument $26 with the parent attributes and integer coordinates. It consumes no random values. This request uses $1818..1CF8 independently of the eight-slot $1318 projectile pool. The terminal visit sets up the volley and skips the effect. All exits are short with byte registers. The skip leaves flags from the tick mask, exhaustion returns with Z clear and success retains the N/Z result of the integer Y copy.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverEffects.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Exercise countdown values one and two on eight tick phases. With a free slot a status increment precedes the type, argument, attribute and integer coordinate stores. Distinct fractions and a seeded +$02 survive. The ordinary zero-state fixture initializes at $03:EAC3 from the four bytes at $06:E887. The script starts at +$14=$DBE9 with duration two. Visits 2..5 advance and submit without moving. Visit six releases via $03:EB28. A nonzero retained +$02 would select another handler and is outside that lifetime claim.",
+    "X2ActorDispatcher uses an eight-slot projectile pool for original slots. Routing this effect through that pool could change capacity during the volley. CannonDriverEffects.Ambient has the same four-tick test but draws twice after reservation and seeds an upward moving subtype. Violen copies integer positions with no such draws. The boss inventory still lists the roaming and fortress encounters separately.",
+    "Verify the actual starting tick and retained action at the first slot reuse, including intervening restricted passes. The test reaches the last slot and full-pool exit. It stops at the animation helper boundary on the parent to keep effect admission separate from marker timing."
+  ],
+  "blocks": [
+    {
+      "at": "29A54D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Parent countdown in x2-pool-fa37-28.",
+      "notes": {
+        "29A54D": "Decrement first.",
+        "29A54F": "Only a nonzero result reaches the effect request."
+      }
+    },
+    {
+      "at": "29A55E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Parent call on nonterminal visits.",
+      "notes": {
+        "29A55E": "One attempt before the normal animation step."
+      }
+    },
+    {
+      "at": "29AE23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Logic parity and free-slot gates.",
+      "notes": {
+        "29AE26": "Modulo four.",
+        "29AE28": "An off tick skips the entire allocator.",
+        "29AE2A": "Search the small pool with a word status check. X returns wide."
+      }
+    },
+    {
+      "at": "29AE2E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Small type $10, argument $26.",
+      "notes": {
+        "29AE2E": "Restore byte indexes on exhaustion.",
+        "29AE30": "Claim the slot.",
+        "29AE35": "Set the local type.",
+        "29AE3A": "Set the argument consumed on initialization.",
+        "29AE3F": "Copy all source attribute bits.",
+        "29AE42": "Widen A before copying coordinates.",
+        "29AE44": "$08:E2D4 copies the two integer words. Fractions and +$02 are untouched."
+      }
+    },
+    {
+      "at": "29AE48",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Exit after allocation. The off tick enters directly at RTS.",
+      "notes": {
+        "29AE48": "Normalize both widths after either allocator outcome."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Violen D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Delay preceding the ten-attempt volley.",
+      "refs": [
+        "29A54D",
+        "29A54F"
+      ]
+    },
+    {
+      "base": "Violen D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Source attributes passed without a mask.",
+      "refs": [
+        "29AE3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low two bits must be zero.",
+      "refs": [
+        "29AE23",
+        "29AE26"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Requires a free header word, sets low byte one.",
+      "refs": [
+        "29AE2A",
+        "29AE30"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Fraction and integer coordinates. Only +$05 and +$08 receive word writes.",
+      "refs": [
+        "29AE44"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Local ID and argument $10/$26.",
+      "refs": [
+        "29AE35",
+        "29AE3A"
+      ]
+    },
+    {
+      "base": "Small slot X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes, subject to later type-ten initialization.",
+      "refs": [
+        "29AE3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A55F",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE23",
+      "use": "29A55E",
+      "meaning": "One attempt before the normal animation step."
+    },
+    {
+      "at": "29AE2B",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29AE2A",
+      "meaning": "Search the small pool with a word status check. X returns wide."
+    },
+    {
+      "at": "29AE45",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "29AE44",
+      "meaning": "$08:E2D4 copies the two integer words. Fractions and +$02 are untouched."
+    }
+  ]
+}

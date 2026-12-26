@@ -1,0 +1,303 @@
+{
+  "id": "x3-shared-3ca73b",
+  "game": "X3",
+  "title": "Hell Crusher breaches the Tunnel Rhino wall from a descending impact counter",
+  "summary": "$3C:A73B (headerless file offset $1E273B). Stage 07 event 101 at $3C:EB77 requests enemy $30. The actor note covers the gate and child allocation. With set 9 ready, D on the body, DBR=$06 and both widths eight, all six calls from +$02=4 edit a foreground cell, even after small-effect saturation. The origin is sampled anew from $1E5D/$1E60. After the last edit the body selects +$02=6, with a horizontal velocity of -576 subpixels.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-20.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-actor-36.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CA014",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Setup dispatch.",
+      "notes": {
+        "3CA014": "The two remaining body setup selectors are byte offsets 4 and 6."
+      }
+    },
+    {
+      "at": "3CA097",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Initial body fields.",
+      "notes": {
+        "3CA09D": "Start with index five.",
+        "3CA0A7": "Ten eligible body visits per patch."
+      }
+    },
+    {
+      "at": "3CA0CB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "After the separately reviewed six blast and seven debris requests.",
+      "notes": {
+        "3CA0CD": "A low is the zero-based impact index, independent of allocation results.",
+        "3CA0D0": "DEC sets N on the zero to $FF transition.",
+        "3CA0D6": "Only a nonfinal impact reloads ten."
+      }
+    },
+    {
+      "at": "3CA0D9",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Start entry on underflow.",
+      "notes": {
+        "3CA0DB": "Retain body attributes for launch and defeat.",
+        "3CA0DF": "Publish the current +$28 value before movement.",
+        "3CA0E4": "Select the next setup function before enabling active dispatch.",
+        "3CA0EC": "Signed $FDC0 is -2.25 pixels per movement.",
+        "3CA0F7": "Install script 4."
+      }
+    },
+    {
+      "at": "3CA6BA",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "One of the six blast origins.",
+      "notes": {
+        "3CA6C2": "Low RNG bits 1 give first index $14+$0A=$1E. At $06:C518 the subtraction reads $0F0E, overlapping the chip selector bytes.",
+        "3CA6CC": "For that same index $06:C4FA contributes zero from the first X offset."
+      }
+    },
+    {
+      "at": "3CA73B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Wall patch arguments.",
+      "notes": {
+        "3CA73B": "Save just the selector byte, keeping the stack balanced even though M changes.",
+        "3CA73C": "Y takes twice the selector to index words.",
+        "3CA747": "Absolute low WRAM argument.",
+        "3CA74E": "Descending index order gives offsets 136,152,120,168,104,184.",
+        "3CA754": "Clear B after writing the complete Y coordinate. PLA then restores A low.",
+        "3CA75B": "Y now indexes the six selector bytes directly.",
+        "3CA75E": "The patcher saves P, DBR and D. Its work registers are scratch. It restores N/Z from this positive load and C/V from the Y sum."
+      }
+    },
+    {
+      "at": "02C41A",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Stage directory for the caller at $3C:A75E.",
+      "notes": {
+        "02C41F": "Short table operands now read bank $05.",
+        "02C423": "Use D zero for patch scratch while retaining the original argument words.",
+        "02C42F": "Y is twice the selector. Stage 7 contributes $005E at $05:E747.",
+        "02C433": "Read the absolute script pointer in bank $05."
+      }
+    },
+    {
+      "at": "02C4BE",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Final map write.",
+      "notes": {
+        "02C4BF": "Add zero for foreground. The tread path adds $7E00 for background.",
+        "02C4C2": "Source is script base plus the relative word in this command.",
+        "02C4C4": "Write one word per map cell."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Index 5 down to 0 inclusive. Cleared on transition into movement.",
+      "refs": [
+        "3CA09D",
+        "3CA0CB",
+        "3CA0D0",
+        "3CA0E8"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown reloaded only for another impact.",
+      "refs": [
+        "3CA0A7",
+        "3CA0D6"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal and vertical velocities.",
+      "refs": [
+        "3CA0EF",
+        "3CA0F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Current horizontal camera origin in integer pixels.",
+      "refs": [
+        "3CA740",
+        "3CA6BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Current vertical camera origin in integer pixels.",
+      "refs": [
+        "3CA74A",
+        "3CA6C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Absolute X,Y pair shared with the background patch caller.",
+      "refs": [
+        "3CA747",
+        "3CA751"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0020",
+      "size": 2,
+      "meaning": "Stage patch script in DBR $05.",
+      "refs": [
+        "02C436"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA01E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA0B4",
+      "use": "3CA016",
+      "meaning": "Six timed impacts."
+    },
+    {
+      "at": "3CA020",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA100",
+      "use": "3CA016",
+      "meaning": "Move into view and advance the tread strip."
+    },
+    {
+      "at": "3CA0CE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA73B",
+      "use": "3CA0CD",
+      "meaning": "Select one wall edit."
+    },
+    {
+      "at": "3CA0F8",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CA0F7",
+      "meaning": "Entry script."
+    },
+    {
+      "at": "3CA0FC",
+      "width": 3,
+      "target": "02D636",
+      "use": "3CA0FB",
+      "meaning": "Update visibility."
+    },
+    {
+      "at": "3CA75F",
+      "width": 3,
+      "target": "02C411",
+      "use": "3CA75E",
+      "meaning": "Stage patcher."
+    },
+    {
+      "at": "05E7A3",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED0A",
+      "use": "02C433",
+      "meaning": "Selector 6. Single-cell $01/$82 command reads $05:ED85 for map $002D."
+    },
+    {
+      "at": "05E7A5",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED13",
+      "use": "02C433",
+      "meaning": "Selector 7. Single-cell $01/$82 command reads $05:ED87 for map $0196."
+    },
+    {
+      "at": "05E7AF",
+      "width": 2,
+      "bank": "05",
+      "target": "05ED40",
+      "use": "02C433",
+      "meaning": "Selector 12. Single-cell $01/$82 command reads $05:EDA9 for map $0195."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_hell_crusher.py expands both stage layers. It supplies set 9 metadata and releases the task after verifying the wait. At origin (4096,1280), foreground scene 27 receives $002D,$002D,$0195,$002D,$0196,$002D at $7E:5F1E,$5F3E,$5EFE,$5F5E,$5EDE,$5F7E on visits 10 through 60, every ten. With effect dispatch deliberately suspended the draw counts are 22,22,22,1,1,1. The six edits still execute.",
+    "XSharp. HellCrusher.Impact reproduces the six offsets and cell IDs for this origin. It uses the placement-derived room anchor. The native calculation follows the current logical origin. Capture vertical follow across the actual door before inferring a visible difference. HellCrusherDebris.Burst includes the $0F0E overlap. It exits on the first failed chip, while this caller still attempts seven. Seed 1 gives first request (490,1280), without establishing whether the offscreen effect is drawn.",
+    "No stage-object scan, player motion, camera update, VRAM commit or rendering is inferred from these controlled enemy sweeps. The actor note places this ordinary enemy at $00:D9D5 after the projectile and stage-object sweeps."
+  ],
+  "dataReads": [
+    {
+      "at": "06C4AA",
+      "use": "3CA74E",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Six Y offsets, used in descending index order."
+    },
+    {
+      "at": "06C4B6",
+      "use": "3CA75B",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Selector bytes. The visit order is 6, 6, 12, 6, 7, 6."
+    },
+    {
+      "at": "06C4DC",
+      "use": "3CA6CC",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Union of blast Y reads from three overlapping groups. Includes the first X word."
+    },
+    {
+      "at": "06C4FA",
+      "use": "3CA6C2",
+      "count": 16,
+      "stride": 2,
+      "meaning": "Union of blast X reads, including the adjacent chip bytes as one word."
+    },
+    {
+      "at": "05E739",
+      "use": "02C42F",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 07 directory displacement.",
+      "firstIndex": 14
+    }
+  ]
+}

@@ -1,0 +1,879 @@
+{
+  "id": "x3-shared-00ea2f",
+  "game": "X3",
+  "title": "Options navigation, held-repeat timing, mode selection and six binding labels",
+  "summary": "$00:EA2F (headerless file offset $006A2F). Bank-zero $00:9031 enters $00:E9AA with DBR=$06. The options task saves P and D, sets D zero and runs a byte-width loop with eight rows. Fresh vertical input has priority over editing. Held movement uses two samples and a separate 40 then 4 countdown. Rows zero through five share the previously reviewed assignment code. Row six changes a device command setting, row seven exits. The display worker $00:EBE0 (file $006BE0) redraws all six bindings even when none changed.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "docs/parity/native-code/x3/x3-shared-008b7c.md",
+    "docs/parity/native-code/x3/x3-shared-0086f5.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-shared-008555.md",
+    "docs/parity/native-code/x3/x3-shared-008641.md",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/Input/GamepadLayout.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009031",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Existing caller.",
+      "notes": {
+        "009031": "The menu state bytes are cleared only after returning through the fade and scheduler."
+      }
+    },
+    {
+      "at": "00E9AA",
+      "m": 8,
+      "x": 8,
+      "count": 48,
+      "role": "Establish the options task.",
+      "notes": {
+        "00E9AB": "Save caller P and D, then select D zero and M8/X8.",
+        "00E9B4": "Existing object clear and scheduler transfer.",
+        "00E9B7": "Retire old HDMA descriptors.",
+        "00E9C4": "Clear repeat state and two counters, then select row zero.",
+        "00E9D4": "Reset scroll and layer settings.",
+        "00E9DA": "Read eight base label requests in descending order. PHX/PLX preserves X around the queue call.",
+        "00E9E9": "Yield before writing bindings.",
+        "00E9EC": "Six fixed-size records.",
+        "00E9F2": "Row zero requires two three-request groups.",
+        "00E9F7": "Request the active version of row zero.",
+        "00E9FF": "Two resource groups, with an explicit wait after each.",
+        "00EA12": "Palette request with Y=$0172.",
+        "00EA1F": "Only $F7 selects the first variant. Every other value takes the second."
+      }
+    },
+    {
+      "at": "00EA27",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Initial mode and fade.",
+      "notes": {
+        "00EA29": "Queue resource $31 or $33.",
+        "00EA2C": "Fade in before reading the first edge."
+      }
+    },
+    {
+      "at": "00EA2F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Start one poll. Fresh Down first.",
+      "notes": {
+        "00EA33": "Snapshot the row before any movement.",
+        "00EA3B": "Only a nonzero $FF86 counts down. It never prevents movement here.",
+        "00EA42": "Raw high edge byte.",
+        "00EA46": "Down wins a simultaneous Up and Down edge.",
+        "00EA4D": "Increment the selection without touching repeat state on this route."
+      }
+    },
+    {
+      "at": "00EA53",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Fresh Up.",
+      "notes": {
+        "00EA5C": "Decrement and allow wrap to $FF."
+      }
+    },
+    {
+      "at": "00EA62",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "No vertical edge, then normalize.",
+      "notes": {
+        "00EA62": "Only this path calls the repeat state machine.",
+        "00EA69": "A negative byte becomes row seven."
+      }
+    },
+    {
+      "at": "00EA73",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Positive wrap and movement handling.",
+      "notes": {
+        "00EA75": "Positive values eight or higher become zero.",
+        "00EA85": "No movement permits editing or exit.",
+        "00EA87": "A changed row queues extra groups for certain destinations before replacing the two row labels.",
+        "00EA8F": "Old unhighlighted label resource.",
+        "00EA94": "The mode row overrides the ordinary resource lookup."
+      }
+    },
+    {
+      "at": "00EAA2",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Remove old emphasis and choose the new resource.",
+      "notes": {
+        "00EAA4": "Queue old request.",
+        "00EAAF": "Normally use base plus one for the selected row.",
+        "00EAB2": "Row six instead selects by $7E:FFCA."
+      }
+    },
+    {
+      "at": "00EAC0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Finish movement.",
+      "notes": {
+        "00EAC2": "Submit the selected resource.",
+        "00EAC5": "One last yield. No binding change, mode toggle or exit on this poll."
+      }
+    },
+    {
+      "at": "00EACB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Stable row dispatch.",
+      "notes": {
+        "00EAD1": "Double a normalized row 0..7. The first six words are identical."
+      }
+    },
+    {
+      "at": "00EB54",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Existing binding conflict and the two previously open targets.",
+      "notes": {
+        "00EB5F": "The old selected mask moves to the highest-index matching row.",
+        "00EB6A": "Write the newly normalized one-bit candidate.",
+        "00EB6E": "Also reached directly from $EB04 when there is nothing to change.",
+        "00EB71": "One wait after every refresh."
+      }
+    },
+    {
+      "at": "00EB77",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Row six, no horizontal edge.",
+      "notes": {
+        "00EB7B": "Any horizontal edge, including both together, selects a toggle. No action button is needed."
+      }
+    },
+    {
+      "at": "00EB83",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Set first mode.",
+      "notes": {
+        "00EB89": "Only exactly $F7 takes the other branch.",
+        "00EB8D": "Refresh the highlighted mode label with resource $32.",
+        "00EB90": "Queue $F0 with the Y left by the label routine.",
+        "00EB93": "First wait still sees the old setting.",
+        "00EB98": "Set $F7 before submitting it with Y zero.",
+        "00EB9F": "Second wait precedes the next poll."
+      }
+    },
+    {
+      "at": "00EBA5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Set second mode.",
+      "notes": {
+        "00EBA7": "Resource $34.",
+        "00EBAA": "Same leading command.",
+        "00EBB2": "Switch to $F8 only after the first wait.",
+        "00EBB6": "Submit $F8 with Y zero."
+      }
+    },
+    {
+      "at": "00EBBF",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Row seven exit predicate and cleanup.",
+      "notes": {
+        "00EBC1": "Raw Start or Y edge.",
+        "00EBC7": "Alternatively raw A.",
+        "00EBCD": "Queue $F6 with parameter four.",
+        "00EBD2": "Then $F1 with parameter zero.",
+        "00EBD5": "Restore the saved D.",
+        "00EBD6": "Restore the caller’s P before the tail jump. No independent entry here without those stack values."
+      }
+    },
+    {
+      "at": "00EBD7",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Exit to the existing fade.",
+      "notes": {
+        "00EBD7": "Widths shown for the normal byte caller. Fade uses the restored D."
+      }
+    },
+    {
+      "at": "00EBDA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Stay on row seven.",
+      "notes": {
+        "00EBDA": "A single cooperative wait."
+      }
+    },
+    {
+      "at": "00EBE0",
+      "m": 8,
+      "x": 8,
+      "count": 37,
+      "role": "Unrolled binding list.",
+      "notes": {
+        "00EBE2": "Start at tilemap word $0933.",
+        "00EBED": "Row zero, Shot.",
+        "00EBFD": "Row one, Jump.",
+        "00EC0D": "Row two, Dash.",
+        "00EC1D": "Row three, previous weapon.",
+        "00EC2D": "Row four, next weapon.",
+        "00EC3D": "Row five, Start at word $09D3.",
+        "00EC40": "M8/X8. For an initially empty queue B:A=$0960, X=$50, Y=6 times the last label index and N/Z/C/V clear. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "00EC41",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Convert a mask to a six-word label packet.",
+      "notes": {
+        "00EC43": "Test from the most significant bit by shifting it into carry.",
+        "00EC49": "Eight misses use index eight. Composite masks display only the highest bit.",
+        "00EC4C": "Scratch receives the index 0..8.",
+        "00EC53": "Y=6 times the index.",
+        "00EC54": "Use the byte transfer cursor.",
+        "00EC58": "Queue marker $90.",
+        "00EC5D": "Low and high destination address from $10.",
+        "00EC67": "Twelve bytes of data.",
+        "00EC6A": "Six consecutive bytes from the reviewed bank-six record, each written at a two-byte stride.",
+        "00EC90": "Attribute $34 in all six high bytes.",
+        "00ECA5": "The final ADC controls N/Z/C/V. No capacity check precedes wrap.",
+        "00ECA7": "Commit exactly sixteen bytes. X still points at this packet."
+      }
+    },
+    {
+      "at": "00ECAA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Held repeat directory.",
+      "notes": {
+        "00ECAF": "Index is already a byte offset. Ordinary writers use only zero or two."
+      }
+    },
+    {
+      "at": "00ECB6",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Repeat state zero.",
+      "notes": {
+        "00ECBA": "Ignore a sample with no vertical direction.",
+        "00ECBE": "Arm state two. No movement yet.",
+        "00ECC4": "Forty further matching polls to the first repeat."
+      }
+    },
+    {
+      "at": "00ECC9",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Repeat state two, release or change.",
+      "notes": {
+        "00ECCB": "A matching vertical bit is required in both current and previous held samples.",
+        "00ECD3": "On mismatch disarm while leaving the stale timer alone."
+      }
+    },
+    {
+      "at": "00ECD8",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Matching held input.",
+      "notes": {
+        "00ECDC": "Decrement before testing for zero.",
+        "00ECE3": "At expiration Up wins when both directions are held. The fresh-edge path gives Down priority.",
+        "00ECE9": "Move toward the preceding row."
+      }
+    },
+    {
+      "at": "00ECEC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Matching held Down and shared return.",
+      "notes": {
+        "00ECF1": "The caller normalizes after this store.",
+        "00ECF5": "Reload four on movement.",
+        "00ECF7": "Otherwise commit the decremented timer."
+      }
+    },
+    {
+      "at": "00ECFC",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Additional label groups by destination.",
+      "notes": {
+        "00ED02": "Rows zero and five use the same two groups.",
+        "00ED10": "Rows one through four need no additional work."
+      }
+    },
+    {
+      "at": "00ED11",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Rows zero and five.",
+      "notes": {
+        "00ED13": "Groups $1A..1C and $1D..1F."
+      }
+    },
+    {
+      "at": "00ED1B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Row six.",
+      "notes": {
+        "00ED1D": "Groups $17..19 and $20..22."
+      }
+    },
+    {
+      "at": "00ED25",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Row seven.",
+      "notes": {
+        "00ED27": "Groups $17..19 and $1D..1F."
+      }
+    },
+    {
+      "at": "00ED2F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Three requests in ascending order.",
+      "notes": {
+        "00ED33": "Keep both the ID and the counter on the stack.",
+        "00ED38": "One yield for each of the three IDs.",
+        "00ED3F": "Continue through counter zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FF80",
+      "size": 2,
+      "meaning": "Selected row and previous snapshot.",
+      "refs": [
+        "00E9D0",
+        "00EA2F",
+        "00EA33",
+        "00EA4D",
+        "00EA5C",
+        "00EA81",
+        "00ECF1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FF84",
+      "size": 1,
+      "meaning": "Repeat state, a byte offset zero or two.",
+      "refs": [
+        "00E9C4",
+        "00ECAA",
+        "00ECBE",
+        "00ECD3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FF85",
+      "size": 1,
+      "meaning": "Repeat timer initialized to 40 and reloaded with four.",
+      "refs": [
+        "00E9C8",
+        "00ECC4",
+        "00ECD8",
+        "00ECDC",
+        "00ECF7"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FF86",
+      "size": 1,
+      "meaning": "Independent non-wrapping countdown. No consumer identified in this loop.",
+      "refs": [
+        "00E9CC",
+        "00EA37",
+        "00EA3E"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC0",
+      "size": 6,
+      "meaning": "Ordered binding masks. Read separately for all six rows on each redraw.",
+      "refs": [
+        "00EB5F",
+        "00EB6A",
+        "00EBE9",
+        "00EBF9",
+        "00EC09",
+        "00EC19",
+        "00EC29",
+        "00EC39"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFCA",
+      "size": 1,
+      "meaning": "Mode setting, $F7 or $F8 after a toggle.",
+      "refs": [
+        "00EA1B",
+        "00EA96",
+        "00EAB4",
+        "00EB83",
+        "00EB98",
+        "00EBB2"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$A9",
+      "size": 1,
+      "meaning": "Current held high byte. Compared against the previous sample at +$AB.",
+      "refs": [
+        "00ECB6",
+        "00ECC9",
+        "00ECCB",
+        "00ECDF"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$AC",
+      "size": 2,
+      "meaning": "Raw rising edges bypass mapped gameplay controls.",
+      "refs": [
+        "00EA42",
+        "00EA44",
+        "00EA53",
+        "00EB77",
+        "00EBBF",
+        "00EBC5"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Tilemap word destination. Consecutive rows differ by 32.",
+      "refs": [
+        "00EBE5",
+        "00EBF5",
+        "00EC05",
+        "00EC15",
+        "00EC25",
+        "00EC35",
+        "00EC5B",
+        "00EC60"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$A5",
+      "size": 1,
+      "meaning": "Wrapping queue byte cursor.",
+      "refs": [
+        "00EC54",
+        "00ECA2",
+        "00ECA7"
+      ]
+    },
+    {
+      "base": "Queue $0600 + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Marker $90, destination word and byte length $0C.",
+      "refs": [
+        "00EC58",
+        "00EC5D",
+        "00EC62",
+        "00EC67"
+      ]
+    },
+    {
+      "base": "Queue $0600 + X",
+      "offset": "+$04",
+      "size": 12,
+      "meaning": "Six low bytes with fixed attribute $34.",
+      "refs": [
+        "00EC6D",
+        "00EC73",
+        "00EC79",
+        "00EC7F",
+        "00EC85",
+        "00EC8B",
+        "00EC90",
+        "00EC9F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EAD4",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Shot."
+    },
+    {
+      "at": "00EAD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Jump."
+    },
+    {
+      "at": "00EAD8",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Dash."
+    },
+    {
+      "at": "00EADA",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Previous weapon."
+    },
+    {
+      "at": "00EADC",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Next weapon."
+    },
+    {
+      "at": "00EADE",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAE4",
+      "use": "00EAD1",
+      "meaning": "Start."
+    },
+    {
+      "at": "00EAE0",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB77",
+      "use": "00EAD1",
+      "meaning": "Mode."
+    },
+    {
+      "at": "00EAE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00EBBF",
+      "use": "00EAD1",
+      "meaning": "Exit."
+    },
+    {
+      "at": "00ECB2",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECB6",
+      "use": "00ECAF",
+      "meaning": "Arm."
+    },
+    {
+      "at": "00ECB4",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECC9",
+      "use": "00ECAF",
+      "meaning": "Repeat."
+    },
+    {
+      "at": "009032",
+      "width": 2,
+      "bank": "00",
+      "target": "00E9AA",
+      "use": "009031",
+      "meaning": "Options."
+    },
+    {
+      "at": "00E9DE",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00E9DD",
+      "meaning": "Base labels."
+    },
+    {
+      "at": "00E9ED",
+      "width": 2,
+      "bank": "00",
+      "target": "00EBE0",
+      "use": "00E9EC",
+      "meaning": "Bind display."
+    },
+    {
+      "at": "00E9F3",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECFC",
+      "use": "00E9F2",
+      "meaning": "Extra groups."
+    },
+    {
+      "at": "00EA2D",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00EA2C",
+      "meaning": "Fade in."
+    },
+    {
+      "at": "00EA63",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECAA",
+      "use": "00EA62",
+      "meaning": "Held input."
+    },
+    {
+      "at": "00EA88",
+      "width": 2,
+      "bank": "00",
+      "target": "00ECFC",
+      "use": "00EA87",
+      "meaning": "Movement groups."
+    },
+    {
+      "at": "00EAA5",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00EAA4",
+      "meaning": "Old label."
+    },
+    {
+      "at": "00EAC3",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00EAC2",
+      "meaning": "New label."
+    },
+    {
+      "at": "00EB6F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EBE0",
+      "use": "00EB6E",
+      "meaning": "Refresh."
+    },
+    {
+      "at": "00EB75",
+      "width": 2,
+      "bank": "00",
+      "target": "00EA2F",
+      "use": "00EB74",
+      "meaning": "Poll."
+    },
+    {
+      "at": "00EB8E",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00EB8D",
+      "meaning": "Mode A label."
+    },
+    {
+      "at": "00EB91",
+      "width": 2,
+      "bank": "00",
+      "target": "008567",
+      "use": "00EB90",
+      "meaning": "Leading command."
+    },
+    {
+      "at": "00EB9D",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00EB9C",
+      "meaning": "New command."
+    },
+    {
+      "at": "00EBA8",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00EBA7",
+      "meaning": "Mode B label."
+    },
+    {
+      "at": "00EBAB",
+      "width": 2,
+      "bank": "00",
+      "target": "008567",
+      "use": "00EBAA",
+      "meaning": "Leading command."
+    },
+    {
+      "at": "00EBB7",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00EBB6",
+      "meaning": "New command."
+    },
+    {
+      "at": "00EBCE",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "00EBCD",
+      "meaning": "Exit parameter."
+    },
+    {
+      "at": "00EBD3",
+      "width": 2,
+      "bank": "00",
+      "target": "008579",
+      "use": "00EBD2",
+      "meaning": "Exit command."
+    },
+    {
+      "at": "00EBD8",
+      "width": 2,
+      "bank": "00",
+      "target": "008641",
+      "use": "00EBD7",
+      "meaning": "Fade."
+    },
+    {
+      "at": "00ED36",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00ED35",
+      "meaning": "Group member."
+    },
+    {
+      "at": "00ED39",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00ED38",
+      "meaning": "Wait."
+    },
+    {
+      "at": "00EBEE",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EBED",
+      "meaning": "One sixteen-byte packet."
+    },
+    {
+      "at": "00EBFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EBFD",
+      "meaning": "One sixteen-byte packet."
+    },
+    {
+      "at": "00EC0E",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EC0D",
+      "meaning": "One sixteen-byte packet."
+    },
+    {
+      "at": "00EC1E",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EC1D",
+      "meaning": "One sixteen-byte packet."
+    },
+    {
+      "at": "00EC2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EC2D",
+      "meaning": "One sixteen-byte packet."
+    },
+    {
+      "at": "00EC3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC41",
+      "use": "00EC3D",
+      "meaning": "One sixteen-byte packet."
+    }
+  ],
+  "gaps": [
+    "Regression. Check all 256 input masks against packet destinations, record selection and queue wrap. Traverse all eight destination rows with both mode values, both vertical priority cases, 40 and 4 repeats, a binding swap followed by the real gameplay mapper and the mode-command ring across two waits. Enter through the real prologue for the stack-dependent exit.",
+    "GamepadSettings.GamepadActions has the same six actions in the same order. BindGamepadAction clears the selected action and overwrites a physical key in the console registry. The native editor moves the displaced mask into the conflicting row. PauseSettings.TryCaptureSettingsGamepadButton uses the managed binding call. Verify whether an original-options mode should swap or retain the existing settings UI semantics.",
+    "The cross-title packet test verifies the same six addresses, lengths, held repeat seed and first reload at X2 $00:EC69/$ED33 and X3 $00:EBE0/$ECAA. Their label tables start at different offsets.",
+    "The mode observation covers CPU queue ordering and values only. Hardware acknowledgments, exact visual timing, simultaneous controller sampling during the three-request groups and any external writer of $7E:FF86 are unverified."
+  ],
+  "dataReads": [
+    {
+      "at": "06B662",
+      "use": "00E9DA",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Eight initial row label requests."
+    },
+    {
+      "at": "06B66A",
+      "uses": [
+        "00EC6A",
+        "00EC70",
+        "00EC76",
+        "00EC7C",
+        "00EC82",
+        "00EC88"
+      ],
+      "count": 9,
+      "stride": 6,
+      "meaning": "Eight highest-bit alternatives and the empty-mask record. No payload reproduced."
+    }
+  ]
+}

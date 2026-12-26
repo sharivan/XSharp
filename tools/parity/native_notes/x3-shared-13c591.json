@@ -1,0 +1,466 @@
+{
+  "id": "x3-shared-13c591",
+  "game": "X3",
+  "title": "The capsule spends one enemy slot and the hologram reverses facing in stages $06 and $0A",
+  "summary": "$13:C591 (headerless file offset $09C591). Actor $4D enters phase $06 before its single $5C allocation attempt. The preserving cleanup leaves the enemy pool intact. Slot order decides whether the child initializes in this normal enemy sweep. Its initializer overwrites the copied attribute before applying the stage flip and writing the opposite facing request. D is the parent record at $0D18+$40*n, DBR=$06, M8/X8 and binary arithmetic at entry. This joins the admission, cleanup and palette reviews through the actual slot dispatcher.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-shared-00b297.md",
+    "tools/parity/native_object_programs.py",
+    "tools/parity/extract_x3_capsule_hologram.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.cs",
+    "XSharp/Engine/Entities/Effects/X3ArmorCapsuleHologramEffect.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Players/X3CapsuleHologramData.g.cs",
+    "tests/XSharp.LevelSmoke/X3CapsuleHologramSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C0F9",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Active body dispatch.",
+      "notes": {
+        "13C0FB": "Phase $04 selects the opening table. The next phase $06 selects $C214 and checks the reason again.",
+        "13C100": "The RTS in the allocator returns here for submission."
+      }
+    },
+    {
+      "at": "13C1B9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Opening dispatch.",
+      "notes": {
+        "13C1B9": "The second phase byte is a byte offset into three local words."
+      }
+    },
+    {
+      "at": "13C1FE",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Opening marker.",
+      "notes": {
+        "13C200": "Bit seven clear continues the body animation at $C20F.",
+        "13C204": "Advance even if the upcoming search fails.",
+        "13C208": "The policy keeps $1F45. The first unconditional clear starts at $10D8, just beyond the enemy pool.",
+        "13C20C": "Retain the return address from $C0FD."
+      }
+    },
+    {
+      "at": "13C591",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Find one empty two-byte header.",
+      "notes": {
+        "13C591": "The search returns M8/X16 with Z set on success. No owner pointer is stored.",
+        "13C595": "Nonzero result goes directly to the common width reset."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Enemy slot search.",
+      "notes": {
+        "02D8AC": "Any nonzero byte of the status and phase pair occupies the slot. The normal sweep itself tests only status.",
+        "02D8B7": "Fifteen starts through $1098. Failure leaves X=$10D8, A=$1001, C set and N/V/Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Available record.",
+      "notes": {
+        "02D8C1": "Force Z and byte A. X retains the full offset."
+      }
+    },
+    {
+      "at": "13C597",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Populate the new record.",
+      "notes": {
+        "13C597": "Increment only the status from zero to one. +$01 stays zero for initialization.",
+        "13C59F": "Copy the whole byte, including the old facing bit, before the common initializer replaces it.",
+        "13C5A4": "Snapshot global admission at opening. Neither refusal reason suppresses this call.",
+        "13C5AB": "Switch to A16 with carry clear. DBR still maps low WRAM.",
+        "13C5AF": "Down ten pixels modulo 65536. Preserve both fractional bytes in the destination.",
+        "13C5B5": "N/Z from the X word. C/V still reflect the Y addition."
+      }
+    },
+    {
+      "at": "13C5BA",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Common exit.",
+      "notes": {
+        "13C5BA": "SEP truncates X to the selected low offset or $D8 on failure. The success edge arrives M16/X16 and the failure edge M8/X16. Both decode these two instructions identically.",
+        "13C5BC": "Return M8/X8 with D, DBR and Y preserved from $C591."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Normal enemy sweep.",
+      "notes": {
+        "00DCC8": "A newly filled later record is dispatched before this sweep returns.",
+        "00DCD2": "This timing check assumes $1F27 remains zero throughout. The alternate pass has separate eligibility tests.",
+        "00DCD7": "There is no restart at slot zero after a child is created."
+      }
+    },
+    {
+      "at": "00DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dispatch by ID.",
+      "notes": {
+        "00DD20": "ID $5C indexes the local wrapper at byte offset $B8."
+      }
+    },
+    {
+      "at": "00FCD3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Hologram wrapper.",
+      "notes": {
+        "00FCD3": "This is a fresh D equal to the child slot."
+      }
+    },
+    {
+      "at": "05C837",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Child main state.",
+      "notes": {
+        "05C837": "Phase zero enters $C842."
+      }
+    },
+    {
+      "at": "05C842",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "First writes to the initialized attributes.",
+      "notes": {
+        "05C842": "Initialize from the five-byte actor row with index ($5C-1)*5=$01C7.",
+        "05C84E": "Clear bits 1..3, turning $2F into $21.",
+        "05C852": "Force bit 0. The following calls and counters are covered in the palette review."
+      }
+    },
+    {
+      "at": "02E193",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Late part of the shared initializer.",
+      "notes": {
+        "02E193": "The resource selector for this record is $89. Clear the accumulator high byte before TAX.",
+        "02E1A1": "Read $7F8389 from the object load set. The nine relevant programs all produce $2F.",
+        "02E1A5": "Replace the entire copied byte, even if the capsule attribute had bit 6 set."
+      }
+    },
+    {
+      "at": "05C873",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Stage flip and player request.",
+      "notes": {
+        "05C876": "Stage $0A shares the inversion with $06.",
+        "05C880": "Toggle bit 6 after the resource flags and palette bits take effect.",
+        "05C88A": "Request the opposite bit for the player. With these resources, write zero at $06 and $0A, $40 elsewhere.",
+        "05C891": "Stop at the CPU request boundary with A low=$F6 and Y=2."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Phase and subphase move from $04/$04 to $06/$00 regardless of capacity.",
+      "refs": [
+        "13C0FB",
+        "13C1B9",
+        "13C204",
+        "13C206"
+      ]
+    },
+    {
+      "base": "Capsule D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sign bit releases the opening wait.",
+      "refs": [
+        "13C1FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "Fifteen 64-byte enemy records. The search and sweep use different status widths.",
+      "refs": [
+        "02D8A9",
+        "02D8AC",
+        "02D8B7",
+        "00DCC2",
+        "00DCC8",
+        "00DCDA"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active status and initial phase.",
+      "refs": [
+        "13C597",
+        "05C837"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copy integer X.",
+      "refs": [
+        "13C5B5",
+        "13C5B7"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Add ten to integer Y.",
+      "refs": [
+        "13C5AD",
+        "13C5B2"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $5C then reason from $7F:CFFF. Zero allows admission, 1 and 2 identify refusals.",
+      "refs": [
+        "13C59C",
+        "13C5A4",
+        "13C5A8",
+        "00DD20"
+      ]
+    },
+    {
+      "base": "Child",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes copied, reloaded from $7F8389, masked and conditionally flipped.",
+      "refs": [
+        "13C5A1",
+        "02E1A5",
+        "05C84E",
+        "05C852",
+        "05C882"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage code, including $0A for the Hyper Chip.",
+      "refs": [
+        "05C873"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Requested bit 6 opposite the final child bit.",
+      "refs": [
+        "05C88A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C101",
+      "width": 3,
+      "target": "02D611",
+      "use": "13C100",
+      "meaning": "Body submission."
+    },
+    {
+      "at": "13C209",
+      "width": 3,
+      "target": "04D4BF",
+      "use": "13C208",
+      "meaning": "Preserving cleanup."
+    },
+    {
+      "at": "13C20D",
+      "width": 2,
+      "bank": "13",
+      "target": "13C591",
+      "use": "13C20C",
+      "meaning": "Creation tail."
+    },
+    {
+      "at": "13C592",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "13C591",
+      "meaning": "Enemy slot search."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Save prior coordinates then dispatch."
+    },
+    {
+      "at": "00FCD4",
+      "width": 3,
+      "target": "05C837",
+      "use": "00FCD3",
+      "meaning": "Hologram actor."
+    },
+    {
+      "at": "05C843",
+      "width": 3,
+      "target": "02E15C",
+      "use": "05C842",
+      "meaning": "Shared initializer."
+    },
+    {
+      "at": "05C849",
+      "width": 3,
+      "target": "01805B",
+      "use": "05C848",
+      "meaning": "Palette loader."
+    },
+    {
+      "at": "05C892",
+      "width": 3,
+      "target": "00856D",
+      "use": "05C891",
+      "meaning": "CPU command boundary."
+    },
+    {
+      "at": "13C104",
+      "width": 2,
+      "bank": "13",
+      "target": "13C10E",
+      "use": "13C0FD",
+      "meaning": "Initial body phase."
+    },
+    {
+      "at": "13C106",
+      "width": 2,
+      "bank": "13",
+      "target": "13C145",
+      "use": "13C0FD",
+      "meaning": "Outer admission."
+    },
+    {
+      "at": "13C108",
+      "width": 2,
+      "bank": "13",
+      "target": "13C1B9",
+      "use": "13C0FD",
+      "meaning": "Opening."
+    },
+    {
+      "at": "13C10A",
+      "width": 2,
+      "bank": "13",
+      "target": "13C214",
+      "use": "13C0FD",
+      "meaning": "Open body."
+    },
+    {
+      "at": "13C10C",
+      "width": 2,
+      "bank": "13",
+      "target": "13C261",
+      "use": "13C0FD",
+      "meaning": "Acquisition or refusal."
+    },
+    {
+      "at": "13C1BE",
+      "width": 2,
+      "bank": "13",
+      "target": "13C1C4",
+      "use": "13C1BB",
+      "meaning": "Settle."
+    },
+    {
+      "at": "13C1C0",
+      "width": 2,
+      "bank": "13",
+      "target": "13C1EE",
+      "use": "13C1BB",
+      "meaning": "Begin animation."
+    },
+    {
+      "at": "13C1C2",
+      "width": 2,
+      "bank": "13",
+      "target": "13C1FE",
+      "use": "13C1BB",
+      "meaning": "Wait for marker."
+    },
+    {
+      "at": "00FAE7",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCD3",
+      "use": "00DD24",
+      "meaning": "ID $5C in the enemy family."
+    },
+    {
+      "at": "05C83C",
+      "width": 2,
+      "bank": "05",
+      "target": "05C842",
+      "use": "05C839",
+      "meaning": "Hologram phase zero."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks13_3f.py exercises the preserving call with only slot 15 available or all busy, coordinate and flag boundaries, both slot orders and all nine load sets containing resource $89. The opening state is synthetic. The object task intercepts staging and suspension, then supplies four metadata bytes to the actual enemy sweep. The run ends before the CPU request at $00:856D. This does not establish camera, rendered pose or dialogue timing.",
+    "XSharp. ArmorCapsule.CreateHologram supplies integer coordinates plus ten and returns on allocation failure. It passes the per-capsule admission and direction. The native path rereads global admission and replaces the copied flags during initialization. Check simultaneous capsule visibility and slot saturation separately.",
+    "Facing discrepancy. BaseEngine.AddCapsule accepts stage 10. extract_x3_capsule_hologram.py assigns mirrorSourceFacing only for stage 6. The generated table and X3ArmorCapsuleHologramControl therefore return false for stage 10, where the CPU toggles bit 6. X3ArmorCapsuleHologramEffect uses that boolean at spawn. X3CapsuleHologramSmoke exercises stages 1 through 8. Compare stage 10 with the same starting direction and separately check the opposite player request. The differing control bit alone does not prove the final screen orientation."
+  ],
+  "dataReads": [
+    {
+      "at": "06E28F",
+      "use": "02E193",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Actor $5C resource ID.",
+      "firstIndex": 455
+    }
+  ]
+}

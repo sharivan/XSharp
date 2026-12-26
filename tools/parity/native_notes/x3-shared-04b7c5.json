@@ -1,0 +1,344 @@
+{
+  "id": "x3-shared-04b7c5",
+  "game": "X3",
+  "title": "Charged Tornado Fang admission, failed reservation and pose recovery",
+  "summary": "$04:B7C5 (headerless file offset $0237C5). The X3 player prepass checks charged Tornado Fang after the charged Parasitic Bomb check, before primary phase dispatch. The drill requires a whole energy point. This entry spends no energy. A qualifying upward dash is cancelled before the slot search. Even a full pool reaches the same command, pose recovery and stock reset as a successful reservation. Pending code $EC independently calls $04:A7D0 (file $0227D0) without the stock reset tail. Both routes use D=$09D8, DBR=$06, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-01.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-11.md",
+    "docs/parity/native-code/x3/x3-tornado-fang.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharp/Engine/NativeTornadoFang.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04804E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Player prepass.",
+      "notes": {
+        "04804E": "The selection $04 procedure uses the same cancellation tail. Its separate actor and targeting review covers this call.",
+        "048051": "The selection $10 procedure runs before the primary dispatch."
+      }
+    },
+    {
+      "at": "04B7C5",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Eligibility, cancellation and reservation.",
+      "notes": {
+        "04B7C9": "Action $2C vetoes all further work.",
+        "04B7D3": "A nonzero general projectile count vetoes even the cancellation checks below.",
+        "04B7DD": "Require a nonzero charge phase and a blink level exactly one.",
+        "04B7DF": "A is still one. BIT tests held bit zero for Z here. The independent $01:B117 predicate tests held bit six.",
+        "04B7E6": "A nonzero global with bit zero clear goes straight to the six clears at $B7B6, bypassing the pose and command helper.",
+        "04B7EC": "Only a nonzero drill count enters this shared predicate. See x3-pool-f7a8-11 for the actual reset list.",
+        "04B7F0": "Return on Z. Action $3A with held bit six gives equality without the four-field reset. A released shot can instead cause the partial reset and command.",
+        "04B7F2": "A Z-clear result still cannot allocate while this count remains nonzero.",
+        "04B7F9": "Ignore both flags and the fractional byte. A whole point is sufficient.",
+        "04B807": "Actions $68 and $6A become $08, clear the substate and store eight to +$2F before checking capacity.",
+        "04B80C": "Search nine $40-byte records at $10D8 through $12D8 by their entire header word. Return M8/X16, Z set on success."
+      }
+    },
+    {
+      "at": "04B810",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Reservation and common completion.",
+      "notes": {
+        "04B810": "A full pool skips both counts and every slot write, but still consumes the charge.",
+        "04B814": "Increment both counts only on success.",
+        "04B816": "The zero header guarantees byte activation one. Index X addresses the selected record.",
+        "04B81B": "Actor $17 with argument zero. The attachment and sustain paths are covered by x3-tornado-fang.",
+        "04B821": "Narrow both indexes before calling the command and pose helper.",
+        "04B826": "Always clear +$8E, +$8F, +$B7, +$58, +$5B and +$5A via $B7B6. Its JMP $B6D6 returns to the player prepass with both widths narrow."
+      }
+    },
+    {
+      "at": "04B828",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Early return.",
+      "notes": {
+        "04B828": "N/Z follow the last guard, including the $01:B163 result for a nonzero count. No register result is consumed by the caller."
+      }
+    },
+    {
+      "at": "048213",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Independent pending-request caller.",
+      "notes": {
+        "048217": "The x3-actor-01 predicate rejects $EC in actions $0C and $58, leaving it pending.",
+        "048220": "Other accepted codes install an action through the separate $8227 path.",
+        "048225": "On accepted $EC clear the request without the ordinary action store."
+      }
+    },
+    {
+      "at": "04823A",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Acknowledgement.",
+      "notes": {
+        "04823A": "Clear the accepted pending code before the next player service."
+      }
+    },
+    {
+      "at": "04A7D0",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Command on every admitted call.",
+      "notes": {
+        "04A7D2": "Send command three before examining the pose byte.",
+        "04A7DA": "For a nonnegative pose, RTS returns A low=pose and N/Z from the load."
+      }
+    },
+    {
+      "at": "04A7DB",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Negative pose recovery.",
+      "notes": {
+        "04A7DD": "Replace the signed marker with $10.",
+        "04A7DF": "Choose the ordinary animation family using the character and armor.",
+        "04A7E5": "Subtract the old pose bias in byte arithmetic with carry set.",
+        "04A7E7": "Cache the corrected selector in +$AD and enter $04:B967. The animation setup preserves the subtraction flags with PHP and PLP.",
+        "04A7EA": "Clear the bias only after setup. STZ preserves C, V, N and Z. A, X and Y are scratch, D and DBR preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substate. $68 and $6A are cancelled before allocation succeeds or fails.",
+      "refs": [
+        "04B7C5",
+        "04B7FD",
+        "04B807"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selection $10 is Tornado Fang.",
+      "refs": [
+        "04B7CB",
+        "04B7CD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "General count. Requires zero and increments on success.",
+      "refs": [
+        "04B7D1",
+        "04B812"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit zero controls whether $1F71 is inspected.",
+      "refs": [
+        "04B7DF",
+        "04B7E3"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$58",
+      "size": 1,
+      "meaning": "Charge phase must be nonzero.",
+      "refs": [
+        "04B7D5",
+        "04B7D7"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$5B",
+      "size": 1,
+      "meaning": "Blink level must equal one.",
+      "refs": [
+        "04B7D9",
+        "04B7DB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$C4",
+      "size": 1,
+      "meaning": "Drill count tested twice around the optional shared predicate.",
+      "refs": [
+        "04B7E8",
+        "04B7F2",
+        "04B814"
+      ]
+    },
+    {
+      "base": "Resource word $1FC9",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Whole energy in the low six bits. Neither byte is debited by this service.",
+      "refs": [
+        "04B7F6",
+        "04B7F9"
+      ]
+    },
+    {
+      "base": "Weapon record X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Byte activation after a free word is found.",
+      "refs": [
+        "04B816"
+      ]
+    },
+    {
+      "base": "Weapon record X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Actor and argument bytes $17 and zero.",
+      "refs": [
+        "04B81B",
+        "04B81E"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Pending code $EC can independently request the command and pose service.",
+      "refs": [
+        "048213",
+        "04821C",
+        "04823A"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Negative on entry to recovery, then set to sixteen.",
+      "refs": [
+        "04A7D6",
+        "04A7DD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Bias removed from +$AD before the selector is reinstalled.",
+      "refs": [
+        "04A7E2",
+        "04A7E5",
+        "04A7EA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048052",
+      "width": 2,
+      "bank": "04",
+      "target": "04B7C5",
+      "use": "048051",
+      "meaning": "Charged drill."
+    },
+    {
+      "at": "04B7ED",
+      "width": 3,
+      "target": "01B163",
+      "use": "04B7EC",
+      "meaning": "Existing projectile predicate."
+    },
+    {
+      "at": "04B808",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "04B807",
+      "meaning": "Set ordinary airborne action."
+    },
+    {
+      "at": "04B80D",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "04B80C",
+      "meaning": "Word-header scan."
+    },
+    {
+      "at": "04B824",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7D0",
+      "use": "04B823",
+      "meaning": "Common completion."
+    },
+    {
+      "at": "048218",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6D4",
+      "use": "048217",
+      "meaning": "Pending code admission."
+    },
+    {
+      "at": "048223",
+      "width": 2,
+      "bank": "04",
+      "target": "04A7D0",
+      "use": "048222",
+      "meaning": "Accepted $EC."
+    },
+    {
+      "at": "04A7D3",
+      "width": 3,
+      "target": "01802B",
+      "use": "04A7D2",
+      "meaning": "Command three."
+    },
+    {
+      "at": "04A7E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04A7DF",
+      "meaning": "Ordinary family."
+    },
+    {
+      "at": "04A7E8",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A7E7",
+      "meaning": "Corrected animation selector."
+    }
+  ],
+  "gaps": [
+    "Regression. Vary the held bits independently, test flag-only and fractional energy, isolate the existing-count predicate, force each free index and then a full pool. Observe the command before cleanup. Exercise pending $EC in both rejected actions and inspect the accepted animation pointer.",
+    "TornadoFangActivationCost returns zero for the charged drill, consistent with this admission path. UpdateChargedSpecialWeaponInput places CancelBusterCharge and upward dash cancellation inside successful TryFireSelectedWeapon. FireTornadoFang returns false without capacity. The native path already changed the action and clears the charge on that failure. Compare one exhausted-pool frame under matching equipment and input.",
+    "With synthetic +$8E=1, +$58=8 and +$5B=1, the $04:804B shoulder pass selects the drill and reaches creation before the next phase dispatch. Changing +$8E alone to zero consumes the blink level and prevents creation. A live recording should check whether these fields coexist. In particular, a nonzero drill count with a zero general count needs a live trace before attributing a normal gameplay effect. Command arguments are intercepted at the CPU boundary."
+  ]
+}

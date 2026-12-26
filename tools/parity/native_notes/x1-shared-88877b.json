@@ -1,0 +1,403 @@
+{
+  "id": "x1-shared-88877b",
+  "game": "X1",
+  "title": "Sting Chameleon hit, recoil selection and contact cadence",
+  "summary": "X1 USA v1.0, $88:877B at headerless file offset $04077B. This closes the positive, nonzero result branch of x1-sting-chameleon. The receiver has already taken damage. The caller loads a 60-visit recovery on a fresh hit, redirects action for columns $0D and $16, then immediately consumes one count. Body contact is skipped at 59 and first requested at 56. A pursuit reveal can take a lethal hit on its very first visible visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-sting-chameleon.md",
+    "docs/parity/native-code/x1/x1-shared-888e4f.md",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-1d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+    "XSharp.Tests/X1StingChameleonControlTests.cs",
+    "tools/parity/test_x1_bank80_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "88870E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Actor D, DBR $86, M8/X8, binary mode. Reuse the x1-sting-chameleon combat wrapper.",
+      "notes": {
+        "888710": "Action executes before the hit test.",
+        "888715": "Current +$37 zero admits the weapon preparation.",
+        "888717": "Hidden path still decrements recovery."
+      }
+    },
+    {
+      "at": "888731",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "After the current pose selected +$20.",
+      "notes": {
+        "888737": "Old recovery selects row five. Otherwise row six.",
+        "88873B": "Clear weapon suppression regardless of its earlier value.",
+        "888742": "Player low seven health bits must be nonzero.",
+        "888744": "Stop on the first qualifying overlap and resolve its response.",
+        "888748": "Z set skips the fresh-hit path.",
+        "88874A": "N clear and Z clear selects the missing branch. N set instead enters the defeat path at $874C before decrement."
+      }
+    },
+    {
+      "at": "88877B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fresh hit.",
+      "notes": {
+        "88877D": "A positive result with recovery already active does not restart it.",
+        "888781": "Queue request $13.",
+        "888787": "Load 60.",
+        "888789": "Read the winning weapon column, distinct from the resolved damage.",
+        "88878E": "Column $0D selects recoil.",
+        "888792": "Column $16 does too. Others keep the action selected earlier this visit.",
+        "888796": "Redirect the next combat dispatch to $8C8F.",
+        "888798": "Select its first phase."
+      }
+    },
+    {
+      "at": "88879A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared end of combat update in x1-sting-chameleon.",
+      "notes": {
+        "88879C": "No timer bypasses both decrement and flag clear.",
+        "88879F": "Fresh hit already reaches 59.",
+        "8887A3": "The cloak gate skips contact at every count.",
+        "8887A7": "Visible recovery allows one in four calls, including on reaching zero.",
+        "8887AB": "Clear bits $0E of presentation flags only on that cadence.",
+        "8887B1": "Request body contact. Independent receiver and player gates still apply.",
+        "8887B7": "Mirror current suppression.",
+        "8887B9": "Tail into presentation. Low A is the cloak byte, N and Z from the last load."
+      }
+    },
+    {
+      "at": "888C8F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil action.",
+      "notes": {
+        "888C91": "Indexed short jump by substate."
+      }
+    },
+    {
+      "at": "888C9A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil setup on the following update.",
+      "notes": {
+        "888CA1": "Carry receives original facing bit six.",
+        "888CA7": "Clear chooses +$0100 horizontal velocity. Set chooses -$0100.",
+        "888CB1": "Initial upward speed $0200.",
+        "888CB7": "Acceleration $40.",
+        "888CBB": "Mark airborne.",
+        "888CBF": "Select pose two."
+      }
+    },
+    {
+      "at": "888CC4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Flight.",
+      "notes": {
+        "888CC4": "Apply movement.",
+        "888CC8": "Advance pose.",
+        "888CD1": "Use the flight box for the terrain step.",
+        "888CD5": "Resolve terrain.",
+        "888CDD": "Bit two clear keeps the current substate.",
+        "888CE3": "Landing selects offset four and clears airborne."
+      }
+    },
+    {
+      "at": "888CE6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing.",
+      "notes": {
+        "888CE6": "Keep advancing the current pose.",
+        "888CEC": "Wait while the marker is nonnegative.",
+        "888CEE": "Negative marker returns to action zero."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Shared hit resolver, M8/X16, D unchanged. See x1-actor-62 and x1-pool-f6a5-1d for other receivers.",
+      "notes": {
+        "849E12": "Remember the overlapping slot.",
+        "849E25": "Relative row pointer indexed by twice the receiver selector.",
+        "849E29": "Add column.",
+        "849E35": "Publish the column.",
+        "849E40": "Read response byte from DBR $86. The two 30-column regions checked here contain no negative response."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and phase offsets.",
+      "refs": [
+        "88870E",
+        "888796",
+        "888798",
+        "888C8F",
+        "888C9C",
+        "888CE1",
+        "888CEE"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six and cadence mask $0E.",
+      "refs": [
+        "8887AB",
+        "888C9E"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$1A",
+      "size": 5,
+      "meaning": "Horizontal and upward signed words, then acceleration byte.",
+      "refs": [
+        "888CAC",
+        "888CB1",
+        "888CB7"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage response row.",
+      "refs": [
+        "888739",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne.",
+      "refs": [
+        "888CBB",
+        "888CE3"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Suppression mirror.",
+      "refs": [
+        "88873B",
+        "8887B7"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Hit recovery visits.",
+      "refs": [
+        "888733",
+        "88877B",
+        "888787",
+        "88879A",
+        "88879F"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cloak gate.",
+      "refs": [
+        "888713",
+        "8887A1",
+        "8887AD",
+        "8887B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 3,
+      "meaning": "Winning weapon column and slot word.",
+      "refs": [
+        "888789",
+        "849E12",
+        "849E35"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Player health, low seven bits.",
+      "refs": [
+        "88873D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8887C1",
+      "width": 2,
+      "bank": "88",
+      "target": "888959",
+      "use": "888710",
+      "meaning": "Pursuit action."
+    },
+    {
+      "at": "8887C9",
+      "width": 2,
+      "bank": "88",
+      "target": "888C8F",
+      "use": "888710",
+      "meaning": "Recoil action."
+    },
+    {
+      "at": "888C94",
+      "width": 2,
+      "bank": "88",
+      "target": "888C9A",
+      "use": "888C91",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "888C96",
+      "width": 2,
+      "bank": "88",
+      "target": "888CC4",
+      "use": "888C91",
+      "meaning": "Offset $02. Flight."
+    },
+    {
+      "at": "888C98",
+      "width": 2,
+      "bank": "88",
+      "target": "888CE6",
+      "use": "888C91",
+      "meaning": "Offset $04. Landing."
+    },
+    {
+      "at": "888718",
+      "width": 2,
+      "bank": "88",
+      "target": "88879A",
+      "use": "888717",
+      "meaning": "Hidden path still decrements recovery."
+    },
+    {
+      "at": "888745",
+      "width": 3,
+      "target": "849B43",
+      "use": "888744",
+      "meaning": "Stop on the first qualifying overlap and resolve its response."
+    },
+    {
+      "at": "888782",
+      "width": 3,
+      "target": "8088A2",
+      "use": "888781",
+      "meaning": "Queue request $13."
+    },
+    {
+      "at": "8887B2",
+      "width": 3,
+      "target": "849B03",
+      "use": "8887B1",
+      "meaning": "Request body contact. Independent receiver and player gates still apply."
+    },
+    {
+      "at": "8887BA",
+      "width": 3,
+      "target": "8280B4",
+      "use": "8887B9",
+      "meaning": "Tail into presentation. Low A is the cloak byte, N and Z from the last load."
+    },
+    {
+      "at": "888CC0",
+      "width": 3,
+      "target": "848F07",
+      "use": "888CBF",
+      "meaning": "Select pose two."
+    },
+    {
+      "at": "888CC5",
+      "width": 3,
+      "target": "8281E8",
+      "use": "888CC4",
+      "meaning": "Apply movement."
+    },
+    {
+      "at": "888CC9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888CC8",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "888CD6",
+      "width": 3,
+      "target": "8491BE",
+      "use": "888CD5",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "888CE7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "888CE6",
+      "meaning": "Keep advancing the current pose."
+    }
+  ],
+  "gaps": [
+    "Regression case. Use an overlapping weapon in slot $1228 on each of 30 columns with old recovery 0, 1, 2, 4, 5 and 59. Check row, remaining HP, defeat, recoil, contact request and mask. During pursuit hold set +$30 = +$37 = 1 and +$34 = 2. Two visits later $88:8ADA clears +$37, $873B clears +$30 and the live hit resolver takes column $1B before the first visible update ends.",
+    "StingChameleonControl.Step agrees on 60 becoming 59, lethal precedence and recoil setup on the next visit. Its wasHidden gate delays the tested reveal hit, as expected by Column1BWaitsUntilTheUpdateAfterReveal. It also reports BodyContact whenever visible after a nonlethal hit, even at 59. Native $84:9B03 is skipped at that count. Compare service admission separately from actual damage and determine whether a host consumer applies another gate.",
+    "The probes execute the real weapon scan, response and body request path with a fixed overlapping descriptor, suppress player damage and stop before presentation. The synthetic overlap checks each response without asserting that every weapon can reach this room. Flight duration, terrain and other games need separate comparisons."
+  ],
+  "dataReads": [
+    {
+      "at": "86EF37",
+      "use": "849E25",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Rows five and six. Add relative words $0064 and $00DC to this base.",
+      "firstIndex": 10
+    },
+    {
+      "at": "86EF37",
+      "use": "849E40",
+      "count": 30,
+      "stride": 1,
+      "meaning": "Recovery row at $86:EF9B. Only column $1B is nonzero, damage $7F.",
+      "firstIndex": 100
+    },
+    {
+      "at": "86EF37",
+      "use": "849E40",
+      "count": 30,
+      "stride": 1,
+      "meaning": "Normal row at $86:F013. Columns $0D and $16 give three and four. Column four deals 32 and $1B deals $7F.",
+      "firstIndex": 220
+    }
+  ]
+}

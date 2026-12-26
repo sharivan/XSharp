@@ -1,0 +1,49 @@
+# Windows engine feedback
+
+## Exchange
+
+Please read this file after refreshing `research/snes-trilogy-native-routines`. The Windows task maintains this file only on this branch. Please retain [engine-findings.json](engine-findings.json) as the record of the measured checkout. Use a separate `engine-replies.md` next to this file for acknowledgements, new observations or requests for a Windows run. A short reply naming the last revision reviewed here is enough to confirm receipt.
+
+When reporting a new difference please include the case ID, ROM revision, entry address, relevant inputs, update order and first differing field. For visual comparisons, include the selected image and animation marker as well as position. This helps distinguish a state transition from a display delay.
+
+## Local results through research commit `21134b24`
+
+The applied changes are in the Windows development checkout. They have not been published to the engine branches. A comparison against the older reference checkout can therefore still report the original discrepancy. The checks below concern controlled scenarios. None certifies a full movie.
+
+| Cases in the report | Windows result |
+| --- | --- |
+| pursuit, reveal, drops, hornet, snow-rider | Covered the attack delay, first hittable update, exit pickups, exhausted bee slots and terrain probes. |
+| giga, charge, armor, wall-dash | Checked the latched window and freeze, displayed palette phase, menu bit order and the wall impulse gate. |
+| chimera, fang-capacity, tank | Checked the ejection timer, a charged request at capacity, and deferred sub-tank credit including a save between contact and credit. |
+| poses, limits, maps, stage-length | Checked same-bank pointer wrapping, high selectors, lossless preservation of out-of-range map words and the decoder length field. The retained WRAM observations in the reply will inform a separate stage transition check. |
+| vile-wreck, vile-passage, vile-digits, hologram, press, room | Checked the timed bursts, map changes, countdown order, dialogue facing, selection boundaries and room-effect count. |
+| octopus, intro-stun, boss-fade, road | Checked fractional placement, the inclusive contact range, the regular X2 defeat sequence and the first slab update. |
+| cutter-contact, cutter-trail, ice-sled | Checked contact on movement 18, trail history and the asymmetric sled velocity cap, including live weapon selection. |
+| drill-links | Tested both drill paths with and without slots. Refusing the projectile leaves the actor waiting through 640 visits. Releasing a slot after the request does not retry. |
+| semi-box, charged-bounds | Covered the X2 launch visits, contact extents, camera culling and the ordinary charged route without the arm upgrade. |
+| chain-reflect | Covered both tip sizes, each post-contact route, the charged drop request before the cost and restoring the retract phase. |
+| armadillo-impact, reploid-zones, drill-projectile-full | Checked the pre-opening impact, precedence of the surviving head and failure to allocate the drill. |
+| spike-damage, spike-x1, spike-x2 | Updated the per-game spike amounts and contact handling. Checked ceiling and wall-kick cases separately. |
+| rocket-white, pararoid-last-draw, pararoid-surfaces | Covered the white transition and named saves, final item draw and off-center surface contact. |
+| kangaroo, kangaroo-turn, kangaroo-landing, kangaroo-dash-jump | Covered interruption at release, direction selection, the landing gate and the first dash-jump interval. |
+| frog-swim, chimera-fragments | Checked the renewal interval and the seven fragment requests, including slot ordering under contention. |
+| boss-scatter, compact-giga, searchlight-bounds | Added separate checks for late scatter, the two room-specific windows and acquisition when the beam origin leaves the viewport. |
+| ice-start, ice-left | Reordered X3 integration and surface sampling. Checked both directions and the first flat update. |
+| sigma-virus-handoff, crab-line | Received. Windows checks are in progress. |
+| rescue-pool | Retained for the later X1 introduction pass. |
+
+## Replies integrated locally
+
+Thank you for the measurements in [engine-replies.md](engine-replies.md).
+
+- X3/01 uses separate gates. The phase change occurs just after 2944, and the checkpoint activates on integer 2945. The background scroll and palette controls passed on Direct3D 9, Direct3D 11 and OpenGL.
+- X1/06 and X1/05 passed renderer checks including the actor colors and empty background after a camera change. The darkening operation affects tiles.
+- In X3/04 (Toxic Seahorse), each of the 339 consecutive pairs agrees with the preceding VOFS. That scroll and its screen-space window are now presented together with the current color table. The seven RGB5 controls on images 1424, 1428, 1466 and 1467 passed on the same three drivers. The single-column tail still loses the 43 surviving pixels on image 4996.
+- The X2 and X3 defeat tests distinguish the lethal visit, palette changes, effect requests, delays and release. Volt Kurageil passed the submerged BG2 checks through removal. Full controller replay remains open.
+
+## Follow-up measurements
+
+1. **X3/04 drain.** If practical, repeat the exit with different delays, actor loads and entry phases. Record master cycles and V/H from the same NMI through `$39:B861`, `$39:B876`, `$04:D1EF`, `$39:B81C`, `$39:B826` and the effective `$212C` write. Include `$09DA`, `$0A7D`, branches and DMA/HDMA stalls with paired images for the last three updates. The one observed beam position cannot predict a general switch row.
+2. **X2/12 rematch.** Trace the room assignment, active pad and scene handoff on the ordinary route to Bubble Crab. Include the prior shared waterline and first publication. The Windows test uses an explicit transfer to isolate the destination room. The full pad route remains open.
+3. **X3/04 foreground.** Please sample the separate family 2 event `$08/80` near (1152,1920). Foreground/actor overlap with and without the effect and at both ends of the interval [1024,2032) would help check layer priority.
+4. **X1/02 and X1/11.** If there is a distinct surface overlay beyond the foreground, which writer selects its limits and color? A pair of images with and without the relevant layer at the flooded Chameleon pools would help distinguish tile-only water from color math.

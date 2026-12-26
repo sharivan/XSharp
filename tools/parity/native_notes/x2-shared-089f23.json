@@ -1,0 +1,577 @@
+{
+  "id": "x2-shared-089f23",
+  "title": "Giga Crush phase clocks, line expansion and channel setup",
+  "game": "X2",
+  "summary": "Entry `$08:9F23` at file offset `$041F23` in the unheadered image. The existing pool notes identify the $58 action switch, restriction gates, companion requests and $0E to $10 transition. This review follows the intervening window updates from the same table, including the missing halves of the setup transfers. D=$09D8 and DBR=$06 on dispatch, A and indexes eight bits and decimal clear. Offsets are even byte positions in the phase table. At $02 and $04 the old radius is drawn before the clocks change. A borrow in $04 initiates a ten-update hold, then $08 expands a single line. A carry selects the two-window setup. The later $0E replaces the two indirect windows with direct bounds for horizontal expansion. The $14 fade ends one update before $16 leaves the action.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f9ea-00.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0f.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/x2-giga-crush-source.json",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "XSharp.Tests/X2GigaWindowTests.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushControl.cs",
+    "XSharp/Engine/Entities/PlayerGigaCrush.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs",
+    "XSharp.Tests/Fixtures/Armor/x2-giga-raster.csv",
+    "XSharp.Tests/Fixtures/Armor/x2-giga-window-boundaries.csv",
+    "tools/parity/test_x2_bank08_services.py"
+  ],
+  "gaps": [
+    "The probe replays all 1,053 rows of the raster and boundary captures across five independent starts. It seeds each initial snapshot, then supplies only player position, camera, stage and scene mode from each row. It checks the phase, both radii, timer, player flags, ten display shadow bytes, two masks, twenty staging bytes, fourteen channel bytes and six bank-$7F buffers at every row. The final edge_320 group stops at 137 rows. This tests CPU updates, not elapsed NMI time. Pose and sound services, pool handling and the final fall transition are excluded.",
+    "X2GigaWindowControl.Step preserves the distinction between the clamped circle center and the unclamped line offset. At Y minus camera Y equal to 320 the line pair lands at $7F:BA80 in scratch. At the phase-$08 carry, stage 2 with nonzero $1EAA selects $0B instead of $BB. PlayerGigaCrush passes true for extendedWindows. Measure a host room with that context before claiming a visible difference.",
+    "The phase-$10 termination gate at $08:A10D reads the X latched by $08:A0E2 on phase $0E. PlayerGigaCrush supplies the centered view to X2GigaWindowControl but passes the current camera left edge to X2GigaCrushControl.Step. With width 320, left 0 and player X 160 the two formulas give offsets 32 and 0. Replaying the native expansion with those latches takes 14 versus 16 updates to enter $12. Later camera movement has no effect on the native result. Check the host freeze and companion count in a wide view and across a save at $10. This synthetic difference does not establish a mismatch in the five captured attacks."
+  ],
+  "blocks": [
+    {
+      "at": "089E21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $58 dispatch from the pool reviews.",
+      "notes": {
+        "089E21": "Read the phase byte directly.",
+        "089E23": "Use its even value as a byte offset into a short pointer table in bank $08."
+      }
+    },
+    {
+      "at": "089EF8",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Phase $1A continuation after the freeze stores. REP #$31 has already cleared M, X and carry.",
+      "notes": {
+        "089EF8": "First seven-byte channel configuration.",
+        "089F01": "Configure indirect writes to WH0 and WH1. DBR becomes $00.",
+        "089F04": "Ten-byte indirect table for outer buffer A.",
+        "089F0D": "Stage it at $0952 before the wide fill at $08:9F10."
+      }
+    },
+    {
+      "at": "089F23",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $02. Starting at 126 gives five draws at radii 126, 110, 94, 78 and 62.",
+      "notes": {
+        "089F23": "Clear the outer extent scratch.",
+        "089F26": "Generate the midpoint extents.",
+        "089F29": "Plot into the currently selected outer buffer.",
+        "089F2E": "Toggle the side only after the plot.",
+        "089F35": "Add two to the color clock.",
+        "089F3B": "Saturate the clock at 31.",
+        "089F3F": "Use the same value for all three color shadows.",
+        "089F4B": "Subtract sixteen as a byte.",
+        "089F51": "Keep $02 for results at least 48. The standard last result is 46.",
+        "089F57": "Tail-call sequence advance."
+      }
+    },
+    {
+      "at": "089F5A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04. Draw all radii from 46 through zero inclusive.",
+      "notes": {
+        "089F5A": "Reset the same outer scratch.",
+        "089F5D": "Radius zero tail-calls the plotter here.",
+        "089F60": "Plot even after that zero-radius tail call.",
+        "089F65": "Toggle the selected buffer once.",
+        "089F6C": "Increment the red clock and saturate at 31.",
+        "089F7D": "Green advances by three modulo 32.",
+        "089F88": "Blue advances by four modulo 32.",
+        "089F92": "Subtract one from the radius.",
+        "089F96": "Carry set includes the transition from one to zero. Only a borrow changes phase."
+      }
+    },
+    {
+      "at": "089F98",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Borrow on radius zero. Replace the plot cursor by a single line offset.",
+      "notes": {
+        "089F9A": "Move to $06.",
+        "089F9E": "Reuse the radius as a ten-update wait.",
+        "089FA5": "Signed test uses N from player integer Y minus camera Y.",
+        "089FAD": "Double max(0,difference) with no upper clamp.",
+        "089FAE": "Save the byte offset used by phase $08.",
+        "089FBA": "Restage outer buffer A regardless of the last side.",
+        "089FBD": "Restore bank $06.",
+        "089FC0": "Advance the sequence on both paths."
+      }
+    },
+    {
+      "at": "089FC3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 hold.",
+      "notes": {
+        "089FC3": "Predecrement the byte countdown.",
+        "089FC9": "At zero select phase $08.",
+        "089FCD": "Set the first half-width to sixteen.",
+        "089FCF": "Resume sequence processing."
+      }
+    },
+    {
+      "at": "089FD2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08. Direct long stores can alias scratch when the line is below the screen.",
+      "notes": {
+        "089FD2": "Clear carry and widen the indexes only.",
+        "089FD4": "Use the line offset left by phase $04.",
+        "089FD8": "Center low byte plus current half-width.",
+        "089FDE": "Write the saturated right bound first.",
+        "089FE5": "Clamp unsigned subtraction at zero on a borrow.",
+        "089FEB": "Write the left bound.",
+        "089FF4": "Advance the byte width by sixteen.",
+        "089FF8": "Fifteen draws from 16 to 240 reach the first carry."
+      }
+    },
+    {
+      "at": "089FFA",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Carry selects the two-window mode.",
+      "notes": {
+        "089FFC": "Enter phase $0A.",
+        "089FFE": "Set the three color bytes to 31.",
+        "08A00F": "Select the new window and math control.",
+        "08A019": "Stages seven and eight always retain $BB.",
+        "08A024": "Other stages with nonzero scene mode use $0B.",
+        "08A02E": "Write WOBJLOG immediately.",
+        "08A031": "Mirror that value in the shadow.",
+        "08A036": "Wait eight updates before opening the two circles."
+      }
+    },
+    {
+      "at": "08A038",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install the second indirect window.",
+      "notes": {
+        "08A038": "Widen both register classes and clear carry.",
+        "08A044": "Configure the indirect channel for WH2 and WH3 at $08D8.",
+        "08A050": "Copy the ten-byte packet to $095C.",
+        "08A053": "Recover DBR before the short fill call.",
+        "08A054": "Initialize both inner buffers to empty bounds.",
+        "08A059": "Resume player sequence processing."
+      }
+    },
+    {
+      "at": "08A0E0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E continuation. The pool review gives the preceding stage selection and width reset.",
+      "notes": {
+        "08A0E5": "Subtract the camera once at setup.",
+        "08A0E8": "Retain this center through the later phase-$10 width test.",
+        "08A0F4": "Replace the first channel with a direct two-byte transfer.",
+        "08A100": "Copy the direct packet to $0952.",
+        "08A103": "Restore DBR then narrow both register classes.",
+        "08A108": "Issue event $57.",
+        "08A10C": "Return without advancing the sequence."
+      }
+    },
+    {
+      "at": "08A191",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $14. A zero result returns before touching the color shadows.",
+      "notes": {
+        "08A191": "Predecrement the clock.",
+        "08A195": "Only nonzero results are written to the color channels.",
+        "08A199": "Set the exit phase $16."
+      }
+    },
+    {
+      "at": "08A19C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero fade result.",
+      "notes": {
+        "08A19C": "Store the same byte back to the countdown.",
+        "08A19E": "Set all three intensity shadows.",
+        "08A1A7": "Advance the player sequence."
+      }
+    },
+    {
+      "at": "08A1AA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $16 release.",
+      "notes": {
+        "08A1AA": "Subtract two from $1F1D as two byte writes.",
+        "08A1B0": "Balance the $1F4F increment at $08:9E46.",
+        "08A1B3": "Select the fall path at $08:BA25."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte phase selected by $08:9E23.",
+      "refs": [
+        "089E21",
+        "089F55",
+        "089F9A",
+        "089FC9",
+        "089FFC",
+        "08A199"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Outer radius, hold duration or single-line half-width depending on phase.",
+      "refs": [
+        "089F4D",
+        "089F94",
+        "089F9E",
+        "089FC3",
+        "089FCD",
+        "089FF6",
+        "08A036"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit $04 selects the next outer buffer.",
+      "refs": [
+        "089F30",
+        "089F67"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Saturated color clock, later decremented to zero.",
+      "refs": [
+        "089F3D",
+        "089F74",
+        "08A191"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$91",
+      "size": 2,
+      "meaning": "Camera-relative center. Window arithmetic consumes the low byte.",
+      "refs": [
+        "089FD6",
+        "089FE2",
+        "08A0E8"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$93",
+      "size": 2,
+      "meaning": "Doubled line offset captured at the end of $04.",
+      "refs": [
+        "089FAE",
+        "089FD4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Color intensities with phase-specific arithmetic.",
+      "refs": [
+        "089F3F",
+        "089F42",
+        "089F45",
+        "089F76",
+        "089F81",
+        "089F8C",
+        "08A19E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 14,
+      "meaning": "Two seven-byte configurations. The third transfer reuses the first record.",
+      "refs": [
+        "089F01",
+        "08A044",
+        "08A0F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 20,
+      "meaning": "Two ten-byte staging packets, separate from the interrupt copy at $0902.",
+      "refs": [
+        "089F0D",
+        "089FBA",
+        "08A050",
+        "08A100"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Shared byte decremented twice on exit.",
+      "refs": [
+        "08A1AA",
+        "08A1AD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Release one action hold.",
+      "refs": [
+        "08A1B0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089E28",
+      "width": 2,
+      "bank": "08",
+      "target": "089F23",
+      "use": "089E23",
+      "meaning": "Phase $02. Coarse decrease."
+    },
+    {
+      "at": "089E2A",
+      "width": 2,
+      "bank": "08",
+      "target": "089F5A",
+      "use": "089E23",
+      "meaning": "Phase $04. Fine decrease through radius zero."
+    },
+    {
+      "at": "089E2C",
+      "width": 2,
+      "bank": "08",
+      "target": "089FC3",
+      "use": "089E23",
+      "meaning": "Phase $06. Ten-update hold."
+    },
+    {
+      "at": "089E2E",
+      "width": 2,
+      "bank": "08",
+      "target": "089FD2",
+      "use": "089E23",
+      "meaning": "Phase $08. Widen one line."
+    },
+    {
+      "at": "089E34",
+      "width": 2,
+      "bank": "08",
+      "target": "08A0B4",
+      "use": "089E23",
+      "meaning": "Phase $0E. Replace the indirect window by a direct one."
+    },
+    {
+      "at": "089E3A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A191",
+      "use": "089E23",
+      "meaning": "Phase $14. Last fade."
+    },
+    {
+      "at": "089E3C",
+      "width": 2,
+      "bank": "08",
+      "target": "08A1AA",
+      "use": "089E23",
+      "meaning": "Phase $16. Leave the action."
+    },
+    {
+      "at": "089E40",
+      "width": 2,
+      "bank": "08",
+      "target": "089E7D",
+      "use": "089E23",
+      "meaning": "Phase $1A. First window setup."
+    },
+    {
+      "at": "089F24",
+      "width": 2,
+      "bank": "08",
+      "target": "08A20E",
+      "use": "089F23",
+      "meaning": "Clear the outer extent scratch."
+    },
+    {
+      "at": "089F27",
+      "width": 2,
+      "bank": "08",
+      "target": "08A276",
+      "use": "089F26",
+      "meaning": "Generate the midpoint extents."
+    },
+    {
+      "at": "089F2A",
+      "width": 2,
+      "bank": "08",
+      "target": "08A38E",
+      "use": "089F29",
+      "meaning": "Plot into the currently selected outer buffer."
+    },
+    {
+      "at": "089F58",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "089F57",
+      "meaning": "Tail-call sequence advance."
+    },
+    {
+      "at": "089F5B",
+      "width": 2,
+      "bank": "08",
+      "target": "08A20E",
+      "use": "089F5A",
+      "meaning": "Reset the same outer scratch."
+    },
+    {
+      "at": "089F5E",
+      "width": 2,
+      "bank": "08",
+      "target": "08A276",
+      "use": "089F5D",
+      "meaning": "Radius zero tail-calls the plotter here."
+    },
+    {
+      "at": "089F61",
+      "width": 2,
+      "bank": "08",
+      "target": "08A38E",
+      "use": "089F60",
+      "meaning": "Plot even after that zero-radius tail call."
+    },
+    {
+      "at": "089FC1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "089FC0",
+      "meaning": "Advance the sequence on both paths."
+    },
+    {
+      "at": "089FD0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "089FCF",
+      "meaning": "Resume sequence processing."
+    },
+    {
+      "at": "08A055",
+      "width": 2,
+      "bank": "08",
+      "target": "08A256",
+      "use": "08A054",
+      "meaning": "Initialize both inner buffers to empty bounds."
+    },
+    {
+      "at": "08A05A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08A059",
+      "meaning": "Resume player sequence processing."
+    },
+    {
+      "at": "08A109",
+      "width": 3,
+      "target": "008549",
+      "use": "08A108",
+      "meaning": "Issue event $57."
+    },
+    {
+      "at": "08A1A8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08A1A7",
+      "meaning": "Advance the player sequence."
+    },
+    {
+      "at": "08A1B4",
+      "width": 2,
+      "bank": "08",
+      "target": "08BA25",
+      "use": "08A1B3",
+      "meaning": "Select the fall path at $08:BA25."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06AFFA",
+      "use": "089F01",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Outer indirect channel."
+    },
+    {
+      "at": "06B00F",
+      "use": "089F0D",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Outer A packet."
+    },
+    {
+      "at": "06B00F",
+      "use": "089FBA",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Reset packet on borrow."
+    },
+    {
+      "at": "06B001",
+      "use": "08A044",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Inner indirect channel."
+    },
+    {
+      "at": "06B023",
+      "use": "08A050",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Inner A packet."
+    },
+    {
+      "at": "06B008",
+      "use": "08A0F4",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Direct channel."
+    },
+    {
+      "at": "06B037",
+      "use": "08A100",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Direct bounds packet."
+    }
+  ]
+}

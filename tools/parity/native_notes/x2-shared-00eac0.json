@@ -1,0 +1,242 @@
+{
+  "id": "x2-shared-00eac0",
+  "title": "Options moves the cursor before consuming a row action",
+  "game": "X2",
+  "summary": "Entry `$00:EAC0` at file offset `$006AC0` in the unheadered image. The loop head at $00:EAB8 saves the previous cursor in $7E:FF81. D=0, DBR=$06, M8/X8 and binary arithmetic. The independent byte at $7E:FF86 decays towards zero. A Down edge wins over Up when both are new. Either edge bypasses the hold machine. After motion a negative byte wraps to seven and a nonnegative value at least eight becomes zero. Only an unchanged cursor dispatches the active row. A changed cursor first runs $ED85 for its new row and then queues the old and new templates together before yielding.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_scene_services.py",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp.Tests/GamepadSettingsTests.cs",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank00_options.py"
+  ],
+  "gaps": [
+    "Tests issue both directions from all eight rows with both retained variants and a simultaneous horizontal edge. The latter produces no option command on a change. The last two templates consume 12 bytes per row except rows three, four and six, which each consume 20. Consequently the final end can be 24, 32 or 40. The special row six uses $31/$32 for $F7 and $33/$34 otherwise. Tests check both directions of that transition.",
+    "In the separate host pause settings UpdatePauseSettings chooses Up first when both direction flags arrive together and can process an action after moving the selection. The X2 title screen prioritizes Down on edges and defers row processing when the selection changes. These are different UI contexts. Compare input at the title path before applying a host change.",
+    "A forced initial value two in $FF86 reaches zero after two visits and stays there. Both visits still process the cursor. No local consumer blocks motion on that byte. The test uses actual input sampling after the ready poll, with no asynchronous changes during a single loop iteration."
+  ],
+  "blocks": [
+    {
+      "at": "00EAB8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot, countdown and Down edge.",
+      "notes": {
+        "00EAB8": "Copy the old row before any changes.",
+        "00EAC0": "Read the trailing countdown.",
+        "00EAC4": "Zero remains zero.",
+        "00EAC7": "Store the decremented value.",
+        "00EACB": "High byte of the raw rising-edge word.",
+        "00EACF": "Check Up only when Down was absent.",
+        "00EAD6": "Increment the selected row.",
+        "00EADA": "Skip the hold routine."
+      }
+    },
+    {
+      "at": "00EADC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Up edge.",
+      "notes": {
+        "00EADC": "A retains the edge bits.",
+        "00EADE": "If both edges are clear, run the hold routine.",
+        "00EAE5": "Decrement the selected row.",
+        "00EAE9": "Bypass the hold routine."
+      }
+    },
+    {
+      "at": "00EAEB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold and negative wrap.",
+      "notes": {
+        "00EAEB": "Update the repeat state using current and previous raw held words.",
+        "00EAF2": "Nonnegative needs a separate range check.",
+        "00EAF6": "Every negative value becomes seven."
+      }
+    },
+    {
+      "at": "00EAFC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Positive wrap, unchanged gate and previous template.",
+      "notes": {
+        "00EAFE": "Values zero through seven pass unchanged.",
+        "00EB02": "Reset a larger positive row to zero.",
+        "00EB0E": "An unchanged row enters the separate action table.",
+        "00EB10": "Run the new-row transfer groups before updating either label.",
+        "00EB18": "Read the ordinary unselected template of the old row.",
+        "00EB1D": "Only old row six needs its setting tested.",
+        "00EB25": "$F7 takes $31.",
+        "00EB29": "All other old settings use $33."
+      }
+    },
+    {
+      "at": "00EB2B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the old label then select the new label.",
+      "notes": {
+        "00EB2B": "Row six, $F7 variant.",
+        "00EB2D": "Append the old label.",
+        "00EB35": "Read the ordinary new label.",
+        "00EB38": "Active labels use the next selector.",
+        "00EB3B": "Override for new row six.",
+        "00EB43": "$F7 takes $32.",
+        "00EB47": "All other settings use $34."
+      }
+    },
+    {
+      "at": "00EB49",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "One wait for both labels.",
+      "notes": {
+        "00EB49": "Selected row six, $F7 variant.",
+        "00EB4B": "Append the new label.",
+        "00EB4E": "Wait after both labels.",
+        "00EB51": "Restart the previous-row snapshot."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FF80",
+      "size": 2,
+      "meaning": "Selected row followed by the saved previous value.",
+      "refs": [
+        "00EAB8",
+        "00EABC",
+        "00EAD6",
+        "00EAE5",
+        "00EB06",
+        "00EB0A"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FF86",
+      "size": 1,
+      "meaning": "Countdown that does not gate movement here.",
+      "refs": [
+        "00EAC0",
+        "00EAC7"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$AD",
+      "size": 1,
+      "meaning": "Direction edge byte. Down $04 has priority over Up $08.",
+      "refs": [
+        "00EACB",
+        "00EACD",
+        "00EADC"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFCA",
+      "size": 1,
+      "meaning": "Both old and new row-six labels use the retained setting.",
+      "refs": [
+        "00EB1F",
+        "00EB3D"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Short queue end after the two template requests.",
+      "refs": [
+        "00EB2D",
+        "00EB4B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EAEC",
+      "width": 2,
+      "bank": "00",
+      "target": "00ED33",
+      "use": "00EAEB",
+      "meaning": "Update the repeat state using current and previous raw held words."
+    },
+    {
+      "at": "00EB11",
+      "width": 2,
+      "bank": "00",
+      "target": "00ED85",
+      "use": "00EB10",
+      "meaning": "Run the new-row transfer groups before updating either label."
+    },
+    {
+      "at": "00EB2E",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EB2D",
+      "meaning": "Append the old label."
+    },
+    {
+      "at": "00EB4C",
+      "width": 2,
+      "bank": "00",
+      "target": "008669",
+      "use": "00EB4B",
+      "meaning": "Append the new label."
+    },
+    {
+      "at": "00EB4F",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EB4E",
+      "meaning": "Wait after both labels."
+    },
+    {
+      "at": "00EB52",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EB51",
+      "meaning": "Restart the previous-row snapshot."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B436",
+      "use": "00EB18",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Template for the former row, before the variant test."
+    },
+    {
+      "at": "06B436",
+      "use": "00EB35",
+      "count": 8,
+      "stride": 1,
+      "meaning": "The new row reads the same base then adds one before variant selection."
+    }
+  ]
+}

@@ -1,0 +1,800 @@
+{
+  "id": "x3-shared-00b87b",
+  "game": "X3",
+  "title": "Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows",
+  "summary": "$00:B87B (headerless file offset $00387B). Primary and $00:B889 secondary helpers (file $003889) compare masked camera samples by axis. One crossing and a larger displacement cost the same number of requests. A column precedes a row when both axes change. For increasing ordinary coordinates the strip anchors include $0100 in X or $00E8 in Y. The separate $00:B855 wrapper (file $003855) bypasses both tests. Secondary mode $08 can submit sixteen rows through this wrapper while delegating camera motion to an independent saved mode. Binary arithmetic, DBR=$06 and M16/X8 are the reviewed calling convention.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-01e317.md",
+    "docs/parity/native-code/x3/x3-shared-009619.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "XSharp/Engine/Entities/NativeCameraBoundsControl.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DFEA",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Primary call in the existing camera dispatcher.",
+      "notes": {
+        "00DFEA": "D=$1E58 after primary mode, offsets and bounds.",
+        "00DFEE": "Gate both directions with +$00.",
+        "00DFF3": "Publish scroll after the optional queue writes."
+      }
+    },
+    {
+      "at": "00E0C6",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Secondary dispatch in the existing camera review.",
+      "notes": {
+        "00E0CD": "D=$1E98. The index width remains eight.",
+        "00E0D0": "Nonzero +$12 retains the previously saved sample.",
+        "00E0DA": "Raw mode byte. Offset eight selects the two-state row procedure.",
+        "00E0DF": "Read the control byte only after the selected handler.",
+        "00E0E3": "Can append motion-driven strips in addition to work done by the mode itself.",
+        "00E0ED": "Publish the final scroll even when the control byte was zero."
+      }
+    },
+    {
+      "at": "038759",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Separate bank-$03 context, no gameplay reachability claim.",
+      "notes": {
+        "03875F": "Set D to $1E18 and initialize the record.",
+        "03876D": "Snapshot primary X at $1E1C.",
+        "038774": "Snapshot primary Y at $1E1F."
+      }
+    },
+    {
+      "at": "0387B1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch via the local record.",
+      "notes": {
+        "0387B3": "The word at offset two names $8874."
+      }
+    },
+    {
+      "at": "038AA8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Read movement bits for the bank-$03 camera.",
+      "notes": {
+        "038AA8": "Clear the step high byte.",
+        "038AAE": "Bit seven selects the larger step.",
+        "038AB4": "Ordinary step two."
+      }
+    },
+    {
+      "at": "038AB9",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Fast step.",
+      "notes": {
+        "038AB9": "Step eight."
+      }
+    },
+    {
+      "at": "038ABE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Apply vertical before horizontal input.",
+      "notes": {
+        "038ABE": "At least one of bits two and three requests Y movement.",
+        "038AC8": "Either low bit requests X movement.",
+        "038ACF": "Return word A to the caller."
+      }
+    },
+    {
+      "at": "038AD1",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Movement calculation return.",
+      "notes": {
+        "038AD1": "X remains eight bits wide."
+      }
+    },
+    {
+      "at": "038AD2",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Subtract Y.",
+      "notes": {
+        "038AD2": "Bit three takes priority if both bits are set.",
+        "038AE1": "Clamp a negative low-word result to zero."
+      }
+    },
+    {
+      "at": "038AEA",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Add Y.",
+      "notes": {
+        "038AED": "No corresponding upper clamp."
+      }
+    },
+    {
+      "at": "038AF2",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Recover the input byte.",
+      "notes": {
+        "038AF4": "Return with byte A."
+      }
+    },
+    {
+      "at": "038AF8",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Subtract X.",
+      "notes": {
+        "038AF8": "Bit one takes priority and repeats the negative-result clamp."
+      }
+    },
+    {
+      "at": "038B10",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Add X.",
+      "notes": {
+        "038B13": "Word addition wraps freely."
+      }
+    },
+    {
+      "at": "038B18",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Return from X calculation.",
+      "notes": {
+        "038B18": "Restore byte A."
+      }
+    },
+    {
+      "at": "038874",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Local offset-two movement service.",
+      "notes": {
+        "038874": "The callee returns with M16."
+      }
+    },
+    {
+      "at": "038877",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Bank-$03 path through the bridge pair.",
+      "notes": {
+        "03887D": "Switch D from $1E18 to $1E58.",
+        "038880": "Save old integer X and Y before assigning the new pair.",
+        "038886": "Read X from the other record.",
+        "03888B": "Then Y.",
+        "038890": "Run secondary processing.",
+        "038894": "Request primary strips unconditionally, without the $DFEA enable test.",
+        "038898": "Return to the other record."
+      }
+    },
+    {
+      "at": "00D768",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Long entry for secondary dispatch.",
+      "notes": {
+        "00D768": "Run the full selector and publication path."
+      }
+    },
+    {
+      "at": "00D76C",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Long entry for the primary helper only.",
+      "notes": {
+        "00D76C": "Reuse the primary sample comparison directly."
+      }
+    },
+    {
+      "at": "00B87B",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Primary strip descriptor.",
+      "notes": {
+        "00B87B": "Save P first so the final PLP also restores N/Z.",
+        "00B883": "Direct page zero for all scratch.",
+        "00B884": "Sample $1E5D/$1E60 and saved $1E7A/$1E7C."
+      }
+    },
+    {
+      "at": "00B889",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Secondary strip descriptor.",
+      "notes": {
+        "00B889": "Same stack layout.",
+        "00B892": "Sample $1E9D/$1EA0 and saved $1EBA/$1EBC."
+      }
+    },
+    {
+      "at": "00B895",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Compare independently, column then row.",
+      "notes": {
+        "00B898": "Suppress the column when masked X is unchanged.",
+        "00B89A": "Consume N from the comparison. JSR does not disturb it.",
+        "00B89D": "Re-read the sampled words, even if the column overwrote $00 and $02.",
+        "00B8A2": "At most one full 18-cell strip for this axis.",
+        "00B8A7": "Original status, D and DBR restored. No result flag reports whether anything changed."
+      }
+    },
+    {
+      "at": "00B8A8",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the camera caller.",
+      "notes": {
+        "00B8A8": "A is the ending queue cursor after a row, or masked saved Y when no row was needed. X/Y are scratch when a writer ran."
+      }
+    },
+    {
+      "at": "00B8A9",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Horizontal gate.",
+      "notes": {
+        "00B8AC": "Clear only the three low bits. A change can occur within one 16-pixel cell.",
+        "00B8B7": "N and Z from (saved & $FFF8) minus (current & $FFF8) modulo $10000. No signed-overflow correction."
+      }
+    },
+    {
+      "at": "00B8BA",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Vertical gate.",
+      "notes": {
+        "00B8C0": "Reuse $00 for the masked current Y.",
+        "00B8C8": "The same N/Z test decides the row anchor."
+      }
+    },
+    {
+      "at": "00B8CB",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Nonnegative X difference.",
+      "notes": {
+        "00B8CB": "Negative goes to the far side.",
+        "00B8D7": "Tail call the existing column wrapper. Use both unmasked current coordinates."
+      }
+    },
+    {
+      "at": "00B8DA",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Negative X difference.",
+      "notes": {
+        "00B8DE": "Current X plus 256 modulo $10000.",
+        "00B8E8": "Same $88-byte pair of columns with VMAIN=$81."
+      }
+    },
+    {
+      "at": "00B8EB",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Nonnegative Y difference.",
+      "notes": {
+        "00B8ED": "Use current Y and current X.",
+        "00B8F7": "Tail call the shared row wrapper with VMAIN=$80."
+      }
+    },
+    {
+      "at": "00B8FA",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Negative Y difference.",
+      "notes": {
+        "00B8FE": "Current Y plus 232, including its original low bits.",
+        "00B908": "Current X chooses two or three page segments. This path increments the queue by $A0 or $A8 for normal cursors."
+      }
+    },
+    {
+      "at": "00E24A",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Secondary mode eight, nested mode dispatch.",
+      "notes": {
+        "00E24C": "Byte offset +$02 selects one of the two words below."
+      }
+    },
+    {
+      "at": "00E253",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Submode zero, snapshot only.",
+      "notes": {
+        "00E253": "Start the 16-bit vertical offset at zero.",
+        "00E257": "Retain X and Y independently of subsequent tracking.",
+        "00E25F": "Select submode two with a byte store. Keep +$03 unchanged."
+      }
+    },
+    {
+      "at": "00E262",
+      "m": 16,
+      "x": 8,
+      "count": 19,
+      "role": "Submode two, anchored rows then delegated motion.",
+      "notes": {
+        "00E264": "Write the saved X to absolute low RAM.",
+        "00E26A": "Add offset to the saved Y in binary.",
+        "00E26F": "Submit even when the outer +$00 gate is zero.",
+        "00E274": "Dispatch via the saved mode byte. The test uses offset $0C, an RTS. Other modes can update the record.",
+        "00E27A": "Advance 16 pixels after that call.",
+        "00E282": "BMI uses the sign of the offset minus $0100. With the initialized counter and a passive delegate this ends on the sixteenth row.",
+        "00E286": "Re-read +$03 after delegation and install it as the outer mode.",
+        "00E288": "M16 clears both +$02 and +$03."
+      }
+    },
+    {
+      "at": "00B855",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Forced secondary row with coordinates already staged.",
+      "notes": {
+        "00B85D": "D zero protects the secondary actor record from scratch writes.",
+        "00B85E": "Copy the background descriptor without changing the supplied $0000/$0002.",
+        "00B861": "No comparison and no page-edge offset here.",
+        "00B864": "Restore P before the direct page and data bank."
+      }
+    },
+    {
+      "at": "00B865",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Return from the forced path.",
+      "notes": {
+        "00B866": "PLB determines N/Z here, unlike the normal strip helpers. C and V retain their entry values."
+      }
+    },
+    {
+      "at": "00E111",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Mode offset $0C.",
+      "notes": {
+        "00E111": "Immediate near return. Safe as a passive delegate for the row counter test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank-$03 record at D=$1E18",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Mutable X copied to $1E5D before the primary strip request.",
+      "refs": [
+        "03876D",
+        "038B0C",
+        "038B16",
+        "038886",
+        "038889"
+      ]
+    },
+    {
+      "base": "Bank-$03 record at D=$1E18",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Mutable Y copied to $1E60.",
+      "refs": [
+        "038774",
+        "038AE6",
+        "038AF0",
+        "03888B",
+        "03888E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A9",
+      "size": 1,
+      "meaning": "Bits seven and three through zero select step and movement in this context.",
+      "refs": [
+        "038AAB",
+        "038ABE",
+        "038AC5",
+        "038AC8"
+      ]
+    },
+    {
+      "base": "Camera at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero permits strip processing after the handler. Forced rows and the $D76C bridge have separate gates.",
+      "refs": [
+        "00DFEA",
+        "00DFEE",
+        "00E0DF",
+        "00E0E3",
+        "00E26F",
+        "00D76C"
+      ]
+    },
+    {
+      "base": "Camera at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current X, published after strip decisions.",
+      "refs": [
+        "00DFF1",
+        "00DFF3",
+        "00E0E6",
+        "00E0E8",
+        "00E255"
+      ]
+    },
+    {
+      "base": "Camera at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current Y, independent of the forced row anchor.",
+      "refs": [
+        "00DFF6",
+        "00DFF8",
+        "00E0EB",
+        "00E0ED",
+        "00E259"
+      ]
+    },
+    {
+      "base": "Secondary at $1E98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode byte. $08 can later restore the saved value.",
+      "refs": [
+        "00E0DA",
+        "00E286"
+      ]
+    },
+    {
+      "base": "Secondary at $1E98",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Submode byte then saved mode byte. The final reset is a word operation.",
+      "refs": [
+        "00E24A",
+        "00E25F",
+        "00E272",
+        "00E284",
+        "00E288"
+      ]
+    },
+    {
+      "base": "Secondary at $1E98",
+      "offset": "+$0E",
+      "size": 4,
+      "meaning": "Forced-row X and Y captured once.",
+      "refs": [
+        "00E257",
+        "00E25B",
+        "00E262",
+        "00E268"
+      ]
+    },
+    {
+      "base": "Secondary at $1E98",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Pixel offset for the forced row, normally $0000 through $00F0 before increment.",
+      "refs": [
+        "00E253",
+        "00E26A",
+        "00E27D",
+        "00E27F"
+      ]
+    },
+    {
+      "base": "Camera at D",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous X and Y. The bank-$03 route takes its own primary snapshot.",
+      "refs": [
+        "00E0D4",
+        "00E0D8",
+        "038880",
+        "038884"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE4",
+      "size": 4,
+      "meaning": "Current X then Y in the layer descriptor. Anchors use the full words.",
+      "refs": [
+        "00B8A9",
+        "00B8BA",
+        "00B8DA",
+        "00B8FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE8",
+      "size": 4,
+      "meaning": "Saved X then Y. These comparisons only read them.",
+      "refs": [
+        "00B8B1",
+        "00B8C2"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "First used for masked comparisons, then as the unmasked world X and Y pair for each selected writer.",
+      "refs": [
+        "00B8AF",
+        "00B8C0",
+        "00B8E1",
+        "00B8E6",
+        "00B901",
+        "00B906",
+        "00E264",
+        "00E26C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038875",
+      "width": 2,
+      "bank": "03",
+      "target": "038AA8",
+      "use": "038874",
+      "meaning": "Move the secondary record at $1E18 before both bridge calls."
+    },
+    {
+      "at": "038AC3",
+      "width": 2,
+      "bank": "03",
+      "target": "038AD2",
+      "use": "038AC2",
+      "meaning": "Vertical step."
+    },
+    {
+      "at": "038ACD",
+      "width": 2,
+      "bank": "03",
+      "target": "038AF8",
+      "use": "038ACC",
+      "meaning": "Horizontal step."
+    },
+    {
+      "at": "00DFEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00B87B",
+      "use": "00DFEE",
+      "meaning": "Enabled primary."
+    },
+    {
+      "at": "00E0E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00B889",
+      "use": "00E0E3",
+      "meaning": "Enabled secondary."
+    },
+    {
+      "at": "038891",
+      "width": 3,
+      "target": "00D768",
+      "use": "038890",
+      "meaning": "Secondary first."
+    },
+    {
+      "at": "038895",
+      "width": 3,
+      "target": "00D76C",
+      "use": "038894",
+      "meaning": "Primary second."
+    },
+    {
+      "at": "00D769",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0C6",
+      "use": "00D768",
+      "meaning": "Secondary dispatcher."
+    },
+    {
+      "at": "00D76D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B87B",
+      "use": "00D76C",
+      "meaning": "Primary strips."
+    },
+    {
+      "at": "00B885",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9E",
+      "use": "00B884",
+      "meaning": "Foreground setup."
+    },
+    {
+      "at": "00B893",
+      "width": 2,
+      "bank": "00",
+      "target": "00BCD5",
+      "use": "00B892",
+      "meaning": "Background setup."
+    },
+    {
+      "at": "00B896",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8A9",
+      "use": "00B895",
+      "meaning": "Horizontal comparison."
+    },
+    {
+      "at": "00B89B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8CB",
+      "use": "00B89A",
+      "meaning": "Column choice."
+    },
+    {
+      "at": "00B89E",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8BA",
+      "use": "00B89D",
+      "meaning": "Vertical comparison."
+    },
+    {
+      "at": "00B8A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00B8EB",
+      "use": "00B8A2",
+      "meaning": "Row choice."
+    },
+    {
+      "at": "00B8D8",
+      "width": 2,
+      "bank": "00",
+      "target": "00B90B",
+      "use": "00B8D7",
+      "meaning": "Near-side column."
+    },
+    {
+      "at": "00B8E9",
+      "width": 2,
+      "bank": "00",
+      "target": "00B90B",
+      "use": "00B8E8",
+      "meaning": "Far-side column."
+    },
+    {
+      "at": "00B8F8",
+      "width": 2,
+      "bank": "00",
+      "target": "00B913",
+      "use": "00B8F7",
+      "meaning": "Near-side row."
+    },
+    {
+      "at": "00B909",
+      "width": 2,
+      "bank": "00",
+      "target": "00B913",
+      "use": "00B908",
+      "meaning": "Far-side row."
+    },
+    {
+      "at": "00E270",
+      "width": 2,
+      "bank": "00",
+      "target": "00B855",
+      "use": "00E26F",
+      "meaning": "Forced row."
+    },
+    {
+      "at": "00B85F",
+      "width": 2,
+      "bank": "00",
+      "target": "00BCD5",
+      "use": "00B85E",
+      "meaning": "Background descriptor."
+    },
+    {
+      "at": "00B862",
+      "width": 2,
+      "bank": "00",
+      "target": "00B913",
+      "use": "00B861",
+      "meaning": "Shared row producer."
+    },
+    {
+      "at": "0387DD",
+      "width": 2,
+      "bank": "03",
+      "target": "038874",
+      "use": "0387B3",
+      "meaning": "Offset two reaches the bank-$03 routine containing the $D768 and $D76C bridge calls."
+    },
+    {
+      "at": "00E0FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00E24A",
+      "use": "00E0DC",
+      "meaning": "Secondary mode $08."
+    },
+    {
+      "at": "00E0FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00E111",
+      "use": "00E274",
+      "meaning": "Saved mode $0C, passive return."
+    },
+    {
+      "at": "00E24F",
+      "width": 2,
+      "bank": "00",
+      "target": "00E253",
+      "use": "00E24C",
+      "meaning": "Capture the fixed origin."
+    },
+    {
+      "at": "00E251",
+      "width": 2,
+      "bank": "00",
+      "target": "00E262",
+      "use": "00E24C",
+      "meaning": "Submit the next anchored row."
+    }
+  ],
+  "gaps": [
+    "Regression. Test X and Y independently across 7/8, 15/16, $FFFF/0 and displacement $8000. Either sign of a half-range jump makes the wrapped N flag set. Compare both layers and simultaneous motion. Verify offset $08 with +$00 zero and saved mode $0C for one setup plus sixteen forced calls, changing the current coordinates after setup.",
+    "NativeCameraBoundsControl models primary limits. BackgroundFollow.Advance uses prior position and a selected mode with a 16-pixel tracking cap. Its Hold result preserves position, but a passive delegate here still allows anchored row work. Compare queue traces independently from camera coordinates. The evidence does not establish which game sequences select this nested mode or an observable rendering mismatch.",
+    "The column producer is already covered by x3-shared-009619. The horizontal row producer is in x3-shared-00b819. Capture other saved delegates, disabled-camera transitions, the bank-$03 entry condition and the consumer schedule before assigning frame or display timing."
+  ]
+}

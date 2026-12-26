@@ -1,0 +1,163 @@
+{
+  "id": "x2-shared-0082b4",
+  "title": "Header-dependent delay and three holds around the startup input polls",
+  "game": "X2",
+  "summary": "Entry `$00:82B4` at file offset `$0002B4` in the unheadered image. Slot zero reads DBR $06, D=0 and M8/X8. $82A5 skips the first 30-count wait on an exact 32-byte header match. Both paths queue the setting at $7E:FFCA with a zero argument and yield. The request selector $11 and the $FE wrapper with Y=$FF precede another 30 counts. Starting at $82CD, the uninterrupted path requests 30 + 31×2 + 28 + 19 + 50 = 189 counts before $832B. Only the 31 ramp iterations and the six copies check the skip latch. An input persisting from the first 30-count wait reaches its first test after two more counts. One arriving only during the last 50 has no remaining test here.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "docs/parity/native-code/x2/x2-shared-0084e3.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/Bk2MovieFile.cs",
+    "tools/parity/test_x2_bank00_boot.py"
+  ],
+  "gaps": [
+    "Regression changes just the first header byte and starts the command cursor at $1E. The synthetic request selector leaves the ring untouched, exposing the wrap and the following pair. The real selector may reset the queue. Separate runs hold simulated input from wait calls 1, 32, 33, 39 and 40 of the second segment or supply no input.",
+    "The six copy waits consume 5, 2, 4, 2, 5 and 1 counts. A copy skip reaches $832B with a byte still stacked. An uninterrupted pass restores S. This is CPU work between yields. A physical frame count requires resumed-task and interrupt traces, including input history across each hold.",
+    "BizHawkStart.ReadyFrames delegates to X2StageOpening for an uninitialized X2 player. The startup holds here are gated by header comparison and input, with no player test. Measure the slot PC, cursor and skip latch before using a stage READY count as a startup timeline. Cross-game behavior remains open."
+  ],
+  "blocks": [
+    {
+      "at": "0082B4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Post-comparison join and CPU commands.",
+      "notes": {
+        "0082B4": "Reached after all 27 default bytes were copied on a mismatch.",
+        "0082B6": "Additional 30 counts on that path only.",
+        "0082B9": "The exact-match branch from $82A5 joins here. Reuse the preserved setting or the copied default.",
+        "0082BD": "Enqueue A with argument zero, advancing the write cursor modulo 32.",
+        "0082C0": "One scheduler count before the next selector.",
+        "0082C5": "Issue selector $11. On return the adjacent $84E9 wrapper receives Y=$FF."
+      }
+    },
+    {
+      "at": "0082CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional hold and first display state.",
+      "notes": {
+        "0082CF": "Thirty counts after the wrapper.",
+        "0082D4": "INIDISP shadow is now 15.",
+        "0082D8": "Enable subtractive color math for the first 31 iterations. The $82DC decrement reaches zero on the next visit."
+      }
+    },
+    {
+      "at": "0082F4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ramp completed without a skip.",
+      "notes": {
+        "0082F4": "Clear CGADSUB shadow. No input test before the first copy.",
+        "0082F8": "Hold for 28 counts before the six-entry loop."
+      }
+    },
+    {
+      "at": "008326",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "All six copies completed without a skip.",
+      "notes": {
+        "008326": "Load 50 after the saved Y underflows from zero.",
+        "008328": "No final input test. $832B restores color math on both early and ordinary arrivals."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$7E:FFCA",
+      "size": 1,
+      "meaning": "Setting supplied as the command byte. Its source depends on header matching.",
+      "refs": [
+        "0082B9",
+        "0082BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "INIDISP shadow, 15 until the ending blank or another writer.",
+      "refs": [
+        "0082D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "CGADSUB shadow, $BF then zero on the uninterrupted path. The relocated store at $7E:2106 publishes it.",
+      "refs": [
+        "0082D8",
+        "0082F4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0082B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "0082B6",
+      "meaning": "Additional 30 counts on that path only."
+    },
+    {
+      "at": "0082BE",
+      "width": 2,
+      "bank": "00",
+      "target": "008507",
+      "use": "0082BD",
+      "meaning": "Enqueue A with argument zero, advancing the write cursor modulo 32."
+    },
+    {
+      "at": "0082C1",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "0082C0",
+      "meaning": "One scheduler count before the next selector."
+    },
+    {
+      "at": "0082C6",
+      "width": 2,
+      "bank": "00",
+      "target": "008465",
+      "use": "0082C5",
+      "meaning": "Issue selector $11. On return the adjacent $84E9 wrapper receives Y=$FF."
+    },
+    {
+      "at": "0082D0",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "0082CF",
+      "meaning": "Thirty counts after the wrapper."
+    },
+    {
+      "at": "0082F9",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "0082F8",
+      "meaning": "Hold for 28 counts before the six-entry loop."
+    },
+    {
+      "at": "008329",
+      "width": 2,
+      "bank": "00",
+      "target": "00816B",
+      "use": "008328",
+      "meaning": "No final input test. $832B restores color math on both early and ordinary arrivals."
+    }
+  ]
+}

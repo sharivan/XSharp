@@ -1,0 +1,335 @@
+{
+  "id": "x2-shared-01c9d9",
+  "title": "Pararoid S-38 exit debris and the descent delay draw",
+  "game": "X2",
+  "summary": "Entry `$01:C9D9` at file offset `$00C9D9` in the unheadered image. X2 ID $12 action eight reaches $01:C5F2. At step zero the parent attempts three ID $2B allocations, clearing horizontal motion and entering descent on the same visit. Each success uses a vector draw followed by a subtype draw. The Y threshold can add a separate draw after movement. D is the parent, DBR=$06, A8/X8 at entry and return. The allocator returns A8/X16 with Z set for a free slot.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38FreeMotion.cs",
+    "XSharp.Tests/PararoidS38DebrisTests.cs",
+    "tools/parity/test_x2_bank01_actors.py"
+  ],
+  "gaps": [
+    "The regression varies zero to three free slots, ten seeds and both sides of Y=camY+256. With Y=440.25 and upward −512 the parent lands at 442.25 for comparison. Camera Y=186 preserves step two. Y=185 selects a delay of 32, 64, 64 or 128 and step four. Debris keeps the old integer Y and each slot’s existing position fractions.",
+    "X2ActorDispatcher.SpawnPararoidDebris matches the three signed columns and the two draws per success, including the full-pool short circuit. PararoidS38FreeMotion.Descend also advances on allocation failure. Entity capacity beyond the small-object pool, scene attribute combinations, later reassembly timing and any X1/X3 reuse remain separate questions."
+  ],
+  "blocks": [
+    {
+      "at": "01C5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the descent step.",
+      "notes": {
+        "01C5F4": "Use +$03 as an even displacement into bank $01."
+      }
+    },
+    {
+      "at": "01C5FF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Try three times before the first descent update.",
+      "notes": {
+        "01C5FF": "Attempt one. Failure consumes no random draw.",
+        "01C602": "Attempt two runs even on an earlier failure.",
+        "01C605": "Attempt three also precedes movement.",
+        "01C608": "Clear horizontal velocity only.",
+        "01C60E": "Select step two and fall into motion on this visit."
+      }
+    },
+    {
+      "at": "01C610",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply velocity and compare the resulting integer Y.",
+      "notes": {
+        "01C610": "Integrate the existing signed 8.8 components without changing velocity.",
+        "01C614": "A16, C clear. Form camera Y plus 256.",
+        "01C61D": "Subtract the actor integer Y from that boundary.",
+        "01C621": "C set includes equality and leaves step two selected.",
+        "01C623": "Only after crossing the boundary take a new draw.",
+        "01C627": "Use bits one and two as a byte offset into four little-endian words.",
+        "01C62F": "Save the delay for the previously reviewed next step at $01:C638.",
+        "01C635": "Advance to step four."
+      }
+    },
+    {
+      "at": "01C9D9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Look for a free small-object slot.",
+      "notes": {
+        "01C9D9": "Search $1818..$1CF8 in ascending 32-byte strides. X becomes 16 bits."
+      }
+    },
+    {
+      "at": "01C9DD",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a debris record only on success.",
+      "notes": {
+        "01C9DD": "Z clear jumps straight to index-width restoration.",
+        "01C9DF": "Mark the low occupancy byte, then install ID $2B.",
+        "01C9E9": "First RNG draw. Only the low three result bits select a vector.",
+        "01C9F0": "Scale by eight for the vector record.",
+        "01C9F4": "Horizontal signed speed in 8.8 units.",
+        "01C9FA": "Upward signed speed.",
+        "01CA03": "Add the signed horizontal origin offset, leaving the slot fraction untouched.",
+        "01CA0B": "Copy the parent integer Y before descent.",
+        "01CA13": "Merge the shared render attributes with the chosen flag byte. Byte seven of the vector is skipped.",
+        "01CA1F": "Second draw supplies a separate subtype index.",
+        "01CA29": "Map indices to subtype 5, 4 or 3.",
+        "01CA34": "Set gravity $40 with upper byte zero.",
+        "01CA37": "Both paths restore eight-bit indices."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even descent step 0, 2, 4 or 6.",
+      "refs": [
+        "01C5F2",
+        "01C60E",
+        "01C635"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Delay set when integer Y exceeds camera Y plus 256.",
+      "refs": [
+        "01C62C",
+        "01C62F"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed cleared before descent.",
+      "refs": [
+        "01C608",
+        "01C60A"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X receives the signed displacement. The lower fraction survives reuse.",
+      "refs": [
+        "01CA00",
+        "01CA03",
+        "01CA06"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y before the parent integrates.",
+      "refs": [
+        "01CA09",
+        "01CA0B"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and subtype from the second draw.",
+      "refs": [
+        "01C9E4",
+        "01CA2C"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base attributes OR vector bit six.",
+      "refs": [
+        "01CA13",
+        "01CA17",
+        "01CA1A"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Horizontal, upward and acceleration words.",
+      "refs": [
+        "01C9F7",
+        "01C9FD",
+        "01CA2F",
+        "01CA34"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$C437 + 8i",
+      "size": 8,
+      "meaning": "Eight records. Three signed words and one flags byte are read. No use is assigned to the padding.",
+      "refs": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C5F7",
+      "width": 2,
+      "bank": "01",
+      "target": "01C5FF",
+      "use": "01C5F4",
+      "meaning": "Three debris requests."
+    },
+    {
+      "at": "01C5F9",
+      "width": 2,
+      "bank": "01",
+      "target": "01C610",
+      "use": "01C5F4",
+      "meaning": "Continue descent."
+    },
+    {
+      "at": "01C5FB",
+      "width": 2,
+      "bank": "01",
+      "target": "01C638",
+      "use": "01C5F4",
+      "meaning": "Consume the delay."
+    },
+    {
+      "at": "01C5FD",
+      "width": 2,
+      "bank": "01",
+      "target": "01C666",
+      "use": "01C5F4",
+      "meaning": "Follow the linked actor."
+    },
+    {
+      "at": "01C9F5",
+      "width": 2,
+      "bank": "06",
+      "target": "06C437",
+      "use": "01C9F4",
+      "meaning": "Horizontal speed column, stride eight."
+    },
+    {
+      "at": "01C9FB",
+      "width": 2,
+      "bank": "06",
+      "target": "06C439",
+      "use": "01C9FA",
+      "meaning": "Upward speed column, stride eight."
+    },
+    {
+      "at": "01CA04",
+      "width": 2,
+      "bank": "06",
+      "target": "06C43B",
+      "use": "01CA03",
+      "meaning": "Signed X displacement column, stride eight."
+    },
+    {
+      "at": "01CA18",
+      "width": 2,
+      "bank": "06",
+      "target": "06C43D",
+      "use": "01CA17",
+      "meaning": "Flags column, stride eight."
+    },
+    {
+      "at": "01C600",
+      "width": 2,
+      "bank": "01",
+      "target": "01C9D9",
+      "use": "01C5FF",
+      "meaning": "Attempt one. Failure consumes no random draw."
+    },
+    {
+      "at": "01C603",
+      "width": 2,
+      "bank": "01",
+      "target": "01C9D9",
+      "use": "01C602",
+      "meaning": "Attempt two runs even on an earlier failure."
+    },
+    {
+      "at": "01C606",
+      "width": 2,
+      "bank": "01",
+      "target": "01C9D9",
+      "use": "01C605",
+      "meaning": "Attempt three also precedes movement."
+    },
+    {
+      "at": "01C611",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01C610",
+      "meaning": "Integrate the existing signed 8.8 components without changing velocity."
+    },
+    {
+      "at": "01C624",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01C623",
+      "meaning": "Only after crossing the boundary take a new draw."
+    },
+    {
+      "at": "01C9DA",
+      "width": 3,
+      "target": "00DA97",
+      "use": "01C9D9",
+      "meaning": "Search $1818..$1CF8 in ascending 32-byte strides. X becomes 16 bits."
+    },
+    {
+      "at": "01C9EA",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01C9E9",
+      "meaning": "First RNG draw. Only the low three result bits select a vector."
+    },
+    {
+      "at": "01CA20",
+      "width": 3,
+      "target": "08CB42",
+      "use": "01CA1F",
+      "meaning": "Second draw supplies a separate subtype index."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C34E",
+      "use": "01C62C",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Post-descent delay words indexed by the even offset 0, 2, 4 or 6."
+    },
+    {
+      "at": "06C42F",
+      "use": "01CA29",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Subtype bytes for the second draw."
+    }
+  ]
+}

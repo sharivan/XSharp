@@ -1,0 +1,119 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "directory": "28:E000",
+  "fileOffset": "146000",
+  "entries": [
+    {
+      "header": 0,
+      "entry": "28:E000",
+      "source": "28:E014",
+      "fileOffset": "146014",
+      "records": 73,
+      "continuationMarkers": 35,
+      "distinctPoints": 45,
+      "attributeCount": 3,
+      "normalizedSha256": "edc0a443493d3dfe49b9269ece5b2112a85668231d6fdfe3be445504bb3157e2"
+    },
+    {
+      "header": 4,
+      "entry": "28:E004",
+      "source": "28:E28F",
+      "fileOffset": "14628F",
+      "records": 114,
+      "continuationMarkers": 30,
+      "distinctPoints": 77,
+      "attributeCount": 3,
+      "normalizedSha256": "2fa34083af8c83a13c91dbd2596751c439a7f53f63ca5ba74efd97aedc023c37"
+    },
+    {
+      "header": 8,
+      "entry": "28:E008",
+      "source": "28:E6A3",
+      "fileOffset": "1466A3",
+      "records": 31,
+      "continuationMarkers": 5,
+      "distinctPoints": 26,
+      "attributeCount": 1,
+      "normalizedSha256": "daa5629c22c039d3c37ecc8a1cb9014eab097fd168c3c485cd69415366e3256c"
+    },
+    {
+      "header": 12,
+      "entry": "28:E00C",
+      "source": "28:E7DA",
+      "fileOffset": "1467DA",
+      "records": 204,
+      "continuationMarkers": 43,
+      "distinctPoints": 123,
+      "attributeCount": 2,
+      "normalizedSha256": "b11c1ee06e25f470d302316fdc49ee9860e211e903bf101d34ac1534866e4922"
+    },
+    {
+      "header": 16,
+      "entry": "28:E010",
+      "source": "28:EECA",
+      "fileOffset": "146ECA",
+      "records": 13,
+      "continuationMarkers": 1,
+      "distinctPoints": 22,
+      "attributeCount": 1,
+      "normalizedSha256": "25ace1d036e8e22e607ec0d2b1a41bf3ec02125f904d724c09ceb3e22b746d9c"
+    }
+  ],
+  "distinctPoints": 293,
+  "sharedPoints": 0,
+  "directoryBytes": 20,
+  "listBytes": 2175,
+  "pointBytes": 1758,
+  "uniqueBytes": 3953,
+  "unreferenced": [
+    {
+      "address": "28:E595",
+      "length": 6
+    },
+    {
+      "address": "28:E673",
+      "length": 6
+    },
+    {
+      "address": "28:EE4C",
+      "length": 6
+    },
+    {
+      "address": "28:EE76",
+      "length": 12
+    }
+  ],
+  "spans": [
+    {
+      "address": "28:E000",
+      "length": 1429,
+      "sha256": "88304df69e8210f26327538fbc0e55040a46a056e5fe1e81b0e92416a20210bb",
+      "fileOffset": "146000"
+    },
+    {
+      "address": "28:E59B",
+      "length": 216,
+      "sha256": "e7cb040ed75d303f992a1a4380495fd4e6c6b73ee131763914cc561410a25198",
+      "fileOffset": "14659B"
+    },
+    {
+      "address": "28:E679",
+      "length": 2003,
+      "sha256": "4b476874466646634703f64201dcac6bc4293154a7ce166f57496f2139e09966",
+      "fileOffset": "146679"
+    },
+    {
+      "address": "28:EE52",
+      "length": 36,
+      "sha256": "5a52bac2dca89ec7ee1792c973741382cddbcfa3f36a373240d5a3527be771d0",
+      "fileOffset": "146E52"
+    },
+    {
+      "address": "28:EE82",
+      "length": 269,
+      "sha256": "18d095b0cf823549c784a9a66a5401083de8f3c9f7c88ef4e9dec9dc2d499706",
+      "fileOffset": "146E82"
+    }
+  ]
+}

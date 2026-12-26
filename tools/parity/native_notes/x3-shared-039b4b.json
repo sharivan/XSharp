@@ -1,0 +1,272 @@
+{
+  "id": "x3-shared-039b4b",
+  "game": "X3",
+  "title": "Ride Armor launcher interlock samples the previous script flag",
+  "summary": "$03:9B4B (headerless file offset $019B4B). With D=$0CC8, DBR=$06 and M8/X8, this helper clears +$4C bit 6 only if the current +$0F byte is negative. Four nearby callers check the flag before ticking the script. A fifth rejoins terrain checks directly. On the isolated $03:99FF path with the ordinary model 2 or 3 shot script, the sign bit appears at the end of tick 17. Tick 18 releases the interlock but still bypasses a fresh shot. Tick 19 can accept one. These are admitted script updates after the launcher call.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x3/x3-service-04b497.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp.Tests/X3RideArmorShotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A2C3",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Existing launcher sequence.",
+      "notes": {
+        "03A2C3": "Test the owner’s active shot count first.",
+        "03A2CA": "Set the interlock before the independent weapon-record allocations.",
+        "03A2D1": "Install selector $11 before entering the paired launcher."
+      }
+    },
+    {
+      "at": "039B4B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Read only the sign bit for the branch.",
+      "notes": {
+        "039B4B": "A nonnegative source returns unchanged in low A. Z reflects whether it was zero.",
+        "039B4D": "Negative skips the branch to the common return."
+      }
+    },
+    {
+      "at": "039B51",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Release without altering the script.",
+      "notes": {
+        "039B53": "Clear only bit six. Z set means the bit was already clear. A=$40 on this path.",
+        "039B55": "Both return with N clear. B, X, Y, C, V, D, DBR and widths survive."
+      }
+    },
+    {
+      "at": "039860",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sample, then advance.",
+      "notes": {
+        "039860": "Memory BIT takes V from +$4C bit six.",
+        "039864": "The taken path is already committed to bypassing a new shot on this visit.",
+        "039867": "Advance the script even if this check just cleared the bit."
+      }
+    },
+    {
+      "at": "039956",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sample, then advance.",
+      "notes": {
+        "039956": "Memory BIT takes V from +$4C bit six.",
+        "03995A": "The taken path is already committed to bypassing a new shot on this visit.",
+        "03995D": "Advance the script even if this check just cleared the bit."
+      }
+    },
+    {
+      "at": "039A05",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sample, then advance.",
+      "notes": {
+        "039A05": "Memory BIT takes V from +$4C bit six.",
+        "039A09": "The taken path is already committed to bypassing a new shot on this visit.",
+        "039A0C": "Advance the script even if this check just cleared the bit."
+      }
+    },
+    {
+      "at": "039DF7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sample, then advance.",
+      "notes": {
+        "039DF7": "Memory BIT takes V from +$4C bit six.",
+        "039DFB": "The taken path is already committed to bypassing a new shot on this visit.",
+        "039DFE": "Advance the script even if this check just cleared the bit."
+      }
+    },
+    {
+      "at": "039B99",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Dash path rejoins the terrain check directly.",
+      "notes": {
+        "039B99": "Same gate test.",
+        "039BA0": "Proceed to $9BAC without a script tick in this short sequence."
+      }
+    },
+    {
+      "at": "0399FF",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Earlier exclusion in the tested branch.",
+      "notes": {
+        "039A03": "Bit two bypasses both the interlock and the shot test."
+      }
+    },
+    {
+      "at": "039A12",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Shot edge reached only when the previous check found the gate clear.",
+      "notes": {
+        "039A14": "Require a fresh Shot edge.",
+        "039A18": "Tail-call the existing model-sensitive launcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous script flags. Bit three and the weapon-box selector bits do not release this gate.",
+      "refs": [
+        "039B4B",
+        "039B4D"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit six interlocks the launcher across visits. Bit two can bypass the entire branch.",
+      "refs": [
+        "03A2CA",
+        "039860",
+        "039A03",
+        "039A05",
+        "039B53"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High edge byte. Bit six requests a shot.",
+      "refs": [
+        "039A12",
+        "039A14"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039865",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039864",
+      "meaning": "Sample current flags."
+    },
+    {
+      "at": "039868",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039867",
+      "meaning": "Advance after sampling."
+    },
+    {
+      "at": "03995B",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "03995A",
+      "meaning": "Sample current flags."
+    },
+    {
+      "at": "03995E",
+      "width": 3,
+      "target": "04B94A",
+      "use": "03995D",
+      "meaning": "Advance after sampling."
+    },
+    {
+      "at": "039A0A",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039A09",
+      "meaning": "Sample current flags."
+    },
+    {
+      "at": "039A0D",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039A0C",
+      "meaning": "Advance after sampling."
+    },
+    {
+      "at": "039DFC",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039DFB",
+      "meaning": "Sample current flags."
+    },
+    {
+      "at": "039DFF",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039DFE",
+      "meaning": "Advance after sampling."
+    },
+    {
+      "at": "039B9E",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039B9D",
+      "meaning": "Dash check."
+    },
+    {
+      "at": "039A19",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2B6",
+      "use": "039A18",
+      "meaning": "New shot."
+    },
+    {
+      "at": "03A2C4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2F7",
+      "use": "03A2C3",
+      "meaning": "Count gate."
+    },
+    {
+      "at": "03A2CF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "03A2CE",
+      "meaning": "Pilot selector."
+    },
+    {
+      "at": "03A2D2",
+      "width": 3,
+      "target": "04B967",
+      "use": "03A2D1",
+      "meaning": "Script installer."
+    }
+  ],
+  "gaps": [
+    "Regression. Sweep all 256 source bytes with a set and a clear gate. Test both model assemblies with free or exhausted weapon records. Keep a Shot edge asserted on each call to identify the earliest reopening point. Also hold the script counter still while bit two is set.",
+    "ChimeraRideArmor.FirePair admits pose work despite pool refusal, and BeginAirShot seeds 18. UpdateVehicle tests busy before decrement. These choices agree with the uninterrupted case. Compare the effect of a skipped script visit or a phase transition, because release requires the native script flag to be sampled.",
+    "The repeated edge is synthetic. This establishes which visits could take a shot. It does not establish the physical input pattern or number of rendered frames."
+  ]
+}

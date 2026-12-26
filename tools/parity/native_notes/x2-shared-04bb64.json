@@ -1,0 +1,329 @@
+{
+  "id": "x2-shared-04bb64",
+  "title": "X-Hunter departure, reward message, room unlock and exit map writes",
+  "game": "X2",
+  "summary": "Entry `$04:BB64` at file offset `$023B64` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. Following the ascent, $04:BB64 enters the reward message after 32 countdown visits. A roaming Serges or Violen parent can also enter through step ten with one remaining. Each choice reuses the assignment low nibble. The already reviewed message poll restores the earlier resource selector. A second independent wait reads $0040. On zero, restore player control, publish four limits and execute the stage-specific foreground program before the next visit retires the parent.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-shared-04bc6b.md",
+    "docs/parity/native-code/x2/x2-shared-04bbe8.md",
+    "docs/parity/native-code/x2/x2-shared-04bc3c.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "tools/parity/native_map_programs.py",
+    "MegaEDXCore/MegaEDX/Mmx2MapRecipes.cs",
+    "tools/parity/test_x2_bank04_hunters.py"
+  ],
+  "gaps": [
+    "The ascent reads the previous visibility flag, subtracts eight pixels while nonzero and writes a $FFFF history sentinel on the first zero observation. On the stage 01 Buster regression, with the hit at t0 and the last dialogue step supplied after each request, t62 launches, t85 clears visibility and t86 plants the sentinel. No body submission occurs on t86. The reward request is t118, selector $2F. At t119 +$37 restores three to $1F18. With a supplied loader clear on t120, the room unlocks then. At t121 the player consumes command $80 and the body retires. The stage 05 raised control reaches those last four points on t124 through t127 with a prior selector seven.",
+    "For the linked choices, the $36 owner polls the child occupancy byte. Simulated child removal changes the owner to phase four step ten with one visit remaining. The next visit yields selectors $2D and $2E. The actual linked fights, occupation by a different actor and conversation length remain separate dependencies. No command playback is simulated.",
+    "For stages 01,02,04,05,06,07,08 the selected foreground pointers in bank four are E168,E1CA,E273,E331,E869,E543,E8EF. The probe compares all 57 ordered cell writes against native_map_programs.project using the unmodified layouts. An isolated stage-zero control returns before the map worker. Stage three has no surveyed placement, so the table receipts below omit that index.",
+    "Mmx2MapRecipes.ReadForeground can decode these commands with zero offsets. The X2 boss module lacks a roaming Hunter owner to issue them at this boundary. The test observes CPU writes and player requests. It leaves display drain, actual resource latency and subsequent movement unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "04BB64",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reward request and existing message lookup.",
+      "notes": {
+        "04BB64": "Select step twelve before issuing commands.",
+        "04BB68": "Supply the command parameter.",
+        "04BB6C": "Request the transition at the command boundary.",
+        "04BB70": "Re-read the three assignment low nibbles in priority order.",
+        "04BB74": "Use the matching Hunter index without scaling.",
+        "04BB75": "Read the corresponding selector.",
+        "04BB78": "Request the dialogue before setting bit zero of $1F3F."
+      }
+    },
+    {
+      "at": "04BB99",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the loader, then restore player and room limits.",
+      "notes": {
+        "04BB99": "Read the resource task byte.",
+        "04BB9C": "Any nonzero value postpones the entire release.",
+        "04BBA0": "Advance to phase six for removal on a later visit.",
+        "04BBA2": "Use the stage byte for the next CPU command.",
+        "04BBA8": "Submit the stage command.",
+        "04BBAE": "Set the room flag to four.",
+        "04BBB1": "Issue player release.",
+        "04BBB5": "Clear the player-side gate.",
+        "04BBB8": "Clear the combat gate.",
+        "04BBBB": "Widen A, leaving the index byte-sized.",
+        "04BBC0": "Mask out the adjacent progress byte.",
+        "04BBC3": "Multiply the stage by four.",
+        "04BBC6": "Fetch the first horizontal limit.",
+        "04BBCC": "Fetch the second horizontal limit.",
+        "04BBD2": "Read the first vertical limit in a separate table.",
+        "04BBD8": "Read the second vertical limit.",
+        "04BBDE": "Restore M8.",
+        "04BBE0": "Tail-call the map selector."
+      }
+    },
+    {
+      "at": "04BBE3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Busy return.",
+      "notes": {
+        "04BBE3": "Keep phase four, step fourteen."
+      }
+    },
+    {
+      "at": "04BBE4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Following owner visit.",
+      "notes": {
+        "04BBE4": "Retire the full actor through the common release service."
+      }
+    },
+    {
+      "at": "04BDFE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-specific foreground edit.",
+      "notes": {
+        "04BDFE": "Index by the unscaled stage.",
+        "04BE01": "Fetch the stage selector.",
+        "04BE04": "Negative skips editing.",
+        "04BE06": "Run the map program at zero origin before returning to the phase dispatcher.",
+        "04BE0A": "Return short."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Next phase six releases the owner record.",
+      "refs": [
+        "04BBA0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Reward dialogue poll step twelve.",
+      "refs": [
+        "04BB66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Resource task pending until zero.",
+      "refs": [
+        "04BB99"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A08",
+      "size": 1,
+      "meaning": "Cleared at the same release boundary as the combat flag.",
+      "refs": [
+        "04BBB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Restored pair of horizontal word limits.",
+      "refs": [
+        "04BBC9",
+        "04BBCF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "First restored vertical word limit.",
+      "refs": [
+        "04BBD5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Second restored vertical word limit.",
+      "refs": [
+        "04BBDB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Combat gate cleared after requesting player release.",
+      "refs": [
+        "04BBB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 1,
+      "meaning": "Room flag set to four.",
+      "refs": [
+        "04BBAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage number, scaled by four only for the limit pairs.",
+      "refs": [
+        "04BBA2",
+        "04BBBD",
+        "04BDFE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04BB6D",
+      "width": 3,
+      "target": "0084FB",
+      "use": "04BB6C",
+      "meaning": "Request the transition at the command boundary."
+    },
+    {
+      "at": "04BB71",
+      "width": 3,
+      "target": "04BE69",
+      "use": "04BB70",
+      "meaning": "Re-read the three assignment low nibbles in priority order."
+    },
+    {
+      "at": "04BB79",
+      "width": 3,
+      "target": "02E7B4",
+      "use": "04BB78",
+      "meaning": "Request the dialogue before setting bit zero of $1F3F."
+    },
+    {
+      "at": "04BBA9",
+      "width": 3,
+      "target": "008457",
+      "use": "04BBA8",
+      "meaning": "Submit the stage command."
+    },
+    {
+      "at": "04BBB2",
+      "width": 3,
+      "target": "08DD02",
+      "use": "04BBB1",
+      "meaning": "Issue player release."
+    },
+    {
+      "at": "04BBE1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BDFE",
+      "use": "04BBE0",
+      "meaning": "Tail-call the map selector."
+    },
+    {
+      "at": "04BBE5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "04BBE4",
+      "meaning": "Retire the full actor through the common release service."
+    },
+    {
+      "at": "04BE07",
+      "width": 3,
+      "target": "2AA800",
+      "use": "04BE06",
+      "meaning": "Run the map program at zero origin before returning to the phase dispatcher."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D01F",
+      "use": "04BB75",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Reward dialogue selectors $2F, $2D, $2E for Agile, Serges and Violen."
+    },
+    {
+      "at": "06CF99",
+      "uses": [
+        "04BBC6",
+        "04BBCC"
+      ],
+      "firstIndex": 4,
+      "stride": 4,
+      "count": 2,
+      "meaning": "Horizontal limit pairs for stages 01 to 02."
+    },
+    {
+      "at": "06CFBD",
+      "uses": [
+        "04BBD2",
+        "04BBD8"
+      ],
+      "firstIndex": 4,
+      "stride": 4,
+      "count": 2,
+      "meaning": "Vertical limit pairs for stages 01 to 02."
+    },
+    {
+      "at": "06D007",
+      "use": "04BE01",
+      "firstIndex": 1,
+      "stride": 1,
+      "count": 2,
+      "meaning": "Post-fight foreground selectors for stages 01 to 02."
+    },
+    {
+      "at": "06CF99",
+      "uses": [
+        "04BBC6",
+        "04BBCC"
+      ],
+      "firstIndex": 16,
+      "stride": 4,
+      "count": 5,
+      "meaning": "Horizontal limit pairs for stages 04 to 08."
+    },
+    {
+      "at": "06CFBD",
+      "uses": [
+        "04BBD2",
+        "04BBD8"
+      ],
+      "firstIndex": 16,
+      "stride": 4,
+      "count": 5,
+      "meaning": "Vertical limit pairs for stages 04 to 08."
+    },
+    {
+      "at": "06D007",
+      "use": "04BE01",
+      "firstIndex": 4,
+      "stride": 1,
+      "count": 5,
+      "meaning": "Post-fight foreground selectors for stages 04 to 08."
+    }
+  ]
+}

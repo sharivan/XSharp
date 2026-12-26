@@ -1,0 +1,391 @@
+{
+  "id": "x3-shared-04c8e4",
+  "game": "X3",
+  "title": "Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces",
+  "summary": "$04:C8E4 (headerless file offset $0248E4). For materials $3E and $3F, three axis tables choose a two-point or $7F request. $04:C8E4 is the lower $3F branch. The $3E branch is $04:C8D8. This extends the separate wall-kick damage review through ordinary movement and the floor. In all three handlers D=0, DBR=$06, M8 X16 and binary arithmetic. $2C holds the actor address. The player context $1F2E=$80 is temporary during $00:D9F7 and the displayed HP uses the same numeric units as damage.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-checkpoint-loader.md",
+    "docs/parity/native-code/x3/x3-service-04d06f.md",
+    "docs/parity/native-code/x3/x3-armor-shield.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-shared-039005.md",
+    "tools/parity/native_layouts.py",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "XSharp/Engine/Players/X3BodyBarrierControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04B58A",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Player terrain call.",
+      "notes": {
+        "04B590": "Replace D with $09D8. The inner terrain helper then changes it to zero.",
+        "04B595": "The controlled tests supply zero at $0A3C.",
+        "04B597": "The ordinary solver checks integer X changes before vertical movement.",
+        "04B5A2": "The following top-limit adjustment is inactive in the two stage tests."
+      }
+    },
+    {
+      "at": "04C25D",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Side handler lookup.",
+      "notes": {
+        "04C25D": "Use low six material bits as a doubled offset into the program bank. Save the returned flags."
+      }
+    },
+    {
+      "at": "04C377",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Nonlethal side.",
+      "notes": {
+        "04C37E": "The ordinary wall collision itself stages damage two without requiring a wall-kick request."
+      }
+    },
+    {
+      "at": "04C383",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Lethal side and shared response.",
+      "notes": {
+        "04C38A": "Stage $7F only for the player.",
+        "04C38D": "Always correct integer X first.",
+        "04C39A": "Store facing mask $40 or zero as the pending direction.",
+        "04C39D": "Clear both drift words even if damage will be suppressed.",
+        "04C3A8": "A nonzero player +$8A skips only the damage service.",
+        "04C3AA": "The service narrows both indexes internally. The outer contact dispatcher reloads X.",
+        "04C3B0": "Return a blocking result with Z and N clear."
+      }
+    },
+    {
+      "at": "04C3C8",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Ceiling lookup.",
+      "notes": {
+        "04C3C8": "Index by masked material. A positive result sets the upper contact bit in the caller."
+      }
+    },
+    {
+      "at": "04C4BB",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Nonlethal upper.",
+      "notes": {
+        "04C4BB": "Request two and join ordinary ceiling correction."
+      }
+    },
+    {
+      "at": "04C4C7",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Lethal upper and shared response.",
+      "notes": {
+        "04C4CE": "Set $09FE to $7F in player context.",
+        "04C4D1": "Correct integer Y downward by 17 minus one-based local Y.",
+        "04C4E1": "Zero both drift words.",
+        "04C4EC": "Immunity preserves the blocking result.",
+        "04C4EE": "Apply the same damage reducer as the side and floor."
+      }
+    },
+    {
+      "at": "04C535",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Floor lookup and positive return.",
+      "notes": {
+        "04C537": "The doubled low-six-bit material index selects a word.",
+        "04C53A": "Z set skips both the support bit and the follow-up clear.",
+        "04C542": "Set mask four.",
+        "04C544": "Clear $0A51 and $0A52 only for a negative player context."
+      }
+    },
+    {
+      "at": "04C8D8",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Nonlethal floor.",
+      "notes": {
+        "04C8DB": "Nonplayer records bypass the depth check as well as the request.",
+        "04C8DF": "Store two even on a subsequent miss."
+      }
+    },
+    {
+      "at": "04C8E4",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Lethal floor and shared depth gate.",
+      "notes": {
+        "04C8E7": "Nonplayer path directly resolves ordinary flat contact.",
+        "04C8EB": "Stage $7F before qualifying depth.",
+        "04C8F0": "Ignore the centre-sample bit of the reach byte.",
+        "04C8F7": "Subtract reach from one-based local Y.",
+        "04C8FB": "BPL after CMP requires a difference of at least two in this bounded range.",
+        "04C8FD": "Too shallow returns zero even though the request byte was written."
+      }
+    },
+    {
+      "at": "04C900",
+      "m": 8,
+      "x": 16,
+      "count": 18,
+      "role": "Successful lower sample.",
+      "notes": {
+        "04C900": "Reduce local depth by two for player-specific correction.",
+        "04C904": "Y becomes old Y plus reach minus the adjusted depth. The fraction survives.",
+        "04C90A": "Nonplayer records stop after correction.",
+        "04C911": "Publish facing independently of the damage gate.",
+        "04C914": "Clear +$A7 and +$B4 as two pairs of bytes.",
+        "04C91F": "A nonzero byte suppresses damage but still returns support.",
+        "04C921": "Forward the staged damage. The existing reducer review covers its body and health rules.",
+        "04C927": "Return A low one, Z and N clear. Do not assume a preserved carry."
+      }
+    },
+    {
+      "at": "04C613",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Correction shared with ordinary solids.",
+      "notes": {
+        "04C615": "The second byte of the reach word is masked out.",
+        "04C61C": "The local depth in $00 is already adjusted on a successful player spike.",
+        "04C622": "Clear the actor-specific reach override."
+      }
+    },
+    {
+      "at": "04C716",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Rejected sample.",
+      "notes": {
+        "04C716": "Return zero with Z set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Raw damage request, valid independently of actual admission.",
+      "refs": [
+        "04C37E",
+        "04C38A",
+        "04C4C0",
+        "04C4CE",
+        "04C8DF",
+        "04C8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Nonzero suppresses only damage within each accepted contact.",
+      "refs": [
+        "04C3A5",
+        "04C4E9",
+        "04C91C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Facing bit copied from the player’s current attributes.",
+      "refs": [
+        "04C39A",
+        "04C4DE",
+        "04C911"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "Player context. Zero selects ordinary solid correction with no damage.",
+      "refs": [
+        "04C377",
+        "04C383",
+        "04C4BB",
+        "04C4C7",
+        "04C8D8",
+        "04C8E4",
+        "04C907"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Lower probe reach and centre-sample bit.",
+      "refs": [
+        "04C8EE",
+        "04C613"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based local Y, decremented twice on a successful player sample.",
+      "refs": [
+        "04C8F4",
+        "04C900",
+        "04C902"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C312",
+      "width": 2,
+      "bank": "04",
+      "target": "04C377",
+      "use": "04C265",
+      "meaning": "Side material $3E."
+    },
+    {
+      "at": "04C314",
+      "width": 2,
+      "bank": "04",
+      "target": "04C383",
+      "use": "04C265",
+      "meaning": "Side material $3F."
+    },
+    {
+      "at": "04C465",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4BB",
+      "use": "04C3D0",
+      "meaning": "Upper material $3E."
+    },
+    {
+      "at": "04C467",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4C7",
+      "use": "04C3D0",
+      "meaning": "Upper material $3F."
+    },
+    {
+      "at": "04C5CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8D8",
+      "use": "04C537",
+      "meaning": "Lower material $3E."
+    },
+    {
+      "at": "04C5D1",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8E4",
+      "use": "04C537",
+      "meaning": "Lower material $3F."
+    },
+    {
+      "at": "04B598",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "04B597",
+      "meaning": "Actor terrain."
+    },
+    {
+      "at": "04C38E",
+      "width": 2,
+      "bank": "04",
+      "target": "04C316",
+      "use": "04C38D",
+      "meaning": "Side correction."
+    },
+    {
+      "at": "04C3AB",
+      "width": 3,
+      "target": "04D06F",
+      "use": "04C3AA",
+      "meaning": "Side damage."
+    },
+    {
+      "at": "04C4D2",
+      "width": 2,
+      "bank": "04",
+      "target": "04C481",
+      "use": "04C4D1",
+      "meaning": "Upper correction."
+    },
+    {
+      "at": "04C4EF",
+      "width": 3,
+      "target": "04D06F",
+      "use": "04C4EE",
+      "meaning": "Upper damage."
+    },
+    {
+      "at": "04C545",
+      "width": 2,
+      "bank": "04",
+      "target": "04C97C",
+      "use": "04C544",
+      "meaning": "Post-contact clear."
+    },
+    {
+      "at": "04C548",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C547",
+      "meaning": "Conditional restoration."
+    },
+    {
+      "at": "04C8FE",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C8FD",
+      "meaning": "Rejected sample."
+    },
+    {
+      "at": "04C905",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5EB",
+      "use": "04C904",
+      "meaning": "Flat correction."
+    },
+    {
+      "at": "04C922",
+      "width": 3,
+      "target": "04D06F",
+      "use": "04C921",
+      "meaning": "Lower damage."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_collision_dynamic.py scans all 14 initial foreground layouts. The only $3E cells are the eight at X=4032 and Y=1088 through 1200 in stage 4 and four at Y=1200 and X=5664 through 5712 in stage 8, with 16-pixel spacing. Later room changes are outside the scan. spike_damage supplies descriptor $B404 and HP 16. Entering the stage 4 wall from (4025,1136) at X=4026 restores X=4025. Entering the stage 8 floor at (5688,1185) from Y=1184 sets support. Both run through $00:D9F7 on expanded layouts and reach the reducer once.",
+    "Both contacts request two. Without armor HP becomes 14. With normal or enhanced body armor it becomes 15 and $1FFF is $80 or $20. A nonzero $0A62 leaves 16 and no barrier request. The meter at $03:8FED acknowledges the same numeric HP, writing the second filled Y at 52, 50 or 48 respectively. One HP thus spans two vertical units in this fixture. On a separate synthetic all-spike plane, a side hit followed by a floor hit can request two separate reductions before a later player update. The real layout probes show only one each.",
+    "Cross-title floor probes stop before mitigation. X1 $84:98B0 requests eight, X2 $08:D509 and X3 $04:C8D8 request two. All three request $7F for $3F. With reach six, local seven misses and eight hits in player context. With the context byte zero, only X3 bypasses the two-unit depth gate and correction adjustment, so an ordinary actor can obtain support on a shallower sample.",
+    "XSharp. Player.OnBlockedRight and OnLanded pass NON_LETHAN_SPIKE_DAMAGE, defined as four, to Hurt before armor reduction. This is a different input from the original two-point request on these ordinary routes, independent of the previously reviewed wall-kick checks. The managed comparison in docs/parity/native-spike-damage/README.md uses a synthetic $3E surface and four physics ticks per case. It finds 16 to 12 without armor, 16 to 14 for both body levels and 16 unchanged with immunity. The native cases use original stage layouts and one contact pass, so the matching immunity controls and damage deltas do not establish alignment of the movement ticks."
+  ]
+}

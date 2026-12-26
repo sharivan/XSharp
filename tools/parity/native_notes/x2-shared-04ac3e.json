@@ -1,0 +1,416 @@
+{
+  "id": "x2-shared-04ac3e",
+  "title": "Magna Centipede arrival, tail slot order and gauge handoff",
+  "game": "X2",
+  "summary": "Entry `$04:AC3E` at file offset `$022C3E` in the unheadered image. X2 USA, DBR=$06, M8/X8 and binary arithmetic at the event dispatch. D selects the type 3 ID $34 body or its indicated companion. Follows the last arrival contraction in x2-shared-04b740. On changing assembly, the body reserves role one, exchanges pointers and publishes a script request. Allocation failure leaves the old pointer in place. The linked script then advances on its own visits. Only the body marker starts the gauge.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-shared-04b740.md",
+    "docs/parity/native-code/x2/x2-service-04b394.md",
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeAnimation.cs",
+    "XSharp.Bosses.X2/MagnaCentipedeTail.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "tools/parity/test_x2_bank04_centipede.py"
+  ],
+  "gaps": [
+    "Run stage 5 event 118 ($29:E918) and stage 12 event 18 ($29:FDB7) at (7616,1466) and (704,1210). Use each original foreground. Place the camera 192 pixels left and 186 above the marker. Use $00:D1C1 with the body at $0D18 and all other slots initially free. Count admission as zero. Both rooms transform on 0 through 30, create and dispatch the $0D58 tail on 31 and spend the final wait count on 91. Body and tail receive script eight that visit. On 139 the body marker is $80 and the tail marker is zero. On 140 both receive nine. Health increments every even visit from 142 to 204. Release is 206. The first combat turn at 207 selects script zero and changes HP $A0 to $20.",
+    "The serialized relative command has one pending byte. Reversing the first two slot addresses delays initialization until 32 and script eight until 92. Sending eight then nine between two visits consumes only nine. The next visit decrements duration six to five, including when hidden by either flag. MagnaCentipedeTail.Handle accepts a body step directly. The delayed and overwritten cases require a separate scheduler or explicit tests of provider order.",
+    "Fill all fifteen header words and seed +$0C with zero or $0D98 before $04:AC0B. The failed request writes $80 to $0010 or $0DA8, then $88 when the wait expires. The later combat alignment also copies body X, Y and attributes to this unvalidated address. MagnaCentipedeTail.SpawnFor returns null when its pool is full. This is a pressure control only. No normal encounter has been shown to reach a stale target.",
+    "Run the real relocation at $00:CE41 with idle $7F5E and zero-filled device reads for $6000..645F. Intercept $00:849D and $00:8457 at the command boundary. Reset queue cursors every visit. These tests measure CPU scheduling, excluding actual device rendering, unrelated actors and player input. Rematch results are for the event itself, independent of teleporter admission."
+  ],
+  "blocks": [
+    {
+      "at": "04AB95",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing introduction dispatch.",
+      "notes": {
+        "04AB95": "Read the even phase.",
+        "04AB97": "Call one phase through the local word table.",
+        "04AB9A": "Submit the body after its phase returns."
+      }
+    },
+    {
+      "at": "04AC3A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First tail request after the scaled arrival.",
+      "notes": {
+        "04AC3C": "Set the body countdown to sixty.",
+        "04AC3E": "Request role one.",
+        "04AC43": "Always start script zero and send a request, including on failure."
+      }
+    },
+    {
+      "at": "04AC46",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Sixty-count wait after the allocation visit.",
+      "notes": {
+        "04AC46": "Consume one body visit.",
+        "04AC48": "Take the short return until zero.",
+        "04AC4C": "Select phase six.",
+        "04AC50": "Start body eight and request tail selector $24."
+      }
+    },
+    {
+      "at": "04AC53",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait return.",
+      "notes": {
+        "04AC53": "Leave both scripts unchanged in the body phase."
+      }
+    },
+    {
+      "at": "04AC54",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Body presentation gate.",
+      "notes": {
+        "04AC54": "Read the existing body marker.",
+        "04AC56": "Nonnegative advances the script and returns.",
+        "04AC5A": "Select phase eight on a negative marker.",
+        "04AC5E": "Seed two without decrementing.",
+        "04AC62": "Start body nine and request tail selector $25."
+      }
+    },
+    {
+      "at": "04AC65",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unfinished body pose.",
+      "notes": {
+        "04AC65": "Advance the body only. Its next visit reads the new marker."
+      }
+    },
+    {
+      "at": "04B2F2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and link role one.",
+      "notes": {
+        "04B2F2": "Scan the fifteen type-three header words. Return M8/X16."
+      }
+    },
+    {
+      "at": "04B2F6",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Commit an available role.",
+      "notes": {
+        "04B2F6": "Z clear leaves the old +$0C untouched.",
+        "04B2F8": "Occupy the first free slot.",
+        "04B2FD": "Publish ID $34.",
+        "04B302": "Assign role one.",
+        "04B305": "Copy the slot tile byte and combined attributes while X is wide.",
+        "04B308": "Install the tail address in the body.",
+        "04B30D": "Install the body address in the tail.",
+        "04B310": "Copy only the integer coordinates.",
+        "04B314": "Restore both byte widths on either path."
+      }
+    },
+    {
+      "at": "04B352",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing unconditional send path.",
+      "notes": {
+        "04B354": "Load the cached destination.",
+        "04B356": "Set the pending bit on the body selector.",
+        "04B358": "Store to the linked address without validation.",
+        "04B35D": "Strip the pending bit for the body.",
+        "04B35F": "Initialize the body script immediately."
+      }
+    },
+    {
+      "at": "04B1FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing role-one dispatch.",
+      "notes": {
+        "04B1FA": "The ordinary scan reaches this slot separately.",
+        "04B1FC": "Select entry, update or retirement."
+      }
+    },
+    {
+      "at": "04B205",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Role-one initialization and visibility order.",
+      "notes": {
+        "04B207": "Switch to lifetime two.",
+        "04B20B": "Set assembly $3F.",
+        "04B20D": "Clear the local hide byte.",
+        "04B211": "Set the layer class.",
+        "04B213": "Consume a pending selector or advance before testing visibility.",
+        "04B219": "Skip submission after global tail loss.",
+        "04B21D": "Also skip for bit six of the local byte.",
+        "04B21F": "Submit only when both gates allow."
+      }
+    },
+    {
+      "at": "04B223",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden tail after its animation update.",
+      "notes": {
+        "04B223": "Long return without submitting a sprite."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw tail slot address. Only replaced after a successful reservation.",
+      "refs": [
+        "04B308",
+        "04B354"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 1",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Reciprocal body address installed at reservation.",
+      "refs": [
+        "04B30D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Arrival phase in even byte offsets.",
+      "refs": [
+        "04AB95",
+        "04AC4C",
+        "04AC5A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body marker bit seven. The tail marker is independent.",
+      "refs": [
+        "04AC54"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Body wait initialized to sixty and then reused for the two-visit gauge interval.",
+      "refs": [
+        "04AC3C",
+        "04AC46",
+        "04AC5E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 1",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Tail selector with bit seven indicating a pending request.",
+      "refs": [
+        "04B358",
+        "04B213"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 1",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Local bit six suppresses the tail submission only.",
+      "refs": [
+        "04B20D",
+        "04B21B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Nonzero suppresses submission after the animation update.",
+      "refs": [
+        "04B216"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AB9E",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABA8",
+      "use": "04AB97",
+      "meaning": "Arrival phase offset $00."
+    },
+    {
+      "at": "04ABA0",
+      "width": 2,
+      "bank": "04",
+      "target": "04ABF0",
+      "use": "04AB97",
+      "meaning": "Arrival phase offset $02."
+    },
+    {
+      "at": "04ABA2",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC46",
+      "use": "04AB97",
+      "meaning": "Arrival phase offset $04."
+    },
+    {
+      "at": "04ABA4",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC54",
+      "use": "04AB97",
+      "meaning": "Arrival phase offset $06."
+    },
+    {
+      "at": "04ABA6",
+      "width": 2,
+      "bank": "04",
+      "target": "04AC68",
+      "use": "04AB97",
+      "meaning": "Arrival phase offset $08."
+    },
+    {
+      "at": "04B1FF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B205",
+      "use": "04B1FC",
+      "meaning": "Role one lifetime offset $00."
+    },
+    {
+      "at": "04B201",
+      "width": 2,
+      "bank": "04",
+      "target": "04B213",
+      "use": "04B1FC",
+      "meaning": "Role one lifetime offset $02."
+    },
+    {
+      "at": "04B203",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B1FC",
+      "meaning": "Role one lifetime offset $04."
+    },
+    {
+      "at": "04AB9B",
+      "width": 3,
+      "target": "00D859",
+      "use": "04AB9A",
+      "meaning": "Submit the body after its phase returns."
+    },
+    {
+      "at": "04AC3F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B2F2",
+      "use": "04AC3E",
+      "meaning": "Request role one."
+    },
+    {
+      "at": "04AC44",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AC43",
+      "meaning": "Always start script zero and send a request, including on failure."
+    },
+    {
+      "at": "04AC51",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AC50",
+      "meaning": "Start body eight and request tail selector $24."
+    },
+    {
+      "at": "04AC63",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AC62",
+      "meaning": "Start body nine and request tail selector $25."
+    },
+    {
+      "at": "04AC66",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AC65",
+      "meaning": "Advance the body only. Its next visit reads the new marker."
+    },
+    {
+      "at": "04B2F3",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04B2F2",
+      "meaning": "Scan the fifteen type-three header words. Return M8/X16."
+    },
+    {
+      "at": "04B306",
+      "width": 2,
+      "bank": "04",
+      "target": "04B47E",
+      "use": "04B305",
+      "meaning": "Copy the slot tile byte and combined attributes while X is wide."
+    },
+    {
+      "at": "04B311",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "04B310",
+      "meaning": "Copy only the integer coordinates."
+    },
+    {
+      "at": "04B360",
+      "width": 3,
+      "target": "08C690",
+      "use": "04B35F",
+      "meaning": "Initialize the body script immediately."
+    },
+    {
+      "at": "04B214",
+      "width": 2,
+      "bank": "04",
+      "target": "04B364",
+      "use": "04B213",
+      "meaning": "Consume a pending selector or advance before testing visibility."
+    },
+    {
+      "at": "04B220",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B21F",
+      "meaning": "Submit only when both gates allow."
+    }
+  ]
+}

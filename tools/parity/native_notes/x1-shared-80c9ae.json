@@ -1,0 +1,415 @@
+{
+  "id": "x1-shared-80c9ae",
+  "game": "X1",
+  "title": "Pause display snapshot, window overrides and four actor view bytes",
+  "summary": "X1 USA v1.0, $80:C9AE at headerless file offset $0049AE. The opening path stores eight control bytes and four actor view bytes in the pause record. It substitutes menu settings, writes six hardware registers and clears just the four view bytes. The inverse at $80:CA31 uses the live register shadows for those six ports before restoring the twelve saved bytes. Changing a shadow while paused can therefore change the return write without changing the retained snapshot.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-shared-80c8db.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuVideo.cs",
+    "docs/native-pause-menus.md",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80C482",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Open under D = $1EC8 and DBR $86. The earlier word path in x1-pause-open has saved the camera and reset scroll.",
+      "notes": {
+        "80C482": "Normalize both register groups to bytes.",
+        "80C484": "First back up seven HDMA records.",
+        "80C487": "Now save display state.",
+        "80C48F": "Use phase four for both HUD preparation paths.",
+        "80C497": "The resource load can suspend after the overrides."
+      }
+    },
+    {
+      "at": "80C561",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Close. Earlier stage-resource restoration and later selection commit bound this call.",
+      "notes": {
+        "80C561": "Restore stage resources before the snapshot.",
+        "80C56B": "Clear local phase and nested step only.",
+        "80C56F": "Restore the seven HDMA records.",
+        "80C572": "Now undo the display overrides.",
+        "80C575": "Apply the selection afterward."
+      }
+    },
+    {
+      "at": "80C9AE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "M8 required. D = $1EC8, DBR $86. X and Y unused. No conditional path.",
+      "notes": {
+        "80C9B1": "Main screen mask to local +$0C.",
+        "80C9B6": "Sub screen mask follows.",
+        "80C9BB": "Color math control pair to +$14 and +$15.",
+        "80C9C5": "Three fixed color components to +$16..18.",
+        "80C9D4": "NMI display selector to +$19."
+      }
+    },
+    {
+      "at": "80C9D6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Menu overrides. Window controls are direct writes without editing the shadows that will feed the return path.",
+      "notes": {
+        "80C9D8": "Main screen mask $13.",
+        "80C9DB": "Sub screen mask zero.",
+        "80C9E0": "BGMODE $09.",
+        "80C9EB": "All three color components become eight.",
+        "80C9EE": "Choose display selector zero.",
+        "80C9F1": "Clear both window layer masks.",
+        "80C9F7": "Clear both background window selectors.",
+        "80C9FF": "OBJ and color window selector $20.",
+        "80CA09": "Color math pair $20, $81."
+      }
+    },
+    {
+      "at": "80CA0C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The four actor backups are absolute stores, still within the pause record.",
+      "notes": {
+        "80CA0F": "Player +$0E to pause +$13.",
+        "80CA15": "First armor +$0E to pause +$1A.",
+        "80CA1B": "Second to +$1B.",
+        "80CA21": "Third to +$1C.",
+        "80CA24": "Clear just the four view bytes. Actor status bytes and pose pointers survive.",
+        "80CA30": "A low and N/Z reflect the previous $0C86. STZ did not change those flags. X, Y, C, V, D, DBR and widths unchanged."
+      }
+    },
+    {
+      "at": "80CA31",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Inverse at file offset $004A31. The register prefix in x1-shared-80891b is included here to separate live and saved sources.",
+      "notes": {
+        "80CA31": "Read the current $C6..$C8 shadows for the three window selectors.",
+        "80CA43": "Read $CE and $CF for the two window masks.",
+        "80CA4F": "BGMODE comes from $D0.",
+        "80CA52": "All six register writes precede any snapshot restoration."
+      }
+    },
+    {
+      "at": "80CA55",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved bytes. Same M8, D and DBR constraints as the opening path.",
+      "notes": {
+        "80CA57": "Restore the layer pair.",
+        "80CA61": "Restore the color controls.",
+        "80CA6B": "Restore the first of the three fixed color components.",
+        "80CA7A": "Restore the selector for later NMI dispatch.",
+        "80CA80": "Return the player view byte.",
+        "80CA86": "Restore each of the three armor view bytes.",
+        "80CA92": "Last view byte, completing the older listing.",
+        "80CA95": "A low and N/Z from the saved third armor byte. C/V unchanged. None of the twelve backups are cleared."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 2,
+      "meaning": "Layer masks. Restored after stage resources.",
+      "refs": [
+        "80C9AE",
+        "80CA57"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Layer masks backup.",
+      "refs": [
+        "80C9B1",
+        "80CA55"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 2,
+      "meaning": "Color math controls. Restored after stage resources.",
+      "refs": [
+        "80C9B8",
+        "80CA61"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Color math controls backup.",
+      "refs": [
+        "80C9BB",
+        "80CA5F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed color components. Restored after stage resources.",
+      "refs": [
+        "80C9C2",
+        "80CA6B"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Fixed color components backup.",
+      "refs": [
+        "80C9C5",
+        "80CA69"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA1",
+      "size": 1,
+      "meaning": "Display selector. Restored after stage resources.",
+      "refs": [
+        "80C9D1",
+        "80CA7A"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Display selector backup.",
+      "refs": [
+        "80C9D4",
+        "80CA78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB6",
+      "size": 1,
+      "meaning": "Player view state at record +$0E.",
+      "refs": [
+        "80CA0C",
+        "80CA24",
+        "80CA80"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Player view backup. Absolute access on both paths.",
+      "refs": [
+        "80CA0F",
+        "80CA7D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C46",
+      "size": 1,
+      "meaning": "First armor view state at record +$0E.",
+      "refs": [
+        "80CA12",
+        "80CA27",
+        "80CA86"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "First armor view backup. Absolute access on both paths.",
+      "refs": [
+        "80CA15",
+        "80CA83"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C66",
+      "size": 1,
+      "meaning": "Second armor view state at record +$0E.",
+      "refs": [
+        "80CA18",
+        "80CA2A",
+        "80CA8C"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Second armor view backup. Absolute access on both paths.",
+      "refs": [
+        "80CA1B",
+        "80CA89"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C86",
+      "size": 1,
+      "meaning": "Third armor view state at record +$0E.",
+      "refs": [
+        "80CA1E",
+        "80CA2D",
+        "80CA92"
+      ]
+    },
+    {
+      "base": "D = $1EC8",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Third armor view backup. Absolute access on both paths.",
+      "refs": [
+        "80CA21",
+        "80CA8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C6",
+      "size": 3,
+      "meaning": "Current window selector shadows.",
+      "refs": [
+        "80CA31",
+        "80CA37",
+        "80CA3D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CE",
+      "size": 3,
+      "meaning": "Current main and sub window masks followed by BGMODE.",
+      "refs": [
+        "80CA43",
+        "80CA49",
+        "80CA4F"
+      ]
+    },
+    {
+      "base": "PPU register",
+      "offset": "$2105",
+      "size": 1,
+      "meaning": "BGMODE.",
+      "refs": [
+        "80C9E0",
+        "80CA52"
+      ]
+    },
+    {
+      "base": "PPU register",
+      "offset": "$2123",
+      "size": 3,
+      "meaning": "Window selectors.",
+      "refs": [
+        "80C9F7",
+        "80C9FA",
+        "80C9FF",
+        "80CA34",
+        "80CA3A",
+        "80CA40"
+      ]
+    },
+    {
+      "base": "PPU register",
+      "offset": "$212E",
+      "size": 2,
+      "meaning": "Window masks.",
+      "refs": [
+        "80C9F1",
+        "80C9F4",
+        "80CA46",
+        "80CA4C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C485",
+      "width": 2,
+      "bank": "80",
+      "target": "80C96E",
+      "use": "80C484",
+      "meaning": "HDMA save."
+    },
+    {
+      "at": "80C488",
+      "width": 2,
+      "bank": "80",
+      "target": "80C9AE",
+      "use": "80C487",
+      "meaning": "Apply overrides."
+    },
+    {
+      "at": "80C498",
+      "width": 2,
+      "bank": "80",
+      "target": "80C590",
+      "use": "80C497",
+      "meaning": "Stage menu resources."
+    },
+    {
+      "at": "80C562",
+      "width": 2,
+      "bank": "80",
+      "target": "80C617",
+      "use": "80C561",
+      "meaning": "Restore stage resources."
+    },
+    {
+      "at": "80C570",
+      "width": 2,
+      "bank": "80",
+      "target": "80C99B",
+      "use": "80C56F",
+      "meaning": "HDMA restore."
+    },
+    {
+      "at": "80C573",
+      "width": 2,
+      "bank": "80",
+      "target": "80CA31",
+      "use": "80C572",
+      "meaning": "Undo overrides."
+    },
+    {
+      "at": "80C576",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE3E",
+      "use": "80C575",
+      "meaning": "Commit selection."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed all twelve controls and view bytes with distinct sentinels. Change the six live shadows between calls. Only the PPU writes should use those new values. Check that even an inactive armor slot has its +$0E saved and restored, leaving its status unchanged.",
+    "BaseEngine.OpenNativePauseMenu initializes a NativePauseMenuVideo state from an initial view and brightness. CaptureNativePauseMenuSnapshot keeps that video state and controller data. The native split between stored actor view bytes and live register shadows needs an explicit comparison when restoring a suspended menu.",
+    "The X1 pause record uses $1EC8. The X3 dispatcher uses $1ED8 and X2 uses even cursor offsets, so these X1 storage offsets are not portable without further tracing. Test the actual display after the NMI pass to determine which actors are visible."
+  ]
+}

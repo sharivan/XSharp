@@ -1,0 +1,631 @@
+{
+  "id": "x1-shared-83b4cd",
+  "game": "X1",
+  "title": "Armored Armadillo, roll impact, decision order and rebound axes",
+  "summary": "X1 USA v1.0, $83:B4CD at headerless file offset $01B4CD. A rolling wall hit draws for rock effects before deciding whether to open. A floor hit during ricochet decides first. Both open branches omit the shake request. On continued ricochet only one component reverses, with vertical contact taking priority. The opening move at $83:B5BE can reverse X and still select a landing on the same visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-83b3c7.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-22.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/test_x1_armadillo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B2E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $14 active dispatch in x1-armored-armadillo. D at the boss, DBR $86, binary mode and M8/X8. The selected action returns to the weapon response pass.",
+      "notes": {
+        "83B2E8": "Even byte offset.",
+        "83B2EA": "Action 0."
+      }
+    },
+    {
+      "at": "83B3E4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The movement offsets here extend the launch and opening scripts in the two prior reports.",
+      "notes": {
+        "83B3E4": "Read even movement offset.",
+        "83B3E6": "Tail-dispatch in bank $83."
+      }
+    },
+    {
+      "at": "83B441",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ball drop after the curl marker.",
+      "notes": {
+        "83B441": "Face the player.",
+        "83B445": "Subtract gravity before moving.",
+        "83B449": "Advance ball pose.",
+        "83B44D": "Refresh terrain contacts.",
+        "83B455": "Only floor contact bounces.",
+        "83B45B": "Negate the signed upward rate.",
+        "83B465": "Next visit runs the rebound."
+      }
+    },
+    {
+      "at": "83B468",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ball rebound. No terrain call occurs in this handler.",
+      "notes": {
+        "83B468": "Face again.",
+        "83B46C": "Advance pose.",
+        "83B470": "Apply gravity and move.",
+        "83B474": "Read the previous floor result.",
+        "83B47C": "This retained bit selects rolling.",
+        "83B481": "Bit six becomes carry.",
+        "83B487": "Right gives +1536, left gives -1536.",
+        "83B48E": "Stop vertical motion."
+      }
+    },
+    {
+      "at": "83B493",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling movement before the rock request in x1-pool-f3cf-22.",
+      "notes": {
+        "83B493": "Horizontal motion only.",
+        "83B497": "Refresh terrain.",
+        "83B49B": "Advance ball pose.",
+        "83B4A1": "Mask both wall bits.",
+        "83B4A3": "No wall returns.",
+        "83B4A7": "Queue lateral impact command $48 before the burst at X plus or minus 16."
+      }
+    },
+    {
+      "at": "83B4C4",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Rolling decision follows the burst. M16/X8 at the shared rock call.",
+      "notes": {
+        "83B4C4": "Use the center prepared at $83:B4AB. Each admitted fragment consumes two additional draws.",
+        "83B4C9": "Only now draw for opening.",
+        "83B4CD": "Keep the low nibble.",
+        "83B4D1": "Six and above continue into ricochet.",
+        "83B4D5": "Flip the X rate sign bit so the opening rate points away from the wall.",
+        "83B4D9": "Initialize opening without a shake request."
+      }
+    },
+    {
+      "at": "83B4DC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enter ricochet.",
+      "notes": {
+        "83B4DE": "Request eight horizontal shake ticks.",
+        "83B4E4": "Word $0169 at $86:EE49.",
+        "83B4E7": "Shift clears carry for this value.",
+        "83B4E8": "Multiply by three, yielding 1083.",
+        "83B4EB": "Launch upward.",
+        "83B4ED": "Use the old high-byte sign for the horizontal component.",
+        "83B4F1": "Rightward motion becomes leftward.",
+        "83B4FB": "Select offset ten."
+      }
+    },
+    {
+      "at": "83B4FE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ricochet without gravity.",
+      "notes": {
+        "83B500": "Clear direction.",
+        "83B507": "Convert the X sign to the opposite direction bit.",
+        "83B50B": "Move by both stored rates.",
+        "83B50F": "Advance pose.",
+        "83B513": "Read terrain.",
+        "83B519": "Any contact enters collision handling."
+      }
+    },
+    {
+      "at": "83B51C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Floor can open immediately.",
+      "notes": {
+        "83B51E": "Only floor makes a decision draw.",
+        "83B520": "Draw before any burst.",
+        "83B528": "A draw of six or greater keeps the ball closed.",
+        "83B530": "Offset Y by +16.",
+        "83B53A": "Request the floor burst after choosing to open.",
+        "83B541": "Queue lateral impact command $48.",
+        "83B545": "Open with the current X sign and no shake."
+      }
+    },
+    {
+      "at": "83B548",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Closed collision, vertical priority.",
+      "notes": {
+        "83B54A": "Queue lateral impact command $48.",
+        "83B550": "Either vertical bit selects this path.",
+        "83B552": "REP preserves Z.",
+        "83B554": "No vertical contact selects the horizontal branch.",
+        "83B558": "Floor bit into carry.",
+        "83B55C": "Floor adds 16. Ceiling alone subtracts 16.",
+        "83B56C": "Issue the vertical burst.",
+        "83B571": "Reverse Y only.",
+        "83B57B": "Request eight vertical shake ticks.",
+        "83B57F": "Return."
+      }
+    },
+    {
+      "at": "83B581",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal collision, M16/X8 at entry.",
+      "notes": {
+        "83B581": "Low contact bit into carry.",
+        "83B585": "Bit zero chooses +16. Otherwise use -16.",
+        "83B595": "Issue the wall burst.",
+        "83B59A": "Reverse X only.",
+        "83B5A4": "Request eight horizontal shake ticks."
+      }
+    },
+    {
+      "at": "83B5BA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Open-body motion in x1-service-83b9c8 restores descriptor $C94F before this call.",
+      "notes": {
+        "83B5BA": "Refresh terrain on the body.",
+        "83B5C2": "Both paths continue to the floor test at $83:B5D0.",
+        "83B5C8": "Wall contact negates the horizontal rate.",
+        "83B5CE": "Restore byte A before testing the floor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action.",
+      "refs": [
+        "83B2E8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Movement offset.",
+      "refs": [
+        "83B3E4",
+        "83B465",
+        "83B47C",
+        "83B4FB"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B535",
+        "83B567",
+        "83B58B"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83B530",
+        "83B562",
+        "83B590"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "83B47E",
+        "83B500",
+        "83B509"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed rightward rate. +$1B is its high byte.",
+      "refs": [
+        "83B48C",
+        "83B4D3",
+        "83B4D7",
+        "83B4ED",
+        "83B4F5",
+        "83B502",
+        "83B598",
+        "83B59E",
+        "83B5C6",
+        "83B5CC"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "83B459",
+        "83B45F",
+        "83B48E",
+        "83B4EB",
+        "83B56F",
+        "83B575"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0 and 1 for walls, 2 for floor, 3 for ceiling.",
+      "refs": [
+        "83B451",
+        "83B474",
+        "83B49F",
+        "83B517",
+        "83B54E",
+        "83B5BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Rock center X.",
+      "refs": [
+        "83B537",
+        "83B569",
+        "83B58D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Rock center Y.",
+      "refs": [
+        "83B532",
+        "83B564",
+        "83B592"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$EE49",
+      "size": 2,
+      "meaning": "Diagonal magnitude 361.",
+      "refs": [
+        "83B4E4",
+        "83B4E8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B3DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B3E4",
+      "use": "83B2EA",
+      "meaning": "Combat action 0."
+    },
+    {
+      "at": "83B442",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "83B441",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "83B446",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83B445",
+      "meaning": "Subtract gravity before moving."
+    },
+    {
+      "at": "83B44A",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B449",
+      "meaning": "Advance ball pose."
+    },
+    {
+      "at": "83B44E",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B44D",
+      "meaning": "Refresh terrain contacts."
+    },
+    {
+      "at": "83B469",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "83B468",
+      "meaning": "Face again."
+    },
+    {
+      "at": "83B46D",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B46C",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "83B471",
+      "width": 3,
+      "target": "8281E8",
+      "use": "83B470",
+      "meaning": "Apply gravity and move."
+    },
+    {
+      "at": "83B494",
+      "width": 3,
+      "target": "82823E",
+      "use": "83B493",
+      "meaning": "Horizontal motion only."
+    },
+    {
+      "at": "83B498",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B497",
+      "meaning": "Refresh terrain."
+    },
+    {
+      "at": "83B49C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B49B",
+      "meaning": "Advance ball pose."
+    },
+    {
+      "at": "83B4A8",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B4A7",
+      "meaning": "Queue lateral impact command $48 before the burst at X plus or minus 16."
+    },
+    {
+      "at": "83B4C5",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B4C4",
+      "meaning": "Use the center prepared at $83:B4AB. Each admitted fragment consumes two additional draws."
+    },
+    {
+      "at": "83B4CA",
+      "width": 3,
+      "target": "849086",
+      "use": "83B4C9",
+      "meaning": "Only now draw for opening."
+    },
+    {
+      "at": "83B4DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9FE",
+      "use": "83B4D9",
+      "meaning": "Initialize opening without a shake request."
+    },
+    {
+      "at": "83B4DF",
+      "width": 3,
+      "target": "84A311",
+      "use": "83B4DE",
+      "meaning": "Request eight horizontal shake ticks."
+    },
+    {
+      "at": "83B50C",
+      "width": 3,
+      "target": "82820A",
+      "use": "83B50B",
+      "meaning": "Move by both stored rates."
+    },
+    {
+      "at": "83B510",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B50F",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "83B514",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B513",
+      "meaning": "Read terrain."
+    },
+    {
+      "at": "83B521",
+      "width": 3,
+      "target": "849086",
+      "use": "83B520",
+      "meaning": "Draw before any burst."
+    },
+    {
+      "at": "83B53B",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B53A",
+      "meaning": "Request the floor burst after choosing to open."
+    },
+    {
+      "at": "83B542",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B541",
+      "meaning": "Queue lateral impact command $48."
+    },
+    {
+      "at": "83B546",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9FE",
+      "use": "83B545",
+      "meaning": "Open with the current X sign and no shake."
+    },
+    {
+      "at": "83B54B",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B54A",
+      "meaning": "Queue lateral impact command $48."
+    },
+    {
+      "at": "83B56D",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B56C",
+      "meaning": "Issue the vertical burst."
+    },
+    {
+      "at": "83B57C",
+      "width": 3,
+      "target": "84A333",
+      "use": "83B57B",
+      "meaning": "Request eight vertical shake ticks."
+    },
+    {
+      "at": "83B596",
+      "width": 2,
+      "bank": "83",
+      "target": "83BB38",
+      "use": "83B595",
+      "meaning": "Issue the wall burst."
+    },
+    {
+      "at": "83B5A5",
+      "width": 3,
+      "target": "84A311",
+      "use": "83B5A4",
+      "meaning": "Request eight horizontal shake ticks."
+    },
+    {
+      "at": "83B5BB",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83B5BA",
+      "meaning": "Refresh terrain on the body."
+    },
+    {
+      "at": "83B3E9",
+      "width": 2,
+      "bank": "83",
+      "target": "83B3F9",
+      "use": "83B3E6",
+      "meaning": "Offset $00. Jump."
+    },
+    {
+      "at": "83B3EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83B416",
+      "use": "83B3E6",
+      "meaning": "Offset $02. Curl."
+    },
+    {
+      "at": "83B3ED",
+      "width": 2,
+      "bank": "83",
+      "target": "83B441",
+      "use": "83B3E6",
+      "meaning": "Offset $04. Ball drop."
+    },
+    {
+      "at": "83B3EF",
+      "width": 2,
+      "bank": "83",
+      "target": "83B468",
+      "use": "83B3E6",
+      "meaning": "Offset $06. Rebound."
+    },
+    {
+      "at": "83B3F1",
+      "width": 2,
+      "bank": "83",
+      "target": "83B493",
+      "use": "83B3E6",
+      "meaning": "Offset $08. Roll."
+    },
+    {
+      "at": "83B3F3",
+      "width": 2,
+      "bank": "83",
+      "target": "83B4FE",
+      "use": "83B3E6",
+      "meaning": "Offset $0A. Ricochet."
+    },
+    {
+      "at": "83B3F5",
+      "width": 2,
+      "bank": "83",
+      "target": "83B5A9",
+      "use": "83B3E6",
+      "meaning": "Offset $0C. Open."
+    },
+    {
+      "at": "83B3F7",
+      "width": 2,
+      "bank": "83",
+      "target": "83B5E2",
+      "use": "83B3E6",
+      "meaning": "Offset $0E. Land."
+    },
+    {
+      "at": "83B4E5",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE49",
+      "use": "83B4E4",
+      "meaning": "Diagonal vector component."
+    },
+    {
+      "at": "83B4E9",
+      "width": 2,
+      "bank": "86",
+      "target": "86EE49",
+      "use": "83B4E8",
+      "meaning": "Diagonal vector component."
+    }
+  ],
+  "gaps": [
+    "Regression case. With the player 56 pixels left of spawn, stage 03 bounces at visit 329. Visit 330 moves upward 1402 subpixels before consuming the old floor bit and selecting -1536 horizontal speed. At visit 360, seeding $0BA6 with $0123 and no free effects yields two draws and a decision of 15. Four free effects yield ten draws and a decision of four. Only the first case requests a horizontal shake.",
+    "Seed nine at the wall yields ceiling, right wall and floor at visits 391, 406 and 422. In an isolated floor retest with five free effect slots, $0123 produces first nibble six and final nibble four. The first governs the bounce. Seed $0100 instead opens with horizontal rate -256. Forcing -256 toward the first wall just after opening exercises the separate wall correction at $83:B5BE.",
+    "ArmoredArmadilloControl.Roll preserves the draw order. On a rolling wall hit it calls IArmadilloFrame.Impact before Uncurl. Armadillo.Impact checks for the Open state only after emitting fragments, while the controller is still in Roll on that path. This can start a horizontal shake even on the opening result. Floor opening calls Impact after the transition. Verify the host camera effect independently of the state and attempted movement.",
+    "The static terrain and retained effect allocations permit deterministic branch tests. Exact live pool pressure, shake presentation and simultaneous wall and floor contact require separate scene traces."
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "id": "x2-shared-08c52e",
+  "title": "Shoryuken directional prefix, expiry and action acceptance",
+  "game": "X2",
+  "summary": "Entry `$08:C52E` at file offset `$04452E` in the unheadered image. The $08:95FF JSR precedes the buster dispatcher. It uses D=$09D8, DBR=$06 and M8/X8. The byte at +$7F is a direct even offset in a four-word bank-$08 table. The prefix is forward alone, Down alone, then Down plus forward. The first and third comparisons sample +$69 bit $40 independently. Every accepted direction writes the next phase and reloads +$80 to twenty. Every noninitial phase decrements the timer first. A transition to zero clears the phase, yet the current comparison still runs. The final phase uses the previously reviewed press or release test and admission checks at $08:C592. A success installs action $42, sets +$7E bit zero and clears +$7F without clearing the residual timer.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-04.md",
+    "XSharp/Engine/Players/FightingTechniqueCommandControl.cs",
+    "XSharp/Engine/Entities/PlayerShoryuken.cs",
+    "XSharp.Tests/FightingTechniqueCommandTests.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "The existing FightingTechniqueCommandControl implements the X2 prefix separately from the X1 order of Down, Down plus forward, forward. The probe verifies all sixteen initial direction masks for each orientation. It also changes facing between the first and third accepted directions. The accepted match follows the later facing.",
+    "Test all three transitions on the twentieth eligible visit, plus a press, a release and a held button without an edge. The real action selector accepts only $00, $02, $04, $0A and $14 among the even actions below $60, with raw HP $20, ownership bit $80 and all three inhibit bytes clear. A first-visit success retains nineteen at +$80.",
+    "The host adapter derives native action, current ownership and inhibit flags from player and engine state. Verify actor ordering on a simultaneous weapon expiration and command edge. The test supplies those bytes directly and checks through the real action selection. It does not execute the subsequent uppercut motion."
+  ],
+  "blocks": [
+    {
+      "at": "0895FF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Before the $08:BBD1 weapon update.",
+      "notes": {
+        "0895FF": "Process one admitted command input."
+      }
+    },
+    {
+      "at": "08C52E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short indexed dispatch.",
+      "notes": {
+        "08C52E": "Load the existing even phase offset.",
+        "08C530": "Dispatch through the table in the program bank. No index validation here."
+      }
+    },
+    {
+      "at": "08C53B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. Only the four direction bits participate.",
+      "notes": {
+        "08C53D": "V reads facing from bit six.",
+        "08C541": "Use left mask two when V is clear.",
+        "08C543": "Hold the required direction in absolute scratch.",
+        "08C548": "Ignore all non-direction bits.",
+        "08C54A": "Compare exactly. Extra directions fail.",
+        "08C551": "Set offset two.",
+        "08C555": "Start the first twenty-update window."
+      }
+    },
+    {
+      "at": "08C558",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two. A matching Down can win on the expiry visit.",
+      "notes": {
+        "08C558": "Consume one update.",
+        "08C55C": "Expire to offset zero without returning.",
+        "08C562": "Require Down alone.",
+        "08C568": "Move to the diagonal phase.",
+        "08C56C": "Restart the timer at twenty."
+      }
+    },
+    {
+      "at": "08C56F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four. Facing is sampled again.",
+      "notes": {
+        "08C573": "Expiry likewise permits a final comparison.",
+        "08C575": "Use Down and right when V is set.",
+        "08C579": "Check V from the current facing byte.",
+        "08C57B": "Use Down and left otherwise.",
+        "08C584": "Match the exact low nibble.",
+        "08C58B": "Enter the final input phase.",
+        "08C58F": "Allow twenty attack-edge visits."
+      }
+    },
+    {
+      "at": "08C592",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Final phase from the existing weapon review.",
+      "notes": {
+        "08C596": "Expiry still falls through to the edge check.",
+        "08C598": "Start with the previous held high byte.",
+        "08C59C": "Compute previous AND NOT current.",
+        "08C5A0": "A shot release is sufficient.",
+        "08C5A4": "Otherwise require the pressed bit.",
+        "08C5A8": "The original gate returns Z set when admitted.",
+        "08C5AF": "Select action $42 and clear its phase.",
+        "08C5B4": "Set the player marker bit.",
+        "08C5B6": "Clear the command phase and retain the remaining time."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Current high input byte. Low nibble is the direction mask.",
+      "refs": [
+        "08C546",
+        "08C55E",
+        "08C580",
+        "08C59A"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Previous high input byte.",
+      "refs": [
+        "08C598",
+        "08C59C"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pressed high input byte, including synthesized inputs.",
+      "refs": [
+        "08C5A2",
+        "08C5A4"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Direction bit $40, read separately on phases zero and four.",
+      "refs": [
+        "08C53D",
+        "08C577"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit zero set on action acceptance.",
+      "refs": [
+        "08C5B4"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$7F",
+      "size": 1,
+      "meaning": "Byte offsets zero, two, four and six.",
+      "refs": [
+        "08C52E",
+        "08C551",
+        "08C55C",
+        "08C568",
+        "08C573",
+        "08C58B",
+        "08C596",
+        "08C5B6"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$80",
+      "size": 1,
+      "meaning": "Twenty eligible visits for each noninitial phase.",
+      "refs": [
+        "08C555",
+        "08C558",
+        "08C56C",
+        "08C56F",
+        "08C58F",
+        "08C592"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Forward or diagonal mask for the current phase.",
+      "refs": [
+        "08C543",
+        "08C54A",
+        "08C57D",
+        "08C584"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C533",
+      "width": 2,
+      "bank": "08",
+      "target": "08C53B",
+      "use": "08C530",
+      "meaning": "Offset 0. Forward."
+    },
+    {
+      "at": "08C535",
+      "width": 2,
+      "bank": "08",
+      "target": "08C558",
+      "use": "08C530",
+      "meaning": "Offset 2. Down."
+    },
+    {
+      "at": "08C537",
+      "width": 2,
+      "bank": "08",
+      "target": "08C56F",
+      "use": "08C530",
+      "meaning": "Offset 4. Forward and Down."
+    },
+    {
+      "at": "08C539",
+      "width": 2,
+      "bank": "08",
+      "target": "08C592",
+      "use": "08C530",
+      "meaning": "Offset 6. Shot edge and eligibility."
+    },
+    {
+      "at": "089600",
+      "width": 2,
+      "bank": "08",
+      "target": "08C52E",
+      "use": "0895FF",
+      "meaning": "Process one admitted command input."
+    },
+    {
+      "at": "08C5A9",
+      "width": 2,
+      "bank": "08",
+      "target": "08C5B9",
+      "use": "08C5A8",
+      "meaning": "The original gate returns Z set when admitted."
+    },
+    {
+      "at": "08C5B0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08C5AF",
+      "meaning": "Select action $42 and clear its phase."
+    }
+  ]
+}

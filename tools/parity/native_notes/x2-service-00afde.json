@@ -1,0 +1,226 @@
+{
+  "id": "x2-service-00afde",
+  "game": "X2",
+  "title": "Immediate staging list continuation and repeated source offsets",
+  "summary": "The X2 boot scheduler review covers entry $00:AFB6 through the busy test at $00:AFDC. At $00:AFDE, file $002FDE, the worker has cleared both bytes of $F5. D is zero, DBR is $06, decimal mode is clear and M16/X8 are active. Y is one past the resource ID and X is the unpublished queue position. After resolving the worker output, each transfer pair in the direct path reloads the same source. The loop at $B032 jumps to the clear at $AFF3. Compare the deferred task at $00:B058. The X3 direct loop makes the same choice at $00:B4F6. The X1 direct branch at $80:B37D bypasses the clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-resource-worker.md",
+    "tools/parity/native_notes/x2-service-00b058.json",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-event-11.md",
+    "tools/parity/test_native_stage_jobs.py",
+    "docs/parity/native-stage-jobs/x2.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00AFDE",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Look up the completed staging request.",
+      "notes": {
+        "00AFDE": "Save the private queue cursor as one byte across the lookup.",
+        "00AFDF": "Set X16 and Y16. A already holds words.",
+        "00AFE1": "Read the requested resource and an adjacent scratch byte.",
+        "00AFE3": "Discard the neighboring byte.",
+        "00AFE6": "Convert the byte identifier to a word displacement.",
+        "00AFE7": "Use a full index for the upper half of the publication table.",
+        "00AFE8": "Read the staging start from $7F:8000 + 2*ID, after the busy word has cleared.",
+        "00AFEC": "Save the source base at direct word $06.",
+        "00AFF0": "Narrow both index registers. The list cursor in Y was already in the byte domain.",
+        "00AFF2": "Restore the old queue position.",
+        "00AFEE": "Replace the end at $F9 by the start. The task at $B058 omits this store."
+      }
+    },
+    {
+      "at": "00AFF3",
+      "count": 35,
+      "m": 16,
+      "x": 8,
+      "role": "Build the queue header and test the unmasked destination sign.",
+      "notes": {
+        "00AFF3": "Clear the displacement on every pair, including a continuation after a positive destination.",
+        "00AFF5": "Read the size at the current list offset in Y.",
+        "00AFF7": "Step past the low byte.",
+        "00AFF8": "Y now indexes the destination word.",
+        "00AFF9": "Write the transfer byte count into the private queue entry.",
+        "00AFFC": "Keep the same count for the displacement calculation.",
+        "00AFFE": "Fetch the packed destination with the final-pair bit still present.",
+        "00B000": "Advance Y by one.",
+        "00B001": "Y now points to another pair or the next resource byte.",
+        "00B002": "Retain all 16 bits for the loop decision.",
+        "00B004": "Remove the final flag from the actual VRAM word.",
+        "00B007": "Store the destination at record +1.",
+        "00B00A": "Begin building the source offset.",
+        "00B00D": "No input carry.",
+        "00B00E": "Use the word published by the worker.",
+        "00B010": "Do not add the previous carry a second time.",
+        "00B011": "Add the displacement, reset at $AFF3 even on a second pair.",
+        "00B013": "Commit the offset at record +5. The bank is fixed.",
+        "00B016": "Reload the accumulated displacement.",
+        "00B018": "Clear carry before counting bytes.",
+        "00B019": "Advance by the transfer size.",
+        "00B01B": "The subsequent branch either restarts at STZ or ends this resource.",
+        "00B01D": "M8 for single-byte header fields.",
+        "00B01F": "Use the WRAM staging bank.",
+        "00B021": "Complete the long source with bank $7F.",
+        "00B024": "Set the transfer mode.",
+        "00B026": "Write the first header byte last.",
+        "00B029": "Use the private queue position for byte arithmetic.",
+        "00B02A": "Clear incoming carry.",
+        "00B02B": "Advance by eight modulo 256 with no capacity check.",
+        "00B02D": "Keep the updated cursor in X until the final ID.",
+        "00B02E": "Use word width for the loop flag.",
+        "00B030": "N is bit 15 of the unmasked destination.",
+        "00B032": "With bit 15 clear, restart at $AFF3. Both $3C transfers therefore read $7F:0000.",
+        "00B034": "Another resource or the final $FF follows a marked pair."
+      }
+    },
+    {
+      "at": "00B036",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Publish only after the terminator compare.",
+      "notes": {
+        "00B036": "The matching byte was $FF. Z and C remain set.",
+        "00B038": "Publish the low queue cursor at $A4. The status bits are unchanged.",
+        "00B03A": "Return directly with M8 and X8 and A low $FF."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$0098",
+      "size": 1,
+      "meaning": "Byte identifier used by the staging worker.",
+      "refs": [
+        "00AFE1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8000 + 2*ID",
+      "size": 2,
+      "meaning": "Starting displacement returned by the worker.",
+      "refs": [
+        "00AFE8"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Worker-provided source base for one resource.",
+      "refs": [
+        "00AFEC",
+        "00B00E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Count since last clear. The direct loop clears it for every pair.",
+      "refs": [
+        "00AFF3",
+        "00B011",
+        "00B01B"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Packed VRAM address with bit 15 marking the last transfer for the current resource.",
+      "refs": [
+        "00B002",
+        "00B030"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Byte count in this transfer.",
+      "refs": [
+        "00AFFC",
+        "00B019"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Near list pointer under DBR $06.",
+      "refs": [
+        "00AFF5",
+        "00AFFE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500 + X",
+      "size": 8,
+      "meaning": "Mode, destination word, length word and source offset plus bank.",
+      "refs": [
+        "00AFF9",
+        "00B007",
+        "00B013",
+        "00B021",
+        "00B026"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Only updated when the list ends.",
+      "refs": [
+        "00B038"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00F9",
+      "size": 2,
+      "meaning": "Staging cursor replaced by the worker start.",
+      "refs": [
+        "00AFEE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06F86D",
+      "bank": "06",
+      "target": "06F967",
+      "width": 2,
+      "use": "00AFF5",
+      "meaning": "Near pointer for byte selector $3C, consumed through $10. $00:AFBA loads it."
+    },
+    {
+      "at": "06F8A7",
+      "bank": "06",
+      "target": "06F9DF",
+      "width": 2,
+      "use": "00AFF5",
+      "meaning": "Selector $76 has the same two-source distinction."
+    },
+    {
+      "at": "00AFE9",
+      "target": "7F8000",
+      "width": 3,
+      "use": "00AFE8",
+      "meaning": "Worker output displacement table indexed by twice the resource byte."
+    }
+  ],
+  "gaps": [
+    "At selectors $3C and $76 the two queue entries each request $0800 bytes. Both start at $7F:0000 in this path. The deferred path starts the second at $7F:0800. The resource worker writes only $0800 bytes. Trace earlier WRAM ownership if a caller uses the second path.",
+    "The check substitutes loader launch and suspension with a worker publication at zero after one or three polls. Separate resource tests verify worker output. Confirm interrupt draining between caller visits before drawing a conclusion about visible tiles."
+  ]
+}

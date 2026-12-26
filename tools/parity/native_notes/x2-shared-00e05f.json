@@ -1,0 +1,329 @@
+{
+  "id": "x2-shared-00e05f",
+  "title": "Secondary mode eight uploads sixteen saved rows while maintaining a live camera",
+  "game": "X2",
+  "summary": "Entry `$00:E05F` at file offset `$00605F` in the unheadered image. The $00:DEDC dispatcher installs D=$1E98 with M16/X8, DBR=$06 and binary arithmetic. Mode eight selects $E037. Its initialization saves X and Y and clears displacement. Each later visit uploads a background row at saved X and saved Y plus displacement, calls the mode saved in +$03 through the same bank-zero table, then adds sixteen. When N from CMP #$0100 clears, the program restores the mode and clears the entire word at +$02. For the tested inputs this occurs on visit seventeen counting initialization as visit one. The outer dispatcher can still process ordinary strips and always publishes the current scroll words.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00b441.md",
+    "docs/parity/native-code/x2/x2-shared-00b3a9.md",
+    "docs/parity/native-code/x2/x2-event-0c.md",
+    "docs/parity/native-code/x2/x2-event-0d.md",
+    "docs/parity/native-code/x2/x2-checkpoint-loader.md",
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "tools/parity/native_checkpoints.py",
+    "tools/parity/test_x2_bank00_services.py",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Tests/X2BackgroundTransitionTests.cs",
+    "tools/parity/test_x2_bank00_select.py"
+  ],
+  "gaps": [
+    "No installed checkpoint control selects this mode in the three pinned physical directories. The regression injects the mode with six saved selectors and disables the independent strip gate. It verifies 16 complete rows at (200,300) through (200,540), returning to the supplied mode while both live coordinates can change. The tests reuse the artificial layout from x2-shared-00b441. A live producer of mode eight remains unconfirmed. A saved eight would recursively select the same handler.",
+    "The 56 bytes starting at X1 $00:E055, X2 $00:E040 and X3 $00:E253 match except for the two short operands. Row calls use $B5C0, $B383 and $B855 respectively. Saved-mode dispatches index $DF1E, $DF09 and $E0F3. All three tables point mode eight to the two-entry dispatcher just before the matching block. The comparison checks bytes and directory words. Execution here covers X2.",
+    "BackgroundFollow.Advance has the half, full, mixed-axis and hold controls used by the inner call. Its Track correction handles a 16-pixel step and 256-pixel page. It does not generate the saved-origin queue. The existing X2BackgroundTransitionTests exercise the separate page rise, where the camera itself steps vertically. Keep the displacement for this transfer pass distinct from live camera movement."
+  ],
+  "blocks": [
+    {
+      "at": "00DEF0",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Reuse the existing outer selector.",
+      "notes": {
+        "00DEF0": "Read +$01 as a byte offset with word A.",
+        "00DEF2": "Mode eight selects $E037."
+      }
+    },
+    {
+      "at": "00E037",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Two local substates.",
+      "notes": {
+        "00E039": "Offset zero saves position. Offset two repeats."
+      }
+    },
+    {
+      "at": "00E040",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Initialization consumes a complete call.",
+      "notes": {
+        "00E040": "Zero the 16-bit displacement.",
+        "00E044": "Save integer X.",
+        "00E048": "Save integer Y.",
+        "00E04C": "Byte STX leaves the saved mode at +$03 intact."
+      }
+    },
+    {
+      "at": "00E04F",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Upload first, run the saved handler, then test the incremented displacement.",
+      "notes": {
+        "00E051": "Absolute scratch X comes from the saved origin.",
+        "00E057": "Add displacement to saved Y.",
+        "00E05C": "Queue the background row through the existing bank-preserving wrapper.",
+        "00E05F": "Load the saved selector after queueing.",
+        "00E061": "The same table as the outer dispatch. No local validation.",
+        "00E064": "Discard callback carry.",
+        "00E067": "Next 16-pixel row.",
+        "00E06F": "Use the sign of the comparison result.",
+        "00E071": "Read the selector again before clearing its storage.",
+        "00E073": "Restore the previous mode.",
+        "00E075": "Word STZ clears substate and saved selector together."
+      }
+    },
+    {
+      "at": "00DFB5",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Full-speed camera and the shared Y tail.",
+      "notes": {
+        "00DFB5": "Read primary integer X.",
+        "00DFBB": "Store target X plus offset.",
+        "00DFBD": "Read primary Y unchanged.",
+        "00DFC5": "Correct both differences against previous values."
+      }
+    },
+    {
+      "at": "00DFC8",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Half X and full Y.",
+      "notes": {
+        "00DFC8": "Compute half X plus offset.",
+        "00DFCB": "Join the full-Y tail."
+      }
+    },
+    {
+      "at": "00DFCD",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Full X and half Y.",
+      "notes": {
+        "00DFCD": "Use primary X at full scale.",
+        "00DFD5": "Compute half Y plus offset.",
+        "00DFD8": "Apply the common correction."
+      }
+    },
+    {
+      "at": "00E078",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Reuse coordinates without recalculating either target.",
+      "notes": {
+        "00E078": "Enter the correction directly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Secondary D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Live camera selector.",
+      "refs": [
+        "00DEF0",
+        "00E073"
+      ]
+    },
+    {
+      "base": "Secondary D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Substate and saved selector, cleared as one word at completion.",
+      "refs": [
+        "00E037",
+        "00E04C",
+        "00E05F",
+        "00E071",
+        "00E075"
+      ]
+    },
+    {
+      "base": "Secondary D",
+      "offset": "+$0E",
+      "size": 4,
+      "meaning": "Saved X and Y for the queue.",
+      "refs": [
+        "00E044",
+        "00E048",
+        "00E04F",
+        "00E055"
+      ]
+    },
+    {
+      "base": "Secondary D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Displacement from zero through 240 before upload, 256 after the last callback.",
+      "refs": [
+        "00E040",
+        "00E057",
+        "00E065",
+        "00E06A"
+      ]
+    },
+    {
+      "base": "Secondary D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Live X read during initialization and rewritten by tracking.",
+      "refs": [
+        "00E042",
+        "00DFBB",
+        "00DFD3"
+      ]
+    },
+    {
+      "base": "Secondary D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Live Y, independent of the staged row.",
+      "refs": [
+        "00E046",
+        "00DFC3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Absolute staging words used by the row helper.",
+      "refs": [
+        "00E051",
+        "00E059",
+        "00E05C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DF11",
+      "width": 2,
+      "bank": "00",
+      "target": "00E037",
+      "use": "00DEF2",
+      "meaning": "Offset eight selects this two-state program."
+    },
+    {
+      "at": "00E03C",
+      "width": 2,
+      "bank": "00",
+      "target": "00E040",
+      "use": "00E039",
+      "meaning": "Initialize displacement and snapshot."
+    },
+    {
+      "at": "00E03E",
+      "width": 2,
+      "bank": "00",
+      "target": "00E04F",
+      "use": "00E039",
+      "meaning": "Repeated row pass."
+    },
+    {
+      "at": "00DF0B",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF24",
+      "use": "00E061",
+      "meaning": "Half both."
+    },
+    {
+      "at": "00DF0D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFB5",
+      "use": "00E061",
+      "meaning": "Full both."
+    },
+    {
+      "at": "00DF13",
+      "width": 2,
+      "bank": "00",
+      "target": "00E078",
+      "use": "00E061",
+      "meaning": "Correct without updating."
+    },
+    {
+      "at": "00DF15",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF23",
+      "use": "00E061",
+      "meaning": "Hold."
+    },
+    {
+      "at": "00DF17",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC8",
+      "use": "00E061",
+      "meaning": "Half X."
+    },
+    {
+      "at": "00DF19",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFCD",
+      "use": "00E061",
+      "meaning": "Half Y."
+    },
+    {
+      "at": "00E05D",
+      "width": 2,
+      "bank": "00",
+      "target": "00B383",
+      "use": "00E05C",
+      "meaning": "Queue the background row through the existing bank-preserving wrapper."
+    },
+    {
+      "at": "00DFC6",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF2A",
+      "use": "00DFC5",
+      "meaning": "Correct both differences against previous values."
+    },
+    {
+      "at": "00DFC9",
+      "width": 2,
+      "bank": "00",
+      "target": "00E07B",
+      "use": "00DFC8",
+      "meaning": "Compute half X plus offset."
+    },
+    {
+      "at": "00DFD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00E085",
+      "use": "00DFD5",
+      "meaning": "Compute half Y plus offset."
+    },
+    {
+      "at": "00DFD9",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF2A",
+      "use": "00DFD8",
+      "meaning": "Apply the common correction."
+    },
+    {
+      "at": "00E079",
+      "width": 2,
+      "bank": "00",
+      "target": "00DF2A",
+      "use": "00E078",
+      "meaning": "Enter the correction directly."
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "id": "x3-shared-04b162",
+  "game": "X3",
+  "title": "Player gravity latch and post-movement wall dust use the same water comparison",
+  "summary": "$04:B162 (headerless file offset $023162). The player prepass changes +$1E only on a nonzero water line unequal to integer player Y. The wall effect at $04:B3C4 (file $0233C4) rechecks the line after movement. Here line zero or equality permits the effect. Dust needs a free small slot before a single random draw. D=$09D8, DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04b871.md",
+    "docs/parity/native-code/x3/x3-pool-f527-31.md",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04801B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Before local terrain and input work.",
+      "notes": {
+        "04801D": "Gravity selection precedes the separate terrain marker probe."
+      }
+    },
+    {
+      "at": "04B162",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Default to dry gravity.",
+      "notes": {
+        "04B164": "X remains a byte, initialized to 64.",
+        "04B166": "Call with M16. The service returns M8."
+      }
+    },
+    {
+      "at": "04B169",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Conditional update.",
+      "notes": {
+        "04B169": "Zero line and equality both leave the old byte intact.",
+        "04B16B": "Unsigned line greater than Y selects 64.",
+        "04B16D": "Line strictly below the Y value selects 32.",
+        "04B173": "M8/X8. B:A is the line word. X is the selected candidate, including 64 on a skipped write. Loading 32 replaces N/Z on that path."
+      }
+    },
+    {
+      "at": "04B174",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Shared comparison.",
+      "notes": {
+        "04B174": "The gravity caller already has M16. Dust arrives with M8.",
+        "04B179": "For line zero return Z=1 without changing carry.",
+        "04B17B": "Otherwise compare unsigned words, preserving C and Z through SEP."
+      }
+    },
+    {
+      "at": "048A11",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "The caller restores speed before testing the hold.",
+      "notes": {
+        "048A1D": "An old value one still suppresses vertical motion but becomes zero for the dust gate.",
+        "048A23": "Integrate the pair before sampling either coordinate for the effect.",
+        "048A26": "The worker returns via RTS to the enclosing slide call."
+      }
+    },
+    {
+      "at": "04B3C4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Gate dust before allocating.",
+      "notes": {
+        "04B3C8": "Reject +$70 bit zero.",
+        "04B3CE": "Reject +$AC bit three.",
+        "04B3D4": "Reject the current +$AF bit from terrain $31.",
+        "04B3D8": "Any remaining hold suppresses the request.",
+        "04B3DF": "Only the low two global clock bits matter.",
+        "04B3E4": "Zero and equal lines allow the request.",
+        "04B3E6": "Only a nonzero line strictly less than Y rejects.",
+        "04B3E8": "Allocation widens X. Exhaustion skips the draw."
+      }
+    },
+    {
+      "at": "04B3EC",
+      "m": 8,
+      "x": 16,
+      "count": 28,
+      "role": "Publish a single $10/$0D record.",
+      "notes": {
+        "04B3F8": "Argument $0D.",
+        "04B401": "Replace attribute bits one to three with $04.",
+        "04B40B": "Y equals integrated Y plus twelve, modulo 65536.",
+        "04B40E": "Consume one random draw only after reservation.",
+        "04B412": "Use the returned low two bits as unsigned jitter.",
+        "04B41B": "Word BIT reads bit six of +$4E into V.",
+        "04B41D": "Set gives +12, clear gives minus 12.",
+        "04B429": "Store integrated X plus signed side offset plus jitter.",
+        "04B42C": "All exits restore M8/X8. A, X and arithmetic flags are path dependent. D and DBR survive."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Random state change for the successful request.",
+      "notes": {
+        "04BE3D": "Compute the low word of three times the old state.",
+        "04BE43": "Replace the high seed byte by the high product byte.",
+        "04BE4A": "Replace the low seed byte by old low plus new high, modulo 256.",
+        "04BE4D": "Restore the M16/X16 caller status."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Random return.",
+      "notes": {
+        "04BE4E": "The caller masks off every bit except the low two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Unsigned dynamic line, zero disables comparison.",
+      "refs": [
+        "04B176",
+        "04B179"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y before and after integration.",
+      "refs": [
+        "04B17B",
+        "04B406"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Conditional gravity byte.",
+      "refs": [
+        "04B16F"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$77",
+      "size": 1,
+      "meaning": "Remaining hold after movement preparation.",
+      "refs": [
+        "048A19",
+        "048A1D",
+        "04B3D6"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$4D",
+      "size": 2,
+      "meaning": "Retained side. High byte bit six chooses positive X offset.",
+      "refs": [
+        "04B41B"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$AF",
+      "size": 1,
+      "meaning": "Current $31 terrain sample bit.",
+      "refs": [
+        "04B3D0",
+        "04B3D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global logic counter, divisible by four for allocation.",
+      "refs": [
+        "04B3DA",
+        "04B3DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state changes after allocation.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after side offset and jitter.",
+      "refs": [
+        "04B427",
+        "04B429"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y plus 12.",
+      "refs": [
+        "04B40B"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10 and argument $0D.",
+      "refs": [
+        "04B3F3",
+        "04B3F8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04801E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B162",
+      "use": "04801D",
+      "meaning": "Gravity selection."
+    },
+    {
+      "at": "048021",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1A8",
+      "use": "048020",
+      "meaning": "Next terrain test."
+    },
+    {
+      "at": "04B167",
+      "width": 2,
+      "bank": "04",
+      "target": "04B174",
+      "use": "04B166",
+      "meaning": "Line comparison."
+    },
+    {
+      "at": "048A24",
+      "width": 2,
+      "bank": "04",
+      "target": "04B871",
+      "use": "048A23",
+      "meaning": "Movement."
+    },
+    {
+      "at": "048A27",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3C4",
+      "use": "048A26",
+      "meaning": "Dust tail."
+    },
+    {
+      "at": "04B3E2",
+      "width": 2,
+      "bank": "04",
+      "target": "04B174",
+      "use": "04B3E1",
+      "meaning": "Repeat line comparison."
+    },
+    {
+      "at": "04B3E9",
+      "width": 3,
+      "target": "02D859",
+      "use": "04B3E8",
+      "meaning": "Small slot."
+    },
+    {
+      "at": "04B40F",
+      "width": 3,
+      "target": "04BE35",
+      "use": "04B40E",
+      "meaning": "Random jitter."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed an unusual gravity byte and compare a missing line, equal line and both sides. Gate wall dust by each bit, hold, clock and water. Test both sides and seed progression, a full pool and the visit reducing hold one to zero.",
+    "Player.EmitX1WallDust accounts for global clock, a first eligible hold boundary and a random draw. The other wall branch uses wallSlideFrameCounter at least 11 and a relative period of four. An X3 host taking that second path can miss the native post-decrement opportunity. Check the active physics profile and side latch in a synchronized wall trace.",
+    "The gravity latch is one prepass. Additional motion writers and the host Underwater flag may override or mask any equality difference."
+  ]
+}

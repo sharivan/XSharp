@@ -1,0 +1,271 @@
+{
+  "id": "x2-shared-04a371",
+  "title": "Wire Sponge ceiling hook allocation and early recovery",
+  "game": "X2",
+  "summary": "Entry `$04:A371` at file offset `$022371` in the unheadered image. The failure jump in x2-pool-fa37-10 arrives with D on the $23 body, DBR=$06, A8, indexes 16 and Z clear. A failed search leaves X=$1518. For a ready marker, this failure alone clears both action bytes and returns before either animation service. The successful arm installs one $10 projectile and attempts up to eleven smaller $1F records. Even zero free links still commits the new shape and marker state. A missing marker only advances the old animation. The caller uses binary arithmetic and finishes with byte registers.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-fa37-10.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Bosses.X2/Controllers/WireSpongeControl.cs",
+    "tools/parity/test_x2_banks04_07.py"
+  ],
+  "gaps": [
+    "WireSpongeControl.Climb enters Choose with AdvanceAnimation cleared on MainSlot failure. Its Hook success branch requests a ceiling hook, links, animation 12 and the ceiling shape. Compare the partial-link result with a bounded shared pool, including the global count retained after a main allocation failure.",
+    "Fill every projectile header with $0100 and toggle marker bit six. Failure leaves X=$18, C set, A low=1, Z clear and the old +$39 and $7F:CD90 intact. Free just the last main slot, mirror both offsets near zero and supply zero, one, ten, eleven or twelve free small records. Stop the animation services at their call boundaries to check order and arguments.",
+    "The tests cover allocation and initialization. Child updates, link lifetime and the subsequent timing of the marker still require frame traces."
+  ],
+  "blocks": [
+    {
+      "at": "04A2B1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate on the current frame marker.",
+      "notes": {
+        "04A2B1": "Read V from marker bit six.",
+        "04A2B5": "An unready frame reaches the ordinary animation tick."
+      }
+    },
+    {
+      "at": "04A2B8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Previously identified projectile request and its failure jump.",
+      "notes": {
+        "04A2BA": "Set the next subphase before checking capacity.",
+        "04A2BE": "Test eight word headers from $1318 at stride $40.",
+        "04A2C2": "Z set leaves X pointing at the first available record.",
+        "04A2C4": "Undo this action only when the main request fails."
+      }
+    },
+    {
+      "at": "04A2C7",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Install the ceiling hook and clear the link counter.",
+      "notes": {
+        "04A2C7": "Claim the zero low byte.",
+        "04A2D1": "ID $10, subtype offset $04.",
+        "04A2DB": "Copy the full attribute after the graphics byte.",
+        "04A2E3": "Word BIT reads V from +$11 bit six.",
+        "04A2E7": "Facing set subtracts six pixels.",
+        "04A2ED": "Write integer X with word wrap.",
+        "04A2F3": "Hook height is 42 pixels above the body.",
+        "04A2FA": "The projectile stores D at +$38.",
+        "04A301": "The first link receives index zero."
+      }
+    },
+    {
+      "at": "04A305",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Optional links with a different parent field and offset.",
+      "notes": {
+        "04A305": "Scan forty word headers at $1818 with stride $20.",
+        "04A309": "An exhausted link pool skips straight to shape setup.",
+        "04A315": "ID $1F and parameter $04 in the small pool.",
+        "04A327": "Mirror around the same direction bit.",
+        "04A331": "Store body X plus or minus seven.",
+        "04A337": "Start each link 38 pixels above the body.",
+        "04A33E": "The small record stores the body pointer at +$02.",
+        "04A347": "Assign the current ordinal.",
+        "04A34F": "Increment the shared count only on success.",
+        "04A355": "Stop after the eleventh record."
+      }
+    },
+    {
+      "at": "04A357",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the hook state even if the first link failed.",
+      "notes": {
+        "04A359": "Select the ceiling contact shape.",
+        "04A35E": "Return to byte A and indexes.",
+        "04A362": "Load animation 12.",
+        "04A368": "Write three after the animation reload.",
+        "04A36A": "Clear the prior link signal."
+      }
+    },
+    {
+      "at": "04A36C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normal exit.",
+      "notes": {
+        "04A36C": "Advance the current animation once."
+      }
+    },
+    {
+      "at": "04A371",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Main allocation failure only.",
+      "notes": {
+        "04A371": "Drop the high bytes of both indexes. The failed allocator left A8.",
+        "04A373": "Reset the action and its subphase without changing Z or C.",
+        "04A377": "Return before loading or advancing any animation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two separate action bytes. A full projectile pool clears both.",
+      "refs": [
+        "04A2BA",
+        "04A373",
+        "04A375"
+      ]
+    },
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Frame marker. Bit six admits the hook request.",
+      "refs": [
+        "04A2B1"
+      ]
+    },
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Object attribute copied to both families. Bit six mirrors the X offsets.",
+      "refs": [
+        "04A2D9",
+        "04A2E3",
+        "04A31D",
+        "04A327"
+      ]
+    },
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Shape selector after main allocation.",
+      "refs": [
+        "04A35C"
+      ]
+    },
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Prior link signal reset on success.",
+      "refs": [
+        "04A36A"
+      ]
+    },
+    {
+      "base": "Wire Sponge at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Success byte written after animation setup.",
+      "refs": [
+        "04A368"
+      ]
+    },
+    {
+      "base": "Projectile at X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Owner base from D.",
+      "refs": [
+        "04A2FA"
+      ]
+    },
+    {
+      "base": "Small link at X",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Owner base in the small record format.",
+      "refs": [
+        "04A33E"
+      ]
+    },
+    {
+      "base": "Small link at X",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Index from zero through ten on a full run.",
+      "refs": [
+        "04A347"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Successful link count across this call.",
+      "refs": [
+        "04A301",
+        "04A343",
+        "04A34A",
+        "04A34F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04A35A",
+      "width": 2,
+      "bank": "06",
+      "target": "06C99D",
+      "use": "04A359",
+      "meaning": "Immediate contact record selected on success."
+    },
+    {
+      "at": "04A2B6",
+      "width": 2,
+      "bank": "04",
+      "target": "04A36C",
+      "use": "04A2B5",
+      "meaning": "An unready frame reaches the ordinary animation tick."
+    },
+    {
+      "at": "04A2BF",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "04A2BE",
+      "meaning": "Test eight word headers from $1318 at stride $40."
+    },
+    {
+      "at": "04A2C5",
+      "width": 2,
+      "bank": "04",
+      "target": "04A371",
+      "use": "04A2C4",
+      "meaning": "Undo this action only when the main request fails."
+    },
+    {
+      "at": "04A306",
+      "width": 3,
+      "target": "00DA97",
+      "use": "04A305",
+      "meaning": "Scan forty word headers at $1818 with stride $20."
+    },
+    {
+      "at": "04A363",
+      "width": 3,
+      "target": "08C690",
+      "use": "04A362",
+      "meaning": "Load animation 12."
+    },
+    {
+      "at": "04A36D",
+      "width": 3,
+      "target": "08C673",
+      "use": "04A36C",
+      "meaning": "Advance the current animation once."
+    }
+  ]
+}

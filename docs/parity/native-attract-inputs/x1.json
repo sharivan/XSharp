@@ -1,0 +1,42 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "table": "86:8878",
+  "entries": 1,
+  "source": "8C:E000",
+  "romBytes": 8192,
+  "moved": 8193,
+  "first": "8C:E03A",
+  "lastCount": "8C:E755",
+  "stage": 3,
+  "checkpoint": 0,
+  "clock": 18,
+  "pairBytes": 1818,
+  "pairs": 909,
+  "zeroCounts": 0,
+  "minimum": 1,
+  "maximum": 63,
+  "visits": 8976,
+  "ordinary": 8974,
+  "neutralOrdinary": 3307,
+  "changes": 891,
+  "risingVisits": 452,
+  "risingBits": 463,
+  "setupNonzero": false,
+  "setupRewritesDecoded": false,
+  "postEndCount": 0,
+  "spans": [
+    {
+      "address": "86:8878",
+      "length": 4,
+      "sha256": "56ef3a5b66a46bcd22e6bf27cb32d8d341d665fe5f5f99183a76c51429c37a79",
+      "fileOffset": "030878"
+    },
+    {
+      "address": "8C:E000",
+      "length": 8192,
+      "sha256": "97fd9b98f20e6e557b294254b63836342274f3a3f051ad1aa5c1029455a18e53",
+      "fileOffset": "066000"
+    }
+  ]
+}

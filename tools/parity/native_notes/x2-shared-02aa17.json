@@ -1,0 +1,130 @@
+{
+  "id": "x2-shared-02aa17",
+  "title": "Road Rider grade changes reload a fixed body selector",
+  "game": "X2",
+  "summary": "Entry `$02:AA17` at file offset `$012A17` in the unheadered image. The grounded Road Rider path calls $02:AA17 after the speed correction and before the crest predicate. D selects the type-three actor, DBR=$06, byte A and indexes. Equal grade bytes return without an animation request. Any changed destination of four selects zero. All other changes select two. Both tail jumps reuse $02:A619, whose short return goes directly to $02:A98C. Neither path modifies the vehicle pose-base field.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-shared-02a381.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RoadRiderMotion.Drive sets Frame to zero or two under exactly this condition. Check the cursor separately. A transition between two different slope grades reassigns selector two and refreshes live animation state even if the numeric frame does not change.",
+    "Run the 25 grade pairs after a braking case that reduces 1024 to 928. On sheet $22 the refreshed local pointers are $B46F and $B474. Equal grades leave the sentinel pointer untouched and Z set. A motion trace must establish which transitions actually occur on a course."
+  ],
+  "blocks": [
+    {
+      "at": "02A989",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing grounded caller order.",
+      "notes": {
+        "02A989": "Choose a pose if the grade changed.",
+        "02A98C": "The crest check can independently change the motion state."
+      }
+    },
+    {
+      "at": "02AA16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Early return.",
+      "notes": {
+        "02AA16": "Reuse the preceding RTS. The equal-grade CMP leaves Z set."
+      }
+    },
+    {
+      "at": "02AA17",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Grade comparison and flat destination.",
+      "notes": {
+        "02AA19": "Compare current against previous as bytes.",
+        "02AA1B": "The equal path does not touch the animation timer.",
+        "02AA1F": "Only four means flat.",
+        "02AA21": "Use selector zero.",
+        "02AA23": "Tail-call the animation adapter, which returns to the crest check."
+      }
+    },
+    {
+      "at": "02AA26",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Changed slope destination.",
+      "notes": {
+        "02AA26": "Use selector two for every nonflat destination.",
+        "02AA28": "The shared adapter reloads the script on this visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Road Rider at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Current grade, four for flat.",
+      "refs": [
+        "02AA17",
+        "02AA1D"
+      ]
+    },
+    {
+      "base": "Road Rider at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous grade checked for equality only.",
+      "refs": [
+        "02AA19"
+      ]
+    },
+    {
+      "base": "Road Rider at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Local animation pointer loaded by the selector adapter on changes.",
+      "refs": [
+        "02AA23",
+        "02AA28"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A98A",
+      "width": 2,
+      "bank": "02",
+      "target": "02AA17",
+      "use": "02A989",
+      "meaning": "Choose a pose if the grade changed."
+    },
+    {
+      "at": "02A98D",
+      "width": 2,
+      "bank": "02",
+      "target": "02A381",
+      "use": "02A98C",
+      "meaning": "The crest check can independently change the motion state."
+    },
+    {
+      "at": "02AA24",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02AA23",
+      "meaning": "Tail-call the animation adapter, which returns to the crest check."
+    },
+    {
+      "at": "02AA29",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02AA28",
+      "meaning": "The shared adapter reloads the script on this visit."
+    }
+  ]
+}

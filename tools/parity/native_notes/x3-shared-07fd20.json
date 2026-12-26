@@ -1,0 +1,419 @@
+{
+  "id": "x3-shared-07fd20",
+  "game": "X3",
+  "title": "Diagonal scene particles consume a second draw only on allocation",
+  "summary": "$07:FD20 (headerless file offset $03FD20). One call per eligible $09CB residue zero modulo eight can enter $07:FD61 (file $03FD61). Every attempt draws a selector. Only a successful small-pool reservation draws the X displacement. That shifts the later command test at $04:97CA or the actor $14 variant in the bank-zero callers. D may be the player record or zero, DBR=$06. Both widths become bytes at entry and on every return. All sums below assume binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f527-13.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-14.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-15.md",
+    "XSharp/Engine/Demos/X3SmallEffectImport.cs",
+    "XSharp/Engine/Entities/Effects/X3GravityParticle.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0497C6",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Shared scripted-player step.",
+      "notes": {
+        "0497C6": "Some callers arrive M8/X16 and others M8/X8. The nested SEP selects byte indexes in both cases."
+      }
+    },
+    {
+      "at": "0497CA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Actual continuation widths after $FD20.",
+      "notes": {
+        "0497CA": "The continuation has X8, including after a skipped emission or a failed reservation. The generator preserves both widths.",
+        "0497CE": "Test bits 0, 1, 2 and 4 only. A low byte of eight also passes.",
+        "0497D4": "CPU command $23 on zero. Counted separately from the effect."
+      }
+    },
+    {
+      "at": "0094F1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank-zero pair.",
+      "notes": {
+        "0094F1": "Gate the smaller actor first.",
+        "0094F5": "The enemy producer independently checks the six low clock bits and shares the generator."
+      }
+    },
+    {
+      "at": "00951A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bank-zero pair.",
+      "notes": {
+        "00951A": "Gate the smaller actor first.",
+        "00951E": "The enemy producer independently checks the six low clock bits and shares the generator."
+      }
+    },
+    {
+      "at": "07FD20",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Clock gate and lookup.",
+      "notes": {
+        "07FD20": "Discard both index high bytes. No direct-page operands in this procedure.",
+        "07FD27": "On the skipped path low A=1..7, N/Z clear, C/V unchanged.",
+        "07FD29": "Advance the 16-bit state at $09D6 before testing capacity.",
+        "07FD30": "Index by the low nibble. Selector two appears four times, all others three times. This is a lookup multiplicity, independent of RNG uniformity.",
+        "07FD33": "The allocation path always returns M8/X8."
+      }
+    },
+    {
+      "at": "07FD61",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Reservation and two speed words.",
+      "notes": {
+        "07FD66": "Mask off the hidden accumulator byte and preserve the five-way selector as a word.",
+        "07FD6F": "A full pool returns directly with low A=1 and Z clear. Neither a position roll nor a child write follows.",
+        "07FD7D": "Add $26 to produce the initialization selector $26..2A.",
+        "07FD84": "Set secondary offset $1C before the primary initializer. The source comparison with charged Gravity Well documents this same movement branch.",
+        "07FD89": "Seed $20. The initializer can merge the low mapping nibble later.",
+        "07FD97": "X speed in signed 8.8. The five integer speeds are +8, +6, -18, -8 and -6.",
+        "07FD9D": "The upward-positive Y word is the negative of X. $02:D78E subtracts it, giving identical screen-space changes along both axes.",
+        "07FDA6": "CPY receives 0, 4, 8, 12 or 16. A nonnegative difference selects the lower start.",
+        "07FDA8": "Upper start at camera Y minus 16 with X base minus 128."
+      }
+    },
+    {
+      "at": "07FDB0",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Lower start.",
+      "notes": {
+        "07FDB0": "Camera Y plus 224 with X base plus 128."
+      }
+    },
+    {
+      "at": "07FDB6",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Camera offsets and second draw.",
+      "notes": {
+        "07FDBA": "Replace the integer word only. The two existing fractional bytes are preserved.",
+        "07FDBD": "Draw the horizontal jitter. The generator preserves Y and the 16-bit widths.",
+        "07FDCD": "Add 0..255 modulo 65536. This final ADC supplies N, Z, C and V on success.",
+        "07FDD3": "Narrow A and indexes. X becomes the slot address low byte on success, Y=$80 for either signed base."
+      }
+    },
+    {
+      "at": "02F263",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "First ordinary dispatch of the admitted effect.",
+      "notes": {
+        "02F26B": "Consume +$0B. The original selector is no longer present after setup.",
+        "02F270": "$26..$2A select five rows from $06:D976. All five lookup IDs are $CB.",
+        "02F296": "Priorities 4, 8, 0, 4 and 8.",
+        "02F29B": "All five rows use assembly $A8.",
+        "02F2A3": "Set sequences two through six, without moving on this initial dispatch."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Later ordinary dispatches.",
+      "notes": {
+        "02F2A9": "The seeded secondary byte selects $02:F414."
+      }
+    },
+    {
+      "at": "02F414",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Margin test.",
+      "notes": {
+        "02F414": "Test the current integer position against an expanded camera before advancing.",
+        "02F41A": "Offscreen release clears the three header words without advancing position."
+      }
+    },
+    {
+      "at": "02F41E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Surviving effect.",
+      "notes": {
+        "02F422": "Apply the signed words once, then submit through $02:D636. A move across the margin is observed at the next visit."
+      }
+    },
+    {
+      "at": "02D58A",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Camera-relative margins.",
+      "notes": {
+        "02D596": "Accept (X minus left plus 64) modulo 65536 below 384.",
+        "02D5A5": "Then accept (Y minus top plus 64) modulo 65536 below 352. Carry set on either rejection."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Low three clock bits gate this producer.",
+      "refs": [
+        "07FD22",
+        "07FD25",
+        "07FD27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Selector word, reused for the jitter after both speed reads.",
+      "refs": [
+        "07FD66",
+        "07FD8E",
+        "07FDC4",
+        "07FDCD"
+      ]
+    },
+    {
+      "base": "Small record X",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Occupancy byte set on a free header. Primary offset becomes one on setup. Secondary offset is $1C.",
+      "refs": [
+        "07FD71",
+        "07FD84",
+        "02F267",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Small record X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Actor $10 plus a transient initialization selector.",
+      "refs": [
+        "07FD76",
+        "07FD7F",
+        "02F269",
+        "02F26B"
+      ]
+    },
+    {
+      "base": "Small record X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X at camera left plus signed base plus unsigned jitter.",
+      "refs": [
+        "07FDC9",
+        "07FDCD",
+        "07FDD0"
+      ]
+    },
+    {
+      "base": "Small record X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at camera top minus 16 or plus 224.",
+      "refs": [
+        "07FDB7",
+        "07FDBA"
+      ]
+    },
+    {
+      "base": "Small record X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed X and upward velocities applied after setup and only while within the margin.",
+      "refs": [
+        "07FD9A",
+        "07FDA0",
+        "02F422"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02F2C8",
+      "width": 2,
+      "bank": "02",
+      "target": "02F414",
+      "use": "02F2A9",
+      "meaning": "Pre-move culling and diagonal motion."
+    },
+    {
+      "at": "0497C7",
+      "width": 3,
+      "target": "07FD20",
+      "use": "0497C6",
+      "meaning": "Recurring player call."
+    },
+    {
+      "at": "0497CB",
+      "width": 3,
+      "target": "04BE35",
+      "use": "0497CA",
+      "meaning": "Independent command roll."
+    },
+    {
+      "at": "0497D5",
+      "width": 3,
+      "target": "018000",
+      "use": "0497D4",
+      "meaning": "CPU command."
+    },
+    {
+      "at": "0094F2",
+      "width": 3,
+      "target": "07FD20",
+      "use": "0094F1",
+      "meaning": "First small effect."
+    },
+    {
+      "at": "0094F6",
+      "width": 3,
+      "target": "07FD37",
+      "use": "0094F5",
+      "meaning": "First enemy call."
+    },
+    {
+      "at": "00951B",
+      "width": 3,
+      "target": "07FD20",
+      "use": "00951A",
+      "meaning": "Second small effect."
+    },
+    {
+      "at": "00951F",
+      "width": 3,
+      "target": "07FD37",
+      "use": "00951E",
+      "meaning": "Second enemy call."
+    },
+    {
+      "at": "07FD2A",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FD29",
+      "meaning": "Selector roll."
+    },
+    {
+      "at": "07FD34",
+      "width": 2,
+      "bank": "07",
+      "target": "07FD61",
+      "use": "07FD33",
+      "meaning": "Reservation path."
+    },
+    {
+      "at": "07FD6C",
+      "width": 3,
+      "target": "02D859",
+      "use": "07FD6B",
+      "meaning": "Check all forty small slots."
+    },
+    {
+      "at": "07FDBE",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FDBD",
+      "meaning": "Position roll."
+    },
+    {
+      "at": "02F2A4",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F2A3",
+      "meaning": "Set the sequence."
+    },
+    {
+      "at": "02F415",
+      "width": 3,
+      "target": "02D58A",
+      "use": "02F414",
+      "meaning": "Margin test."
+    },
+    {
+      "at": "02F41B",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F41A",
+      "meaning": "Release."
+    },
+    {
+      "at": "02F41F",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F41E",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02F423",
+      "width": 3,
+      "target": "02D78E",
+      "use": "02F422",
+      "meaning": "Integrate position."
+    },
+    {
+      "at": "02F427",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F426",
+      "meaning": "Bounds and submission."
+    }
+  ],
+  "gaps": [
+    "Regression. Sample all sixteen selector nibbles, vary clock and capacity, then follow five speed pairs and one immediate cull in the real small-pool dispatcher. With synthetic seed $0056 and clock zero, success gives the player command roll $68 and enemy variant four on the alternative branch. Exhaustion gives $5B and enemy variant seven. Neither path changes D or DBR.",
+    "X3SmallEffectImport.IsCurrentSpray recognizes a different actor $10 branch with secondary eight, an initial $10 selector and zero vertical motion. X3GravityParticle is specific to the weapon. Neither establishes support for the five scripted selectors or their extra random draw.",
+    "The passes measured in test_x3_bank07 use a fixed camera, ordinary $00:DB07 dispatches and no unrelated draws. Check the scripted scene with the active scheduler and actual camera motion before assigning a lifetime in displayed frames."
+  ],
+  "dataReads": [
+    {
+      "at": "06D0E8",
+      "use": "07FD30",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Complete nibble-to-selector map."
+    },
+    {
+      "at": "06D0D4",
+      "uses": [
+        "07FD97",
+        "07FD9D"
+      ],
+      "count": 5,
+      "stride": 4,
+      "meaning": "Signed X and upward velocities by selector."
+    },
+    {
+      "at": "06D8DE",
+      "uses": [
+        "02F270",
+        "02F29B",
+        "02F2A0",
+        "02F296"
+      ],
+      "count": 5,
+      "stride": 4,
+      "firstIndex": 152,
+      "meaning": "Only the five initialization records reached by this producer."
+    }
+  ]
+}

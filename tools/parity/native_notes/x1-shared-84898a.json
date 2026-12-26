@@ -1,0 +1,497 @@
+{
+  "id": "x1-shared-84898a",
+  "game": "X1",
+  "title": "RGB mode, navigation, window and palette selection",
+  "summary": "X1 USA v1.0, $84:898A at headerless file offset $02098A. The $86:A5AF text labels, the $86:A5CD hex lookup, the five-bit channel selectors and the $0300 shadow identify an RGB editor. We call this routine directly with DBR=$86, a bank with low WRAM mirrors, and M16/X16. Its PHP/PHD and PLD/PLP pair restores caller status and direct page, but A, X and Y are scratch. The mode sets D=$1E08, saves color zero and two display bytes, then waits for a nonzero $0B9D between submissions. The three $8A4B words select palette half, line and channel editing by offsets 0, 2 and 4. The queue length at $A3 is a byte offset. Requests do not prove when the screen changes. No ordinary entry to this mode has been demonstrated.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "tools/parity/test_x1_bank84_rgb.py",
+    "tools/parity/native_notes/x1-shared-84893d.json",
+    "tools/parity/native_notes/x1-shared-848d57.json"
+  ],
+  "blocks": [
+    {
+      "at": "84898A",
+      "count": 33,
+      "m": 16,
+      "x": 16,
+      "role": "Mode entry. No local DBR setup. The test supplies $86.",
+      "notes": {
+        "84898A": "Keep the caller's status on the stack. The listing uses a wide caller.",
+        "84898B": "Save D before entering the mode record at $1E08.",
+        "848996": "Clear component and slot in one word. D+$04 remains inherited.",
+        "8489A2": "Snapshot the backdrop color before the preview can overwrite it.",
+        "8489A9": "Save the two display shadows independently.",
+        "8489B3": "Both shadows get $17 during editing.",
+        "8489C1": "Set the low activity byte. Adjacent mode offset remains zero.",
+        "8489C8": "Enqueue four label runs from $86:A59F.",
+        "8489CB": "Pack the eight activity bits and suspend their records.",
+        "8489CE": "Release the ready byte. The next two stores reset the output cursor."
+      }
+    },
+    {
+      "at": "8489D5",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "First wait and repeated loop. A visit is a ready pulse, not a modeled video frame.",
+      "notes": {
+        "8489D5": "No timeout. First pulse separates setup from the sixteen data rows.",
+        "8489DA": "Refresh the backdrop and all displayed channels.",
+        "8489DD": "Next pulse separates the first rows from the input loop.",
+        "8489E7": "Read PPU counter latch and vertical counter. The tests supply their port values.",
+        "8489ED": "Only one byte of the counter is copied.",
+        "8489FA": "Repeat until the external producer changes $0B9D.",
+        "848A01": "The left and right window bounds precede this visit's scroll calculation.",
+        "848A0B": "JSR uses PBR, X8 and the even mode offset. No bounds check.",
+        "848A0E": "Emit four cursor descriptors.",
+        "848A11": "Toggle the window on the supplied $00B1 bit 6.",
+        "848A14": "Move the window and publish the scroll word.",
+        "848A1A": "Only exact $80 exits. A held $90 also scrolls and loops."
+      }
+    },
+    {
+      "at": "848A21",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Restore after one last ready pulse.",
+      "notes": {
+        "848A21": "The exit handshake also waits indefinitely.",
+        "848A2B": "Restore packed bit zero, not the full original records.",
+        "848A35": "Last display shadow write. $212E is not reset here.",
+        "848A38": "Clear window selectors $2123..25.",
+        "848A45": "Restore the old backdrop word. Other palette edits survive.",
+        "848A48": "Recover D, then P, then return long."
+      }
+    },
+    {
+      "at": "848A4A",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore after one last ready pulse.",
+      "notes": {
+        "848A4A": "Shown for the M16/X16 caller used in the fixture."
+      }
+    },
+    {
+      "at": "848A51",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of two palette halves.",
+      "notes": {
+        "848A54": "Either direction, even both together, toggles exactly once.",
+        "848A5E": "Redraw the selected 16-color line.",
+        "848A64": "Bit 4 is independent and advances focus to the line."
+      }
+    },
+    {
+      "at": "848A6D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select a line modulo eight.",
+      "notes": {
+        "848A74": "Decrement before testing increment. Both directions cancel.",
+        "848A82": "TRB masks the line to three bits.",
+        "848A84": "Refresh even for a zero net change.",
+        "848A8E": "Advance the table byte offset to four."
+      }
+    },
+    {
+      "at": "848A93",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select red, green or blue, then a row and finally a signed edit.",
+      "notes": {
+        "848A9A": "Bit zero takes priority over bit one.",
+        "848AA1": "Wrap 2 to 0."
+      }
+    },
+    {
+      "at": "848AA9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select red, green or blue, then a row and finally a signed edit.",
+      "notes": {
+        "848AA9": "The other horizontal input wraps 0 to 2.",
+        "848AB5": "Vertical inputs use bits two and three.",
+        "848AB9": "Bit three wins when both are supplied."
+      }
+    },
+    {
+      "at": "848AC6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Select red, green or blue, then a row and finally a signed edit.",
+      "notes": {
+        "848AC6": "Positive direction advances the slot modulo sixteen.",
+        "848ACF": "Also selected when decrement reaches a nonnegative slot.",
+        "848AD1": "Shift $00B1 down twice then OR $00B2. Only $00B2 can supply bits 6 or 7.",
+        "848AE0": "Alter the selected channel when either high bit is set.",
+        "848AEA": "Bit four returns focus to palette-half selection.",
+        "848AEC": "Redraw even with no input at all."
+      }
+    },
+    {
+      "at": "848D28",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Direct PPU requests on a toggle, with no emulated display.",
+      "notes": {
+        "848D2B": "No write unless the mask contains $40.",
+        "848D31": "Invert the local latch.",
+        "848D39": "Enable window 1 for the first two layers.",
+        "848D41": "Enable window 1 for OBJ. The main screen request is $17."
+      }
+    },
+    {
+      "at": "848D4A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Direct PPU requests on a toggle, with no emulated display.",
+      "notes": {
+        "848D4A": "Clear all three window masks and the main screen enable."
+      }
+    },
+    {
+      "at": "848E4D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Suspend eight seven-byte records before the first display pulse.",
+      "notes": {
+        "848E51": "Low bit of $0AA1 + 7*i for i=0..7.",
+        "848E55": "ROL shifts the first activity bit toward bit seven.",
+        "848E57": "Clear the whole byte. The high bits are discarded.",
+        "848E5F": "Stop after the record with offset $31."
+      }
+    },
+    {
+      "at": "848E64",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resume in reverse byte order.",
+      "notes": {
+        "848E64": "Start at slot seven, offset $31.",
+        "848E67": "Old bit seven is last to emerge.",
+        "848E6D": "Only previously active records get a write of one.",
+        "848E74": "Stop on unsigned borrow after offset zero."
+      }
+    },
+    {
+      "at": "848E77",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shift the inspection window horizontally in steps of four.",
+      "notes": {
+        "848E7A": "With no held input skip the bounds computation, but still publish the scroll.",
+        "848E7E": "$20 wins over $10.",
+        "848E87": "Positive direction clamps to zero."
+      }
+    },
+    {
+      "at": "848E91",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Shift the inspection window horizontally in steps of four.",
+      "notes": {
+        "848E91": "Negative direction clamps to $FF50, or minus 176.",
+        "848E9F": "Store a word. Only the low byte is negated next.",
+        "848EA8": "Left bound = -scroll modulo 256.",
+        "848EAB": "Right bound = left + 72 modulo 256.",
+        "848EB3": "Publish the scroll even if no button was pressed.",
+        "848EB6": "Clear the other axis each visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity byte followed by the even submode. No range check on the indirect JSR.",
+      "refs": [
+        "848992",
+        "8489C1",
+        "848A09",
+        "848A6A",
+        "848A90",
+        "848AEA"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Inherited horizontal scroll. Neither byte is cleared on entry.",
+      "refs": [
+        "848E84",
+        "848E91",
+        "848E9F",
+        "848EB1"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Component 0..2 and slot 0..15.",
+      "refs": [
+        "848996",
+        "848AB0",
+        "848ACF"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Line within a half, then half index.",
+      "refs": [
+        "8489BB",
+        "8489BD",
+        "848A5C",
+        "848A82"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$12",
+      "size": 2,
+      "meaning": "Saved display bytes $C0..C1.",
+      "refs": [
+        "8489AC",
+        "8489B1",
+        "848A2E",
+        "848A33"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Eight packed activity bits, consumed on exit.",
+      "refs": [
+        "848E55",
+        "848E67"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Window switch.",
+      "refs": [
+        "8489BF",
+        "848D33"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Left and right screen coordinates used on the next visit.",
+      "refs": [
+        "848A01",
+        "848A06",
+        "848EA8",
+        "848EAD"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$2F",
+      "size": 2,
+      "meaning": "Backdrop snapshot restored to $0300 at exit.",
+      "refs": [
+        "8489A5",
+        "848A43"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$B9D",
+      "size": 1,
+      "meaning": "External ready pulse. Three independent busy waits have no timeout.",
+      "refs": [
+        "8489CE",
+        "8489D5",
+        "8489FA",
+        "848A21"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$AD",
+      "size": 1,
+      "meaning": "Held mask. Bits $10/$20 scroll and exact $80 exits.",
+      "refs": [
+        "848A17",
+        "848E77"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$B1",
+      "size": 2,
+      "meaning": "Bit six in the first byte toggles the window. The next byte selects and edits fields.",
+      "refs": [
+        "848D28",
+        "848AD1",
+        "848AD6",
+        "848AE3"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$8FC",
+      "size": 4,
+      "meaning": "Measurement bytes 0, vertical count, 1, $20. No calibrated visual time is inferred.",
+      "refs": [
+        "8489E4",
+        "8489ED",
+        "8489F2",
+        "8489F7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8489C9",
+      "width": 2,
+      "bank": "84",
+      "target": "848AF0",
+      "use": "8489C8",
+      "meaning": "Enqueue four label runs from $86:A59F."
+    },
+    {
+      "at": "8489CC",
+      "width": 2,
+      "bank": "84",
+      "target": "848E4D",
+      "use": "8489CB",
+      "meaning": "Pack the eight activity bits and suspend their records."
+    },
+    {
+      "at": "8489DB",
+      "width": 2,
+      "bank": "84",
+      "target": "848BA0",
+      "use": "8489DA",
+      "meaning": "Refresh the backdrop and all displayed channels."
+    },
+    {
+      "at": "848A0C",
+      "width": 2,
+      "bank": "84",
+      "target": "848A4B",
+      "use": "848A0B",
+      "meaning": "Indexed pointer table in the program bank. JSR uses PBR, X8 and the even mode offset. No bounds check."
+    },
+    {
+      "at": "848A0F",
+      "width": 2,
+      "bank": "84",
+      "target": "848C5E",
+      "use": "848A0E",
+      "meaning": "Emit four cursor descriptors."
+    },
+    {
+      "at": "848A12",
+      "width": 2,
+      "bank": "84",
+      "target": "848D28",
+      "use": "848A11",
+      "meaning": "Toggle the window on the supplied $00B1 bit 6."
+    },
+    {
+      "at": "848A15",
+      "width": 2,
+      "bank": "84",
+      "target": "848E77",
+      "use": "848A14",
+      "meaning": "Move the window and publish the scroll word."
+    },
+    {
+      "at": "848A2C",
+      "width": 2,
+      "bank": "84",
+      "target": "848E64",
+      "use": "848A2B",
+      "meaning": "Restore packed bit zero, not the full original records."
+    },
+    {
+      "at": "848A4B",
+      "width": 2,
+      "bank": "84",
+      "target": "848A51",
+      "use": "848A0B",
+      "meaning": "Phase zero toggles BG versus OBJ."
+    },
+    {
+      "at": "848A4D",
+      "width": 2,
+      "bank": "84",
+      "target": "848A6D",
+      "use": "848A0B",
+      "meaning": "Phase two selects a line within that half."
+    },
+    {
+      "at": "848A4F",
+      "width": 2,
+      "bank": "84",
+      "target": "848A93",
+      "use": "848A0B",
+      "meaning": "Phase four selects an entry and edits one component."
+    },
+    {
+      "at": "848A5F",
+      "width": 2,
+      "bank": "84",
+      "target": "848BA0",
+      "use": "848A5E",
+      "meaning": "Redraw the selected 16-color line."
+    },
+    {
+      "at": "848A85",
+      "width": 2,
+      "bank": "84",
+      "target": "848BA0",
+      "use": "848A84",
+      "meaning": "Refresh even for a zero net change."
+    },
+    {
+      "at": "848AE1",
+      "width": 2,
+      "bank": "84",
+      "target": "848D57",
+      "use": "848AE0",
+      "meaning": "Alter the selected channel when either high bit is set."
+    },
+    {
+      "at": "848AED",
+      "width": 2,
+      "bank": "84",
+      "target": "848BA0",
+      "use": "848AEC",
+      "meaning": "Redraw even with no input at all."
+    }
+  ],
+  "gaps": [
+    "Pulsed reads feed only the external ready bit, input and port state. CPU-side traces prove the order of writes. They do not establish vblank alignment, pixel output or whether the mode is available to players.",
+    "No direct JSL/JML to bank $84 or its mirror $04 appears in the pinned X1 image. The text signature and entry byte sequence do not occur verbatim in the pinned sequels. An indirect caller or a rewritten equivalent is still possible.",
+    "The XSharp engine has not been run in a corresponding inspection mode. Avoid treating these controls as ordinary gameplay."
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp.Bosses.X2/Controllers/BubbleCrabWater.cs": "66f74e9e47cef1798ab13a30590d27266483d311ce5ccf9a1ffb8e976c9c97c1",
+    "XSharp.Bosses.X2/BubbleCrab.cs": "241a8257f7453ae5e2bb743a66e35b3366d71a8c38cde271bf0677a98a159d09",
+    "tools/parity/test_x2_water.py": "249d5111a83a156b0bdcee3e75faaf08d6851909e77b5a6c52f70676cc1c095d",
+    "tools/parity/native_crab_waterline.py": "0ed4ec1639f874b58fa9719eda3b5a58fa273cfb9a27254a4d89cab1418a6ebd",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "waterline--1": {
+      "startingShared": 0,
+      "visits": 4600,
+      "different": {
+        "rawY": 0,
+        "line": 0,
+        "step": 0,
+        "wait": 0,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {},
+      "firstPublication": 1,
+      "holds": [
+        [
+          129,
+          1,
+          180,
+          1136,
+          0
+        ],
+        [
+          438,
+          2,
+          150,
+          1168,
+          0
+        ],
+        [
+          637,
+          3,
+          130,
+          1072,
+          0
+        ],
+        [
+          800,
+          4,
+          80,
+          1104,
+          0
+        ],
+        [
+          942,
+          5,
+          90,
+          1088,
+          192
+        ],
+        [
+          1049,
+          6,
+          120,
+          1120,
+          192
+        ],
+        [
+          1234,
+          7,
+          180,
+          1104,
+          192
+        ],
+        [
+          1463,
+          8,
+          120,
+          1152,
+          192
+        ],
+        [
+          1904,
+          9,
+          220,
+          1072,
+          192
+        ],
+        [
+          2137,
+          10,
+          50,
+          1096,
+          192
+        ],
+        [
+          2345,
+          11,
+          300,
+          1136,
+          0
+        ],
+        [
+          2670,
+          12,
+          100,
+          1112,
+          0
+        ],
+        [
+          2931,
+          13,
+          480,
+          1152,
+          0
+        ],
+        [
+          3444,
+          14,
+          120,
+          1088,
+          0
+        ],
+        [
+          3626,
+          15,
+          200,
+          1072,
+          192
+        ],
+        [
+          3939,
+          16,
+          240,
+          1184,
+          192
+        ],
+        [
+          4228,
+          17,
+          180,
+          1136,
+          192
+        ],
+        [
+          4534,
+          18,
+          150,
+          1168,
+          0
+        ]
+      ]
+    },
+    "waterline-0": {
+      "startingShared": 0,
+      "visits": 3,
+      "different": {
+        "rawY": 0,
+        "line": 0,
+        "step": 0,
+        "wait": 0,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {},
+      "firstPublication": 1,
+      "holds": []
+    },
+    "waterline-1135": {
+      "startingShared": 1135,
+      "visits": 3,
+      "different": {
+        "rawY": 0,
+        "line": 0,
+        "step": 0,
+        "wait": 0,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {},
+      "firstPublication": 1,
+      "holds": []
+    },
+    "waterline-1136": {
+      "startingShared": 1136,
+      "visits": 3,
+      "different": {
+        "rawY": 3,
+        "line": 3,
+        "step": 3,
+        "wait": 3,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {
+        "rawY": {
+          "visit": 1,
+          "cpu": 323584,
+          "managed": 323328
+        },
+        "line": {
+          "visit": 1,
+          "cpu": 1264,
+          "managed": 1263
+        },
+        "step": {
+          "visit": 1,
+          "cpu": 1,
+          "managed": 0
+        },
+        "wait": {
+          "visit": 1,
+          "cpu": 180,
+          "managed": 0
+        }
+      },
+      "firstPublication": null,
+      "holds": [
+        [
+          1,
+          1,
+          180,
+          1136,
+          0
+        ]
+      ]
+    },
+    "waterline-1137": {
+      "startingShared": 1137,
+      "visits": 3,
+      "different": {
+        "rawY": 0,
+        "line": 0,
+        "step": 0,
+        "wait": 0,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {},
+      "firstPublication": 1,
+      "holds": []
+    },
+    "waterline-1392": {
+      "startingShared": 1392,
+      "visits": 3,
+      "different": {
+        "rawY": 3,
+        "line": 3,
+        "step": 3,
+        "wait": 3,
+        "speed": 0,
+        "retired": 0
+      },
+      "first": {
+        "rawY": {
+          "visit": 1,
+          "cpu": 323584,
+          "managed": 323328
+        },
+        "line": {
+          "visit": 1,
+          "cpu": 1264,
+          "managed": 1263
+        },
+        "step": {
+          "visit": 1,
+          "cpu": 1,
+          "managed": 0
+        },
+        "wait": {
+          "visit": 1,
+          "cpu": 180,
+          "managed": 0
+        }
+      },
+      "firstPublication": null,
+      "holds": [
+        [
+          1,
+          1,
+          180,
+          1392,
+          0
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "id": "x2-shared-08cd4d",
+  "title": "Pararoid R5 contact-only terrain entry and stationary bypass",
+  "game": "X2",
+  "summary": "Entry `$08:CD4D` at file offset `$044D4D` in the unheadered image. The long entry called by $01:B863 is distinct from $08:CD5E. It saves P and D, widens A and both indexes, moves the actor base to X, switches to D=0 and sets the restore word $14 to one. It jumps past the null-descriptor guard and past the ordinary zero initialization. The shared passes clear +$2B while retaining +$2C, check horizontal movement first and select vertical movement from current versus previous integer Y. Equal Y with zero vertical speed skips the floor fallback when $14 is nonzero. The correction paths use $08:CEA8 to restore saved integer coordinates. Caller D, DBR=$06 and P return intact. The Pararoid caller uses byte registers and consumes the low contact nibble.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-r5.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-service-08ceb5.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidR5Motion.cs",
+    "XSharp.Tests/PararoidR5MotionTests.cs",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "With an all-solid synthetic type $33 field, descriptor $C199, integer X=$0234 and Y=$014B, stationary $08:CD4D produces zero contacts and no terrain lookup. Ordinary $08:CD5E on the same input records floor mask $04 and snaps Y to $014A. For displacements +1 and -1 on X the probe returns masks $01 and $02 respectively. On Y it returns $04 and $08. Neither integer nor fractional coordinates change in the contact-only cases.",
+    "PararoidR5Motion.SuppressCollision saves the origin and calls Resolve. Resolve tests the floor whenever upward <= 0, including a stationary zero. It assigns side masks $01 for negative horizontal speed and $02 for positive. The synthetic equal-position case can therefore retain suppression where the native caller increments +$3A. The managed combined side mask still detects either wall. Check reachability with a captured detached transition and simultaneous horizontal and vertical motion.",
+    "Probe the early return at phase one, no contact at phase zero, phase wrap and a contact. A stationary null descriptor case confirms that only the ordinary entry preserves the old contact byte. A null pointer on a moving entry would bypass the ordinary guard, so the test supplies real descriptors for movement."
+  ],
+  "blocks": [
+    {
+      "at": "01B85E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Suppression test from the existing Pararoid review.",
+      "notes": {
+        "01B860": "Decrement only A. Phase one therefore skips the probe.",
+        "01B863": "Use the noncommitting terrain entry.",
+        "01B869": "Keep only the low four contact bits.",
+        "01B86D": "Return nonzero for contact, zero for the phase-one bypass."
+      }
+    },
+    {
+      "at": "01B86E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "No contact.",
+      "notes": {
+        "01B86E": "Advance the phase as a byte.",
+        "01B870": "Return zero to permit movement."
+      }
+    },
+    {
+      "at": "08CD4D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate terrain entry.",
+      "notes": {
+        "08CD4D": "Save the caller status before changing widths.",
+        "08CD4E": "Save actor D.",
+        "08CD51": "Keep the original actor base in word X.",
+        "08CD56": "Make scratch absolute in bank zero.",
+        "08CD5A": "Enable coordinate restoration.",
+        "08CD5C": "Bypass both the ordinary descriptor guard and STZ $14."
+      }
+    },
+    {
+      "at": "08CD6E",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Shared contact reset and movement passes.",
+      "notes": {
+        "08CD70": "Keep the high contact byte.",
+        "08CD73": "Clear just the low byte.",
+        "08CD75": "Compare current and prior X before selecting a wall probe.",
+        "08CD78": "Choose the floor, ceiling or stationary return from Y and speed.",
+        "08CD7B": "Restore actor D.",
+        "08CD7C": "Restore caller flags and register widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths.",
+      "notes": {
+        "08CD7D": "Long return to the Pararoid caller."
+      }
+    },
+    {
+      "at": "08CD7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Equal Y with zero velocity from the terrain review.",
+      "notes": {
+        "08CD7E": "Read the mode word set by the entry.",
+        "08CD80": "Only the ordinary mode falls through to a stationary floor probe.",
+        "08CD82": "Otherwise return to the common epilogue with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Collision phase. One bypasses the probe. Clear movement increments this byte.",
+      "refs": [
+        "01B85E",
+        "01B86E"
+      ]
+    },
+    {
+      "base": "Actor at X",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Low byte reset before the two tests. The adjacent byte survives.",
+      "refs": [
+        "08CD6E",
+        "08CD73"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low contact nibble consumed after D is restored.",
+      "refs": [
+        "01B867",
+        "01B869"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0014",
+      "size": 2,
+      "meaning": "Coordinate restore and stationary-mode selector.",
+      "refs": [
+        "08CD5A",
+        "08CD7E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01B864",
+      "width": 3,
+      "target": "08CD4D",
+      "use": "01B863",
+      "meaning": "Use the noncommitting terrain entry."
+    },
+    {
+      "at": "08CD76",
+      "width": 2,
+      "bank": "08",
+      "target": "08CE4C",
+      "use": "08CD75",
+      "meaning": "Compare current and prior X before selecting a wall probe."
+    },
+    {
+      "at": "08CD79",
+      "width": 2,
+      "bank": "08",
+      "target": "08CD8D",
+      "use": "08CD78",
+      "meaning": "Choose the floor, ceiling or stationary return from Y and speed."
+    }
+  ]
+}

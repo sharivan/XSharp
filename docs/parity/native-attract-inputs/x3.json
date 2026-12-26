@@ -1,0 +1,42 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "table": "06:87FB",
+  "entries": 3,
+  "source": "0C:A000",
+  "romBytes": 1024,
+  "moved": 1024,
+  "first": "0C:A03A",
+  "lastCount": "0C:A355",
+  "stage": 0,
+  "checkpoint": 1,
+  "clock": 181,
+  "pairBytes": 794,
+  "pairs": 397,
+  "zeroCounts": 0,
+  "minimum": 1,
+  "maximum": 63,
+  "visits": 6417,
+  "ordinary": 6415,
+  "neutralOrdinary": 2756,
+  "changes": 350,
+  "risingVisits": 181,
+  "risingBits": 183,
+  "setupNonzero": true,
+  "setupRewritesDecoded": false,
+  "postEndCount": 0,
+  "spans": [
+    {
+      "address": "06:87FB",
+      "length": 12,
+      "sha256": "76eb74b8fa3b5c6110e5bab7809f791289628292e78e35065cbf8e6ffbdc9f39",
+      "fileOffset": "0307FB"
+    },
+    {
+      "address": "0C:A000",
+      "length": 1024,
+      "sha256": "a208bdf0421350c91c6caa798d04190b182012a788f88afd7d0bdcde617c96da",
+      "fileOffset": "062000"
+    }
+  ]
+}

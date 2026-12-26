@@ -1,0 +1,223 @@
+{
+  "id": "x2-shared-018623",
+  "title": "Ordinary Buster separates visibility retirement from two contact exits",
+  "game": "X2",
+  "summary": "Entry `$01:8623` at file offset `$008623` in the unheadered image. The weapon pass at $00:D0A0 uses 64-byte records starting at D=$10D8. ID zero enters $01:85B6 through $00:F959 with DBR=$06, M8/X8 and binary arithmetic. The preceding movement analysis covers both facing branches up to $01:861F. The display culler sets +$0E before $8623 decides whether to advance the animation or decrement the shot count and retire. The two explicit contact offsets share a distinct effect request. Offset four negates the current speed, raises the projectile by three pixels per subsequent update and suppresses further receiver scans. The reflection update itself does not move.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "XSharp.Gameplay.X2/NativeBuster.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "XSharp.Tests/X2BusterControlTests.cs",
+    "tools/parity/test_x2_bank01_buster.py"
+  ],
+  "gaps": [
+    "The two-direction test starts with a half-pixel X fraction. Counting initialization as zero, update eight reaches stored speed magnitude $0600. The next update integrates $0640 and stores $0600 again. A later reflection keeps that stored magnitude, negates it and resets both acceleration bytes. The first upward step occurs one update later. The vertical fraction is retained.",
+    "At camera X=162 the rightward test reaches integer X=129 and immediately retires without an animation tick or effect request. Explicit offsets six and eight both call $08:E167 and create type-one ID nine, subtype one, at (107,80) in the free first effect record. They then retire regardless of the allocation result. Pool exhaustion is outside the new fixture.",
+    "X2BusterControl.Step computes displacement before its velocity limit and defers reflected movement. NativeBuster.OnThink separately detects the two contact offsets to spawn an impact. The new probes confirm the CPU distinction and compare timing with NormalReflectionInitializesReversedVelocityThenMovesUpwardWithoutAcceleration. Actual receiver decisions and hardware display results are independent questions."
+  ],
+  "blocks": [
+    {
+      "at": "0185B6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the outer dispatch to bind the previously uncovered states.",
+      "notes": {
+        "0185B6": "Main state is a byte offset.",
+        "0185B8": "Short indexed call in bank one.",
+        "0185BB": "Long return after any handler."
+      }
+    },
+    {
+      "at": "01861F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the display result on the moving shot.",
+      "notes": {
+        "01861F": "Integrate first through the reviewed left or right branch, then call the culler.",
+        "018623": "Read visibility after submission.",
+        "018625": "Retire without requesting an impact if zero.",
+        "018627": "Advance the live animation only on the resident path."
+      }
+    },
+    {
+      "at": "01862C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four reverses velocity without integrating it.",
+      "notes": {
+        "01862E": "Read the current signed X velocity.",
+        "018633": "Finish the word negation by adding one.",
+        "018639": "Store +3 in the upward-positive 8.8 convention.",
+        "01863B": "Clear both acceleration bytes with one word write.",
+        "01863F": "Submit at the old position.",
+        "018643": "Increment the receiver-suppression byte.",
+        "018647": "Resume ordinary movement on the next visit."
+      }
+    },
+    {
+      "at": "01864A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Offsets six and eight share an effect call. Visibility failure enters later.",
+      "notes": {
+        "01864A": "Suppress the shot before requesting the contact effect.",
+        "01864C": "Try the existing ID-nine effect allocation using the integer contact coordinates.",
+        "018650": "Common retirement decrements the total count once.",
+        "018653": "Clear the weapon record header and visibility fields."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte offset into the five local words.",
+      "refs": [
+        "0185B6",
+        "018647"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display result tested after motion.",
+      "refs": [
+        "01861F",
+        "018623"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 X and upward velocities.",
+      "refs": [
+        "01862E",
+        "018634",
+        "018639"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes.",
+      "refs": [
+        "01863B",
+        "01863F"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses later receiver scans.",
+      "refs": [
+        "018643",
+        "01864A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Total shot counter, decremented on retirement.",
+      "refs": [
+        "018650",
+        "018653"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0185BC",
+      "width": 2,
+      "bank": "01",
+      "target": "0185C6",
+      "use": "0185B8",
+      "meaning": "Placement and animation setup."
+    },
+    {
+      "at": "0185BE",
+      "width": 2,
+      "bank": "01",
+      "target": "0185F7",
+      "use": "0185B8",
+      "meaning": "Accelerated movement."
+    },
+    {
+      "at": "0185C0",
+      "width": 2,
+      "bank": "01",
+      "target": "01862C",
+      "use": "0185B8",
+      "meaning": "Reflection."
+    },
+    {
+      "at": "0185C2",
+      "width": 2,
+      "bank": "01",
+      "target": "01864A",
+      "use": "0185B8",
+      "meaning": "Contact retirement."
+    },
+    {
+      "at": "0185C4",
+      "width": 2,
+      "bank": "01",
+      "target": "01864A",
+      "use": "0185B8",
+      "meaning": "Same contact retirement."
+    },
+    {
+      "at": "018620",
+      "width": 3,
+      "target": "00D859",
+      "use": "01861F",
+      "meaning": "Integrate first through the reviewed left or right branch, then call the culler."
+    },
+    {
+      "at": "018628",
+      "width": 3,
+      "target": "08C673",
+      "use": "018627",
+      "meaning": "Advance the live animation only on the resident path."
+    },
+    {
+      "at": "018640",
+      "width": 3,
+      "target": "00D859",
+      "use": "01863F",
+      "meaning": "Submit at the old position."
+    },
+    {
+      "at": "01864D",
+      "width": 3,
+      "target": "08E167",
+      "use": "01864C",
+      "meaning": "Try the existing ID-nine effect allocation using the integer contact coordinates."
+    },
+    {
+      "at": "018654",
+      "width": 3,
+      "target": "00DB67",
+      "use": "018653",
+      "meaning": "Clear the weapon record header and visibility fields."
+    }
+  ]
+}

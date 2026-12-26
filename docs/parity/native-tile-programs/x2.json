@@ -1,0 +1,260 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "root": "06:9D6A",
+  "entry": "00:B101",
+  "stages": [
+    {
+      "stage": "00",
+      "entry": "06:9D6A",
+      "table": "06:9D84",
+      "selectors": [
+        "06:9DAE",
+        "06:9DB0",
+        "06:9DBB"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "stage": "01",
+      "entry": "06:9D6C",
+      "table": "06:9D8A",
+      "selectors": [
+        "06:9DCF",
+        "06:9DCF",
+        "06:9DCF"
+      ],
+      "inheritedBytes": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "stage": "02",
+      "entry": "06:9D6E",
+      "table": "06:9D90",
+      "selectors": [
+        "06:9DA0"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "03",
+      "entry": "06:9D70",
+      "table": "06:9D92",
+      "selectors": [
+        "06:9DA2"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "04",
+      "entry": "06:9D72",
+      "table": "06:9D94",
+      "selectors": [
+        "06:9DA4"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "05",
+      "entry": "06:9D74",
+      "table": "06:9D96",
+      "selectors": [
+        "06:9DA6"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "06",
+      "entry": "06:9D76",
+      "table": "06:9D98",
+      "selectors": [
+        "06:9DA8"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "07",
+      "entry": "06:9D78",
+      "table": "06:9D9A",
+      "selectors": [
+        "06:9DAA"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "08",
+      "entry": "06:9D7A",
+      "table": "06:9D9C",
+      "selectors": [
+        "06:9DAC"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "09",
+      "entry": "06:9D7C",
+      "table": "06:9D9E",
+      "selectors": [
+        "06:9DA0"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0A",
+      "entry": "06:9D7E",
+      "table": "06:9D9E",
+      "selectors": [
+        "06:9DA0"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0B",
+      "entry": "06:9D80",
+      "table": "06:9D9E",
+      "selectors": [
+        "06:9DA0"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    },
+    {
+      "stage": "0C",
+      "entry": "06:9D82",
+      "table": "06:9D9E",
+      "selectors": [
+        "06:9DA0"
+      ],
+      "inheritedBytes": [
+        0
+      ]
+    }
+  ],
+  "lists": {
+    "06:9DA0": {
+      "records": [],
+      "end": "06:9DA0"
+    },
+    "06:9DA2": {
+      "records": [],
+      "end": "06:9DA2"
+    },
+    "06:9DA4": {
+      "records": [],
+      "end": "06:9DA4"
+    },
+    "06:9DA6": {
+      "records": [],
+      "end": "06:9DA6"
+    },
+    "06:9DA8": {
+      "records": [],
+      "end": "06:9DA8"
+    },
+    "06:9DAA": {
+      "records": [],
+      "end": "06:9DAA"
+    },
+    "06:9DAC": {
+      "records": [],
+      "end": "06:9DAC"
+    },
+    "06:9DAE": {
+      "records": [],
+      "end": "06:9DAE"
+    },
+    "06:9DB0": {
+      "records": [
+        "06:9DB0"
+      ],
+      "end": "06:9DB9"
+    },
+    "06:9DBB": {
+      "records": [
+        "06:9DBB",
+        "06:9DC4"
+      ],
+      "end": "06:9DCD"
+    },
+    "06:9DCF": {
+      "records": [],
+      "end": "06:9DCF"
+    }
+  },
+  "commands": {
+    "06:9DB0": {
+      "address": "06:9DB0",
+      "fileOffset": "031DB0",
+      "bytes": 4416,
+      "destinationWord": "2700",
+      "source": "2B:AD60",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 5
+    },
+    "06:9DBB": {
+      "address": "06:9DBB",
+      "fileOffset": "031DBB",
+      "bytes": 3552,
+      "destinationWord": "2000",
+      "source": "2B:9F80",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 4
+    },
+    "06:9DC4": {
+      "address": "06:9DC4",
+      "fileOffset": "031DC4",
+      "bytes": 4416,
+      "destinationWord": "2700",
+      "source": "2B:AD60",
+      "sourceType": "ROM",
+      "paletteOffset": "000C",
+      "publications": 5
+    }
+  },
+  "staged": [],
+  "palette": "06:83A2",
+  "controlBytes": 103,
+  "verifiedBytes": 8071,
+  "spans": [
+    {
+      "address": "06:9D6A",
+      "length": 103,
+      "sha256": "0a8a873b36cdc2ed64b714530aa110b354d2fd9cd8dd9e2708039b4e508be32d",
+      "fileOffset": "031D6A"
+    },
+    {
+      "address": "2B:9F80",
+      "length": 7968,
+      "sha256": "3043d98067bbfd7ae774aae5eaab909faea60687bbacbdfd27095ce0f637b056",
+      "fileOffset": "159F80"
+    }
+  ]
+}

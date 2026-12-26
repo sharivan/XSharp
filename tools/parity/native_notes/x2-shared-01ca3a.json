@@ -1,0 +1,156 @@
+{
+  "id": "x2-shared-01ca3a",
+  "title": "Pararoid S-38 component cleanup and 16-word staging call",
+  "game": "X2",
+  "summary": "Entry `$01:CA3A` at file offset `$00CA3A` in the unheadered image. At $01:C8B1 X2 type 3 ID $12 first scans the entire small-object pool, then writes 16 consecutive words into the final 32 bytes of the $0200..03FF staging area. D selects the parent. Both calls start and finish A8/X8 with DBR=$06. The first service compares low ID and subtype bytes independently after checking the full occupancy word. The second leaves its three-byte source pointer in the parent. No asset content is emitted.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "tools/parity/test_x2_bank01_actors.py"
+  ],
+  "gaps": [
+    "The regression enters at $01:C8B1 with mixed free, occupied, wrong-ID and wrong-subtype slots. An occupied high byte alone still qualifies. Only matching occupancy words clear, even with arbitrary following bytes. The scan stops before $1D18. The second call writes exactly $03E0..03FF and wraps $00A1 from 255 to zero.",
+    "PararoidS38.DetachArmor removes linked parts. PararoidS38Junk.OnDeath limits its component search by Chassis.Target. The native sweep here has no parent filter. Verify whether two such assemblies can coexist before treating that source distinction as an observable difference. The test observes staging addresses and control state only. Hardware transfer timing, appearance and X1/X3 equivalents remain open."
+  ],
+  "blocks": [
+    {
+      "at": "01C8B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Execute the two cleanup services in order.",
+      "notes": {
+        "01C8B1": "Clear matching small-object occupancy words across the whole pool.",
+        "01C8B4": "Stage a 16-word source and raise the update counter."
+      }
+    },
+    {
+      "at": "01CA3A",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Filter all 40 effect slots.",
+      "notes": {
+        "01CA3A": "Use A16 and X16 for the scan.",
+        "01CA42": "Skip a zero occupancy word.",
+        "01CA47": "Discard the subtype from the ID word.",
+        "01CA4D": "Require ID $33.",
+        "01CA52": "Discard the byte following the subtype.",
+        "01CA58": "Require subtype $1E.",
+        "01CA5A": "Clear only the leading word. No owner test occurs.",
+        "01CA5F": "Next 32-byte record.",
+        "01CA66": "C clear continues below the exclusive limit $1D18."
+      }
+    },
+    {
+      "at": "01CA6B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the staging writes with a direct-page long pointer.",
+      "notes": {
+        "01CA71": "Set the source offset.",
+        "01CA78": "Set source bank five.",
+        "01CA7E": "Sixteen word loads. X and Y remain byte indices.",
+        "01CA86": "Read through the newly formed long pointer. The test records addresses only.",
+        "01CA88": "Write a word at offset X in the staging area.",
+        "01CA92": "Nonzero count continues with both indices advanced by two.",
+        "01CA96": "Increment the update byte once after all writes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small-object X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Word occupancy checked and cleared only on a full match.",
+      "refs": [
+        "01CA3F",
+        "01CA42",
+        "01CA5A"
+      ]
+    },
+    {
+      "base": "Small-object X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $33 and subtype $1E in consecutive bytes.",
+      "refs": [
+        "01CA44",
+        "01CA4A",
+        "01CA4F",
+        "01CA55"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$39",
+      "size": 3,
+      "meaning": "Transient long source pointer $05:D040.",
+      "refs": [
+        "01CA74",
+        "01CA7A",
+        "01CA86"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary word count. Ends at zero.",
+      "refs": [
+        "01CA81",
+        "01CA8F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$03E0",
+      "size": 32,
+      "meaning": "Sixteen staged words.",
+      "refs": [
+        "01CA88"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Update counter incremented after the copy.",
+      "refs": [
+        "01CA96"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01CA72",
+      "width": 2,
+      "bank": "05",
+      "target": "05D040",
+      "use": "01CA71",
+      "meaning": "Immediate offset paired with bank $05 at $01:CA78."
+    },
+    {
+      "at": "01C8B2",
+      "width": 2,
+      "bank": "01",
+      "target": "01CA3A",
+      "use": "01C8B1",
+      "meaning": "Clear matching small-object occupancy words across the whole pool."
+    },
+    {
+      "at": "01C8B5",
+      "width": 2,
+      "bank": "01",
+      "target": "01CA6B",
+      "use": "01C8B4",
+      "meaning": "Stage a 16-word source and raise the update counter."
+    }
+  ]
+}

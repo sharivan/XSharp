@@ -1,0 +1,625 @@
+{
+  "id": "x2-shared-08a38e",
+  "title": "Giga Crush scanline plotters, shared cursor and WRAM aliases",
+  "game": "X2",
+  "summary": "Entry `$08:A38E` at file offset `$04238E` in the unheadered image. With D=$09D8, DBR=$06, M8/X8 and decimal clear, $08:A38E plots the outer shape and $08:A430 at file $042430 plots the inner shape. Each latches the integer screen center. Bit $04 of +$87 selects a ten-byte staging packet and a bank-$7F output base. Starting at extent index 127, draw one right bound and one left bound at each of two cursors. Saturate the right byte at 255 on carry, the left byte at zero on borrow. The first zero extent switches both cursors to empty intervals. The word helper $08:A588 at file $042588 stops the fill only after the bottom was already $0200 and the updated top equals zero. The final PLB sets DBR=$06 and N=Z=0. The plotters return short with byte widths, carry set from the final bottom comparison and D unchanged.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f9ea-00.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0f.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/x2-giga-crush-source.json",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "XSharp.Tests/X2GigaWindowTests.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaCrushData.g.cs",
+    "XSharp.Tests/Fixtures/Armor/x2-giga-raster.csv",
+    "XSharp.Tests/Fixtures/Armor/x2-giga-window-boundaries.csv",
+    "tools/parity/test_x2_bank08_services.py"
+  ],
+  "gaps": [
+    "X2GigaWindowControl.Plot reproduces the row-256 aliasing and the prior-bottom test. At an empty center Y of 128 the fill writes row zero. At 129, 224 or a clamped 320, the top can reach zero after the last write to row one, leaving the original row zero intact. The probe checks these boundaries, all four tables and the overwrite at each base plus $0200.",
+    "When all 128 starting bytes are nonzero, X underflows to $FFFF. Absolute indexed addition carries DBR $7F into the LoROM mirror in bank $80. The supplemental reads run down from $80:B9FF to $80:B9EA or stop immediately at $80:CC3F. The receipts give ascending file ranges. The test forces both synthetic paths and compares the descending bytes including each terminating zero to the existing source extraction. None of the 1,053 captured rows exhausted the 128 starting slots.",
+    "The native instructions write the right bytes of both rows before either left byte. The managed model writes complete row pairs instead. The captured state matches at update boundaries. Timing of interrupts inside a plot and actual display of the extra row remain separate questions."
+  ],
+  "blocks": [
+    {
+      "at": "08A38E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Outer center and negative Y path.",
+      "notes": {
+        "08A38E": "Widen accumulator and indexes.",
+        "08A396": "Keep integer player X minus camera X as a word.",
+        "08A39B": "Subtract camera Y.",
+        "08A3A0": "Negative word result maps to zero.",
+        "08A3A3": "Skip the high clamp for negative inputs."
+      }
+    },
+    {
+      "at": "08A3A5",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Outer upper clamp and buffer choice.",
+      "notes": {
+        "08A3A5": "At 224 or higher use 224.",
+        "08A3AD": "Double the center for a byte offset.",
+        "08A3AE": "Initialize both cursors to the same row.",
+        "08A3B4": "Select B when bit two is set."
+      }
+    },
+    {
+      "at": "08A430",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Inner center and buffer choice.",
+      "notes": {
+        "08A430": "Widen accumulator and indexes.",
+        "08A438": "Latch horizontal difference again.",
+        "08A43D": "Subtract camera Y.",
+        "08A442": "On negative use zero and still run the unsigned high clamp.",
+        "08A44D": "Double the clamped value.",
+        "08A44E": "Restart both cursors.",
+        "08A454": "Test the same bit without toggling it."
+      }
+    },
+    {
+      "at": "08A3B9",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Outer buffer B.",
+      "notes": {
+        "08A3B9": "Preserve the entry bank.",
+        "08A3BA": "Select the bank-$06 packet.",
+        "08A3C3": "Copy ten bytes to staging. DBR becomes zero.",
+        "08A3C6": "Recover the caller bank.",
+        "08A3C7": "Select the matching output base."
+      }
+    },
+    {
+      "at": "08A3CC",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Outer buffer A.",
+      "notes": {
+        "08A3CC": "Preserve the entry bank.",
+        "08A3CD": "Select the bank-$06 packet.",
+        "08A3D6": "Copy ten bytes to staging. DBR becomes zero.",
+        "08A3D9": "Recover the caller bank.",
+        "08A3DA": "Select the matching output base."
+      }
+    },
+    {
+      "at": "08A3DD",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Outer plot setup.",
+      "notes": {
+        "08A3DD": "Save the short pointer before choosing DBR.",
+        "08A3DF": "Byte bounds with word indexes.",
+        "08A3E1": "Force $7F for all output and $06 for return.",
+        "08A3E5": "Start one byte below the midpoint storage peak."
+      }
+    },
+    {
+      "at": "08A3E8",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Outer occupied rows.",
+      "notes": {
+        "08A3E8": "Read the extent. Absolute indexed addressing carries into the next bank on overflow.",
+        "08A3EB": "A zero byte starts the empty tail.",
+        "08A3EE": "Add the low center byte. Upper center bits do not participate.",
+        "08A3F2": "Saturate on carry.",
+        "08A3F7": "Top right.",
+        "08A3FC": "Bottom right.",
+        "08A401": "Fetch the same extent to subtract it.",
+        "08A406": "Saturate on borrow.",
+        "08A40A": "Top left.",
+        "08A40E": "Bottom left.",
+        "08A412": "Move both cursors in word mode. Ignore Z for occupied rows.",
+        "08A417": "Descend the extent index, including $0000 to $FFFF."
+      }
+    },
+    {
+      "at": "08A41A",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Outer empty tail and return.",
+      "notes": {
+        "08A41C": "Empty interval with left 255 and right zero.",
+        "08A421": "Top word.",
+        "08A425": "Bottom word, including offset $0200.",
+        "08A427": "Use this call’s final Z as the loop condition.",
+        "08A42A": "Continue until the shared cursor signals completion.",
+        "08A42E": "DBR returns to $06. This also clears Z and N."
+      }
+    },
+    {
+      "at": "08A459",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Inner buffer B.",
+      "notes": {
+        "08A459": "Preserve the entry bank.",
+        "08A45A": "Select the bank-$06 packet.",
+        "08A463": "Copy ten bytes to staging. DBR becomes zero.",
+        "08A466": "Recover the caller bank.",
+        "08A467": "Select the matching output base."
+      }
+    },
+    {
+      "at": "08A46C",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Inner buffer A.",
+      "notes": {
+        "08A46C": "Preserve the entry bank.",
+        "08A46D": "Select the bank-$06 packet.",
+        "08A476": "Copy ten bytes to staging. DBR becomes zero.",
+        "08A479": "Recover the caller bank.",
+        "08A47A": "Select the matching output base."
+      }
+    },
+    {
+      "at": "08A47D",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Inner plot setup.",
+      "notes": {
+        "08A47D": "Save the short pointer before choosing DBR.",
+        "08A47F": "Byte bounds with word indexes.",
+        "08A481": "Force $7F for all output and $06 for return.",
+        "08A485": "Start one byte below the midpoint storage peak."
+      }
+    },
+    {
+      "at": "08A488",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Inner occupied rows.",
+      "notes": {
+        "08A488": "Read the extent. Absolute indexed addressing carries into the next bank on overflow.",
+        "08A48B": "A zero byte starts the empty tail.",
+        "08A48E": "Add the low center byte. Upper center bits do not participate.",
+        "08A492": "Saturate on carry.",
+        "08A497": "Top right.",
+        "08A49C": "Bottom right.",
+        "08A4A1": "Fetch the same extent to subtract it.",
+        "08A4A6": "Saturate on borrow.",
+        "08A4AA": "Top left.",
+        "08A4AE": "Bottom left.",
+        "08A4B2": "Move both cursors in word mode. Ignore Z for occupied rows.",
+        "08A4B7": "Descend the extent index, including $0000 to $FFFF."
+      }
+    },
+    {
+      "at": "08A4BA",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Inner empty tail and return.",
+      "notes": {
+        "08A4BC": "Empty interval with left 255 and right zero.",
+        "08A4C1": "Top word.",
+        "08A4C5": "Bottom word, including offset $0200.",
+        "08A4C7": "Use this call’s final Z as the loop condition.",
+        "08A4CA": "Continue until the shared cursor signals completion.",
+        "08A4CE": "DBR returns to $06. This also clears Z and N."
+      }
+    },
+    {
+      "at": "08A588",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Cursor advance with both register classes wide. All ordinary input offsets are even.",
+      "notes": {
+        "08A58A": "Top zero stays zero.",
+        "08A58C": "Otherwise subtract two from the top cursor.",
+        "08A592": "Compare the old bottom against 512, allowing one extra row.",
+        "08A595": "Only an already full bottom tests the top cursor.",
+        "08A599": "The final INC leaves Z clear even on first arrival at 512."
+      }
+    },
+    {
+      "at": "08A59C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Bottom was already 512.",
+      "notes": {
+        "08A59C": "Return Z from the updated top and carry set from CMP."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$C640",
+      "size": 512,
+      "meaning": "Outer B left and right bytes. Row 256 starts in the next area.",
+      "refs": [
+        "08A3C7",
+        "08A3DD"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 512,
+      "meaning": "Outer A left and right bytes. Row 256 starts in the next area.",
+      "refs": [
+        "08A3DA",
+        "08A3DD"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$BA00",
+      "size": 128,
+      "meaning": "Outer extent start and descending lookup at indices 127 through zero.",
+      "refs": [
+        "08A3E8",
+        "08A401"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CA40",
+      "size": 512,
+      "meaning": "Inner B left and right bytes. Row 256 starts in the next area.",
+      "refs": [
+        "08A467",
+        "08A47D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C840",
+      "size": 512,
+      "meaning": "Inner A left and right bytes. Row 256 starts in the next area.",
+      "refs": [
+        "08A47A",
+        "08A47D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CC40",
+      "size": 128,
+      "meaning": "Inner extent start and descending lookup at indices 127 through zero.",
+      "refs": [
+        "08A488",
+        "08A4A1"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer player X. Subtract camera X at $1E5D.",
+      "refs": [
+        "08A390",
+        "08A393",
+        "08A432",
+        "08A435"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y. Subtract camera Y at $1E60.",
+      "refs": [
+        "08A398",
+        "08A39B",
+        "08A43A",
+        "08A43D"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$87",
+      "size": 1,
+      "meaning": "Bit two selects B. The word BIT uses only this low-byte bit.",
+      "refs": [
+        "08A3B2",
+        "08A3B4",
+        "08A452",
+        "08A454"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$91",
+      "size": 2,
+      "meaning": "Screen X word, used as a byte when clipping.",
+      "refs": [
+        "08A396",
+        "08A3EE",
+        "08A3FE",
+        "08A438",
+        "08A48E",
+        "08A49E"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$93",
+      "size": 2,
+      "meaning": "Top byte offset, initially twice the clamped center.",
+      "refs": [
+        "08A3AE",
+        "08A44E",
+        "08A588",
+        "08A58C",
+        "08A59C"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$95",
+      "size": 2,
+      "meaning": "Bottom byte offset, saturated at 512.",
+      "refs": [
+        "08A3B0",
+        "08A450",
+        "08A590",
+        "08A599"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$97",
+      "size": 2,
+      "meaning": "Bank-$7F output pointer. The inner plot replaces the outer pointer.",
+      "refs": [
+        "08A3DD",
+        "08A3F7",
+        "08A40E",
+        "08A47D",
+        "08A497",
+        "08A4AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 10,
+      "meaning": "Outer staging packet.",
+      "refs": [
+        "08A3C3",
+        "08A3D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$095C",
+      "size": 10,
+      "meaning": "Inner staging packet.",
+      "refs": [
+        "08A463",
+        "08A476"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08A3C8",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC640",
+      "use": "08A3C7",
+      "meaning": "Outer B bounds in bank $7F."
+    },
+    {
+      "at": "06B01A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC640",
+      "use": "08A3C3",
+      "meaning": "Outer B source for row 0."
+    },
+    {
+      "at": "06B01D",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC720",
+      "use": "08A3C3",
+      "meaning": "Outer B source for row 112."
+    },
+    {
+      "at": "06B020",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC800",
+      "use": "08A3C3",
+      "meaning": "Outer B source for row 224."
+    },
+    {
+      "at": "08A3DB",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB800",
+      "use": "08A3DA",
+      "meaning": "Outer A bounds in bank $7F."
+    },
+    {
+      "at": "06B010",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB800",
+      "use": "08A3D6",
+      "meaning": "Outer A source for row 0."
+    },
+    {
+      "at": "06B013",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB8E0",
+      "use": "08A3D6",
+      "meaning": "Outer A source for row 112."
+    },
+    {
+      "at": "06B016",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FB9C0",
+      "use": "08A3D6",
+      "meaning": "Outer A source for row 224."
+    },
+    {
+      "at": "08A468",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FCA40",
+      "use": "08A467",
+      "meaning": "Inner B bounds in bank $7F."
+    },
+    {
+      "at": "06B02E",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FCA40",
+      "use": "08A463",
+      "meaning": "Inner B source for row 0."
+    },
+    {
+      "at": "06B031",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FCB20",
+      "use": "08A463",
+      "meaning": "Inner B source for row 112."
+    },
+    {
+      "at": "06B034",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FCC00",
+      "use": "08A463",
+      "meaning": "Inner B source for row 224."
+    },
+    {
+      "at": "08A47B",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC840",
+      "use": "08A47A",
+      "meaning": "Inner A bounds in bank $7F."
+    },
+    {
+      "at": "06B024",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC840",
+      "use": "08A476",
+      "meaning": "Inner A source for row 0."
+    },
+    {
+      "at": "06B027",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC920",
+      "use": "08A476",
+      "meaning": "Inner A source for row 112."
+    },
+    {
+      "at": "06B02A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FCA00",
+      "use": "08A476",
+      "meaning": "Inner A source for row 224."
+    },
+    {
+      "at": "08A413",
+      "width": 2,
+      "bank": "08",
+      "target": "08A588",
+      "use": "08A412",
+      "meaning": "Move both cursors in word mode. Ignore Z for occupied rows."
+    },
+    {
+      "at": "08A428",
+      "width": 2,
+      "bank": "08",
+      "target": "08A588",
+      "use": "08A427",
+      "meaning": "Use this call’s final Z as the loop condition."
+    },
+    {
+      "at": "08A4B3",
+      "width": 2,
+      "bank": "08",
+      "target": "08A588",
+      "use": "08A4B2",
+      "meaning": "Move both cursors in word mode. Ignore Z for occupied rows."
+    },
+    {
+      "at": "08A4C8",
+      "width": 2,
+      "bank": "08",
+      "target": "08A588",
+      "use": "08A4C7",
+      "meaning": "Use this call’s final Z as the loop condition."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B019",
+      "use": "08A3C3",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Outer B packet. Two 112-line spans followed by one extra row and a zero terminator."
+    },
+    {
+      "at": "06B00F",
+      "use": "08A3D6",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Outer A packet. Two 112-line spans followed by one extra row and a zero terminator."
+    },
+    {
+      "at": "7FBA00",
+      "use": "08A3E8",
+      "count": 22,
+      "stride": 1,
+      "firstIndex": 65514,
+      "meaning": "Outer synthetic X underflow, last zero through first nonzero in ascending address order."
+    },
+    {
+      "at": "06B02D",
+      "use": "08A463",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Inner B packet. Two 112-line spans followed by one extra row and a zero terminator."
+    },
+    {
+      "at": "06B023",
+      "use": "08A476",
+      "count": 10,
+      "stride": 1,
+      "meaning": "Inner A packet. Two 112-line spans followed by one extra row and a zero terminator."
+    },
+    {
+      "at": "7FCC40",
+      "use": "08A488",
+      "count": 1,
+      "stride": 1,
+      "firstIndex": 65535,
+      "meaning": "Inner synthetic X underflow, immediate zero."
+    }
+  ]
+}

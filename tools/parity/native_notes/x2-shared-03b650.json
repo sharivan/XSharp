@@ -1,0 +1,815 @@
+{
+  "id": "x2-shared-03b650",
+  "title": "Morph Moth saves the base script even while the burn selector is locked",
+  "game": "X2",
+  "summary": "Entry `$03:B650` at file offset `$01B650` in the unheadered image. The existing MorphMoth.BaseSelector symbol covers these 13 bytes. All six near calls store byte A at +$3C before testing the sign of +$35. Nonnegative values, including an active ordinary recovery, reload the record immediately. Negative values keep the pending base script without touching the displayed record. The burn release clears +$35 before it leaves recovery state six. An action entering later in that same combat update can therefore replace the just-restored script. D is the type 3 $3B cocoon and DBR is normally $06.",
+  "sources": [
+    "MegaEDXCore/Research/mmx2-morph-moth.json",
+    "docs/parity/native-code/x2/x2-pool-fa37-22.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "tools/parity/native_notes/x2-shared-03b364.json",
+    "docs/bosses/review/morph-moth/Timing.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "Regression on sheet $4E with a fresh weakness recovery, +$3C=0 and ordinary six-visit strip cadence. The first visit selects one and resets the strip. Visit 6 switches to recovery offset four. The twentieth advance on visit 120 reaches the final flags. On visit 121 the recovery reinstalls script zero. If action six, step zero then begins in that visit, $03:AF10 selects script six immediately. Without another strip reset, offset six releases on visit 126. The test supplies that action explicitly, suppresses particles with $09CC=1 and models the strip increment. It does not establish natural alignment of the action and recovery.",
+    "MorphMothControl.BaseScript always saves the base but calls Select only when burn is zero. RecoverCocoon sets burn to four after restoring the base and zeroing Recovery. A subsequent StartSpin in that window saves six without selecting it in this host path. The ROM checks the signed recovery byte, which has already become zero. Capture the point at which the next action actually starts, including calls that reset the strip.",
+    "The hit path recognizes columns $0E, $17 and $23 as sentinel writes. Normal hits instead select script five and set recovery to 60. During a positive countdown, an incoming base change can supersede that hit script before expiry. No estimate of how often either ordering occurs in a complete fight is implied."
+  ],
+  "blocks": [
+    {
+      "at": "03B650",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Entry M8. Index width is normally eight bits, but the thread-catch path uses X16. No instruction here has a width-dependent index operand.",
+      "notes": {
+        "03B650": "Cache the latest request unconditionally.",
+        "03B652": "Examine the current recovery byte, independent of the recovery state at +$0C.",
+        "03B654": "A set sign bit returns A low equal to the recovery byte with N set and Z clear. X and Y survive.",
+        "03B656": "Otherwise load the requested selector again, replacing N and Z.",
+        "03B658": "Install through the ordinary sheet reader. Its PLP restores the flags from the selector load.",
+        "03B65C": "Both paths preserve C, V, D, DBR and widths. On sheet $4E after selection, A low is $80, X=$EA and Y=2."
+      }
+    },
+    {
+      "at": "03ABC5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordering within active combat after the preceding HP and scale tests.",
+      "notes": {
+        "03ABC5": "Recovery can restore a previously saved script now.",
+        "03ABC8": "Read the active action offset after recovery.",
+        "03ABCA": "An action may immediately request a new base.",
+        "03ABCD": "Weapon response comes after both opportunities.",
+        "03ABD3": "A negative result bypasses the local recovery setter.",
+        "03ABD5": "A nonzero nonnegative result selects ordinary or weakness handling."
+      }
+    },
+    {
+      "at": "03AC17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable.",
+      "notes": {
+        "03AC19": "Dispatch by the even byte at +$03."
+      }
+    },
+    {
+      "at": "03ACF6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable.",
+      "notes": {
+        "03ACF8": "Dispatch by the even byte at +$03."
+      }
+    },
+    {
+      "at": "03AE1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable.",
+      "notes": {
+        "03AE1E": "Dispatch by the even byte at +$03."
+      }
+    },
+    {
+      "at": "03AEFD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action subtable.",
+      "notes": {
+        "03AEFF": "Dispatch by the even byte at +$03."
+      }
+    },
+    {
+      "at": "03AC44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First request on entry to swing.",
+      "notes": {
+        "03AC46": "Save or select script zero.",
+        "03AC4B": "Advance even if selection was suppressed."
+      }
+    },
+    {
+      "at": "03AD24",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset when entering roll alignment.",
+      "notes": {
+        "03AD24": "Restart the strip group.",
+        "03AD2A": "Save or select script zero."
+      }
+    },
+    {
+      "at": "03AD6B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Roll after alignment, with the preceding random result in A.",
+      "notes": {
+        "03AD6B": "Use the low three bits plus two for a timer from two through nine.",
+        "03AD73": "Save or select script three.",
+        "03AD78": "Advance to the moving step."
+      }
+    },
+    {
+      "at": "03AE29",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Thread catch. The clear loop returns with word indices.",
+      "notes": {
+        "03AE29": "Release existing links before requesting a replacement."
+      }
+    },
+    {
+      "at": "03B480",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "End of the $03:B463 word loop.",
+      "notes": {
+        "03B480": "Narrow A only. The return preserves X16."
+      }
+    },
+    {
+      "at": "03AE2C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "The selector and its long callee preserve this caller’s word-index status.",
+      "notes": {
+        "03AE2E": "Save or select script zero with X16.",
+        "03AE33": "Request a thread slot after the base request."
+      }
+    },
+    {
+      "at": "03AF06",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Spin entry.",
+      "notes": {
+        "03AF0A": "Submit request $70 first.",
+        "03AF10": "Save or select script six before calculating spin direction."
+      }
+    },
+    {
+      "at": "03B00A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Completion of the spin count.",
+      "notes": {
+        "03B00A": "Only the final count changes the base.",
+        "03B010": "Return the base selector to zero.",
+        "03B015": "Restore damage row $16 and reset both action bytes."
+      }
+    },
+    {
+      "at": "03B623",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "New hit, reached after the action update.",
+      "notes": {
+        "03B625": "Clear attribute bits 1 through 3.",
+        "03B629": "Choose damage row five.",
+        "03B62D": "Start with positive recovery 60.",
+        "03B62F": "Compare the weapon column against three exact values.",
+        "03B63C": "All other values use the ordinary hit branch.",
+        "03B640": "Write $FF instead of 60. No base or animation change yet."
+      }
+    },
+    {
+      "at": "03B643",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hit.",
+      "notes": {
+        "03B645": "Submit command $21.",
+        "03B64B": "Select hit script five directly. Preserve +$3C."
+      }
+    },
+    {
+      "at": "03B4F8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery dispatch.",
+      "notes": {
+        "03B4FA": "Offset zero tests +$35. The other three use strip and animation conditions."
+      }
+    },
+    {
+      "at": "03B505",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initial sign test.",
+      "notes": {
+        "03B507": "Negative starts the burn sequence.",
+        "03B509": "A positive timer decrements.",
+        "03B50D": "Zero only merges the saved attributes."
+      }
+    },
+    {
+      "at": "03B510",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Positive recovery branch.",
+      "notes": {
+        "03B511": "Store the decremented byte.",
+        "03B515": "The new bit one selects the flash branch.",
+        "03B519": "Otherwise restore saved attribute bits."
+      }
+    },
+    {
+      "at": "03B51D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown exit test.",
+      "notes": {
+        "03B51F": "Mask the flash bits on this path.",
+        "03B523": "Expiry restores the damage row before the script."
+      }
+    },
+    {
+      "at": "03B526",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Damage receiver after ordinary recovery.",
+      "notes": {
+        "03B52A": "Roll gets row zero. Other actions get $16."
+      }
+    },
+    {
+      "at": "03B530",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional base restore on ordinary expiry.",
+      "notes": {
+        "03B532": "Install the resolved receiver row.",
+        "03B536": "Use the latest +$3C, even if the action will immediately replace it."
+      }
+    },
+    {
+      "at": "03B53B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start of a burn while +$35 is negative.",
+      "notes": {
+        "03B53D": "Submit request $5F.",
+        "03B543": "Select script one directly.",
+        "03B547": "Start the six-strip cycle at zero.",
+        "03B54B": "Select recovery offset two."
+      }
+    },
+    {
+      "at": "03B54E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First strip gate.",
+      "notes": {
+        "03B54E": "Run the particle request before examining the strip.",
+        "03B555": "Only five changes the attribute mode."
+      }
+    },
+    {
+      "at": "03B558",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the animation wait.",
+      "notes": {
+        "03B55C": "Replace bits 1..3 with $0C.",
+        "03B560": "Mirror the changed attributes.",
+        "03B564": "Offset four will wait for the terminal flag."
+      }
+    },
+    {
+      "at": "03B567",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Animation wait.",
+      "notes": {
+        "03B567": "Continue the particle requests.",
+        "03B56C": "Bit 7 of the live record flags, independent of the remaining duration, admits restoration."
+      }
+    },
+    {
+      "at": "03B56F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Restoration before the last recovery gate.",
+      "notes": {
+        "03B56F": "Read the latest saved base.",
+        "03B571": "Install that script.",
+        "03B575": "A later $B650 can now select immediately.",
+        "03B579": "Recovery still has a separate wait at offset six."
+      }
+    },
+    {
+      "at": "03B57C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Final wait.",
+      "notes": {
+        "03B580": "The cleanup runs only when the strip byte again equals five."
+      }
+    },
+    {
+      "at": "03B583",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Final release.",
+      "notes": {
+        "03B587": "Clear the flash bits in the visible attributes.",
+        "03B58B": "Keep bit 3 in the saved attributes.",
+        "03B58D": "Return to the initial recovery offset.",
+        "03B593": "Roll gets zero. The other actions get row $16."
+      }
+    },
+    {
+      "at": "03B59A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Roll release.",
+      "notes": {
+        "03B59A": "Clear the receiver row without reselecting the script."
+      }
+    },
+    {
+      "at": "08C6A5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Sheet selection in x2-service-08c690.",
+      "notes": {
+        "08C6A5": "For sheet $4E, X=$00EA and the long directory entry at $2F:A0EA supplies base $F0C9."
+      }
+    },
+    {
+      "at": "08C6BD",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a relative word on the selected sheet.",
+      "notes": {
+        "08C6BD": "Twice the low selector byte is the displacement.",
+        "08C6BF": "Add the directory base to the word.",
+        "08C6C1": "Replace the script cursor."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cocoon D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and action-local byte offset. Roll uses action two. Spin entry is six, zero.",
+      "refs": [
+        "03ABC8",
+        "03ABCA",
+        "03AC19",
+        "03ACF8",
+        "03AE1E",
+        "03AEFF"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Recovery table displacement. The sequence 0,2,4,6,0 is independent of the sign test in $B650.",
+      "refs": [
+        "03B4F8",
+        "03B54B",
+        "03B564",
+        "03B579",
+        "03B58D"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Loaded record flags. Bit 7 releases the animation wait.",
+      "refs": [
+        "03B56A",
+        "03B56C"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attribute bits. Recovery masks and merges the saved pattern.",
+      "refs": [
+        "03B625",
+        "03B519",
+        "03B51F",
+        "03B55E",
+        "03B587"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Selected script record cursor. For selectors 0,1,3,5,6 the starts are $F0D7,$F0DC,$F131,$F144,$F14C in bank $2F.",
+      "refs": [
+        "08C6A9",
+        "08C6BF",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage receiver row. Hit chooses five. Expiry chooses zero or $16 according to the action.",
+      "refs": [
+        "03B629",
+        "03B532",
+        "03B597",
+        "03B59A"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved attribute pattern.",
+      "refs": [
+        "03B517",
+        "03B560",
+        "03B583",
+        "03B58B"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Recovery byte. Only bit 7 inhibits selection. A positive value still allows a new script.",
+      "refs": [
+        "03B652",
+        "03B654",
+        "03B62D",
+        "03B640",
+        "03B575"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Pre-render strip index tested against five. The caller advances it later.",
+      "refs": [
+        "03B547",
+        "03B551",
+        "03B553",
+        "03B57C",
+        "03B57E"
+      ]
+    },
+    {
+      "base": "Cocoon D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Base script selector, overwritten even on suppression.",
+      "refs": [
+        "03B650",
+        "03B656",
+        "03B534",
+        "03B56F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Column $0E, $17 or $23 chooses the $FF sentinel.",
+      "refs": [
+        "03B62F",
+        "03B632",
+        "03B636",
+        "03B63A"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$F0C9",
+      "size": 14,
+      "meaning": "Seven relative script words for group $4E. Selector six starts at displacement $83.",
+      "refs": [
+        "08C6A5",
+        "08C6BD",
+        "08C6BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AC0F",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC17",
+      "use": "03ABCA",
+      "meaning": "Swing action."
+    },
+    {
+      "at": "03AC11",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACF6",
+      "use": "03ABCA",
+      "meaning": "Roll action."
+    },
+    {
+      "at": "03AC13",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE1C",
+      "use": "03ABCA",
+      "meaning": "Thread catch."
+    },
+    {
+      "at": "03AC15",
+      "width": 2,
+      "bank": "03",
+      "target": "03AEFD",
+      "use": "03ABCA",
+      "meaning": "Spin action."
+    },
+    {
+      "at": "03AC1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC26",
+      "use": "03AC19",
+      "meaning": "Swing start."
+    },
+    {
+      "at": "03ACFB",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD03",
+      "use": "03ACF8",
+      "meaning": "Roll start."
+    },
+    {
+      "at": "03ACFD",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD32",
+      "use": "03ACF8",
+      "meaning": "Roll alignment."
+    },
+    {
+      "at": "03AE21",
+      "width": 2,
+      "bank": "03",
+      "target": "03AE29",
+      "use": "03AE1E",
+      "meaning": "Catch entry."
+    },
+    {
+      "at": "03AF02",
+      "width": 2,
+      "bank": "03",
+      "target": "03AF06",
+      "use": "03AEFF",
+      "meaning": "Spin start."
+    },
+    {
+      "at": "03AF04",
+      "width": 2,
+      "bank": "03",
+      "target": "03AF3A",
+      "use": "03AEFF",
+      "meaning": "Spin update."
+    },
+    {
+      "at": "03B4FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03B505",
+      "use": "03B4FA",
+      "meaning": "Ordinary countdown or burn start."
+    },
+    {
+      "at": "03B4FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03B54E",
+      "use": "03B4FA",
+      "meaning": "First strip boundary."
+    },
+    {
+      "at": "03B501",
+      "width": 2,
+      "bank": "03",
+      "target": "03B567",
+      "use": "03B4FA",
+      "meaning": "Wait for terminal flags."
+    },
+    {
+      "at": "03B503",
+      "width": 2,
+      "bank": "03",
+      "target": "03B57C",
+      "use": "03B4FA",
+      "meaning": "Final strip boundary."
+    },
+    {
+      "at": "2FA0EA",
+      "width": 3,
+      "target": "2FF0C9",
+      "use": "08C6A5",
+      "meaning": "Sheet $4E script directory, low word here and bank at $08:C6AD."
+    },
+    {
+      "at": "03B659",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B658",
+      "meaning": "Install through the ordinary sheet reader. Its PLP restores the flags from the selector load."
+    },
+    {
+      "at": "03ABC6",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4F8",
+      "use": "03ABC5",
+      "meaning": "Recovery can restore a previously saved script now."
+    },
+    {
+      "at": "03ABCE",
+      "width": 3,
+      "target": "08D79A",
+      "use": "03ABCD",
+      "meaning": "Weapon response comes after both opportunities."
+    },
+    {
+      "at": "03ABD6",
+      "width": 2,
+      "bank": "03",
+      "target": "03B623",
+      "use": "03ABD5",
+      "meaning": "A nonzero nonnegative result selects ordinary or weakness handling."
+    },
+    {
+      "at": "03AC47",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AC46",
+      "meaning": "Save or select script zero."
+    },
+    {
+      "at": "03AD2B",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AD2A",
+      "meaning": "Save or select script zero."
+    },
+    {
+      "at": "03AD74",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AD73",
+      "meaning": "Save or select script three."
+    },
+    {
+      "at": "03AE2A",
+      "width": 2,
+      "bank": "03",
+      "target": "03B463",
+      "use": "03AE29",
+      "meaning": "Release existing links before requesting a replacement."
+    },
+    {
+      "at": "03AE2F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AE2E",
+      "meaning": "Save or select script zero with X16."
+    },
+    {
+      "at": "03AE34",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "03AE33",
+      "meaning": "Request a thread slot after the base request."
+    },
+    {
+      "at": "03AF0B",
+      "width": 3,
+      "target": "00851E",
+      "use": "03AF0A",
+      "meaning": "Submit request $70 first."
+    },
+    {
+      "at": "03AF11",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AF10",
+      "meaning": "Save or select script six before calculating spin direction."
+    },
+    {
+      "at": "03B011",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03B010",
+      "meaning": "Return the base selector to zero."
+    },
+    {
+      "at": "03B646",
+      "width": 3,
+      "target": "00851E",
+      "use": "03B645",
+      "meaning": "Submit command $21."
+    },
+    {
+      "at": "03B64C",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B64B",
+      "meaning": "Select hit script five directly. Preserve +$3C."
+    },
+    {
+      "at": "03B537",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B536",
+      "meaning": "Use the latest +$3C, even if the action will immediately replace it."
+    },
+    {
+      "at": "03B53E",
+      "width": 3,
+      "target": "00851E",
+      "use": "03B53D",
+      "meaning": "Submit request $5F."
+    },
+    {
+      "at": "03B544",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B543",
+      "meaning": "Select script one directly."
+    },
+    {
+      "at": "03B54F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B59D",
+      "use": "03B54E",
+      "meaning": "Run the particle request before examining the strip."
+    },
+    {
+      "at": "03B568",
+      "width": 2,
+      "bank": "03",
+      "target": "03B59D",
+      "use": "03B567",
+      "meaning": "Continue the particle requests."
+    },
+    {
+      "at": "03B572",
+      "width": 3,
+      "target": "08C690",
+      "use": "03B571",
+      "meaning": "Install that script."
+    }
+  ]
+}

@@ -1,0 +1,529 @@
+{
+  "id": "x3-shared-039f1d",
+  "game": "X3",
+  "title": "Kangaroo can lose the drill request while the release animation advances through recoil",
+  "summary": "$03:9F1D (headerless file offset $019F1D). This extends the action $1A drill dash gate with the actual charge, release and weapon sweeps. D=$0CC8 and DBR=$06 at the action, byte A and indices, binary arithmetic. The charge and animation countdowns are separate. Contact late in one visit can suppress an allocation on the next while the script consumes its only launch marker. The test reaches this through the real damage path without assigning a recoil value directly.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a3b2.md",
+    "docs/parity/native-code/x3/x3-shared-03a74d.md",
+    "docs/parity/native-code/x3/x3-shared-03a554.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs",
+    "XSharp/Engine/Entities/Weapons/X3KangarooDrill.cs",
+    "XSharp.Tests/ChimeraCombatTests.cs",
+    "XSharp.Tests/X3RideArmorSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D96E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Visit boundary.",
+      "notes": {
+        "00D970": "Advance the gameplay counter before the fixed slot.",
+        "00D979": "The unrestricted branch is used by the controlled encounter."
+      }
+    },
+    {
+      "at": "00D980",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "After selecting the unrestricted vehicle.",
+      "notes": {
+        "00D980": "The model can allocate weapons before their sweep.",
+        "00D989": "The test supplies $1F24=1 and holds the input word directly.",
+        "00D995": "$1F35=0 selects early weapons.",
+        "00D99A": "No weapon restriction in this case."
+      }
+    },
+    {
+      "at": "00D9A1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary weapon pass.",
+      "notes": {
+        "00D9A1": "The newly selected ID can run on the same visit."
+      }
+    },
+    {
+      "at": "00D9CB",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Enemy selection.",
+      "notes": {
+        "00D9CB": "The controlled sequence stops immediately before $D9D5 to substitute one isolated contact source."
+      }
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Mounted contact route.",
+      "notes": {
+        "04CB59": "Require an active vehicle.",
+        "04CB5E": "Nonzero $0CF8 rejects a second contact.",
+        "04CB66": "Use X=$0CC8 and the source D to check the two descriptors.",
+        "04CB6C": "Carry set admits the original damage routine."
+      }
+    },
+    {
+      "at": "04CEBC",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Accepted damage.",
+      "notes": {
+        "04CEBC": "Store the signed one-pixel kick in this test.",
+        "04CEC4": "Subtract source damage from the masked health.",
+        "04CED1": "Set mask $20 for the next vehicle pass before returning with byte indices."
+      }
+    },
+    {
+      "at": "039479",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Vehicle sees pending damage.",
+      "notes": {
+        "03947B": "Combine base $29 and facing.",
+        "039481": "The pending hit takes priority over input. Nonzero HP skips the fatal warning setup."
+      }
+    },
+    {
+      "at": "0394A3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Before the command checks.",
+      "notes": {
+        "0394A5": "The temporary inhibition bit is already set when action $1A runs.",
+        "0394A9": "Initialize recoil only after action dispatch at $94ED."
+      }
+    },
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Action before recoil.",
+      "notes": {
+        "0394EA": "Action $1A chooses $9E48.",
+        "0394ED": "The existing recoil review covers these integrations. A final recoil visit still inhibited its earlier weapon check."
+      }
+    },
+    {
+      "at": "039E48",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Secondary selector.",
+      "notes": {
+        "039E48": "Six byte displacements. Offsets 4 and 10 both reach $9EDD."
+      }
+    },
+    {
+      "at": "039E86",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Stationary drill.",
+      "notes": {
+        "039E8A": "Recoil leaves the script running.",
+        "039E90": "Flooded skips the script here.",
+        "039E92": "Adjust facing before checking support.",
+        "039E9F": "Lost support chooses action $18."
+      }
+    },
+    {
+      "at": "039EA2",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Request enters dash before charge release.",
+      "notes": {
+        "039EAA": "Select step eight.",
+        "039EAE": "Y zero requests speed 4 and duration 64.",
+        "039EB3": "Consume the request before selecting script 12."
+      }
+    },
+    {
+      "at": "039EDD",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Release allocation gate.",
+      "notes": {
+        "039EE1": "Inhibition jumps over the marker test and DEC but still reaches the script step.",
+        "039EE3": "BIT reads V from bit 6 of the current marker.",
+        "039EE9": "Only marker $20 in the tested release window reaches the producer.",
+        "039EEC": "The countdown advances even on failed allocation."
+      }
+    },
+    {
+      "at": "039EFD",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Common release continuation.",
+      "notes": {
+        "039EFD": "The animation advances even when the preceding allocation gate was inhibited."
+      }
+    },
+    {
+      "at": "039F02",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Recovery.",
+      "notes": {
+        "039F04": "Wait until the script produces a negative byte.",
+        "039F08": "Set action 2 and clear the step."
+      }
+    },
+    {
+      "at": "039F0B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Recovery continues.",
+      "notes": {
+        "039F0B": "Advance without moving the vehicle."
+      }
+    },
+    {
+      "at": "039F10",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Drill dash preconditions.",
+      "notes": {
+        "039F16": "No dismount enters the indexed gap at $9F1D."
+      }
+    },
+    {
+      "at": "039F1D",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Contact and support gates.",
+      "notes": {
+        "039F21": "Unlike stationary drill, recoil skips directly to the charge test.",
+        "039F27": "Flooded also skips movement and still tests charge.",
+        "039F2D": "Require support mask 4 from either byte.",
+        "039F33": "No support selects action $18 immediately."
+      }
+    },
+    {
+      "at": "039F36",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Grounded dash.",
+      "notes": {
+        "039F36": "Advance by the old horizontal speed before reading the continuation input.",
+        "039F3D": "An input release leaves the countdown unchanged.",
+        "039F47": "Select script $0B. A simultaneous charge release may replace it immediately."
+      }
+    },
+    {
+      "at": "039F50",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Common charge test.",
+      "notes": {
+        "039F52": "Nonzero keeps the current action.",
+        "039F56": "Select the second release route even if step two was just stored.",
+        "039F5D": "Speed six and timer 48. Release does not integrate that speed.",
+        "039F65": "Install script $0D and advance once on entry."
+      }
+    },
+    {
+      "at": "03A78E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Signed speed and duration pair.",
+      "notes": {
+        "03A790": "Y 0 or 2 indexes $0400 or $0600.",
+        "03A795": "V comes from facing bit 6 at +$33, the high byte of this word.",
+        "03A79D": "Store signed speed while preserving the magnitude at +$34.",
+        "03A7A4": "Convert a word offset to a byte index.",
+        "03A7A9": "Dash 64, release 48.",
+        "03A7AD": "CPU command $30. Its returned flags are not used here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Secondary phase of action $1A.",
+      "refs": [
+        "039E48",
+        "039EAA",
+        "039F45",
+        "039F56"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Mask 2 inhibits release and mask $10 initiates dash.",
+      "refs": [
+        "0394A5",
+        "039EA2",
+        "039EB3",
+        "039EDD",
+        "039F1D"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Bit 6 suppresses launch, bit 7 ends recovery.",
+      "refs": [
+        "039EE3",
+        "039F02"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$49",
+      "size": 1,
+      "meaning": "Charge phase. Zero admits the release.",
+      "refs": [
+        "039F50"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Dash countdown or release duration, separate from script delay.",
+      "refs": [
+        "039EEC",
+        "039F3F",
+        "03A7A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D14",
+      "size": 1,
+      "meaning": "Vehicle +$4C includes the pending-hit bit written by the enemy path and the flood bit.",
+      "refs": [
+        "04CED1",
+        "03947F",
+        "039F23"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039530",
+      "width": 2,
+      "bank": "03",
+      "target": "039E48",
+      "use": "0394EA",
+      "meaning": "Action $1A."
+    },
+    {
+      "at": "039E4D",
+      "width": 2,
+      "bank": "03",
+      "target": "039E59",
+      "use": "039E4A",
+      "meaning": "Attach fist."
+    },
+    {
+      "at": "039E4F",
+      "width": 2,
+      "bank": "03",
+      "target": "039E6F",
+      "use": "039E4A",
+      "meaning": "Stationary drill."
+    },
+    {
+      "at": "039E51",
+      "width": 2,
+      "bank": "03",
+      "target": "039EDD",
+      "use": "039E4A",
+      "meaning": "Release."
+    },
+    {
+      "at": "039E53",
+      "width": 2,
+      "bank": "03",
+      "target": "039F02",
+      "use": "039E4A",
+      "meaning": "Recover."
+    },
+    {
+      "at": "039E55",
+      "width": 2,
+      "bank": "03",
+      "target": "039F10",
+      "use": "039E4A",
+      "meaning": "Dash."
+    },
+    {
+      "at": "039E57",
+      "width": 2,
+      "bank": "03",
+      "target": "039EDD",
+      "use": "039E4A",
+      "meaning": "Dash release."
+    },
+    {
+      "at": "00D981",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA3B",
+      "use": "00D980",
+      "meaning": "Fixed slot."
+    },
+    {
+      "at": "00D9A2",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB9F",
+      "use": "00D9A1",
+      "meaning": "Weapon sweep."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Box intersection."
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Vehicle damage."
+    },
+    {
+      "at": "0394EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A554",
+      "use": "0394ED",
+      "meaning": "Recoil after action."
+    },
+    {
+      "at": "039EAF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039EAE",
+      "meaning": "Dash setup."
+    },
+    {
+      "at": "039EEA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5D4",
+      "use": "039EE9",
+      "meaning": "ID $22 request."
+    },
+    {
+      "at": "039EFE",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039EFD",
+      "meaning": "Advance script."
+    },
+    {
+      "at": "039F34",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039F33",
+      "meaning": "Loss of support."
+    },
+    {
+      "at": "039F37",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039F36",
+      "meaning": "Integrate motion."
+    },
+    {
+      "at": "039F3B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A60D",
+      "use": "039F3A",
+      "meaning": "Held control."
+    },
+    {
+      "at": "039F4A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039F49",
+      "meaning": "Pilot script."
+    },
+    {
+      "at": "039F5E",
+      "width": 2,
+      "bank": "03",
+      "target": "03A78E",
+      "use": "039F5D",
+      "meaning": "Release duration."
+    },
+    {
+      "at": "039F66",
+      "width": 3,
+      "target": "04B967",
+      "use": "039F65",
+      "meaning": "Vehicle script."
+    },
+    {
+      "at": "03A7AE",
+      "width": 3,
+      "target": "01802B",
+      "use": "03A7AD",
+      "meaning": "CPU command."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py runs kangaroo_schedule on the actual stage 7 foreground. The mounted state, camera bounds and held Shot on visits 1 through 66 are supplied. $00:D96E runs to the pre-enemy boundary. At 61 the action becomes $1A, at 62 the fist takes a slot, at 67 the release starts and at 74 the fist frees its slot. The normal drill pair starts at 75. Recovery begins at 115, the shaft retires at 117, the head at 118, and idle begins at 132.",
+    "An isolated source at (4219,1440) overlaps the mounted vehicle at (4224,1439) through $04:CB31 and $04:CC5C. Its one damage leaves 31 HP and inhibits the next five release checks. Contact after any visit 70 through 74 loses the shot. Contact after 69 or 75 still allows the shot at 75. With contact after 74 the timer stays at 41 through 79, yet the marker advances from $20 to $E0 on 75. All seven hit cases enter recovery at 120 and idle at 137.",
+    "XSharp. ChimeraRideArmor.OnThink runs UpdateRecoil instead of UpdateVehicle during the kick. UpdateRecoil advances ordinary punches but omits DrillRelease. The launch check at ticks == 8 in UpdateDrill can therefore be delayed past a window the CPU consumes. Compare with the same action age and contact order. The fixture omits player movement and supplies a contact source. It establishes a reachable controller path, not a naturally recorded encounter."
+  ],
+  "dataReads": [
+    {
+      "at": "06B53F",
+      "use": "03A790",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Unsigned speeds in 256ths of a pixel."
+    },
+    {
+      "at": "06B543",
+      "use": "03A7A6",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Dash and release counts."
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "id": "x3-shared-08bdf5",
+  "game": "X3",
+  "title": "Snow Rider ice holds its terminal pose while escape and attachment continue",
+  "summary": "$08:BDF5 (headerless file offset $043DF5). Rear projectile $01 advances assembly $21 selector two until the first negative marker. Subsequent updates still follow the player and sample input. The same review verifies the mounted producer at $07:DFD4 (file $03DFD4) against the two physical foreground layouts for Blizzard Buffalo. The ordinary enemy sweep reaches the previously documented upper-cell stop on movement 45 for marker 91 with a fixed camera and synthetic admission. D is the projectile at $1318+$40*n or mounted owner at $0D18+$40*n. DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-snow-rider.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "XSharp.Enemies.X3/Enemies/Functional/SnowRider.cs",
+    "XSharp.Tests/X3SnowRiderReviewTests.cs",
+    "tools/parity/native_layouts.py",
+    "tools/parity/native_placements.py",
+    "docs/parity/native-layouts/x3.md"
+  ],
+  "blocks": [
+    {
+      "at": "08BD13",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Projectile dispatch after the bounds service.",
+      "notes": {
+        "08BD15": "The raw even phase selects free motion, capture or shatter."
+      }
+    },
+    {
+      "at": "08BD5B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "After a successful rear contact.",
+      "notes": {
+        "08BD5B": "Toggle owner byte +$3B before requesting the hold.",
+        "08BD64": "Initialize 30 calls, zero accepted inputs and zero animation latch.",
+        "08BD70": "Selector two of assembly $21 starts at $3F:91AE with duration two, no marker and frame three."
+      }
+    },
+    {
+      "at": "08BD75",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Hold preconditions.",
+      "notes": {
+        "08BD7C": "A changed player action jumps directly to the owner toggle.",
+        "08BD83": "Status bit zero still calls the release helper first.",
+        "08BD8A": "REP leaves Z from the byte read of $0A8E. Zero selects an adjustment of zero."
+      }
+    },
+    {
+      "at": "08BD90",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Alternative vertical adjustment.",
+      "notes": {
+        "08BD90": "Nonzero $0A8E adds eight pixels."
+      }
+    },
+    {
+      "at": "08BD98",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Write the anchor before the two independent services.",
+      "notes": {
+        "08BD98": "Player integer X only. The projectile and player fractions are unrelated.",
+        "08BDA4": "Player integer Y minus one plus the adjustment.",
+        "08BDA8": "Only the presentation can latch off.",
+        "08BDAB": "The input service runs every eligible visit, including the marker visit and the release visit.",
+        "08BDB4": "Raw pointer toggle precedes a change to offset four. Shattering waits for another dispatch."
+      }
+    },
+    {
+      "at": "08BDF5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Presentation gate.",
+      "notes": {
+        "08BDF7": "Any nonzero byte bypasses all animation work. N/Z then describe the existing latch.",
+        "08BDF9": "Advance once. This service preserves P and DBR. Its sequence reads three bytes per record.",
+        "08BDFD": "Read the new marker on this same visit.",
+        "08BDFF": "A nonnegative marker leaves +$34 clear.",
+        "08BE01": "The first negative marker changes zero to one, leaving N/Z clear. The current duration of five is never consumed on this branch.",
+        "08BE03": "C/V and both widths preserved, A and indexes are scratch on the advance path. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "08BE04",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Raw owner handshake.",
+      "notes": {
+        "08BE06": "Use the word copied by $07:E162. No current selector or generation check.",
+        "08BE0B": "Toggle only the low bit of owner +$3B."
+      }
+    },
+    {
+      "at": "08BE57",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Independent escape window.",
+      "notes": {
+        "08BE5A": "Zero or one accepted event from the two input bytes, even when both are nonzero.",
+        "08BE61": "Count this visit before decrementing the timer.",
+        "08BE69": "BPL examines the sign of the difference from eight. In an ordinary 30-call interval, eight or more presses release.",
+        "08BE6F": "Failure restores the full interval and clears the count, leaving the animation latch set."
+      }
+    },
+    {
+      "at": "08BE73",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Successful interval.",
+      "notes": {
+        "08BE73": "Carry tells the caller to request release."
+      }
+    },
+    {
+      "at": "08BDBC",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Later shatter visit.",
+      "notes": {
+        "08BDCA": "Three attempts with selector three, even when early reservations fail.",
+        "08BDDC": "Queue primary state four. The following dispatch enters $08:BD09 to clear the projectile."
+      }
+    },
+    {
+      "at": "07DFD4",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Mounted owner before any rear projectile can be created.",
+      "notes": {
+        "07DFD4": "Apply 8.8 speed to X before testing either material.",
+        "07DFD8": "The independent firing and trail intervals have defaults 48 and 16.",
+        "07DFE3": "A nonzero low two-bit mask at upper Y+10 skips the lower read and stops immediately.",
+        "07DFEA": "Only clear upper and nonzero lower permit continued travel.",
+        "07DFF2": "Start at $80. The next active visit decrements to $7F."
+      }
+    },
+    {
+      "at": "07DFF5",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Stop without motion.",
+      "notes": {
+        "07DFF7": "Keep counting toward shots while the trail timer is frozen.",
+        "07DFFC": "BPL holds for 128 visits. On the 129th visit $00 wraps to $FF and the phase changes.",
+        "07E008": "Clear speed before entering acceleration, then toggle facing and its saved copy."
+      }
+    },
+    {
+      "at": "07E192",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Offset and mask.",
+      "notes": {
+        "07E194": "Default is -32 pixels. Facing bit six selects +16 instead.",
+        "07E1A2": "The shared probe resolves the actual scene, map and material.",
+        "07E1A6": "Test the low two bits only. $3B supplies a hit and $04 misses."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "One-way completion latch for the capture animation.",
+      "refs": [
+        "08BD68",
+        "08BDF5",
+        "08BE01"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Alternative Y offset zero or eight.",
+      "refs": [
+        "08BD8C",
+        "08BD93",
+        "08BDA2"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Count of nonempty input samples.",
+      "refs": [
+        "08BD66",
+        "08BE5F",
+        "08BE65",
+        "08BE6F"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Visits remaining in the current window.",
+      "refs": [
+        "08BD64",
+        "08BE61",
+        "08BE6D"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Unchecked shooter pointer. Low bit of its +$3B is toggled.",
+      "refs": [
+        "08BE06",
+        "08BE08",
+        "08BE0D"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker on the frame-six record.",
+      "refs": [
+        "08BDF9",
+        "08BDFD",
+        "08BDFF"
+      ]
+    },
+    {
+      "base": "Mounted enemy D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe offsets.",
+      "refs": [
+        "07E192",
+        "07E196",
+        "07E1A0"
+      ]
+    },
+    {
+      "base": "Mounted enemy D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Stop timer tested as a signed result after decrement.",
+      "refs": [
+        "07DFF2",
+        "07DFFA",
+        "07DFFC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08BD19",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD1F",
+      "use": "08BD15",
+      "meaning": "Free motion."
+    },
+    {
+      "at": "08BD1B",
+      "width": 2,
+      "bank": "08",
+      "target": "08BD75",
+      "use": "08BD15",
+      "meaning": "Hold."
+    },
+    {
+      "at": "08BD1D",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDBC",
+      "use": "08BD15",
+      "meaning": "Three pieces."
+    },
+    {
+      "at": "08BD5C",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE04",
+      "use": "08BD5B",
+      "meaning": "Initial toggle."
+    },
+    {
+      "at": "08BD5F",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "08BD5E",
+      "meaning": "Request capture."
+    },
+    {
+      "at": "08BD71",
+      "width": 3,
+      "target": "04B967",
+      "use": "08BD70",
+      "meaning": "Start ice sequence."
+    },
+    {
+      "at": "08BDA9",
+      "width": 2,
+      "bank": "08",
+      "target": "08BDF5",
+      "use": "08BDA8",
+      "meaning": "Advance presentation."
+    },
+    {
+      "at": "08BDAC",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE57",
+      "use": "08BDAB",
+      "meaning": "Count inputs."
+    },
+    {
+      "at": "08BDB1",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "08BDB0",
+      "meaning": "Request release."
+    },
+    {
+      "at": "08BDB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE04",
+      "use": "08BDB4",
+      "meaning": "Final toggle."
+    },
+    {
+      "at": "08BDFA",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08BDF9",
+      "meaning": "Advance current sequence."
+    },
+    {
+      "at": "08BDCB",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDCA",
+      "meaning": "First fragment."
+    },
+    {
+      "at": "08BDD1",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDD0",
+      "meaning": "Second fragment."
+    },
+    {
+      "at": "08BDD7",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDD6",
+      "meaning": "Third fragment."
+    },
+    {
+      "at": "07DFD5",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "07DFD4",
+      "meaning": "Horizontal integration."
+    },
+    {
+      "at": "07DFD9",
+      "width": 2,
+      "bank": "07",
+      "target": "07E10A",
+      "use": "07DFD8",
+      "meaning": "Rear fire."
+    },
+    {
+      "at": "07DFDC",
+      "width": 2,
+      "bank": "07",
+      "target": "07E168",
+      "use": "07DFDB",
+      "meaning": "Trail timer."
+    },
+    {
+      "at": "07DFE1",
+      "width": 2,
+      "bank": "07",
+      "target": "07E192",
+      "use": "07DFE0",
+      "meaning": "Upper probe."
+    },
+    {
+      "at": "07DFE8",
+      "width": 2,
+      "bank": "07",
+      "target": "07E192",
+      "use": "07DFE7",
+      "meaning": "Lower probe."
+    },
+    {
+      "at": "07DFF8",
+      "width": 2,
+      "bank": "07",
+      "target": "07E10A",
+      "use": "07DFF7",
+      "meaning": "Stationary fire."
+    },
+    {
+      "at": "07E1A3",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "07E1A2",
+      "meaning": "Map resolver."
+    }
+  ],
+  "gaps": [
+    "Regression. After selector initialization, frames four, five and six begin on hold visits 2, 5 and 9. The counter remains five at $3F:91B7. Seven input samples restart the window. An eighth on visit 30 releases. Verify following, raw owner replacement, interruption and delayed shatter separately.",
+    "SnowRiderPellet.AdvanceIce reproduces the held frame and timing for an ordinary anchor. It follows Y minus one without the native $0A8E adjustment. The nonzero byte is injected here. Verify that a qualifying held player can also have that byte set before changing the engine.",
+    "The mounted test expands rows 2 and 14 with $00:BD90. Place event $3C:D7BC at (5168,910), player X 4992 and camera (4992,800). Movement 44 reads $00 then $BB at X 5026. Movement 45 stops at X 5055.5 with upper point (5023,920), scene 29, block 684, map 174 and material $14:D8AE=$3B. This tests two real foregrounds under conditional admission and fixed camera.",
+    "SnowRider.UpdateController accepts either supported cell. For the first vector in X3SnowRiderChecksBothForwardCellsAfterMoving the native positions in snow_rider_upper_steps remain X=102.5 for the first four calls, while the host test requires X=105 on call two. The shot clock continues while waiting. Replay the actual placement to establish how frequently this affects fire and capture."
+  ]
+}

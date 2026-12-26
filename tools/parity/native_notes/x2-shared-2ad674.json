@@ -1,0 +1,670 @@
+{
+  "id": "x2-shared-2ad674",
+  "title": "Sigma Virus defeat, nonzero palette gate and final progression handoff",
+  "game": "X2",
+  "summary": "Entry `$2A:D674` at file offset `$155674` in the unheadered image. The second Sigma form is an observed producer for the short boss-fade path. At stage 05 event 50 ($29:E71A), type 3 $67 has a replacement branch at $2A:E57B after loading. A free slot receives ID $5E, X=$0E80, Y=$0D80. $2A:D124 sets $1F72 to one. A fatal receiver result sets it to $FF at $2A:DCB4 and enters lifetime four. The progression path through $2A:D674 keeps $FF through accumulated wait count 246, then accepts status four and publishes variant five. The listing adds the missing rotation, size and oscillation loops to the previously documented setup, dialogue and palette code. D is the actor, DBR=$06, A8/X8 at dispatch. D=0 in the palette task. Decimal mode is clear.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-actor-fishern.md",
+    "docs/parity/native-code/x2/x2-shared-2adcb8.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-shared-2ad8eb.md",
+    "docs/parity/native-code/x2/x2-shared-2add04.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-shared-0093a8.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x2_bank00_defeat.py",
+    "tools/parity/test_x2_room_effects.py"
+  ],
+  "gaps": [
+    "The regression starts after the preceding form has requested replacement, with $67 in $0D18, lifetime six, +$02=1, stage 05 and variant four. $0040 nonzero leaves the old form waiting. Zero with the enemy pool full retires the old form without a successor. With a free $0D58 it enters $5E. Hold player ground bit four and $09DB=8. The third $5E visit sets the gate. Visit 427 clears $0895. Keep the combat action fixed at this point and alternate the real $01:8C34 weapon with the $2A:D1D6 receiver tail, player and body at ($0E80,$0D80), player HP eight, action $42, logic ticks 0..16. The first changed routing field on the lethal tick is body +$01=4, followed by clears at +$02/+03, $1F1D=1 and $1F72=$FF.",
+    "Count defeat visits from one after the hit. With the controlled Cx4 output, +$02 reaches $08 on visit 123, $0A on 435, $0C on 495, $0E on 608, $14 on 816, $16 on 829, $18 on 860, $1A on 996 and $1C on 1236. Visit 1237 requests message $36, sets $1F3F bit seven and enters $1E. A busy visit cannot post the palette task. Entering the real dialogue close with one shrinking extent lets $02:E66E release the gate. The next $2A:D8B2 visit posts $93A8 to task $20 and advances to $20.",
+    "Accumulate waits from zero independently of actor visits. The $00:93A8 regression runs both palette ranges through the actual arithmetic and intercepts only $816B. At counts 0, 62 and 154 the status byte $0058 becomes 0, 1 and 2. At 246 both 3 and 4 are written without yielding. The task retires. There is no status 5 or $FF. The first black sample at $0300 is then $7FFF, the second at $0480 is zero. The $0400..047F gap is outside the two walks. See x2-shared-0093a8 for the ordinary control and range comparison.",
+    "$2A:D8C9 accepts four on the next observation and writes +$39=63 and +$02=$22. On the 63rd subsequent body visit, $2A:D8DD increments $1F36, $2A:D8E2 publishes $1FAE=5 and +$02 becomes $24. At this boundary the test sees $1F36=1, $1F72=$FF, $1F1D=1 and $1F4F=$7F. Do not route this final form through the ordinary status-five hold in $2A:C02C. The reviewed X2 module does not register this encounter. The generic Boss.OnThink timing alone does not imply this handoff.",
+    "This is a controlled CPU chain. The external request at $008457 is intercepted. The relocated Cx4 wrapper runs after its real loader, with idle status and zero output displacement. The first effect pair runs, repeated region requests are intercepted, and the reader delay is excluded. The previous fight, unrestricted combat movement, concurrent task effects, hardware output and whole-movie reachability remain open. No claim of uniqueness across indirect or overlapping WRAM writes or other games is made.",
+    "Both rotation at $2A:D792 and the timed move at $2A:D2F2 call $2A:DC1E (file $155C1E). Integer X in [$0E20,$0EE0) and Y in [$0D20,$0D90) survive. Below either lower bound the integer is set one pixel above it. At or above either upper bound the integer becomes one pixel below it. The fractional bytes survive both stores. Corner corrections change both coordinates but return two, so rotation flips both direction bits. A timed move ends before decrement when either axis is corrected. Otherwise expiry alone changes action. The 49-pair direct test includes both equalities, zero and $FFFF.",
+    "Action four substep two uses the actual $00:CE41 loader and $7E:2683 bridge for commands $15 and $05. Supplying a constant $7F80 read of 0, 1, 2 or $1234 gives timers 1, 1, 2 or 52. On the next substep, a supplied horizontal displacement of minus one subpixel at $0E20.00 reaches $0E21.FF. A simultaneous plus 256 vertical displacement at $0D8F.00 returns code two. The tests trace operands and control response. They do not simulate Cx4 arithmetic. The registered Sigma Virus stub still needs both consumers and the asymmetric lower-bound behavior."
+  ],
+  "blocks": [
+    {
+      "at": "2AD674",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime four holds the room signal while scheduling its local phase.",
+      "notes": {
+        "2AD676": "Republish $7F each visit. An intervening dialogue writer can replace it for part of that visit.",
+        "2AD679": "Even phase offsets run from zero through $24.",
+        "2AD67B": "Dispatch one phase. The common continuation processes coordinates unless $08A4 is set."
+      }
+    },
+    {
+      "at": "2AD766",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the three phase advances at $D751. Rotate using one of four directions.",
+      "notes": {
+        "2AD766": "Widen A, clear carry and increment the magnitude by eight.",
+        "2AD76E": "Cap at $0600 inclusive.",
+        "2AD77D": "Double the direction number for word indexing.",
+        "2AD781": "Read the angle from DBR $06.",
+        "2AD78A": "The magnitude goes to the second parameter.",
+        "2AD78F": "Use the relocated device command and apply its signed output to the position.",
+        "2AD792": "Check horizontal and then vertical limits. X receives zero, one or two.",
+        "2AD795": "Inside both intervals, retain direction.",
+        "2AD799": "A horizontal-only clamp has X=1 before this decrement.",
+        "2AD79C": "Toggle the low direction bit."
+      }
+    },
+    {
+      "at": "2AD79E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal-only continuation.",
+      "notes": {
+        "2AD79E": "Skip the second XOR and publish the changed direction."
+      }
+    },
+    {
+      "at": "2AD7A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The vertical result takes precedence, including at a corner.",
+      "notes": {
+        "2AD7A0": "Toggle both bits for a vertical clamp.",
+        "2AD7A2": "Publish for the next visit. $D7A4 continues the size countdown."
+      }
+    },
+    {
+      "at": "2AD7E3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C restores the original size one unit at a time.",
+      "notes": {
+        "2AD7E9": "Store the increment before comparing with the saved byte.",
+        "2AD7EF": "Below target, defer all later changes.",
+        "2AD7F4": "Cap the live byte at the original.",
+        "2AD7F9": "Arm eight oscillations with table index zero. Clear the repeating request flag.",
+        "2AD801": "Advance to $0E."
+      }
+    },
+    {
+      "at": "2AD806",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0E decrements the displacement through a table threshold.",
+      "notes": {
+        "2AD808": "Send command $7B on each downward step.",
+        "2AD80C": "Read the current byte index before advancing it.",
+        "2AD813": "Add $FF with clear carry, producing a one-unit decrease modulo 256.",
+        "2AD818": "Four unsigned thresholds in DBR $06.",
+        "2AD81B": "Remain in this phase through equality. The first strictly smaller byte starts recovery.",
+        "2AD821": "Increment then mask to two bits."
+      }
+    },
+    {
+      "at": "2AD82D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $10 restores the displacement.",
+      "notes": {
+        "2AD831": "Increase the displacement one unit per visit.",
+        "2AD836": "Continue while the updated byte is negative.",
+        "2AD838": "Normalize to zero, select $12 and arm eight visits."
+      }
+    },
+    {
+      "at": "2AD844",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $12 delays between oscillations.",
+      "notes": {
+        "2AD844": "Decrement the short delay before testing for zero.",
+        "2AD84A": "Only decrement the repeat count on expiry.",
+        "2AD84C": "Repeat at $0E until all eight have completed.",
+        "2AD84E": "Last delay enters phase $14."
+      }
+    },
+    {
+      "at": "2AD853",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $14 performs a final decrease.",
+      "notes": {
+        "2AD857": "Starting at zero, reach $F3 after thirteen decrements.",
+        "2AD85E": "Unsigned $F4 still waits.",
+        "2AD862": "Arm 31 and advance to $16."
+      }
+    },
+    {
+      "at": "2AD869",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $16 holds before the scale reduction.",
+      "notes": {
+        "2AD869": "Decrement first. On zero select $18, whose $0880 countdown is covered in x2-shared-2ad8eb."
+      }
+    },
+    {
+      "at": "2AD25E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action four phase dispatch, extending the setup in x2-shared-2ada71.",
+      "notes": {
+        "2AD260": "The existing offset-zero review covers the angle input and channel plan. The remaining entries route to duration and motion."
+      }
+    },
+    {
+      "at": "2AD297",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Compute duration from two ordered Cx4 requests.",
+      "notes": {
+        "2AD297": "Use word A for the two inputs.",
+        "2AD29C": "Place the first word in the low two bytes of $7F80..82.",
+        "2AD2A2": "Place the second word at $7F83.",
+        "2AD2AA": "Zero both high bytes before the first device call.",
+        "2AD2B1": "Run the relocated command bridge with A=2 and Y=$15.",
+        "2AD2BA": "Read the device word then stage it one byte higher for the next command.",
+        "2AD2C0": "Use $0300 as the second word.",
+        "2AD2C5": "Clear the low byte of the shifted operand and the high byte of the second one.",
+        "2AD2CF": "Run the same bridge with A=2 and Y=5.",
+        "2AD2D6": "A nonzero low result is already the duration.",
+        "2AD2D8": "Replace zero with one to exclude countdown underflow on the first step.",
+        "2AD2DB": "Advance the phase offset by two."
+      }
+    },
+    {
+      "at": "2AD2E0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Timed move ends at either limit or countdown expiry.",
+      "notes": {
+        "2AD2E2": "Copy the angle word retained from phase zero.",
+        "2AD2EA": "Magnitude is fixed at $0300.",
+        "2AD2EF": "Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions.",
+        "2AD2F2": "Resolve position after movement, leaving axis code in X and byte A.",
+        "2AD2F5": "A correction exits without consuming a timer count.",
+        "2AD2F9": "Stay in action four while the decremented duration remains positive.",
+        "2AD2FD": "Select action eight and restart at phase zero."
+      }
+    },
+    {
+      "at": "2ADC1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal lower limit with byte index and widened A.",
+      "notes": {
+        "2ADC1E": "Start with axis indicator zero.",
+        "2ADC24": "Unsigned equality with $0E20 is in bounds.",
+        "2ADC29": "Only a value strictly below that bound receives $0E21."
+      }
+    },
+    {
+      "at": "2ADC2E",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal upper limit and vertical lower limit.",
+      "notes": {
+        "2ADC31": "An X strictly below $0EE0 skips correction.",
+        "2ADC36": "Replace the integer word, retaining +$04.",
+        "2ADC38": "Report one unless the vertical test overrides it.",
+        "2ADC3F": "Y equal to $0D20 remains unchanged.",
+        "2ADC41": "A smaller Y is raised to $0D21."
+      }
+    },
+    {
+      "at": "2ADC46",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical upper limit and priority return.",
+      "notes": {
+        "2ADC49": "Y strictly below $0D90 needs no correction.",
+        "2ADC4E": "Write the integer Y while retaining +$07.",
+        "2ADC50": "Overwrite the indicator with two even if X changed.",
+        "2ADC54": "TXA after SEP sets N and Z from the code. C retains the final Y comparison.",
+        "2ADC55": "Return A8/X8 with Y unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Republished room signal during lifetime four.",
+      "refs": [
+        "2AD676"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Local phase offset, even and unscaled in the pointer table.",
+      "refs": [
+        "2AD679",
+        "2AD67B",
+        "2AD801",
+        "2AD81D",
+        "2AD83B",
+        "2AD850",
+        "2AD864",
+        "2AD86D",
+        "2AD2FD"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Direction index updated after the bounds correction.",
+      "refs": [
+        "2AD77B",
+        "2AD797",
+        "2AD7A2"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Remaining oscillations or long delay, followed by the eight-visit delay byte. Action four reuses the byte as a moving countdown, consumed only after an in-range result.",
+      "refs": [
+        "2AD7F9",
+        "2AD841",
+        "2AD844",
+        "2AD84A",
+        "2AD862",
+        "2AD869",
+        "2AD2D9",
+        "2AD2F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0882",
+      "size": 2,
+      "meaning": "Original size from $28:E006 and live size restored on phase $0C.",
+      "refs": [
+        "2AD7E4",
+        "2AD7E9",
+        "2AD7EC",
+        "2AD7F1",
+        "2AD7F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0898",
+      "size": 1,
+      "meaning": "Displacement adjusted modulo 256 and recovered by sign.",
+      "refs": [
+        "2AD810",
+        "2AD815",
+        "2AD82E",
+        "2AD833",
+        "2AD838",
+        "2AD854",
+        "2AD859"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$089F",
+      "size": 2,
+      "meaning": "Magnitude increasing by eight to $0600.",
+      "refs": [
+        "2AD768",
+        "2AD76B",
+        "2AD776",
+        "2AD787"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A1",
+      "size": 1,
+      "meaning": "Current oscillation threshold index modulo four.",
+      "refs": [
+        "2AD7FB",
+        "2AD80C",
+        "2AD821",
+        "2AD829"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A8",
+      "size": 1,
+      "meaning": "Enable for the periodic command clock. Clear on size restoration.",
+      "refs": [
+        "2AD7FE"
+      ]
+    },
+    {
+      "base": "Cx4 in DBR $06",
+      "offset": "$7F80",
+      "size": 5,
+      "meaning": "Angle and magnitude words at byte offsets zero and three.",
+      "refs": [
+        "2AD784",
+        "2AD78A",
+        "2AD29C",
+        "2AD2B7",
+        "2AD2BA",
+        "2AD2C5",
+        "2AD2D3",
+        "2AD2E4"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action four phase offset two or four, reset on exit.",
+      "refs": [
+        "2AD25E",
+        "2AD2DB",
+        "2AD2DD",
+        "2AD2FF"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The fractional byte at +$04 never participates in the comparison.",
+      "refs": [
+        "2ADC22",
+        "2ADC36"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. A correction on this axis supersedes a horizontal return code.",
+      "refs": [
+        "2ADC3A",
+        "2ADC4E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Angle retained for the timed move.",
+      "refs": [
+        "2AD2E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0884",
+      "size": 4,
+      "meaning": "Two 16-bit parameters loaded into the first device request in action four, phase two.",
+      "refs": [
+        "2AD299",
+        "2AD29F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AD6A8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD6CE",
+      "use": "2AD67B",
+      "meaning": "Lock and start the 120-visit wait."
+    },
+    {
+      "at": "2AD6AA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD6F4",
+      "use": "2AD67B",
+      "meaning": "Release the pool restrictions."
+    },
+    {
+      "at": "2AD6AC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD704",
+      "use": "2AD67B",
+      "meaning": "Wait for the player ground bit."
+    },
+    {
+      "at": "2AD6AE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD72D",
+      "use": "2AD67B",
+      "meaning": "Wait for the three counters to stop."
+    },
+    {
+      "at": "2AD6B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD751",
+      "use": "2AD67B",
+      "meaning": "Rotate and shrink."
+    },
+    {
+      "at": "2AD6B2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD7C5",
+      "use": "2AD67B",
+      "meaning": "Wait 60 and recenter."
+    },
+    {
+      "at": "2AD6B4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD7E3",
+      "use": "2AD67B",
+      "meaning": "Restore the saved size."
+    },
+    {
+      "at": "2AD6B6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD806",
+      "use": "2AD67B",
+      "meaning": "Decrease the phase byte."
+    },
+    {
+      "at": "2AD6B8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD82D",
+      "use": "2AD67B",
+      "meaning": "Recover to zero."
+    },
+    {
+      "at": "2AD6BA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD844",
+      "use": "2AD67B",
+      "meaning": "Delay and repeat eight times."
+    },
+    {
+      "at": "2AD6BC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD853",
+      "use": "2AD67B",
+      "meaning": "Make the final negative step."
+    },
+    {
+      "at": "2AD6BE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD869",
+      "use": "2AD67B",
+      "meaning": "Wait 31 visits."
+    },
+    {
+      "at": "2AD6C0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD872",
+      "use": "2AD67B",
+      "meaning": "Reduce scale to zero."
+    },
+    {
+      "at": "2AD6C2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD899",
+      "use": "2AD67B",
+      "meaning": "Wait 240 visits."
+    },
+    {
+      "at": "2AD6C4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8A2",
+      "use": "2AD67B",
+      "meaning": "Request dialogue $36."
+    },
+    {
+      "at": "2AD6C6",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8B2",
+      "use": "2AD67B",
+      "meaning": "Observe dialogue and post the palette task."
+    },
+    {
+      "at": "2AD6C8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8C9",
+      "use": "2AD67B",
+      "meaning": "Observe status four."
+    },
+    {
+      "at": "2AD6CA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8D9",
+      "use": "2AD67B",
+      "meaning": "Count down 63 and publish variant five."
+    },
+    {
+      "at": "2AD6CC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8EA",
+      "use": "2AD67B",
+      "meaning": "Return."
+    },
+    {
+      "at": "2AD790",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9E3",
+      "use": "2AD78F",
+      "meaning": "Use the relocated device command and apply its signed output to the position."
+    },
+    {
+      "at": "2AD793",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADC1E",
+      "use": "2AD792",
+      "meaning": "Check horizontal and then vertical limits. X receives zero, one or two."
+    },
+    {
+      "at": "2AD809",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AD808",
+      "meaning": "Send command $7B on each downward step."
+    },
+    {
+      "at": "2AD265",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD297",
+      "use": "2AD260",
+      "meaning": "Offset two calculates a nonzero duration."
+    },
+    {
+      "at": "2AD267",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD2E0",
+      "use": "2AD260",
+      "meaning": "Offset four applies a vector, bounds and countdown."
+    },
+    {
+      "at": "2AD2B2",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AD2B1",
+      "meaning": "Run the relocated command bridge with A=2 and Y=$15."
+    },
+    {
+      "at": "2AD2D0",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AD2CF",
+      "meaning": "Run the same bridge with A=2 and Y=5."
+    },
+    {
+      "at": "2AD2F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9E3",
+      "use": "2AD2EF",
+      "meaning": "Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions."
+    },
+    {
+      "at": "2AD2F3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADC1E",
+      "use": "2AD2F2",
+      "meaning": "Resolve position after movement, leaving axis code in X and byte A."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DB47",
+      "use": "2AD781",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four angle words indexed by twice the current direction byte."
+    },
+    {
+      "at": "06DB4F",
+      "use": "2AD818",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Oscillation thresholds. From zero each four-pass group takes 13, 9, 9 and 5 negative steps."
+    }
+  ]
+}

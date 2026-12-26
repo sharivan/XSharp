@@ -1,0 +1,67 @@
+{
+  "romSha1": {
+    "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+    "X2": "637079014421563283cded6aeaa0604597b2e33c",
+    "X3": "b226f7ec59283b05c1e276e2f433893f45027cac"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs": "f1b2ecd7375a284c32708158cc65599db74af0e12bc44b233cd4a0f149e5bb24",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/PlayerArmor.cs": "c1e3cf500252d2aff3c70e1f0e034e46e6c94daa24be4e3394c4e58aff719443",
+    "XSharp/Engine/Collision/SpriteCollider.cs": "ec4d1c878569c4d3262b44f512a4a02495b14e3c95c8762685ceb20a50af1d9e",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs": "86efedaae2254dc21816a4c9ac8009a89f6c5b24c9a73c1f10b35273d847cb5b",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x1_bank84_suffixes.py": "d59d6926ec7b3050e484584b5e62c3e66d5aa449278fb64abc8c725668eee87d",
+    "tools/parity/test_x2_bank08_spikes.py": "b13e815b575a832556be8c56b469cd6b1da1eab9cb56113630930ef6e3a7747f",
+    "tools/parity/test_x2_bank01_pickups.py": "d8bb1e43694d93acd26da50e5b3581a4fa8ec5756e552ba911707f85e656559f",
+    "tools/parity/test_x3_collision_dynamic.py": "84263475316b6cfbac55d99b11f66ae22d8bf4e4801c42ad641281b76dbc58c2",
+    "tools/parity/native_spike_profiles.py": "7d08eb54bf44f22057a2745f3003bba5cca920e13bb52c2fd4c73e81cbc17d6b",
+    "tools/parity/native_visit_reports.py": "4d1382e663759dd668a0c5a53edd17eebaf333ace4394667839d04736516986e",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c"
+  },
+  "outcomes": {
+    "comparisons": 60,
+    "different": 30,
+    "directControls": [
+      {
+        "mode": 0,
+        "sensed": 1,
+        "latched": 1,
+        "deferred": 1,
+        "beforeDirect": 16,
+        "afterDirect": 12,
+        "ordinary": 16
+      },
+      {
+        "mode": 1,
+        "sensed": 1,
+        "latched": 1,
+        "deferred": 1,
+        "beforeDirect": 16,
+        "afterDirect": 16,
+        "ordinary": 16
+      },
+      {
+        "mode": 2,
+        "sensed": 1,
+        "latched": 1,
+        "deferred": 1,
+        "beforeDirect": 16,
+        "afterDirect": 13,
+        "ordinary": 16
+      },
+      {
+        "mode": 3,
+        "sensed": 1,
+        "latched": 1,
+        "deferred": 1,
+        "beforeDirect": 16,
+        "afterDirect": 16,
+        "ordinary": 16
+      }
+    ]
+  }
+}

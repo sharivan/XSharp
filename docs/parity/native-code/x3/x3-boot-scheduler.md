@@ -164,27 +164,33 @@ Install three 4-byte interrupt stubs from bank $06.
 
 NMI jump template, executed at $00:1FF3. Operand width is independent of M/X.
 
+Executed from `00:1FF3` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8075   8   8   JML $7E2000       ; The word at $00:FFEA points to this stub after relocation. Its long destination corresponds to $08:8000 in ROM.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8075  00:1FF3   8   8   JML $7E2000       ; The word at $00:FFEA points to this stub after relocation. Its long destination corresponds to $08:8000 in ROM.
 ```
 
 ### 06:8079
 
 IRQ jump template, executed at $00:1FF7. Operand width is independent of M/X.
 
+Executed from `00:1FF7` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:8079   8   8   JML $7E23C0       ; The word at $00:FFEE points to the relocated stub. Its destination corresponds to $08:83C0 in ROM.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8079  00:1FF7   8   8   JML $7E23C0       ; The word at $00:FFEE points to the relocated stub. Its destination corresponds to $08:83C0 in ROM.
 ```
 
 ### 06:807D
 
 Shared fallback jump template, executed at $00:1FFB. Operand width is independent of M/X.
 
+Executed from `00:1FFB` after the boot copy. Relative targets in the listing use source addresses.
+
 ```asm
-; Source    M   X   Instruction       Interpretation
-06:807D   8   8   JML $0080F5       ; The jump already has bank byte zero at $1FFE before the later word clear.
+; Source   Runtime  M   X   Instruction       Interpretation
+06:807D  00:1FFB   8   8   JML $0080F5       ; The jump already has bank byte zero at $1FFE before the later word clear.
 ```
 
 ### 00:8047

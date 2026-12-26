@@ -1,0 +1,216 @@
+{
+  "X1 80:8147": {
+    "decision": "new",
+    "contract": "With D=0 and X=$30, zero the state and delay at $0060. Keep the entry word and saved stack. PHP/PLP preserve the original flags.",
+    "followUp": "Compare scene $23 cancellation while a text worker is waiting, then after it has finished. A logical Finished flag cannot establish the scheduler state."
+  },
+  "X1 80:8867": {
+    "decision": "reuse",
+    "contract": "Pause loads Y=$80. SEP #$30 forces byte widths. Write $FF and Y at $0B72+X before publishing (X+2) AND $1E to $0BA3. RTS leaves A low at the masked cursor, X advanced without masking, Y unchanged, N clear and Z set on wrap. C and V survive. DBR=$86 supplies low WRAM, D is unused.",
+    "followUp": "Probe all sixteen even offsets, including $1E to zero. NativeSoundPlayback has host-side deduplication. Check queue occupancy and NMI consumption separately from host playback.",
+    "review": "x1-shared-8088a2"
+  },
+  "X1 80:89BD": {
+    "decision": "reuse",
+    "contract": "READY takes the same tail jump with either value of $1F7F. SEP #$30 builds B:A=$89C9 and X=$40, then $80:813B installs the callback at D+$72 and control $0101 at D+$70. With D=0 this replaces the slot even when occupied. RTS leaves B:A=$0101, N set, Z clear and C/V unchanged. No brightness write occurs here.",
+    "followUp": "Check the slot and $B4 on successive scheduler passes. The X3 installer at $00:8669 selects $8675. The X3 rising worker at $00:861F is a different entry from either installer.",
+    "review": "x1-shared-80891b"
+  },
+  "X1 83:CBB2": {
+    "decision": "new",
+    "contract": "Recoil arms without moving. For one HP, four visits displace by 192, 128, 64 and 0 horizontal subpixels, with 64 downward each time. The routine restores the action velocities.",
+    "followUp": "Compare ArmorSoldier's grounded recoil before and after terrain correction. The floor test gates dust, while the native intermediate Y still moves."
+  },
+  "X1 83:CC52": {
+    "decision": "new",
+    "contract": "Queue the positional request even if allocation fails. Ten fragments, an optional pair at $CC46 and the eight chips at $CCBD give maxima of 20 for the soldier and 18 for the vehicle.",
+    "followUp": "Check each pool boundary and the next RNG value. The soldier's global reserve and the vehicle's destruction timer do not establish the original short-slot order."
+  },
+  "X1 83:CCBD": {
+    "decision": "new",
+    "contract": "Eight requests repeat subtypes $11 through $0E twice. The owner flags are copied. Fractions and the old +$0C threshold survive. A positive threshold below Y can trigger an immediate bounce.",
+    "followUp": "Seed a recycled slot, also try threshold zero and equality. ArmorSoldierDebris uses whole coordinates and lacks this retained-threshold test. Measure real slot history."
+  },
+  "X1 83:CD41": {
+    "decision": "new",
+    "contract": "A stationary effect claims a vacancy before the two possible dust requests on landing. Material $11 can suppress the dust while preserving this claim.",
+    "followUp": "Test dry and muddy landings with zero through three vacancies. RideArmor's playable landing and the carrier's trail use different call orders. Compare effect IDs and RNG consumption."
+  },
+  "X1 84:9156": {
+    "decision": "new",
+    "contract": "The long wrapper calls $84:916A. For D=0, pixel words $0000 and $0002 select a scene and a cell. A and X return the even map offset while Y preserves the full scene byte.",
+    "followUp": "Use scene $7F then $FF at the same coordinate. X aliases and Y differs. Check Gulpfer's bounded Layout.GetMapFrom for off-map samples and inspect callers with a nonzero D."
+  },
+  "X1 84:A041": {
+    "decision": "new",
+    "contract": "Force player action $3A, clearing its substep even on repeat. Once supported, choose direction once at 376/256 pixels per update and hold facing right at camera-relative X 47..49.",
+    "followUp": "Compare JediSigma.WalkTo at X 46, 47, 49 and 50. Record fractional position, stored velocity and the release of the hold across both calls."
+  },
+  "X1 84:A544": {
+    "decision": "reuse",
+    "contract": "Enter with D on the receiver, DBR=$86 and X16 on an overlapping weapon. $84:9C0E recomputes depths. Each axis compares the depth low byte with the weapon radius. Greater depth uses weapon pixels. Otherwise move half the depth inward from the receiver edge. RTL restores P. Scratch $0000/$0002 gives X/Y, A holds the Y word, X the receiver shape. Y holds the weapon slot on deep Y, otherwise its shape.",
+    "followUp": "Check both signs at depth four and five with scanner $CAA6 and pellet $BE1D. Compare BusterLemon and X2BusterControl.ContactPoint against actual descriptor extents. $83:BE72 consumes the pair for map indexing instead of writing weapon +$33/+35.",
+    "review": "x1-pool-f6a5-00"
+  },
+  "X1 87:A452": {
+    "decision": "new",
+    "contract": "Only marker byte $01 requests command $43. The two callers first exclude odd parameters, so the M-501 and Bone placements differ. The helper leaves the marker intact.",
+    "followUp": "Compare repeated $01 with $41 and $81 under both parameter parities. Count submissions before motion. The consumer and audible result remain unmeasured."
+  },
+  "X1 87:CEF3": {
+    "decision": "new",
+    "contract": "On expiry reload the old period before changing it every third pulse. With ordinary setup there are 163 requests in 254 charge visits and 26 in 127 receding visits. The terminal restores are separate.",
+    "followUp": "Compare the final pulse and both restores against the capsule controller. Count admitted visits independently of rendered frames."
+  },
+  "X2 02:A381": {
+    "decision": "new",
+    "contract": "Class change to four with +$10 bit 2 set submits the speed magnitude and previous-grade divisor. Queue rising state six, then finish the current ground integration.",
+    "followUp": "Check the vehicle Jump edge that can replace the crest result. The Cx4 result is seeded in the probe. Independently verify hardware rounding and signed extremes."
+  },
+  "X2 02:A4CA": {
+    "decision": "new",
+    "contract": "At the positive descent limit $0480 the native equality path integrates and stores $04A0 for one visit. The next visit clamps to $0480. Negative equality clamps immediately.",
+    "followUp": "RoadRiderMotion.Drive clamps equality on both sides. Compare two consecutive positions and stored velocities for both directions, all five grades and both columns."
+  },
+  "X2 02:A6B2": {
+    "decision": "new",
+    "contract": "Three fixed subtypes precede up to sixteen randomized requests. The rider alone adds three more. Each group keeps its successful prefix and a failed claim consumes no subtype draw.",
+    "followUp": "Compare the next RNG value and the actual small-slot order with the vehicle, the rider and their companion under pressure."
+  },
+  "X2 02:A82B": {
+    "decision": "new",
+    "contract": "Write the subtype scratch before the $09CC modulo-eight test. A qualifying visit attempts each effect independently, using owner integer position and a raw owner link.",
+    "followUp": "RoadRider.UpdateController lacks the same two requests. Compare support loss, full pool and displacement on the next admitted pass."
+  },
+  "X2 03:B364": {
+    "decision": "new",
+    "contract": "Only the first of six strips latches the swing angle. Pose and scale stay live. Each visit copies $C0 bytes. Either strip six or nonzero +$0D enqueues all six rows, including older strips after early publication.",
+    "followUp": "Check the existing MorphMoth.Rotate symbol, then track +$37, +$3A, +$3E and $A4 on admission. The related $06:B158 group uses a different source stride."
+  },
+  "X2 04:CB8E": {
+    "decision": "new",
+    "contract": "Replace two fixed records at $1E28 and add sixteen to the pending count. $08:E48E later consumes rows and requests the interrupt transfer. The writer never appends at the old count.",
+    "followUp": "Test two producers before a drain. Inspect the Cx4 input rows, $1F67, destination and transfer request separately from the resulting display."
+  },
+  "X2 07:A3C4": {
+    "decision": "new",
+    "contract": "After a base reload, replace sixteen words at $03A0 from $0400 in descending order. Only the preceding service requests transfer.",
+    "followUp": "Preserve the order of both CF-0 pulse phases. The reviewed boss registration lacks $0E. Check the staged row independently of palette publication."
+  },
+  "X2 07:FDDC": {
+    "decision": "reuse",
+    "contract": "With D on the $19 weather slot, DBR=$06 and both widths 16, +$0F bit 0 selects displacement 0 or $44. Write seven three-byte rows per list at $0966 and $0986. Each has $A0 and one repeated pointer word ($D044 or $D0CC plus displacement). Clear a word at each end. RTS leaves X=$29, Y=$40, A at the second pointer and N/Z/C/V clear.",
+    "followUp": "Both callers toggle the low bit after this helper, preserving the neighboring region byte. WeatherSelectionController only publishes a candidate. Compare actual transfer scheduling and the two alternating buffers.",
+    "review": "x2-shared-07fda2"
+  },
+  "X2 07:FF45": {
+    "decision": "reuse",
+    "contract": "With M8, clear precisely twelve long-addressed bytes $7F:CDA4..CDAF. D and DBR are unused. RTS leaves A low zero, N clear, Z set and C/V, X/Y and hidden B unchanged.",
+    "followUp": "Guard $CDA2, $CDA3 and $CDB0 on both setup paths. The separate $FDA2 packs the four triples before progression. The $19 controller's candidate alone cannot establish the staged colors.",
+    "review": "x2-shared-07fda2"
+  },
+  "X2 08:A4D0": {
+    "decision": "extend",
+    "contract": "The old listing stopped after JSL $08:A52D. File $0424D4..$0424DE disables only headers $08D1/$08D8 and clears player +$87 bit 4 after the two device writes. RTS returns A low $10 and Z from the old bit.",
+    "followUp": "Test ordinary completion and the gated interruption at $08:A649 before and after the snapshot. Player.CancelGigaCrush discards the window. X3 $04:8CD4 shares the restore layout but does not perform this player cleanup.",
+    "review": "x2-shared-00859d"
+  },
+  "X2 08:C615": {
+    "decision": "new",
+    "contract": "Call $00:DA02 to subtract signed 8.8 upward velocity from 16.8 Y. A third caller uses this step before the camera test that can publish $1F36=$FF.",
+    "followUp": "Trace stage $03 controller $41 through request $B4, action $34 and substep four. Compare both ladder gates and the stationary visit after four top-climb steps."
+  },
+  "X2 08:CA5C": {
+    "decision": "new",
+    "contract": "Clear the pose high bit. Resolve the relative word in bank $05 via +$31 even on repeat. Skip an initial zero length. Each six-byte descriptor ends the list when destination bit 15 is set.",
+    "followUp": "X2SpriteGraphicsControl.Step handles a different cached service. Check two calls with the same pose and the second pending bit clear. Compare source selection before any transform."
+  },
+  "X2 08:E47B": {
+    "decision": "reuse",
+    "contract": "M8 and DBR=$06 read the current absolute $00C3. ORA #$80 writes NMITIMEN $4200 without changing its shadow. RTL leaves A low equal to the published value, N set and Z clear. C/V, X/Y, hidden B, D and DBR survive.",
+    "followUp": "All 256 shadow values give exactly one port request. Compare the later interrupt boundary separately. No timing or physical NMI result follows from a register write.",
+    "review": "x2-shared-0087af"
+  },
+  "X3 00:861F": {
+    "decision": "reuse",
+    "contract": "With D=0 this rising worker uses X=2 and Y=1. Equality with $0F returns immediately. Otherwise the compare carry enters ADC before mask and clamp. From $80 the first write is 2, from zero it is 1. At normal RTS A low is 15, Z=C=1 and N=0.",
+    "followUp": "All 256 initial shadows are checked with $816E replaced by a recorded wait. FadingControl's interpolation lacks this carry rule. Compare actual callback visits, task retirement and displayed brightness separately.",
+    "review": "x3-shared-008669"
+  },
+  "X3 00:9619": {
+    "decision": "new",
+    "contract": "Stage two 68-byte column records per visit using the old horizontal scroll plus 264. On expiry reload four and increment that scroll. Only exact equality with $0200 resets it.",
+    "followUp": "Check stage zero checkpoint five against X3StageOpening.ReadRemaining, which tests stage five checkpoint zero. Trace $00A6 and both waits independently before comparing rendered columns."
+  },
+  "X3 00:C987": {
+    "decision": "reuse",
+    "contract": "From weapon or tank, activate exit with cursor $1E and mapped row $16. DBR=$06 and menu D=$1ED8. $D373 appends a 12-byte label, then $D3C9 appends two eight-byte icon records. RTS returns M8/X8, A low $28, X=$16, Y=Q+12 and cursor Q+28 modulo 256. N/Z clear, C/V follow the last add of $10.",
+    "followUp": "X3PauseMenuRaster.LabelAndIcon uses row 11 for cursor 15. Check final offset wrap and NMI drain. A wrapped byte cursor does not wrap each indexed store to the start of the queue.",
+    "review": "x3-shared-00d415"
+  },
+  "X3 00:DD55": {
+    "decision": "new",
+    "contract": "Tail-call $03:8DA0. Actor $07 reserves sixteen entries on the first call and submits again after the actor scan while waiting. The six queues interleave with fixed slots before counts retire.",
+    "followUp": "Compare BaseEngine.UpdateSpriteLayer and UpdateSpritePriority against live attribute reads. Check that $1F6C is never set without $1F6A before assuming byte index widths on the optional path."
+  },
+  "X3 01:819A": {
+    "decision": "new",
+    "contract": "Copy the entire countdown byte to three fixed-color shadows. Setup and the first visit both write $1F. The zero visit decrements to $FF. The following negative visit skips the copy.",
+    "followUp": "Compare FadingControl and SceneLighting against the shadow order and later interrupt publication. These writes are not a four-bit brightness clamp."
+  },
+  "X3 02:D5DA": {
+    "decision": "new",
+    "contract": "With low margin 64, test both axes in [−64,320) before marking +$0E=$81. A full queue can reject the pointer after marking it. Rejection on position clears +$0E.",
+    "followUp": "Compare DrillWayingPart.InHubWindow with the shaft and bit paths. Separate contact eligibility, queue pressure and renderer culling."
+  },
+  "X3 02:DFF7": {
+    "decision": "new",
+    "contract": "Snapshot two disjoint ranges of 112 and 32 words. Both later rebuild the second target from the live row. Vile skips its first word during whitening. Doppler includes it.",
+    "followUp": "Use distinct saved and live sentinels for $0480. Compare VileMkII's sprite blend with shared palette state before drawing a visual conclusion."
+  },
+  "X3 02:E572": {
+    "decision": "new",
+    "contract": "The rolling rock requests stationary smoke from sixteen displacement rows. A successful reuse retains both position fractions and the old priority byte.",
+    "followUp": "Check X3MovementTrail.Emit with a prior occupant from another layer. Separate range marking, queue insertion and retirement on the 25th visit."
+  },
+  "X3 03:822D": {
+    "decision": "new",
+    "contract": "Stage Select temporarily uses D=$0D98. A nonzero $1EC1 forces state two and skips the preview. Three admitted slices of 512 bytes precede six queued transfers.",
+    "followUp": "Check a cursor change mid-batch, the two special tags and strict arrival thresholds. NativeStageExitRules covers weapon ownership. Verify the preview separately with real device responses."
+  },
+  "X3 03:A25C": {
+    "decision": "new",
+    "contract": "Z clears only on held Up and fresh Jump. A swimming Frog can emit a pair of shots before queuing action $16. With five outstanding, two free records and both edges, the count reaches seven.",
+    "followUp": "ChimeraRideArmor.UpdateVehicle checks dismount before FirePair. Compare simultaneous Shot and Jump at counts five and six, then check release on the next dispatch."
+  },
+  "X3 03:AFBA": {
+    "decision": "new",
+    "contract": "Tail-call the $2A message factory with center (128,48) and half-extents (96,32). Even exhaustion clears $1F3F bit 0. TRB reports the old bit, not allocation success.",
+    "followUp": "Use the distinct capsule dimensions only on the capsule path. Check the last opening increment, comparison visit, and no-vacancy path for actor $64."
+  },
+  "X3 04:8CD4": {
+    "decision": "new",
+    "contract": "Restore a sparse twelve-byte snapshot to WRAM and issue $212E then $212B. Saving via $8C86 skips the main-screen mask at $7F:CD4B. The station can save twice.",
+    "followUp": "Check a reused or nested snapshot against RideArmorStation.Window. The X2 $08:A4D0 wrapper adds channel and player cleanup after its own restore."
+  },
+  "X3 05:A216": {
+    "decision": "new",
+    "contract": "Overwrite two fixed eight-byte records even when event $20 must retry. Clear $1F73 and add 16 to $1F69 modulo 256. The byte count does not index the destination.",
+    "followUp": "Check actor $60 against the SigmaVirus shell and compare simultaneous production with actors $10 and $4F. Follow the consumer at $04:DA7E before assigning a visible effect."
+  },
+  "X3 05:B02B": {
+    "decision": "new",
+    "contract": "Vile's trail request depends on $09CB modulo four. A movement veto does not bypass the trail. A failed allocation does not schedule a retry.",
+    "followUp": "VileMkIIControl and the adapter lack this pass-gated request. Compare wind-up and movement with obstruction and a full effect pool."
+  },
+  "X3 07:CAAC": {
+    "decision": "new",
+    "contract": "Each qualifying mine rebound scans for three effects in selector order 4, 5, 6. Partial success survives. Two velocity draws per claim occur only on later initialization.",
+    "followUp": "Compare slot histories and the inherited one-shot limit with X3ShatterPiece. X2 Crash Roader chooses the opposite subtype high-bit branch."
+  },
+  "X3 07:CB3F": {
+    "decision": "new",
+    "contract": "Four draws precede the respective fragment claims for rows 7, 8, 9 and 9. Then submit command $23 and try a center effect. Carry reports the fourth fragment even if the center fails.",
+    "followUp": "Compare GansekiMineFragment.Destroyed and the base explosion under shared pool pressure. Trace the next item roll relative to the two deferred launch draws on each successful fragment."
+  }
+}

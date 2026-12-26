@@ -1,6 +1,6 @@
 # X1 — Bosspider route probes, bridge rows and turn decisions
 
-The X1 USA boss moves on one axis, advances its script, then samples a material 16 pixels above its new integer position. The sample trails horizontal motion by eight pixels. Fresh $14 and $16 select right and left from descent. Either fresh endpoint during traversal resumes descent. The previous material is replaced on every sample. The launch check follows this decision, so it can preserve a turn made on that update. A separate route generator seeded with 8 tests the row sign before decrementing. It makes nine random draws and nine effect allocation attempts in a completed loop, including one with row $FF. A successful final allocation reads Y=$0855 outside the eight ordinary row words. The ordinary enemy pass and prior Bosspider review establish A8/X8 for combat dispatch. Absolute ROM data reads assume the usual DBR $86. The two movement helpers preserve status, and the sample wrapper restores P before returning the low material byte.
+$82:E0EF at headerless file offset $0160EF. The X1 USA boss moves on one axis, advances its script, then samples a material 16 pixels above its new integer position. The sample trails horizontal motion by eight pixels. Fresh $14 and $16 select right and left from descent. Either fresh endpoint during traversal resumes descent. The previous material is replaced on every sample. The launch check follows this decision, so it can preserve a turn made on that update. A separate route generator seeded with 8 tests the row sign before decrementing. It makes nine random draws and nine effect allocation attempts in a completed loop, including one with row $FF. A successful final allocation reads Y=$0855 outside the eight ordinary row words. The ordinary enemy pass and prior Bosspider review establish A8/X8 for combat dispatch. Absolute ROM data reads assume the usual DBR $86. The two movement helpers preserve status, and the sample wrapper restores P before returning the low material byte. The stage $09 CPU replay from $82:DB76 reaches the ninth effect at t191, writes its four map words at t196 and changes them again at t373 on the unhit route. The tested room has six turns with all slots available and none with a full short pool.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -60,6 +60,18 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `80:F578` | `8B E2 82` | encoded | `82:E28B` | `80:F577` | Enter the route effect controller. |
 | `82:E2E5` | `11 80 84` | encoded | `84:8011` | `82:E2E4` | Request stage command zero at the stored anchor. |
 | `82:E31D` | `11 80 84` | encoded | `84:8011` | `82:E31C` | Request stage command one at the same anchor. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:D65C` | `03565C` | `82:DD10` | 4 | 2 | 2 | 8 | Right-to-left lane positions. The isolated $82:DCEA test uses native RNG with seeds zero through three. |
+| `86:D68C` | `03568C` | `82:E1CB` | 3 | 2 | 2 | 6 | All three horizontal centers are visited on the first nine-effect allocation. |
+| `86:D692` | `035692` | `82:E1D8` | 8 | 2 | 2 | 16 | The generator visits the eight normal words in descending order. |
+| `86:D890` | `035890` | `82:E1D8` | 1 | 2 | 2 | 2 | Operand `86:D692`, first byte index 510. Row $FF separately reaches $86:D890. No intervening bytes are counted. |
+| `86:D6A2` | `0356A2` | `82:DD17` | 3 | 2 | 2 | 6 | Magnitudes for the three HP bands. Only low-seven HP matters. |
 
 ## Annotated 65C816 instructions
 
@@ -293,7 +305,7 @@ Allocate each bridge independently.
 ; Source    M   X   Instruction       Interpretation
 82:DD97   8   8   LDA $3A
 82:DD99   8   8   STA $3C           ; Following bridge 2, record the selected binary candidate directly.
-82:DD9B   8   8   JSR $E1B2         ; Every path attempts one type $3C effect.
+82:DD9B   8   8   JSR $E1B2         ; Every path attempts one type $3C effect. Nine requests at t191, including the ninth even when the previous eight failed.
 82:DD9E   8   8   JMP $DD31         ; The unconditional loop does not stop on allocation failure.
 ```
 
@@ -481,7 +493,7 @@ Start leftward travel or leave traversal.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-82:E140   8   8   SEP #$20
+82:E140   8   8   SEP #$20          ; The t294 fixture records this turn before vertical proximity can arm the 32-count launch delay.
 82:E142   8   8   STA $3D           ; Cache $16.
 82:E144   8   8   LDA $02
 82:E146   8   8   CMP #$04
@@ -559,7 +571,7 @@ Allocate and position a route effect.
 82:E1D3  16  16   AND #$00FF        ; Zero-extend the row. An underflowed $FF becomes $00FF, then $01FE after ASL.
 82:E1D6  16  16   ASL A
 82:E1D7  16  16   TAY
-82:E1D8  16  16   LDA $D692,Y       ; The eight normal words occupy $86:D692-D6A1. Offset $01FE instead reads $86:D890, value $0855.
+82:E1D8  16  16   LDA $D692,Y       ; The eight normal words occupy $86:D692-D6A1. Offset $01FE instead reads $86:D890, value $0855. The stage $09 foreground has a valid page-zero grid entry at this Y.
 82:E1DB  16  16   STA $0008,X       ; Write the loaded Y without clamping.
 82:E1DE  16  16   TDC
 82:E1DF  16  16   STA $000C,X       ; TDC supplies the owner slot address.
@@ -629,7 +641,7 @@ Dispatch the bridge effect and check its owner afterward.
 82:E297   8  16   CMP #$06          ; Test the owner primary state, separate from its battle step.
 82:E299   8  16   BNE $82:E2A1      ; Only owner state 6 takes this forced cleanup.
 82:E29B   8  16   SEP #$10
-82:E29D   8   8   JSL $828398       ; Clear the effect slot.
+82:E29D   8   8   JSL $828398       ; Clear the effect slot. With a lethal pellet at t349, all nine children execute this exit on t390, without the reversal call.
 82:E2A1   8   8   SEP #$10          ; Restore eight-bit indexes after the owner check.
 82:E2A3   8   8   RTL
 ```
@@ -680,7 +692,7 @@ Request a stage update at the bridge anchor.
 82:E2DE  16   8   SEP #$20
 82:E2E0   8   8   LDA #$00
 82:E2E2   8   8   STA $0B           ; Store command index zero.
-82:E2E4   8   8   JSL $848011       ; Call the stage processor with A=0 and the two coordinate arguments.
+82:E2E4   8   8   JSL $848011       ; Call the stage processor with A=0 and the two coordinate arguments. Command zero runs nine times at t196, in ascending short-slot order.
 82:E2E8   8   8   JMP $E2EF         ; Skip ordinary visibility handling on this transition.
 ```
 
@@ -727,7 +739,7 @@ Send a second command at the saved coordinates.
 82:E316  16   8   SEP #$20
 82:E318   8   8   LDA #$01
 82:E31A   8   8   STA $0B           ; Store command index 1.
-82:E31C   8   8   JSL $848011       ; The same coordinate-based stage entry receives A=1.
+82:E31C   8   8   JSL $848011       ; The same coordinate-based stage entry receives A=1. Unhit t373 restores zero material classes. The ninth command does not restore two original zero IDs.
 82:E320   8   8   JSL $8280B4       ; Update visibility.
 82:E324   8   8   SEP #$10          ; The waiting branch also enters here with X16.
 82:E326   8   8   RTS
@@ -763,10 +775,19 @@ Release the route effect.
 - `XSharp.Tests/BosspiderTests.cs`
 - `XSharp.Tests/BosspiderParity.md`
 - `docs/parity/native-code/x1/x1-bosspider.md`
+- `tools/parity/test_x1_bosspider.py`
+- `docs/parity/native-code/x1/x1-shared-82dfc0.md`
+- `docs/parity/native-code/x1/x1-shared-82de86.md`
+- `docs/parity/native-code/x1/x1-service-848000.md`
+- `docs/parity/native-code/x1/x1-service-8082c8.md`
+- `docs/parity/native-layouts/x1.md`
+- `docs/parity/native-map-programs/README.md`
 
 ## Open questions
 
-- Static review of X1 USA. No live trace measured terrain edits, slot availability, the scheduling of the extra effect or its visible consequences. The $FF iteration follows from the signed loop test. It does not imply a ninth playable bridge.
-- Bosspider.OnWaiting generates eight planned bridges. The extra native random draw can change later random choices even if the last effect cannot allocate. The stage command processor and actual room map contents are separate from this review.
-- OnDescending and OnTraversing in XSharp test spawning before their geometric turn logic and snap to planned coordinates. The native turn helper uses sampled materials, preserves integer and fractional position, and runs before the launch check. A simultaneous turn and pause is a useful comparison case.
-- BosspiderRomTests checks eight ordinary rows and three speed words. EveryStartLaneAndHealthBandFollowsThePlannedConnections exercises planned geometry. Neither test establishes material transitions or original update order. Dynamic DBR and material data for each stage update were not captured.
+- Stage $09 event 116 at $85:A05F, camera (5632, 256), player (5712, 431), RNG seed $1234. t0 starts with the first admitted regular pass. The test runs the original foreground, scheduler from $80:D233, and all bridge effect handlers. It resets queues and supplies the clock, skips player movement, and holds the camera using $1F19. The map queue reader is run independently after each update.
+- Bosspider.OnWaiting generates eight planned bridges. Here nine draws and nine allocation attempts take the RNG from $366A to $E7EE, including the $FF iteration. The last effect center is (5760, 2133), its saved command anchor (5728, 2133). This selects scene (22, 8) in the 23 by 10 grid. Its real grid byte $7E:E916 selects page zero, used by 193 scene coordinates. This establishes shared storage. It does not imply collision with a playable ninth bridge.
+- OnDescending and OnTraversing test spawning before their geometric turn logic. In the native t294 control the descending body reaches (5832, 369) and first reads $16. A simultaneous player Y distance of 31 arms a pause with resume offset $06. A distance of 32 leaves the turn in effect without a pause. With the distance zero for t294 only, the first subsequent horizontal step reaches X=5828 on t327.
+- With nine effects, stage commands 0 and 1 each issue nine calls to $84:8011. Every call changes four map words. The ninth writes $7E:20AC..20B3. Command zero sets materials $14,$15,$15,$16 there. Command one clears the material classes but sets two nonzero map IDs over initially zero words. Both commands enqueue only 320 bytes and 16 DMA packets. Eight free slots give an identical command-zero queue and leave the ninth area untouched.
+- With sufficient capacity, turns at t294, 307, 311, 323, 331 and 344 lead to (5784, 433) on t348. With zero vacancies all nine draws still occur and the first bottom contact occurs on t320 at (5832, 434). Compare trajectories from matched starting states before assigning the displacement difference to the engine.
+- On a lethal pellet at t349 the owner never takes retreat step $0C. When the short sweep resumes at t390 all nine $3C effects are released without command one. All 36 changed words still contain the bridge markers at the end of this scan. Later map exchanges, rendering and live scheduler timing remain outside this test.

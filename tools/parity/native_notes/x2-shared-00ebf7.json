@@ -1,0 +1,218 @@
+{
+  "id": "x2-shared-00ebf7",
+  "title": "Unchanged cursor redraws assigned controls but the final row can simply wait",
+  "game": "X2",
+  "summary": "Entry `$00:EBF7` at file offset `$006BF7` in the unheadered image. With D=0, DBR=$06 and M8/X8, the unchanged branch at $00:EB0E selects one of eight row addresses. Rows zero through five enter the binding editor. Both an idle visit at $EB8D and a completed assignment at $EBF3 reach $EBF7, which redraws all six labels before one yield. Row six uses its existing option-specific handler. Row seven has a separate confirm predicate. Without confirmation it reaches $00:EC63 (file $006C63) and waits once without refreshing the six labels.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-00e56b.md",
+    "docs/parity/native-code/x2/x2-shared-0084f5.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/test_x2_bank00_high.py",
+    "tools/parity/test_x2_scene_services.py",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/PauseEquipmentMenu.cs",
+    "XSharp/Engine/Input/JoystickInputMapper.cs",
+    "XSharp.Tests/GamepadSettingsTests.cs",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_bank00_options.py"
+  ],
+  "gaps": [
+    "An idle visit to row zero and a conflict swap between the first two masks both publish 96 bytes and wait once. The idle final row publishes zero bytes. The exit test runs through the actual options setup and injects row seven on the last brightness wait. Each of the three tested confirmation masks causes ($F6,4), then ($F1,0), restores the original stack, D and saved C/V and reaches $8619.",
+    "The existing edit and command tests cover assignment choice and the row-six argument. The new regression connects those boundaries to the redraw and wait paths. In PauseSettings the host handles Start before individual row actions. Here the confirm predicate is specific to the exit row and the other actions have separate paths. No equivalence of navigation or storage is implied."
+  ],
+  "blocks": [
+    {
+      "at": "00EB54",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing unchanged-row dispatch reused to bind the redraw and idle targets.",
+      "notes": {
+        "00EB58": "Double row to obtain a byte offset.",
+        "00EB5A": "Read one of eight short pointers."
+      }
+    },
+    {
+      "at": "00EBF7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common assignment redraw.",
+      "notes": {
+        "00EBF7": "Append all six binding labels even after an idle visit.",
+        "00EBFA": "Wait after the six rows.",
+        "00EBFD": "Take a new cursor snapshot."
+      }
+    },
+    {
+      "at": "00EC48",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the preceding confirmation tests.",
+      "notes": {
+        "00EC4A": "Start or Y in the high byte.",
+        "00EC4C": "Either enters the existing confirmation sequence.",
+        "00EC50": "A in the low byte.",
+        "00EC52": "No confirmation goes to the simple wait."
+      }
+    },
+    {
+      "at": "00EC63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final row without confirmation.",
+      "notes": {
+        "00EC63": "Yield once without a binding redraw.",
+        "00EC66": "Return to the options loop."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7E",
+      "offset": "$FF80",
+      "size": 1,
+      "meaning": "Cursor row doubled to index the table.",
+      "refs": [
+        "00EB54",
+        "00EB58",
+        "00EB5A"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$AC",
+      "size": 2,
+      "meaning": "Rising input word. The exit test accepts mask $5080.",
+      "refs": [
+        "00EC48",
+        "00EC4A",
+        "00EC4E",
+        "00EC50"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "The assignment redraw appends six rows before the wait.",
+      "refs": [
+        "00EBF7",
+        "00EBFA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00EB5D",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 0."
+    },
+    {
+      "at": "00EB5F",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 1."
+    },
+    {
+      "at": "00EB61",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 2."
+    },
+    {
+      "at": "00EB63",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 3."
+    },
+    {
+      "at": "00EB65",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 4."
+    },
+    {
+      "at": "00EB67",
+      "width": 2,
+      "bank": "00",
+      "target": "00EB6D",
+      "use": "00EB5A",
+      "meaning": "Binding editor row 5."
+    },
+    {
+      "at": "00EB69",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC00",
+      "use": "00EB5A",
+      "meaning": "Option toggle."
+    },
+    {
+      "at": "00EB6B",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC48",
+      "use": "00EB5A",
+      "meaning": "Exit row."
+    },
+    {
+      "at": "00EBF8",
+      "width": 2,
+      "bank": "00",
+      "target": "00EC69",
+      "use": "00EBF7",
+      "meaning": "Append all six binding labels even after an idle visit."
+    },
+    {
+      "at": "00EBFB",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EBFA",
+      "meaning": "Wait after the six rows."
+    },
+    {
+      "at": "00EBFE",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EBFD",
+      "meaning": "Take a new cursor snapshot."
+    },
+    {
+      "at": "00EC64",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00EC63",
+      "meaning": "Yield once without a binding redraw."
+    },
+    {
+      "at": "00EC67",
+      "width": 2,
+      "bank": "00",
+      "target": "00EAB8",
+      "use": "00EC66",
+      "meaning": "Return to the options loop."
+    }
+  ]
+}

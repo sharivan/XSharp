@@ -1,0 +1,265 @@
+{
+  "id": "x3-shared-07de18",
+  "game": "X3",
+  "title": "Atareeter paired trails, pass gate and partial pool admission",
+  "summary": "$07:DE18 (headerless file offset $03DE18). The phase-four controller calls twice with Y=0 then 1, D on actor $22, DBR=$06 and byte registers. Both calls precede the eating gate. Each scans the forty small effects from the start. A single vacancy therefore admits the forward trail only. This caller saves P across the entire factory, so Z and C after RTS cannot indicate allocation. The shared $10 update, scan and selector timing are documented in the earlier Buffalo and Rolling Rock reviews.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-atareeter.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0086f5.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "docs/parity/native-code/x3/x3-shared-02e572.md",
+    "docs/enemies/native/review/X3-Atareeter.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Atareeter.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs",
+    "XSharp.Tests/X3AtareeterReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07DE18",
+      "m": 8,
+      "x": 8,
+      "count": 49,
+      "role": "One rising trail.",
+      "notes": {
+        "07DE18": "Save incoming P, including the caller’s Y-load flags.",
+        "07DE19": "Use a word index for the slot address.",
+        "07DE1B": "Return with Z set for a zero header word, X at that slot and B:A zero.",
+        "07DE1F": "Failure goes directly to PLP without an effect write.",
+        "07DE21": "Claim the header.",
+        "07DE26": "ID $10.",
+        "07DE2B": "Mode one immediately.",
+        "07DE30": "Substate $10 dispatches through $02:F35B.",
+        "07DE3B": "Fixed flags $24.",
+        "07DE40": "Timing group $17.",
+        "07DE45": "Force priority two, regardless of the prior slot user.",
+        "07DE4A": "Twice Y low in the word index. B is zero after a successful scan.",
+        "07DE4D": "Test the parent facing bit.",
+        "07DE53": "Add four bytes when facing right.",
+        "07DE5B": "Read a signed X word at $06:C198 + 2Y + facing adjustment.",
+        "07DE5E": "Replace integer X only.",
+        "07DE67": "Integer Y plus four. The old slot fractions remain.",
+        "07DE6D": "Upward speed $0040. $02:D78E subtracts it from Y.",
+        "07DE70": "No horizontal motion.",
+        "07DE75": "Use the new effect as D for timing initialization.",
+        "07DE7A": "Selector zero in group $17, initial hold six.",
+        "07DE7E": "Restore the parent D.",
+        "07DE7F": "Restore P even on failure, truncating wide X on that path."
+      }
+    },
+    {
+      "at": "07DE80",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Short return.",
+      "notes": {
+        "07DE80": "Success leaves A=$80, X=$45, Y=2. Failure leaves A=1, X=$18 and the original Y. D and DBR survive."
+      }
+    },
+    {
+      "at": "07DCFE",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Prior transition.",
+      "notes": {
+        "07DD00": "Arm phase four for the next dispatch."
+      }
+    },
+    {
+      "at": "07DD03",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Phase four in the prior Atareeter review.",
+      "notes": {
+        "07DD06": "Low three bits of the admitted-pass clock.",
+        "07DD08": "Only residue zero issues the two requests.",
+        "07DD0C": "Forward row, with Z set by LDY #$00.",
+        "07DD0F": "Supply the second index explicitly on either outcome.",
+        "07DD11": "Centered row, with Z clear by LDY #$01.",
+        "07DD16": "Disabled eating skips the center probe but cannot suppress either request.",
+        "07DD21": "Skip the patch test for code $3F as well as zero.",
+        "07DD26": "Edge probing continues independently."
+      }
+    },
+    {
+      "at": "02F35B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Later $10 effect update.",
+      "notes": {
+        "02F35D": "Check the preceding marker before movement."
+      }
+    },
+    {
+      "at": "02F363",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active update.",
+      "notes": {
+        "02F367": "Subtract $40 from fractional Y on each integration. Neither acceleration byte participates.",
+        "02F36B": "Check range and queue after that movement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "Global admitted-pass counter. A zero residue modulo eight admits the pair.",
+      "refs": [
+        "07DD03",
+        "07DD06"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six selects the right-facing pair.",
+      "refs": [
+        "07DE4B",
+        "07DE4D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Eating gate sampled after both attempts.",
+      "refs": [
+        "07DD14"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C198",
+      "size": 8,
+      "meaning": "Signed X words −10, 0, +10, 0. Input Y is zero or one here.",
+      "refs": [
+        "07DE49",
+        "07DE53",
+        "07DE5B"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Active one, mode one, substate $10 and step zero.",
+      "refs": [
+        "07DE21",
+        "07DE2B",
+        "07DE30",
+        "07DE33"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X plus the selected word, without changing +$04.",
+      "refs": [
+        "07DE5E"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y plus four, without changing +$07.",
+      "refs": [
+        "07DE67"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Fixed flags $24 then priority two.",
+      "refs": [
+        "07DE3B",
+        "07DE45"
+      ]
+    },
+    {
+      "base": "Effect at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal speed zero and upward speed 64/256 pixel per visit.",
+      "refs": [
+        "07DE6D",
+        "07DE70"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07DD0D",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE18",
+      "use": "07DD0C",
+      "meaning": "First request."
+    },
+    {
+      "at": "07DD12",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE18",
+      "use": "07DD11",
+      "meaning": "Second request."
+    },
+    {
+      "at": "07DE1C",
+      "width": 3,
+      "target": "02D859",
+      "use": "07DE1B",
+      "meaning": "Small-slot scan."
+    },
+    {
+      "at": "07DE7B",
+      "width": 3,
+      "target": "04B967",
+      "use": "07DE7A",
+      "meaning": "Timing initialization."
+    },
+    {
+      "at": "02F360",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F35F",
+      "meaning": "Marker retirement."
+    },
+    {
+      "at": "02F364",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F363",
+      "meaning": "Timing step."
+    },
+    {
+      "at": "02F368",
+      "width": 3,
+      "target": "02D78E",
+      "use": "02F367",
+      "meaning": "Motion."
+    },
+    {
+      "at": "02F36C",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F36B",
+      "meaning": "Submission."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise passes 7, 8 and zero with +$35 clear, both directions and zero, one or two nonadjacent vacancies. Seed stale fractions. Confirm the first admitted piece uses the forward offset and moves upward 64 subpixels on its first integration. Compare P after success and failure with the same input.",
+    "AtareeterCombatChewsAfterTheTrailAndBeforeAColumnNineHit checks the ordinary offsets and exhaustion. Atareeter uses Engine.FrameCounter while the native phase samples the scheduler byte. X3MovementTrail.Emit inherits the managed layer. Measure alignment after interrupted passes and compare that layer with native priority two."
+  ]
+}

@@ -1,0 +1,1197 @@
+{
+  "id": "x3-shared-05a9cb",
+  "game": "X3",
+  "title": "Bit and Byte from weapon overlap through dialogue, destruction or retreat",
+  "summary": "$05:A9CB (headerless file offset $02A9CB). The global clock controls the retreat and reuses the step byte as a final countdown. test_x3_officer_defeat continues the actor reviews with execution on stage one, including two real floor contacts and an airborne Bit case. Both officers test weapons before player contact. The attack, image and defeat order differ. Both outcome paths release the room without incrementing $1F36. t=0 means the lethal weapon overlap. Entry uses the primary body D=$0D18, DBR=$06 and M8/X8 in binary mode. Timer units below are admitted CPU visits. The fixture controls the clock phase, window and task admissions, pending player requests, weapon box and HP.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-46.md",
+    "docs/parity/native-code/x3/x3-actor-47.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-shared-00e66f.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-shared-3fe34a.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2d3.md",
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "XSharp.Bosses.X3/Controllers/BitControl.cs",
+    "XSharp.Bosses.X3/Controllers/ByteControl.cs",
+    "XSharp.Bosses.X3/BitOfficer.cs",
+    "XSharp.Bosses.X3/ByteOfficer.cs",
+    "XSharp.Bosses.X3/PoliceOfficer.cs",
+    "XSharp/Engine/Games/X3PoliceEncounter.cs",
+    "tools/parity/test_x3_banks3c_3f.py"
+  ],
+  "blocks": [
+    {
+      "at": "079089",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Bit initial floor contact.",
+      "notes": {
+        "079093": "Landing visit 64 from the supplied resource release.",
+        "079099": "A=6 here ticks the current script at $04:B94A. The outer return ticks it again."
+      }
+    },
+    {
+      "at": "0790AD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bit after the landing marker.",
+      "notes": {
+        "0790AF": "Zero is checked before decrementing. At visit 95 the timer reaches zero."
+      }
+    },
+    {
+      "at": "0790B4",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Bit repeat route.",
+      "notes": {
+        "0790B7": "The fixture sets repeat bit two. The 120 countdown starts on visit 96."
+      }
+    },
+    {
+      "at": "3CC594",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Byte initial floor contact.",
+      "notes": {
+        "3CC594": "Visit 57 selects script zero. The outer return ticks it once."
+      }
+    },
+    {
+      "at": "3CC5B8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Byte landing delay.",
+      "notes": {
+        "3CC5B8": "Test before decrement."
+      }
+    },
+    {
+      "at": "3CC5BF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Byte after the landing marker.",
+      "notes": {
+        "3CC5BF": "Repeat bit three selects the long wait on visit 89, again one visit after the decrement to zero."
+      }
+    },
+    {
+      "at": "0791C0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Bit first throw entry.",
+      "notes": {
+        "0791C0": "Install script two before submitting the pointer on the first combat visit."
+      }
+    },
+    {
+      "at": "3CC6ED",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Byte first throw entry.",
+      "notes": {
+        "3CC6ED": "Install $0E. Lethal damage can overwrite the image later in this same visit."
+      }
+    },
+    {
+      "at": "079123",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Bit submission then contact tests.",
+      "notes": {
+        "079123": "Append the body to $0800. The later queue reader follows this same pointer.",
+        "07912B": "N=1 on destruction or retreat. A positive hit skips player contact too.",
+        "079133": "Without a shot the supplied overlap costs one player HP."
+      }
+    },
+    {
+      "at": "07914D",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Bit after the lethal scan.",
+      "notes": {
+        "07914D": "The selected damage column was published by $04:CF03.",
+        "07915C": "Zero both velocities. Airborne latch and acceleration remain intact.",
+        "079168": "Issue the player hold.",
+        "079183": "Only tick here. The supplied grounded hit ends with timer seven and marker zero."
+      }
+    },
+    {
+      "at": "3CC643",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Byte contact checks before submission.",
+      "notes": {
+        "3CC647": "Any nonzero result bypasses the contact-latch refresh below.",
+        "3CC64F": "In the no-shot control this ultimately replaces the supplied $7A with one."
+      }
+    },
+    {
+      "at": "3CC66F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Byte after lethal damage.",
+      "notes": {
+        "3CC66F": "Classify the column and clear both progress bytes.",
+        "3CC688": "Install script zero after the hit.",
+        "3CC69F": "Only now enqueue. After the tick and transfer request the first image still has index zero."
+      }
+    },
+    {
+      "at": "04CB95",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Weapon ID $12 exception, X=$10D8.",
+      "notes": {
+        "04CB95": "When +$2F is nonzero this shot is skipped before overlap. The same supplied box can destroy a grounded Bit."
+      }
+    },
+    {
+      "at": "04CF00",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Ordinary damage lookup.",
+      "notes": {
+        "04CF03": "Publish the low byte of the chosen weapon column.",
+        "04CF0E": "Y already incorporates the receiver displacement. The tests supply rows $1A and $1B from the actual officer setup."
+      }
+    },
+    {
+      "at": "02E13F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Facing test on integer X.",
+      "notes": {
+        "02E13F": "BPL applies to the word subtraction. Equal X takes the set-bit side."
+      }
+    },
+    {
+      "at": "02E152",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Facing right.",
+      "notes": {
+        "02E152": "Set bit six then restore the caller flags."
+      }
+    },
+    {
+      "at": "0792D0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Bit airborne landing.",
+      "notes": {
+        "0792D0": "Integrate the retained acceleration before the floor test.",
+        "0792E2": "On the supplied jump this clears the latch on t=21.",
+        "0792E6": "Unlike initial landing this really installs selector six."
+      }
+    },
+    {
+      "at": "0792FF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bit retreat selection.",
+      "notes": {
+        "0792FF": "Nonzero +$3D selects the second table."
+      }
+    },
+    {
+      "at": "079308",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bit destruction selection.",
+      "notes": {
+        "079308": "Use the first six words."
+      }
+    },
+    {
+      "at": "079325",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Airborne defeat.",
+      "notes": {
+        "079325": "Even on the landing visit this tail submits and ticks. The grounded entry waits one more visit."
+      }
+    },
+    {
+      "at": "079334",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Bit grounded setup and first decrement.",
+      "notes": {
+        "079336": "Select neutral script zero.",
+        "07933A": "Drop the HUD address. In the airborne control this is t=22.",
+        "07935F": "The first decrement is shared by both outcomes. The grounded control ends t=1 with 29.",
+        "07936C": "On destruction request message $3A, on t=30 or t=51 in the tested jump."
+      }
+    },
+    {
+      "at": "079372",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Bit retreat delay.",
+      "notes": {
+        "079372": "On subsequent retreat visits finish the countdown here and request $39 at zero."
+      }
+    },
+    {
+      "at": "079385",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Bit on window close.",
+      "notes": {
+        "079385": "Clear sign permits selector six without committing the result on this visit."
+      }
+    },
+    {
+      "at": "079390",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Bit destruction commit.",
+      "notes": {
+        "079390": "Set both low bits. With the supplied held input this occurs on t=317 from ground."
+      }
+    },
+    {
+      "at": "0793A8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bit initial worker gate.",
+      "notes": {
+        "0793A8": "The message countdown is already zero."
+      }
+    },
+    {
+      "at": "0793B0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Bit service.",
+      "notes": {
+        "0793B0": "Marker one only hides the submitted body. Wait for a negative marker."
+      }
+    },
+    {
+      "at": "0793B9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Bit terminal worker result.",
+      "notes": {
+        "0793B9": "Set 30 for the destruction path."
+      }
+    },
+    {
+      "at": "0793C2",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Bit release for both paths.",
+      "notes": {
+        "0793C2": "Decrement before testing. On retreat this starts at the last step value.",
+        "0793CE": "Restore the room palette request with wide X,Y.",
+        "0793E6": "Release player control after restoring the room flags."
+      }
+    },
+    {
+      "at": "0793F0",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Bit retreat commit.",
+      "notes": {
+        "0793F0": "Set the resolved bit only. The common setup starts immediately."
+      }
+    },
+    {
+      "at": "0793F9",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Bit retreat update.",
+      "notes": {
+        "0793F9": "Tail-call the shared movement service."
+      }
+    },
+    {
+      "at": "3CC86E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Byte retreat selection.",
+      "notes": {
+        "3CC86E": "Use the second table when +$3D is nonzero."
+      }
+    },
+    {
+      "at": "3CC877",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Byte destruction selection.",
+      "notes": {
+        "3CC877": "Use the first table."
+      }
+    },
+    {
+      "at": "3CC894",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Byte grounded setup.",
+      "notes": {
+        "3CC89C": "Release the HUD address on t=1.",
+        "3CC8A7": "Equal integer X selects right before mirroring the complement to the player.",
+        "3CC8BB": "Branch out before the first decrement. The timer remains 30."
+      }
+    },
+    {
+      "at": "3CC8BD",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Byte destruction message.",
+      "notes": {
+        "3CC8BD": "Request $37 at t=31."
+      }
+    },
+    {
+      "at": "3CC8D3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Byte retreat message.",
+      "notes": {
+        "3CC8D3": "Request $36 at t=31."
+      }
+    },
+    {
+      "at": "3CC8EB",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Byte on close.",
+      "notes": {
+        "3CC8EB": "Require a clear sign then defer the commit to the next visit."
+      }
+    },
+    {
+      "at": "3CC8F6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Byte while waiting.",
+      "notes": {
+        "3CC8F6": "Poll the text task, resubmit, tick and request any new transfer."
+      }
+    },
+    {
+      "at": "3CC913",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Byte destruction commit.",
+      "notes": {
+        "3CC913": "Set bits two and three, select eight and copy it into +$0B."
+      }
+    },
+    {
+      "at": "3CC92B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Byte initial worker gate.",
+      "notes": {
+        "3CC92B": "An already-zero delay dispatches the shared worker."
+      }
+    },
+    {
+      "at": "3CC933",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Byte service.",
+      "notes": {
+        "3CC933": "Like Bit, require a negative result and then select ten with a 30-count delay."
+      }
+    },
+    {
+      "at": "3CC944",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Byte release for both paths.",
+      "notes": {
+        "3CC944": "Again reuse the retreat step byte when the worker was bypassed.",
+        "3CC950": "A separate palette request occurs on release, after the shared palette task on destruction.",
+        "3CC960": "Release player control before restoring both room flags."
+      }
+    },
+    {
+      "at": "3CC972",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Byte retreat commit.",
+      "notes": {
+        "3CC972": "Set bit two only and enter common setup."
+      }
+    },
+    {
+      "at": "3CC97B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Byte retreat update.",
+      "notes": {
+        "3CC97B": "Use the same clock and bound as Bit."
+      }
+    },
+    {
+      "at": "05A9B2",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Retreat index zero.",
+      "notes": {
+        "05A9B7": "Store amplitude one as a word.",
+        "05A9BB": "Remember current integer Y. This need not be a predefined floor.",
+        "05A9C1": "Step one as a byte. This visit does not move."
+      }
+    },
+    {
+      "at": "05A9CB",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Update from index one, odd clock.",
+      "notes": {
+        "05A9D2": "Double the step when $09CC mod 8 is zero. The shift wraps as a byte.",
+        "05A9D4": "C receives the original bit zero. REP changes M only.",
+        "05A9DF": "On odd visits grow the amplitude and move below the reference. There is no exit test here."
+      }
+    },
+    {
+      "at": "05A9EA",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Even clock, upper position and shared submission.",
+      "notes": {
+        "05A9ED": "Subtract the existing amplitude without growing it.",
+        "05A9F5": "Compare (Y+48) mod 65536 against camera top, unsigned.",
+        "05A9F8": "Equality stays. The supplied stage-one positions first cross with step 32.",
+        "05A9FE": "Select ten. The next visit decrements the unchanged step as the exit delay."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Officer D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Upper and lower positions alternate from the saved word.",
+      "refs": [
+        "05A9B9",
+        "05A9E6",
+        "05A9EF"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation bit six. Equal integer X sets the bit.",
+      "refs": [
+        "02E14E",
+        "02E154",
+        "079349",
+        "3CC8AB"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity cleared by the lethal Bit hit. A retreat replaces this with the position anchor.",
+      "refs": [
+        "079160",
+        "079162",
+        "05A9BB",
+        "05A9E4",
+        "05A9EA"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne latch in Bit. Excludes weapon column $12 and delays the grounded timer until the visit after floor contact.",
+      "refs": [
+        "04CB9C",
+        "079325",
+        "0792E2"
+      ]
+    },
+    {
+      "base": "Byte body D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Contact latch. Its previous value survives the nonzero weapon return.",
+      "refs": [
+        "3CC64F",
+        "3CC657",
+        "3CC649"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wait, then retreat step or destruction delay. Selector ten decrements this same byte on both paths.",
+      "refs": [
+        "079357",
+        "3CC896",
+        "05A9C1",
+        "05A9D2",
+        "0793BF",
+        "3CC941",
+        "0793C2",
+        "3CC944"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Byte displacement into the appropriate six-word table.",
+      "refs": [
+        "079303",
+        "079308",
+        "3CC872",
+        "3CC877",
+        "05A9C5",
+        "05A9FE"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Retreat amplitude. Incremented only with the odd global clock.",
+      "refs": [
+        "05A9B7",
+        "05A9DF",
+        "05A9E1",
+        "05A9ED"
+      ]
+    },
+    {
+      "base": "Officer D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Column classifier result. Zero selects destruction and one selects retreat.",
+      "refs": [
+        "07914D",
+        "3CC66F",
+        "0792FF",
+        "3CC86E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global gameplay clock. The fixture uses $09CC=t from the hit, then explores all eight phases at the retreat entry.",
+      "refs": [
+        "05A9CB",
+        "05A9CE",
+        "05A9D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "HUD owner. At the airborne landing it is still $0D18.",
+      "refs": [
+        "07933A",
+        "07933D",
+        "3CC89C",
+        "3CC89F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Column published after an eligible shot overlaps. Classifiers are also tested independently for every byte.",
+      "refs": [
+        "04CF03",
+        "07914D",
+        "3CC66F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Dialogue busy sign. It can remain set even with no available effect slot.",
+      "refs": [
+        "079385",
+        "3CC8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Bit ORs $03 or $01. Byte ORs $0C or $04. The tested values begin at zero.",
+      "refs": [
+        "07939B",
+        "0793F2",
+        "3CC91E",
+        "3CC974"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07930D",
+      "width": 2,
+      "bank": "07",
+      "target": "079325",
+      "use": "07930A",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07930F",
+      "width": 2,
+      "bank": "07",
+      "target": "07935F",
+      "use": "07930A",
+      "meaning": "Request message."
+    },
+    {
+      "at": "079311",
+      "width": 2,
+      "bank": "07",
+      "target": "079385",
+      "use": "07930A",
+      "meaning": "Observe close."
+    },
+    {
+      "at": "079313",
+      "width": 2,
+      "bank": "07",
+      "target": "079390",
+      "use": "07930A",
+      "meaning": "Commit outcome."
+    },
+    {
+      "at": "079315",
+      "width": 2,
+      "bank": "07",
+      "target": "0793A8",
+      "use": "07930A",
+      "meaning": "Execute outcome."
+    },
+    {
+      "at": "079317",
+      "width": 2,
+      "bank": "07",
+      "target": "0793C2",
+      "use": "07930A",
+      "meaning": "Delay and release."
+    },
+    {
+      "at": "079319",
+      "width": 2,
+      "bank": "07",
+      "target": "079325",
+      "use": "079305",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07931B",
+      "width": 2,
+      "bank": "07",
+      "target": "079372",
+      "use": "079305",
+      "meaning": "Request message."
+    },
+    {
+      "at": "07931D",
+      "width": 2,
+      "bank": "07",
+      "target": "079385",
+      "use": "079305",
+      "meaning": "Observe close."
+    },
+    {
+      "at": "07931F",
+      "width": 2,
+      "bank": "07",
+      "target": "0793F0",
+      "use": "079305",
+      "meaning": "Commit outcome."
+    },
+    {
+      "at": "079321",
+      "width": 2,
+      "bank": "07",
+      "target": "0793F9",
+      "use": "079305",
+      "meaning": "Execute outcome."
+    },
+    {
+      "at": "079323",
+      "width": 2,
+      "bank": "07",
+      "target": "0793C2",
+      "use": "079305",
+      "meaning": "Delay and release."
+    },
+    {
+      "at": "3CC87C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC894",
+      "use": "3CC879",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "3CC87E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8BD",
+      "use": "3CC879",
+      "meaning": "Request message."
+    },
+    {
+      "at": "3CC880",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8EB",
+      "use": "3CC879",
+      "meaning": "Observe close."
+    },
+    {
+      "at": "3CC882",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC913",
+      "use": "3CC879",
+      "meaning": "Commit outcome."
+    },
+    {
+      "at": "3CC884",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC92B",
+      "use": "3CC879",
+      "meaning": "Execute outcome."
+    },
+    {
+      "at": "3CC886",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC944",
+      "use": "3CC879",
+      "meaning": "Delay and release."
+    },
+    {
+      "at": "3CC888",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC894",
+      "use": "3CC874",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "3CC88A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8D3",
+      "use": "3CC874",
+      "meaning": "Request message."
+    },
+    {
+      "at": "3CC88C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC8EB",
+      "use": "3CC874",
+      "meaning": "Observe close."
+    },
+    {
+      "at": "3CC88E",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC972",
+      "use": "3CC874",
+      "meaning": "Commit outcome."
+    },
+    {
+      "at": "3CC890",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC97B",
+      "use": "3CC874",
+      "meaning": "Execute outcome."
+    },
+    {
+      "at": "3CC892",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC944",
+      "use": "3CC874",
+      "meaning": "Delay and release."
+    },
+    {
+      "at": "07908A",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "079089",
+      "meaning": "Admission floor check."
+    },
+    {
+      "at": "07909A",
+      "width": 3,
+      "target": "04B94A",
+      "use": "079099",
+      "meaning": "Extra script tick."
+    },
+    {
+      "at": "3CC595",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "3CC594",
+      "meaning": "Admission floor check."
+    },
+    {
+      "at": "3CC5A5",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CC5A4",
+      "meaning": "Initialize the neutral script."
+    },
+    {
+      "at": "0791CF",
+      "width": 3,
+      "target": "04B967",
+      "use": "0791CE",
+      "meaning": "Initial Bit throw."
+    },
+    {
+      "at": "3CC6F6",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CC6F5",
+      "meaning": "Initial Byte throw."
+    },
+    {
+      "at": "079124",
+      "width": 3,
+      "target": "02D636",
+      "use": "079123",
+      "meaning": "Submit Bit before the weapon."
+    },
+    {
+      "at": "079128",
+      "width": 3,
+      "target": "04CB74",
+      "use": "079127",
+      "meaning": "Scan weapons."
+    },
+    {
+      "at": "079134",
+      "width": 3,
+      "target": "04CB31",
+      "use": "079133",
+      "meaning": "Player contact only after a miss."
+    },
+    {
+      "at": "07914E",
+      "width": 2,
+      "bank": "07",
+      "target": "079187",
+      "use": "07914D",
+      "meaning": "Classify the column."
+    },
+    {
+      "at": "079169",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "079168",
+      "meaning": "Hold player control."
+    },
+    {
+      "at": "079184",
+      "width": 3,
+      "target": "04B94A",
+      "use": "079183",
+      "meaning": "Tick on lethal and ordinary returns."
+    },
+    {
+      "at": "3CC644",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3CC643",
+      "meaning": "Scan weapons."
+    },
+    {
+      "at": "3CC652",
+      "width": 3,
+      "target": "04CB31",
+      "use": "3CC651",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "3CC670",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CC6AB",
+      "use": "3CC66F",
+      "meaning": "Classify the column."
+    },
+    {
+      "at": "3CC689",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CC688",
+      "meaning": "Select zero."
+    },
+    {
+      "at": "3CC6A0",
+      "width": 3,
+      "target": "02D636",
+      "use": "3CC69F",
+      "meaning": "Post the Byte pointer."
+    },
+    {
+      "at": "0792D1",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "0792D0",
+      "meaning": "Falling acceleration."
+    },
+    {
+      "at": "0792D5",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0792D4",
+      "meaning": "Combat floor check."
+    },
+    {
+      "at": "0792E7",
+      "width": 3,
+      "target": "04B967",
+      "use": "0792E6",
+      "meaning": "Initialize six."
+    },
+    {
+      "at": "07932A",
+      "width": 2,
+      "bank": "07",
+      "target": "0792D0",
+      "use": "079329",
+      "meaning": "Use the combat fall."
+    },
+    {
+      "at": "079337",
+      "width": 3,
+      "target": "04B967",
+      "use": "079336",
+      "meaning": "Grounded neutral script."
+    },
+    {
+      "at": "079346",
+      "width": 3,
+      "target": "02E13F",
+      "use": "079345",
+      "meaning": "Set orientation."
+    },
+    {
+      "at": "07936D",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "07936C",
+      "meaning": "Destruction message."
+    },
+    {
+      "at": "079380",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "07937F",
+      "meaning": "Retreat message."
+    },
+    {
+      "at": "0793B1",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "0793B0",
+      "meaning": "Destruction service."
+    },
+    {
+      "at": "0793CF",
+      "width": 3,
+      "target": "01804A",
+      "use": "0793CE",
+      "meaning": "Room palette request."
+    },
+    {
+      "at": "0793E7",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "0793E6",
+      "meaning": "Return player control."
+    },
+    {
+      "at": "0793ED",
+      "width": 3,
+      "target": "02D928",
+      "use": "0793EC",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "0793F6",
+      "width": 3,
+      "target": "05A9B2",
+      "use": "0793F5",
+      "meaning": "Initialize retreat."
+    },
+    {
+      "at": "0793FA",
+      "width": 3,
+      "target": "05A9CB",
+      "use": "0793F9",
+      "meaning": "Advance retreat."
+    },
+    {
+      "at": "3CC8A8",
+      "width": 3,
+      "target": "02E13F",
+      "use": "3CC8A7",
+      "meaning": "Set orientation."
+    },
+    {
+      "at": "3CC8CE",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "3CC8CD",
+      "meaning": "Destruction message."
+    },
+    {
+      "at": "3CC8E6",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "3CC8E5",
+      "meaning": "Retreat message."
+    },
+    {
+      "at": "3CC904",
+      "width": 3,
+      "target": "02E24B",
+      "use": "3CC903",
+      "meaning": "Observe text status."
+    },
+    {
+      "at": "3CC934",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "3CC933",
+      "meaning": "Destruction service."
+    },
+    {
+      "at": "3CC951",
+      "width": 3,
+      "target": "01804A",
+      "use": "3CC950",
+      "meaning": "Room palette request."
+    },
+    {
+      "at": "3CC961",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3CC960",
+      "meaning": "Return player control."
+    },
+    {
+      "at": "3CC96F",
+      "width": 3,
+      "target": "02D928",
+      "use": "3CC96E",
+      "meaning": "Release the record."
+    },
+    {
+      "at": "3CC978",
+      "width": 3,
+      "target": "05A9B2",
+      "use": "3CC977",
+      "meaning": "Initialize retreat."
+    },
+    {
+      "at": "3CC97C",
+      "width": 3,
+      "target": "05A9CB",
+      "use": "3CC97B",
+      "meaning": "Advance retreat."
+    },
+    {
+      "at": "05A9C8",
+      "width": 3,
+      "target": "02D636",
+      "use": "05A9C7",
+      "meaning": "Submit the anchor position."
+    },
+    {
+      "at": "05AA03",
+      "width": 3,
+      "target": "02D636",
+      "use": "05AA02",
+      "meaning": "Submit after the movement."
+    }
+  ],
+  "gaps": [
+    "Regression. Stage 01 records 90 and 89 at (6048,1440) supply Bit and Byte. Use camera (5888,1280), player (64,159) relative, four or seven populated inventory words excluding the current stage and $1FB2=$05 or $09 for repeat presentation and command suppression. After the real admission check the probe supplies resource phase four with its job finished. The original terrain puts Bit at (208,151) on visit 64 and Byte at (192,135) on 57. Bit decrements the original script twice on landing. The first visits to combat follow updates 280 and 273 respectively. Supply one HP, a slot-$10D8 weapon column with a common pellet rectangle and no pending player action. t=0 is the resulting overlap. This does not trace each weapon in flight.",
+    "Contact. Bit queues group $8A before the hit. On the supplied first throw the final image index is zero, marker zero and timer seven, packed pointer $11:B6E8. Byte selects zero after the hit, then queues group $AD with index zero, marker $80, timer $FE and packed pointer $12:9EA7. Both officers at equal coordinates with the player take the right orientation bit at the defeat turn. In the simultaneous overlap control, lethal and surviving pellet hits leave player HP 16 untouched. The no-shot control produces $8F and request $8E. Byte preserves a seeded contact latch on both weapon hits.",
+    "Destruction. All 256 classifier inputs were run. Bit takes columns $09,$0D,$0F,$12,$16,$1B,$21 and Byte takes $0B,$0E,$14,$17,$1C. Every listed column also passes the grounded one-HP overlap. The full timelines use $0D and $0B. Bit requests $3A at 30. The text task runs 145 grants from 121 through 265 and the window sign clears on 315. Commit at 317, palette post P=379, first moving request 380, last 624. Byte requests $37 at 31, task 192 grants at 122..313, sign clear 363, commit 365, P=427, moving 428..672. Each has 43 periodic requests from P+1 through P+487.",
+    "Airborne Bit. Advance 56 ordinary combat visits through the first throw and jump without stepping the projectile pool. The supplied column $12 is now ignored, preserving both one HP and a seeded $1F2F. At the identical origin $0D hits. Bit ends t=0 with image one, marker zero and timer six, packed pointer $11:B715. Floor contact t=21, grounded setup t=22, request t=51, task 142..286, P=400. Moving requests start at 404 because the clock is reset to zero at contact.",
+    "End of destruction. Last body submission P+488. Hide P+489. Task restoration follows the actor on P+520, observed P+521. Marker $FF at P+581 starts a separate delay of 30. At P+611 the room issues the separate X=$00A0, Y=$001C palette request and releases. This is 990 for grounded Bit, 1038 for Byte and 1011 for airborne Bit. All three leave $1F36=0 and request $80 for the held player. These visits concern actor requests and WRAM. A subsequent display refresh can occur later.",
+    "Retreat. Column zero skips the shared palette, moving and periodic workers. Bit requests $39, text runs 180 grants through 300, the sign clears 350, and result one starts the retreat at 352. The upper test selects ten at 398 and release occurs at 430. Byte requests $36, text runs 158 grants through 279, sign clears 329, result four at 331, upper transition 372, release 404. Both request $80. A full effect pool still consumes the attempt. A preexisting negative window sign keeps selector four until it clears. The following visit commits regardless of whether a slot was freed.",
+    "Clock controls. In officer_retreats let phase be the low three bits of $09CC at $05:A9B2. From index zero there, selector ten starts at 46 minus phase for Bit and 44 minus phase for Byte. The step is 32 in every case. Release follows exactly 32 visits later. Final relative Y is -70,-69,-69,-68,-68,-67,-67,-66 for Bit and -54,-53,-53,-52,-52,-51,-51,-50 for Byte. Separate tests include Y+48 equality, unsigned wrap and step $80 doubling to zero.",
+    "Limits. One grant per text admission using the real scheduler with held mapped $80. Ordinary player dispatch on pending requests only. The small-slot sweep runs the window. Subsequent effect attempts need not find vacancies. Palette timing replays the complete task status series measured by test_x3_banks3c_3f.py. Room admission, queue capacity and controller input histories in ordinary play remain unverified.",
+    "XSharp. X3PoliceEncounter.ResultFor lists the same destructive columns. BitOfficer and ByteOfficer call Hurt before CheckFirstX3Weapon. Compare simultaneous overlap and tie facing against the controls above. BitControl and ByteControl use a local retreat timer and exit immediately at their respective thresholds of -48 and -64. The CPU uses the global counter, the same unsigned comparison for both bodies and a further countdown. Match the origin first. PoliceOfficer.Enter scans from 176, while the native owner positions here correspond to controller floor argument 175. RecordResult and generic boss explosion timing also require comparison independently from the dialogue."
+  ]
+}

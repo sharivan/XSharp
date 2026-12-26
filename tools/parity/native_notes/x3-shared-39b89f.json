@@ -1,0 +1,1007 @@
+{
+  "id": "x3-shared-39b89f",
+  "game": "X3",
+  "title": "The stage 04 water window, shared BG3 loads and the 255-step door drain",
+  "summary": "$39:B89F (headerless file offset $1CB89F). The main water rectangle uses high-priority Mode 1 BG3 clipped by window 1. It can average with a real sub-screen object, including the HP meter. The CPU publishes the same two resource selections in stages $04, $0A and $0B. Stage $04 also has an earlier, independent foreground/OBJ band without BG3. A controlled crossing of door #98 with #49 still active starts the release counter on the very visit the panel retires, 93 visits after horizontal scroll ends. The window retreats for 223 visits, has no interior for the next 31 and releases on visit 255. The physical test at $02:DF16 continues to report wet for the same Y until release. The scene, channel, point and control probes in test_x3_water_math extend the static x3-event-07 review. Only the CPU and bus writes are executed. Window clipping, line coordinates and RGB5 results are conditional projections. Main event entries use D=$1D18, DBR=$06, M8/X8 and binary arithmetic. The worker and copied consumers use D=0. The caller normalizes widths after each event.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-03.md",
+    "docs/parity/native-code/x3/x3-event-0e.md",
+    "docs/parity/native-code/x3/x3-event-dispatch.md",
+    "docs/parity/native-code/x3/x3-map-animation.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-actor-hotareeca.md",
+    "docs/parity/native-code/x3/x3-shared-00b67a.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-039005.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-service-7e219d.md",
+    "docs/parity/native-placements/x3.md",
+    "docs/parity/native-hdma-tables/README.md",
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp/Engine/X3Water.cs",
+    "XSharp/Engine/SceneryOverlay.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DB63",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Regular type-two dispatch.",
+      "notes": {
+        "00DB69": "The five placed window events all have selector $08. Selector $07 has the same veneer and no placements."
+      }
+    },
+    {
+      "at": "00DB84",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "While the door holds $1F2A, the restricted pass skips the live water slot.",
+      "notes": {
+        "00DB88": "Active status $41 has bit 6 set but is positive."
+      }
+    },
+    {
+      "at": "00F738",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared veneer.",
+      "notes": {
+        "00F738": "Call in the slot context. The slot address is independent of the chosen descriptor displacement."
+      }
+    },
+    {
+      "at": "39B6C4",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Choose the marker family.",
+      "notes": {
+        "39B6C6": "The earlier #6 in stage $04 has parameter $80, selecting the alternate family."
+      }
+    },
+    {
+      "at": "39B9DF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "The $80 band is independent of the BG3 window.",
+      "notes": {
+        "39B9DF": "Use integer player X.",
+        "39B9E6": "TM=$13. BG1, BG2 and OBJ.",
+        "39B9EB": "TS=$10. Only OBJ on sub.",
+        "39B9F5": "CGADSUB=$4B selects half addition for BG1, BG2 and the disabled BG4. Main OBJ does not request addition."
+      }
+    },
+    {
+      "at": "39BA03",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Leaving the band.",
+      "notes": {
+        "39BA0E": "Clear both color controls and TS, then clear the source marker."
+      }
+    },
+    {
+      "at": "39BA6D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Band membership.",
+      "notes": {
+        "39BA72": "Lower edge 1024 included.",
+        "39BA77": "Upper edge 2032 excluded."
+      }
+    },
+    {
+      "at": "39B6CB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Ordinary setup, continuation and release.",
+      "notes": {
+        "39B6CB": "The stage-four guard can discard this near-call return.",
+        "39B6D2": "A shared claim applies only to an initializing slot.",
+        "39B6D7": "Even byte displacements 0,2,4."
+      }
+    },
+    {
+      "at": "39BA84",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Suspend on the upper route when camera X is at least 4096.",
+      "notes": {
+        "39BA93": "Camera X=4095 does not suspend, even at player Y=703."
+      }
+    },
+    {
+      "at": "39BA97",
+      "m": 16,
+      "x": 8,
+      "count": 14,
+      "role": "Player Y below 704 suspends this stage-four path.",
+      "notes": {
+        "39BA9D": "At 704 the branch resumes.",
+        "39BAAA": "Reset the phase, keeping the live slot.",
+        "39BAAC": "This is outside the $10-byte slot.",
+        "39BAAE": "Release the descriptor and physical flag. TM/TS and color mirrors survive this branch.",
+        "39BAB3": "Pull the word $B6CD. The probe stops before the long return and checks the stack depth."
+      }
+    },
+    {
+      "at": "39BAB5",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Resume after suspension.",
+      "notes": {
+        "39BABB": "Clear the latch before allowing setup again.",
+        "39BABF": "Restore both $031C and $031E to $1840."
+      }
+    },
+    {
+      "at": "39B6EB",
+      "m": 8,
+      "x": 8,
+      "count": 43,
+      "role": "Claim a rectangle and prepare display registers.",
+      "notes": {
+        "39B6EF": "Parameter 3 skips the physical bit and initial latch clear.",
+        "39B6FA": "BG3 map base $0800 in VRAM words, 32 by 32 tiles.",
+        "39B70F": "Stage $0B modifies the blue components at CGRAM indices 9,10,11,14.",
+        "39B71C": "Start with WH0=1, WH1=0.",
+        "39B724": "Initially both layer masks are $13. BG3 remains disabled during loading.",
+        "39B72E": "Window 1 inverted for BG3.",
+        "39B736": "Select sub-screen as second operand.",
+        "39B73E": "Half addition includes the main BG3 bit.",
+        "39B746": "Apply the mask to BG3 on main.",
+        "39B74E": "Reset the two BG3 scroll mirrors."
+      }
+    },
+    {
+      "at": "39BA4D",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Alter four colors on stage $0B.",
+      "notes": {
+        "39BA52": "Set bit 12 at $0312 and clear it in three other words.",
+        "39BA61": "Set bit 13 there. With the initial record this gives $38C2,$2840,$2840,$2840."
+      }
+    },
+    {
+      "at": "39B764",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "After the free-descriptor search, create the indirect pair stream.",
+      "notes": {
+        "39B764": "The empty fixture selects offset 0, channel seven.",
+        "39B768": "Mode $41 performs indirect paired writes.",
+        "39B76D": "Start at WH0 and continue at WH1.",
+        "39B772": "Use the active list at $00:0902, with indirect bank zero.",
+        "39B789": "Bit 6 owns the descriptor. No bit 7 is added.",
+        "39B78F": "Select phases 0,2,4,6."
+      }
+    },
+    {
+      "at": "39B79A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Wait for the object task to be idle.",
+      "notes": {
+        "39B79D": "While $40 is nonzero the live descriptor exists without a request.",
+        "39B7A4": "Start request 1.",
+        "39B7AA": "The controller owns $1F60=$70 until cleanup."
+      }
+    },
+    {
+      "at": "39B7B2",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Advance once per completed resource.",
+      "notes": {
+        "39B7B7": "Pending bit 2 stops both advances.",
+        "39B7BD": "1 to 2 issues a second request. 2 to 3 reaches phase six without a third request."
+      }
+    },
+    {
+      "at": "00B5A5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Request the secondary worker.",
+      "notes": {
+        "00B5A5": "The following routine posts $B5CC with task displacement $20."
+      }
+    },
+    {
+      "at": "00B5AF",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Post an ordinary resource request.",
+      "notes": {
+        "00B5B1": "Mark bit 2 pending.",
+        "00B5BC": "Worker PC within bank zero.",
+        "00B5C4": "$50=$0101 and $52=$B5CC."
+      }
+    },
+    {
+      "at": "00B5CC",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Select a nine-byte record through the two-stage directory.",
+      "notes": {
+        "00B5D2": "Selector 1 or 2, doubled.",
+        "00B5E3": "The rows for $04,$0A,$0B start at $06:A0BF,$06:A0CF,$06:A0D5.",
+        "00B5EA": "Offsets $D7 and $E2 relative to $A085 point at $06:A15C and $06:A167.",
+        "00B5F1": "A zero count ends the list.",
+        "00B600": "The tested empty queue is below the $40 threshold."
+      }
+    },
+    {
+      "at": "00B607",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Queue a short final slice.",
+      "notes": {
+        "00B612": "One request is 96 bytes and uses the remainder.",
+        "00B61B": "Store $0060 as the transfer size."
+      }
+    },
+    {
+      "at": "00B620",
+      "m": 16,
+      "x": 16,
+      "count": 38,
+      "role": "Map data instead uses two full slices.",
+      "notes": {
+        "00B620": "1024 bytes per full job.",
+        "00B62E": "Word destination advances by $0200.",
+        "00B634": "Byte address advances by $0400. The bank is loaded unchanged at $B647.",
+        "00B651": "Publish eight pending bytes.",
+        "00B655": "The test pauses before this wait, calls the NMI queue consumer and resumes at $B658 with the original registers.",
+        "00B65E": "Both records use palette selector $000C, whose list starts with count zero.",
+        "00B669": "Advance nine bytes to the terminating count."
+      }
+    },
+    {
+      "at": "00B670",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Finish the worker.",
+      "notes": {
+        "00B674": "Clear bit 2 before retiring the scheduler task."
+      }
+    },
+    {
+      "at": "088239",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "The relocated queue consumer issues a mode-one write to the two VRAM ports.",
+      "notes": {
+        "088244": "Use channel zero.",
+        "088254": "Word targets $0000, $0800 and $0A00.",
+        "08825A": "Byte lengths $0060,$0400,$0400.",
+        "088268": "Sources $3E:FD80, $2B:F800 and $2B:FC00.",
+        "08826D": "Record the CPU request only."
+      }
+    },
+    {
+      "at": "39B7CC",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "The next visit can finally enable BG3.",
+      "notes": {
+        "39B7CE": "Set TM=$17, leave TS=$13.",
+        "39B7D9": "Read the initial upper Y word using parameter times eight.",
+        "39B7E1": "Build the list before testing for release.",
+        "39B7EF": "Stage $0A #126 retires once and keeps the descriptor and source latch."
+      }
+    },
+    {
+      "at": "39B89F",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Clip horizontal endpoints.",
+      "notes": {
+        "39B8AC": "Publish camera X before any rejection.",
+        "39B8B3": "Require camera X strictly left of the stored right edge.",
+        "39B8BF": "Clamp the inclusive right endpoint to 255.",
+        "39B8CD": "Require camera X+256 strictly greater than the left edge.",
+        "39B8D9": "Left endpoint zero if the camera is inside."
+      }
+    },
+    {
+      "at": "39B8DE",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Determine the first active row.",
+      "notes": {
+        "39B8E5": "For camera X=2241 and row zero, the sole horizontal endpoint is 255.",
+        "39B8EF": "Upper line minus camera Y. A negative result uses zero.",
+        "39B8F7": "A result at least 224 takes the one-row fallback."
+      }
+    },
+    {
+      "at": "39B8FB",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Clip above the screen or reject at the bottom.",
+      "notes": {
+        "39B8FE": "The count is an integer scanline distance, separate from BG3 scroll.",
+        "39B904": "Camera Y must be below the numerical lower bound."
+      }
+    },
+    {
+      "at": "39B90C",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "The lower boundary is beyond the viewport.",
+      "notes": {
+        "39B916": "Store 240 as the second run length, even if the first run has positive length."
+      }
+    },
+    {
+      "at": "39B921",
+      "m": 16,
+      "x": 8,
+      "count": 38,
+      "role": "Compute the clipped second length and emit the leading run.",
+      "notes": {
+        "39B932": "Second length = bottom minus camera Y minus first count.",
+        "39B935": "Pair zero is (0,0), a possible single column on hardware with inclusive endpoints.",
+        "39B943": "Pair one is the visible horizontal interval.",
+        "39B94D": "Split counts above 127.",
+        "39B967": "Count with pointer $0912. Skip the record entirely for zero."
+      }
+    },
+    {
+      "at": "39B977",
+      "m": 8,
+      "x": 8,
+      "count": 42,
+      "role": "Emit the water interval, restore pair zero and update VOFS.",
+      "notes": {
+        "39B97C": "A 240-line run is represented as 127 then 113.",
+        "39B994": "This count uses pointer $0914.",
+        "39B9A6": "After water, select $0912 for one line, then terminate with that selection still active.",
+        "39B9BE": "VOFS=camY-currentTop. Keep -240 through 15, wrapping other cases to -240.",
+        "39B9CE": "At Y=832 and top=960 this is -128."
+      }
+    },
+    {
+      "at": "39B885",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "No interior interval.",
+      "notes": {
+        "39B88D": "Overlapping word stores produce 01 12 09 00. Keep the previous VOFS."
+      }
+    },
+    {
+      "at": "0880E6",
+      "m": 8,
+      "x": 16,
+      "count": 37,
+      "role": "Publish BG3 scroll and color registers in the boot copy.",
+      "notes": {
+        "0880E8": "HOFS low then high.",
+        "0880F2": "VOFS low then high. Y=832 writes $80 then $FF for the 960 edge.",
+        "0880FC": "Mode $09 gives high-priority BG3 precedence over the OBJ priorities.",
+        "088106": "CGADSUB=$7F during the active window.",
+        "088110": "W34SEL=$03. Inverted window 1 removes BG3 outside the endpoints.",
+        "08812F": "BG3SC=$08.",
+        "088134": "The character base is word zero."
+      }
+    },
+    {
+      "at": "088314",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Publish descriptors and table before the two layer masks.",
+      "notes": {
+        "088316": "A single live first descriptor gives mask $80.",
+        "088319": "When disabled, the previous table remains in memory.",
+        "088326": "Copy 80 bytes with DBR ending at zero. $0962 and $0964 become $0912 and $0914."
+      }
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "The active masks select BG3 only on main.",
+      "notes": {
+        "088336": "$17 after the first build.",
+        "08833B": "$13 on sub, including OBJ."
+      }
+    },
+    {
+      "at": "00A2AA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "HUD and world palette producers used by the two color controls.",
+      "notes": {
+        "00A2AE": "Destination index $90. The first entry uses $0C:A400.",
+        "00A2BC": "The test verifies the HUD tile job independently via its $06:F4A5 record and the resource worker.",
+        "00A2C3": "Destination index $A0 using the list at $06:8385 and source $0C:B0E0."
+      }
+    },
+    {
+      "at": "039024",
+      "m": 8,
+      "x": 16,
+      "count": 15,
+      "role": "Player HP meter reservation.",
+      "notes": {
+        "039029": "X coordinate eight for every record.",
+        "039038": "Attribute $34 selects OBJ palette 2. In the 16-point test the first full piece ends at (8,64), tile $80."
+      }
+    },
+    {
+      "at": "038FE2",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Pack the player command on the door opening visit.",
+      "notes": {
+        "038FE9": "At t18 the first slot gives a command with attribute low bits $22, flip $40 and layout $0D:B9FD. The test stops before CX4 processing."
+      }
+    },
+    {
+      "at": "04BC34",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Palette event #52 is distinct from window event #49.",
+      "notes": {
+        "04BC39": "With program $22, bank $05 and word X=$0044 select header $8436.",
+        "04BC42": "Destination byte $12 corresponds to CGRAM index 9.",
+        "04BC4F": "Only the three edge colors change. The interior uses index 14."
+      }
+    },
+    {
+      "at": "01E222",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Compare the actual final panel marker against the special door branch.",
+      "notes": {
+        "01E22A": "Door #98 has ID $11 and parameter $0A.",
+        "01E22C": "Keep $1F25..27 and the pending-action byte intact.",
+        "01E241": "Clear the event restriction. The water slot immediately becomes eligible in this same update."
+      }
+    },
+    {
+      "at": "00DA23",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Event dispatch follows the item and camera passes.",
+      "notes": {
+        "00DA26": "At t321, the cleared byte selects the regular pass.",
+        "00DA28": "The prior 303 visits used the restricted pass."
+      }
+    },
+    {
+      "at": "00DA2D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Regular event dispatch.",
+      "notes": {
+        "00DA2D": "The update sees camera X=4608 already reached at t228."
+      }
+    },
+    {
+      "at": "39B7F3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Arm release on the first eligible camera sample at or beyond $1200.",
+      "notes": {
+        "39B7FB": "X=4607 does not suffice.",
+        "39B800": "Write $0500 over the X fraction and low integer byte, after the original window build.",
+        "39B806": "Enter phase four without incrementing the counter."
+      }
+    },
+    {
+      "at": "39B861",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Advance release by one on each subsequent visit.",
+      "notes": {
+        "39B863": "The first value used for the moving edge is 1281.",
+        "39B86F": "Equality at 1535 skips the last build.",
+        "39B871": "At camera Y=1280 the first 223 builds admit visible interior lines. The next 31 take the fallback."
+      }
+    },
+    {
+      "at": "39B876",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "At update 255 release the player and three masks.",
+      "notes": {
+        "39B876": "Player state $041E permits the helper to queue $80.",
+        "39B883": "Join the common release path before returning."
+      }
+    },
+    {
+      "at": "39B81C",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Restore the ordinary layer masks and retire the event.",
+      "notes": {
+        "39B81E": "Remove the shared $1F3F claim.",
+        "39B826": "TM=$13, TS=0.",
+        "39B83B": "Disable color math.",
+        "39B847": "Remove the descriptor and physical bit."
+      }
+    },
+    {
+      "at": "39B84F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Ordinary cleanup and suspension share this helper.",
+      "notes": {
+        "39B855": "Use the descriptor offset saved in the slot.",
+        "39B85D": "Clear bit zero used by $02:DF16."
+      }
+    },
+    {
+      "at": "02DF16",
+      "m": 16,
+      "x": 8,
+      "count": 10,
+      "role": "Physical query with candidate integer Y supplied in A.",
+      "notes": {
+        "02DF19": "Preserve the full word at absolute $0002.",
+        "02DF27": "Stage 04 always compares against 960, including during the drain."
+      }
+    },
+    {
+      "at": "02DF2F",
+      "m": 16,
+      "x": 8,
+      "count": 8,
+      "role": "Stage $0B changes physical surface with camera X.",
+      "notes": {
+        "02DF37": "Use $0830 below 4096.",
+        "02DF3A": "At or beyond 4096 use $0200."
+      }
+    },
+    {
+      "at": "02DF44",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Second stage $0B range.",
+      "notes": {
+        "02DF44": "Threshold 512."
+      }
+    },
+    {
+      "at": "02DF4E",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Gate the sign test with global bit zero.",
+      "notes": {
+        "02DF54": "A disabled controller returns clear.",
+        "02DF5C": "Equality is wet here. The positive path restores P and sets carry."
+      }
+    },
+    {
+      "at": "02DF61",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Dry path.",
+      "notes": {
+        "02DF61": "Restore P before CLC and RTL."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Window slot D",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Status, outer phase, resource phase, descriptor displacement. The regular live slot has $41. Drain changes phase 2 to 4.",
+      "refs": [
+        "39B6CE",
+        "39B701",
+        "39B764",
+        "39B789",
+        "39B806"
+      ]
+    },
+    {
+      "base": "Window slot D",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Word from 1280 to 1535. This overrides the event X fraction and low byte once the marker no longer needs its position.",
+      "refs": [
+        "39B800",
+        "39B863"
+      ]
+    },
+    {
+      "base": "Window slot D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Aliases +$0E of the next slot in the controlled $1D18 fixture. Suppression at camera X>=4096 and player Y<704 sets it. Release through this guard is different from full retirement.",
+      "refs": [
+        "39BAAC",
+        "39BABB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F19",
+      "size": 1,
+      "meaning": "Selectors one and two request work. Three indicates completion of both, with an extra visit before enabling BG3.",
+      "refs": [
+        "39B7A1",
+        "39B7BD",
+        "00B5D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F53",
+      "size": 1,
+      "meaning": "Bit zero gates the physical test. Parameter 3 in stage $0A does not set it. Program $22 in stage 04 writes colors without changing this flag.",
+      "refs": [
+        "39B6F5",
+        "39B85D",
+        "02DF4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F2A",
+      "size": 1,
+      "meaning": "Event restriction set by door entry and removed when the panel retires, allowing immediate invocation of the pending controller.",
+      "refs": [
+        "01E241",
+        "00DA23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Current upper edge. Stage $04 starts at 960 and uses the drain counter after arming. Physical $02:DF16 independently compares to 960.",
+      "refs": [
+        "39B7DC",
+        "39B8EB",
+        "39B867",
+        "02DF27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00BD",
+      "size": 4,
+      "meaning": "BG3 horizontal and vertical offsets. The latter holds the previous value on a failed rectangle build.",
+      "refs": [
+        "39B8AC",
+        "39B9CE",
+        "0880E8",
+        "0880F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00C1",
+      "size": 2,
+      "meaning": "Main and sub masks. During the window these are $17 and $13. Earlier band values are $13 and $10.",
+      "refs": [
+        "39B7CE",
+        "39B729",
+        "39B9E6",
+        "39B9EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$00C9",
+      "size": 2,
+      "meaning": "CGWSEL and CGADSUB. The earlier $04 band selects $02 and $4B. The BG3 phase selects $02 and $7F.",
+      "refs": [
+        "39B9F0",
+        "39B9F5",
+        "39B739",
+        "39B741"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$08D1",
+      "size": 7,
+      "meaning": "First descriptor. Channel seven requests paired indirect WH0 and WH1 writes via $00:0902.",
+      "refs": [
+        "39B768",
+        "39B76D",
+        "39B772",
+        "39B777",
+        "39B781"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0952",
+      "size": 16,
+      "meaning": "At most five records of count and indirect pointer followed by a zero. Counts over 127 are split. Last endpoint selection remains after termination.",
+      "refs": [
+        "39B967",
+        "39B994",
+        "39B9B5",
+        "088326"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0962",
+      "size": 4,
+      "meaning": "Pairs (0,0) and (left,right) are published at $0912 and $0914. Treat x=0 separately when endpoints are inclusive.",
+      "refs": [
+        "39B935",
+        "39B93D",
+        "39B943"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0312",
+      "size": 6,
+      "meaning": "Three edge colors in stage 04. #52 program $22 advances every 14 admitted visits. With four phases the period is 56. Interior $031C stays $1840 in the isolated run.",
+      "refs": [
+        "04BC42",
+        "04BC4F",
+        "39BA52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0500",
+      "size": 8,
+      "meaning": "VMAIN, word destination, byte count and 24-bit source for channel zero. The request slice is bounded by 1024 bytes.",
+      "refs": [
+        "00B60C",
+        "00B623",
+        "00B631",
+        "00B63A",
+        "00B64A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F6DF",
+      "width": 2,
+      "bank": "00",
+      "target": "00F738",
+      "use": "00DB6D",
+      "meaning": "Selector $08 in the program bank."
+    },
+    {
+      "at": "00F739",
+      "width": 3,
+      "target": "39B6C4",
+      "use": "00F738",
+      "meaning": "Window event."
+    },
+    {
+      "at": "39B6E5",
+      "width": 2,
+      "bank": "39",
+      "target": "39B6EB",
+      "use": "39B6D7",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "39B6E7",
+      "width": 2,
+      "bank": "39",
+      "target": "39B78B",
+      "use": "39B6D7",
+      "meaning": "Resource state table."
+    },
+    {
+      "at": "39B6E9",
+      "width": 2,
+      "bank": "39",
+      "target": "39B861",
+      "use": "39B6D7",
+      "meaning": "Door drain pass."
+    },
+    {
+      "at": "39B792",
+      "width": 2,
+      "bank": "39",
+      "target": "39B79A",
+      "use": "39B78F",
+      "meaning": "Issue first job."
+    },
+    {
+      "at": "39B794",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7B2",
+      "use": "39B78F",
+      "meaning": "Issue second when ready."
+    },
+    {
+      "at": "39B796",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7B2",
+      "use": "39B78F",
+      "meaning": "Wait for completion."
+    },
+    {
+      "at": "39B798",
+      "width": 2,
+      "bank": "39",
+      "target": "39B7CC",
+      "use": "39B78F",
+      "meaning": "Build and check the camera."
+    },
+    {
+      "at": "39B6CC",
+      "width": 2,
+      "bank": "39",
+      "target": "39BA84",
+      "use": "39B6CB",
+      "meaning": "Stage-specific suspension test."
+    },
+    {
+      "at": "39B7A5",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "39B7A4",
+      "meaning": "Secondary resource request one."
+    },
+    {
+      "at": "39B7C8",
+      "width": 3,
+      "target": "00B5A5",
+      "use": "39B7C7",
+      "meaning": "Secondary resource request two."
+    },
+    {
+      "at": "39B7E2",
+      "width": 2,
+      "bank": "39",
+      "target": "39B89F",
+      "use": "39B7E1",
+      "meaning": "Before drain, use the static edge."
+    },
+    {
+      "at": "39B872",
+      "width": 2,
+      "bank": "39",
+      "target": "39B89F",
+      "use": "39B871",
+      "meaning": "During drain, use the incremented edge."
+    },
+    {
+      "at": "39B877",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "39B876",
+      "meaning": "Post release for player action $1E."
+    },
+    {
+      "at": "39B848",
+      "width": 2,
+      "bank": "39",
+      "target": "39B84F",
+      "use": "39B847",
+      "meaning": "End HDMA ownership and physical gate."
+    },
+    {
+      "at": "06A160",
+      "width": 3,
+      "target": "3EFD80",
+      "use": "00B634",
+      "meaning": "Character source for zero through five."
+    },
+    {
+      "at": "06A16B",
+      "width": 3,
+      "target": "2BF800",
+      "use": "00B634",
+      "meaning": "Screen page, split into two DMA requests."
+    },
+    {
+      "at": "058044",
+      "width": 2,
+      "bank": "05",
+      "target": "058436",
+      "use": "04BC39",
+      "meaning": "Stage 04 program $22. Destination byte $12 and count three."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_water_math checks all five placed markers. In the four regular cases, grant the real $7E:2239 queue a visit at each worker wait. The same resources yield three identical requests. At stage $04 X=2592 and Y=832 the published runs are 127+1 at (0,0), 127+113 at (0,255), and one at (0,0). At X>0 the first open line is index 128. In the projected 224-line image use (screenY+1+VOFS) modulo 256 for BG3. At index 127 that is already the top tile row, but window 1 still clips it. At 128, screen X=1,3,21 gives CGRAM $0A,$0B,$09. At index 135 the interior selects $0E. Tile descriptors $2802..2805 fill the first 32 cells, followed by 992 entries $2C01. This checks selectors and individual sample points without exporting a page.",
+    "Color. The four $22 phases write $28C2/$1840/$1840, $3482/$1840/$2882, $1840/$1840/$28C2 and $2882/$1840/$3482. The physical stage 04 controller does not advance that independent clock. Both sampled OBJ palettes are below four. Their exemption concerns a main OBJ. With high-priority opaque BG3 on main and the sampled object on sub, $1840 plus player color $40C4 halves to $2C82 and $1840 plus HP meter color $0C63 halves to $1041. These are floor averages in each five-bit channel before brightness. The point test verifies CPU commands, resource offsets and indices. It does not resolve final OBJ coverage, priority collisions, a missing second operand or hardware presentation time.",
+    "Door. water_drain starts at player (4560,1455) and camera (4352,1280) after supplying a cleared room, window #49 and panel #98. Hold Right. Opening begins at t18, crossing starts at t110, scroll equality at t228 and both retirement and arming occur at t321. $BD retains 4352 throughout the restricted event passes, although the camera reaches 4608. At t322..544 the first interior row runs from 1 to 223. At t545..575 only (0,0) remains. $BF stays $FF21. On t576 the channel is disabled, the Y=1455 query turns dry and $80 is pending. The active player is idle on t577. No live traversal of the preceding fight, interrupt latency or contention among display producers is assumed.",
+    "Other stages. The $0A #126 control retires after its first built table while leaving the source latch and display state in place. $0B #22 and #83 select the same jobs but apply the blue-bit edits. The sampled CP0 words at indices 9,10,11,14 become $38C2,$2840,$2840,$2840. Treat these as explicit marker controls. Later palette writes and cleanup by other actors require stage traces.",
+    "XSharp. BossDoorMaps and BossDoor.AdvanceHold use the same 255 count on the matching stage 04 panel. Test the lock and residual span independently because native arming requires the active event, camera threshold and player route. X3Water.Surface matches the stationary physical thresholds. The moving upper edge must be read separately for drawing. SceneryOverlay describes a snow pass followed by the HUD. Check a water renderer with the meter as a sub-screen operand before assuming that order here.",
+    "Entrance control. In water_entrance, start at stage 04 CP1, hold Right and also B on zero-based t62..97. X=2559 to 2560 brings camera X from 2431 to 2432. This admits #49 at $1D78 on t124. Its first execution on t125 is blocked from posting by the active object task. Supply completion after t126 and each subsequent worker grant as documented in the test. The first active build at t130 has no interior. Camera Y=733 to 740 gives the first interval [220,224) at t199. At t245 the player is (2681,960), action $12/02, camera (2560,832), HDMA interval [128,224). These indices refer to CPU output and do not include a display-frame delay."
+  ],
+  "dataReads": [
+    {
+      "at": "06DFF3",
+      "uses": [
+        "39B8AF",
+        "39B8CD",
+        "39B904",
+        "39B7D9"
+      ],
+      "count": 4,
+      "stride": 8,
+      "meaning": "Eight bytes per placed rectangle. Right and left endpoints, bottom and initial edge, all in integer pixels."
+    },
+    {
+      "at": "06A085",
+      "firstIndex": 215,
+      "uses": [
+        "00B5EE",
+        "00B62E",
+        "00B634",
+        "00B647",
+        "00B65E"
+      ],
+      "count": 1,
+      "stride": 9,
+      "meaning": "Nine-byte transfer record for selector 1. Byte count, VRAM word destination, source offset, bank, then palette list offset."
+    },
+    {
+      "at": "06A085",
+      "firstIndex": 226,
+      "uses": [
+        "00B5EE",
+        "00B62E",
+        "00B634",
+        "00B647",
+        "00B65E"
+      ],
+      "count": 1,
+      "stride": 9,
+      "meaning": "Nine-byte transfer record for selector 2. Byte count, VRAM word destination, source offset, bank, then palette list offset."
+    }
+  ]
+}

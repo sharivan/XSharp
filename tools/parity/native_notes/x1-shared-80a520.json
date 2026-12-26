@@ -1,0 +1,628 @@
+{
+  "id": "x1-shared-80a520",
+  "game": "X1",
+  "title": "Stage-zero completion, two text requests and a terminal yielding loop",
+  "summary": "X1 USA v1.0, $80:A520 at headerless file offset $002520. The stage-zero completion signal sets $1F7F negative. Stage phase $0C tail-jumps into this routine. It resets transient state and runs an eight-entry controller at $1E48. After the first text task clears, 60, 60, 30 and 30 visits separate the timed changes. A fixed-color ramp takes another 31 visits. The final handler is a single RTS inside a loop that always yields and redispatches. It never directly returns the gameplay stack frame.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-44.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp.Tests/X1PasswordScreenTests.cs",
+    "tools/parity/test_x1_scene_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "83F868",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Producer in x1-pool-f3cf-44. The direct page is the small record, separate from this route's controller.",
+      "notes": {
+        "83F86A": "Final 600-visit word countdown.",
+        "83F86E": "Test word Z despite returning to M8.",
+        "83F872": "Replace $1F7F with $80."
+      }
+    },
+    {
+      "at": "809AE2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gameplay route after its previous admission tests. D zero.",
+      "notes": {
+        "809AE5": "Negative selects the ending path.",
+        "809AE9": "Phase $0C.",
+        "809AEB": "Start at nested step zero."
+      }
+    },
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer byte dispatch.",
+      "notes": {
+        "809978": "Offset $0C resolves to $80:9D4C."
+      }
+    },
+    {
+      "at": "809D4C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup already listed in x1-shared-808b90.",
+      "notes": {
+        "809D4C": "Transition before resetting both windows.",
+        "809D5C": "Clear transient RAM here.",
+        "809D62": "Clear presentation state and yield.",
+        "809D65": "Transfer control without pushing another return."
+      }
+    },
+    {
+      "at": "80A520",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "D zero, M8/X8, DBR $86, active bank-$80 task. No incoming value selects the initial phase.",
+      "notes": {
+        "80A520": "Clear transient RAM again, including $1E49.",
+        "80A523": "HDMA reset.",
+        "80A526": "Repeat the presentation reset and wait.",
+        "80A529": "Reset layer shadows.",
+        "80A52F": "D = $1E48 for the local handler.",
+        "80A532": "Call at the current even phase.",
+        "80A538": "Always return to D zero.",
+        "80A539": "One explicit scheduler wait per outer visit, in addition to any waits inside the handler.",
+        "80A53C": "Always repeat. No test for text completion, input or exit at this boundary."
+      }
+    },
+    {
+      "at": "80A54E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero stages resources.",
+      "notes": {
+        "80A550": "Mark phase two before suspending.",
+        "80A552": "Clear the brightness shadow.",
+        "80A559": "Use D zero for the staged lists.",
+        "80A55A": "Selector $72 to VRAM word $1100.",
+        "80A562": "Selector $74 to $5000.",
+        "80A56A": "Selector $76 to $5800.",
+        "80A572": "Selector $20 to $0080.",
+        "80A577": "Fourth explicit wait after a staged publication.",
+        "80A57C": "Append direct list $6A. Count $0720 bytes to word $1200."
+      }
+    },
+    {
+      "at": "80A57F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Palette and task initialization.",
+      "notes": {
+        "80A581": "Load palette program $12.",
+        "80A585": "Widen Y for selector $01F4.",
+        "80A590": "Then $24 followed by $1A.",
+        "80A59E": "Issue command $30 before the color setup.",
+        "80A5A4": "Initialize all three fixed color shadows to 31.",
+        "80A5B2": "Control byte $81.",
+        "80A5B5": "Run the brightness transition before text registration.",
+        "80A5BA": "Start text request $E2.",
+        "80A5C0": "Override option $1F34 to one after registration.",
+        "80A5C3": "Restore the local D."
+      }
+    },
+    {
+      "at": "80A5C5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two is the only controller phase waiting on text status.",
+      "notes": {
+        "80A5C8": "Any nonzero byte keeps the same phase.",
+        "80A5CE": "On completion issue command $F6 with explicit argument two.",
+        "80A5D4": "Load the first byte timer with 60.",
+        "80A5D8": "Choose phase four without spending a timer tick."
+      }
+    },
+    {
+      "at": "80A5DB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four.",
+      "notes": {
+        "80A5DB": "Only expiry performs the following sequence.",
+        "80A5E1": "Issue command $1D.",
+        "80A5E7": "Then $F5 with Y inherited from that service. No immediate argument load here.",
+        "80A5ED": "Advance to phase six.",
+        "80A5F1": "Wait 60 more visits.",
+        "80A5F5": "Merge bit two into pending map clears."
+      }
+    },
+    {
+      "at": "80A5F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06.",
+      "notes": {
+        "80A5F9": "Spend one byte tick.",
+        "80A5FF": "On zero load palette program $2A.",
+        "80A605": "Select phase $08.",
+        "80A609": "Store 30 at +$10."
+      }
+    },
+    {
+      "at": "80A60C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08.",
+      "notes": {
+        "80A60C": "Spend one byte tick.",
+        "80A612": "On zero load palette program $28.",
+        "80A618": "Select phase $0A.",
+        "80A61C": "Store 30 at +$10."
+      }
+    },
+    {
+      "at": "80A61F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A.",
+      "notes": {
+        "80A61F": "Spend one byte tick.",
+        "80A625": "On zero load palette program $24.",
+        "80A62B": "Select phase $0C.",
+        "80A62F": "Store 60 at +$10. The next phase ignores this timer."
+      }
+    },
+    {
+      "at": "80A632",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C reduces fixed color every visit. The terminal phase $0E enters directly at the RTS.",
+      "notes": {
+        "80A632": "Read the red shadow, ignoring +$10.",
+        "80A635": "Decrement with byte wrap.",
+        "80A63C": "All three shadows receive the same value.",
+        "80A641": "Only the zero result starts another text program.",
+        "80A645": "Request $61 after 31 ordinary steps. This time the default $1F34 survives.",
+        "80A64B": "Select phase $0E.",
+        "80A64D": "Return to $80:A535 with byte registers. The caller discards D and does not inspect flags. Repeated visits to $0E do not poll the new task."
+      }
+    },
+    {
+      "at": "80E6D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Text worker lookup in x1-pool-f3cf-3d. This accounts for the two different words selected by the request bytes.",
+      "notes": {
+        "80E6D6": "Only low six bits select the pointer.",
+        "80E6DC": "Explicit long table. Request $E2 selects offset $44, $61 offset $42.",
+        "80E6E0": "Read the program through a bank-$84 pointer."
+      }
+    },
+    {
+      "at": "80E994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Bank used for fetching a control byte. No text content is included.",
+      "notes": {
+        "80E997": "DBR temporarily $84.",
+        "80E998": "Read the next byte through $68.",
+        "80E99B": "Restore $86 from the other byte of the saved literal."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E48",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even controller phase $00..$0E. Last phase is idle.",
+      "refs": [
+        "80A530",
+        "80A550",
+        "80A5D8",
+        "80A5ED",
+        "80A605",
+        "80A618",
+        "80A62B",
+        "80A64B"
+      ]
+    },
+    {
+      "base": "D = $1E48",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte timer. The final value of 60 survives the ramp.",
+      "refs": [
+        "80A5D4",
+        "80A5DB",
+        "80A5F1",
+        "80A609",
+        "80A61C",
+        "80A62F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Sign requests the special stage-zero completion route.",
+      "refs": [
+        "83F872",
+        "809AE2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 2,
+      "meaning": "Gameplay phase and nested step.",
+      "refs": [
+        "809AE9",
+        "809AEB",
+        "809976"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 1,
+      "meaning": "Text task status, tested only while phase two is active.",
+      "refs": [
+        "80A5C5",
+        "80A5C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F32",
+      "size": 1,
+      "meaning": "Text request. The worker indexes with twice its low six bits.",
+      "refs": [
+        "80A5BA",
+        "80A645",
+        "80E6D3",
+        "80E6DC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F34",
+      "size": 1,
+      "meaning": "Default two at registration, then overridden to one for the first request.",
+      "refs": [
+        "80A5BA",
+        "80A5C0",
+        "80A645"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed color components, initialized to 31, then decreased in lockstep.",
+      "refs": [
+        "80A5A4",
+        "80A5AA",
+        "80A632",
+        "80A63C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Bit two requests a map fill.",
+      "refs": [
+        "80A5F5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "809987",
+      "width": 2,
+      "bank": "80",
+      "target": "809D4C",
+      "use": "809978",
+      "meaning": "Stage phase $0C."
+    },
+    {
+      "at": "80A53E",
+      "width": 2,
+      "bank": "80",
+      "target": "80A54E",
+      "use": "80A532",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "80A540",
+      "width": 2,
+      "bank": "80",
+      "target": "80A5C5",
+      "use": "80A532",
+      "meaning": "Offset $02. Text poll."
+    },
+    {
+      "at": "80A542",
+      "width": 2,
+      "bank": "80",
+      "target": "80A5DB",
+      "use": "80A532",
+      "meaning": "Offset $04. First delay."
+    },
+    {
+      "at": "80A544",
+      "width": 2,
+      "bank": "80",
+      "target": "80A5F9",
+      "use": "80A532",
+      "meaning": "Offset $06. Palette $2A."
+    },
+    {
+      "at": "80A546",
+      "width": 2,
+      "bank": "80",
+      "target": "80A60C",
+      "use": "80A532",
+      "meaning": "Offset $08. Palette $28."
+    },
+    {
+      "at": "80A548",
+      "width": 2,
+      "bank": "80",
+      "target": "80A61F",
+      "use": "80A532",
+      "meaning": "Offset $0A. Palette $24."
+    },
+    {
+      "at": "80A54A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A632",
+      "use": "80A532",
+      "meaning": "Offset $0C. Fixed color ramp."
+    },
+    {
+      "at": "80A54C",
+      "width": 2,
+      "bank": "80",
+      "target": "80A64D",
+      "use": "80A532",
+      "meaning": "Offset $0E. Idle."
+    },
+    {
+      "at": "809D66",
+      "width": 2,
+      "bank": "80",
+      "target": "80A520",
+      "use": "809D65",
+      "meaning": "Tail entry."
+    },
+    {
+      "at": "80A521",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80A520",
+      "meaning": "Transient clear."
+    },
+    {
+      "at": "80A524",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80A523",
+      "meaning": "HDMA reset."
+    },
+    {
+      "at": "80A527",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80A526",
+      "meaning": "Presentation reset."
+    },
+    {
+      "at": "80A52A",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "80A529",
+      "meaning": "Layer defaults."
+    },
+    {
+      "at": "80A53A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80A539",
+      "meaning": "Scheduler wait."
+    },
+    {
+      "at": "80A5B6",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80A5B5",
+      "meaning": "Brightness transition."
+    },
+    {
+      "at": "80A5BB",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A5BA",
+      "meaning": "First text request."
+    },
+    {
+      "at": "80A646",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A645",
+      "meaning": "Final text request."
+    },
+    {
+      "at": "80A55D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A55C",
+      "meaning": "Staged request."
+    },
+    {
+      "at": "86F5E1",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6E5",
+      "use": "80A55C",
+      "meaning": "List for byte offset $72."
+    },
+    {
+      "at": "80A565",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A564",
+      "meaning": "Staged request."
+    },
+    {
+      "at": "86F5E3",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6EB",
+      "use": "80A564",
+      "meaning": "List for byte offset $74."
+    },
+    {
+      "at": "80A56D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A56C",
+      "meaning": "Staged request."
+    },
+    {
+      "at": "86F5E5",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6F1",
+      "use": "80A56C",
+      "meaning": "List for byte offset $76."
+    },
+    {
+      "at": "80A575",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80A574",
+      "meaning": "Staged request."
+    },
+    {
+      "at": "86F58F",
+      "width": 2,
+      "bank": "86",
+      "target": "86F63F",
+      "use": "80A574",
+      "meaning": "List for byte offset $20."
+    },
+    {
+      "at": "86992F",
+      "width": 2,
+      "bank": "86",
+      "target": "869AAB",
+      "use": "80A57C",
+      "meaning": "Direct list for selector $6A."
+    },
+    {
+      "at": "868145",
+      "width": 2,
+      "bank": "86",
+      "target": "86836A",
+      "use": "80A581",
+      "meaning": "Program $12."
+    },
+    {
+      "at": "868327",
+      "width": 2,
+      "bank": "86",
+      "target": "86885C",
+      "use": "80A58A",
+      "meaning": "Program $1F4."
+    },
+    {
+      "at": "868157",
+      "width": 2,
+      "bank": "86",
+      "target": "86838E",
+      "use": "80A592",
+      "meaning": "Program $24."
+    },
+    {
+      "at": "86814D",
+      "width": 2,
+      "bank": "86",
+      "target": "86837A",
+      "use": "80A598",
+      "meaning": "Program $1A."
+    },
+    {
+      "at": "86815D",
+      "width": 2,
+      "bank": "86",
+      "target": "86839D",
+      "use": "80A5FF",
+      "meaning": "Program $2A."
+    },
+    {
+      "at": "86815B",
+      "width": 2,
+      "bank": "86",
+      "target": "868398",
+      "use": "80A612",
+      "meaning": "Program $28."
+    },
+    {
+      "at": "84C8CA",
+      "width": 2,
+      "bank": "84",
+      "target": "84ECB1",
+      "use": "80E6DC",
+      "meaning": "Control stream pointer for request $E2."
+    },
+    {
+      "at": "84C8C8",
+      "width": 2,
+      "bank": "84",
+      "target": "84EB21",
+      "use": "80E6DC",
+      "meaning": "Control stream pointer for request $61."
+    }
+  ],
+  "gaps": [
+    "Regression case. Hold $0060 nonzero and verify no countdown. Release it and count 211 subsequent phase visits to the final text request. The stale timer at +$10 remains 60. Change $0060 afterward and verify that the branch at $80:A53C still loops through idle.",
+    "BaseEngine.CanShowIntroPassword checks X1, stage zero and a manager option. CampaignGameManager.OnPlayerTeleportCompleted can load stage selection when the intro password finishes. The later native stage-zero route depends on the sign of $1F7F and reaches an independent terminal loop. Keep these outcomes distinct when testing campaign completion.",
+    "The text worker and scheduler can run while the local phase is idle. Live worker completion, external task replacement, input handling outside this loop and any equivalent behavior in X2 or X3 need separate traces."
+  ]
+}

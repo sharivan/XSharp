@@ -1,0 +1,1009 @@
+{
+  "id": "x1-shared-879d6a",
+  "game": "X1",
+  "title": "Factory actor $2A, surface phases and integer player displacement",
+  "summary": "X1 USA v1.0, $87:9D6A at headerless file offset $039D6A. The phase-four return is a conditional translation by actor displacement. It can run after motion, a pose transition or a rejected surface. Related translation checks in phases two and ten follow movement and precede return to the damage checks. This follows the factory producer in x1-event-1c, fills the phase gaps around the particle batches in x1-pool-f3cf-28 and shares the phase-six response filter with x1-shared-879e3f.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1c.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-28.md",
+    "docs/parity/native-code/x1/x1-shared-82c533.md",
+    "docs/parity/native-code/x1/x1-map-animation.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/levels/type2-runtime-coverage.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Enemies.X1/Module.cs",
+    "tools/parity/native_notes/x1-shared-879e3f.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "879B70",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Caller in x1-pool-f3cf-28. Actor D, DBR $86, M8/X8, binary math.",
+      "notes": {
+        "879B72": "Run an even phase through the bank-local word table.",
+        "879B77": "The forced burst flag set by phase ten precedes health checks.",
+        "879B7D": "Weapon contact."
+      }
+    },
+    {
+      "at": "879BB3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving contact.",
+      "notes": {
+        "879BB5": "Remove attribute bits one through three."
+      }
+    },
+    {
+      "at": "879BBB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "No weapon contact.",
+      "notes": {
+        "879BBD": "Restore saved attributes.",
+        "879BC3": "Only variant zero tests for an ordinary body hit.",
+        "879BC5": "Skip the body check for the other variant."
+      }
+    },
+    {
+      "at": "879BC8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Common exit.",
+      "notes": {
+        "879BCA": "The contact latch also suppresses the body check.",
+        "879BCC": "Test body overlap.",
+        "879BD0": "Submit before the larger retention test.",
+        "879BD4": "Padded camera comparison.",
+        "879BDA": "Release on failure or after a terminal burst."
+      }
+    },
+    {
+      "at": "879C26",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initial timers in x1-event-1c.",
+      "notes": {
+        "879C28": "Initial shot delay one.",
+        "879C2A": "Clear contact gate, shot state and motion flags.",
+        "879C3A": "Initial special-effect count four."
+      }
+    },
+    {
+      "at": "879C67",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Descending phase two.",
+      "notes": {
+        "879C6D": "Start with bit seven only.",
+        "879C71": "Variant zero before conversion skips the player collision service.",
+        "879C77": "Test a platform contact. There is no success branch before the scratch reads.",
+        "879C83": "Require unsigned word $0006 below eight.",
+        "879C88": "Require nonnegative $0002.",
+        "879C90": "This intervening LDA does not alter the CMP carry.",
+        "879C98": "Clamp four through seven to three.",
+        "879CA4": "Subtract the limited result from player Y.",
+        "879CB0": "Check body overlap if the primary floor bit is set.",
+        "879CB6": "Integrate after gravity.",
+        "879CC0": "Carry the player on any nonzero low seven bits before the actor terrain call."
+      }
+    },
+    {
+      "at": "879CC4",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Surface branch in x1-pool-f3cf-28.",
+      "notes": {
+        "879CC4": "First terrain result.",
+        "879CCC": "Zero only ticks.",
+        "879CD0": "Provisional offset eight.",
+        "879CE0": "Second terrain evaluation can replace it.",
+        "879CE5": "Special result suppresses ordinary rebound.",
+        "879CEC": "Rebound upward by $0300 before acceleration.",
+        "879CF2": "Gravity $C0.",
+        "879CF4": "Random batch base.",
+        "879CFF": "Up to four type-one effects as in x1-pool-f3cf-28.",
+        "879D02": "Return without a pose tick."
+      }
+    },
+    {
+      "at": "879D05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two exit.",
+      "notes": {
+        "879D05": "Tick pose."
+      }
+    },
+    {
+      "at": "879D0A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four.",
+      "notes": {
+        "879D10": "Reset the low latch before testing.",
+        "879D14": "Skip platform test only for ordinary unconverted variant.",
+        "879D1A": "Test player support.",
+        "879D1E": "Evaluate terrain and branch on returned Z.",
+        "879D23": "No surface. Carry check without a tick."
+      }
+    },
+    {
+      "at": "879D26",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero terrain.",
+      "notes": {
+        "879D26": "Test actor $39 phase six via x1-pool-f3cf-28.",
+        "879D2D": "Conversion suppresses the rest of phase four."
+      }
+    },
+    {
+      "at": "879D30",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the prior script marker.",
+      "notes": {
+        "879D32": "Exactly $80. Other negative values would take the motion path.",
+        "879D38": "Select phase six even if the earlier terrain filter selected ten.",
+        "879D3C": "Start selector one.",
+        "879D40": "Record completion for phase eight.",
+        "879D42": "Do not tick the replacement selector."
+      }
+    },
+    {
+      "at": "879D45",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary phase-four marker.",
+      "notes": {
+        "879D47": "Zero only ticks.",
+        "879D4B": "Bit six means positive horizontal speed.",
+        "879D54": "One quarter pixel.",
+        "879D56": "Converge on byte A restoration."
+      }
+    },
+    {
+      "at": "879D59",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Left.",
+      "notes": {
+        "879D5E": "Minus one quarter pixel."
+      }
+    },
+    {
+      "at": "879D60",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Motion, advance and shared exit.",
+      "notes": {
+        "879D62": "Step horizontal position.",
+        "879D66": "Advance only after testing the previous marker.",
+        "879D6A": "Alternate entry for transitions and contact paths.",
+        "879D6C": "Ignore bit seven. The mask determines returned Z and clears N.",
+        "879D70": "Transfer both integer deltas if any low bit is set.",
+        "879D74": "RTS preserves D, DBR, X, Y, C and V from entry at $9D6A. A low is zero on a skip or the new player Y low byte on a call."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared transfer from x1-shared-82c533.",
+      "notes": {
+        "82C70E": "Save caller status.",
+        "82C714": "Current actor X minus previous X.",
+        "82C71A": "Add to integer player X, preserving its fraction.",
+        "82C720": "Repeat for Y with separate carry.",
+        "82C726": "Leave A holding updated Y.",
+        "82C72B": "Restore flags, including the original mask test."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Byte caller.",
+      "notes": {
+        "82C72C": "Long return."
+      }
+    },
+    {
+      "at": "879E4E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound phase eight.",
+      "notes": {
+        "879E4E": "Integrate.",
+        "879E54": "Set +$2F before checking terrain.",
+        "879E56": "Terrain.",
+        "879E5E": "Zero ticks pose only.",
+        "879E62": "Uncompleted phase four uses the separate first-landing path.",
+        "879E66": "Return to phase six.",
+        "879E72": "Reset selector one only on an unconverted variant zero.",
+        "879E76": "Return without ticking."
+      }
+    },
+    {
+      "at": "879E79",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First landing.",
+      "notes": {
+        "879E7B": "Set phase four.",
+        "879E83": "Variant one selects phase six instead.",
+        "879E85": "Bypass selection."
+      }
+    },
+    {
+      "at": "879E88",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First landing of variant zero.",
+      "notes": {
+        "879E8A": "Start selector two.",
+        "879E8E": "Skip the advance."
+      }
+    },
+    {
+      "at": "879E91",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Still in flight.",
+      "notes": {
+        "879E91": "Tick pose."
+      }
+    },
+    {
+      "at": "879E96",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Special phase ten.",
+      "notes": {
+        "879E99": "V receives stage-eight completion bit six. Branch before movement.",
+        "879E9B": "Initial delay seven.",
+        "879E9F": "Expiry keeps delay at one, so this block repeats.",
+        "879EA7": "Replace attribute bits one through three with $0A.",
+        "879EAE": "Seed X delta minus 24.",
+        "879EB3": "Limited effect loop.",
+        "879EBA": "Always test platform support here.",
+        "879EBE": "Integrate.",
+        "879EC8": "Carry only with a nonzero masked latch.",
+        "879ECC": "Return."
+      }
+    },
+    {
+      "at": "879ECF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-eight completion.",
+      "notes": {
+        "879ED1": "Set forced burst for the immediate outer check."
+      }
+    },
+    {
+      "at": "879F49",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Shared terrain filter in x1-pool-f3cf-28.",
+      "notes": {
+        "879F49": "Clear +$2F before the probe.",
+        "879F4B": "Refresh terrain.",
+        "879F53": "Zero returns with Z set after switching to phase two.",
+        "879F61": "Responses $3E, $33 and $3F select phase ten.",
+        "879F6A": "Upward velocity -96 subpixels.",
+        "879F70": "Gravity 16.",
+        "879F74": "Reset delay seven.",
+        "879F78": "Mark the special response.",
+        "879F7A": "Return one on every nonzero result. Callers may still change the phase or delay."
+      }
+    },
+    {
+      "at": "879F7D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Surface lost.",
+      "notes": {
+        "879F82": "Set upward speed minus 384.",
+        "879F87": "Zero X speed.",
+        "879F8D": "Gravity 48.",
+        "879F91": "Phase two.",
+        "879F97": "Marker two, variant one or conversion preserve the old selector.",
+        "879FA3": "Otherwise select one.",
+        "879FA7": "A zero, Z set."
+      }
+    },
+    {
+      "at": "87A027",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Special effect burst.",
+      "notes": {
+        "87A029": "Predecrement. Four allows three allocations.",
+        "87A033": "Accumulate X offsets minus 12, zero, plus 12.",
+        "87A039": "Random draw before each allocation, including failure.",
+        "87A045": "Request one small slot.",
+        "87A049": "First failure ends all attempts.",
+        "87A050": "Effect $31.",
+        "87A067": "Integer Y plus 16 or eight.",
+        "87A070": "Integer X plus accumulated displacement.",
+        "87A075": "Retry with word indices."
+      }
+    },
+    {
+      "at": "87A078",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "End burst.",
+      "notes": {
+        "87A07C": "Force +$3A to one. Subsequent calls predecrement to zero without a draw."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offsets zero through ten.",
+      "refs": [
+        "879B70",
+        "879D38",
+        "879E66",
+        "879E7B",
+        "879E83",
+        "879F63",
+        "879F91"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant zero can enter the walking phase.",
+      "refs": [
+        "879C67",
+        "879D0A",
+        "879E7D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Tested before ticking on phase four.",
+      "refs": [
+        "879D30",
+        "879D45",
+        "879D66"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed.",
+      "refs": [
+        "879D54",
+        "879D5E",
+        "879F87"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 3,
+      "meaning": "Upward speed then gravity.",
+      "refs": [
+        "879CEC",
+        "879CF2",
+        "879F6A",
+        "879F70",
+        "879F82",
+        "879F8D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Prior integer X and Y.",
+      "refs": [
+        "82C714",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Platform latch. Bit seven alone does not carry.",
+      "refs": [
+        "879CBA",
+        "879D10",
+        "879D6A",
+        "879EC2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Terrain response.",
+      "refs": [
+        "879CC8",
+        "879E5A",
+        "879F4F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Shot and special delay.",
+      "refs": [
+        "879C28",
+        "879E9B",
+        "879E9F",
+        "879F74"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Completed phase-four count.",
+      "refs": [
+        "879C30",
+        "879D40",
+        "879E60"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Special terrain flag.",
+      "refs": [
+        "879C36",
+        "879CE3",
+        "879F78"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Conversion latch.",
+      "refs": [
+        "879C34",
+        "879C6F",
+        "879D29",
+        "879F9D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Effect attempt counter.",
+      "refs": [
+        "879C3A",
+        "87A029",
+        "87A07C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Forced burst.",
+      "refs": [
+        "879B75",
+        "879ED1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F96",
+      "size": 1,
+      "meaning": "Stage-eight completion bit six.",
+      "refs": [
+        "879E96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "82C717",
+        "82C71A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "879C9D",
+        "879CA4",
+        "82C723",
+        "82C726"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Sign test after support call, also reused for randomized vertical bias.",
+      "refs": [
+        "879C85",
+        "87A040",
+        "87A064"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Candidate vertical correction. Reused without an explicit success test.",
+      "refs": [
+        "879C7D",
+        "879C98",
+        "879CA1"
+      ]
+    },
+    {
+      "base": "Group $42 at $AF:C0D5",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:C0EE. Initial duration 10, marker $00 and image $01.",
+      "refs": [
+        "879E8A",
+        "879D3C"
+      ]
+    },
+    {
+      "base": "Group $42 at $AF:C0D5",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:C0F9. Initial duration 13, marker $00 and image $01.",
+      "refs": [
+        "879E8A",
+        "879D3C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "879BDF",
+      "width": 2,
+      "bank": "87",
+      "target": "879BEB",
+      "use": "879B72",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "879BE1",
+      "width": 2,
+      "bank": "87",
+      "target": "879C67",
+      "use": "879B72",
+      "meaning": "Offset $02. Descend."
+    },
+    {
+      "at": "879BE3",
+      "width": 2,
+      "bank": "87",
+      "target": "879D0A",
+      "use": "879B72",
+      "meaning": "Offset $04. Walk."
+    },
+    {
+      "at": "879BE5",
+      "width": 2,
+      "bank": "87",
+      "target": "879D75",
+      "use": "879B72",
+      "meaning": "Offset $06. Wait or fire."
+    },
+    {
+      "at": "879BE7",
+      "width": 2,
+      "bank": "87",
+      "target": "879E4E",
+      "use": "879B72",
+      "meaning": "Offset $08. Rebound."
+    },
+    {
+      "at": "879BE9",
+      "width": 2,
+      "bank": "87",
+      "target": "879E96",
+      "use": "879B72",
+      "meaning": "Offset $0A. Special."
+    },
+    {
+      "at": "879B7E",
+      "width": 3,
+      "target": "849B43",
+      "use": "879B7D",
+      "meaning": "Weapon contact."
+    },
+    {
+      "at": "879BC6",
+      "width": 2,
+      "bank": "87",
+      "target": "879BD0",
+      "use": "879BC5",
+      "meaning": "Skip the body check for the other variant."
+    },
+    {
+      "at": "879BCD",
+      "width": 3,
+      "target": "849B03",
+      "use": "879BCC",
+      "meaning": "Test body overlap."
+    },
+    {
+      "at": "879BD1",
+      "width": 3,
+      "target": "8280B4",
+      "use": "879BD0",
+      "meaning": "Submit before the larger retention test."
+    },
+    {
+      "at": "879BD5",
+      "width": 3,
+      "target": "82806E",
+      "use": "879BD4",
+      "meaning": "Padded camera comparison."
+    },
+    {
+      "at": "879BDB",
+      "width": 3,
+      "target": "828398",
+      "use": "879BDA",
+      "meaning": "Release on failure or after a terminal burst."
+    },
+    {
+      "at": "879C78",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "879C77",
+      "meaning": "Test a platform contact. There is no success branch before the scratch reads."
+    },
+    {
+      "at": "879CB1",
+      "width": 3,
+      "target": "849B03",
+      "use": "879CB0",
+      "meaning": "Check body overlap if the primary floor bit is set."
+    },
+    {
+      "at": "879CB7",
+      "width": 3,
+      "target": "8281E8",
+      "use": "879CB6",
+      "meaning": "Integrate after gravity."
+    },
+    {
+      "at": "879CC1",
+      "width": 3,
+      "target": "82C70E",
+      "use": "879CC0",
+      "meaning": "Carry the player on any nonzero low seven bits before the actor terrain call."
+    },
+    {
+      "at": "879CC5",
+      "width": 3,
+      "target": "8491BE",
+      "use": "879CC4",
+      "meaning": "First terrain result."
+    },
+    {
+      "at": "879CDD",
+      "width": 3,
+      "target": "848F07",
+      "use": "879CDC",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "879CE1",
+      "width": 2,
+      "bank": "87",
+      "target": "879F49",
+      "use": "879CE0",
+      "meaning": "Second terrain evaluation can replace it."
+    },
+    {
+      "at": "879CF5",
+      "width": 3,
+      "target": "849086",
+      "use": "879CF4",
+      "meaning": "Random batch base."
+    },
+    {
+      "at": "879D00",
+      "width": 2,
+      "bank": "87",
+      "target": "879EF2",
+      "use": "879CFF",
+      "meaning": "Up to four type-one effects as in x1-pool-f3cf-28."
+    },
+    {
+      "at": "879D03",
+      "width": 2,
+      "bank": "87",
+      "target": "879D09",
+      "use": "879D02",
+      "meaning": "Return without a pose tick."
+    },
+    {
+      "at": "879D06",
+      "width": 3,
+      "target": "848EEA",
+      "use": "879D05",
+      "meaning": "Tick pose."
+    },
+    {
+      "at": "879D1B",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "879D1A",
+      "meaning": "Test player support."
+    },
+    {
+      "at": "879D1F",
+      "width": 2,
+      "bank": "87",
+      "target": "879F49",
+      "use": "879D1E",
+      "meaning": "Evaluate terrain and branch on returned Z."
+    },
+    {
+      "at": "879D24",
+      "width": 2,
+      "bank": "87",
+      "target": "879D6A",
+      "use": "879D23",
+      "meaning": "No surface. Carry check without a tick."
+    },
+    {
+      "at": "879D27",
+      "width": 2,
+      "bank": "87",
+      "target": "879FCB",
+      "use": "879D26",
+      "meaning": "Test actor $39 phase six via x1-pool-f3cf-28."
+    },
+    {
+      "at": "879D2E",
+      "width": 2,
+      "bank": "87",
+      "target": "879D6A",
+      "use": "879D2D",
+      "meaning": "Conversion suppresses the rest of phase four."
+    },
+    {
+      "at": "879D3D",
+      "width": 3,
+      "target": "848F07",
+      "use": "879D3C",
+      "meaning": "Start selector one."
+    },
+    {
+      "at": "879D43",
+      "width": 2,
+      "bank": "87",
+      "target": "879D6A",
+      "use": "879D42",
+      "meaning": "Do not tick the replacement selector."
+    },
+    {
+      "at": "879D57",
+      "width": 2,
+      "bank": "87",
+      "target": "879D60",
+      "use": "879D56",
+      "meaning": "Converge on byte A restoration."
+    },
+    {
+      "at": "879D63",
+      "width": 3,
+      "target": "82823E",
+      "use": "879D62",
+      "meaning": "Step horizontal position."
+    },
+    {
+      "at": "879D67",
+      "width": 3,
+      "target": "848EEA",
+      "use": "879D66",
+      "meaning": "Advance only after testing the previous marker."
+    },
+    {
+      "at": "879D71",
+      "width": 3,
+      "target": "82C70E",
+      "use": "879D70",
+      "meaning": "Transfer both integer deltas if any low bit is set."
+    },
+    {
+      "at": "879E4F",
+      "width": 3,
+      "target": "8281E8",
+      "use": "879E4E",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "879E57",
+      "width": 3,
+      "target": "8491BE",
+      "use": "879E56",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "879E73",
+      "width": 3,
+      "target": "848F07",
+      "use": "879E72",
+      "meaning": "Reset selector one only on an unconverted variant zero."
+    },
+    {
+      "at": "879E77",
+      "width": 2,
+      "bank": "87",
+      "target": "879E95",
+      "use": "879E76",
+      "meaning": "Return without ticking."
+    },
+    {
+      "at": "879E86",
+      "width": 2,
+      "bank": "87",
+      "target": "879E8E",
+      "use": "879E85",
+      "meaning": "Bypass selection."
+    },
+    {
+      "at": "879E8B",
+      "width": 3,
+      "target": "848F07",
+      "use": "879E8A",
+      "meaning": "Start selector two."
+    },
+    {
+      "at": "879E8F",
+      "width": 2,
+      "bank": "87",
+      "target": "879E95",
+      "use": "879E8E",
+      "meaning": "Skip the advance."
+    },
+    {
+      "at": "879E92",
+      "width": 3,
+      "target": "848EEA",
+      "use": "879E91",
+      "meaning": "Tick pose."
+    },
+    {
+      "at": "879EB4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A027",
+      "use": "879EB3",
+      "meaning": "Limited effect loop."
+    },
+    {
+      "at": "879EBB",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "879EBA",
+      "meaning": "Always test platform support here."
+    },
+    {
+      "at": "879EBF",
+      "width": 3,
+      "target": "8281E8",
+      "use": "879EBE",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "879EC9",
+      "width": 3,
+      "target": "82C70E",
+      "use": "879EC8",
+      "meaning": "Carry only with a nonzero masked latch."
+    },
+    {
+      "at": "879ECD",
+      "width": 2,
+      "bank": "87",
+      "target": "879ED3",
+      "use": "879ECC",
+      "meaning": "Return."
+    },
+    {
+      "at": "879F4C",
+      "width": 3,
+      "target": "8491BE",
+      "use": "879F4B",
+      "meaning": "Refresh terrain."
+    },
+    {
+      "at": "879FA4",
+      "width": 3,
+      "target": "848F07",
+      "use": "879FA3",
+      "meaning": "Otherwise select one."
+    },
+    {
+      "at": "87A03A",
+      "width": 3,
+      "target": "849086",
+      "use": "87A039",
+      "meaning": "Random draw before each allocation, including failure."
+    },
+    {
+      "at": "87A046",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87A045",
+      "meaning": "Request one small slot."
+    },
+    {
+      "at": "87A076",
+      "width": 2,
+      "bank": "87",
+      "target": "87A027",
+      "use": "87A075",
+      "meaning": "Retry with word indices."
+    },
+    {
+      "at": "AFA0C6",
+      "width": 3,
+      "target": "AFC0D5",
+      "use": "879E8A",
+      "meaning": "Group $42. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start at selector two with valid terrain and no actor contact. Phase four ticks without walking through visit 39. The next 13 visits move by a quarter pixel each and visit 53 selects six. Compare response $33 with marker zero versus exactly $80. Only the latter overwrites phase ten. With a full effect pool a special burst consumes one random draw and never retries the lost slots.",
+    "The X1 type-two inventory still marks factory event $1C open. XSharp.Enemies.X1/Module.cs registers other timed spawners. The BaseEngine X1 actor switch has no $2A case for this sequence. A future comparison needs the factory and both variants, including the terrain filter and the stage-eight clear flag.",
+    "The probes inject terrain responses. Capture actual descriptor overlap and scratch validity when $82:D7D0 returns early. A nonzero low latch can transfer vertical movement independently of horizontal support. The actor name and X2/X3 equivalent remain unverified."
+  ]
+}

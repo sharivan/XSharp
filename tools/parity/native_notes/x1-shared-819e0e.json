@@ -1,0 +1,506 @@
+{
+  "id": "x1-shared-819e0e",
+  "game": "X1",
+  "title": "Death setup, negative small-effect status and the subtype $11 lifetime",
+  "summary": "X1 USA v1.0, $81:9E0E at headerless file offset $009E0E. The first death substate requests one family-one effect with ID $10 and subtype $11. Decrementing a free status byte produces $FF, which admits the child to the restricted pass selected during this same death interval. The subtype supplies group $1D and selector two. With a clean record in view, the sixth restricted pass clears it. This effect precedes the later $0E bursts.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0e.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-actor-batton-bone.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/HUD/XDieExplosion.cs",
+    "tools/parity/test_x1_control_transfers.py"
+  ],
+  "blocks": [
+    {
+      "at": "818A45",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Death substate table. D = $0BA8, DBR $86, binary mode and M8/X8.",
+      "notes": {
+        "818A47": "Offset zero selects initialization."
+      }
+    },
+    {
+      "at": "818A52",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "First interval in x1-life-cycle. Identify the relative timing of the child and the player pose.",
+      "notes": {
+        "818A54": "Advance to offset two before the allocation.",
+        "818A61": "This word sets both $1F17 and $1F18 to one.",
+        "818A6E": "Restore the equipped palette.",
+        "818A77": "Set the first interval to 30.",
+        "818A7B": "The new child receives the current player attributes.",
+        "818A7E": "Separate player and overlay setup regardless of allocation result.",
+        "818A83": "Select player pose $44."
+      }
+    },
+    {
+      "at": "819E0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Single attempt. No register arguments.",
+      "notes": {
+        "819E0E": "The existing $82:82D3 scan widens both registers. Its two returns supply M8/X16."
+      }
+    },
+    {
+      "at": "819E12",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "First zero header word wins. The allocator searches 31 records from $1928 through $1CE8.",
+      "notes": {
+        "819E12": "Failure returns A low one, X = $1D08, C set and Z clear. Branch to the width reset without any slot write.",
+        "819E14": "On success decrement only the low activity byte from zero to $FF.",
+        "819E19": "Family-one ID $10.",
+        "819E1D": "Subtype $11.",
+        "819E22": "Copy attributes before the child's own mask.",
+        "819E29": "Copy the integer X word only.",
+        "819E2E": "Copy the integer Y word. The two fractional bytes survive.",
+        "819E31": "This join accepts either M16 after success or M8 after failure. X was word-sized in both cases.",
+        "819E33": "Return M8/X8. X is the low byte of the slot or $08 on failure. Success keeps the copied Y coordinate in B:A and N/Z from that word. C/V follow the allocator. Y, DBR and D survive."
+      }
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later in the same actor update.",
+      "notes": {
+        "80D296": "Zero would use ordinary dispatch.",
+        "80D298": "Nonzero selects the restricted small-effect pass."
+      }
+    },
+    {
+      "at": "80D380",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted pass in x1-pool-f3cf-0e.",
+      "notes": {
+        "80D385": "Use the current record as D.",
+        "80D38C": "A positive activity can be redrawn but skips the controller.",
+        "80D390": "Negative activity clears visibility bit seven and reaches the bridge.",
+        "80D396": "Selector $10 gives byte offset $20."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family-one $10 bridge.",
+      "notes": {
+        "80F4A7": "Long call with D on the child."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype-specific inputs to the existing controller in x1-actor-64 and x1-actor-batton-bone.",
+      "notes": {
+        "82EDA0": "Nonzero +$01 skips setup.",
+        "82EDA2": "First visit changes +$01 from zero to one.",
+        "82EDA8": "Y = $44 for subtype $11.",
+        "82EDA9": "$86:DD65 yields $FF. This acts as an index, with no terminator test here.",
+        "82EDAD": "Read $7F:82FF.",
+        "82EDB5": "Keep only bits four through six of the copied byte.",
+        "82EDB9": "Insert the low nibble from $7F:83FF.",
+        "82EDC1": "$86:DD68 supplies zero.",
+        "82EDC6": "$86:DD66 supplies group $1D.",
+        "82EDCB": "$86:DD67 supplies selector two.",
+        "82EDCE": "Initialize the script and return through the bridge."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later phase.",
+      "notes": {
+        "82EDD4": "Index using child +$02. A free leading word alone does not prove this byte was zero."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clean slot path.",
+      "notes": {
+        "82EDE1": "Check the old marker before advancing.",
+        "82EDE3": "A negative marker enters the clear routine."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative marker.",
+      "notes": {
+        "82EDE7": "Advance duration or load the next three-byte record.",
+        "82EDEF": "Subtype $11 never takes the special $1D branch.",
+        "82EDF1": "Reach the ordinary presentation service even on the visit that loaded a negative marker."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement.",
+      "notes": {
+        "82839A": "Clear activity and initialization together.",
+        "82839C": "Clear both mode bytes.",
+        "82839E": "Clear visibility and marker. Other fields can survive reuse."
+      }
+    },
+    {
+      "at": "848F1C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Animation directory evidence from the shared initializer. Entry $1D has offset $57.",
+      "notes": {
+        "848F1C": "Low word of the group pointer.",
+        "848F24": "High bank."
+      }
+    },
+    {
+      "at": "848F34",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Script address and initial metadata.",
+      "notes": {
+        "848F34": "Word offset four selects the third relative word.",
+        "848F36": "Add the group base.",
+        "848F3C": "First duration.",
+        "848F42": "First marker.",
+        "848F47": "First image index.",
+        "848F4D": "Set bit seven in the image latch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "819E27"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "819E2C"
+      ]
+    },
+    {
+      "base": "D = $0BA8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes before the death countdown's later mask.",
+      "refs": [
+        "819E20"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F17",
+      "size": 1,
+      "meaning": "Restricted small-effect gate.",
+      "refs": [
+        "818A61",
+        "80D293"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity and initialization. Must both be zero to allocate. First status becomes $FF.",
+      "refs": [
+        "819E14",
+        "80D388",
+        "82ED9E",
+        "82EDA2",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Modes expected clear after normal retirement.",
+      "refs": [
+        "82EDD2",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copy.",
+      "refs": [
+        "819E29"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copy.",
+      "refs": [
+        "819E2E"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10, subtype $11.",
+      "refs": [
+        "819E19",
+        "819E1D",
+        "80D392",
+        "82EDA4"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. $80 signals retirement on the next visit.",
+      "refs": [
+        "82EDDF",
+        "848F44",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits $70 inherited, low nibble supplied by the runtime lookup.",
+      "refs": [
+        "819E22",
+        "82EDB7",
+        "82EDBF"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation offset zero.",
+      "refs": [
+        "82EDC4"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration.",
+      "refs": [
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Script cursor.",
+      "refs": [
+        "848F20",
+        "848F38"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $1D.",
+      "refs": [
+        "82EDC9"
+      ]
+    },
+    {
+      "base": "Child at $1928 + $20 times slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Runtime value selected with $FF.",
+      "refs": [
+        "82EDB1"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$DD65",
+      "size": 4,
+      "meaning": "Subtype record. Runtime index $FF, animation group $1D, selector two and presentation offset zero.",
+      "refs": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ]
+    },
+    {
+      "base": "Group $1D at $AF:B0F0",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:B10A. Initial duration 2, marker $00 and image $06.",
+      "refs": [
+        "848F34"
+      ]
+    },
+    {
+      "base": "Script $AF",
+      "offset": "$B10A",
+      "size": 9,
+      "meaning": "Three duration-two records. The first two markers are zero. The third is $80 and causes retirement before another advancement.",
+      "refs": [
+        "848F3C",
+        "848F42",
+        "82EDE7",
+        "82EDDF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "818A4A",
+      "width": 2,
+      "bank": "81",
+      "target": "818A52",
+      "use": "818A47",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A7",
+      "use": "80D396",
+      "meaning": "ID $10 bridge."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Mode zero."
+    },
+    {
+      "at": "82EDAA",
+      "width": 2,
+      "bank": "86",
+      "target": "86DD21",
+      "use": "82EDA9",
+      "meaning": "Subtype record table indexed by four times the subtype."
+    },
+    {
+      "at": "AFA057",
+      "width": 3,
+      "target": "AFB0F0",
+      "use": "848F1C",
+      "meaning": "Group $1D. Each selector addresses a relative word from this base."
+    },
+    {
+      "at": "818A7C",
+      "width": 2,
+      "bank": "81",
+      "target": "819E0E",
+      "use": "818A7B",
+      "meaning": "Effect request."
+    },
+    {
+      "at": "818A7F",
+      "width": 2,
+      "bank": "81",
+      "target": "819588",
+      "use": "818A7E",
+      "meaning": "Setup after the attempt."
+    },
+    {
+      "at": "819E0F",
+      "width": 3,
+      "target": "8282D3",
+      "use": "819E0E",
+      "meaning": "Find the first free small record."
+    },
+    {
+      "at": "80D299",
+      "width": 2,
+      "bank": "80",
+      "target": "80D380",
+      "use": "80D298",
+      "meaning": "Restricted pass."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Controller."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Pose initialization."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Clear."
+    },
+    {
+      "at": "82EDE8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EDE7",
+      "meaning": "Advance."
+    },
+    {
+      "at": "82EDF2",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82EDF1",
+      "meaning": "Present."
+    }
+  ],
+  "gaps": [
+    "Regression case. Occupy only the first record's +$01 and check that the search skips it. Poison the next record's fractions and mode before allocation. Only the documented eight bytes change. On a clean in-view record run six real restricted passes and verify the first negative marker on pass five and retirement on pass six.",
+    "Player.cs starts BaseEngine.StartDyingEffect on animation completion. BaseEngine then creates XDieExplosion groups on its own clock. The native single $10/$11 allocation occurs before pose $44 is selected, independently of the subsequent $0E group launches. Verify whether the player animation already incorporates an equivalent visual before introducing an additional effect.",
+    "The X2 $08:C3C9 and X3 $04:B66B counterparts use the same status, selector, subtype and coordinate stores but search 40 records starting at $1818 through their own allocators. No claim about their child lifetimes.",
+    "Measure live values at $7F:82FF and $7F:83FF, the record supply and visible overlap with the parent. The six-pass result assumes zero mode after normal cleanup and one admitted pass per visit."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "entry": "15:F979",
+  "header": "06:DD24",
+  "source": "06:DD4F",
+  "enable": "C0",
+  "records": 36,
+  "encodedRows": 217,
+  "staged": 73,
+  "published": 64,
+  "publishedRows": 213,
+  "visibleRecords": 33,
+  "adjacentCount": 56,
+  "adjacentEnables": 0,
+  "differentFromFullList": [
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223
+  ],
+  "ranges": [
+    {
+      "kind": "descriptor",
+      "address": "06:DD24",
+      "length": 7,
+      "sha256": "ae7a0b9ca8a7a63f4071332a0df18ea61301a3c5c139acdee86d2115c82c9509",
+      "fileOffset": "035D24"
+    },
+    {
+      "kind": "staging",
+      "address": "06:DD4F",
+      "length": 73,
+      "sha256": "57f41c19d5b8231b320f1019998188b358138743234255d0934a14f6277e7d2e",
+      "fileOffset": "035D4F"
+    }
+  ]
+}

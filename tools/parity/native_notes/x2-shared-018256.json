@@ -1,0 +1,245 @@
+{
+  "id": "x2-shared-018256",
+  "title": "The title-grid cursor advances even when feedback hides its submission",
+  "game": "X2",
+  "summary": "Entry `$01:8256` at file offset `$008256` in the unheadered image. The active pass at $00:EDDF enters this routine with D=$1E58, DBR=$06, byte A and indexes and binary arithmetic. PHD and PLD bracket a fixed cursor record at $0D18. Rows zero through three use pose fourteen and the integer coordinates (56 + 48 times column, 35 + 40 times row). The control row uses pose thirteen at (48,194). The cursor ticks every admitted pass. Feedback selector eight forces the global row to four after the current position is computed. Other selectors with nonzero countdown suppress the display submission, while a zero count permits it.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-0084ef.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-shared-008619.md",
+    "docs/parity/native-code/x2/x2-shared-00f418.md",
+    "docs/parity/native-code/x2/x2-shared-00f4a4.md",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/Entities/HUD/X1PasswordHUD.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/test_x2_bank00_route.py"
+  ],
+  "gaps": [
+    "The coordinate test crosses all sixteen cells, moves across the control row and returns to the grid. Changing rows within the grid keeps the pose clock. Crossing the grid boundary restarts the other pose. In the tested selector changes the script pointer becomes $D142 or $D156 and the immediately decremented timer is five. The slot uses +$04 and +$07 to cache menu indices, so treating those bytes as ordinary moving-object fractions would lose their control meaning.",
+    "At column two and row three, selector nine with countdown sixty still advances the pose but omits the cursor. Seventeen priority requests follow, beginning at $1818. A zero count yields eighteen beginning at $0D18. Selector eight with count sixty first submits at (152,155) and updates $1E5F to four. Only the next pass moves to (48,194). Neither the cursor nor the feedback record consumes the countdown.",
+    "The post-Intro prompt in X1PasswordHUD.Render uses a host text position. This second-game title controller uses one record in addition to the sixteen grid cells and separate feedback record. Test submission order and cursor clock before comparing visuals. Only presentation and navigation are measured. The data-service call preceding the active-byte test is excluded."
+  ],
+  "blocks": [
+    {
+      "at": "018256",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the cursor on the first visit.",
+      "notes": {
+        "018256": "Preserve the scene page.",
+        "01825A": "Select the fixed cursor page.",
+        "01825D": "A nonzero initialization byte reuses the record.",
+        "01825F": "Set the latch to one.",
+        "018265": "Use group $55.",
+        "018269": "Temporary attributes for the first pose assignment.",
+        "01826D": "Initialize both cached grid indices to $FF.",
+        "018271": "Clear the two coordinate high bytes.",
+        "018277": "Cache pose fourteen.",
+        "018279": "Start that pose before testing the actual row.",
+        "01827F": "Install the final display attribute."
+      }
+    },
+    {
+      "at": "018281",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "A changed grid row may require a pose restart.",
+      "notes": {
+        "018281": "Read the menu row through the absolute mirror.",
+        "018286": "Equal rows keep the existing Y and pose.",
+        "01828A": "Four or above selects the control-row path.",
+        "01828C": "Cache the new row.",
+        "018292": "A change between two grid rows retains the pose.",
+        "018296": "Returning from the control row restarts pose fourteen.",
+        "01829F": "Store eight times the row.",
+        "0182A4": "Add it to 32 times the row.",
+        "0182A9": "Add the 35-pixel origin."
+      }
+    },
+    {
+      "at": "0182AF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Changed control row.",
+      "notes": {
+        "0182AF": "Cache the new row.",
+        "0182B3": "Use pose thirteen.",
+        "0182B5": "Restart the control pose.",
+        "0182BB": "Set integer Y=194."
+      }
+    },
+    {
+      "at": "0182BD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Compute X every grid visit.",
+      "notes": {
+        "0182C1": "The control row ignores the column.",
+        "0182C6": "Cache the current column in +$04.",
+        "0182CC": "Store sixteen times the column.",
+        "0182D0": "Add that to 32 times the column.",
+        "0182D3": "Add the 56-pixel origin."
+      }
+    },
+    {
+      "at": "0182D9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Control X and unconditional tick.",
+      "notes": {
+        "0182DB": "Control X=48.",
+        "0182DD": "Advance even on hidden visits.",
+        "0182E6": "Only selector eight bypasses the count check.",
+        "0182EA": "Change the global row after computing the cursor coordinates."
+      }
+    },
+    {
+      "at": "0182EF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional submission and long return.",
+      "notes": {
+        "0182F2": "Nonzero countdown suppresses the cursor here.",
+        "0182F4": "Try to append the cursor before the grid and feedback records.",
+        "0182F8": "Restore the original D. PLD supplies N and Z."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cursor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "One-time setup latch.",
+      "refs": [
+        "01825B",
+        "01825F"
+      ]
+    },
+    {
+      "base": "Cursor D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Cached column and integer X. The control row only updates X.",
+      "refs": [
+        "01826D",
+        "0182C6",
+        "0182D5",
+        "0182DB"
+      ]
+    },
+    {
+      "base": "Cursor D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Cached row and integer Y.",
+      "refs": [
+        "01826F",
+        "018284",
+        "01828C",
+        "0182AB",
+        "0182AF",
+        "0182BB"
+      ]
+    },
+    {
+      "base": "Cursor D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Pose selector fourteen or thirteen.",
+      "refs": [
+        "018277",
+        "018290",
+        "018294",
+        "0182B3"
+      ]
+    },
+    {
+      "base": "Cursor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Display attribute changes from $34 to $2E on first entry.",
+      "refs": [
+        "018269",
+        "01827F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5C",
+      "size": 1,
+      "meaning": "Menu column, sampled on grid rows only.",
+      "refs": [
+        "0182C3",
+        "0182C6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5F",
+      "size": 1,
+      "meaning": "Menu row overwritten late for selector eight.",
+      "refs": [
+        "018281",
+        "0182EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E98",
+      "size": 2,
+      "meaning": "Feedback selector and timer, read without decrement.",
+      "refs": [
+        "0182E1",
+        "0182E4",
+        "0182EF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01827A",
+      "width": 3,
+      "target": "08C690",
+      "use": "018279",
+      "meaning": "Start that pose before testing the actual row."
+    },
+    {
+      "at": "018297",
+      "width": 3,
+      "target": "08C690",
+      "use": "018296",
+      "meaning": "Returning from the control row restarts pose fourteen."
+    },
+    {
+      "at": "0182B6",
+      "width": 3,
+      "target": "08C690",
+      "use": "0182B5",
+      "meaning": "Restart the control pose."
+    },
+    {
+      "at": "0182DE",
+      "width": 3,
+      "target": "08C673",
+      "use": "0182DD",
+      "meaning": "Advance even on hidden visits."
+    },
+    {
+      "at": "0182F5",
+      "width": 3,
+      "target": "00D859",
+      "use": "0182F4",
+      "meaning": "Try to append the cursor before the grid and feedback records."
+    }
+  ]
+}

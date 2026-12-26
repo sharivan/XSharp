@@ -5,7 +5,10 @@
   "summary": "The X2 USA reset vector at $00:FFFC contains $8000. The CPU starts in emulation mode at $00:8000 with 8-bit registers, D and DB zero. CLC then XCE enters native mode with M and X still set. Reset stages two work RAM copies, installs three long-jump stubs, interprets nine variable-size hardware records, then clears low RAM only through $1FDD. Seven $10-byte task slots receive distinct stack tops. Slot zero starts at $00:81D7 after $09CE becomes nonzero. Its first command schedules slot six at $00:B25E and yields with the accumulator still wide. XSharp comparisons should keep the scheduler pass count at $09CB separate from the game's logic counter at $09CC. These are static code and table observations.",
   "sources": [
     "MegaEDXCore/Research/mmx2-usa-runtime.json",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/native-code/x2/x2-service-7e23c0.md",
+    "docs/parity/native-cartridge/README.md",
+    "tools/parity/test_native_cartridge.py"
   ],
   "blocks": [
     {
@@ -57,6 +60,26 @@
         "008045": "Stop after copying byte zero.",
         "008047": "Widen indices while keeping byte data.",
         "008049": "Initialize X to $8000, the first byte of the register stream."
+      }
+    },
+    {
+      "at": "068075",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "NMI template installed at $00:1FEF. The native vector supplies this address. The adjacent IRQ template is in the $7E:23C0 review.",
+      "notes": {
+        "068075": "Jump in the interrupted widths without changing flags, registers or the interrupt stack. The operand enters the word copy sourced at $08:8000."
+      }
+    },
+    {
+      "at": "06807D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fallback template installed at $00:1FF7. This path handles native COP, BRK and ABORT, plus the non-reset emulation vectors.",
+      "notes": {
+        "06807D": "No return address or width change. The destination repeatedly reads $00:7F5E. The bank byte must remain zero."
       }
     },
     {
@@ -850,6 +873,20 @@
       "target": "064200",
       "use": "008064",
       "meaning": "Thirteen single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06."
+    },
+    {
+      "at": "068076",
+      "width": 3,
+      "target": "7E2000",
+      "use": "068075",
+      "meaning": "The bank-zero NMI stub selects the copied handler without reading a separate bank byte from the vector table."
+    },
+    {
+      "at": "06807E",
+      "width": 3,
+      "target": "0080F2",
+      "use": "06807D",
+      "meaning": "The fallback enters the read loop in the original program bank."
     },
     {
       "at": "06F851",

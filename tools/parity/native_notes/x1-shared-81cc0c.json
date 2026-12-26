@@ -1,0 +1,517 @@
+{
+  "id": "x1-shared-81cc0c",
+  "game": "X1",
+  "title": "RT-55J guard, body damage and defeat timing",
+  "summary": "X1 USA v1.0, $81:CC0C at headerless file offset $00CC0C. Enemy $09 resolves collision after each phase. While +$39 is clear it tries the guard before the body. Only the second weapon return controls the defeat branch at $81:CC4C (file $00CC4C) and the flash at $81:CC54 (file $00CC54). The common tail $81:CC60 (file $00CC60) can spawn a low-health effect even on the defeat path. At 64 initial HP, two points of body damage describe player contact, independent of weapon damage.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0d.md",
+    "docs/parity/native-code/x1/x1-service-849b03.md",
+    "docs/parity/native-code/x1/x1-shared-80bad7.md",
+    "docs/parity/native-code/x1/x1-actor-lift-cannon.md",
+    "docs/parity/native-code/x1/x1-actor-04.md",
+    "docs/levels/x1-chameleon-arena.md",
+    "tools/levels/hooks/chameleon.py",
+    "XSharp.Bosses.X1/Module.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "docs/parity/native-placements/x1.md",
+    "tools/parity/native_placements.py",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x1_rt55j.py"
+  ],
+  "blocks": [
+    {
+      "at": "81CC09",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatcher in x1-event-1d. Program bank $81, D the regular actor slot, DBR $86, binary mode and byte widths.",
+      "notes": {
+        "81CC09": "Phase is a byte displacement. Each short return resumes with both widths eight at $CC0C."
+      }
+    },
+    {
+      "at": "81CC0C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Guard check after the active subroutine, with the body slot still in D.",
+      "notes": {
+        "81CC0E": "A nonzero claw-active flag skips this extra pass. The regular body check remains.",
+        "81CC10": "Select resistance row zero for the guard.",
+        "81CC14": "The first four descriptor bytes encode signed offsets (-3,9) and half extents (35,13). Facing mirrors X.",
+        "81CC1B": "Check player or ride contact using the guard descriptor.",
+        "81CC1F": "Test weapons. A reflect or hit can change the projectile record, but no branch here tests the result.",
+        "81CC25": "Restore the regular descriptor before any subsequent sweep."
+      }
+    },
+    {
+      "at": "81CC2C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact and damage. Continue into the existing sign branches in x1-event-1d.",
+      "notes": {
+        "81CC2C": "Default resistance six.",
+        "81CC30": "Zero avoids a decrement.",
+        "81CC32": "Use resistance five on every decrement, including the last one to zero.",
+        "81CC36": "Commit the row for this visit.",
+        "81CC38": "Test player contact with regular body.",
+        "81CC3C": "Return Z for no damage, N for lethal, neither for nonlethal. $CC44 sets +$37 before entering phase ten."
+      }
+    },
+    {
+      "at": "81CC4C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Only lethal damage falls through to $CC4C. Other nonzero results branch to $CC54.",
+      "notes": {
+        "81CC4E": "Release a held player only if body +$38 is nonzero. Check actual writes before assuming this flag tracks the projectile.",
+        "81CC50": "Release into fall.",
+        "81CC56": "Do not rearm an existing countdown.",
+        "81CC5A": "Remove attribute bits $0E. The body prefix merges +$33 before the next phase.",
+        "81CC5E": "Set thirty. No decrement until the following visit."
+      }
+    },
+    {
+      "at": "81CC60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Join also used by zero-result checks.",
+      "notes": {
+        "81CC60": "Attempt a low-health effect.",
+        "81CC63": "Long jump to the position-based presentation test, even on the visit that clears the active word."
+      }
+    },
+    {
+      "at": "81CC73",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. The event creates the actor in x1-event-1d. The ordinary actor pass reaches it on the next sweep.",
+      "notes": {
+        "81CC73": "Set up the record. Type nine resolves to group $16 and attribute index $16.",
+        "81CC7B": "Save the palette mask.",
+        "81CC7F": "Body contact amount two.",
+        "81CC83": "Presentation selector four.",
+        "81CC87": "Start at 64 HP.",
+        "81CC8F": "These four stores clear +$37 through +$3A. They leave +$35 intact.",
+        "81CC93": "Primary contact extents (18,27) with a second record for terrain.",
+        "81CC9C": "Select descent pose four.",
+        "81CCA2": "Set terrain modifier.",
+        "81CCA6": "Phase four on the next visit, skipping the jump phase for initial descent."
+      }
+    },
+    {
+      "at": "81CF9B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Low-health effect timer. No width changes until the allocator.",
+      "notes": {
+        "81CFA1": "HP at least 32 leaves the elapsed byte unchanged.",
+        "81CFA3": "Increment modulo 256.",
+        "81CFAE": "Treat HP below sixteen as sixteen for the interval.",
+        "81CFB4": "Compare 12 + 2 * max(HP - 16, 0) against elapsed.",
+        "81CFB6": "Wait through equality. From a cleared counter the first request is on visit 13 at HP 16 or on visit 43 at HP 31.",
+        "81CFB8": "Allocate one small effect with byte A and word indexes on return."
+      }
+    },
+    {
+      "at": "81CFBC",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Effect allocation result.",
+      "notes": {
+        "81CFBC": "Failure also resets the timer, without either random draw."
+      }
+    },
+    {
+      "at": "81CFBE",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "A free effect record in X. D remains the boss.",
+      "notes": {
+        "81CFC3": "Set effect nine.",
+        "81CFC8": "Select subtype $80.",
+        "81CFCE": "Clear the high bytes of the scratch coordinates.",
+        "81CFD1": "First random draw, low nibble is part of the vertical offset.",
+        "81CFDA": "Second draw supplies the horizontal magnitude and side.",
+        "81CFE4": "Set N from the second byte. REP preserves N.",
+        "81CFE8": "Nonnegative takes the additive side.",
+        "81CFED": "Keep the low nibble alone for subtraction."
+      }
+    },
+    {
+      "at": "81CFF8",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Nonnegative second byte.",
+      "notes": {
+        "81CFFB": "Add its low nibble to X."
+      }
+    },
+    {
+      "at": "81D001",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Both horizontal directions.",
+      "notes": {
+        "81D001": "Store integer X only.",
+        "81D00E": "Place six to 21 pixels above the body.",
+        "81D012": "Copy the owner slot address.",
+        "81D01B": "Store a word with the second draw's bit seven."
+      }
+    },
+    {
+      "at": "81D01E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both attempted allocations.",
+      "notes": {
+        "81D01E": "Restore byte widths after success or failure.",
+        "81D020": "Reset elapsed."
+      }
+    },
+    {
+      "at": "81D022",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No request or completed attempt.",
+      "notes": {
+        "81D022": "RTS to the presentation tail."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $16 at $AF:AD94",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:ADF0. Initial duration 16, marker $80 and image $0D.",
+      "refs": [
+        "81CC9C"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase. Four after initialization.",
+      "refs": [
+        "81CCA6"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current attributes.",
+      "refs": [
+        "81CC5A",
+        "81CC77"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Temporary guard or primary descriptor.",
+      "refs": [
+        "81CC17",
+        "81CC28",
+        "81CC96"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact damage.",
+      "refs": [
+        "81CC7F"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP with high refresh bit.",
+      "refs": [
+        "81CC87",
+        "81CF9B",
+        "81CFA5"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon resistance index.",
+      "refs": [
+        "81CC10",
+        "81CC36"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Elapsed low-health visits.",
+      "refs": [
+        "81CFA3",
+        "81CFB4",
+        "81D020"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Body death latch observed by claw and links.",
+      "refs": [
+        "81CC89"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Conditional player release guard.",
+      "refs": [
+        "81CC8B",
+        "81CC4C"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Skip the outer guard while the arm is extended.",
+      "refs": [
+        "81CC8D",
+        "81CC0C"
+      ]
+    },
+    {
+      "base": "RT-55J direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Temporary row-five countdown.",
+      "refs": [
+        "81CC8F",
+        "81CC2E",
+        "81CC32",
+        "81CC54",
+        "81CC5E"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect nine with subtype $80.",
+      "refs": [
+        "81CFC3",
+        "81CFC8"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Horizontal side indicator.",
+      "refs": [
+        "81D01B"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Owner slot.",
+      "refs": [
+        "81D012"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81CC67",
+      "width": 2,
+      "bank": "81",
+      "target": "81CC73",
+      "use": "81CC09",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "81CC69",
+      "width": 2,
+      "bank": "81",
+      "target": "81CCA9",
+      "use": "81CC09",
+      "meaning": "Offset $02. Jump."
+    },
+    {
+      "at": "81CC6B",
+      "width": 2,
+      "bank": "81",
+      "target": "81CD01",
+      "use": "81CC09",
+      "meaning": "Offset $04. Descend and land."
+    },
+    {
+      "at": "81CC6D",
+      "width": 2,
+      "bank": "81",
+      "target": "81CD5C",
+      "use": "81CC09",
+      "meaning": "Offset $06. Wait and choose."
+    },
+    {
+      "at": "81CC6F",
+      "width": 2,
+      "bank": "81",
+      "target": "81CDB4",
+      "use": "81CC09",
+      "meaning": "Offset $08. Claw."
+    },
+    {
+      "at": "81CC71",
+      "width": 2,
+      "bank": "81",
+      "target": "81CEC6",
+      "use": "81CC09",
+      "meaning": "Offset $0A. Defeat countdown from x1-event-1d."
+    },
+    {
+      "at": "81CC1C",
+      "width": 3,
+      "target": "849B03",
+      "use": "81CC1B",
+      "meaning": "Check player or ride contact using the guard descriptor."
+    },
+    {
+      "at": "81CC20",
+      "width": 3,
+      "target": "849B43",
+      "use": "81CC1F",
+      "meaning": "Test weapons. A reflect or hit can change the projectile record, but no branch here tests the result."
+    },
+    {
+      "at": "81CC39",
+      "width": 3,
+      "target": "849B03",
+      "use": "81CC38",
+      "meaning": "Test player contact with regular body."
+    },
+    {
+      "at": "81CC3D",
+      "width": 3,
+      "target": "849B43",
+      "use": "81CC3C",
+      "meaning": "Return Z for no damage, N for lethal, neither for nonlethal. $CC44 sets +$37 before entering phase ten."
+    },
+    {
+      "at": "81CC51",
+      "width": 3,
+      "target": "849F79",
+      "use": "81CC50",
+      "meaning": "Release into fall."
+    },
+    {
+      "at": "81CC61",
+      "width": 2,
+      "bank": "81",
+      "target": "81CF9B",
+      "use": "81CC60",
+      "meaning": "Attempt a low-health effect."
+    },
+    {
+      "at": "81CC64",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81CC63",
+      "meaning": "Long jump to the position-based presentation test, even on the visit that clears the active word."
+    },
+    {
+      "at": "81CC74",
+      "width": 3,
+      "target": "82827D",
+      "use": "81CC73",
+      "meaning": "Set up the record. Type nine resolves to group $16 and attribute index $16."
+    },
+    {
+      "at": "81CC9D",
+      "width": 3,
+      "target": "848F07",
+      "use": "81CC9C",
+      "meaning": "Select descent pose four."
+    },
+    {
+      "at": "81CFB9",
+      "width": 3,
+      "target": "8282D3",
+      "use": "81CFB8",
+      "meaning": "Allocate one small effect with byte A and word indexes on return."
+    },
+    {
+      "at": "81CFD2",
+      "width": 3,
+      "target": "849086",
+      "use": "81CFD1",
+      "meaning": "First random draw, low nibble is part of the vertical offset."
+    },
+    {
+      "at": "81CFDB",
+      "width": 3,
+      "target": "849086",
+      "use": "81CFDA",
+      "meaning": "Second draw supplies the horizontal magnitude and side."
+    },
+    {
+      "at": "81CC15",
+      "width": 2,
+      "bank": "86",
+      "target": "86C70B",
+      "use": "81CC14",
+      "meaning": "Contact descriptor in the gameplay bank."
+    },
+    {
+      "at": "81CC26",
+      "width": 2,
+      "bank": "86",
+      "target": "86C701",
+      "use": "81CC25",
+      "meaning": "Contact descriptor in the gameplay bank."
+    },
+    {
+      "at": "81CC94",
+      "width": 2,
+      "bank": "86",
+      "target": "86C701",
+      "use": "81CC93",
+      "meaning": "Contact descriptor in the gameplay bank."
+    },
+    {
+      "at": "AFA042",
+      "width": 3,
+      "target": "AFAD94",
+      "use": "81CC9C",
+      "meaning": "Group $16. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. With a centered $86:C0BC weapon descriptor, vertical offset -16 still touches the guard and -17 reaches the body alone. Column 27 killing only through the first pass leaves HP zero and phase six. Hitting above the guard sets +$37 and phase ten instead. Both observations are bounded synthetic receiver cases. Verify whether those columns and positions are reachable in play.",
+    "Run the second-pass defeat through 120 dispatches with the small-effect pool occupied. The event can start its 96-update timer on the final dispatch. A separate free-slot run stops before the cartridge-dependent write at $84:A46D. Capsule allocation failure reaches a short return after a long call, so check the actual stack before assuming recovery.",
+    "The Chameleon hook still inserts a Body capsule directly. The checked module and loader have no equivalent RT-55J receiver or clearance gate. A host comparison needs both descriptor passes, the inherited effect timer, per-slot depletion and the delayed event. The tests do not measure device behavior, rendering or another game's miniboss."
+  ]
+}

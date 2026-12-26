@@ -55,6 +55,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `06:803F` | `21 21` | `06` | `06:2121` | `00:8064` | One single write beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06. |
 | `06:8043` | `23 21` | `06` | `06:2123` | `00:8064` | Seventeen single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06. |
 | `06:8057` | `00 42` | `06` | `06:4200` | `00:8064` | Thirteen single writes beginning at this register. The word at record offset one is copied to $10..11 and used with DB $06. |
+| `06:8076` | `00 20 7E` | encoded | `7E:2000` | `06:8075` | The bank-zero NMI stub selects the copied handler without reading a separate bank byte from the vector table. |
+| `06:807E` | `F2 80 00` | encoded | `00:80F2` | `06:807D` | The fallback enters the read loop in the original program bank. |
 | `06:F851` | `0D F9` | `06` | `06:F90D` | `00:AFBA` | Entry selected by Y=$20 in the word table at DB:$F831. DB=$06 on the reset path. The word is moved to $10..11 before the indirect read. |
 | `00:AFD5` | `3F B2` | `00` | `00:B23F` | `00:AFD4` | Set up the special task in slot six. |
 | `00:AFD8` | `5F 81` | `00` | `00:815F` | `00:AFD7` | Initial suspension while the slot-six command is pending. |
@@ -121,6 +123,28 @@ Copy three four-byte jump stubs to mirrored low RAM and select the register stre
 00:8045   8   8   BPL $00:803E      ; Stop after copying byte zero.
 00:8047   8   8   REP #$10          ; Widen indices while keeping byte data.
 00:8049   8  16   LDX #$8000        ; Initialize X to $8000, the first byte of the register stream.
+```
+
+### 06:8075
+
+NMI template installed at $00:1FEF. The native vector supplies this address. The adjacent IRQ template is in the $7E:23C0 review.
+
+Executed from `00:1FEF` after the boot copy. Relative targets in the listing use source addresses.
+
+```asm
+; Source   Runtime  M   X   Instruction       Interpretation
+06:8075  00:1FEF   8   8   JML $7E2000       ; Jump in the interrupted widths without changing flags, registers or the interrupt stack. The operand enters the word copy sourced at $08:8000.
+```
+
+### 06:807D
+
+Fallback template installed at $00:1FF7. This path handles native COP, BRK and ABORT, plus the non-reset emulation vectors.
+
+Executed from `00:1FF7` after the boot copy. Relative targets in the listing use source addresses.
+
+```asm
+; Source   Runtime  M   X   Instruction       Interpretation
+06:807D  00:1FF7   8   8   JML $0080F2       ; No return address or width change. The destination repeatedly reads $00:7F5E. The bank byte must remain zero.
 ```
 
 ### 00:804C
@@ -552,6 +576,9 @@ Check the entry path taken by the seventh task.
 
 - `MegaEDXCore/Research/mmx2-usa-runtime.json`
 - `EnemyExtractor/Cpu65816.cs`
+- `docs/parity/native-code/x2/x2-service-7e23c0.md`
+- `docs/parity/native-cartridge/README.md`
+- `tools/parity/test_native_cartridge.py`
 
 ## Open questions
 

@@ -1,0 +1,407 @@
+{
+  "id": "x3-shared-07ee2e",
+  "game": "X3",
+  "title": "De Voux impact pieces, signed launch draws and rejected allocations",
+  "summary": "$07:EE2E (headerless file offset $03EE2E). Actor $29 enters with D on the body, byte registers and DBR=$06. Both ordinary floor paths request two pieces after adding 22 to Y low without carrying into the next page. The factory uses selector $85, which suppresses the later default launch. Each request consumes an orientation draw and two launch draws even when no slot is available. The Ice and Iwan reviews already describe the launch masks. The new trace distinguishes the temporary selector pair from a successful pointer and identifies the CPU addresses written after rejection.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-iwan-de-voux.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-07cb3f.md",
+    "docs/parity/native-code/x3/x3-actor-mud-pourer.md",
+    "docs/enemies/native/review/X3-IceDeVoux.md",
+    "docs/enemies/native/review/X3-IwanDeVoux.md",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVoux.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVouxEffect.cs",
+    "XSharp.Tests/X3DeVouxEffectTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07EE2E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Two manual launch requests.",
+      "notes": {
+        "07EE30": "Save only Y low at +$38. The previous scratch byte is lost.",
+        "07EE33": "Add 22 modulo 256.",
+        "07EE35": "Integer Y high and the position fraction remain untouched.",
+        "07EE39": "The generic helper overwrites this literal with the parent priority.",
+        "07EE3E": "The next byte is overwritten by the orientation draw.",
+        "07EE41": "Bit seven requests manual velocity. Low two bits select column three.",
+        "07EE47": "No carry check after the first allocation.",
+        "07EE50": "The second launch also runs regardless of carry.",
+        "07EE53": "Recover the original Y low. N/Z on return follow this byte.",
+        "07EE57": "C reports only the second allocation. V comes from the low-byte addition at $07:EE33. X is the low byte of the last scratch pair, Y, D and DBR survive. B is the high byte of the second vertical launch word."
+      }
+    },
+    {
+      "at": "07EE58",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Launch words for each request.",
+      "notes": {
+        "07EE5A": "Load a full word, either the child address or the unmodified $2B85 pair.",
+        "07EE5D": "First launch draw, using both B and A.",
+        "07EE61": "Keep the sign and bits four through seven.",
+        "07EE66": "Negative gives minus the unsigned low magnitude minus one.",
+        "07EE69": "Store the horizontal word at DBR:(X + $1A).",
+        "07EE6C": "Independent vertical draw.",
+        "07EE70": "Keep the sign and bits four through nine.",
+        "07EE75": "Apply the same complement rule.",
+        "07EE78": "Vertical speed is positive up.",
+        "07EE7F": "Gravity 32.",
+        "07EE82": "Clear horizontal acceleration.",
+        "07EE85": "Return to byte indexes. Neither mask, complement nor store changes carry."
+      }
+    },
+    {
+      "at": "07EB85",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "First landing.",
+      "notes": {
+        "07EB87": "Send the command before classifying the support.",
+        "07EB91": "Probe 19 pixels below the body.",
+        "07EB99": "Material $3F or $BF skips the pair.",
+        "07EB9B": "Request both pieces before clearing the body’s speed.",
+        "07EBAA": "Select action eight."
+      }
+    },
+    {
+      "at": "07EBAE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First spike landing.",
+      "notes": {
+        "07EBB4": "Count 120 visits without the ordinary reset."
+      }
+    },
+    {
+      "at": "07EBF0",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Subsequent floor contact.",
+      "notes": {
+        "07EBFE": "Here the spike branch also skips the command.",
+        "07EC06": "Request the same pair.",
+        "07EC0E": "Rebound at +$0380.",
+        "07EC14": "Apply 32 subpixels of downward acceleration per update."
+      }
+    },
+    {
+      "at": "07EC2C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Later spike landing.",
+      "notes": {
+        "07EC32": "Use the same 120 count."
+      }
+    },
+    {
+      "at": "02D98C",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Relevant indexed factory path from the shatter review.",
+      "notes": {
+        "02D98E": "Parent priority replaces the caller’s two.",
+        "02D991": "Draw orientation before the slot scan.",
+        "02D99A": "$06:A69F + 4 × $29 + 3 = $06:A746. Value five is nonnegative."
+      }
+    },
+    {
+      "at": "02D9A3",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Carry the selector high bit through the lookup.",
+      "notes": {
+        "02D9A3": "$05 OR $80 gives $85."
+      }
+    },
+    {
+      "at": "02D9C1",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Staged pair before scanning.",
+      "notes": {
+        "02D9C5": "Selector $85 at $0002.",
+        "02D9CA": "ID $2B at $0003.",
+        "02D9D1": "Failure preserves both bytes."
+      }
+    },
+    {
+      "at": "02DA08",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Success tail.",
+      "notes": {
+        "02DA0A": "Copy the temporarily adjusted Y word.",
+        "02DA12": "Only success replaces $2B85 with the address of the new slot."
+      }
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Accepted.",
+      "notes": {
+        "02DA16": "Clear carry."
+      }
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Rejected.",
+      "notes": {
+        "02DA18": "Restore the original width and overflow flag."
+      }
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Failure signal.",
+      "notes": {
+        "02DA19": "Set carry. The caller still invokes $07:EE58."
+      }
+    },
+    {
+      "at": "04BE35",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Word caller’s draw. For seed s let t be 3s modulo 65536.",
+      "notes": {
+        "04BE3D": "Compute t.",
+        "04BE40": "B becomes t low and A becomes t high.",
+        "04BE43": "Store t high in the seed’s high byte.",
+        "04BE47": "Add t high to s low modulo 256.",
+        "04BE4A": "This byte becomes both new seed low and A. B still holds t low.",
+        "04BE4D": "Restore C and V from before the draw. The launch masks use B:A, which generally differs from the updated seed."
+      }
+    },
+    {
+      "at": "04BE4E",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Word caller return.",
+      "notes": {
+        "04BE4E": "Both widths are 16 for the two launch draws."
+      }
+    },
+    {
+      "at": "02FD40",
+      "m": 16,
+      "x": 16,
+      "count": 20,
+      "role": "New piece initialization on later dispatch.",
+      "notes": {
+        "02FD42": "Mask the subtype to select row five.",
+        "02FD5E": "For group $5A the base is $3F:9E9B. Relative word $004B reaches $3F:9EE6 with initial frame seven.",
+        "02FD66": "Word BIT samples the high bit of the subtype.",
+        "02FD68": "The high bit bypasses default gravity and both default velocity draws."
+      }
+    },
+    {
+      "at": "02FD89",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Retain the manual velocities.",
+      "notes": {
+        "02FD92": "Replace the subtype with alternating slot parity for future submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body at D",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Temporary low-Y displacement. Position high byte is unchanged.",
+      "refs": [
+        "07EE2E",
+        "07EE35",
+        "07EE55"
+      ]
+    },
+    {
+      "base": "Body at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved original Y low, retained after return.",
+      "refs": [
+        "07EE30",
+        "07EE53"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Selector $85 and ID $2B, replaced by a slot address only on success.",
+      "refs": [
+        "02D9C5",
+        "02D9CA",
+        "02DA12",
+        "07EE5A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Persistent random state. Each burst advances six times.",
+      "refs": [
+        "04BE38",
+        "04BE43",
+        "04BE4A"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$A746",
+      "size": 1,
+      "meaning": "Column three for actor $29 gives five before restoring the high flag.",
+      "refs": [
+        "02D99A",
+        "02D9A3"
+      ]
+    },
+    {
+      "base": "Accepted slot at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward launch words computed from the two accumulator values.",
+      "refs": [
+        "07EE61",
+        "07EE69",
+        "07EE70",
+        "07EE78"
+      ]
+    },
+    {
+      "base": "Accepted slot at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration 32, horizontal zero.",
+      "refs": [
+        "07EE7F",
+        "07EE82"
+      ]
+    },
+    {
+      "base": "Bus bank $06",
+      "offset": "$2B9F",
+      "size": 6,
+      "meaning": "On exhaustion X=$2B85 addresses these six bytes outside the low WRAM mirror. The probe logs bus writes only. No effect on an occupied slot or device is inferred.",
+      "refs": [
+        "07EE5A",
+        "07EE69",
+        "07EE78",
+        "07EE7F",
+        "07EE82"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07EB9C",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE2E",
+      "use": "07EB9B",
+      "meaning": "First ordinary landing."
+    },
+    {
+      "at": "07EC07",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE2E",
+      "use": "07EC06",
+      "meaning": "Later rebound."
+    },
+    {
+      "at": "07EE44",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07EE43",
+      "meaning": "First allocation."
+    },
+    {
+      "at": "07EE48",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE58",
+      "use": "07EE47",
+      "meaning": "First launch."
+    },
+    {
+      "at": "07EE4D",
+      "width": 3,
+      "target": "02D96D",
+      "use": "07EE4C",
+      "meaning": "Second allocation."
+    },
+    {
+      "at": "07EE51",
+      "width": 2,
+      "bank": "07",
+      "target": "07EE58",
+      "use": "07EE50",
+      "meaning": "Second launch."
+    },
+    {
+      "at": "07EE5E",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07EE5D",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "07EE6D",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07EE6C",
+      "meaning": "Vertical draw."
+    },
+    {
+      "at": "02D992",
+      "width": 3,
+      "target": "04BE35",
+      "use": "02D991",
+      "meaning": "Orientation draw."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Scan the small pool."
+    },
+    {
+      "at": "02FD5F",
+      "width": 3,
+      "target": "04B967",
+      "use": "02FD5E",
+      "meaning": "Timing selection."
+    }
+  ],
+  "gaps": [
+    "Regression. Reuse the managed seeds $7777 and $0D37. Try zero, one and two vacancies. Count six draws, then none on initialization of each admitted child. Verify the number, addresses and values of the rejected writes, along with Y low wrap and the final carry.",
+    "DeVouxEffect.Impact models all six draws, the low-byte position wrap and the manual velocity masks. A rejected managed piece makes no bus writes. Establish whether these addresses affect anything on the actual cartridge before treating this as an observable mismatch."
+  ]
+}

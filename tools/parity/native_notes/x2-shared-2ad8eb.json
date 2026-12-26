@@ -1,0 +1,259 @@
+{
+  "id": "x2-shared-2ad8eb",
+  "title": "Two alternating effect regions at Sigma Virus defeat",
+  "game": "X2",
+  "summary": "Entry `$2A:D8EB` at file offset `$1558EB` in the unheadered image. The defeat loop calls this helper at $2A:D68F even when $08A4 skips scale, transform and layer updates. The last scale decrement in action $18 increments $08A5 before returning to the caller. A nonzero value admits two consecutive $08:E10B requests on that same visit. D points to the body, DBR=$06 and M8/X8. Word A writes two successive sets of five scratch words. Each callee restores M16/X8. The local return is M8/X8. Both sets use source integer X minus 32 plus a draw masked by 63. The first Y offset is -96 plus a draw masked by 96 on even ticks. The second is 16 plus a draw masked by 40 on ticks divisible by four. All sums wrap to words. The two Y ranges are sparse.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-2add04.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/bosses/X2.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverEffects.cs",
+    "XSharp/Engine/RNG.cs",
+    "tools/parity/test_x2_bank2a_services.py"
+  ],
+  "gaps": [
+    "Regression follows the action dispatcher from the final two scale decrements through all 240 visits of the next delay. $08A5 controls requests independently of $08A4. The transition visit writes $80 only to the low integer bytes, keeping high bytes in the sample at $0E and $0D. A 240 countdown is a delay until action $1C. The common helper remains enabled on the exit visit.",
+    "Sixteen phase residues crossed with zero, one or two free slots exercise both masks. Y displacements are {-96,-64,-32,0} and {16,24,48,56}. At tick zero each call draws once for the spatial command then twice for position before allocation. Both calls together consume six draws under complete exhaustion. One free slot goes to the first region. For an even tick outside a multiple of four only that region draws. Odd ticks still rebuild the scratch words.",
+    "CannonDriverEffects.Burst has a comparable command-before-position order for a different mask, gate and bias. Calling its fixed settings twice would change both the RNG cadence and coordinates. The SigmaVirus stub has no corresponding emitter. Capture actual contention, event timing and termination after the delay before attributing visual lifetimes to these attempts."
+  ],
+  "blocks": [
+    {
+      "at": "2AD679",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat action dispatch in x2-shared-2ac082.",
+      "notes": {
+        "2AD67B": "Use the even action offset as a word index.",
+        "2AD681": "After terminal repositioning bypass the layer and transform helpers."
+      }
+    },
+    {
+      "at": "2AD68F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both routes meet here.",
+      "notes": {
+        "2AD68F": "Request bursts independently of the earlier skip."
+      }
+    },
+    {
+      "at": "2AD872",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Last scale decrement in x2-shared-2add04.",
+      "notes": {
+        "2AD875": "Wait for a zero result.",
+        "2AD879": "Hide the affected layer.",
+        "2AD87C": "Skip future layer and transform updates.",
+        "2AD881": "Delay 240 visits.",
+        "2AD885": "Low integer X only.",
+        "2AD889": "Low integer Y only.",
+        "2AD88B": "Enable this shared emitter.",
+        "2AD890": "Send the transition request before the two region checks.",
+        "2AD894": "Advance to the countdown."
+      }
+    },
+    {
+      "at": "2AD899",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The following delay.",
+      "notes": {
+        "2AD89B": "Stay here until the timer reaches zero.",
+        "2AD89D": "Advance to the next action, retaining the emitter gate."
+      }
+    },
+    {
+      "at": "2AD8EB",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Set up two independent mask and bias records in shared scratch.",
+      "notes": {
+        "2AD8EE": "Return on zero, leaving Z set.",
+        "2AD8F0": "Widen A to write five words.",
+        "2AD8F5": "Bias X by minus 32.",
+        "2AD8FB": "Bias Y by minus 96.",
+        "2AD901": "Mask X with 63.",
+        "2AD907": "Mask Y with 96, selecting bits five and six.",
+        "2AD90D": "Test bit zero of $09CC.",
+        "2AD910": "Command and position gates are independent. The helper restores M16.",
+        "2AD917": "Reset X bias after the first call may have replaced it.",
+        "2AD91D": "Second region begins 16 pixels below the source.",
+        "2AD923": "Keep the X mask.",
+        "2AD929": "Mask Y with 40, selecting bits three and five.",
+        "2AD92F": "Test the low two tick bits.",
+        "2AD932": "Make the second attempt regardless of the first result.",
+        "2AD936": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action $18 to $1A, then $1C.",
+      "refs": [
+        "2AD679",
+        "2AD894",
+        "2AD896",
+        "2AD89D",
+        "2AD89F"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Terminal position retains the high byte.",
+      "refs": [
+        "2AD885",
+        "2AD910",
+        "2AD932"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Terminal position retains the high byte.",
+      "refs": [
+        "2AD889",
+        "2AD910",
+        "2AD932"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown under action $1A.",
+      "refs": [
+        "2AD881",
+        "2AD899"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 1,
+      "meaning": "Scale countdown.",
+      "refs": [
+        "2AD872",
+        "2AD875"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A4",
+      "size": 1,
+      "meaning": "Skips the local layer and transform work.",
+      "refs": [
+        "2AD67E",
+        "2AD87C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A5",
+      "size": 1,
+      "meaning": "Independent emitter gate. Any nonzero byte enters.",
+      "refs": [
+        "2AD88B",
+        "2AD8EB",
+        "2AD8EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two signed position biases overwritten by final coordinates on an eligible attempt.",
+      "refs": [
+        "2AD8F5",
+        "2AD8FB",
+        "2AD917",
+        "2AD91D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Two position masks. The helper reuses this space after applying them.",
+      "refs": [
+        "2AD901",
+        "2AD907",
+        "2AD923",
+        "2AD929"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Timing mask, tested as a byte in the shared emitter.",
+      "refs": [
+        "2AD90D",
+        "2AD92F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AD6C0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD872",
+      "use": "2AD67B",
+      "meaning": "Terminal scale action $18."
+    },
+    {
+      "at": "2AD6C2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD899",
+      "use": "2AD67B",
+      "meaning": "Delay action $1A."
+    },
+    {
+      "at": "2AD690",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD8EB",
+      "use": "2AD68F",
+      "meaning": "Request bursts independently of the earlier skip."
+    },
+    {
+      "at": "2AD891",
+      "width": 3,
+      "target": "00851E",
+      "use": "2AD890",
+      "meaning": "Send the transition request before the two region checks."
+    },
+    {
+      "at": "2AD911",
+      "width": 3,
+      "target": "08E10B",
+      "use": "2AD910",
+      "meaning": "Command and position gates are independent. The helper restores M16."
+    },
+    {
+      "at": "2AD933",
+      "width": 3,
+      "target": "08E10B",
+      "use": "2AD932",
+      "meaning": "Make the second attempt regardless of the first result."
+    }
+  ]
+}

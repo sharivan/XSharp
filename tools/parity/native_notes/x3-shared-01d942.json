@@ -1,0 +1,475 @@
+{
+  "id": "x3-shared-01d942",
+  "game": "X3",
+  "title": "Placed extra lives use a negative parameter to remove launch speed and expiry",
+  "summary": "$01:D942 (headerless file offset $00D942). For ordinary item dispatch, DBR=$06 and D=$1518+$30*i for i from zero through fifteen. M8 X8, binary arithmetic. ID three and four share code. All four matching kind-zero placements are ID four with parameter $80. This links their marker coordinates, foreground motion and persistence to the existing award and descriptor reviews. All visit numbers start at initialization.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-01dabd.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/LifeUp.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py"
+  ],
+  "blocks": [
+    {
+      "at": "00DAFA",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Item selector.",
+      "notes": {
+        "00DAFE": "Clear the prior submission flag.",
+        "00DB02": "Double the selector as a byte.",
+        "00DB04": "Use a program-bank word table."
+      }
+    },
+    {
+      "at": "00F4DC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "IDs three and four.",
+      "notes": {
+        "00F4DC": "Long call to bank one followed by a local return."
+      }
+    },
+    {
+      "at": "01D933",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Life entry.",
+      "notes": {
+        "01D935": "Even mode offset.",
+        "01D938": "Refresh the descriptor after the handler. The standard unattached value is $D501."
+      }
+    },
+    {
+      "at": "01D942",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Initialize once.",
+      "notes": {
+        "01D944": "Mode two begins on the next item pass.",
+        "01D94A": "Start unattached.",
+        "01D94E": "The negative lifetime is a sentinel until support.",
+        "01D950": "Keep only player attribute bits four and five.",
+        "01D959": "Use the same byte as the initial auxiliary marker.",
+        "01D95B": "Submit before the new script is selected.",
+        "01D965": "Selector zero in family $11."
+      }
+    },
+    {
+      "at": "01D96A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Visibility and release.",
+      "notes": {
+        "01D96E": "Carry clear admits motion.",
+        "01D974": "A negative parameter on the other path uses the persistent release service."
+      }
+    },
+    {
+      "at": "01D979",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Other offscreen records.",
+      "notes": {
+        "01D979": "Move to mode four."
+      }
+    },
+    {
+      "at": "01D97E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Motion selector.",
+      "notes": {
+        "01D97E": "Byte action offsets zero, two and four."
+      }
+    },
+    {
+      "at": "01D989",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "First motion visit.",
+      "notes": {
+        "01D991": "Clear horizontal speed.",
+        "01D996": "Initial upward impulse 757 subpixels for a tossed life.",
+        "01D998": "Y is still eight bits. Its sign tests only +$0B.",
+        "01D99C": "A negative parameter suppresses the impulse.",
+        "01D9A2": "Gravity 55. No movement on this visit."
+      }
+    },
+    {
+      "at": "01D9A7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Ascent and apex.",
+      "notes": {
+        "01D9AB": "Ceiling contact ends ascent immediately.",
+        "01D9AD": "Integrate before testing the speed sign.",
+        "01D9B7": "A negative high byte selects falling. Placed lives reach this on visit three.",
+        "01D9BD": "Reset speed for the first falling step."
+      }
+    },
+    {
+      "at": "01D9C2",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Rising contact.",
+      "notes": {
+        "01D9C6": "Require living player and zero $0A8E.",
+        "01D9D7": "Carry set admits the existing award routine. No $1F1D check."
+      }
+    },
+    {
+      "at": "01D9E2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Rise continuation.",
+      "notes": {
+        "01D9E2": "Advance the active script."
+      }
+    },
+    {
+      "at": "01D9E7",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "Falling and first support.",
+      "notes": {
+        "01D9EB": "Ground mask four from the prior terrain pass latches action four.",
+        "01D9F5": "Preserve any nonnegative remaining lifetime.",
+        "01D9F9": "A negative initial value becomes 240.",
+        "01D9FD": "Still integrate once on this transition.",
+        "01DA05": "Clamp upward velocity at a minimum of minus five pixels after integration, within normal velocity bounds.",
+        "01DA1B": "Below 60 use odd gameplay visits for submission.",
+        "01DA21": "Refresh terrain before the player test.",
+        "01DA36": "Carry set reaches the same award path as ascent."
+      }
+    },
+    {
+      "at": "01DA41",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Fall continuation.",
+      "notes": {
+        "01DA41": "Advance the script."
+      }
+    },
+    {
+      "at": "01DA46",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Ground support lost.",
+      "notes": {
+        "01DA46": "Test the fresh terrain result. Loss of support restores falling and clears speed."
+      }
+    },
+    {
+      "at": "01DA59",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Grounded expiry.",
+      "notes": {
+        "01DA5B": "Attachment suppresses expiry.",
+        "01DA5F": "A negative parameter also bypasses both decrements.",
+        "01DA67": "Below sixty toggle by decrementing the phase byte.",
+        "01DA69": "Lifetime counts down only on eligible visits.",
+        "01DA6F": "Select end mode at zero."
+      }
+    },
+    {
+      "at": "01DA72",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Ground contact.",
+      "notes": {
+        "01DA76": "A skipped submission does not skip collision.",
+        "01DA8D": "Test the player descriptor unless disabled or dead.",
+        "01DA95": "Branch to the award code already traced in the life review."
+      }
+    },
+    {
+      "at": "01DA97",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Standing continuation.",
+      "notes": {
+        "01DA97": "Advance the script."
+      }
+    },
+    {
+      "at": "01D614",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Shared terrain wrapper.",
+      "notes": {
+        "01D616": "Nonzero attachment bypasses sampling.",
+        "01D618": "Offset $30 can belong to the next item record. Save its original value.",
+        "01D61B": "Clear it temporarily.",
+        "01D622": "Restore the saved byte after terrain."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "A negative parameter selects persistent behavior.",
+      "refs": [
+        "01D970",
+        "01D998",
+        "01DA5D"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 256ths of a pixel.",
+      "refs": [
+        "01D996",
+        "01D99C",
+        "01DA03",
+        "01DA0D"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Expiry sentinel or remaining grounded visits.",
+      "refs": [
+        "01D94E",
+        "01D9F9",
+        "01DA69"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment suppresses terrain refresh and expiry.",
+      "refs": [
+        "01D94A",
+        "01D614",
+        "01DA59"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain masks $08 above and $04 below.",
+      "refs": [
+        "01D9A7",
+        "01D9E7",
+        "01DA4A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F4A1",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4DC",
+      "use": "00DB04",
+      "meaning": "ID three."
+    },
+    {
+      "at": "00F4A3",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4DC",
+      "use": "00DB04",
+      "meaning": "ID four."
+    },
+    {
+      "at": "01D93C",
+      "width": 2,
+      "bank": "01",
+      "target": "01D942",
+      "use": "01D935",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01D93E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D96A",
+      "use": "01D935",
+      "meaning": "Update."
+    },
+    {
+      "at": "01D940",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA9C",
+      "use": "01D935",
+      "meaning": "End."
+    },
+    {
+      "at": "01D983",
+      "width": 2,
+      "bank": "01",
+      "target": "01D989",
+      "use": "01D980",
+      "meaning": "Ascend."
+    },
+    {
+      "at": "01D985",
+      "width": 2,
+      "bank": "01",
+      "target": "01D9E7",
+      "use": "01D980",
+      "meaning": "Fall."
+    },
+    {
+      "at": "01D987",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA46",
+      "use": "01D980",
+      "meaning": "Rest."
+    },
+    {
+      "at": "00F4DD",
+      "width": 3,
+      "target": "01D933",
+      "use": "00F4DC",
+      "meaning": "Life entry."
+    },
+    {
+      "at": "01D939",
+      "width": 2,
+      "bank": "01",
+      "target": "01DABD",
+      "use": "01D938",
+      "meaning": "Descriptor."
+    },
+    {
+      "at": "01D95C",
+      "width": 3,
+      "target": "02D636",
+      "use": "01D95B",
+      "meaning": "Submit."
+    },
+    {
+      "at": "01D966",
+      "width": 3,
+      "target": "04B967",
+      "use": "01D965",
+      "meaning": "Select script."
+    },
+    {
+      "at": "01D96B",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01D96A",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "01D975",
+      "width": 3,
+      "target": "02D917",
+      "use": "01D974",
+      "meaning": "Release."
+    },
+    {
+      "at": "01D9AE",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01D9AD",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "01D9C3",
+      "width": 3,
+      "target": "01D614",
+      "use": "01D9C2",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "01D9D8",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01D9D7",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "01D9E0",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAA1",
+      "use": "01D9DF",
+      "meaning": "Award."
+    },
+    {
+      "at": "01D9FE",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01D9FD",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "01DA22",
+      "width": 3,
+      "target": "01D614",
+      "use": "01DA21",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "01DA37",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01DA36",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "01DA47",
+      "width": 3,
+      "target": "01D614",
+      "use": "01DA46",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "01DA8E",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01DA8D",
+      "meaning": "Player overlap."
+    },
+    {
+      "at": "01D61E",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01D61D",
+      "meaning": "Terrain solver."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py reads every item marker and runs the ordinary item scheduler over the corresponding expanded foreground. For stage 3 event 67 ($3C:DAB6), first rest is visit 11 at Y=1992+243/256. Stage 6 events 101 and 102 ($3C:E7BA and $3C:E7C1) reach Y=2456+93/256 on visit 7. Stage 9 event 48 ($3C:F132) reaches Y=1032+243/256 on visit 11. All four retain 240 through visit 17. A separate ID three parameter-zero control starts with speed $02F5.",
+    "XSharp. BaseEngine.AddLifeUp assigns DurationFrames zero, consistent with permanent placed lives. Check the positions and contact order independently of that persistence choice. Item uses shared movement logic and the supplied nearby camera and player state are controlled inputs. No natural drop frequency or rendered visibility follows from these probes."
+  ]
+}

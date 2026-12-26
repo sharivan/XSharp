@@ -2,19 +2,29 @@
   "id": "x1-actor-65",
   "game": "X1",
   "title": "Sigma encounter and handoffs in stage $0C",
-  "summary": "X1 USA 1.0 has one type 3 $65 record in stage $0C, at $85:A576 in block $04 of the stream $85:A56D (pointer $85:82DA). It is index 1 in the stage type 3 list, parameter zero, upper X flags zero, (128,176). The catalog and BaseEngine map it to Sigma. The same direct page orchestrates a paired introduction with $26, two combat phases separated by three $43 effect handshakes and two $6B actors, then sets fortress progress to four. The two health fills both reach 32. JediSigma.cs has a deterministic opening approach but a fixed trigger delay, simpler attack selection and empty firing and wall handlers. Reproducing timing requires the external handshakes. This is a static trace of the local revision.",
+  "summary": "X1 USA 1.0 has one type 3 $65 record in stage $0C, at $85:A576 in block $04 of the stream $85:A56D (pointer $85:82DA). It is index 1 in the stage type 3 list, parameter zero, upper X flags zero, (128,176). The catalog and BaseEngine map it to Sigma. The same direct page orchestrates a paired introduction with $26, two combat phases separated by three $43 effect handshakes and two $6B actors, then sets fortress progress to four. The two health fills both reach 32. JediSigma.cs has a deterministic opening approach but a fixed trigger delay, simpler attack selection and empty firing and wall handlers. Reproducing timing requires the external handshakes. The $88:CA36 call at file $044A36 starts conversion on the same visit that the shared defeat step advances to $14. The second form can still take damage while waiting for a missing hand. A separate scan of the final fall needs the entrance map changes to reproduce the two landings.",
   "sources": [
     "EnemyExtractor/RomImage.cs",
     "MegaEDXCore/MegaEDX/MMXCore.cs",
     "docs/bosses/X1.md",
     "XSharp/Engine/BaseEngine.cs",
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/JediSigma.cs",
-    "docs/parity/native-code/x1/x1-stage-route.md"
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/WolfSigma.cs",
+    "docs/parity/native-code/x1/x1-actor-6b.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-43.md",
+    "docs/parity/native-code/x1/x1-shared-84a014.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "docs/parity/native-code/x2/x2-shared-2ad674.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "tools/parity/native_map_programs.py",
+    "tools/parity/test_x1_sigma_handoff.py"
   ],
   "gaps": [
-    "The static placement gives no runtime activation frame, random distribution or live slot order. The linked actors are identified by selector and observed communication only.",
-    "The setup latch commits before both $6B allocations succeed. A missing request channel could hold the later wait. Its reachability with the actual pool occupancy needs a trace.",
-    "The full damage tables, terrain services and subsequent outer stage transition remain outside this analysis."
+    "The tests drive $80:D267 through the two actor scans, DBR $86, M8/X8, D=0 before the walkers, and hold $1F19 nonzero. Each visit starts with empty presentation counts and clear player contact. Combat time, live resource pressure, text and worker completion still require a movie. A command hook at $80:87A2 records only the CPU selector.",
+    "Capacity controls use occupied words with zero low bytes so unrelated slots have no update code. Live-header controls stop before the other regular slots. A failed $6B allocation holds the corresponding attack request in this cohort. A lethal weapon still exits that wait. Whether a real encounter can produce the same shortage remains open.",
+    "JediSigma.OnDying selects DYING. WolfSigma has no local controller. Check the shared $65 slot, the first worker deadline, the hand order and the $2A allocation branch when implementing the handoff in XSharp. The last live defeat probe stops at $84:9FBF. Falling and the ramp use an independent late state with no cartridge response assumed.",
+    "X2 x2-shared-2ad674 documents a replacement $5E, palette status four and variant five. X3 x3-event-20 traces a conditional $5E to $5F to $60 chain and dynamic event $20. Their final timing needs separate comparisons. The X1 form change here preserves D and ID $65."
   ],
   "blocks": [
     {
@@ -115,7 +125,7 @@
       "x": 8,
       "role": "Issue the first request after 30 decrements.",
       "notes": {
-        "88C41F": "Pass zero to $848000.",
+        "88C41F": "Pass zero to $848000. Thirty visits after the camera gate, the center floor row at $7E:21AC becomes $22,0,0,$25.",
         "88C425": "Arm sixteen."
       }
     },
@@ -126,7 +136,7 @@
       "x": 8,
       "role": "Issue the second request.",
       "notes": {
-        "88C432": "Pass one.",
+        "88C432": "Pass one. Sixteen visits later install $23 and $24 in the intervening cells. This closes the shaft at Y=208.",
         "88C438": "Arm sixty.",
         "88C442": "After restoring saved state force player state $3A."
       }
@@ -772,8 +782,9 @@
       "x": 8,
       "role": "Run common defeat controller.",
       "notes": {
-        "88CA36": "$84A66D dispatches by +$03.",
+        "88CA36": "$84A66D dispatches by +$03. The controlled conversion starts at t0 with +$03=$12, $7FE000=0 and $7FE001=1. The return already qualifies for $CA52.",
         "88CA3A": "Nonnegative permits intermediate setup.",
+        "88CA3C": "The last eligible conversion attempt is t129. t130 takes this branch even if a slot or worker first becomes available now.",
         "88CA3E": "Stage $0C skips player reset at $84AA43 and returns $80 via $84AA60. Advance to phase $0E."
       }
     },
@@ -796,7 +807,8 @@
       "notes": {
         "88CA54": "Negative blocks further allocations.",
         "88CA56": "Positive skips the initial request.",
-        "88CA58": "Increment latch and $1F08 before calling $80B087."
+        "88CA58": "Increment latch and $1F08 before calling $80B087.",
+        "88CA5D": "The fixture observes worker $B0A7 and status $0101 at $0040. It supplies completion before t3."
       }
     },
     {
@@ -819,7 +831,7 @@
       "role": "Create $43 subtype zero.",
       "notes": {
         "88CA88": "Failure leaves latch positive for retry.",
-        "88CA97": "Set $80 before either $6B request.",
+        "88CA97": "Set $80 before either $6B request. Opening either missing regular slot afterwards cannot restart this path.",
         "88CA9C": "Store D at child +$0C.",
         "88CA9F": "Clear $1F3F through $1F44 as three words.",
         "88CAA8": "Return M8 X16."
@@ -942,6 +954,7 @@
       "role": "Refill the same slot.",
       "notes": {
         "88CB68": "Odd tick adds one.",
+        "88CB75": "The 32 increments run on t583,585,...,645 when $0B9C is the visit low byte.",
         "88CB79": "At 32 start thirty-count delay.",
         "88CB85": "Set bit 7 on every visit."
       }
@@ -957,6 +970,7 @@
         "88CB9F": "Seed +$1A with $0040.",
         "88CBA5": "First wait sixteen.",
         "88CBAE": "Raise paired enable.",
+        "88CBBB": "Release the player at t675 in this fixture, 30 visits after the last increment.",
         "88CBBF": "Balance the $1F3B increment."
       }
     },
@@ -980,7 +994,8 @@
       "notes": {
         "88CBD6": "Primary box $D79D.",
         "88CBE2": "Index $13 normally or zero under timer.",
-        "88CBE4": "No prior player health check here.",
+        "88CBE4": "No prior player health check here. At (128,39) the weapon pass and receiver confirm $86:F199 row values for IDs $00, $02, $09 and $12. Results are reflection, one, two and two damage.",
+        "88CBEC": "The lethal branch still runs during the $CC8C channel wait. Both later $6B records enter $0A on this scan.",
         "88CBEE": "Negative result advances to phase $12.",
         "88CBF6": "Set $1F3F negative and clear $1F40 through $1F43."
       }
@@ -1039,7 +1054,7 @@
       "x": 8,
       "role": "Wait on linked requests.",
       "notes": {
-        "88CC8E": "Word read covers both channels.",
+        "88CC8E": "Word read covers both channels. After a hand clears its channel, the same scan can release a higher-address owner. An earlier owner waits until its next update.",
         "88CC93": "$6B acknowledges at $88:E70A or $88:E710.",
         "88CC9E": "New delay sixteen to 79."
       }
@@ -1122,7 +1137,7 @@
       "x": 8,
       "role": "Begin second delay.",
       "notes": {
-        "88CD82": "Restore and enter player state $1E.",
+        "88CD82": "Restore and enter player state $1E. Reached 61 scans after a two-HP hit with weapon $09. The probe ends at the first external read in the callee.",
         "88CD8A": "Lower $1F13 through $1F18 and $1F1A.",
         "88CDA1": "Arm 120.",
         "88CDA9": "Start a periodic 240 timer."
@@ -1137,7 +1152,7 @@
       "notes": {
         "88CDB9": "Clear velocities and install $D793.",
         "88CDC6": "Gravity $40 is 0.25 pixel per visit squared.",
-        "88CDD0": "Run both local services."
+        "88CDD0": "Run both local services. Independent fall t0 starts at (128,62), +$33=1. The two entrance programs supply the floor."
       }
     },
     {
@@ -1149,7 +1164,7 @@
       "notes": {
         "88CDDA": "$8281E8 subtracts gravity from vertical velocity before moving.",
         "88CDE6": "Require bit 2.",
-        "88CDF1": "Rebound at +2."
+        "88CDF1": "Rebound at +2. At t31 Y is 181. The apex is 174 at t39. With neither map update Y reaches 257 at t39."
       }
     },
     {
@@ -1160,7 +1175,7 @@
       "role": "Second floor test.",
       "notes": {
         "88CE0B": "Wait for floor bit.",
-        "88CE13": "Arm sixty."
+        "88CE13": "Arm sixty. At t45 Y is 181 plus 64 subpixels. The $D793 box is wide enough for either entrance program on its own."
       }
     },
     {
@@ -1180,7 +1195,8 @@
       "x": 8,
       "role": "Submit closing request.",
       "notes": {
-        "88CE51": "Same scratch layout, final byte $1E."
+        "88CE51": "Same scratch layout, final byte $1E.",
+        "88CE54": "At t106 try $2A once. On success its argument is $1E and $1F2C now has bit seven set."
       }
     },
     {
@@ -1190,7 +1206,7 @@
       "x": 8,
       "role": "Advance fortress progression.",
       "notes": {
-        "88CE65": "Wait for sign clear.",
+        "88CE65": "Wait for sign clear. With a full pool and an initially clear sign, progress becomes four on t107. A previously set sign still holds after failure.",
         "88CE6D": "Write four to $1F7B.",
         "88CE70": "Clear $CB through $CD, set $CA=$3F and clear $C9."
       }
@@ -1205,7 +1221,7 @@
         "88CE8F": "Advance on odd ticks.",
         "88CE96": "Hold at 31.",
         "88CE9F": "Mirror increment to $CB,$CC,$CD.",
-        "88CEA6": "At 24 install player state $34."
+        "88CEA6": "At 24 install player state $34. The no-window path reaches this call on t155 with clock parity aligned to the fall visit."
       }
     },
     {
@@ -2062,6 +2078,26 @@
       "refs": [
         "88CF30",
         "88CF3A"
+      ]
+    },
+    {
+      "base": "Stage $0C foreground",
+      "offset": "$7E:21AC",
+      "size": 8,
+      "meaning": "Four map words at X=96 through 159, Y=208 through 223. Selectors zero and one update the outer pair and inner pair respectively.",
+      "refs": [
+        "88C41F",
+        "88C432"
+      ]
+    },
+    {
+      "base": "Shared task list",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "Status word and local target. The conversion tests only the first status byte.",
+      "refs": [
+        "88CA5D",
+        "88CA61"
       ]
     }
   ],

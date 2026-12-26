@@ -1,0 +1,248 @@
+{
+  "id": "x1-shared-80e2f4",
+  "game": "X1",
+  "title": "Candidate input recorder, absolute output bank and 63-visit split",
+  "summary": "X1 USA v1.0, $80:E2F4 at headerless file offset $0062F4. The initializer and updater write input pairs at offsets $0040 onward in the incoming DBR. Direct-page scratch and long-address global sources are separate. A changed full input word or the 63rd count closes the current run. This is conditional analysis. The observed attract caller at $80:E2D2 jumps past this code to a different dispatcher. No active caller or physical save destination is established.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "XSharp/Engine/Demos/DemoSession.cs",
+    "XSharp/Engine/Demos/DemoMovie.cs",
+    "tools/parity/native_notes/x1-shared-80e3df.json",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "80E2D2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Observed stage caller, D zero and DBR $86.",
+      "notes": {
+        "80E2D2": "Read held input.",
+        "80E2DE": "Tail directly to playback. This excludes the following bytes from the ordinary fallthrough."
+      }
+    },
+    {
+      "at": "80E2E8",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Candidate initialization. M8/X8, binary mode. D zero and DBR $7F in the isolation fixture.",
+      "notes": {
+        "80E2EA": "Write mode two to a fixed long address.",
+        "80E2F0": "Set the request gate at a different long address.",
+        "80E2F4": "Copy state into DBR-relative fields.",
+        "80E2FB": "Initial frame tick.",
+        "80E302": "Initial stage ID.",
+        "80E309": "Checkpoint.",
+        "80E312": "D+$00 scratch starts from held high bits $CF.",
+        "80E31C": "Output first byte = high AND $CF combined with low AND $30.",
+        "80E327": "Move high bit four to output bit six.",
+        "80E330": "Set output bit seven from low bit seven. Leave the six duration bits empty.",
+        "80E339": "Preserve the full held word, including dropped bits.",
+        "80E340": "Preserve random state.",
+        "80E343": "Word clears at offsets one, eight and thirteen.",
+        "80E34C": "Short return with M16/X8, unchanged D and DBR. A holds the random word."
+      }
+    },
+    {
+      "at": "80E4D7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initializer's state copier. Long source references use bank zero, absolute destinations use caller DBR.",
+      "notes": {
+        "80E4DB": "Store $1F83..86 at offsets $10..13.",
+        "80E4F7": "Store $1F9A before $1F99.",
+        "80E505": "Place $1F9C after the following 18-byte range.",
+        "80E508": "Last byte index $11.",
+        "80E50E": "Copy $1F87..98 into offsets $16..27 in descending order.",
+        "80E512": "Loop through X zero.",
+        "80E514": "X=$FF with N set."
+      }
+    },
+    {
+      "at": "80E34D",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Candidate update. Separate M8 entry. The initializer does not fall through to it.",
+      "notes": {
+        "80E34D": "Widen X and Y only.",
+        "80E34F": "Count this visit in one byte.",
+        "80E357": "Exactly 63 forces publication even for unchanged input.",
+        "80E35F": "Compare both currently held bytes against the previous full sample.",
+        "80E364": "No change and count below threshold leaves the existing pair open.",
+        "80E366": "Cursor indexes the open pair in bytes.",
+        "80E379": "Write first byte of next pair at offset $42 plus cursor.",
+        "80E38E": "Second byte at offset $43 plus cursor. Duration initially zero.",
+        "80E396": "OR the low six count bits into the preceding pair's second byte.",
+        "80E3A2": "Refresh the full comparison word.",
+        "80E3A9": "Advance the cursor by two.",
+        "80E3AC": "Set published byte length to that same cursor.",
+        "80E3AF": "Reset duration.",
+        "80E3B5": "Only exact equality with $1C00 sets mode four, after writing the next pair.",
+        "80E3BD": "RTS with M8/X16. No local status restore."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Caller DBR",
+      "offset": "$0001",
+      "size": 2,
+      "meaning": "Byte count. Initial clear also zeroes offset two.",
+      "refs": [
+        "80E343",
+        "80E34F",
+        "80E391",
+        "80E3AF"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Unmasked last sample.",
+      "refs": [
+        "80E339",
+        "80E35F",
+        "80E3A2"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Initial random state.",
+      "refs": [
+        "80E340"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Current pair displacement in bytes.",
+      "refs": [
+        "80E346",
+        "80E366",
+        "80E3A9"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$000A",
+      "size": 3,
+      "meaning": "Initial tick, stage and checkpoint.",
+      "refs": [
+        "80E2FB",
+        "80E302",
+        "80E309"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$000D",
+      "size": 2,
+      "meaning": "Published byte length.",
+      "refs": [
+        "80E349",
+        "80E3AC"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$0010",
+      "size": 25,
+      "meaning": "Progress fields in playback order.",
+      "refs": [
+        "80E4DB",
+        "80E4F7",
+        "80E505",
+        "80E50E"
+      ]
+    },
+    {
+      "base": "Caller DBR",
+      "offset": "$0040",
+      "size": 2,
+      "meaning": "First pair. Repeat with two-byte stride. Bits six and seven of the second byte are independent of run length.",
+      "refs": [
+        "80E31C",
+        "80E327",
+        "80E330",
+        "80E396",
+        "80E399"
+      ]
+    },
+    {
+      "base": "D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Packing scratch, separate from DBR-relative fields.",
+      "refs": [
+        "80E312",
+        "80E31A",
+        "80E36F",
+        "80E384"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8400",
+      "size": 1,
+      "meaning": "Long-address mode writes independent of DBR.",
+      "refs": [
+        "80E2EA",
+        "80E3B9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDE",
+      "size": 2,
+      "meaning": "Current mapped held input.",
+      "refs": [
+        "80E30C",
+        "80E314",
+        "80E335",
+        "80E35B",
+        "80E39E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Request gate.",
+      "refs": [
+        "80E2F0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80E2DF",
+      "width": 2,
+      "bank": "80",
+      "target": "80E3BE",
+      "use": "80E2DE",
+      "meaning": "Tail directly to playback. This excludes the following bytes from the ordinary fallthrough."
+    },
+    {
+      "at": "80E2F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80E4D7",
+      "use": "80E2F4",
+      "meaning": "Copy state into DBR-relative fields."
+    }
+  ],
+  "gaps": [
+    "Regression case. With a deliberately separate scratch bank, hold $B6E1 for 63 visits. Confirm that the preceding count becomes 63 and the next pair is already initialized. Changing only bit zero closes a fresh one-visit run even though both encoded states are identical. Force the cursor to $1BFE and observe the final publication and mode change.",
+    "DemoSession.TryResolveInput records one Keys value per accepted tick. DemoMovie also carries headers and optional state. Importing this candidate layout as a flat host movie would need an explicit mapping for the omitted bits, run boundaries and initial fields. The playback writer and reader have different bases.",
+    "The words at $80:E2E2 look like candidate entries $E2E8, $E34D and $E3BD. There is no verified dispatcher use here, so they are not counted as resolved pointers. The test's DBR $7F isolates storage and does not prove a shipping recording mode, persistent memory, a replayable round trip or an equivalent X2/X3 feature."
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "id": "x2-shared-29d2f1",
+  "title": "Magnetic field links, ordered release and a width-dependent timer after exhaustion",
+  "game": "X2",
+  "summary": "Entry `$29:D2F1` at file offset `$14D2F1` in the unheadered image. The field owner is type 1 $1B with D at its short record, DBR $06 and byte widths. Both calls first clear the headers of the saved type 1 $33 and type 3 $02 slots in that order. A null address skips only its own pair of stores. Each nonzero link is cleared after the four header bytes. The caller then restores three colors. The alternating path can allocate a new pair immediately. Failure of either allocator leaves X wide and changes which bytes contribute to the next duration lookup.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-pool-f653-33.md",
+    "docs/parity/native-code/x2/x2-actor-02.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/levels/native-level-animation.md",
+    "XSharpShared/Engine/Levels/MagneticFieldControl.cs",
+    "XSharp/Engine/Entities/Logical/MagneticField.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "XSharp.Tests/MagneticFieldTests.cs",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "The tests force first-pool and second-pool failure separately at phase transitions. With +$04=1, phase two reads $06:EAFF for 176 visits and phase six reads $06:EB03 for 224. With +$04=6 the read returns zero, so the next DEC wraps to $FFFF. With both allocations successful, the same nonzero fractions still give 300. These are conditional inputs. The slot and its residual fraction under actual pool pressure need capture.",
+    "MagneticField.ApplyPalette can reserve a short palette slot. No matching reservation for the second, large $02/$07 record appears there. MagneticFieldControl.Step always uses configured durations with a minimum of one. Compare both pools and +$04 on exhaustion. An absent second allocation cannot be represented solely by a missing palette animation.",
+    "The saved addresses are raw words. A stale nonzero address can erase the header of a reused record without checking its ID or owner. The regression changes both child identity words before release and observes their survival alongside zeroed headers. The wider effects of stale links are not established in play."
+  ],
+  "blocks": [
+    {
+      "at": "29CFF2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Owner setup after duplicate admission, documented in x2-actor-pararoid-s38.",
+      "notes": {
+        "29CFF7": "Initial duration ten.",
+        "29CFF9": "Initialize the palette link to zero.",
+        "29CFFB": "Initialize the large companion link to zero."
+      }
+    },
+    {
+      "at": "29D01B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Owner retirement calls the release routine before the palette restore.",
+      "notes": {
+        "29D01B": "Test the outer interval of the selected field.",
+        "29D01E": "An in-range record bypasses retirement.",
+        "29D020": "Clear the mode byte.",
+        "29D023": "Release the pair.",
+        "29D026": "Stage the three neutral colors.",
+        "29D029": "Clear the optional placement marker and the owner through the shared release."
+      }
+    },
+    {
+      "at": "29D070",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate caller on word countdown expiry. No write here to $1F53 or $09F6.",
+      "notes": {
+        "29D070": "Release any pair from the preceding phase.",
+        "29D073": "Stage neutral colors before changing the phase.",
+        "29D078": "Increment the phase byte twice.",
+        "29D07E": "Wrap eight to zero.",
+        "29D082": "Commit the next phase even if a later allocation fails.",
+        "29D086": "Two selects upward.",
+        "29D08A": "Six selects downward.",
+        "29D08C": "Both neutral phases skip allocation and retain byte X."
+      }
+    },
+    {
+      "at": "29D2F1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "No allocator, ID check, rollback or placement rearm is performed by the pair release itself.",
+      "notes": {
+        "29D2F1": "Widen A and both indices.",
+        "29D2F3": "Fetch the short slot address as a word.",
+        "29D2F5": "Zero skips the first pair only.",
+        "29D2F7": "Clear occupancy and primary state at DB:X.",
+        "29D2FA": "Clear two further bytes. No field above offset three is touched.",
+        "29D2FD": "Clear the saved short-slot address.",
+        "29D2FF": "Always fetch the large slot address.",
+        "29D301": "A zero large link bypasses its own stores.",
+        "29D303": "Clear the large header at DB:X.",
+        "29D306": "Clear offsets two and three as well.",
+        "29D309": "Discard the large link.",
+        "29D30B": "Truncate X back to the low byte of the original second link.",
+        "29D30D": "RTS preserves A, Y, D, DBR, C and V. N and Z describe the second LDX at word width."
+      }
+    },
+    {
+      "at": "29D08E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entry to the upward phase.",
+      "notes": {
+        "29D08E": "Pass $1C as the first child parameter."
+      }
+    },
+    {
+      "at": "29D092",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entry to the downward phase or the common request.",
+      "notes": {
+        "29D092": "Pass $1D for the downward phase.",
+        "29D094": "Allocate one short child before the large one. Either failure returns with 16-bit indices."
+      }
+    },
+    {
+      "at": "29D200",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First allocator from the ordinary field setup and the alternating phase entry.",
+      "notes": {
+        "29D200": "Use byte A even if entered from a different width.",
+        "29D202": "The following searches need word indices.",
+        "29D204": "Save the requested direction across allocation.",
+        "29D205": "Search 40 headers at $1818 with stride $20.",
+        "29D209": "Z set means a free header was found.",
+        "29D20B": "Recover the parameter even on failure.",
+        "29D20C": "Neither link is installed on this path. X remains wide."
+      }
+    },
+    {
+      "at": "29D20D",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "The first record is already committed before the second search.",
+      "notes": {
+        "29D20D": "Save the full X address at +$1C.",
+        "29D214": "Assign ID $33.",
+        "29D218": "Store parameter $1C or $1D.",
+        "29D220": "Clear the state word.",
+        "29D225": "Copy integer X and Y only.",
+        "29D22F": "Search 15 headers at $0D18 with stride $40.",
+        "29D235": "Failure leaves the palette child live and X wide."
+      }
+    },
+    {
+      "at": "29D236",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Second success.",
+      "notes": {
+        "29D236": "Save the large slot address at +$14.",
+        "29D23D": "Set ID two.",
+        "29D242": "Variant seven is independent of direction.",
+        "29D24A": "Reset both action bytes.",
+        "29D24F": "Copy integer coordinates to the large record.",
+        "29D257": "Only this return restores byte X and sets Z explicitly."
+      }
+    },
+    {
+      "at": "29D097",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The successful and neutral paths use the displayed X width. Either failure instead enters with X16, without changing instruction boundaries.",
+      "notes": {
+        "29D097": "Read +$03, also reading +$04 as the high byte on either failure.",
+        "29D099": "Only A widens. The previous X width survives.",
+        "29D09B": "DBR $06 supplies durations 600, 300, 600, 300 only for X=0,2,4,6.",
+        "29D09E": "Store the unvalidated word even if the fetch was outside the table.",
+        "29D0A2": "Return with byte A and the path-dependent X width."
+      }
+    },
+    {
+      "at": "29D060",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The following ordinary dispatch narrows the indices before decrement.",
+      "notes": {
+        "29D060": "Normalize index width.",
+        "29D064": "Word DEC turns a loaded zero into $FFFF.",
+        "29D068": "Only the post-decrement zero enters the release path."
+      }
+    },
+    {
+      "at": "00DD7E",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Placement copy in x2-pool-f653-33. The event address points to a type 1 row and X is the allocated short slot.",
+      "notes": {
+        "00DD81": "Copy X low into +$05, leaving +$04 untouched.",
+        "00DD88": "Set only the masked high integer byte.",
+        "00DD8B": "Make the slot live."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Field owner D",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Phase index followed by the X fraction. A failed allocation exposes both to the next LDX.",
+      "refs": [
+        "29D078",
+        "29D082",
+        "29D097",
+        "00DD81"
+      ]
+    },
+    {
+      "base": "Field owner D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Link to type 3 $02 variant seven, released second.",
+      "refs": [
+        "29CFFB",
+        "29D236",
+        "29D2FF",
+        "29D309"
+      ]
+    },
+    {
+      "base": "Field owner D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Countdown, with a possibly unintended table word after pool exhaustion.",
+      "refs": [
+        "29CFF7",
+        "29D09E",
+        "29D064"
+      ]
+    },
+    {
+      "base": "Field owner D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Link to the type 1 $33 palette record. Can survive failure of the second allocator.",
+      "refs": [
+        "29CFF9",
+        "29D20D",
+        "29D2F3",
+        "29D2FD"
+      ]
+    },
+    {
+      "base": "Linked short slot",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Occupancy and three state bytes cleared in two word stores.",
+      "refs": [
+        "29D2F7",
+        "29D2FA"
+      ]
+    },
+    {
+      "base": "Linked large slot",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Second pair of header words. Coordinates, ID and variant survive this release.",
+      "refs": [
+        "29D303",
+        "29D306"
+      ]
+    },
+    {
+      "base": "Linked short slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $33 followed by direction-dependent selector $1C or $1D.",
+      "refs": [
+        "29D214",
+        "29D218"
+      ]
+    },
+    {
+      "base": "Linked large slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $02 followed by variant $07.",
+      "refs": [
+        "29D23D",
+        "29D242"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E9FD",
+      "size": 8,
+      "meaning": "Four ordinary duration words selected by byte offset. The two active phases invoke the allocator immediately before this read.",
+      "refs": [
+        "29D094",
+        "29D097",
+        "29D09B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D09C",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9FD",
+      "use": "29D09B",
+      "meaning": "Normal duration table in DBR $06. No local mask limits X to the first four words."
+    },
+    {
+      "at": "29D01C",
+      "width": 2,
+      "bank": "29",
+      "target": "29D25A",
+      "use": "29D01B",
+      "meaning": "Test the outer interval of the selected field."
+    },
+    {
+      "at": "29D024",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D023",
+      "meaning": "Release the pair."
+    },
+    {
+      "at": "29D027",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D026",
+      "meaning": "Stage the three neutral colors."
+    },
+    {
+      "at": "29D02A",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "29D029",
+      "meaning": "Clear the optional placement marker and the owner through the shared release."
+    },
+    {
+      "at": "29D071",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2F1",
+      "use": "29D070",
+      "meaning": "Release any pair from the preceding phase."
+    },
+    {
+      "at": "29D074",
+      "width": 2,
+      "bank": "29",
+      "target": "29D2DA",
+      "use": "29D073",
+      "meaning": "Stage neutral colors before changing the phase."
+    },
+    {
+      "at": "29D095",
+      "width": 2,
+      "bank": "29",
+      "target": "29D200",
+      "use": "29D094",
+      "meaning": "Allocate one short child before the large one. Either failure returns with 16-bit indices."
+    },
+    {
+      "at": "29D206",
+      "width": 3,
+      "target": "00DA97",
+      "use": "29D205",
+      "meaning": "Search 40 headers at $1818 with stride $20."
+    },
+    {
+      "at": "29D230",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "29D22F",
+      "meaning": "Search 15 headers at $0D18 with stride $40."
+    }
+  ]
+}

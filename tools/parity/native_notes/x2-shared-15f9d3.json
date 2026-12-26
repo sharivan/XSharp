@@ -1,0 +1,264 @@
+{
+  "id": "x2-shared-15f9d3",
+  "title": "Request and position draws for the auxiliary boss effect",
+  "game": "X2",
+  "summary": "Entry `$15:F9D3` at file offset `$0AF9D3` in the unheadered image. The boss tail at $2A:C12A decrements +$35. On zero it consumes one draw at $15:F9D3 for a spatial request, reloads the period and stages the position masks before $15:F9E3 (file $0AF9E3). The latter consumes two more draws before attempting a type-two effect. D points at the source actor, DBR=$06, binary arithmetic, M8/X8 on both entries. The first routine transfers directly to $00:851E. The second widens A only, adds X and Y as independent wrapping words with two explicit carry clears per axis, then narrows A and transfers to $08:E0BE. Both return long through their consumers. Neither checks pool capacity before its draws. Role $6B/02 in bank $2F uses the reverse order, three position pairs before one request.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-actor-4b.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "docs/parity/native-code/x2/x2-service-008549.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "XSharp/Engine/RNG.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression starts at $2A:C02C with $09CC=1, $1F72=1 and seed $A527. For $0058 values zero through four the decremented interval reloads to 10, 9, 8, 7 or 7. The coordinate biases and masks are (-7,15), (-15,31), (-23,47), (-31,63), (-31,63). Mask $2F excludes bit four. This is a split range, so uniform sampling of every integer from zero through 47 would differ. Five bypasses this path. No local bounds guard covers all other byte values.",
+    "A zero +$35 wraps to 255. Forty occupied status words leave the entire small pool unchanged while this path consumes all three draws. The separate type-nine path before the countdown can add draws on ticks divisible by four if the status is below three and its allocation succeeds. Count those separately. Check $09D6 and the next successful effect position after a full pool.",
+    "RNG.NextAccumulatorValue preserves the native upper byte from XBA. The natural masks here keep only low bits. A synthetic $FFFF mask distinguishes the returned word from the committed seed. Boss.OnThink uses fixed origins every fifth step on its generic non-X1 explosion path. Identify which X2 actors still use that path before attributing a discrepancy to a particular encounter. Neither rendering nor sound output is exercised."
+  ],
+  "blocks": [
+    {
+      "at": "2AC12A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Caller slice in x2-boss-damage. Continue at the separately reviewed $2A:C158.",
+      "notes": {
+        "2AC12A": "Decrement the actor interval.",
+        "2AC12C": "Skip both helpers while nonzero.",
+        "2AC12E": "Consume one draw and queue a spatial request.",
+        "2AC132": "Sample the global byte again after the request.",
+        "2AC135": "Use the undoubled index for the byte period.",
+        "2AC138": "Reload for the next attempt.",
+        "2AC13D": "Use four times that index for two adjacent words.",
+        "2AC140": "Signed position bias.",
+        "2AC146": "Both axes start with the same bias.",
+        "2AC149": "Read a mask, not a count.",
+        "2AC14F": "Supply independent copies for X and Y.",
+        "2AC154": "Consume two draws and attempt an effect."
+      }
+    },
+    {
+      "at": "15F9D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Request choice before the boss position draws.",
+      "notes": {
+        "15F9D3": "Advance the shared seed once.",
+        "15F9D7": "Bit zero of returned A.low becomes carry.",
+        "15F9D8": "Tentative odd choice.",
+        "15F9DA": "Odd preserves $23.",
+        "15F9DC": "Even replaces it with $26.",
+        "15F9DE": "Copy to A while retaining X.",
+        "15F9DF": "Tail to the horizontal displacement and ring writer. X returns with the selection and Y is restored."
+      }
+    },
+    {
+      "at": "15F9E3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Position and effect request.",
+      "notes": {
+        "15F9E3": "Compute in words. Indexes stay byte-wide.",
+        "15F9E5": "Read the full returned accumulator for X.",
+        "15F9E9": "Apply the X mask.",
+        "15F9EC": "Overwrite the mask with the masked word.",
+        "15F9F2": "Source integer X plus bias.",
+        "15F9F5": "Discard any carry from the first addition.",
+        "15F9F9": "Stage final X.",
+        "15F9FC": "Independent draw for Y.",
+        "15FA00": "Apply the Y mask.",
+        "15FA03": "This masked word remains in scratch at exit.",
+        "15FA09": "Source integer Y plus bias.",
+        "15FA0C": "Discard carry again before the final sum.",
+        "15FA10": "Stage final Y.",
+        "15FA16": "Replace the X draw with bytes $08 and $05.",
+        "15FA1B": "The small-slot helper copies integer coordinates, sets type $02, argument five and +$16=8, and clears +$18 on success."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Source D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for the effect and spatial displacement.",
+      "refs": [
+        "15F9EF",
+        "15F9DF"
+      ]
+    },
+    {
+      "base": "Source D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for the effect.",
+      "refs": [
+        "15FA06"
+      ]
+    },
+    {
+      "base": "Source D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Boss attempt interval. Role $6B/02 gives this field a different purpose.",
+      "refs": [
+        "2AC12A",
+        "2AC138"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Status resampled as a byte after the spatial request.",
+      "refs": [
+        "2AC132"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "X bias becomes final X word.",
+      "refs": [
+        "2AC143",
+        "15F9F2",
+        "15F9F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Y bias becomes final Y word.",
+      "refs": [
+        "2AC146",
+        "15FA09",
+        "15FA10"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "X mask, masked result and finally $0508.",
+      "refs": [
+        "2AC14C",
+        "15F9E9",
+        "15F9EC",
+        "15F9F6",
+        "15FA16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Y mask then masked result.",
+      "refs": [
+        "2AC14F",
+        "15FA00",
+        "15FA03",
+        "15FA0D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "One new seed per call to $08:CB42 before any small-slot check here.",
+      "refs": [
+        "15F9D3",
+        "15F9E5",
+        "15F9FC"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "X and Y use two words at +$05 and +$08. Fractional bytes at +$04 and +$07 survive.",
+      "refs": [
+        "15F9F9",
+        "15FA10",
+        "15FA1B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AC12F",
+      "width": 3,
+      "target": "15F9D3",
+      "use": "2AC12E",
+      "meaning": "Consume one draw and queue a spatial request."
+    },
+    {
+      "at": "2AC155",
+      "width": 3,
+      "target": "15F9E3",
+      "use": "2AC154",
+      "meaning": "Consume two draws and attempt an effect."
+    },
+    {
+      "at": "15F9D4",
+      "width": 3,
+      "target": "08CB42",
+      "use": "15F9D3",
+      "meaning": "Advance the shared seed once."
+    },
+    {
+      "at": "15F9E0",
+      "width": 3,
+      "target": "00851E",
+      "use": "15F9DF",
+      "meaning": "Tail to the horizontal displacement and ring writer. X returns with the selection and Y is restored."
+    },
+    {
+      "at": "15F9E6",
+      "width": 3,
+      "target": "08CB42",
+      "use": "15F9E5",
+      "meaning": "Read the full returned accumulator for X."
+    },
+    {
+      "at": "15F9FD",
+      "width": 3,
+      "target": "08CB42",
+      "use": "15F9FC",
+      "meaning": "Independent draw for Y."
+    },
+    {
+      "at": "15FA1C",
+      "width": 3,
+      "target": "08E0BE",
+      "use": "15FA1B",
+      "meaning": "The small-slot helper copies integer coordinates, sets type $02, argument five and +$16=8, and clears +$18 on success."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B581",
+      "use": "2AC135",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Attempt periods for the five reviewed statuses."
+    },
+    {
+      "at": "06B56D",
+      "uses": [
+        "2AC140",
+        "2AC149"
+      ],
+      "count": 5,
+      "stride": 4,
+      "meaning": "Signed bias followed by a bit mask for each reviewed status."
+    }
+  ]
+}

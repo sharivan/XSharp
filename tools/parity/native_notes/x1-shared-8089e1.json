@@ -1,0 +1,846 @@
+{
+  "id": "x1-shared-8089e1",
+  "game": "X1",
+  "title": "Inline VRAM queue, selector flags and packet lengths",
+  "summary": "X1 USA v1.0, $80:89E1 at headerless file offset $0009E1. The producer expands a compact stream into the $0600 queue using byte indexes. The low seven selector bits choose a pointer. Bit seven keeps the packet headers but substitutes zero words for the source cells. The caller at $80:925E appends 16 bytes followed immediately by 74, before the distinct $0500 transfer work. The stage selector at $80:C26D uses the same service for ten rows occupying 240 bytes. X2 and X3 move the directory and the queue cursor.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80935d.md",
+    "docs/parity/native-code/x1/x1-shared-808be4.md",
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-interrupts.md",
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80925C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The second caller of x1-shared-80935d. D zero, DBR $86 and byte registers.",
+      "notes": {
+        "80925E": "Selector four creates two eight-byte packets.",
+        "809263": "Selector $10 immediately adds three packets of 26, 22 and 26 bytes.",
+        "809266": "The later resource sequence has its own cursor and scheduler waits."
+      }
+    },
+    {
+      "at": "809271",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat visit. Previous choice.",
+      "notes": {
+        "809273": "Mask eight has priority over $24.",
+        "80927A": "Wrap below zero to choice two."
+      }
+    },
+    {
+      "at": "809280",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Next choice and the common low Y byte update.",
+      "notes": {
+        "809282": "Skip if neither direction applies.",
+        "809289": "Wrap at three.",
+        "80928D": "Save the new choice.",
+        "809293": "Update the low player Y byte.",
+        "80929B": "Selectors $10, $11 and $12 have equal packet lengths.",
+        "8092A0": "Repeat state $F0."
+      }
+    },
+    {
+      "at": "80C266",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-selection caller with D initially $1E48. Full dispatch in x1-shared-80c262.",
+      "notes": {
+        "80C26A": "Switch to page zero before using scratch.",
+        "80C26D": "Selector $36 writes ten 24-byte packets.",
+        "80C271": "Clear the local request after restoring D."
+      }
+    },
+    {
+      "at": "8089E1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A low is the selector. D zero and DBR $86 are required for the observed streams. SEP truncates X and Y. No incoming arithmetic flag selects a path.",
+      "notes": {
+        "8089E1": "Use byte operations even if called wide.",
+        "8089E3": "Keep the unmasked selector for each packet.",
+        "8089E7": "Double only bits zero through six.",
+        "8089E9": "Read the pointer low byte.",
+        "8089EE": "Read its high byte. The list remains in DBR.",
+        "8089F3": "Resume at the global end offset.",
+        "8089F5": "Y indexes bytes relative to this list."
+      }
+    },
+    {
+      "at": "8089F7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "One packet header. The count is a cell count in the source and twice that in the queue.",
+      "notes": {
+        "8089F9": "A zero count ends the whole stream.",
+        "8089FB": "Save the unscaled repetition count.",
+        "8089FE": "Write the doubled byte length at offset three before advancing X.",
+        "808A04": "Common high byte for every output word.",
+        "808A09": "VMAIN = $80.",
+        "808A0F": "VRAM word address, low byte.",
+        "808A16": "VRAM word address, high byte.",
+        "808A1B": "Step over the length already written.",
+        "808A1E": "Use the sign of the original selector."
+      }
+    },
+    {
+      "at": "808A20",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative selector.",
+      "notes": {
+        "808A22": "One low byte from the source.",
+        "808A29": "One high byte from the header.",
+        "808A2F": "Spend one cell.",
+        "808A31": "Read another source count with no publication between packets."
+      }
+    },
+    {
+      "at": "808A33",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Negative selector.",
+      "notes": {
+        "808A33": "Clear the cell low byte.",
+        "808A36": "Advance past the unused source byte.",
+        "808A38": "Clear the high byte too.",
+        "808A40": "Continue at the same source boundary as the ordinary path."
+      }
+    },
+    {
+      "at": "808A42",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Completion.",
+      "notes": {
+        "808A42": "Publish the byte end, including on an immediately empty stream.",
+        "808A44": "M8/X8. A low = 0, X = new end and Y = offset of the terminator. Z set and N clear. C comes from the last length shift or the masked selector shift. V, D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "8083B3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Final consumer checks in x1-service-8082c8. D zero, DBR $80 and M8/X8 in the interrupt context.",
+      "notes": {
+        "8083B5": "Start channel zero with X already advanced past the four-byte header.",
+        "8083B9": "Add the inline data length to the payload offset.",
+        "8083BC": "Carry branches to the branch itself. The producer has no matching capacity check.",
+        "8083BF": "An ordered end keeps carry clear for the next packet.",
+        "8083C3": "Only a completed drain clears the end."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Number of remaining cells in the current packet.",
+      "refs": [
+        "8089FB",
+        "808A2D",
+        "808A3C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Common high byte, ignored by the zero-fill path.",
+      "refs": [
+        "808A04",
+        "808A27"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Raw selector including bit seven.",
+      "refs": [
+        "8089E3",
+        "808A1C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "DBR-relative list pointer, read with byte Y.",
+      "refs": [
+        "8089EC",
+        "8089F1",
+        "8089F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "End of the published inline queue, modulo 256. Zero means empty even after producer wrap.",
+      "refs": [
+        "8089F3",
+        "808A42",
+        "8083BF",
+        "8083C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 256,
+      "meaning": "Per packet, mode byte, VRAM word, payload byte count, then that many inline bytes. No banked source pointer in this format.",
+      "refs": [
+        "8089FE",
+        "808A09",
+        "808A0F",
+        "808A16",
+        "808A22",
+        "808A29",
+        "808A33",
+        "808A38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$003C",
+      "size": 1,
+      "meaning": "Three-choice cursor for the caller at $80:929B.",
+      "refs": [
+        "809277",
+        "809284",
+        "80928D",
+        "809296"
+      ]
+    },
+    {
+      "base": "Source packet at ($10),Y",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Zero terminates. Otherwise count n, followed by the common attribute, a word address and n low bytes. Next count is n + 4 bytes later.",
+      "refs": [
+        "8089F7",
+        "808A02",
+        "808A0D",
+        "808A14",
+        "808A20"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80925F",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80925E",
+      "meaning": "First append."
+    },
+    {
+      "at": "809264",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "809263",
+      "meaning": "Second append."
+    },
+    {
+      "at": "80929C",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80929B",
+      "meaning": "Refresh by choice."
+    },
+    {
+      "at": "80C26E",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80C26D",
+      "meaning": "Clear the stage information panel."
+    },
+    {
+      "at": "86910B",
+      "width": 2,
+      "bank": "86",
+      "target": "8691F5",
+      "use": "8089E9",
+      "meaning": "Selector $00. 4 packets, zero at +$24, appends 56 bytes."
+    },
+    {
+      "at": "86910D",
+      "width": 2,
+      "bank": "86",
+      "target": "8691F5",
+      "use": "8089E9",
+      "meaning": "Selector $01. 4 packets, zero at +$24, appends 56 bytes."
+    },
+    {
+      "at": "86910F",
+      "width": 2,
+      "bank": "86",
+      "target": "86921A",
+      "use": "8089E9",
+      "meaning": "Selector $02. 1 packets, zero at +$0E, appends 24 bytes."
+    },
+    {
+      "at": "869111",
+      "width": 2,
+      "bank": "86",
+      "target": "869229",
+      "use": "8089E9",
+      "meaning": "Selector $03. 1 packets, zero at +$0F, appends 26 bytes."
+    },
+    {
+      "at": "869113",
+      "width": 2,
+      "bank": "86",
+      "target": "869239",
+      "use": "8089E9",
+      "meaning": "Selector $04. 2 packets, zero at +$0C, appends 16 bytes."
+    },
+    {
+      "at": "869115",
+      "width": 2,
+      "bank": "86",
+      "target": "869246",
+      "use": "8089E9",
+      "meaning": "Selector $05. 3 packets, zero at +$30, appends 84 bytes."
+    },
+    {
+      "at": "869117",
+      "width": 2,
+      "bank": "86",
+      "target": "869277",
+      "use": "8089E9",
+      "meaning": "Selector $06. 5 packets, zero at +$55, appends 150 bytes."
+    },
+    {
+      "at": "869119",
+      "width": 2,
+      "bank": "86",
+      "target": "8692CD",
+      "use": "8089E9",
+      "meaning": "Selector $07. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "86911B",
+      "width": 2,
+      "bank": "86",
+      "target": "8692CE",
+      "use": "8089E9",
+      "meaning": "Selector $08. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "86911D",
+      "width": 2,
+      "bank": "86",
+      "target": "8692DB",
+      "use": "8089E9",
+      "meaning": "Selector $09. 1 packets, zero at +$14, appends 36 bytes."
+    },
+    {
+      "at": "86911F",
+      "width": 2,
+      "bank": "86",
+      "target": "8692F0",
+      "use": "8089E9",
+      "meaning": "Selector $0A. 4 packets, zero at +$37, appends 94 bytes."
+    },
+    {
+      "at": "869121",
+      "width": 2,
+      "bank": "86",
+      "target": "86931D",
+      "use": "8089E9",
+      "meaning": "Selector $0B. 1 packets, zero at +$0A, appends 16 bytes."
+    },
+    {
+      "at": "869123",
+      "width": 2,
+      "bank": "86",
+      "target": "869328",
+      "use": "8089E9",
+      "meaning": "Selector $0C. 1 packets, zero at +$0A, appends 16 bytes."
+    },
+    {
+      "at": "869125",
+      "width": 2,
+      "bank": "86",
+      "target": "869333",
+      "use": "8089E9",
+      "meaning": "Selector $0D. 1 packets, zero at +$0A, appends 16 bytes."
+    },
+    {
+      "at": "869127",
+      "width": 2,
+      "bank": "86",
+      "target": "86933E",
+      "use": "8089E9",
+      "meaning": "Selector $0E. 1 packets, zero at +$0A, appends 16 bytes."
+    },
+    {
+      "at": "86912B",
+      "width": 2,
+      "bank": "86",
+      "target": "869349",
+      "use": "8089E9",
+      "meaning": "Selector $10. 3 packets, zero at +$2B, appends 74 bytes."
+    },
+    {
+      "at": "86912D",
+      "width": 2,
+      "bank": "86",
+      "target": "869375",
+      "use": "8089E9",
+      "meaning": "Selector $11. 3 packets, zero at +$2B, appends 74 bytes."
+    },
+    {
+      "at": "86912F",
+      "width": 2,
+      "bank": "86",
+      "target": "8693A1",
+      "use": "8089E9",
+      "meaning": "Selector $12. 3 packets, zero at +$2B, appends 74 bytes."
+    },
+    {
+      "at": "869131",
+      "width": 2,
+      "bank": "86",
+      "target": "8693CD",
+      "use": "8089E9",
+      "meaning": "Selector $13. 4 packets, zero at +$48, appends 128 bytes."
+    },
+    {
+      "at": "869133",
+      "width": 2,
+      "bank": "86",
+      "target": "869416",
+      "use": "8089E9",
+      "meaning": "Selector $14. 4 packets, zero at +$4A, appends 132 bytes."
+    },
+    {
+      "at": "869135",
+      "width": 2,
+      "bank": "86",
+      "target": "869461",
+      "use": "8089E9",
+      "meaning": "Selector $15. 5 packets, zero at +$7F, appends 234 bytes."
+    },
+    {
+      "at": "869137",
+      "width": 2,
+      "bank": "86",
+      "target": "8694E1",
+      "use": "8089E9",
+      "meaning": "Selector $16. 5 packets, zero at +$85, appends 246 bytes."
+    },
+    {
+      "at": "869139",
+      "width": 2,
+      "bank": "86",
+      "target": "869567",
+      "use": "8089E9",
+      "meaning": "Selector $17. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "86913B",
+      "width": 2,
+      "bank": "86",
+      "target": "869567",
+      "use": "8089E9",
+      "meaning": "Selector $18. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "86913D",
+      "width": 2,
+      "bank": "86",
+      "target": "869567",
+      "use": "8089E9",
+      "meaning": "Selector $19. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "86913F",
+      "width": 2,
+      "bank": "86",
+      "target": "869567",
+      "use": "8089E9",
+      "meaning": "Selector $1A. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "869141",
+      "width": 2,
+      "bank": "86",
+      "target": "869567",
+      "use": "8089E9",
+      "meaning": "Selector $1B. 0 packets, zero at +$00, appends 0 bytes."
+    },
+    {
+      "at": "869143",
+      "width": 2,
+      "bank": "86",
+      "target": "869568",
+      "use": "8089E9",
+      "meaning": "Selector $1C. 2 packets, zero at +$1D, appends 50 bytes."
+    },
+    {
+      "at": "869145",
+      "width": 2,
+      "bank": "86",
+      "target": "869586",
+      "use": "8089E9",
+      "meaning": "Selector $1D. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869147",
+      "width": 2,
+      "bank": "86",
+      "target": "86958F",
+      "use": "8089E9",
+      "meaning": "Selector $1E. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869149",
+      "width": 2,
+      "bank": "86",
+      "target": "869598",
+      "use": "8089E9",
+      "meaning": "Selector $1F. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "86914B",
+      "width": 2,
+      "bank": "86",
+      "target": "8695A1",
+      "use": "8089E9",
+      "meaning": "Selector $20. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "86914D",
+      "width": 2,
+      "bank": "86",
+      "target": "8695AA",
+      "use": "8089E9",
+      "meaning": "Selector $21. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "86914F",
+      "width": 2,
+      "bank": "86",
+      "target": "8695B7",
+      "use": "8089E9",
+      "meaning": "Selector $22. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "869151",
+      "width": 2,
+      "bank": "86",
+      "target": "8695C4",
+      "use": "8089E9",
+      "meaning": "Selector $23. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "869153",
+      "width": 2,
+      "bank": "86",
+      "target": "8695D1",
+      "use": "8089E9",
+      "meaning": "Selector $24. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "869155",
+      "width": 2,
+      "bank": "86",
+      "target": "8695DE",
+      "use": "8089E9",
+      "meaning": "Selector $25. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869157",
+      "width": 2,
+      "bank": "86",
+      "target": "8695E7",
+      "use": "8089E9",
+      "meaning": "Selector $26. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869159",
+      "width": 2,
+      "bank": "86",
+      "target": "8695F0",
+      "use": "8089E9",
+      "meaning": "Selector $27. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "86915B",
+      "width": 2,
+      "bank": "86",
+      "target": "8695F9",
+      "use": "8089E9",
+      "meaning": "Selector $28. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "86915D",
+      "width": 2,
+      "bank": "86",
+      "target": "869602",
+      "use": "8089E9",
+      "meaning": "Selector $29. 1 packets, zero at +$07, appends 10 bytes."
+    },
+    {
+      "at": "86915F",
+      "width": 2,
+      "bank": "86",
+      "target": "86960A",
+      "use": "8089E9",
+      "meaning": "Selector $2A. 1 packets, zero at +$07, appends 10 bytes."
+    },
+    {
+      "at": "869161",
+      "width": 2,
+      "bank": "86",
+      "target": "869612",
+      "use": "8089E9",
+      "meaning": "Selector $2B. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869163",
+      "width": 2,
+      "bank": "86",
+      "target": "86961B",
+      "use": "8089E9",
+      "meaning": "Selector $2C. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869165",
+      "width": 2,
+      "bank": "86",
+      "target": "869624",
+      "use": "8089E9",
+      "meaning": "Selector $2D. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869167",
+      "width": 2,
+      "bank": "86",
+      "target": "86962D",
+      "use": "8089E9",
+      "meaning": "Selector $2E. 1 packets, zero at +$08, appends 12 bytes."
+    },
+    {
+      "at": "869169",
+      "width": 2,
+      "bank": "86",
+      "target": "869636",
+      "use": "8089E9",
+      "meaning": "Selector $2F. 2 packets, zero at +$2C, appends 80 bytes."
+    },
+    {
+      "at": "86916B",
+      "width": 2,
+      "bank": "86",
+      "target": "869636",
+      "use": "8089E9",
+      "meaning": "Selector $30. 2 packets, zero at +$2C, appends 80 bytes."
+    },
+    {
+      "at": "86916D",
+      "width": 2,
+      "bank": "86",
+      "target": "869663",
+      "use": "8089E9",
+      "meaning": "Selector $31. 4 packets, zero at +$28, appends 64 bytes."
+    },
+    {
+      "at": "86916F",
+      "width": 2,
+      "bank": "86",
+      "target": "86968C",
+      "use": "8089E9",
+      "meaning": "Selector $32. 5 packets, zero at +$19, appends 30 bytes."
+    },
+    {
+      "at": "869171",
+      "width": 2,
+      "bank": "86",
+      "target": "8696A6",
+      "use": "8089E9",
+      "meaning": "Selector $33. 5 packets, zero at +$19, appends 30 bytes."
+    },
+    {
+      "at": "869173",
+      "width": 2,
+      "bank": "86",
+      "target": "8696C0",
+      "use": "8089E9",
+      "meaning": "Selector $34. 2 packets, zero at +$13, appends 30 bytes."
+    },
+    {
+      "at": "869175",
+      "width": 2,
+      "bank": "86",
+      "target": "8696D4",
+      "use": "8089E9",
+      "meaning": "Selector $35. 1 packets, zero at +$07, appends 10 bytes."
+    },
+    {
+      "at": "869177",
+      "width": 2,
+      "bank": "86",
+      "target": "8696DC",
+      "use": "8089E9",
+      "meaning": "Selector $36. 10 packets, zero at +$8C, appends 240 bytes."
+    },
+    {
+      "at": "869179",
+      "width": 2,
+      "bank": "86",
+      "target": "869769",
+      "use": "8089E9",
+      "meaning": "Selector $37. 2 packets, zero at +$24, appends 64 bytes."
+    },
+    {
+      "at": "86917B",
+      "width": 2,
+      "bank": "86",
+      "target": "869769",
+      "use": "8089E9",
+      "meaning": "Selector $38. 2 packets, zero at +$24, appends 64 bytes."
+    },
+    {
+      "at": "86917D",
+      "width": 2,
+      "bank": "86",
+      "target": "86978E",
+      "use": "8089E9",
+      "meaning": "Selector $39. 2 packets, zero at +$26, appends 68 bytes."
+    },
+    {
+      "at": "86917F",
+      "width": 2,
+      "bank": "86",
+      "target": "8697B5",
+      "use": "8089E9",
+      "meaning": "Selector $3A. 2 packets, zero at +$2A, appends 76 bytes."
+    },
+    {
+      "at": "869181",
+      "width": 2,
+      "bank": "86",
+      "target": "8697E0",
+      "use": "8089E9",
+      "meaning": "Selector $3B. 2 packets, zero at +$22, appends 60 bytes."
+    },
+    {
+      "at": "869183",
+      "width": 2,
+      "bank": "86",
+      "target": "869803",
+      "use": "8089E9",
+      "meaning": "Selector $3C. 2 packets, zero at +$1E, appends 52 bytes."
+    },
+    {
+      "at": "869185",
+      "width": 2,
+      "bank": "86",
+      "target": "869822",
+      "use": "8089E9",
+      "meaning": "Selector $3D. 2 packets, zero at +$24, appends 64 bytes."
+    },
+    {
+      "at": "869187",
+      "width": 2,
+      "bank": "86",
+      "target": "869847",
+      "use": "8089E9",
+      "meaning": "Selector $3E. 2 packets, zero at +$26, appends 68 bytes."
+    },
+    {
+      "at": "869189",
+      "width": 2,
+      "bank": "86",
+      "target": "86986E",
+      "use": "8089E9",
+      "meaning": "Selector $3F. 2 packets, zero at +$22, appends 60 bytes."
+    },
+    {
+      "at": "86918B",
+      "width": 2,
+      "bank": "86",
+      "target": "869891",
+      "use": "8089E9",
+      "meaning": "Selector $40. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "86918D",
+      "width": 2,
+      "bank": "86",
+      "target": "86989E",
+      "use": "8089E9",
+      "meaning": "Selector $41. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "86918F",
+      "width": 2,
+      "bank": "86",
+      "target": "8698AB",
+      "use": "8089E9",
+      "meaning": "Selector $42. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "869191",
+      "width": 2,
+      "bank": "86",
+      "target": "8698B8",
+      "use": "8089E9",
+      "meaning": "Selector $43. 1 packets, zero at +$0C, appends 20 bytes."
+    },
+    {
+      "at": "869129",
+      "width": 2,
+      "bank": "86",
+      "target": "8698C5",
+      "use": "8089E9",
+      "meaning": "Selector $0F points into the next directory. Excluded from the bounded stream set."
+    }
+  ],
+  "gaps": [
+    "Regression case. Use the two adjacent appends starting at zero, then drain once. Five starts are expected and $A4 returns to zero. With bit seven inverted the source cursor and packet lengths must match while every data word becomes zero. A synthetic start of $F0 with selector four wraps to an apparently empty queue.",
+    "Across indices $00..$43, 67 entries have bounded streams at $86:91F5..98C4, including six immediate terminators. The 60 distinct starts contain 121 distinct packet headers. Index $0F and all observed words $44..$74 point to $86:98C5, the following directory. No validated caller requires those as inline data. The code itself does not reject them.",
+    "X2 $00:8669 and X3 $00:8691 differ from these 100 instruction bytes only at the directory operands and the cursor. They use $06:8C6F and $06:8D9A respectively and $A5 in both games. Equal code structure does not imply matching selector contents.",
+    "X1PauseMenuRaster.Put updates a local VRAM array immediately. X1PasswordScreen.Advance models display timing with its own counters. Neither operation models a pending inline byte end and the later interrupt drain. Compare memory before and after that drain when testing a managed menu transition.",
+    "Measure live queue occupancy and interrupt timing for each caller. A static directory word or a synthetic wrap does not establish a reachable menu choice or an observed overflow."
+  ],
+  "dataReads": [
+    {
+      "at": "868875",
+      "use": "809290",
+      "count": 3,
+      "stride": 1,
+      "meaning": "One low Y byte per choice."
+    }
+  ]
+}
