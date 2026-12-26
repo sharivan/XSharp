@@ -11,8 +11,14 @@ Static review used the local X1 USA ROM matching SHA-1 `449A00631208FBCC8D58209E
 
 ## Projectile and limits
 
-`$87:B3D7–B441` requests hostile projectile 13, selector 3, at horizontal offset 23 and speed 2 in the fixed facing direction. The successful allocation queues command 33. `$83:A652` initializes a 96-update counter and expires before the 96th move. The adapter uses the existing single-frame EnemyShot art (frame 6) and the optional eight-slot hostile pool. Its contact bounds still follow the existing 16 by 8 art instead of the native 10 by 10 record at `$86:D1C6`.
+`$87:B3D7–B441` requests hostile projectile 13, selector 3, at horizontal offset 23 and speed 2 in the fixed facing direction. The successful allocation queues command 33. `$83:A652` initializes a 96-update counter and expires before the 96th move. The adapter uses the existing 16 by 8 EnemyShot art (frame 6) and the optional eight-slot hostile pool. The independent contact box uses the five bytes `00 00 05 05 00` at `$86:D1C6`, centered with half extents of five pixels.
 
-The external owner event, owner invalidation, allocation ordering under stage-pool pressure, native offscreen retirement, drops and exact player carry are outside this standalone adapter. Source review and focused tests do not establish runtime parity.
+## Camera placements in stage 07
+
+The [owner review](../../../parity/native-code/x1/x1-event-1e.md) covers the eight type 2 records in column 1536. The exporter preserves their order as `logic_slide_cannon_spawner` with editable `FacesRight`. Each event owns one type 2 slot. The regular pool attempts the base first, then the gun. Each failed attempt still consumes its turn and stops the regular loop for that update. A separate small child retries until success, including when the regular pool is full.
+
+The marker retires outside X [-64, 320) or Y [-64, 288) relative to the camera. Its linked children check for a live owner after their own update. The gun may be destroyed separately from the platform. Reentering the column starts a fresh placement. The linked $38 child currently tracks slot ownership and position only. Its rendering, drops, exact rider behavior and comparisons of the complete scene with the original game remain open.
 
 `X1SlideCannonReviewTests.cs` covers both facings, adjacent transition ticks, stored velocity, pose markers, repeated stops, placement, terrain and damage, platform survival, launch, hostile pool admission and projectile expiry. The existing reviewed sound fixture independently exercises generic entity exhaustion.
+
+`X1SlideCannonOwnerTests.cs` covers admission failures, retained fractions, the independent latch and exact camera boundaries. The muted `--x1-slide-cannon` smoke case exercises all eight packaged rows in both allocation modes. In the first encounter it compares the opaque rest pixels presented by DX9 with the existing gun and base atlas crops, checks the launch and repeats 174 updates after a snapshot. This protects the current presentation against regressions. The atlas metadata still lists unresolved contextual tiles.

@@ -9,16 +9,15 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 $87:B216 platform. Its patrol continues independently of the destructible gun.</summary>
-public sealed class SlideCannonBase : ContentEnemy, IEntitySnapshotListener
+public sealed class SlideCannonBase : SlideCannonPart, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(SlideCannonBase),
         new(EnemyMotion.Slide, Defense: EnemyDefense.Armored, Health: 6, Damage: 0, Speed: 1, Solid: true),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
-    public override bool InitializeInCurrentUpdate => true;
     public X1SlideCannonControl OriginalControl { get; private set; } = new();
-    public bool FacesRight { get; set; }
+    public override bool FacesRight { get; set; }
 
     private long initializedFrame;
     private int age;
@@ -80,6 +79,7 @@ public sealed class SlideCannonBase : ContentEnemy, IEntitySnapshotListener
         // A dwell retains the stored horizontal speed without moving the rider.
         Velocity = OriginalControl.Origin - Origin;
         ShowPlatform();
+        CheckMarker();
     }
 
     protected override void DoPhysics()

@@ -706,6 +706,13 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("env_electric_discharge", props);
                                 break;
 
+                            case 0x1E when Type == 0 && Level == 7:
+                                // One camera event owns two regular children and a small effect.
+                                // The gun and the base must not consume separate placement rows.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.FacesRight = info.eventSubId != 0;
+                                writer.AddEntity("logic_slide_cannon_spawner", props);
+                                break;
                             case 0x0C when Type == 1 && Level == 2:
                             {
                                 // X2 $04:DC71 shares a persistent scroll receiver between two entrances.

@@ -9,8 +9,27 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
+/// <summary>Regular children of a Slide Cannon marker, also usable as independent placements.</summary>
+public abstract class SlideCannonPart : ContentEnemy
+{
+    [XSharp.Serialization.NamedSnapshotOnly] internal EntityReference<SlideCannonSpawner> Emitter;
+    [XSharp.Serialization.NamedSnapshotOnly] internal ushort OwnerAddress;
+    public abstract bool FacesRight { get; set; }
+
+    // The owner executes after the regular actor pass. Standalone guns
+    // retain their existing same-update companion initialization.
+    public override bool InitializeInCurrentUpdate => Emitter is null;
+    protected override bool AutomaticallyRetireOffscreen => Emitter is null && base.AutomaticallyRetireOffscreen;
+
+    protected void CheckMarker()
+    {
+        if (Emitter is not null && !SlideCannonSpawner.IsActive(Emitter, OwnerAddress))
+            Kill();
+    }
+}
+
 /// <summary>X1 $87:B216 gun. Its platform is a separate, independently moving $3F record.</summary>
-public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
+public sealed class SlideCannon : SlideCannonPart, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(SlideCannon),
         new(EnemyMotion.Slide, EnemyAttack.Horizontal, Health: 6, Damage: 2, Speed: 1, ShotSpeed: 2,
@@ -21,10 +40,9 @@ public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
-    public override bool InitializeInCurrentUpdate => true;
     protected override bool UsesX1CommonResistance => true;
     protected override bool UseX1StandardBusterDamage => true;
-    [Property] public bool FacesRight { get; set; }
+    [Property] public override bool FacesRight { get; set; }
     public X1SlideCannonControl OriginalControl { get; private set; } = new();
     private long initializedFrame;
     private int age;
@@ -61,7 +79,7 @@ public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
 
         // $82:FE93 places the platform at owner +/-32 and the gun at +/-48, 16 higher.
         // A standalone gun placement supplies both records. Breaking it leaves the existing base alive.
-        if (Engine.Entities.TryCreate<SlideCannonBase>(out var platform, new
+        if (Emitter is null && Engine.Entities.TryCreate<SlideCannonBase>(out var platform, new
         {
             Origin = Origin + (FacesRight ? 16 : -16, 16),
             FacesRight
@@ -100,6 +118,7 @@ public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
         Sync();
         if (fire)
             Fire(Origin);
+        CheckMarker();
     }
 
     private void Sync()
@@ -117,6 +136,7 @@ public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
 
     protected override Box GetHitbox() => new(-13, -9, 26, 18); // $86:D1C1
     protected override Box GetCollisionBox() => GetHitbox();
+    protected override Box GetProjectileHitbox(EnemyFrame frame) => new(-5, -5, 10, 10); // $86:D1C6
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
 

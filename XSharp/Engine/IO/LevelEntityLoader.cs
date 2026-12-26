@@ -26,6 +26,9 @@ internal static class LevelEntityLoader
         ["logic_road_attacker_carrier"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("logic_road_attacker_carrier", engine, origin, out var carrier)
                 ? carrier : throw new InvalidDataException("Road Attacker carriers require the X1 enemy content module."),
+        ["logic_slide_cannon_spawner"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("logic_slide_cannon_spawner", engine, origin, out var owner)
+                ? owner : throw new InvalidDataException("Slide Cannon placements require the X1 enemy content module."),
         ["logic_sine_faller_spawner"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("logic_sine_faller_spawner", engine, origin, out var emitter)
                 ? emitter : throw new InvalidDataException("Sine Faller emitters require the X1 enemy content module."),

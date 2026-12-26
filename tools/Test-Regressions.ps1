@@ -477,6 +477,11 @@ try {
         Invoke-PlayerStartupTest 'x1-armor-terrain' (@(
             (Join-Path $sandboxLevels 'X1/01.xlevel'), '0', '--x1-armor-terrain'
         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x1'; XSHARP_BUSTER = 'x1' }
+        foreach ($slots in 0, 1) {
+            $arguments = @((Join-Path $sandboxLevels 'X1/07.xlevel'), '0', '--x1-slide-cannon') + $enemyAssets
+            if ($slots) { $arguments += '--original-object-slots' }
+            Invoke-PlayerStartupTest "x1-slide-cannon-$slots" $arguments @{ XSHARP_PLAYER = 'x1-strict'; XSHARP_BUSTER = 'x1-strict' }
+        }
         foreach ($case in '05 0', '05 1', '06 0') {
             $level, $checkpoint = $case.Split(' ')
             $scene = Join-Path $sandboxLevels "X1/$level.xlevel"

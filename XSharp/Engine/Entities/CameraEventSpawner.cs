@@ -8,6 +8,9 @@ namespace XSharp.Engine.Entities;
 /// <summary>Placements sharing the X1 item and terrain object pool.</summary>
 public interface IX1StageObject { }
 
+/// <summary>Optional content controllers sharing the X1 type 2 event slots.</summary>
+public interface IX1CameraEventController { }
+
 /// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
@@ -176,7 +179,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 continue;
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
                 entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger
-                    or Logical.BackgroundTransition
+                    or Logical.BackgroundTransition or IX1CameraEventController
                     or Triggers.PlayerCrossingTrigger or Triggers.CheckpointTriggerOnce { Activation: not Triggers.CheckpointActivation.Touch })
             {
                 // X1 type 2 uses the same 16 controllers for crossings,

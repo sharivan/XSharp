@@ -252,6 +252,12 @@ def validate_marker_order(native, entities, game, stage):
         if stage in (5, 6):
             validate_background_transitions(native, entities, game, stage)
             classes[3 if stage == 5 else 13] = "env_background_transition"
+        elif stage == 7:
+            classes[30] = "logic_slide_cannon_spawner"
+            placements = [(e["x"], e["y"], e["subtype"]) for e in native
+                          if e["type"] == 2 and e["id"] == 30]
+            if placements != [(1564, y, 1) for y in (1348, 1492, 1572, 1700, 1876, 2164, 2292, 2452)]:
+                raise ValueError("X1/07 Slide Cannon event column is incomplete or out of order")
     else:
         classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []
@@ -259,7 +265,9 @@ def validate_marker_order(native, entities, game, stage):
         if e["type"] != 2 or e["id"] not in classes:
             continue
         detail = ()
-        if e["id"] in (28, 29):
+        if e["id"] == 30:
+            detail = (e["subtype"] != 0,)
+        elif e["id"] in (28, 29):
             detail = ("vertical" if e["id"] == 28 else "horizontal",)
         elif e["id"] >= 21:
             detail = (RESOURCE_AXES[(e["id"] - 21) % 3],
@@ -289,6 +297,10 @@ def validate_marker_order(native, entities, game, stage):
                 detail = (p["id"],)
             elif name == "trigger_player_crossing":
                 detail = (p["orientation"].lower(),)
+            elif name == "logic_slide_cannon_spawner":
+                if type(p.get("FacesRight")) is not bool or any(k.lower() == "subid" for k in p):
+                    raise ValueError("X1/07 Slide Cannon direction requires a boolean FacesRight")
+                detail = (p["FacesRight"],)
         actual.append((name, *point, *detail))
     if actual != expected:
         row = next((i for i, pair in enumerate(zip(expected, actual)) if pair[0] != pair[1]),

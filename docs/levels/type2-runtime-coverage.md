@@ -1,9 +1,9 @@
 # Runtime coverage of native type 2 events
 
 This review follows the [USA dispatch inventory](native-event-handlers-source.json)
-through the XSharp exporter, packaged maps and engine. **42 of 60 placed
+through the XSharp exporter, packaged maps and engine. **43 of 60 placed
 IDs have a direct runtime route** when counted separately by game.
-They account for 1,566 of 1,619 type 2 records. Camera locks alone
+They account for 1,574 of 1,619 type 2 records. Camera locks alone
 contribute 882 rows and resource changes contribute another 476.
 
 ## Dispatch and scope
@@ -36,10 +36,10 @@ in different games separately.
 
 | Game | Placed | Direct | Shared | Partial | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 26 (417) | 18 (392) | 0 (0) | 0 (0) | 8 (25) |
+| X1 | 26 (417) | 19 (400) | 0 (0) | 0 (0) | 7 (17) |
 | X2 | 17 (529) | 14 (522) | 0 (0) | 0 (0) | 3 (7) |
 | X3 | 17 (673) | 10 (652) | 3 (11) | 2 (6) | 2 (4) |
-| Total | 60 (1619) | 42 (1566) | 3 (11) | 2 (6) | 13 (36) |
+| Total | 60 (1619) | 43 (1574) | 3 (11) | 2 (6) | 12 (28) |
 
 - **Direct** means that a source row produces a marker, a bound crossing
   or an explicit loader action with a corresponding runtime receiver.
@@ -62,8 +62,8 @@ common camera, checkpoint and resource splitters. For IDs `15` through
 nibbles choose the forward and backward changes respectively.
 
 Counting authored classes answers a different question. Across the same
-streams, distinct `trigger_`, `logic_` and `env_` names number 6, 5 and 7
-in X1, 4, 0 and 7 in X2, and 5, 3 and 8 in X3. The union has 32 names.
+streams, distinct `trigger_`, `logic_` and `env_` names number 6, 6 and 8
+in X1, 4, 0 and 7 in X2, and 5, 3 and 8 in X3. The union has 33 names.
 This includes effects from other event types and excludes helpers created
 only at load time. Class counts cannot measure coverage of the dispatcher.
 
@@ -92,7 +92,7 @@ only at load time. Class counts cannot measure coverage of the dispatcher.
 | `1A` | `83:FD7B` | 6 | Direct | Horizontal `trigger_change_dynamic_property` line for palettes. |
 | `1C` | `83:FEA0` | 9 | Open | Stage 04 has six rows with parameter `03` and three with `00`. No placement route identified. |
 | `1D` | `87:FB40` | 1 | Open | The Body capsule hook bypasses the RT-55J room sequence in stage 02. |
-| `1E` | `82:FE74` | 8 | Open | A standalone Slide Cannon can create a platform. The eight owner placements in stage 07 lack that dispatch path. |
+| `1E` | `82:FE74` | 8 | Direct | Each `logic_slide_cannon_spawner` attempts a platform and gun separately, retries its small child and rearms on camera exit. The small child's art is pending. |
 | `1F` | `87:FCE7` | 9 | Direct | `env_electric_discharge` decodes direction and interval in the power plant. |
 | `20` | `87:FD4F` | 2 | Direct | `LevelEntityLoader` reads the stage 05 and 10 records and calls the X1 boss factory `logic_storm_eagle_room`. |
 | `21` | `87:FDC7` | 2 | Direct | `env_power_plant_light` runs the two stage 06 lighting cycles. |

@@ -85,7 +85,7 @@ internal static class LevelAnimationSmoke
     }
 
     // Present catches device exceptions. Propagate readback failures to the test runner.
-    private static void CheckPresentedFrame(Action<Action?> beforePresent, Action advance, Action check)
+    internal static void CheckPresentedFrame(Action<Action?> beforePresent, Action advance, Action check)
     {
         bool called = false;
         Exception? error = null;
@@ -97,8 +97,8 @@ internal static class LevelAnimationSmoke
         });
         try { advance(); }
         finally { beforePresent(null); }
-        if (error != null) throw new InvalidOperationException("Ride Armor readback failed.", error);
-        Require(called, "No Ride Armor frame was presented.");
+        if (error != null) throw new InvalidOperationException("Frame readback failed.", error);
+        Require(called, "No frame was presented.");
     }
 
     internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input,
@@ -3296,7 +3296,7 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
-    private static void PrepareSceneryPlayer(BaseEngine engine)
+    internal static void PrepareSceneryPlayer(BaseEngine engine)
     {
         for (int i = 0; i < 600 && (!engine.Player.Alive || engine.Player.PlayerSpawning); i++) BaseEngine.RunSingleFrame();
         Require(engine.Player.Alive && !engine.Player.PlayerSpawning, "Player did not finish entering the stage.");

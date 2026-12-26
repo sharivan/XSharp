@@ -239,6 +239,8 @@ internal static class Program
                 return LevelAnimationSmoke.RunDesertBackground(engine);
             if (args.Contains("--x1-scenery-background"))
                 return LevelAnimationSmoke.RunX1SceneryBackground(engine);
+            if (args.Contains("--x1-slide-cannon"))
+                return SlideCannonSmoke.Run(engine, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--fortress-platforms"))
                 return LevelAnimationSmoke.RunFortressPlatforms(engine);
             if (args.Contains("--airport-platforms"))

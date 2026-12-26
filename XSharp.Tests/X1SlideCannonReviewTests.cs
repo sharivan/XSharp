@@ -203,6 +203,9 @@ public partial class CommonEnemyIntegrationTests
         Vector muzzle = gun.Origin + (23 * sign, 0);
         Assert.Equal(muzzle, shot.Origin);
         Assert.Equal(new Vector(2 * sign, 0), shot.Velocity);
+        // X1 $86:D1C6 = 00 00 05 05 00. The wider frame includes transparent space.
+        Assert.Equal(muzzle - (5, 5), shot.Hitbox.LeftTop);
+        Assert.Equal(muzzle + (5, 5), shot.Hitbox.RightBottom);
         gun.SmallHealthDropOdd = gun.SmallAmmoDropOdd = gun.BigHealthDropOdd = gun.BigAmmoDropOdd = gun.LifeUpDropOdd = 0;
         gun.NothingDropOdd = 100;
         gun.Break();
