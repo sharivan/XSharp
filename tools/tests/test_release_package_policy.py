@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from urllib.parse import unquote
+import xml.etree.ElementTree as ET
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github/workflows/msbuild.yml"
@@ -284,6 +286,17 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                        cwd=root, check=True)
         cls.bank = (root / "bin/Debug/net9.0/Bank.dll").read_bytes()
 
+        # Mirror the engine's transitive X1 WAV copy list using names only.
+        # The demo excludes the legacy X2 shot and six OST tracks, no X1 WAVs.
+        project = ET.parse(REPO / "XSharp/XSharp.csproj")
+        cls.demo_effects = set()
+        for item in project.findall("./ItemGroup/Content[@Include]"):
+            if item.findtext("CopyToOutputDirectory") not in ("Always", "PreserveNewest", "IfDifferent"):
+                continue
+            effect = Path(unquote(item.attrib["Include"]).replace("\\", "/"))
+            if effect.parent == Path("Assets/Sounds/X1") and effect.suffix.lower() == ".wav":
+                cls.demo_effects.add(effect)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="xsharp-release-policy-")
         self.root = Path(self.temporary.name).resolve()
@@ -312,8 +325,8 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         for track in ("19 - Boss Intro.mp3", "20 - Boss Battle.mp3", "21 - Boss Defeated.mp3"):
             self.write(self.ost.parent / track)
         self.write(self.demo / "Assets/Sounds/Native/README.md")
-        self.write(self.demo / "Assets/Sounds/X1/Boss Explosion.wav")
-        self.write(self.demo / "Assets/Sounds/X1/56 - MMX - Enemy Die (1).wav")
+        for effect in self.demo_effects:
+            self.write(self.demo / effect)
         self.write(self.sandbox / "Assets/Sounds/OST/X1/05 - Sigma Intro 1.mp3")
         catalog = json.dumps({"levels": [{"asset": "X1/00.xlevel"}]})
         for root in (self.levels, self.sandbox / "Assets/Levels"):
@@ -372,6 +385,22 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                     self.rejected("Unused Demo OST")
                 finally:
                     path.unlink()
+
+    def test_demo_requires_all_declared_x1_effects(self):
+        self.assertIn(Path("Assets/Sounds/X1/Door Closing.wav"), self.demo_effects)
+        for effect in self.demo_effects:
+            (self.demo / effect).unlink()
+        self.rejected(f"Missing required Demo effects ({len(self.demo_effects)})")
+
+    def test_demo_rejects_a_single_missing_player_effect(self):
+        (self.demo / "Assets/Sounds/X1/08 - MMX - X Jump.wav").unlink()
+        self.rejected("Missing required Demo effects (1)")
+
+    def test_demo_requires_the_unescaped_effect_path_to_be_a_file(self):
+        effect = self.demo / "Assets/Sounds/X1/56 - MMX - Enemy Die (1).wav"
+        effect.unlink()
+        effect.mkdir()
+        self.rejected("Missing required Demo effects (1)")
 
     def test_demo_rejects_undeclared_x1_wav(self):
         self.write(self.demo / "Assets/Sounds/X1/undeclared-stage.wav")
