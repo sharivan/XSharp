@@ -28,6 +28,7 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
     {
         public List<int[]> Layers = [];
         public int[] Result = [];
+        public int[]? DirectRead;
         public int Scale, Width;
     }
     private interface IProbe { Sample? Capture { get; set; } }
@@ -82,6 +83,10 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                 Capture.Width = texture.Width;
                 Capture.Scale = stageTexture.Width / texture.Width;
                 base.ReadSnesColorPixels(stageTexture, Capture.Result);
+                // Read the same target again before any other draw. Preserve both samples.
+                Assert.Equal(((XSharp.Rendering.SdlTexture)stageTexture).TargetHandle,
+                    SDL2.SDL.SDL_GetRenderTarget(Device.Renderer));
+                Capture.DirectRead = Device.ReadPixels(stageTexture.Width, stageTexture.Height);
             }
         }
     }
@@ -162,6 +167,15 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                         Assert.Equal(2, sample.Layers.Count);
                         Assert.Equal(256, sample.Width);
                         Assert.Equal(4, sample.Scale);
+                        if (sample.DirectRead is { } direct)
+                        {
+                            Assert.Equal(sample.Result.Length, direct.Length);
+                            int width = sample.Width * sample.Scale;
+                            for (int pixel = 0; pixel < direct.Length; pixel++)
+                                if (sample.Result[pixel] != direct[pixel])
+                                    Assert.Fail($"{driver} frame {frame}, ({pixel % width},{pixel / width}) " +
+                                        $"engine {sample.Result[pixel]:X8}, direct {direct[pixel]:X8} without redrawing.");
+                        }
                         var actors = sample.Layers[0];
                         var tiles = sample.Layers[1];
                         int overlap = 0;
@@ -179,7 +193,7 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                                         + i % sample.Width * sample.Scale + dx;
                                     int expected = mean * 8 + mean / 4, actual = (sample.Result[at] >> shift) & 255;
                                     if (expected != actual)
-                                        Assert.Fail($"Pixel ({i % sample.Width},{i / sample.Width}) + ({dx},{dy}) from {actors[i]:X8} and {tiles[i]:X8} gave {sample.Result[at]:X8}, channel {shift} expected {expected} got {actual}.");
+                                        Assert.Fail($"{driver} frame {frame}, pixel ({i % sample.Width},{i / sample.Width}) + ({dx},{dy}) from {actors[i]:X8} and {tiles[i]:X8} gave {sample.Result[at]:X8}, channel {shift} expected {expected} got {actual}.");
                                 }
                             }
                         }

@@ -66,3 +66,19 @@ enable it. Do not replace the normal host's native DLL to make that comparison.
 Measurements and their limits are recorded in `gpu-color-effects-validation.json`.
 These checks preserve the existing no-frame-skip policy; they do not establish
 all-map throughput or optimize the separate windowed SNES color-math compositor.
+
+## Stage readback on Intel HD Graphics 4000
+
+On December 26, the Windows x64 Release run reproduced an intermittent
+OpenGL discrepancy in `ForegroundCompositionMatchesCapturedLayers`.
+On frame 3 at (128, 162) one engine read returned `FF506000` and an
+immediate device read returned `00000000` from the same target with
+no intervening draw. Explicit completion of the GL commands did not
+eliminate the discrepancy. Direct3D 9 and 11 passed the same composition
+checks on this machine.
+
+Run the composition test alongside
+`ScaledStagePreservesEveryOpaqueSampleAcrossTargetChanges` to distinguish
+two consecutive reads that disagree from two equal reads that fail the
+layer arithmetic. Keep both samples and the first mismatch. These checks
+do not isolate the driver, the transfer or the source of a visible error.

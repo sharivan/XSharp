@@ -188,6 +188,72 @@ public partial class RenderTests
     });
     }
 
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate uint GetGlError();
+
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void ScaledStagePreservesEveryOpaqueSampleAcrossTargetChanges(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            const int width = 256, height = 224, scale = 4;
+            using var source = device.CreateTexture(width, height);
+            using var small = device.CreateTexture(width, height, target: true);
+            using var large = device.CreateTexture(width * scale, height * scale, target: true);
+            var engine = new FrameEngine(device);
+            try
+            {
+                var error = driver == "opengl"
+                    ? Marshal.GetDelegateForFunctionPointer<GetGlError>(SDL_GL_GetProcAddress("glGetError"))
+                    : null;
+                int[] input = new int[width * height];
+                int[] native = new int[input.Length];
+                int[] scaled = new int[input.Length * scale * scale];
+                for (int frame = 0; frame < 6; frame++)
+                {
+                    // Distinguish stale frames and adjacent pixels, including the two quad triangles.
+                    for (int i = 0; i < input.Length; i++)
+                        input[i] = unchecked((int)0xFF000000) | frame << 16 | i;
+                    var data = source.LockRectangle(true);
+                    try { Marshal.Copy(input, 0, data.DataPointer, input.Length); }
+                    finally { source.UnlockRectangle(); }
+
+                    DrawAndCheck(source, small, native, 1);
+                    DrawAndCheck(small, large, scaled, scale);
+
+                    void DrawAndCheck(SdlTexture texture, SdlTexture target, int[] captured, int factor)
+                    {
+                        device.SetTarget(target);
+                        device.Clear(Color.Transparent);
+                        engine.DrawQuad(texture, 0, 0, target.Width, target.Height, Matrix.Identity, null, null);
+                        // Cover both SDL's implicit flush and an explicitly checked submission.
+                        bool flush = (frame & 1) != 0;
+                        if (flush) SdlRenderDevice.Check(SDL_RenderFlush(device.Renderer));
+                        uint drawError = error?.Invoke() ?? 0;
+                        engine.ReadColor(target, captured);
+                        uint captureError = error?.Invoke() ?? 0;
+                        // Do not redraw or retry a bad sample. Both reads must pass independently.
+                        int[] direct = device.ReadPixels(target.Width, target.Height);
+                        uint readError = error?.Invoke() ?? 0;
+                        Assert.True((drawError | captureError | readError) == 0,
+                            $"GL errors at frame {frame}, {factor}x, flush={flush}: {drawError:X}/{captureError:X}/{readError:X}");
+                        for (int i = 0; i < captured.Length; i++)
+                        {
+                            int x = i % target.Width, y = i / target.Width;
+                            int expected = input[y / factor * width + x / factor];
+                            if (captured[i] != expected || direct[i] != expected)
+                                Assert.Fail($"{driver} frame {frame}, {factor}x, flush={flush}, ({x},{y}) expected {expected:X8}, " +
+                                    $"engine {captured[i]:X8}, device {direct[i]:X8}.");
+                        }
+                    }
+                }
+            }
+            finally { engine.Detach(); device.SetTarget(null); }
+        });
+    }
+
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
