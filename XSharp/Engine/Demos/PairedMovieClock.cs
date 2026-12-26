@@ -1,0 +1,106 @@
+using System;
+using System.Buffers.Binary;
+using System.IO;
+using XSharp.Engine.Content;
+
+namespace XSharp.Engine.Demos;
+
+/// <summary>Observed X2/X3 task dispatch from a paired low-WRAM stream. Only the
+/// hold decisions survive validation. No game state is imported from later rows.</summary>
+internal sealed class PairedMovieClock
+{
+    private const int SampleSize = 8192;
+    private readonly bool[] held;
+    internal bool IsHeld(int position) => position > 0 && held[position - 1];
+    internal int HoldCount { get; private set; }
+    internal int ScriptedInputs { get; private set; }
+
+    private PairedMovieClock(int count) => held = new bool[count];
+
+    internal static PairedMovieClock Read(DemoMovie movie, Stream capture, int? inputCount = null)
+    {
+        if (movie.Source != DemoSource.BizHawk || movie.Start != DemoStart.CoreState ||
+            movie.BizHawk is not { Game: OriginalGame.X2 or OriginalGame.X3 } start)
+            throw new InvalidDataException("A paired clock requires a BizHawk X2 or X3 starting state.");
+        return Read(movie, start.LowRam.Span, capture, start.Game, inputCount);
+    }
+
+    internal static PairedMovieClock Read(DemoMovie movie, ReadOnlySpan<byte> start, Stream capture,
+        OriginalGame game, int? inputCount = null)
+    {
+        int count = inputCount ?? movie.FrameCount;
+        if (count <= 0 || count > movie.FrameCount)
+            throw new InvalidDataException($"Expected between 1 and {movie.FrameCount} movie inputs.");
+        if (capture.CanSeek && capture.Length - capture.Position != (movie.FrameCount + 1L) * SampleSize)
+            throw new InvalidDataException($"Expected one {game} memory sample at startup and one per input.");
+        var previous = new byte[SampleSize];
+        var current = new byte[SampleSize];
+        capture.ReadExactly(previous);
+        if (!start.SequenceEqual(previous))
+            throw new InvalidDataException($"The {game} clock starts from a different state.");
+        var clock = new PairedMovieClock(count);
+        for (int i = 0; i < movie.FrameCount; i++)
+        {
+            capture.ReadExactly(current);
+            // Keep checking JOY1 and video continuity throughout the source
+            // even when replay is explicitly bounded to a shorter prefix.
+            if (game == OriginalGame.X2 && IsCapsuleScript(previous, current, i))
+            {
+                if (i < count)
+                    clock.ScriptedInputs++;
+            }
+            else if (ReadButtons(current) != movie[i])
+                throw new InvalidDataException($"The {game} controller sample differs at input {i}.");
+            int tasks = (current[0x9CB] - previous[0x9CB]) & 255;
+            if (((current[0x9CF] - previous[0x9CF]) & 255) != 1 || tasks > 1)
+                throw new InvalidDataException($"Discontinuous {game} clock at input {i}.");
+
+            // READY already counts video frames. After player dispatch, only
+            // a repeated task counter can suppress a gameplay update. X2
+            // can clear $09CE before the wait ($00:8125 / $00:812B).
+            if (i < count && tasks == 0 && previous[0x9D9] == 2)
+            {
+                bool validPending = previous[0x9CE] == 255 || game == OriginalGame.X2 && previous[0x9CE] == 0;
+                if (!validPending ||
+                    !previous.AsSpan(0x9CB, 3).SequenceEqual(current.AsSpan(0x9CB, 3)) ||
+                    !previous.AsSpan(0x9D0, 0x1E62 - 0x9D0).SequenceEqual(current.AsSpan(0x9D0, 0x1E62 - 0x9D0)))
+                    throw new InvalidDataException($"Incomplete {game} gameplay update at input {i} (sample {i + 1}).");
+                clock.held[i] = true;
+                clock.HoldCount++;
+            }
+            (previous, current) = (current, previous);
+        }
+        if (capture.ReadByte() != -1)
+            throw new InvalidDataException("Unexpected samples after the last movie input.");
+        return clock;
+    }
+
+    // X2 $08:85A1..85C2 skips JOY1 while the game owns the pad. During
+    // capsule script $14, A8/AA/AC are synthetic held/previous/pressed.
+    // Check their internal consistency, never copy them to playback.
+    private static bool IsCapsuleScript(ReadOnlySpan<byte> previous, ReadOnlySpan<byte> current, int index)
+    {
+        byte before = previous[0x1F63], after = current[0x1F63];
+        if (before is not (0 or 0x14) || after is not (0 or 0x14) || before == 0 && after == 0)
+            return false;
+        int held = BinaryPrimitives.ReadUInt16LittleEndian(current[0xA8..]);
+        int old = before == 0 ? 0 : BinaryPrimitives.ReadUInt16LittleEndian(previous[0xA8..]);
+        if (before != after && held != 0 || (held & 15) != 0 ||
+            BinaryPrimitives.ReadUInt16LittleEndian(current[0xAA..]) != old ||
+            BinaryPrimitives.ReadUInt16LittleEndian(current[0xAC..]) != (held & ~old))
+            throw new InvalidDataException($"Inconsistent X2 scripted buttons at input {index}.");
+        return true;
+    }
+
+    private static Keys ReadButtons(ReadOnlySpan<byte> ram)
+    {
+        ReadOnlySpan<Keys> buttons = [Keys.RWS, Keys.LWS, Keys.WEAPON, Keys.DASH,
+            Keys.RIGHT, Keys.LEFT, Keys.DOWN, Keys.UP, Keys.START, Keys.SELECT, Keys.SHOT, Keys.JUMP];
+        int pad = BinaryPrimitives.ReadUInt16LittleEndian(ram[0xA8..]);
+        Keys keys = Keys.NONE;
+        for (int i = 0; i < buttons.Length; i++)
+            if ((pad & (0x10 << i)) != 0)
+                keys |= buttons[i];
+        return keys;
+    }
+}

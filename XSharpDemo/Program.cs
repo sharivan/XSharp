@@ -177,7 +177,9 @@ internal static class Program
                 driverPreference = selectedDriverPreference;
                 devicePreference = selectedDevicePreference;
 #if LEVEL_SANDBOX
-                var modules = LevelSandbox.SandboxContent.CreateModules(nativeDust: originalSlots);
+                var modules = LevelSandbox.SandboxContent.CreateModules(
+                    nativeCameraBounds: args.Contains("--native-camera-bounds", StringComparer.OrdinalIgnoreCase),
+                    nativeDust: originalSlots);
 #else
                 XSharp.Engine.Content.IGameContentModule[] modules =
                 [

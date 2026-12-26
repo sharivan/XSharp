@@ -6,19 +6,10 @@ namespace XSharp.Tests;
 
 public sealed class SpecialChargeCaptureTests
 {
-    private sealed class CaptureTheoryAttribute : TheoryAttribute
-    {
-        public CaptureTheoryAttribute(string variable)
-        {
-            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable)))
-                Skip = $"Set {variable} to the local BizHawk capture root.";
-        }
-    }
-
     private const string X2 = "XSHARP_TEST_X2_CAPTURES";
     private const string X3 = "XSHARP_TEST_X3_CAPTURES";
 
-    [CaptureTheory(X3)]
+    [BizHawkCaptureTheory(X3)]
     [InlineData("Frost Shield", 821, 996)]
     [InlineData("Frost Shield", 2611, 2760)]
     [InlineData("Frost Shield", 3416, 3508)]
@@ -28,7 +19,7 @@ public sealed class SpecialChargeCaptureTests
     public void X3SpecialChargeMarkersFollowCapturedWeaponHolds(string movie, int start, int last) =>
         CheckHold(new X3BusterChargeControl(), X3, movie, start, last);
 
-    [CaptureTheory(X2)]
+    [BizHawkCaptureTheory(X2)]
     [InlineData("Moth Stage (begin with burner)", 329, 341)]
     [InlineData("Moth Stage (begin with burner)", 558, 607)]
     [InlineData("Moth Stage (reaching the capsule)", 60, 267)]

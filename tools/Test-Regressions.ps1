@@ -500,6 +500,7 @@ try {
                 -not (Test-MovieFixture "movie-charge-$($case[0])" (Join-Path $folder 'scene-memory.bin'))) { continue }
             $arguments = @((Join-Path $sandboxLevels "$($case[1]).xlevel"), '0',
                 "--movie-held-charge=$folder", '--original-object-slots') + $enemyAssets
+            if ($case[4] -eq 'x2') { $arguments += '--native-camera-bounds' }
             Invoke-PlayerStartupTest "movie-charge-$($case[0])" $arguments @{
                 XSHARP_PLAYER = $case[4]; XSHARP_PHYSICS = $case[4]; XSHARP_BUSTER = $case[4]
             }

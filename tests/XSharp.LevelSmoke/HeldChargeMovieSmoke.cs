@@ -55,22 +55,30 @@ internal static class HeldChargeMovieSmoke
         if (!start.LowRam.Span.SequenceEqual(sample))
             throw new InvalidDataException("The reference and BK2 disagree at frame zero.");
         scene.Position = 0;
-        if (start.Game == OriginalGame.X3)
-            engine.Demo.StartPartialPlayback(movie, scene);
-        else
-            engine.Demo.StartPartialPlayback(movie);
-        scene.Position = 0;
-
         var charge = PlayerProperty("NativeBusterChargeState");
         var mismatches = new Dictionary<string, string>();
         int Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(sample.AsSpan(offset));
         int samples = Word(0x9EC) switch
         {
-            0xA4D1 => 105, // Moth, through the first weapon change before a repeated task
+            0xA4D1 => 161, // Moth, through the second jump before the early release
             0xCEC3 => 64,  // Catfish, heart tank through the first airborne descent
             0xCEBD => 100, // Catfish, climb to body armor up to the arm shot
             _ => throw new InvalidDataException("Unexpected starting position in the idle animation.")
         };
+        if (start.Game == OriginalGame.X2)
+        {
+            string source = Path.Combine(folder, "source.bk2");
+            string clock = Path.Combine(folder, "scene-memory.bin");
+            engine.Console.Enqueue($"playdemo \"{source}\" partial --clock \"{clock}\" --inputs {samples - 1}");
+            engine.Console.AdvanceFrame();
+            if (engine.Demo.Mode != DemoMode.Playback || engine.Demo.CapturedHolds != 2)
+                throw new InvalidDataException("Moth requires a paired prefix with both observed task holds.");
+        }
+        else
+        {
+            engine.Demo.StartPartialPlayback(movie, scene);
+            scene.Position = 0;
+        }
         int frame = 0;
         void Check(bool match, string field, string detail)
         {
@@ -82,11 +90,18 @@ internal static class HeldChargeMovieSmoke
         // supplied to the player, camera, palette or animation controllers.
         for (; frame < samples && frame <= movie.FrameCount; frame++)
         {
+            byte previousTask = sample[0x9CB];
             scene.ReadExactly(sample);
             if ((Word(0xA0E) & 0x4000) == 0)
                 break;
             if (frame > 0)
+            {
+                long before = engine.FrameCounter;
                 BaseEngine.RunSingleFrame();
+                bool held = previousTask == sample[0x9CB];
+                Check(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1),
+                    "task", $"held={engine.Demo.TaskHeld} vs {held}, elapsed={engine.FrameCounter - before}");
+            }
 
             Check(engine.Demo.Position == frame, "input", $"{engine.Demo.Position} vs {frame}");
             var x = engine.Player;
@@ -101,6 +116,8 @@ internal static class HeldChargeMovieSmoke
             string? weapon = sample[0xA0B] switch
             {
                 0 => null,
+                2 when start.Game == OriginalGame.X2 => BaseEngine.CrystalHunterWeaponId,
+                8 when start.Game == OriginalGame.X2 => BaseEngine.SpinWheelWeaponId,
                 12 when start.Game == OriginalGame.X2 => BaseEngine.StrikeChainWeaponId,
                 16 when start.Game == OriginalGame.X2 => BaseEngine.SpeedBurnerWeaponId,
                 _ => throw new InvalidDataException("Unexpected initial weapon.")
@@ -155,6 +172,8 @@ internal static class HeldChargeMovieSmoke
             Check(x.CurrentAnimationName == "Stand" && image == (sample[0x9EF] & 127),
                 "pose", $"{x.CurrentAnimationName} {shown} (image {image}) vs {sample[0x9EF] & 127}");
         }
+        if (start.Game == OriginalGame.X2)
+            Check(engine.Demo.Mode == DemoMode.Completed, "end", $"expected prefix completion, got {engine.Demo.Mode}");
         if (frame != samples || mismatches.Count != 0)
             throw new InvalidDataException($"Compared {frame}/{samples} samples. " + string.Join(" | ", mismatches.Values));
         Console.WriteLine($"Matched {frame} initial snapshots including charge, weapon, pose, HP, motion and camera.");

@@ -86,6 +86,21 @@ public sealed class DemoMovie
             ? new Dictionary<string, string>() : headers.ToDictionary(pair => pair.Key, pair => pair.Value));
     }
 
+    internal DemoMovie TakeBizHawkInputs(int count)
+    {
+        if (Source != DemoSource.BizHawk || Start != DemoStart.CoreState || BizHawk == null)
+            throw new InvalidDataException("A playback prefix requires a supported BizHawk starting state.");
+        if (count <= 0 || count > FrameCount)
+            throw new InvalidDataException($"Expected between 1 and {FrameCount} movie inputs.");
+        return count == FrameCount ? this : new DemoMovie(frames.Take(count), Headers)
+        {
+            Source = Source,
+            Start = Start,
+            StartEntry = StartEntry,
+            BizHawk = BizHawk
+        };
+    }
+
     /// <summary>Replay consecutive recordings as a single input stream, importing only the first core state.</summary>
     internal static DemoMovie JoinBizHawkInputs(IEnumerable<DemoMovie> clips)
     {

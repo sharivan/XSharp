@@ -56,7 +56,7 @@ cursors span $CEBD..$CEDE in steps of three. Leave unrelated cursors alone.
 With XSHARP_TEST_X2_CAPTURES or XSHARP_TEST_X3_CAPTURES set, the Windows
 regression runner passes each capture folder to LevelSmoke via
 `--movie-held-charge=<folder>`. Only sample zero supplies player state.
-The X3 clock can hold a task on a repeated capture. Each sample checks the
+The paired X2/X3 clock can hold a task on a repeated capture. Each sample checks the
 input cursor, charge and palette registers, stock, selected weapon, absence
 of shots, HP, facing, controller, presentation image, subpixel position,
 velocity and camera. The check includes countdowns for idle, walk and air
@@ -65,7 +65,7 @@ composited pixels, all entities or complete movies.
 
 | Recording | Inclusive range | Last action covered |
 | --- | --- | --- |
-| Moth Stage (reaching the capsule) | 0–104 | First dash jump and switch from Speed Burner to Strike Chain |
+| Moth Stage (reaching the capsule) | 0–160 | Two task holds, landing, second jump and changes through Crystal Hunter |
 | Catfish Stage (heart tank) | 0–63 | Dash off the ledge and fall before wall contact |
 | Catfish Stage (climbing to body armor) | 0–99 | Second dash jump before the arm shot |
 
@@ -553,10 +553,70 @@ counters. All have zero input lag. Five start at the yield. At
 flag is clear. During ten holds bytes within $09D8..$0A97 change.
 Five holds also change the scroll range $1E5D..$1E61. Skipping an
 entire engine update on each hold would lose these changes.
-These measurements are offline diagnostics only. No captured timing
-enters XSharp. Set `XSHARP_TEST_X2_CAPTURES` to the capture root
+Set `XSHARP_TEST_X2_CAPTURES` to the capture root
 and `XSHARP_TEST_ROM_X2` to the US ROM for the optional checks in
 `test_x2_clock_summary.py`.
+
+### Optional X2 timing for imported movies
+
+The LevelSandbox and LevelSmoke accept `--native-camera-bounds` to enable
+the X2 camera limit controller. Run with the X2 player, physics and buster
+profiles on X2/01 and `--original-object-slots` for the Moth checks.
+From the console, supply a BK2 and its complete scene-memory stream.
+For example, the command below selects 160 inputs and includes the
+initial state in the comparison at sample zero.
+
+~~~text
+playdemo "source.bk2" partial --clock "scene-memory.bin" --inputs 160
+~~~
+
+Omitting `--inputs` requests the entire recording. Omitting `--clock`
+uses the regular engine scheduler. The paired reader checks the initial
+8192 bytes, recording length, per-input video/task counters and physical
+pad readback across the entire file, including the unused tail of a
+prefix. It retains only the timing decisions for the selected inputs.
+It rejects a partial gameplay update within the selected interval
+before changing the host. No prefix is selected implicitly.
+
+| Moth recording | Accepted input range for timing | Repeated tasks after READY | First incomplete sample |
+| --- | --- | --- | --- |
+| begin with neons | 1–917 | 484, 491 | none |
+| begin with burner | 1–797 | none | none |
+| reaching the capsule | 1–283 | 105, 115, 282 | 284 |
+| capsule | 1–823 | 737, 739 | 824 |
+| slope jumps | 1–568 | none | none |
+
+The capsule sequence owns the controller at samples 81–848, including
+the handoff back to the player. During those 768 samples WRAM no longer
+contains physical pad readback. The reader checks neutral handoffs
+and the consistency of scripted held, previous and pressed words. It
+reports the number of scripted samples in the selected interval. The
+BK2 remains the source of physical inputs. For example, Giga Crush
+demonstration inputs in WRAM include Left at 621–652, Up+Down at 685
+and Shot at 702, matching the existing stage 1 walkout program.
+
+~~~asm
+08:8596  LDA $4212        ; wait for automatic controller polling
+08:8599  LSR A
+08:859A  BCS $8596
+08:859C  REP #$30
+08:859E  LDA $4218
+08:85A1  LDA $1F63        ; controller ownership byte ($14 during the capsule)
+08:85A4  AND #$00FF
+08:85A7  BNE $85C2        ; leave player 1 to the script
+08:85A9  LDA $A8
+08:85AB  STA $AA          ; previous word
+08:85AD  LDA $4218
+08:85B0  TAX
+08:85B1  AND #$000F       ; filter non-standard pad data
+08:85B4  BEQ $85B9
+08:85B6  LDX #$0000
+08:85B9  STX $A8          ; held word
+08:85BB  TXA
+08:85BC  EOR $AA
+08:85BE  AND $A8
+08:85C0  STA $AC          ; rising edges
+~~~
 
 ## Moth controller comparison after the first hold
 

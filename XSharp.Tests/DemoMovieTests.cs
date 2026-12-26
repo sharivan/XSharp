@@ -65,6 +65,30 @@ public class DemoMovieTests
     }
 
     [Fact]
+    public void ExplicitMoviePrefixKeepsItsOwnStartAndStopsAtTheRequestedInput()
+    {
+        var movie = SavedMovie(0, "|..|...R........|\n|..|..L.........|");
+        var first = movie.TakeBizHawkInputs(1);
+        Assert.Equal(DemoSource.BizHawk, first.Source);
+        Assert.Equal(DemoStart.CoreState, first.Start);
+        Assert.Same(movie.BizHawk, first.BizHawk);
+        Assert.Equal(movie.StartEntry, first.StartEntry);
+        Assert.Equal(movie.Headers, first.Headers);
+        Assert.Equal(1, first.FrameCount);
+        Assert.Same(movie, movie.TakeBizHawkInputs(2));
+        Assert.Equal(Keys.LEFT, movie[1]);
+        var session = new DemoSession();
+        session.BeginPlayback(first, inputsOnly: true);
+        Assert.True(session.TryResolveInput(Keys.NONE, out var key));
+        Assert.Equal(Keys.RIGHT, key);
+        Assert.Equal(DemoMode.Completed, session.Mode);
+        Assert.Throws<InvalidDataException>(() => movie.TakeBizHawkInputs(0));
+        Assert.Throws<InvalidDataException>(() => movie.TakeBizHawkInputs(3));
+        Assert.Throws<InvalidDataException>(() => new DemoMovie([Keys.LEFT]).TakeBizHawkInputs(1));
+        Assert.Throws<InvalidDataException>(() => new DemoMovie([Keys.LEFT], initialState: [1]).TakeBizHawkInputs(1));
+    }
+
+    [Fact]
     public void ConsecutiveMoviesKeepOnlyTheFirstStartAndConsumeOneInputPerTick()
     {
         var a = SavedMovie(0, "|..|...R........|\n|..|...R........|");
