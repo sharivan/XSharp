@@ -83,6 +83,14 @@ internal sealed class SeaCanthllerSearchlightControl
         Visible = true;
         Narrow = Phase == 4;
 
+        // $03:924F-$03:9252 gates the wide cue and aim together after preparing the beam.
+        if (!Narrow)
+        {
+            int screenX = origin.X.Floor() - camera.X.Floor(), screenY = origin.Y.Floor() - camera.Y.Floor();
+            if (screenX is <= 0 or > 256 || screenY is <= 0 or > 224)
+                return default;
+        }
+
         // The native aim sample is three pixels above the drawing origin.
         int aim = X2Cx4Geometry.Heading(origin.X.Floor() + 23 - x, y - origin.Y.Floor() - 21) & 511;
         if (Narrow)
@@ -96,9 +104,7 @@ internal sealed class SeaCanthllerSearchlightControl
             return new(sound, hit, Command: 0);
         }
 
-        int screenX = origin.X.Floor() - camera.X.Floor(), screenY = origin.Y.Floor() - camera.Y.Floor();
-        byte sweepSound = screenX is > 0 and <= 256 && screenY is > 0 and <= 224 && (tick & 127) == 0
-            ? (byte) 0x73 : (byte) 0;
+        byte sweepSound = (tick & 127) == 0 ? (byte) 0x73 : (byte) 0;
         if (!WithinAim(aim, 16))
             return new(sweepSound);
 
