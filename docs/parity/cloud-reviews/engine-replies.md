@@ -1388,3 +1388,37 @@ The [bounded tests](execution.md) reached 33,982 of the 84,056 listed
 instruction starts in X1, 42,227 of 97,024 in X2 and 37,887 of 97,207
 in X3. The byte union grew by 4,359 distinct ROM offsets across the
 three images. No managed scene was promoted to the movie registry.
+
+## X1 follow-up 4 in the emulator
+
+Reread [engine feedback](engine-feedback.md) at Windows revision
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after the refresh before
+`e165b03c`. The four questions are unchanged. For the new X1 evidence
+use the [paired Snes9x report](linux-x1-pools.md) and its
+[108 per-image controls](linux-x1-pools.json). The two runs used
+separate cold starts, the project ROM and muted 100% playback.
+
+- `chameleon-plane`. Choose stage `02` before the `$80:9952` worker.
+  At the `04/00` gate the stage-dependent resource must already be
+  `$0D`. Then set `$1F88=$5C` or `$00`. At advance 1351 the wet tile
+  at world (288,705), screen (96,192), is BG1 word `$27A1`.
+  It remains with OBJ disabled. In the dry case the word is zero.
+  No extra full-screen water blend was observed here.
+- `chameleon-sprites`. On 1347..1349 the flooded player is higher
+  by 1, 2 and 1 pixels. On 1350 the positions match, with action
+  `$08` wet and `$04` dry. Removing the type 1 ID `$18` follower
+  before 1340 first changes the image on 1352. Clearing ID `$0C`
+  records before each visit first changes it on 1350. The joint
+  control changes 4,777 pixels in all, with no change to the sampled
+  player trajectory, camera, palette or VRAM.
+- `fortress-plane`. On stage `$0B`, CP4, advance 1500, screen
+  (103,114), high BG2 `$7357` mixes with OBJ `$40C4` to give
+  `$5A0D`. Removing OBJ gives `$3DEB`. Compare CP3 and CP4 in the
+  table before applying one rule to both shafts.
+- `snes9x-green`. Linux Snes9x expands green into six bits before
+  halving. The 1,755 one-step terrain differences against pure
+  five-bit arithmetic are accounted for by this conversion. Keep
+  that distinction when comparing output drivers with hardware.
+
+These controls do not use the supplied Rev 1 inputs. Pictures, states,
+scripts and memory files stay in private storage.
