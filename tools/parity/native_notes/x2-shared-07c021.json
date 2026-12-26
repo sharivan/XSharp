@@ -1,0 +1,210 @@
+{
+  "id": "x2-shared-07c021",
+  "title": "Crystal Snail trail request cadence and 32 velocity pairs",
+  "game": "X2",
+  "summary": "Entry `$07:C021` at file offset `$03C021` in the unheadered image. The ascent and dive tails jump here after movement. D is the body, DBR=$06 and A and indexes enter as bytes. Odd frames skip both requests. Multiples of 32 submit CPU request $0B before searching the small pool. On every even frame $00:DA97 tries forty headers. A successful call leaves X wide for the writes. The local velocity index is ((angle + spin) AND 511) shifted right four, negated if +$39 bit six is clear, then biased by sixteen modulo 32. Each record has two signed words. The attempted paths return with byte registers.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "XSharp.Bosses.X2/CrystalSnailShot.cs",
+    "XSharp.Tests/X2CrystalSnailProjectileTests.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "CrystalSnailControl.Trail and CrystalSnailShot.Handle agree with the two cadences and signed component lookup after reversing native Y for screen coordinates. The CPU also writes three $10 bytes at distinct offsets and normalizes the attribute with ($11 AND $F9) OR 2. Compare those fields with the first child update before assigning the same lifetime.",
+    "Test both tail callers with all slots occupied around frame 32. The request still fires before a failed search. Exercise both facing values on the first and last fine angle of every sector, including wrap from a negative intermediate angle. Compare all 32 velocity pairs with the host quarter-wave component formula. These tests leave the CPU request as an intercepted sink."
+  ],
+  "blocks": [
+    {
+      "at": "07B87B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent tail.",
+      "notes": {
+        "07B87B": "Return through the trail service."
+      }
+    },
+    {
+      "at": "07B9D4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dive tail.",
+      "notes": {
+        "07B9D4": "Return through the same service."
+      }
+    },
+    {
+      "at": "07C021",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Even-frame gate and periodic request.",
+      "notes": {
+        "07C026": "Odd frames return immediately.",
+        "07C02A": "With bit zero already clear, only zero low five bits request the command.",
+        "07C02E": "Submit CPU request eleven.",
+        "07C032": "Search the forty small slots, returning X16."
+      }
+    },
+    {
+      "at": "07C036",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Claim and initialize the effect.",
+      "notes": {
+        "07C036": "Exhaustion joins the width reset.",
+        "07C03D": "Set ID $10.",
+        "07C040": "Set subtype $10 too.",
+        "07C045": "Set child +$02 independently.",
+        "07C04E": "Copy the masked attribute.",
+        "07C055": "Copy integer X.",
+        "07C05A": "Copy integer Y.",
+        "07C060": "Add the rotation step before taking nine bits.",
+        "07C068": "The fourth shift leaves a sector from zero through 31.",
+        "07C06D": "Facing set retains the sector.",
+        "07C073": "Otherwise take 32 minus the sector in byte arithmetic.",
+        "07C078": "Add sixteen before the final modulo.",
+        "07C080": "Y is the four-byte table offset.",
+        "07C084": "Store signed horizontal speed.",
+        "07C08A": "Store native signed upward speed."
+      }
+    },
+    {
+      "at": "07C08D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common attempted exit.",
+      "notes": {
+        "07C08D": "Force byte A and indexes on either attempted path.",
+        "07C08F": "Odd frames can also reach this RTS directly."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic frame gates the request and allocation.",
+      "refs": [
+        "07C021"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Facing bit six selects direct or mirrored sector.",
+      "refs": [
+        "07C06B"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Current rotation angle.",
+      "refs": [
+        "07C05D"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Rotation increment added before quantization.",
+      "refs": [
+        "07C060"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Family $10 and parameter $10.",
+      "refs": [
+        "07C03D",
+        "07C040"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Additional initialization byte $10.",
+      "refs": [
+        "07C045"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited attribute with bits one and two forced to one and zero.",
+      "refs": [
+        "07C04E"
+      ]
+    },
+    {
+      "base": "Small record at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward speeds.",
+      "refs": [
+        "07C084",
+        "07C08A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B87C",
+      "width": 2,
+      "bank": "07",
+      "target": "07C021",
+      "use": "07B87B",
+      "meaning": "Return through the trail service."
+    },
+    {
+      "at": "07B9D5",
+      "width": 2,
+      "bank": "07",
+      "target": "07C021",
+      "use": "07B9D4",
+      "meaning": "Return through the same service."
+    },
+    {
+      "at": "07C02F",
+      "width": 3,
+      "target": "00851E",
+      "use": "07C02E",
+      "meaning": "Submit CPU request eleven."
+    },
+    {
+      "at": "07C033",
+      "width": 3,
+      "target": "00DA97",
+      "use": "07C032",
+      "meaning": "Search the forty small slots, returning X16."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06F324",
+      "uses": [
+        "07C081",
+        "07C087"
+      ],
+      "stride": 4,
+      "count": 32,
+      "meaning": "Thirty-two signed horizontal and upward velocity pairs indexed by four times the sector."
+    }
+  ]
+}

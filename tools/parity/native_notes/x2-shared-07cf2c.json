@@ -1,0 +1,211 @@
+{
+  "id": "x2-shared-07cf2c",
+  "title": "Bubble Crab channel-four indirect runs and zero padding",
+  "game": "X2",
+  "summary": "Entry `$07:CF2C` at file offset `$03CF2C` in the unheadered image. The call at $07:CBBA follows $07:CE77 with A and indexes still wide. The immediate at entry is a word. D selects the barrier, DBR=$06 and binary arithmetic is required. The routine writes indirect HDMA records at $0982 using the owner pointer at +$33. For relative owner Y=r, top padding uses max(0,r-56). The wave run is always $F0, requesting a transfer on each of 112 lines. Bottom padding is emitted when 168-r is nonnegative. Each padding call caps the input at 224, splits at 127 and writes the remainder even when zero. SEP restores byte widths before return.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-service-07cff4.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/bosses/review/bubble-crab/Timing.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabBarrierAnimation.cs",
+    "XSharp.Bosses.X2/BubbleCrabBarrier.cs",
+    "XSharp.Tests/X2BubbleCrabAnimationTests.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "BubbleCrabBarrierAnimation.SourceX samples a centered 112-line interval. The hardware list can contain a zero count before the wave, including r at or below 56 and r exactly 183. A zero descriptor stops HDMA. At r=168 a zero bottom run follows the wave. These are CPU boundary cases. Confirm which relative positions occur with the shield enabled.",
+    "Exercise padding counts 126, 127, 128, 223, 224 and larger. Probe both buffer choices, negative relative Y and the zero thresholds. Verify the real $7E:2303 copy from $0982 to $0932 and channel-four mode $42, port $0F, bank $7F. The vertical template and formation logic are separate in x2-service-07cff4.",
+    "The previous caller listing starts the fixed-length JSR in byte modes. Here the executed return from $07:CE77 and the immediate decode at $07:CF2C establish both widths as sixteen at the call. The following BRA runs in byte modes again. The tests establish CPU output only."
+  ],
+  "blocks": [
+    {
+      "at": "07CB50",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Previously reviewed transfer template installation.",
+      "notes": {
+        "07CB50": "A already wide. Widen indexes before both copies.",
+        "07CB5C": "Install channel five vertical setup.",
+        "07CB68": "Install channel four horizontal setup.",
+        "07CB6B": "Restore DBR and narrow both register classes."
+      }
+    },
+    {
+      "at": "07CBBA",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Call with word registers.",
+      "notes": {
+        "07CBBA": "Use the returned widths from the horizontal fill."
+      }
+    },
+    {
+      "at": "07CBBD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller resumes in byte modes.",
+      "notes": {
+        "07CBBD": "Skip the wave-off reset."
+      }
+    },
+    {
+      "at": "07CF2C",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "Build the centered horizontal runs.",
+      "notes": {
+        "07CF2C": "Word immediate zero for the first buffer.",
+        "07CF2F": "Test +$3A bit six through a word.",
+        "07CF36": "Preserve the selected displacement at absolute zero.",
+        "07CF39": "Start at $0952 plus $30.",
+        "07CF3E": "Read owner world Y through the linked slot.",
+        "07CF46": "Subtract camera Y after subtracting 56.",
+        "07CF4B": "Negative top count becomes zero.",
+        "07CF4E": "Always emit top padding, even at zero.",
+        "07CF54": "Write the $F0 indirect run for 112 transfers.",
+        "07CF5E": "Offset points to the selected sample array in bank $7F.",
+        "07CF66": "Read owner Y again.",
+        "07CF6D": "Save owner Y plus 56.",
+        "07CF77": "Subtract from camera Y plus 224.",
+        "07CF7B": "Only a negative result skips the lower records.",
+        "07CF7D": "Emit bottom padding, including a possible zero.",
+        "07CF80": "Write a zero terminator word.",
+        "07CF83": "Return to byte registers."
+      }
+    },
+    {
+      "at": "07CFBD",
+      "count": 27,
+      "m": 16,
+      "x": 16,
+      "role": "Padding routine with an unconditional last record.",
+      "notes": {
+        "07CFBD": "Compare against 127, treating equality as a split.",
+        "07CFC7": "Cap at 224.",
+        "07CFCB": "Save the remainder after 127.",
+        "07CFD2": "Write the first count.",
+        "07CFDC": "Overwrite its high byte with the low pointer byte.",
+        "07CFE2": "Recover the remainder.",
+        "07CFE3": "Write the last count, which can be zero.",
+        "07CFED": "Reference the unmodified scroll word for this buffer.",
+        "07CFF3": "X now indexes the next free record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Barrier at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Body address read twice.",
+      "refs": [
+        "07CF3C",
+        "07CF64"
+      ]
+    },
+    {
+      "base": "Body at Y",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y used for both padding lengths.",
+      "refs": [
+        "07CF3E",
+        "07CF66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Selected buffer offset, zero or $00E0.",
+      "refs": [
+        "07CF36",
+        "07CF5B",
+        "07CFD9",
+        "07CFEA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Bottom of the wave in world coordinates.",
+      "refs": [
+        "07CF6D",
+        "07CF77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "07CF46",
+        "07CF70"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0982",
+      "size": 1,
+      "meaning": "First horizontal count. Later counts follow at stride three.",
+      "refs": [
+        "07CF54",
+        "07CFD2",
+        "07CFE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0983",
+      "size": 2,
+      "meaning": "First indirect offset at stride three. Bank $7F comes from the template.",
+      "refs": [
+        "07CF5E",
+        "07CFDC",
+        "07CFED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07CBBB",
+      "width": 2,
+      "bank": "07",
+      "target": "07CF2C",
+      "use": "07CBBA",
+      "meaning": "Use the returned widths from the horizontal fill."
+    },
+    {
+      "at": "07CF4F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFBD",
+      "use": "07CF4E",
+      "meaning": "Always emit top padding, even at zero."
+    },
+    {
+      "at": "07CF7E",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFBD",
+      "use": "07CF7D",
+      "meaning": "Emit bottom padding, including a possible zero."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C6B1",
+      "use": "07CB68",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel-four setup with indirect mode two, horizontal scroll port, $00:0932 and bank $7F."
+    }
+  ]
+}

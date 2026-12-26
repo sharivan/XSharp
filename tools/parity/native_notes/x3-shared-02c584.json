@@ -1,0 +1,302 @@
+{
+  "id": "x3-shared-02c584",
+  "game": "X3",
+  "title": "Horizontal patch boundary, tail-first queue and row packing",
+  "summary": "$02:C584 (headerless file offset $014584). The patch interpreter uses one split when the accepted horizontal run crosses a 32-word row. The tail goes first, preserving each layer’s page pair. The final head submission restores the original source and leaves it at the first tail cell after consumption. The horizontal payload writer at $02:C6CB (file $0146CB) takes words 0,1 for the upper row and 2,3 for the lower. D=0, DBR=$05 for runs, M16/X16, binary arithmetic. The 101 bytes at X1 $04:8182 and X2 $2A:A984 match the X3 splitter after changing the four count operands from $1FA3 or $1FE0 to $1FE4.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-1b.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-event-21.md",
+    "docs/parity/native-code/x3/x3-shared-13cfe6.md",
+    "docs/parity/native-code/x2/x2-event-1b.md",
+    "XSharp/Engine/Entities/Logical/MapPatch.cs",
+    "XSharp.Tests/X1HighwayGraphicsTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02C55A",
+      "m": 16,
+      "x": 16,
+      "count": 7,
+      "role": "Choose the horizontal test for an even second destination offset.",
+      "notes": {
+        "02C55A": "Save the next script index.",
+        "02C55E": "The vertical $0001 case uses the existing column test.",
+        "02C560": "Horizontal $0020. The initial destination comes from $02:C719 and is even.",
+        "02C563": "Carry set means the final word is inside the same row."
+      }
+    },
+    {
+      "at": "02C567",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "An optional first pair precedes the final pair.",
+      "notes": {
+        "02C56C": "Submit the wrapped cells at the advanced source first.",
+        "02C572": "Restore destination.",
+        "02C577": "Restore starting source.",
+        "02C57C": "Reload only the number of cells before the seam.",
+        "02C57F": "Submit the head or the entire unsplit run. No second boundary test.",
+        "02C582": "Restore the script index and set N/Z from that word."
+      }
+    },
+    {
+      "at": "02C584",
+      "m": 16,
+      "x": 16,
+      "count": 49,
+      "role": "Compare the inclusive endpoint. On crossing, prepare the tail.",
+      "notes": {
+        "02C587": "Each accepted 16×16 cell spans two destination words per row.",
+        "02C58C": "Last word = first destination + 2×count − 1.",
+        "02C590": "Inclusive end of the containing 32-word row.",
+        "02C595": "Unsigned greater or equal returns with C set. Z means exact fit. X, source, count and destination unchanged. A is the row end.",
+        "02C599": "Preserve the original destination.",
+        "02C59E": "Preserve the original script data pointer.",
+        "02C5A4": "Transient full count. The store below replaces it.",
+        "02C5B1": "Head cells = (32 − (destination & 31)) / 2 for these even destinations.",
+        "02C5BC": "Subtract the head length by adding its word negation to the original count.",
+        "02C5C6": "Advance the source by two bytes per skipped head cell.",
+        "02C5C8": "Foreground window [$5000,$5800).",
+        "02C5CF": "A nonzero layer word selects [$5800,$6000).",
+        "02C5D6": "Preserve the row, clear the horizontal displacement.",
+        "02C5DA": "Step to the next $400-word page.",
+        "02C5DF": "Crossing the upper bound, including exact equality, requires a backward wrap.",
+        "02C5E2": "Return to the first page in the same layer.",
+        "02C5E7": "C clear means two submissions. A=new destination, X=exclusive limit, N/Z from the compare or subtraction, V from the last ADC or SBC.",
+        "02C5E8": "Y, DBR, D and widths survive either outcome."
+      }
+    },
+    {
+      "at": "02C6A5",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Existing source-bank and axis selection.",
+      "notes": {
+        "02C6A5": "Use the layer bank saved from $09C7 or $09CA. Absolute $1FEA now requires a bank with the low WRAM mapping.",
+        "02C6AB": "Zero selects the horizontal path.",
+        "02C6AD": "Existing vertical packer alternates the two outputs instead."
+      }
+    },
+    {
+      "at": "02C6B2",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Route the current descriptor before advancing the script.",
+      "notes": {
+        "02C6B2": "One four-word descriptor at DBR:($24).",
+        "02C6B5": "Restore script bank $05.",
+        "02C6BA": "Each call consumes one replacement ID. Zero is not a safe initial count."
+      }
+    },
+    {
+      "at": "02C6CB",
+      "m": 16,
+      "x": 16,
+      "count": 25,
+      "role": "Horizontal payload writer.",
+      "notes": {
+        "02C6CB": "Y starts at four for the first cell, past the command header.",
+        "02C6D1": "Top left to command one.",
+        "02C6DB": "Top right two bytes later.",
+        "02C6DD": "Back up to the same starting offset for command two.",
+        "02C6E5": "Bottom left to command two.",
+        "02C6EF": "Bottom right two bytes later.",
+        "02C6F3": "Y advanced by four, $24 by eight, A=last source word, N/Z from Y. X, C, V, D, DBR and widths unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page zero",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Second command displacement in destination words. Its parity chooses the boundary helper.",
+      "refs": [
+        "02C55B",
+        "02C55E"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0C",
+      "size": 2,
+      "meaning": "First command destination. Restored before the head.",
+      "refs": [
+        "02C58A",
+        "02C5D4",
+        "02C5E5",
+        "02C572"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$12",
+      "size": 2,
+      "meaning": "Saved head destination, separate from the long output pointers.",
+      "refs": [
+        "02C599",
+        "02C56F"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$14",
+      "size": 3,
+      "meaning": "First queue record, in bank $7E.",
+      "refs": [
+        "02C6D1",
+        "02C6DB"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$18",
+      "size": 3,
+      "meaning": "Second queue record, in bank $7E.",
+      "refs": [
+        "02C6E5",
+        "02C6EF"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$1C",
+      "size": 2,
+      "meaning": "Current script source. Points to the first tail ID after a split and final head consumption.",
+      "refs": [
+        "02C59C",
+        "02C5C6",
+        "02C577",
+        "02C6B6"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$1E",
+      "size": 2,
+      "meaning": "Saved source before skipping the head.",
+      "refs": [
+        "02C59E",
+        "02C574"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$22",
+      "size": 2,
+      "meaning": "Inclusive end word on fit. Exclusive layer limit on split.",
+      "refs": [
+        "02C58C",
+        "02C593",
+        "02C5D2",
+        "02C5DD"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$24",
+      "size": 2,
+      "meaning": "Descriptor address in the temporary data bank. Incremented after each word.",
+      "refs": [
+        "02C6CB",
+        "02C6D5",
+        "02C6DF",
+        "02C6E9",
+        "02C6ED"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$26",
+      "size": 2,
+      "meaning": "Transient full count then saved head length.",
+      "refs": [
+        "02C5A4",
+        "02C5B1",
+        "02C579"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$28",
+      "size": 2,
+      "meaning": "Layer displacement, zero or $7E00 under the reviewed interpreter.",
+      "refs": [
+        "02C5CB",
+        "02C5CD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE4",
+      "size": 2,
+      "meaning": "Accepted count then remaining cells in the current segment.",
+      "refs": [
+        "02C584",
+        "02C5B9",
+        "02C5BC",
+        "02C57C",
+        "02C6BA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02C561",
+      "width": 2,
+      "bank": "02",
+      "target": "02C584",
+      "use": "02C560",
+      "meaning": "Horizontal split."
+    },
+    {
+      "at": "02C568",
+      "width": 2,
+      "bank": "02",
+      "target": "02C5E9",
+      "use": "02C567",
+      "meaning": "Vertical split."
+    },
+    {
+      "at": "02C56D",
+      "width": 2,
+      "bank": "02",
+      "target": "02C643",
+      "use": "02C56C",
+      "meaning": "Tail pair."
+    },
+    {
+      "at": "02C580",
+      "width": 2,
+      "bank": "02",
+      "target": "02C643",
+      "use": "02C57F",
+      "meaning": "Final pair."
+    },
+    {
+      "at": "02C6AE",
+      "width": 2,
+      "bank": "02",
+      "target": "02C6F4",
+      "use": "02C6AD",
+      "meaning": "Vertical payload."
+    },
+    {
+      "at": "02C6B3",
+      "width": 2,
+      "bank": "02",
+      "target": "02C6CB",
+      "use": "02C6B2",
+      "meaning": "Horizontal payload."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare every splitter byte across the three revisions with explicit operand substitutions. Sweep both pages in each layer, all even columns and exact fit versus one-cell spill. Use distinct synthetic descriptor words through the real queue writer. Check tail-first command destinations and payloads, the final source, queue cursor and preserved script index.",
+    "MapPatch.Write checks resolved replacements and mutates the foreground layout. X1HighwayGraphicsTests separately models extra work on a page crossing. Compare X3 background edits and CPU submission order at the page seam, including the extra pair of headers. Equal final map cells cannot establish queue timing.",
+    "The horizontal path takes a positive accepted count. The test covers one seam at a time. Longer raw runs are filtered upstream and the splitter does not iterate across multiple pages. Event $1B placement and visibility remain separate questions."
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "id": "x3-shared-02edbc",
+  "game": "X3",
+  "title": "Maoh impact reads ten map cells and commits eleven",
+  "summary": "$02:EDBC (headerless file offset $016DBC). On a qualifying first hold visit the X3 leader samples ten words in two rows, copies each to two WRAM buffers, then edits only the first buffer. Its commit loop runs eleven times. Offset $28 into the coordinate stream aliases the first two delay and script pairs at $06:CE45. Treated as signed words these add $0A78 and $0C0A. The eleventh ID comes from $7F:CDC4, outside the words populated here. A CPU probe with a sentinel and real map services confirms that final write even when every display request is clipped. This establishes an access pattern. Its purpose and visible consequences remain open.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-50.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04be4f.md",
+    "docs/parity/native-code/x3/x3-service-01e317.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-06.md",
+    "XSharp/Engine/Entities/Logical/MapPatch.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02ECD4",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Entry from Maoh leader phase six. D points to the leader, DBR=$06, M8/X8, decimal clear.",
+      "notes": {
+        "02ECD8": "Only the visit that starts at 60 is eligible.",
+        "02ECDC": "Unsigned low byte of Y. The high byte is ignored by this gate.",
+        "02ECE2": "Require contact bit two.",
+        "02ECE6": "Execute the full map operation before decrementing the timer.",
+        "02ECEB": "The earlier actor review covers reversal at expiry."
+      }
+    },
+    {
+      "at": "02EDBC",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Capture ten old IDs before any commit.",
+      "notes": {
+        "02EDBC": "Word A for signed offsets and map IDs. Keep index registers narrow.",
+        "02EDC2": "Start the buffered word offset and coordinate record offset at zero.",
+        "02EDC8": "First five X offsets descend +32 to −32. Last five ascend −32 to +32.",
+        "02EDCE": "Y offsets are +20 on the descending row and +4 on the ascending row.",
+        "02EDD7": "Recover Y from the leader. The map service consumes registers.",
+        "02EDDF": "Byte offsets zero through $24 in steps of four give ten reads.",
+        "02EDE3": "Transform the working copy.",
+        "02EDE6": "Write the results and request refresh after each write.",
+        "02EDEB": "M8/X8 restored. X=$16, Y=$2C, C and Z set, N clear from the final CPX. A and V depend on the downstream work. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "02EDEC",
+      "m": 16,
+      "x": 8,
+      "count": 21,
+      "role": "Compute one sample and duplicate it.",
+      "notes": {
+        "02EDF1": "Adjusted X = leader X + foreground low nine − background low eight + delta X, modulo 65536.",
+        "02EE04": "Add delta Y to the unmodified integer Y.",
+        "02EE0A": "Read the map ID through the scene index and bank $7E cell map.",
+        "02EE10": "Working copy.",
+        "02EE14": "Original copy, unchanged during filtering and commit.",
+        "02EE1A": "Advance by one word."
+      }
+    },
+    {
+      "at": "02EE1D",
+      "m": 16,
+      "x": 8,
+      "count": 21,
+      "role": "Filter the upper row and classify the lower center.",
+      "notes": {
+        "02EE1F": "Walk offsets $12,$10,$0E,$0C,$0A, the five upper cells.",
+        "02EE27": "Only $0123 and $0124 become zero here.",
+        "02EE3C": "Continue while the unsigned offsets in this small range are at least ten.",
+        "02EE3E": "Lower center. Zero, $F0 or $F1 preserve the entire lower row.",
+        "02EE4E": "Upper edits still stand on this early return."
+      }
+    },
+    {
+      "at": "02EE4F",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Lower-center choice.",
+      "notes": {
+        "02EE4F": "$0127, $0019 and $00B0 choose replacement $00F0.",
+        "02EE5E": "Other eligible IDs choose $00F1."
+      }
+    },
+    {
+      "at": "02EE60",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Center $00F0, right neighbor.",
+      "notes": {
+        "02EE60": "Skip zero and both center marker IDs.",
+        "02EE70": "Examine the outside cell on the same side. Only the exact chosen center ID selects the join value.",
+        "02EE79": "Ordinary replacement $0018.",
+        "02EE7C": "Word update of the inner neighbor."
+      }
+    },
+    {
+      "at": "02EE82",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Join to an existing outside marker.",
+      "notes": {
+        "02EE82": "Use $004D on either side."
+      }
+    },
+    {
+      "at": "02EE89",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Center $00F0, left neighbor.",
+      "notes": {
+        "02EE89": "Skip zero and both center marker IDs.",
+        "02EE99": "Examine the outside cell on the same side. Only the exact chosen center ID selects the join value.",
+        "02EEA2": "Ordinary replacement $00AF.",
+        "02EEA5": "Word update of the inner neighbor."
+      }
+    },
+    {
+      "at": "02EEAB",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Join to an existing outside marker.",
+      "notes": {
+        "02EEAB": "Use $004D on either side."
+      }
+    },
+    {
+      "at": "02EEB2",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Update the center last.",
+      "notes": {
+        "02EEB2": "Commit $00F0 to the working center."
+      }
+    },
+    {
+      "at": "02EEBA",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Center $00F1, right neighbor.",
+      "notes": {
+        "02EEBA": "Skip zero and both center marker IDs.",
+        "02EECA": "Examine the outside cell on the same side. Only the exact chosen center ID selects the join value.",
+        "02EED3": "Ordinary replacement $00B0.",
+        "02EED6": "Word update of the inner neighbor."
+      }
+    },
+    {
+      "at": "02EEDC",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Join to an existing outside marker.",
+      "notes": {
+        "02EEDC": "Use $004D on either side."
+      }
+    },
+    {
+      "at": "02EEE3",
+      "m": 16,
+      "x": 8,
+      "count": 12,
+      "role": "Center $00F1, left neighbor.",
+      "notes": {
+        "02EEE3": "Skip zero and both center marker IDs.",
+        "02EEF3": "Examine the outside cell on the same side. Only the exact chosen center ID selects the join value.",
+        "02EEFC": "Ordinary replacement $0019.",
+        "02EEFF": "Word update of the inner neighbor."
+      }
+    },
+    {
+      "at": "02EF05",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Join to an existing outside marker.",
+      "notes": {
+        "02EF05": "Use $004D on either side."
+      }
+    },
+    {
+      "at": "02EF0C",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Update the center last.",
+      "notes": {
+        "02EF0C": "Commit $00F1 to the working center."
+      }
+    },
+    {
+      "at": "02EF14",
+      "m": 16,
+      "x": 8,
+      "count": 34,
+      "role": "Recompute positions and commit eleven entries.",
+      "notes": {
+        "02EF1A": "Reset both byte cursors.",
+        "02EF1E": "The final Y=$28 fetches $0A78 from $06:CE45.",
+        "02EF29": "Same modular X correction as the read pass.",
+        "02EF31": "The final Y=$28 fetches $0C0A from $06:CE47.",
+        "02EF3A": "The last X=$14 fetches the preexisting word at $7F:CDC4.",
+        "02EF41": "Write the new ID to the map unconditionally.",
+        "02EF45": "Clipping affects the display request only. The map has already changed.",
+        "02EF4F": "Four more bytes in the coordinate stream.",
+        "02EF55": "Two more bytes in the working buffer.",
+        "02EF57": "The bound $16 admits the extra word at byte offset $14.",
+        "02EF5B": "Final CPX compares equal. Both offsets have advanced beyond the last consumed fields."
+      }
+    },
+    {
+      "at": "02EB73",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Independent use of the overlapping bytes by the existing exit sequence.",
+      "notes": {
+        "02EB77": "Double the low subtype nibble.",
+        "02EB79": "Delay bytes $78 and $0A at offsets zero and two.",
+        "02EB7E": "Scripts $0A and $0C in the two adjacent bytes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Leader D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Hold timer. The first decrement follows any map work.",
+      "refs": [
+        "02ECD4",
+        "02ECD8",
+        "02ECE9"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags, bit two required.",
+      "refs": [
+        "02ECE0",
+        "02ECE2"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte offset into word buffers. Ends at $14 after sampling and $16 after commit.",
+      "refs": [
+        "02EDC2",
+        "02EE1A",
+        "02EF1A",
+        "02EF55"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Byte offset into four-byte records. Ends at $28 then $2C.",
+      "refs": [
+        "02EDC4",
+        "02EDDD",
+        "02EF1C",
+        "02EF4F"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CDA2",
+      "size": 4,
+      "meaning": "Two camera correction words used in both passes.",
+      "refs": [
+        "02EDF1",
+        "02EDF6",
+        "02EF25",
+        "02EF2A"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CDB0",
+      "size": 20,
+      "meaning": "Lower row ordered right to left then upper row left to right. Only the inner three lower cells can change.",
+      "refs": [
+        "02EE10",
+        "02EE34",
+        "02EE7C",
+        "02EEA5",
+        "02EEB5",
+        "02EF3A"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CDC4",
+      "size": 2,
+      "meaning": "Eleventh commit source. No write to this word by the ten-cell sampling pass.",
+      "refs": [
+        "02EF3A",
+        "02EF57"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CDD0",
+      "size": 20,
+      "meaning": "Parallel copy of the original ten words.",
+      "refs": [
+        "02EE14"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "World X and Y words supplied to all three downstream services.",
+      "refs": [
+        "02EDFE",
+        "02EE07",
+        "02EF2E",
+        "02EF37"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Map ID supplied to the writer.",
+      "refs": [
+        "02EF3E",
+        "02EF41"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02ECE7",
+      "width": 2,
+      "bank": "02",
+      "target": "02EDBC",
+      "use": "02ECE6",
+      "meaning": "First hold operation."
+    },
+    {
+      "at": "02EDD5",
+      "width": 2,
+      "bank": "02",
+      "target": "02EDEC",
+      "use": "02EDD4",
+      "meaning": "Sample one position."
+    },
+    {
+      "at": "02EDE4",
+      "width": 2,
+      "bank": "02",
+      "target": "02EE1D",
+      "use": "02EDE3",
+      "meaning": "Rewrite the two rows."
+    },
+    {
+      "at": "02EDE7",
+      "width": 2,
+      "bank": "02",
+      "target": "02EF14",
+      "use": "02EDE6",
+      "meaning": "Commit loop."
+    },
+    {
+      "at": "02EE0B",
+      "width": 3,
+      "target": "04BEF3",
+      "use": "02EE0A",
+      "meaning": "Read map."
+    },
+    {
+      "at": "02EF42",
+      "width": 3,
+      "target": "04BEC0",
+      "use": "02EF41",
+      "meaning": "Write map."
+    },
+    {
+      "at": "02EF46",
+      "width": 3,
+      "target": "00BB6C",
+      "use": "02EF45",
+      "meaning": "Clipped refresh."
+    },
+    {
+      "at": "02EB82",
+      "width": 3,
+      "target": "04B967",
+      "use": "02EB81",
+      "meaning": "Separate script selection."
+    }
+  ],
+  "gaps": [
+    "Regression. With leader ($1AB0,$0130), camera correction +$30 and synthetic scene indices, the extra point is ($2558,$0D3A). Seed $7F:CDC4 with $D00D. Check the concrete map word, unchanged original copy, exact call counts, clipped queue and subsequent ineligible visit. Vary center, neighboring exceptions and the two upper clear IDs separately.",
+    "MapPatch.Write validates every reference and discards out-of-layout coordinates. CameraEventSpawner reserves X3 enemy slots. Neither operation demonstrates the leader’s independent bank $7E scene lookup for the eleventh point. Before constraining it to ten cells, trace that word and the actual scene index in the introduction stage.",
+    "The fixture uses synthetic map words and scene indices. A write to an unrelated live scene, a harmless write to unused storage and a deliberately reserved operation remain hypotheses. No origin for the extra buffer value or player-visible consequence is established."
+  ],
+  "dataReads": [
+    {
+      "at": "06CE1D",
+      "uses": [
+        "02EDC8",
+        "02EDCE"
+      ],
+      "count": 10,
+      "stride": 4,
+      "meaning": "The ten X/Y pairs consumed during sampling."
+    },
+    {
+      "at": "06CE1D",
+      "uses": [
+        "02EF1E",
+        "02EF31"
+      ],
+      "count": 11,
+      "stride": 4,
+      "meaning": "The longer write pass includes the next four bytes."
+    },
+    {
+      "at": "06CE45",
+      "uses": [
+        "02EB79",
+        "02EB7E"
+      ],
+      "count": 8,
+      "stride": 2,
+      "meaning": "Eight exit pairs for the established part subtypes. The first two overlap the last commit offsets."
+    }
+  ]
+}

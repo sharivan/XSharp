@@ -1,0 +1,219 @@
+{
+  "id": "x3-shared-03a4b7",
+  "game": "X3",
+  "title": "Ride Armor warning reloads the old interval and reaches destruction on visit 494",
+  "summary": "$03:A4B7 (headerless file offset $01A4B7). With both timer bytes seeded to 30 and a continuous warning path, X3 Ride Armor flashes after 30, 30, 29, 28, …, 2 admitted visits. The first event occurs at 30, the next at 60 and the thirtieth at 494. The last reload stores one but the phase changes immediately. The active caller invokes the destruction dispatcher on that same visit. The managed countdown currently expires at 465. D=$0CC8, DBR=$06, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03947F",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Vehicle damage response after the existing $04:CE8F producer.",
+      "notes": {
+        "039481": "Check the pending damage bit set by the contact service.",
+        "039487": "With remaining health skip the warning seed but still request the response effect.",
+        "03948B": "Zero health sets +$0B bit seven.",
+        "03948F": "Set the global bit independently of remaining per-slot counters.",
+        "039494": "Initial interval 30.",
+        "039496": "Initial countdown also 30.",
+        "039498": "Clear the regular damage cooldown.",
+        "03949A": "The existing linked-effect allocator runs on both damage paths.",
+        "0394A5": "Mark the response active and start recoil.",
+        "0394AD": "Mask bits one through three of the live attributes."
+      }
+    },
+    {
+      "at": "0394DC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Later gate in the same pass.",
+      "notes": {
+        "0394DE": "Any nonzero destruction phase jumps to $9510, bypassing the ordinary action, pilot blink and warning countdown."
+      }
+    },
+    {
+      "at": "0394FE",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "The final warning tick can enter the next phase before returning.",
+      "notes": {
+        "0394FE": "This call updates +$3E while the earlier gate is already past.",
+        "039505": "Bit two and the parity test gate only the optional owner submission.",
+        "039510": "Dispatch the new +$3E value immediately.",
+        "039513": "Boundary checks still follow."
+      }
+    },
+    {
+      "at": "03A4B7",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Warning timer and old-interval reload.",
+      "notes": {
+        "03A4B9": "Bit seven clear preserves both timer bytes and the phase.",
+        "03A4BB": "Decrement modulo 256. An initial zero would wrap to $FF.",
+        "03A4BD": "On a waiting tick N/Z reflect the decremented countdown.",
+        "03A4C1": "Only an expiration clears the three attribute bits here.",
+        "03A4C3": "Read the interval before reducing it.",
+        "03A4C5": "Copy it to the next countdown. Both the initial and first reloaded intervals are 30.",
+        "03A4C7": "Reduce the separate interval. A nonterminal return leaves A low equal to the old interval and N/Z from this DEC.",
+        "03A4CB": "After the old interval one, the next phase is already due.",
+        "03A4CD": "Phase two is a byte offset. It advances to four in the next dispatcher call.",
+        "03A4CF": "C/V, B, X, Y, D, DBR and widths preserved. A low is the flag byte without a reload or two on terminal expiry."
+      }
+    },
+    {
+      "at": "039408",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "End of the fixed vehicle update.",
+      "notes": {
+        "03940A": "Consume the damage request bit. Without a new request the warning does not reset next visit.",
+        "039412": "Recombine attributes with the saved orientation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven enables this countdown. Other bits coexist with the warning.",
+      "refs": [
+        "03948B",
+        "03A4B7",
+        "03A4B9"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attribute byte. Each expiration clears mask $0E.",
+      "refs": [
+        "0394AD",
+        "03A4C1",
+        "039412"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Remaining health sampled after contact.",
+      "refs": [
+        "039485",
+        "039487"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Countdown decremented before testing, then reloaded from the old interval.",
+      "refs": [
+        "039496",
+        "03A4BB",
+        "03A4C5"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$47",
+      "size": 1,
+      "meaning": "Interval copied before decrement.",
+      "refs": [
+        "039494",
+        "03A4C3",
+        "03A4C7"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Damage request bit five, cleared at the end of the pass.",
+      "refs": [
+        "03947F",
+        "039481",
+        "03940A"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Destruction substate. Zero admits the ordinary pass, two enters destruction setup.",
+      "refs": [
+        "0394DC",
+        "03A4CD",
+        "039510"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03949B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A678",
+      "use": "03949A",
+      "meaning": "Response effect."
+    },
+    {
+      "at": "0394A0",
+      "width": 3,
+      "target": "01802B",
+      "use": "03949F",
+      "meaning": "Command."
+    },
+    {
+      "at": "0394FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4B7",
+      "use": "0394FE",
+      "meaning": "Warning tick."
+    },
+    {
+      "at": "03950D",
+      "width": 3,
+      "target": "02D611",
+      "use": "03950C",
+      "meaning": "Optional submission."
+    },
+    {
+      "at": "039511",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4D0",
+      "use": "039510",
+      "meaning": "Destruction dispatch."
+    },
+    {
+      "at": "039514",
+      "width": 2,
+      "bank": "03",
+      "target": "03A44E",
+      "use": "039513",
+      "meaning": "Late bounds."
+    }
+  ],
+  "gaps": [
+    "Regression. Call $04:CE8F with a one-point source and a one-HP vehicle, then execute the fixed $03:93ED dispatcher without intercepted calls. In a stationary synthetic action $28 step one, verify all 30 reload visits, seven effect attempts at 494, main phase four at 524 and cleared activity at 525.",
+    "ChimeraRideArmor.Combat.BeginOverheat initializes both counters to 30. UpdateWarning uses warningTicks = --warningInterval, yielding 30 + 29 + … + 1 = 465. Native $A4C5 precedes $A4C7, so the isolated countdown is 29 steps longer. Compare warning visibility and the pilot release against the same first admitted update.",
+    "These are eligible vehicle updates. Terrain, new damage, suspension of the actor pass and earlier retirement could change a gameplay trace. The test supplies action, camera and contact conditions directly."
+  ]
+}

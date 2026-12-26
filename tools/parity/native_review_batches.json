@@ -536,5 +536,70 @@
       "X2 00:8669": "x2-service-7e219d",
       "X3 00:8691": "x3-shared-03807d"
     }
+  },
+  {
+    "title": "X2 opening and boss phase services",
+    "tests": "test_x2_bank07_scene_bosses",
+    "targets": {
+      "X2 07:8000": "x2-shared-078000",
+      "X2 07:8340": "x2-shared-078340",
+      "X2 07:BD72": "x2-shared-07bd72",
+      "X2 07:BD97": "x2-shared-07bd97",
+      "X2 07:BE83": "x2-shared-07be83",
+      "X2 07:BE9B": "x2-shared-07be9b",
+      "X2 07:C021": "x2-shared-07c021",
+      "X2 07:CE77": "x2-shared-07ce77",
+      "X2 07:CF2C": "x2-shared-07cf2c",
+      "X2 07:823D": "x2-shared-078000",
+      "X2 07:827C": "x2-shared-078000",
+      "X2 07:8309": "x2-shared-078000",
+      "X2 07:840E": "x2-shared-078340",
+      "X2 07:CFBD": "x2-shared-07cf2c"
+    }
+  },
+  {
+    "title": "Level services, actor state machines and Ride Armor heat",
+    "tests": "test_x3_banks01_03",
+    "targets": {
+      "X3 01:80B8": "x3-shared-0180b8",
+      "X3 01:AF4A": "x3-shared-01af4a",
+      "X3 01:C046": "x3-shared-01af4a",
+      "X3 01:DABD": "x3-shared-01dabd",
+      "X3 01:DCB2": "x3-shared-01dabd",
+      "X3 01:EA43": "x3-shared-01dabd",
+      "X3 01:FCB5": "x3-shared-01fcb5",
+      "X3 02:C584": "x3-shared-02c584",
+      "X3 02:C6CB": "x3-shared-02c584",
+      "X3 02:EDBC": "x3-shared-02edbc",
+      "X3 02:F02D": "x3-shared-02f02d",
+      "X3 03:84B1": "x3-shared-0384b1",
+      "X3 03:86E9": "x3-shared-0386e9",
+      "X3 03:9B4B": "x3-shared-039b4b",
+      "X3 03:A39E": "x3-shared-03a39e",
+      "X3 03:A3B2": "x3-shared-03a3b2",
+      "X3 03:A419": "x3-shared-03a3b2",
+      "X3 03:A44E": "x3-shared-03a39e",
+      "X3 03:A4A3": "x3-shared-03a39e",
+      "X3 03:A4B7": "x3-shared-03a4b7",
+      "X3 03:A4D0": "x3-shared-03a4d0",
+      "X3 03:A389": "x3-shared-03a3b2",
+      "X3 03:A401": "x3-shared-03a3b2",
+      "X3 03:A60D": "x3-shared-03a3b2",
+      "X3 03:A1CA": "x3-shared-03a4d0",
+      "X3 03:A63D": "x3-shared-03a4d0",
+      "X3 04:D23A": "x3-shared-03a4d0"
+    }
+  },
+  {
+    "title": "Script selectors and countdowns",
+    "tests": "test_native_animation_graph",
+    "targets": {
+      "X1 84:8F07": "x1-pool-f6a5-04",
+      "X1 84:8EEA": "x1-pool-f6a5-04",
+      "X2 08:C690": "x2-service-08c690",
+      "X2 08:C673": "x2-service-08c690",
+      "X3 04:B967": "x3-service-04b497",
+      "X3 04:B94A": "x3-service-04b497"
+    }
   }
 ]

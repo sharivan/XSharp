@@ -20,6 +20,7 @@ import native_execution
 import native_frontier
 import native_port_transfers as ports
 import native_pose_programs as poses
+import native_animation_graph as clocks
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -342,6 +343,17 @@ def coverage(games):
     for game, r in rows.items():
         lines.append(f"| {game} | {r['poseTables']:,} | {r['poseInitialized']:,} | "
                      f"{r['poseSlots']:,} | {r['poseControlBytes']:,} | {r['poseOpaqueBytes']:,} |")
+    lines += ["", "The [timed animation graphs](parity/native-animation-graph/README.md) distinguish "
+              "aliased selectors from distinct rows. Ticks sum a full countdown per unique row, "
+              "including the 256 visits required by a zero duration. Open edges stop before an "
+              "overlapping field or an address outside the ROM window. Which selectors run during "
+              "a particular scene remains a separate question.", "",
+              "| Game | Groups | Group and selector pairs | Starts | Rows | Ticks | Open edges |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['clockGroups']:,} | {r['clockPairs']:,} | "
+                     f"{r['clockStarts']:,} | {r['clockRows']:,} | {r['clockTicks']:,} | "
+                     f"{r['clockOpenEdges']:,} |")
     lines += ["", "### Semantic review", "",
               "Reviews connect decoded control flow to the fields and pointers it consumes. A field "
               "can have several descriptions. The two counts for direct targets use the runtime "
@@ -473,6 +485,13 @@ def build(images, *, check_history=False):
         games[game].update(poseControlBytes=data["controlBytes"], poseOpaqueBytes=data["opaqueBytes"],
                            poseTables=len(data["tables"]), poseInitialized=data["initialized"],
                            poseSlots=data["slots"])
+    graphs = {game: clocks.catalogue(game, image) for game, image in images.items()}
+    asm.verify(clocks.documents(graphs), clocks.DEST)
+    for game, data in graphs.items():
+        games[game].update(clockGroups=data["groups"], clockPairs=data["pairs"],
+                           clockStarts=len(data["paths"]), clockRows=len(data["frames"]),
+                           clockTicks=data["ticks"],
+                           clockOpenEdges=sum("stop" in r for r in data["frames"].values()))
     resources = {game: streams.catalogue(game, image) for game, image in images.items()}
     asm.verify(streams.documents(resources), streams.DEST)
     for game, data in resources.items():

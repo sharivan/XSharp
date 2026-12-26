@@ -1,0 +1,252 @@
+{
+  "id": "x3-shared-02f02d",
+  "game": "X3",
+  "title": "Maoh impact allocates a prefix of four effects",
+  "summary": "$02:F02D (headerless file offset $01702D). X3 leader contact requests command $49 and a 30-count vertical shake, then attempts four type $2B effects in order. A failed search stops the burst immediately and leaves earlier allocations intact. Each success uses the temporarily camera-adjusted X and adds 16 to integer Y. The hold timer and parent signal follow even on complete exhaustion. D points to the leader, DBR=$06 with a low WRAM mirror, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-50.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-16.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "docs/parity/native-code/x3/x3-shared-07caac.md",
+    "docs/parity/native-code/x3/x3-actor-escanail.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ShatterPiece.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "02EC70",
+      "m": 8,
+      "x": 8,
+      "count": 41,
+      "role": "Existing outbound decision and hold transition.",
+      "notes": {
+        "02EC74": "Save raw X before temporarily applying the foreground minus background offset.",
+        "02EC87": "The high-X and low-Y bounds can enter hold without command, shake or effects.",
+        "02EC95": "For ordinary Y at least $0184, take the impact path without the contact call. The comparisons branch on N.",
+        "02EC9D": "Otherwise require a nonzero contact byte.",
+        "02ECA1": "Queue CPU command $49 before any effect allocation.",
+        "02ECAB": "Start vertical shake with count 30, amplitude two, interval one.",
+        "02ECAF": "Attempt the burst. The following code ignores carry.",
+        "02ECB6": "Set the hold counter to 60.",
+        "02ECBE": "Signal phase one to the body via the parent pointer.",
+        "02ECC3": "Leader phase six starts the separate first-hold test.",
+        "02ECC7": "Recover raw X. The child records retain adjusted X."
+      }
+    },
+    {
+      "at": "02F02D",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Four short-circuited allocation attempts.",
+      "notes": {
+        "02F02F": "Set category two as a byte. $0001 is inherited scratch and can affect orientation.",
+        "02F034": "The shared constructor uses X16 internally, scans zero leading words and stages variant 6 in absolute $0002.",
+        "02F038": "Failure returns A low=1, X=$18 and C set. $0002/$0003 still hold variant and ID.",
+        "02F03A": "Success returns a full slot address through $0002. Adjust it before issuing the next request.",
+        "02F03F": "Variant 7. No retry after an earlier failure.",
+        "02F04A": "Variant 8.",
+        "02F055": "Variant 9.",
+        "02F05E": "After four successes C describes the final Y addition, so C set alone cannot distinguish failure. Y, D, DBR and byte widths survive."
+      }
+    },
+    {
+      "at": "02F05F",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Postprocess only a successfully claimed slot.",
+      "notes": {
+        "02F05F": "Widen both register classes and clear carry.",
+        "02F061": "Reload the full slot word after the allocator narrowed X.",
+        "02F067": "Add 16 pixels modulo 65536. The original fraction survives.",
+        "02F06F": "The shared constructor supplied leader +$11 XOR ($0001 & $C0).",
+        "02F072": "Merge all leader +$38 bits.",
+        "02F074": "Force mask $30.",
+        "02F07B": "A low and N/Z describe the resulting attributes. X is the low slot byte. C/V come from the word addition."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Leader D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Camera-adjusted integer X during allocation, restored before return.",
+      "refs": [
+        "02EC72",
+        "02EC82",
+        "02ECCB",
+        "02ECD1"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Bits ORed into every child attribute byte.",
+      "refs": [
+        "02F072"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Hold duration even if no slot is available.",
+      "refs": [
+        "02ECB6"
+      ]
+    },
+    {
+      "base": "Leader D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Body pointer. Body +$03 becomes one, leader +$03 becomes six.",
+      "refs": [
+        "02ECBA",
+        "02ECBE",
+        "02ECC3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Category two for the shared constructor. No word clear here.",
+      "refs": [
+        "02F02F",
+        "02F034"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Slot word on success, pending variant and selector on failure.",
+      "refs": [
+        "02F034",
+        "02F061"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after the extra displacement.",
+      "refs": [
+        "02F064",
+        "02F06A"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited and merged attributes.",
+      "refs": [
+        "02F06F",
+        "02F072",
+        "02F076"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02EC98",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "02EC97",
+      "meaning": "Contact service."
+    },
+    {
+      "at": "02ECA2",
+      "width": 3,
+      "target": "01802B",
+      "use": "02ECA1",
+      "meaning": "Command ring."
+    },
+    {
+      "at": "02ECAC",
+      "width": 3,
+      "target": "04D5A2",
+      "use": "02ECAB",
+      "meaning": "Shake."
+    },
+    {
+      "at": "02ECB0",
+      "width": 2,
+      "bank": "02",
+      "target": "02F02D",
+      "use": "02ECAF",
+      "meaning": "Burst."
+    },
+    {
+      "at": "02F035",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "02F034",
+      "meaning": "Variant 6."
+    },
+    {
+      "at": "02F03B",
+      "width": 2,
+      "bank": "02",
+      "target": "02F05F",
+      "use": "02F03A",
+      "meaning": "Adjust slot 1 after success."
+    },
+    {
+      "at": "02F040",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "02F03F",
+      "meaning": "Variant 7."
+    },
+    {
+      "at": "02F046",
+      "width": 2,
+      "bank": "02",
+      "target": "02F05F",
+      "use": "02F045",
+      "meaning": "Adjust slot 2 after success."
+    },
+    {
+      "at": "02F04B",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "02F04A",
+      "meaning": "Variant 8."
+    },
+    {
+      "at": "02F051",
+      "width": 2,
+      "bank": "02",
+      "target": "02F05F",
+      "use": "02F050",
+      "meaning": "Adjust slot 3 after success."
+    },
+    {
+      "at": "02F056",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "02F055",
+      "meaning": "Variant 9."
+    },
+    {
+      "at": "02F05C",
+      "width": 2,
+      "bank": "02",
+      "target": "02F05F",
+      "use": "02F05B",
+      "meaning": "Adjust slot 4 after success."
+    }
+  ],
+  "gaps": [
+    "Regression. Leave zero through five slots free, including slots occupied only in their high header byte. Check the exact attempt count, surviving variants, inherited scratch bits, stale fractions and slot-pointer return. Force a wrapped Y with four successes. Verify the command, shake, hold and restored X on the full caller path.",
+    "X3ShatterPiece.EmitPieces uses the corresponding 40-slot pool when enabled, iterates through failures and can consume an orientation draw per piece. This caller stops early and has no local random draw. Check effect $2B separately from generic shattering, especially near saturation and after changing the camera correction.",
+    "The source of $0001 depends on the path into the burst. The synthetic tests vary it directly. The first hold visit’s map operation is documented separately at $02:EDBC."
+  ]
+}

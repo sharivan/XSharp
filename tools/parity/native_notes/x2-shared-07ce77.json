@@ -1,0 +1,233 @@
+{
+  "id": "x2-shared-07ce77",
+  "title": "Bubble Crab 112-line horizontal wave and final discarded read",
+  "game": "X2",
+  "summary": "Entry `$07:CE77` at file offset `$03CE77` in the unheadered image. After testing the active shield and wave flags, $07:CBB7 calls the horizontal producer with D on the barrier, DBR=$06, A and indexes byte-sized and binary arithmetic enabled. A word BIT at +$39 tests +$3A bit six. The resulting buffer starts at $7F:D200 or $7F:D2E0. It receives 16 seven-line bands of signed byte deltas added to the base scroll. A seventeenth word load also executes, but the counter underflows before any corresponding store. RTS leaves A and indexes at 16 bits. The next call at $07:CBBA consumes those widths.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-bubble-crab.md",
+    "docs/parity/native-code/x2/x2-service-07cff4.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/bosses/review/bubble-crab/Timing.md",
+    "XSharp.Bosses.X2/Controllers/BubbleCrabBarrierAnimation.cs",
+    "XSharp.Bosses.X2/BubbleCrabBarrier.cs",
+    "XSharp.Tests/X2BubbleCrabAnimationTests.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "BubbleCrabBarrierAnimation.SourceX gives the actor-relative sample for each seven-line band. The host resets phase when inactive. Here a zero $7F:CD92 bypasses the wave gate after flipping the buffer bit. Only an admitted shield with $7F:CD93 zero reaches the local channel disable and phase reset. Verify the separate removal path before treating an inactive call as a visible stale transfer.",
+    "Check all 16 phases on both buffers with a wrapping base. Assert 17 word loads, 112 emitted data words and one base word. Phase 15 ends with a word load at $06:C7F7 beyond the nominal 256-byte matrix. The discarded low byte still affects A and scratch. No seventeenth band is written.",
+    "The second buffer starts at the first buffer’s padding word. The CPU sets up a new pointer list for the selected buffer. The probe checks both consecutive calls and the gated interrupt copy. Actual transfer latency, collision results and visible scanline timing remain unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "07CB82",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active checks and wave update.",
+      "notes": {
+        "07CB84": "Toggle bit six before the status test.",
+        "07CB8C": "Inactive exits without resetting the phase here.",
+        "07CB8E": "Test player contact.",
+        "07CB92": "Test weapon contact. The probes supply explicit return flags.",
+        "07CB9C": "A nonzero low HP count preserves the previous state.",
+        "07CBA0": "Switch to burst on depletion.",
+        "07CBA8": "No wave clears the channel and phase.",
+        "07CBAC": "Enable channel four.",
+        "07CBB3": "Wrap the incremented phase modulo sixteen.",
+        "07CBB7": "Fill horizontal offsets and return in word mode."
+      }
+    },
+    {
+      "at": "07CBBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admitted shield with no wave.",
+      "notes": {
+        "07CBBF": "Disable channel four.",
+        "07CBC2": "Clear the horizontal phase."
+      }
+    },
+    {
+      "at": "07CBC9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Inactive early exit.",
+      "notes": {
+        "07CBC9": "Return without selecting a shield mode."
+      }
+    },
+    {
+      "at": "07CE77",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Signed wave producer.",
+      "notes": {
+        "07CE77": "Widen A and both indexes.",
+        "07CE7C": "Word BIT reads V from +$3A bit six.",
+        "07CE80": "Second buffer uses a 224-byte displacement.",
+        "07CE86": "Store unmodified scroll after the active sample region.",
+        "07CE8C": "Keep only the phase byte.",
+        "07CE93": "Absolute scratch holds phase times sixteen.",
+        "07CE99": "Use +$38 and +$39 as one word counter.",
+        "07CE9E": "Read a word even on the last discarded iteration.",
+        "07CEA1": "Keep its low byte.",
+        "07CEAF": "Sign-extend a negative byte into the word scratch.",
+        "07CEB9": "Add the signed delta to base scroll with wrap.",
+        "07CEBE": "Only the seventeenth decrement becomes negative.",
+        "07CEC3": "Write one of seven consecutive copies.",
+        "07CECA": "Y counts lines within the band.",
+        "07CECC": "Advance the coefficient index by one byte."
+      }
+    },
+    {
+      "at": "07CED1",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Word-mode return.",
+      "notes": {
+        "07CED1": "A retains the unused sum. N is set and X points at the padding word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Barrier at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit six alternates the sample buffer.",
+      "refs": [
+        "07CB82",
+        "07CB86",
+        "07CE7C"
+      ]
+    },
+    {
+      "base": "Barrier at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Wave phase advanced before the first sample.",
+      "refs": [
+        "07CBAF",
+        "07CBB5",
+        "07CBC2",
+        "07CE8A"
+      ]
+    },
+    {
+      "base": "Barrier at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Countdown from sixteen to $FFFF.",
+      "refs": [
+        "07CE99",
+        "07CEBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Base horizontal scroll for padding and all deltas.",
+      "refs": [
+        "07CE83",
+        "07CEB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Sign-extended current coefficient including the discarded read.",
+      "refs": [
+        "07CEA4",
+        "07CEB2",
+        "07CEB9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Phase times sixteen plus current band.",
+      "refs": [
+        "07CE93",
+        "07CE9B",
+        "07CECC"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD92",
+      "size": 1,
+      "meaning": "Nonzero admits collision and the wave gate.",
+      "refs": [
+        "07CB88"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:CD93",
+      "size": 1,
+      "meaning": "Nonzero requests horizontal distortion.",
+      "refs": [
+        "07CBA4"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:D200 + buffer offset",
+      "size": 224,
+      "meaning": "112 words in sixteen seven-line bands.",
+      "refs": [
+        "07CEC3"
+      ]
+    },
+    {
+      "base": "Long WRAM",
+      "offset": "$7F:D2E0 + buffer offset",
+      "size": 2,
+      "meaning": "Unshifted padding value.",
+      "refs": [
+        "07CE86"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07CB8F",
+      "width": 3,
+      "target": "08D752",
+      "use": "07CB8E",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "07CB93",
+      "width": 3,
+      "target": "08D79A",
+      "use": "07CB92",
+      "meaning": "Test weapon contact. The probes supply explicit return flags."
+    },
+    {
+      "at": "07CBB8",
+      "width": 2,
+      "bank": "07",
+      "target": "07CE77",
+      "use": "07CBB7",
+      "meaning": "Fill horizontal offsets and return in word mode."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C6F7",
+      "use": "07CE9E",
+      "count": 257,
+      "stride": 1,
+      "meaning": "All contiguous word starts reached by 16 phases, including the discarded final start. The physical read footprint is 258 bytes."
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "x2-shared-07bd97",
+  "title": "Crystal Snail five-step armor push before the flash update",
+  "game": "X2",
+  "summary": "Entry `$07:BD97` at file offset `$03BD97` in the unheadered image. The armor test leaves V for $07:B606. Set V primes +$2C to five. The sheltered branch still reaches the push, before the flash and time helpers. D is the boss, DBR=$06, A and indexes are bytes on entry and arithmetic is binary. Zero count returns through the initial BEQ with Z set. A nonzero count decrements first and moves one integer pixel away from the unsigned player X. Equality goes left. Word addition wraps at both ends, keeping the original fraction at +$04. Active calls leave the word result in B:A, N, Z, C and V from ADC and the low player X in X.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "CrystalSnailControl applies pushTicks after resolving contacts, moves by 256 subpixels with a 24-bit wrap and chooses left at equality. This matches the arithmetic. A live comparison should check whether the reflection result reaches the controller on the same tick as the native V flag.",
+    "Seed V clear and set just after the weapon test with shelter enabled. Run six calls and count the five position writes. Cover zero, equality, a player crossing $8000 and wrap at both ends. With simultaneous flash expiry verify the order before the slow-time call. The synthetic V flag isolates the response from weapon geometry."
+  ],
+  "blocks": [
+    {
+      "at": "07B606",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Armor result and shelter gate.",
+      "notes": {
+        "07B606": "V clear preserves any prior count.",
+        "07B60A": "A reflected shot sets five before the first decrement.",
+        "07B60E": "Sheltered still runs the shared combat tail."
+      }
+    },
+    {
+      "at": "07B68D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular combat tail.",
+      "notes": {
+        "07B68D": "Resolve push before flashing."
+      }
+    },
+    {
+      "at": "07BD97",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Single signed step selected by an unsigned comparison.",
+      "notes": {
+        "07BD99": "Zero skips motion and width changes.",
+        "07BD9B": "Consume one active call.",
+        "07BD9D": "Widen A and indexes for both coordinates.",
+        "07BDA2": "Load the player integer X.",
+        "07BDA7": "Player to the left retains +1.",
+        "07BDA9": "Equality or player to the right selects -1.",
+        "07BDAD": "Add with clear carry and wrap.",
+        "07BDB1": "Narrow registers after the word store."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Snail body at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Remaining one-pixel pushes.",
+      "refs": [
+        "07B60A",
+        "07BD97",
+        "07BD9B"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, preserving +$04.",
+      "refs": [
+        "07BDA5",
+        "07BDAD",
+        "07BDAF"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bit six admits the sheltered route directly to the tail.",
+      "refs": [
+        "07B60C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X compared as an unsigned word.",
+      "refs": [
+        "07BDA2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B68E",
+      "width": 2,
+      "bank": "07",
+      "target": "07BD97",
+      "use": "07B68D",
+      "meaning": "Resolve push before flashing."
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "id": "x3-shared-03a4d0",
+  "game": "X3",
+  "title": "Ride Armor destruction phases, release routes and effect attempts",
+  "summary": "$03:A4D0 (headerless file offset $01A4D0). X3 vehicle +$3E is a raw offset into three words. Offset two initiates destruction, releases any pilot and attempts seven fragments immediately. Offset four counts 30 further visits. The last visit requests a final effect and selects main mode four, whose handler retires the fixed record on the next dispatch. The camera gate at $03:A549 affects only the intermediate requests. D=$0CC8, DBR=$06, binary M8/X8 at entry and exit.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-018000.md",
+    "docs/parity/native-code/x3/x3-actor-escanail.md",
+    "docs/parity/native-code/x3/x3-actor-14.md",
+    "docs/parity/native-code/x3/x3-shared-07cb3f.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "039510",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch after the ordinary warning pass or directly while destruction is active.",
+      "notes": {
+        "039510": "Read the current phase, including any change on this visit.",
+        "039513": "Final boundary helper still runs."
+      }
+    },
+    {
+      "at": "03A4D0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "No bounds or alignment check.",
+      "notes": {
+        "03A4D2": "JMP through a program-bank word, reusing the return address of the caller’s JSR."
+      }
+    },
+    {
+      "at": "03A4DB",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Setup and special pilot release.",
+      "notes": {
+        "03A4DD": "Advance to offset four before any downstream work.",
+        "03A4E3": "Seed attributes from $29 OR saved orientation.",
+        "03A4E7": "Cooldown becomes $FF.",
+        "03A4ED": "No pilot leaves A=$0D for +$10.",
+        "03A4F3": "Occupied actions $28 and $26 select the special release.",
+        "03A4F9": "Clear occupancy before forwarding the saved target."
+      }
+    },
+    {
+      "at": "03A4FE",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Ordinary pilot release and common preparation.",
+      "notes": {
+        "03A4FE": "The previously reviewed ordinary release sets $0A7B to $86 and joins the player reset.",
+        "03A501": "Both piloted releases use zero displacement.",
+        "03A503": "Reuse the old tap-window armed byte for a horizontal offset magnitude.",
+        "03A507": "Set bit two, suppressing ordinary vehicle submission.",
+        "03A509": "Clear submission status.",
+        "03A50D": "Thirty further dispatch visits, starting next time.",
+        "03A50F": "Request seven fragments even when the pool is already full.",
+        "03A512": "Also the idle phase. On that path X is zero with Z set from LDX, other registers and C/V unchanged."
+      }
+    },
+    {
+      "at": "03A1CA",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Special occupied release at $03:A1CA, file $01A1CA.",
+      "notes": {
+        "03A1CA": "Clear three player attachment fields.",
+        "03A1D5": "Remove the mounted flag before the target helper tests it at $04:D25A.",
+        "03A1D9": "Forward the entire +$3C word.",
+        "03A1E1": "Join the ordinary player reset at $A1F6, bypassing the initial $86 write."
+      }
+    },
+    {
+      "at": "04D23A",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Alternate target entry at $04:D23A, file $02523A.",
+      "notes": {
+        "04D23A": "Save M16/X8 before narrowing A. The hidden high byte retains the target high byte.",
+        "04D240": "Pre-decrement $1F4F modulo 256.",
+        "04D243": "Clear vehicle +$30 and the companion gate.",
+        "04D249": "Reuse the $04:D24C body. Clear $0A7D bit four permits a player $E6 request with target $0A88 and an increment of $1F4F. Set bit four skips the request and leaves the earlier decrement in place."
+      }
+    },
+    {
+      "at": "03A63D",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Seven attempts at $03:A63D, file $01A63D.",
+      "notes": {
+        "03A63F": "Issue CPU command $29 before the first attempt.",
+        "03A645": "Supply category through absolute byte zero.",
+        "03A64A": "Supply the live flags through byte one. The constructor XORs its high-two-bit mask with those same flags, clearing those bits in the child.",
+        "03A64F": "Type $2B, first variant $13. No carry branch between constructors.",
+        "03A673": "Variant $19 is attempted even after six failures.",
+        "03A677": "C reports the final constructor’s failure only."
+      }
+    },
+    {
+      "at": "03A513",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Count down, then request retirement.",
+      "notes": {
+        "03A513": "Pre-decrement +$4F. Visits 1..29 of this phase take the intermediate path.",
+        "03A517": "At zero issue command $23 and try a final type two effect at the vehicle origin. The local $02:D58A gate is bypassed.",
+        "03A51D": "Set main mode four even if the effect could not allocate. A low=4, N and Z clear."
+      }
+    },
+    {
+      "at": "03A520",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Intermediate bursts.",
+      "notes": {
+        "03A524": "Zero-extend +$10, normally zero after a release or 13 when unoccupied.",
+        "03A527": "Word BIT uses +$33 bit six as V. Negate the magnitude when set.",
+        "03A530": "Subtract another 13. This yields −13 when initially occupied, zero or −26 otherwise.",
+        "03A536": "Y base offset zero.",
+        "03A53F": "Five random bits per coordinate.",
+        "03A546": "Low three frame-counter bits gate the position draws.",
+        "03A54D": "Skip the burst on camera rejection, after already spending the countdown tick.",
+        "03A54F": "The existing helper separately draws a CPU command on $09CC multiples of 16, then positions on multiples of eight. Capacity is checked after those draws.",
+        "03A553": "No returned success contract. A, X, Y and arithmetic flags can change. D, DBR and M8/X8 survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Destruction phase. Offset two advances to four before any release.",
+      "refs": [
+        "03A4D0",
+        "03A4DD"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Actions $26 and $28 use the alternate release when occupied.",
+      "refs": [
+        "03A4EF",
+        "03A4F1",
+        "03A4F5"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Occupancy bit six and submission inhibit bit two.",
+      "refs": [
+        "03A4EB",
+        "03A1D5",
+        "03A507"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Unsigned magnitude for the horizontal base offset.",
+      "refs": [
+        "03A503",
+        "03A522",
+        "03A524"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Overlay flags. Bit six also determines displacement sign.",
+      "refs": [
+        "03A4E1",
+        "03A527"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Saved player target for special release.",
+      "refs": [
+        "03A1D9",
+        "03A1DB"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Destruction countdown. The setup visit does not decrement it.",
+      "refs": [
+        "03A50D",
+        "03A513"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Pre-decremented by the special helper. An accepted request increments it again.",
+      "refs": [
+        "04D240",
+        "04D249"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Category and attribute bytes during the initial burst. Reused as a signed X offset on later visits.",
+      "refs": [
+        "03A645",
+        "03A64A",
+        "03A533"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 7,
+      "meaning": "Y offset word, two mask words and frame mask byte for the intermediate helper.",
+      "refs": [
+        "03A536",
+        "03A53C",
+        "03A53F",
+        "03A546"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A4D5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A512",
+      "use": "03A4D2",
+      "meaning": "Offset zero returns immediately."
+    },
+    {
+      "at": "03A4D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4DB",
+      "use": "03A4D2",
+      "meaning": "Offset two enters setup."
+    },
+    {
+      "at": "03A4D9",
+      "width": 2,
+      "bank": "03",
+      "target": "03A513",
+      "use": "03A4D2",
+      "meaning": "Offset four counts down."
+    },
+    {
+      "at": "039511",
+      "width": 2,
+      "bank": "03",
+      "target": "03A4D0",
+      "use": "039510",
+      "meaning": "Phase table."
+    },
+    {
+      "at": "039514",
+      "width": 2,
+      "bank": "03",
+      "target": "03A44E",
+      "use": "039513",
+      "meaning": "Final limits."
+    },
+    {
+      "at": "03A4FA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1CA",
+      "use": "03A4F9",
+      "meaning": "Special release."
+    },
+    {
+      "at": "03A4FF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A1E3",
+      "use": "03A4FE",
+      "meaning": "Ordinary release."
+    },
+    {
+      "at": "03A510",
+      "width": 2,
+      "bank": "03",
+      "target": "03A63D",
+      "use": "03A50F",
+      "meaning": "Fragment burst."
+    },
+    {
+      "at": "03A1DC",
+      "width": 3,
+      "target": "04D23A",
+      "use": "03A1DB",
+      "meaning": "Target entry."
+    },
+    {
+      "at": "03A640",
+      "width": 3,
+      "target": "018000",
+      "use": "03A63F",
+      "meaning": "Command."
+    },
+    {
+      "at": "03A518",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "03A517",
+      "meaning": "Final effect."
+    },
+    {
+      "at": "03A54A",
+      "width": 3,
+      "target": "02D58A",
+      "use": "03A549",
+      "meaning": "Camera gate."
+    },
+    {
+      "at": "03A550",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "03A54F",
+      "meaning": "Timed effects."
+    },
+    {
+      "at": "03A650",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A64F",
+      "meaning": "Variant $13."
+    },
+    {
+      "at": "03A656",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A655",
+      "meaning": "Variant $14."
+    },
+    {
+      "at": "03A65C",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A65B",
+      "meaning": "Variant $15."
+    },
+    {
+      "at": "03A662",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A661",
+      "meaning": "Variant $16."
+    },
+    {
+      "at": "03A668",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A667",
+      "meaning": "Variant $17."
+    },
+    {
+      "at": "03A66E",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A66D",
+      "meaning": "Variant $18."
+    },
+    {
+      "at": "03A674",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "03A673",
+      "meaning": "Variant $19."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise both release entries, rejection through $0A7D bit four, an unoccupied vehicle in each orientation, and zero through seven free records. Verify all seven attempts and the final constructor carry, the first signed base offsets, the separate random draw gates and the camera-independent terminal request.",
+    "ChimeraRideArmor.Combat.UpdateWarning dismounts and plays $29 but does not request seven type $2B fragments there. UpdateExplosion centers every intermediate burst at X−13 before randomness. That matches occupied release. Test an empty vehicle and both facings for the other native bases, and check the special target action with a pilot.",
+    "The camera-independent statement concerns the local final phase only. The earlier vehicle retention gate can still retire an offscreen record. The probe verifies CPU-side requests without inferring rendered or audible output."
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "id": "x3-shared-0386e9",
+  "game": "X3",
+  "title": "Stage Select shake effect requests and conditional draws",
+  "summary": "$03:86E9 (headerless file offset $0186E9). The 60-count transition phase calls the allocator on even visits before decrement. At most 30 effects and 60 random draws can originate here. Each successful allocation consumes exactly two draws. Failure suppresses both and the script setup but preserves the already issued CPU command. The X3 random helper $04:BE35 matches X2 $08:CB42 byte for byte over 26 bytes. X1 $84:9086 uses the same steps with $0BA6 in place of $09D6. Call scheduling remains specific to each scene.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "docs/parity/native-code/x3/x3-pool-f527-21.md",
+    "docs/parity/native-code/x3/x3-shared-02e572.md",
+    "XSharp/Engine/RNG.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00C3B6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Earlier phase initializes this transition. Menu D=$1E58, DBR=$06, M8/X8.",
+      "notes": {
+        "00C3B8": "Seed 60 after the preceding wait.",
+        "00C3BC": "Enter substate four."
+      }
+    },
+    {
+      "at": "00C3BF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shake on bit one.",
+      "notes": {
+        "00C3C1": "The byte test survives REP.",
+        "00C3CA": "Use word stores for the two scroll shadows."
+      }
+    },
+    {
+      "at": "00C3D2",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Even values issue one command and one attempt.",
+      "notes": {
+        "00C3D2": "Clear both shadows on the other half-cycle.",
+        "00C3DE": "Odd pre-decrement values skip both requests.",
+        "00C3E2": "CPU command $23 is already queued on entry to the allocator.",
+        "00C3EA": "Count down without checking success.",
+        "00C3F0": "Start a separate 120-visit phase after the last odd tick."
+      }
+    },
+    {
+      "at": "0386E9",
+      "m": 8,
+      "x": 8,
+      "count": 42,
+      "role": "Allocate one record or return immediately.",
+      "notes": {
+        "0386EB": "Use X16 for the pool scan, preserving the caller’s D.",
+        "0386F1": "Z clear means all 40 leading words were nonzero. Return M8/X8 with A low=1 and X=$18. No script or draws.",
+        "0386F5": "Set main phase two before incrementing activity.",
+        "0386FE": "The allocator found a zero leading word, so the new activity byte is one.",
+        "038703": "Effect ID $10.",
+        "038710": "Variant $0D.",
+        "038715": "Use assembly selector $17.",
+        "03871D": "Clear both integer high bytes. The old fractions at +$04 and +$07 survive.",
+        "038723": "First shared draw. The low five bits give X=$68..87 after addition.",
+        "03872F": "Second draw gives Y=$60..7F, independently masked.",
+        "03873F": "Install the full slot address as D before narrowing indexes.",
+        "038744": "Initialize script zero. The installer uses the child page.",
+        "038748": "Restore the original D. N/Z now describe D, C/V remain clear from the small unsigned Y sum through the saved script status.",
+        "03874B": "Returns byte widths and unchanged DBR. A, X, Y are scratch on success. No return carry test at the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu $1E58",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Sample bit one for shake and bit zero for allocation, then decrement.",
+      "refs": [
+        "00C3B8",
+        "00C3BF",
+        "00C3DA",
+        "00C3EA",
+        "00C3F0"
+      ]
+    },
+    {
+      "base": "Menu $1E58",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate four advances to six at expiry.",
+      "refs": [
+        "00C3BC",
+        "00C3F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "First vertical scroll shadow.",
+      "refs": [
+        "00C3CA",
+        "00C3D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "Second vertical scroll shadow.",
+      "refs": [
+        "00C3CD",
+        "00C3D5"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "New record starts 1, 2, 0, 0.",
+      "refs": [
+        "0386F5",
+        "0386F8",
+        "0386FB",
+        "0386FE"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from draw one.",
+      "refs": [
+        "03871D",
+        "03872C"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y from draw two.",
+      "refs": [
+        "038720",
+        "038738"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect and variant.",
+      "refs": [
+        "038703",
+        "038710"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Attributes $34 and category two.",
+      "refs": [
+        "03870B",
+        "03871A"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Script assembly selector.",
+      "refs": [
+        "038715",
+        "038744"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Each draw triples the previous word, takes the high byte modulo 256 and adds it to the previous low byte modulo 256. These two bytes form the next seed.",
+      "refs": [
+        "038723",
+        "03872F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00C3E3",
+      "width": 3,
+      "target": "01802B",
+      "use": "00C3E2",
+      "meaning": "Command."
+    },
+    {
+      "at": "00C3E7",
+      "width": 3,
+      "target": "0386E9",
+      "use": "00C3E6",
+      "meaning": "Effect attempt."
+    },
+    {
+      "at": "0386EE",
+      "width": 3,
+      "target": "02D859",
+      "use": "0386ED",
+      "meaning": "Forty-slot allocator."
+    },
+    {
+      "at": "038724",
+      "width": 3,
+      "target": "04BE35",
+      "use": "038723",
+      "meaning": "Draw X."
+    },
+    {
+      "at": "038730",
+      "width": 3,
+      "target": "04BE35",
+      "use": "03872F",
+      "meaning": "Draw Y."
+    },
+    {
+      "at": "038745",
+      "width": 3,
+      "target": "04B967",
+      "use": "038744",
+      "meaning": "Script zero."
+    }
+  ],
+  "gaps": [
+    "Regression. Begin with seed $1234. The first position is ($72,$6D) and the committed seed $A30D. Run all 60 visits with 30, two or zero available records and no releases. Check each pair of shadows, command count, seed steps and the terminal transition. Compare the three reviewed random helpers.",
+    "RNG.NextValue() advances the matching word. The two-argument NextValue(start,end) projects the current state without stepping, so two calls to that overload would miss both advances. Compare RNG.Advanced notifications against successful allocations, including exhaustion on the third request.",
+    "The fixture deliberately keeps claimed records live. Actual effect lifetimes and competition in the shared pool determine which requests succeed in a recording."
+  ]
+}

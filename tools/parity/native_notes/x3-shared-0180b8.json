@@ -1,0 +1,261 @@
+{
+  "id": "x3-shared-0180b8",
+  "game": "X3",
+  "title": "Symmetric main-screen mask runs during optional entry",
+  "summary": "$01:80B8 (headerless file offset $0080B8). The stage-entry controller prepares 96 channel-7 tables on the uninterrupted path. Build n, counted from one, emits $17 for 111−n lines, $16 for 2n lines and $17 for 111−n lines. That describes 222 lines on every build. The calculation starting at 224 only controls a split test. The last stored length comes from a fresh load of the first counter. D=$0D18, DBR=$06, binary M8/X8. This is X3 optional scene state, independent of the nine actor requests timed in the companion note.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-69.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-shared-01819a.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharpShared/Graphics/Snes/SnesWindowColorFrame.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80BFBA",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Earlier controller phase initializes both byte counters.",
+      "notes": {
+        "80BFBA": "Independent group wait.",
+        "80BFBE": "Seed both outer spans from a single byte.",
+        "80BFC2": "Middle starts empty."
+      }
+    },
+    {
+      "at": "80BFF1",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Install the descriptor and publish the first table before starting the countdown.",
+      "notes": {
+        "80BFF1": "Save the calling data bank.",
+        "80BFFD": "Move seven bytes from $06:9B6A to $00:08D1. The direct-mode source is $00:0902, distinct from the staging area.",
+        "80C002": "Restore DBR before the first long call.",
+        "80C003": "Build one. No decrement of the new timer yet.",
+        "80C009": "Set the next phase to count down from 96.",
+        "80C00D": "Even phase offset six."
+      }
+    },
+    {
+      "at": "80C011",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Repeat on nonterminal ticks only.",
+      "notes": {
+        "80C011": "The last build runs when this becomes one.",
+        "80C013": "Skip the builder on zero.",
+        "80C015": "95 further calls when uninterrupted."
+      }
+    },
+    {
+      "at": "80C01A",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Transition after the last build.",
+      "notes": {
+        "80C01C": "Restore the ordinary main-screen shadow.",
+        "80C01F": "Clear the color-window control shadow.",
+        "80C024": "Enable the six color-math sources in the shadow.",
+        "80C033": "Switch to D zero before channel cleanup.",
+        "80C037": "Remove the old descriptor through the existing reset service."
+      }
+    },
+    {
+      "at": "0180B8",
+      "m": 8,
+      "x": 8,
+      "count": 44,
+      "role": "Emit the active prefix at $0952. Each split is a single conditional call.",
+      "notes": {
+        "0180B8": "X walks bytes, independent of the old terminator.",
+        "0180BA": "Leading count wraps as a byte. No clamp or explicit handling of zero.",
+        "0180C0": "Always taken under this caller’s initial conditions.",
+        "0180C7": "A synthetic large first span emits an extra pair before the remainder.",
+        "0180CA": "Count for the first $17 run.",
+        "0180D4": "Two increments expand the center by two each visit.",
+        "0180DC": "Middle first needs a split on build 64.",
+        "0180E3": "Preserve the mask in scratch while the helper handles the prefix.",
+        "0180E6": "Middle count, possibly reduced by 127.",
+        "0180EB": "$16 clears BG1 relative to $17, keeping BG2, BG3 and OBJ.",
+        "0180F5": "Subtract the unsplit center count with a fresh SEC.",
+        "0180FA": "The tested remainder is 113−n on the uninterrupted path. This branch is always taken there.",
+        "018101": "Outside that range this can emit a prefix whose reduced length is discarded.",
+        "018104": "Reload the leading count unchanged. This is two less than the tested remainder on normal visits.",
+        "018110": "Zero terminator. Stale bytes beyond it are untouched.",
+        "018113": "A=$17 with B preserved. N/Z from the last INX, X=6 or 8 normally. C from the last compare or helper subtraction and V from the last SBC. Y and $0000 retain the last split mask if any. D, DBR and widths unchanged."
+      }
+    },
+    {
+      "at": "018114",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Emit a 127-line prefix and return the excess in A.",
+      "notes": {
+        "018114": "Preserve the input count.",
+        "018117": "Maximum positive seven-bit count.",
+        "01811D": "Mask supplied by the caller.",
+        "018124": "One subtraction only. An input of $FF returns $80."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Controller $0D18",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Outer count reused on both sides.",
+      "refs": [
+        "80BFC0",
+        "0180BA",
+        "0180F3",
+        "018104"
+      ]
+    },
+    {
+      "base": "Controller $0D18",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Center count before any split.",
+      "refs": [
+        "80BFC2",
+        "0180D4",
+        "0180D6",
+        "0180F6"
+      ]
+    },
+    {
+      "base": "Controller $0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Independent phase countdown.",
+      "refs": [
+        "80C009",
+        "80C011",
+        "80C029"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 7,
+      "meaning": "First channel descriptor. $7E:2156 processes this slot as channel 7.",
+      "refs": [
+        "80BFF7",
+        "80BFFD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Split mask. This is absolute scratch even while D is nonzero.",
+      "refs": [
+        "0180C4",
+        "0180E0",
+        "0180FE",
+        "01811A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 80,
+      "meaning": "Staging area. $7E:2314 can copy 80 bytes to $0902. Only 7 or 9 bytes including the terminator are rebuilt on the normal path.",
+      "refs": [
+        "0180CA",
+        "0180CF",
+        "0180E6",
+        "0180EB",
+        "018106",
+        "01810B",
+        "018110",
+        "018117",
+        "01811D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C004",
+      "width": 3,
+      "target": "0180B8",
+      "use": "80C003",
+      "meaning": "First build."
+    },
+    {
+      "at": "80C016",
+      "width": 3,
+      "target": "0180B8",
+      "use": "80C015",
+      "meaning": "Repeat."
+    },
+    {
+      "at": "80C02C",
+      "width": 3,
+      "target": "01819A",
+      "use": "80C02B",
+      "meaning": "Transition helper."
+    },
+    {
+      "at": "80C030",
+      "width": 3,
+      "target": "0181A6",
+      "use": "80C02F",
+      "meaning": "Second transition helper."
+    },
+    {
+      "at": "80C038",
+      "width": 2,
+      "bank": "80",
+      "target": "808824",
+      "use": "80C037",
+      "meaning": "Descriptor reset."
+    },
+    {
+      "at": "0180C8",
+      "width": 2,
+      "bank": "01",
+      "target": "018114",
+      "use": "0180C7",
+      "meaning": "First split."
+    },
+    {
+      "at": "0180E4",
+      "width": 2,
+      "bank": "01",
+      "target": "018114",
+      "use": "0180E3",
+      "meaning": "Middle split."
+    },
+    {
+      "at": "018102",
+      "width": 2,
+      "bank": "01",
+      "target": "018114",
+      "use": "018101",
+      "meaning": "Final split."
+    }
+  ],
+  "gaps": [
+    "Regression. Run all 96 builds and the terminal decrement. Check both sides at every visit and the split at 64. Execute the relocated descriptor scanner and staging copy to verify $4370..74, $4377, $420C and the actual $0902 table. Force both normally unreachable split sites with synthetic counters.",
+    "X3StageOpening documents the checked Catfish READY path. SnesWindowColorFrame exposes one MainScreen mask on the frame. Compare a capture of the optional entry with per-line BG1 visibility, including the last two scanlines and the early-input shortcut, before treating a frame-wide mask as equivalent.",
+    "The CPU probes record channel setup and copied lengths. They do not run the PPU or infer the scanline of the first visible change."
+  ],
+  "dataReads": [
+    {
+      "at": "069B6A",
+      "use": "80BFFD",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Nonzero descriptor tag, mode zero, B-bus port $2C, direct source $00:0902 and zero indirect bank."
+    }
+  ]
+}

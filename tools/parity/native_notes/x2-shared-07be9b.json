@@ -1,0 +1,128 @@
+{
+  "id": "x2-shared-07be9b",
+  "title": "Crystal Snail ground decision shared by recoil, opening and time release",
+  "game": "X2",
+  "summary": "Entry `$07:BE9B` at file offset `$03BE9B` in the unheadered image. The terminal recoil marker, ordinary opening continuation and slow-time release all jump to the same local helper. D is the body. The decision uses byte A and byte indexes. The routine reads +$2B bit two, chooses action zero when set and $0C otherwise, then clears the subphase. It returns with X equal to the new action and low A equal to the unmasked contact. DBR is unused by the decision and normally $06 for the preceding facing call.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/bosses/review/crystal-snail/Contact.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "XSharp.Bosses.X2/CrystalSnail.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py"
+  ],
+  "gaps": [
+    "CrystalSnailControl.LandOrFall maps Grounded to Idle and the other case to Fall. Preserve both the action change and phase reset. The ordinary opening caller updates facing even at horizontal equality before this selection.",
+    "Exercise all three paths with zero, unrelated side flags, floor alone and floor plus high bits. Keep a nonzero starting subphase. Check the action word, X, A and the equality-facing result at $07:BA22. The release probe begins after the separate effect allocation and does not establish its success."
+  ],
+  "blocks": [
+    {
+      "at": "07B7CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil exit.",
+      "notes": {
+        "07B7CF": "Nonterminal frames continue separately.",
+        "07B7D1": "On the end marker choose the next action."
+      }
+    },
+    {
+      "at": "07BA22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening continuation.",
+      "notes": {
+        "07BA22": "Refresh facing from the player and body X words.",
+        "07BA25": "Then choose the next action."
+      }
+    },
+    {
+      "at": "07BB45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Time release continuation.",
+      "notes": {
+        "07BB45": "Resolve ground after the effect request."
+      }
+    },
+    {
+      "at": "07BE9B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Store action and clear subphase.",
+      "notes": {
+        "07BE9B": "Default to idle.",
+        "07BEA1": "Floor bit set retains X=0.",
+        "07BEA3": "No floor selects fall.",
+        "07BEA7": "Reset the subphase on both exits."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Snail body at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor bit $04 selects idle.",
+      "refs": [
+        "07BE9D",
+        "07BE9F"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero or twelve.",
+      "refs": [
+        "07BEA5"
+      ]
+    },
+    {
+      "base": "Snail body at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Reset regardless of the selected action.",
+      "refs": [
+        "07BEA7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07B7D2",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE9B",
+      "use": "07B7D1",
+      "meaning": "On the end marker choose the next action."
+    },
+    {
+      "at": "07BA23",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07BA22",
+      "meaning": "Refresh facing from the player and body X words."
+    },
+    {
+      "at": "07BA26",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE9B",
+      "use": "07BA25",
+      "meaning": "Then choose the next action."
+    },
+    {
+      "at": "07BB46",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE9B",
+      "use": "07BB45",
+      "meaning": "Resolve ground after the effect request."
+    }
+  ]
+}

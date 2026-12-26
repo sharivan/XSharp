@@ -1,0 +1,289 @@
+{
+  "id": "x3-shared-01af4a",
+  "game": "X3",
+  "title": "Charged drill admission, first-free debris and command order",
+  "summary": "$01:AF4A (headerless file offset $00AF4A). The X3 charged Tornado Fang sustain entry adds two player actions to the cancellation test shared with weapon $11. A cancellation increments a byte once and bypasses aging. A successful test lets the age debit run even if the later pose check fails. Separately, the contact counter controls $01:C046 (file $00C046), which issues a command only after securing a free effect record. D points to the weapon throughout, DBR=$06, M8/X8, decimal clear. This extends the previous attachment and contact analysis without repeating its image and box tables.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-tornado-fang.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-0e.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-11.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-pool-f527-21.md",
+    "docs/parity/native-code/x3/x3-service-018ca4.md",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "XSharp/Engine/Players/X3TornadoFangControl.cs",
+    "XSharp/Engine/Entities/Weapons/X3TornadoFangWeapon.cs",
+    "XSharp/Engine/Entities/Effects/X3DrillDebris.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01BEB4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Existing sustain order, including the post-debit word test.",
+      "notes": {
+        "01BEB4": "Check the extended guard.",
+        "01BEB8": "Set carry discards this visit before age or debit.",
+        "01BEBE": "Incremented ages $40, $80, $C0 and zero request payment.",
+        "01BEC4": "Mode four reaches the existing debit path with this selection. No conditional branch on its return carry.",
+        "01BED2": "A mismatched word still calls for cleanup after any payment."
+      }
+    },
+    {
+      "at": "01BEEE",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Shared rejection.",
+      "notes": {
+        "01BEF0": "Write phase $0A. This does not itself free the actor."
+      }
+    },
+    {
+      "at": "01AF4A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Two extra action exclusions precede the shared short-call guard.",
+      "notes": {
+        "01AF4F": "$68 cancels without touching X.",
+        "01AF53": "$6A has the same early exit.",
+        "01AF55": "Reuse weapon $11’s short-call guard once. It tests ($1FB9,X & $3FFF) != 0 as two bytes, excludes $2C and $1E and requires $0A0F bit 6. X is the raw byte offset at $0A0B.",
+        "01AF58": "Return that carry. On success A is the held byte, N is its sign and Z is clear from BIT immediate. On failure N/Z describe the increment of +$3E. V, B, Y, D and DBR survive both paths."
+      }
+    },
+    {
+      "at": "01AF59",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Early exclusion has the same side effect as ordinary cancellation.",
+      "notes": {
+        "01AF59": "Increment even at $FF. N/Z record the wrapped result.",
+        "01AF5B": "Set carry independently of wrap. A remains the rejected action."
+      }
+    },
+    {
+      "at": "01BFE5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Existing positive contact path.",
+      "notes": {
+        "01BFE5": "Player contact byte and replacement image are updated regardless of capacity.",
+        "01BFEC": "Count admitted contacts, independent of age.",
+        "01BFF2": "Only on low-nibble zero.",
+        "01BFF4": "A failed attempt consumes the opportunity."
+      }
+    },
+    {
+      "at": "01C046",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Fill one effect record and issue the command in order.",
+      "notes": {
+        "01C046": "Save status. Neither A nor X is saved by the wrapper.",
+        "01C04B": "Existing allocator inspects a zero word at +$00 in 40 records from $1818 through $1CF8. Returns M8/X16.",
+        "01C04F": "Z clear means exhausted. X=$1D18, A low=1, no command.",
+        "01C053": "Claim the selected slot.",
+        "01C058": "Effect selector $10.",
+        "01C05D": "Subtype $0B.",
+        "01C062": "Reverse bit 6 while retaining the other caller bits.",
+        "01C064": "Force both priority bits.",
+        "01C069": "Initialize the two adjacent state bytes independently.",
+        "01C071": "Copy the caller’s +$18.",
+        "01C079": "The sign helper uses V from BIT of the caller word at +$10. Set bit 6 of +$11 changes +4 to −4.",
+        "01C080": "Store integer X only. The reused fraction at +$04 survives.",
+        "01C089": "Always four pixels up, also leaving +$07 untouched.",
+        "01C08F": "Send command $45 with zero argument. The shared writer saves word indices before narrowing and advances $09D3 by two modulo 32.",
+        "01C093": "Recover entry P. Under X8 this truncates X to the slot low byte or $18 on failure. Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "01C094",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return to the contact handler.",
+      "notes": {
+        "01C094": "No success carry. The caller returns immediately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Action checked before the ordinary sustain guard.",
+      "refs": [
+        "01AF4A",
+        "01AF4F",
+        "01AF53"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A09",
+      "size": 2,
+      "meaning": "Required pose word after payment.",
+      "refs": [
+        "01BECA",
+        "01BECD"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Cancellation count. No double increment when the early guard fires.",
+      "refs": [
+        "01AF59",
+        "01AF55"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Age before the pose test.",
+      "refs": [
+        "01BEBA",
+        "01BEBE"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Contacts modulo 256. Every sixteenth contact attempts debris.",
+      "refs": [
+        "01BFEC",
+        "01BFF0",
+        "01BFF4"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$00",
+      "size": 3,
+      "meaning": "Activity $88 and two clear state bytes.",
+      "refs": [
+        "01C053",
+        "01C069",
+        "01C06C"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Selector and subtype.",
+      "refs": [
+        "01C058",
+        "01C05D"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Reversed orientation with bits 4 and 5 forced.",
+      "refs": [
+        "01C060",
+        "01C066"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Inherited byte.",
+      "refs": [
+        "01C06F",
+        "01C071"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Wrapped oriented integer X.",
+      "refs": [
+        "01C07E",
+        "01C080"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Wrapped integer Y.",
+      "refs": [
+        "01C083",
+        "01C089"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BEB5",
+      "width": 3,
+      "target": "01AF4A",
+      "use": "01BEB4",
+      "meaning": "Long guard."
+    },
+    {
+      "at": "01BEC5",
+      "width": 3,
+      "target": "04A556",
+      "use": "01BEC4",
+      "meaning": "Periodic debit."
+    },
+    {
+      "at": "01AF56",
+      "width": 2,
+      "bank": "01",
+      "target": "01AF5D",
+      "use": "01AF55",
+      "meaning": "Shared guard."
+    },
+    {
+      "at": "01BFF5",
+      "width": 2,
+      "bank": "01",
+      "target": "01C046",
+      "use": "01BFF4",
+      "meaning": "Debris attempt."
+    },
+    {
+      "at": "01C04C",
+      "width": 3,
+      "target": "02D859",
+      "use": "01C04B",
+      "meaning": "Word-tested pool."
+    },
+    {
+      "at": "01C07A",
+      "width": 3,
+      "target": "018CA4",
+      "use": "01C079",
+      "meaning": "Oriented displacement."
+    },
+    {
+      "at": "01C090",
+      "width": 3,
+      "target": "01802B",
+      "use": "01C08F",
+      "meaning": "Command ring."
+    }
+  ],
+  "gaps": [
+    "Regression. Vary the action, held bit and low 14 energy bits. Wrap +$3E and confirm the early exclusions preserve X. With selection $10, age 63 and an invalid pose, $D000 becomes $CD00 while $C001 saturates to $C000. Exercise contact 15, contact 16 and wrap with stale fractions, a nonzero high occupancy byte, the last free slot and a full pool.",
+    "X3ChargedTornadoFangControl.Step matches the low-six and low-four timing tests and records debit before missing-pose retirement. X3TornadoFangWeapon emits the same offset and issues $45 after spawn. X3DrillDebris reapplies native fractions. Verify the broader HoldsFiringPose exclusions, the independent entity ceiling, and a frame with both requests. The host calls EmitDebris before DebitTornadoFang whereas the sustained CPU path pays before testing contact.",
+    "The contact probe supplies an admitted map result. Terrain and receiver classification, player-action names and actual simultaneous requests still require a synchronized gameplay trace."
+  ]
+}

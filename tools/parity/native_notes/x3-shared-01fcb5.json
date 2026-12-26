@@ -1,0 +1,298 @@
+{
+  "id": "x3-shared-01fcb5",
+  "game": "X3",
+  "title": "Trapper scanner script cache, turns and alarm heading",
+  "summary": "$01:FCB5 (headerless file offset $00FCB5). Effect $2D role zero compares a raw parent action with its cached byte before any script or direction change. The angle is sampled only on entry into alarm action $10. Supported rows 0, 1 and 2 select the same center scripts as initialization. Actions $08 and $0E each reverse orientation once. Action $12 sets category $0C and clears orientation without installing a new script. This expands the X3 Trapper linkage review. D points to the effect, DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-02e572.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Trapper.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/TrapperLight.cs",
+    "XSharp.Tests/X3TrapperReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01FB83",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Persistent scanner initialization.",
+      "notes": {
+        "01FB85": "Initial category four.",
+        "01FB89": "Ignore vertical inversion in the row selector.",
+        "01FB91": "All other rows choose script 15."
+      }
+    },
+    {
+      "at": "01FB95",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Row one.",
+      "notes": {
+        "01FB95": "Center script 14."
+      }
+    },
+    {
+      "at": "01FB99",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Row zero and common tail.",
+      "notes": {
+        "01FB99": "Center script 13.",
+        "01FB9F": "Cache action zero. A parent still at zero does not restart the center script.",
+        "01FBA1": "Select scanner updates."
+      }
+    },
+    {
+      "at": "01FC58",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Existing linkage and refresh order.",
+      "notes": {
+        "01FC5A": "Near address copied by $05:BFEA when allocating this effect.",
+        "01FC5F": "A dead parent or a parent in main phase four bypasses the script helper.",
+        "01FC6A": "Run the helper before the frame parity test.",
+        "01FC72": "Only odd clock values request camera submission, even for action $12.",
+        "01FC7C": "Read the parent action again.",
+        "01FC83": "Only action $0E skips the tick here, including on its first visit."
+      }
+    },
+    {
+      "at": "01FCB5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Cache then classify changes.",
+      "notes": {
+        "01FCB7": "Reload the parent link at word width.",
+        "01FCC0": "Identical actions return with A=action, C and Z set, N clear. No heading read.",
+        "01FCC2": "Update the cache before any category or script decision.",
+        "01FCC6": "Test N from byte subtraction, independent of V. This accepts $00..0E and also $8F..FF.",
+        "01FCCA": "Among remaining bytes only $0F and $10 select the alarm table. The regular dispatcher uses even offsets.",
+        "01FCCE": "Closed action $12 lands here. No new script.",
+        "01FCD2": "Clear bit 6 of each flag byte independently.",
+        "01FCD6": "A=$40, C set, N clear. Z reflects the original +$10 bit test. Y unchanged. X is the low link byte."
+      }
+    },
+    {
+      "at": "01FCD7",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Use the angle at the moment of transition.",
+      "notes": {
+        "01FCDE": "Store eight times the row in absolute scratch, computed modulo 256.",
+        "01FCE5": "Parent angle. Normal range 14 through 18.",
+        "01FCEB": "Subtract 14 before adding the row displacement.",
+        "01FCF2": "DBR=$06. Distance from center 0, 1 or 2 selects scripts 13+row, 16+row or 5+3×row."
+      }
+    },
+    {
+      "at": "01FCF7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Detect the two turn boundaries.",
+      "notes": {
+        "01FCF9": "Action eight enters the opposite sweep.",
+        "01FCFD": "Action fourteen returns to center and freezes the tick."
+      }
+    },
+    {
+      "at": "01FD01",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Mirror once and compute ordinary row offset.",
+      "notes": {
+        "01FD01": "Keep the action byte during the turn.",
+        "01FD06": "Toggle the live flags.",
+        "01FD08": "Replace the entire saved flags byte with the modified live one.",
+        "01FD0B": "Divide even action by two. Other actions enter here without toggling.",
+        "01FD11": "Row zero uses no base displacement.",
+        "01FD19": "All rows above one use the third ordinary group."
+      }
+    },
+    {
+      "at": "01FD1E",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Row one and common return.",
+      "notes": {
+        "01FD20": "Add eight for row one.",
+        "01FD23": "Rows contain center, three forward scripts, the same three again and center.",
+        "01FD26": "Install via the shared selector, also reached directly from the alarm table.",
+        "01FD2C": "Active category four after every restart. A low=4, N/Z clear. C/V are path dependent, X/Y scratch. D, DBR and M8/X8 survive.",
+        "01FD2E": "A cache hit enters directly at RTS."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Effect D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Parent near pointer. This path checks liveness and main phase, without checking type or generation.",
+      "refs": [
+        "01FC5A",
+        "01FCB7",
+        "01FCE3"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Raw action before refresh and before the script tick.",
+      "refs": [
+        "01FCB9",
+        "01FC7C"
+      ]
+    },
+    {
+      "base": "Parent",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Alarm heading read only after a qualifying change.",
+      "refs": [
+        "01FCE5"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Cached action. Independent of the current angle.",
+      "refs": [
+        "01FB9F",
+        "01FCBE",
+        "01FCC2"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Row with ignored inversion flag for these lookups.",
+      "refs": [
+        "01FB87",
+        "01FCD7",
+        "01FD0D"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Saved and live orientation. A turn synchronizes both. Closing clears bit 6 separately.",
+      "refs": [
+        "01FCD2",
+        "01FCD4",
+        "01FD06",
+        "01FD08"
+      ]
+    },
+    {
+      "base": "Effect D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Category four on script installation or $0C on closing.",
+      "refs": [
+        "01FB85",
+        "01FCCE",
+        "01FD2C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Row displacement for the alarm lookup.",
+      "refs": [
+        "01FCDE",
+        "01FCEE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01FB9C",
+      "width": 3,
+      "target": "04B967",
+      "use": "01FB9B",
+      "meaning": "Initial selector."
+    },
+    {
+      "at": "01FC6B",
+      "width": 2,
+      "bank": "01",
+      "target": "01FCB5",
+      "use": "01FC6A",
+      "meaning": "Refresh on change."
+    },
+    {
+      "at": "01FC75",
+      "width": 3,
+      "target": "02D636",
+      "use": "01FC74",
+      "meaning": "Conditional camera submission."
+    },
+    {
+      "at": "01FC86",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01FC85",
+      "meaning": "Ordinary script tick."
+    },
+    {
+      "at": "01FD27",
+      "width": 3,
+      "target": "04B967",
+      "use": "01FD26",
+      "meaning": "Changed selector."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute the real parent initialization, child allocation, script installer and all ten supported actions for each row. Vary the heading on five separate alarm entries, then on cache hits. Check the freeze at $0E, turns, closed category, odd clock submission and both parent rejection paths.",
+    "TrapperLight.UpdateScanner matches the selector formulas and change-only turns for supported rows. Its typed owner reference also checks removal. Compare immediate slot reuse against the native raw link. TrapperLight hides action $12 explicitly, while the CPU still calls the submission helper on odd ticks. Determine whether later category handling suppresses the draw.",
+    "The probes compare script choices and scheduling. Inversion and unsupported action inputs used to test masking are synthetic. No visual result is inferred."
+  ],
+  "dataReads": [
+    {
+      "at": "06DB13",
+      "use": "01FD23",
+      "count": 24,
+      "stride": 1,
+      "meaning": "Three rows of eight ordinary action selectors."
+    },
+    {
+      "at": "06DBA7",
+      "use": "01FCF2",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 0, only angles 14 through 18.",
+      "firstIndex": 0
+    },
+    {
+      "at": "06DBA7",
+      "use": "01FCF2",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 1, only angles 14 through 18.",
+      "firstIndex": 8
+    },
+    {
+      "at": "06DBA7",
+      "use": "01FCF2",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 2, only angles 14 through 18.",
+      "firstIndex": 16
+    }
+  ]
+}

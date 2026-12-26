@@ -13,7 +13,8 @@ When checking a rendering or editor mismatch, trace the [load set and scatter co
 to their [worker input and output sizes](../native-resource-streams/README.md).
 For inline and direct screen updates, check the
 [screen transfer directories](../native-screen-transfers/README.md).
-For a frame address, see [sprite assembly selectors](../native-sprite-assemblies/README.md)
+For a frame address, see [timed actor scripts](../native-animation-graph/README.md),
+[sprite assembly selectors](../native-sprite-assemblies/README.md)
 and the [pose transfer queues](../native-pose-programs/README.md).
 For the four Sea Canthller exit attempts see the [item selector](../native-code/x2/x2-shared-07dc0b.md)
 and the [corrected interpretation of the capture](../../enemies/native/review/X2-SeaCanthller.md).

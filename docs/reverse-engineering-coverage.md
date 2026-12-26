@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,372,215 | 87.243% | +1,177,274 | 1,377,831 | 87.600% | +1,176,616 |
-| X2 | 1,572,864 | 1,378,886 | 87.667% | +1,150,380 | 1,393,936 | 88.624% | +1,149,107 |
-| X3 | 2,097,152 | 1,822,575 | 86.907% | +1,590,369 | 1,825,622 | 87.052% | +1,590,222 |
-| Total | 5,242,880 | 4,573,676 | 87.236% | +3,918,023 | 4,597,389 | 87.688% | +3,915,945 |
+| X1 | 1,572,864 | 1,387,318 | 88.203% | +1,192,377 | 1,392,934 | 88.560% | +1,191,719 |
+| X2 | 1,572,864 | 1,399,699 | 88.990% | +1,171,193 | 1,414,203 | 89.913% | +1,169,374 |
+| X3 | 2,097,152 | 1,848,383 | 88.138% | +1,616,177 | 1,851,430 | 88.283% | +1,616,030 |
+| Total | 5,242,880 | 4,635,400 | 88.413% | +3,979,747 | 4,658,567 | 88.855% | +3,977,123 |
 
 ### Staging streams within the documented bytes
 
@@ -49,6 +49,15 @@ The [pose table inventory](parity/native-pose-programs/README.md) follows bounde
 | X3 | 42 | 27 | 1,314 | 8,286 | 297,568 |
 | Total | 125 | 74 | 2,795 | 16,401 | 521,920 |
 
+The [timed animation graphs](parity/native-animation-graph/README.md) distinguish aliased selectors from distinct rows. Ticks sum a full countdown per unique row, including the 256 visits required by a zero duration. Open edges stop before an overlapping field or an address outside the ROM window. Which selectors run during a particular scene remains a separate question.
+
+| Game | Groups | Group and selector pairs | Starts | Rows | Ticks | Open edges |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 176 | 1,631 | 1,194 | 4,518 | 42,445 | 1 |
+| X2 | 182 | 2,432 | 1,597 | 5,038 | 46,052 | 1 |
+| X3 | 215 | 2,892 | 1,690 | 5,774 | 149,073 | 1 |
+| Total | 573 | 6,955 | 4,481 | 15,330 | 237,570 | 3 |
+
 ### Semantic review
 
 Reviews connect decoded control flow to the fields and pointers it consumes. A field can have several descriptions. The two counts for direct targets use the runtime destination of a JSR, JSL, JMP or JML found in reviewed code. A listing at an entry can still have open questions. Additional reviews may expose new targets. There is no established denominator for semantic coverage across a whole game.
@@ -56,9 +65,9 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 375 | 75,403 | 170,227 | 9,361 | 9,559 | 1,740 | 15 |
-| X2 | 406 | 85,606 | 194,351 | 10,797 | 9,688 | 1,619 | 54 |
-| X3 | 380 | 88,398 | 198,673 | 11,382 | 9,427 | 1,979 | 90 |
-| Total | 1,161 | 249,407 | 563,251 | 31,540 | 28,674 | 5,338 | 159 |
+| X2 | 415 | 86,132 | 195,522 | 10,827 | 9,753 | 1,634 | 47 |
+| X3 | 394 | 89,590 | 201,268 | 11,507 | 9,548 | 2,019 | 70 |
+| Total | 1,184 | 251,125 | 567,017 | 31,695 | 28,860 | 5,393 | 132 |
 
 ### Isolated behavior and whole-scene parity
 

@@ -1,0 +1,378 @@
+{
+  "id": "x3-shared-01dabd",
+  "game": "X3",
+  "title": "Three pickup descriptor selectors and refresh timing",
+  "summary": "$01:DABD (headerless file offset $00DABD). The extra-life selector, the Sub Tank selector at $01:DCB2 (file $00DCB2) and the Heart Tank selector at $01:EA43 (file $00EA43) each occupy 21 bytes. Only their ordinary descriptor immediates differ. Any nonzero +$28 selects $06:D4DF. For life and Sub Tank this refresh follows even the retirement handler. For an active Heart Tank it precedes the movement or acquisition dispatch. D is an item slot, normally $1518 through $17E8 at stride $30. DBR=$06 supplies the eventual table bank. Entry and exit are M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-17.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-01.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/LifeUp.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "XSharp/Engine/Entities/Items/HeartTank.cs"
+  ],
+  "blocks": [
+    {
+      "at": "01D933",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Extra life outer dispatcher.",
+      "notes": {
+        "01D933": "Even primary offset.",
+        "01D935": "Call through the program-bank handler table.",
+        "01D938": "Update the pointer on return without rechecking activity."
+      }
+    },
+    {
+      "at": "01DABD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Extra life attached branch.",
+      "notes": {
+        "01DABD": "Widen X/Y. A stays one byte wide.",
+        "01DABF": "Read only the flag byte. $80 has the same effect as one.",
+        "01DAC3": "Shared data-bank offset.",
+        "01DAC6": "Write both pointer bytes directly to the item."
+      }
+    },
+    {
+      "at": "01DACA",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Extra life ordinary branch and shared return.",
+      "notes": {
+        "01DACA": "Ordinary box with center (+1, −2), half extents (6, 9).",
+        "01DACF": "Narrow indexes. N remains set from the 16-bit pointer, including when its low byte is positive.",
+        "01DAD1": "X is the low pointer byte. A retains +$28, B and Y survive. Z clear, C/V unchanged, D and DBR preserved."
+      }
+    },
+    {
+      "at": "01DAD2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Sub Tank outer dispatcher.",
+      "notes": {
+        "01DAD2": "Even primary offset.",
+        "01DAD4": "Call through the program-bank handler table.",
+        "01DAD7": "Update the pointer on return without rechecking activity."
+      }
+    },
+    {
+      "at": "01DCB2",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Sub Tank attached branch.",
+      "notes": {
+        "01DCB2": "Widen X/Y. A stays one byte wide.",
+        "01DCB4": "Read only the flag byte. $80 has the same effect as one.",
+        "01DCB8": "Shared data-bank offset.",
+        "01DCBB": "Write both pointer bytes directly to the item."
+      }
+    },
+    {
+      "at": "01DCBF",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Sub Tank ordinary branch and shared return.",
+      "notes": {
+        "01DCBF": "Ordinary box with center (0, 0), half extents (6, 8).",
+        "01DCC4": "Narrow indexes. N remains set from the 16-bit pointer, including when its low byte is positive.",
+        "01DCC6": "X is the low pointer byte. A retains +$28, B and Y survive. Z clear, C/V unchanged, D and DBR preserved."
+      }
+    },
+    {
+      "at": "01E897",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active Heart Tank.",
+      "notes": {
+        "01E897": "Refresh before selecting the handler.",
+        "01E89A": "Use the secondary offset. A later change to +$28 is not seen by this refresh.",
+        "01E89C": "Jump through four phase words."
+      }
+    },
+    {
+      "at": "01EA43",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Heart Tank attached branch.",
+      "notes": {
+        "01EA43": "Widen X/Y. A stays one byte wide.",
+        "01EA45": "Read only the flag byte. $80 has the same effect as one.",
+        "01EA49": "Shared data-bank offset.",
+        "01EA4C": "Write both pointer bytes directly to the item."
+      }
+    },
+    {
+      "at": "01EA50",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Heart Tank ordinary branch and shared return.",
+      "notes": {
+        "01EA50": "Ordinary box with center (0, 0), half extents (6, 8).",
+        "01EA55": "Narrow indexes. N remains set from the 16-bit pointer, including when its low byte is positive.",
+        "01EA57": "X is the low pointer byte. A retains +$28, B and Y survive. Z clear, C/V unchanged, D and DBR preserved."
+      }
+    },
+    {
+      "at": "01D942",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Extra life on initialization.",
+      "notes": {
+        "01D94A": "Clear the attachment flag before returning to the outer refresh."
+      }
+    },
+    {
+      "at": "01DAED",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Sub Tank on successful initialization.",
+      "notes": {
+        "01DAF5": "Clear the flag before the outer refresh."
+      }
+    },
+    {
+      "at": "01E875",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Heart Tank initialization bypasses the active selector.",
+      "notes": {
+        "01E877": "Explicit ordinary pointer in word A.",
+        "01E87A": "Store the same word used later when detached."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer primary byte for extra lives and Sub Tanks.",
+      "refs": [
+        "01D933",
+        "01DAD2"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active secondary byte for Heart Tanks.",
+      "refs": [
+        "01E89A",
+        "01E89C"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment flag. Initialization can clear it before the first refresh.",
+      "refs": [
+        "01D94A",
+        "01DAF5",
+        "01DABF",
+        "01DCB4",
+        "01EA45"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Little-endian bounds offset in bank $06. The two tank offsets identify distinct records with equal first four bytes.",
+      "refs": [
+        "01DAC6",
+        "01DACD",
+        "01DCBB",
+        "01DCC2",
+        "01EA4C",
+        "01EA53",
+        "01E87A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01D93C",
+      "width": 2,
+      "bank": "01",
+      "target": "01D942",
+      "use": "01D935",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "01D93E",
+      "width": 2,
+      "bank": "01",
+      "target": "01D96A",
+      "use": "01D935",
+      "meaning": "Active."
+    },
+    {
+      "at": "01D940",
+      "width": 2,
+      "bank": "01",
+      "target": "01DA9C",
+      "use": "01D935",
+      "meaning": "Retirement."
+    },
+    {
+      "at": "01D939",
+      "width": 2,
+      "bank": "01",
+      "target": "01DABD",
+      "use": "01D938",
+      "meaning": "Extra life descriptor selector."
+    },
+    {
+      "at": "01DAC4",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4DF",
+      "use": "01DAC3",
+      "meaning": "Shared attached box, center (0, 0), half extents (16, 6)."
+    },
+    {
+      "at": "01DACB",
+      "width": 2,
+      "bank": "06",
+      "target": "06D501",
+      "use": "01DACA",
+      "meaning": "Extra life ordinary descriptor."
+    },
+    {
+      "at": "01DADB",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAE1",
+      "use": "01DAD4",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "01DADD",
+      "width": 2,
+      "bank": "01",
+      "target": "01DB23",
+      "use": "01DAD4",
+      "meaning": "Active."
+    },
+    {
+      "at": "01DADF",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCAA",
+      "use": "01DAD4",
+      "meaning": "Retirement."
+    },
+    {
+      "at": "01DAD8",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCB2",
+      "use": "01DAD7",
+      "meaning": "Sub Tank descriptor selector."
+    },
+    {
+      "at": "01DCB9",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4DF",
+      "use": "01DCB8",
+      "meaning": "Shared attached box, center (0, 0), half extents (16, 6)."
+    },
+    {
+      "at": "01DCC0",
+      "width": 2,
+      "bank": "06",
+      "target": "06D50B",
+      "use": "01DCBF",
+      "meaning": "Sub Tank ordinary descriptor."
+    },
+    {
+      "at": "01E89F",
+      "width": 2,
+      "bank": "01",
+      "target": "01E8A7",
+      "use": "01E89C",
+      "meaning": "First phase."
+    },
+    {
+      "at": "01E8A1",
+      "width": 2,
+      "bank": "01",
+      "target": "01E8EE",
+      "use": "01E89C",
+      "meaning": "Second phase."
+    },
+    {
+      "at": "01E8A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01E92D",
+      "use": "01E89C",
+      "meaning": "Third phase."
+    },
+    {
+      "at": "01E8A5",
+      "width": 2,
+      "bank": "01",
+      "target": "01E95B",
+      "use": "01E89C",
+      "meaning": "Acquisition."
+    },
+    {
+      "at": "01E898",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA43",
+      "use": "01E897",
+      "meaning": "Heart Tank descriptor selector."
+    },
+    {
+      "at": "01EA4A",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4DF",
+      "use": "01EA49",
+      "meaning": "Shared attached box, center (0, 0), half extents (16, 6)."
+    },
+    {
+      "at": "01EA51",
+      "width": 2,
+      "bank": "06",
+      "target": "06D831",
+      "use": "01EA50",
+      "meaning": "Heart Tank ordinary descriptor."
+    },
+    {
+      "at": "01E878",
+      "width": 2,
+      "bank": "06",
+      "target": "06D831",
+      "use": "01E877",
+      "meaning": "Initial Heart Tank box."
+    }
+  ],
+  "gaps": [
+    "Regression. Read the four signed centers and positive extents from the original table addresses, switch through zero, one and $80, and verify P and adjacent bytes. Run both outer initialization and retirement dispatches. Stop the Heart Tank at each of its four phase entries and check the installed pointer.",
+    "Item.GetHitbox supplies the same wide carrier box. LifeUp and SubTankItem inherit the ordinary path. HeartTank explicitly supplies the centered (6, 8) extents only under X1 NativeTiming. Compare the X3 fallback animation bounds, especially the asymmetric extra-life center and the frame on which a retrieval carrier detaches.",
+    "These selectors assign near addresses. The center and half-extent interpretation follows the other pickup descriptors. The probes do not establish contact edge inclusivity or a particular attachment source."
+  ]
+}

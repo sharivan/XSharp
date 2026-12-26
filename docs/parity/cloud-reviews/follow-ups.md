@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 560 additional test methods exercise the 382 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 627 additional test methods exercise the 429 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -515,5 +515,67 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`00:872F`](../native-code/x3/x3-service-00872f.md) | `00:872F` | `00072F` | 8/8 | 1 | — | X3 VRAM request queue and bank boundary handling |
 | X2 | [`00:8669`](../native-code/x2/x2-service-7e219d.md) | `00:8669` | `000669` | 8/8 | 1 | — | NMI fixed fills and three VRAM transfer queues |
 | X3 | [`00:8691`](../native-code/x3/x3-shared-03807d.md) | `00:8691` | `000691` | 8/8 | 1 | — | Stage Select transfer requests from weapon ownership flags |
+
+## X2 opening and boss phase services
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:8000`](../native-code/x2/x2-shared-078000.md) | `07:8000` | `038000` | 8/8 | 3 | — | Opening transform preparation, interrupt handoff and actor release |
+| X2 | [`07:8340`](../native-code/x2/x2-shared-078340.md) | `07:8340` | `038340` | 8/8 | 2 | — | Opening CPU consumer for synthetic Cx4 result records |
+| X2 | [`07:BD72`](../native-code/x2/x2-shared-07bd72.md) | `07:BD72` | `03BD72` | 8/8 | 4 | — | Crystal Snail flash reload, frame mask and expiry |
+| X2 | [`07:BD97`](../native-code/x2/x2-shared-07bd97.md) | `07:BD97` | `03BD97` | 8/8 | 4 | — | Crystal Snail five-step armor push before the flash update |
+| X2 | [`07:BE83`](../native-code/x2/x2-shared-07be83.md) | `07:BE83` | `03BE83` | 8/8 | 1 | — | Crystal Snail restores the exposed body before the optional second animation |
+| X2 | [`07:BE9B`](../native-code/x2/x2-shared-07be9b.md) | `07:BE9B` | `03BE9B` | 8/8 | 1 | — | Crystal Snail ground decision shared by recoil, opening and time release |
+| X2 | [`07:C021`](../native-code/x2/x2-shared-07c021.md) | `07:C021` | `03C021` | 8/8 | 2 | — | Crystal Snail trail request cadence and 32 velocity pairs |
+| X2 | [`07:CE77`](../native-code/x2/x2-shared-07ce77.md) | `07:CE77` | `03CE77` | 8/8 | 2 | — | Bubble Crab 112-line horizontal wave and final discarded read |
+| X2 | [`07:CF2C`](../native-code/x2/x2-shared-07cf2c.md) | `07:CF2C` | `03CF2C` | 16/16 | 2 | — | Bubble Crab channel-four indirect runs and zero padding |
+| X2 | [`07:823D`](../native-code/x2/x2-shared-078000.md) | `07:823D` | `03823D` | 8/8 | 2 | — | Opening transform preparation, interrupt handoff and actor release |
+| X2 | [`07:827C`](../native-code/x2/x2-shared-078000.md) | `07:827C` | `03827C` | 8/8 | 2 | — | Opening transform preparation, interrupt handoff and actor release |
+| X2 | [`07:8309`](../native-code/x2/x2-shared-078000.md) | `07:8309` | `038309` | 8/8 | 2 | — | Opening transform preparation, interrupt handoff and actor release |
+| X2 | [`07:840E`](../native-code/x2/x2-shared-078340.md) | `07:840E` | `03840E` | 8/8 | 1 | — | Opening CPU consumer for synthetic Cx4 result records |
+| X2 | [`07:CFBD`](../native-code/x2/x2-shared-07cf2c.md) | `07:CFBD` | `03CFBD` | 16/16 | 3 | — | Bubble Crab channel-four indirect runs and zero padding |
+
+## Level services, actor state machines and Ride Armor heat
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:80B8`](../native-code/x3/x3-shared-0180b8.md) | `01:80B8` | `0080B8` | 8/8 | 2 | — | Symmetric main-screen mask runs during optional entry |
+| X3 | [`01:AF4A`](../native-code/x3/x3-shared-01af4a.md) | `01:AF4A` | `00AF4A` | 8/8 | 2 | — | Charged drill admission, first-free debris and command order |
+| X3 | [`01:C046`](../native-code/x3/x3-shared-01af4a.md) | `01:C046` | `00C046` | 8/8 | 1 | — | Charged drill admission, first-free debris and command order |
+| X3 | [`01:DABD`](../native-code/x3/x3-shared-01dabd.md) | `01:DABD` | `00DABD` | 8/8 | 2 | — | Three pickup descriptor selectors and refresh timing |
+| X3 | [`01:DCB2`](../native-code/x3/x3-shared-01dabd.md) | `01:DCB2` | `00DCB2` | 8/8 | 2 | — | Three pickup descriptor selectors and refresh timing |
+| X3 | [`01:EA43`](../native-code/x3/x3-shared-01dabd.md) | `01:EA43` | `00EA43` | 8/8 | 2 | — | Three pickup descriptor selectors and refresh timing |
+| X3 | [`01:FCB5`](../native-code/x3/x3-shared-01fcb5.md) | `01:FCB5` | `00FCB5` | 8/8 | 3 | — | Trapper scanner script cache, turns and alarm heading |
+| X3 | [`02:C584`](../native-code/x3/x3-shared-02c584.md) | `02:C584` | `014584` | 16/16 | 2 | — | Horizontal patch boundary, tail-first queue and row packing |
+| X3 | [`02:C6CB`](../native-code/x3/x3-shared-02c584.md) | `02:C6CB` | `0146CB` | 16/16 | 1 | — | Horizontal patch boundary, tail-first queue and row packing |
+| X3 | [`02:EDBC`](../native-code/x3/x3-shared-02edbc.md) | `02:EDBC` | `016DBC` | 8/8 | 1 | — | Maoh impact reads ten map cells and commits eleven |
+| X3 | [`02:F02D`](../native-code/x3/x3-shared-02f02d.md) | `02:F02D` | `01702D` | 8/8 | 2 | — | Maoh impact allocates a prefix of four effects |
+| X3 | [`03:84B1`](../native-code/x3/x3-shared-0384b1.md) | `03:84B1` | `0184B1` | 8/8 | 3 | — | Stage Select helmet panel, cursor lag and three ownership tests |
+| X3 | [`03:86E9`](../native-code/x3/x3-shared-0386e9.md) | `03:86E9` | `0186E9` | 8/8 | 1 | — | Stage Select shake effect requests and conditional draws |
+| X3 | [`03:9B4B`](../native-code/x3/x3-shared-039b4b.md) | `03:9B4B` | `019B4B` | 8/8 | 2 | — | Ride Armor launcher interlock samples the previous script flag |
+| X3 | [`03:A39E`](../native-code/x3/x3-shared-03a39e.md) | `03:A39E` | `01A39E` | 8/8 | 3 | — | Ride Armor pilot copy, blink and final boundary checks |
+| X3 | [`03:A3B2`](../native-code/x3/x3-shared-03a3b2.md) | `03:A3B2` | `01A3B2` | 8/8 | 4 | — | Ride Armor double tap, Dash button and drill arbitration |
+| X3 | [`03:A419`](../native-code/x3/x3-shared-03a3b2.md) | `03:A419` | `01A419` | 8/8 | 4 | — | Ride Armor double tap, Dash button and drill arbitration |
+| X3 | [`03:A44E`](../native-code/x3/x3-shared-03a39e.md) | `03:A44E` | `01A44E` | 8/8 | 3 | — | Ride Armor pilot copy, blink and final boundary checks |
+| X3 | [`03:A4A3`](../native-code/x3/x3-shared-03a39e.md) | `03:A4A3` | `01A4A3` | 8/8 | 3 | — | Ride Armor pilot copy, blink and final boundary checks |
+| X3 | [`03:A4B7`](../native-code/x3/x3-shared-03a4b7.md) | `03:A4B7` | `01A4B7` | 8/8 | 3 | — | Ride Armor warning reloads the old interval and reaches destruction on visit 494 |
+| X3 | [`03:A4D0`](../native-code/x3/x3-shared-03a4d0.md) | `03:A4D0` | `01A4D0` | 8/8 | 5 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`03:A389`](../native-code/x3/x3-shared-03a3b2.md) | `03:A389` | `01A389` | 8/8 | 1 | — | Ride Armor double tap, Dash button and drill arbitration |
+| X3 | [`03:A401`](../native-code/x3/x3-shared-03a3b2.md) | `03:A401` | `01A401` | 8/8 | 4 | — | Ride Armor double tap, Dash button and drill arbitration |
+| X3 | [`03:A60D`](../native-code/x3/x3-shared-03a3b2.md) | `03:A60D` | `01A60D` | 8/8 | 2 | — | Ride Armor double tap, Dash button and drill arbitration |
+| X3 | [`03:A1CA`](../native-code/x3/x3-shared-03a4d0.md) | `03:A1CA` | `01A1CA` | 8/8 | 2 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`03:A63D`](../native-code/x3/x3-shared-03a4d0.md) | `03:A63D` | `01A63D` | 8/8 | 4 | — | Ride Armor destruction phases, release routes and effect attempts |
+| X3 | [`04:D23A`](../native-code/x3/x3-shared-03a4d0.md) | `04:D23A` | `02523A` | 16/8 | 2 | — | Ride Armor destruction phases, release routes and effect attempts |
+
+## Script selectors and countdowns
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:8F07`](../native-code/x1/x1-pool-f6a5-04.md) | `84:8F07` | `020F07` | 8/8 | 1 | — | Hadouken command, projectile and collision responses |
+| X1 | [`84:8EEA`](../native-code/x1/x1-pool-f6a5-04.md) | `84:8EEA` | `020EEA` | 8/8 | 2 | — | Hadouken command, projectile and collision responses |
+| X2 | [`08:C690`](../native-code/x2/x2-service-08c690.md) | `08:C690` | `044690` | 8/8 | 1 | — | Animation selection, countdown and relative loops |
+| X2 | [`08:C673`](../native-code/x2/x2-service-08c690.md) | `08:C673` | `044673` | 8/8 | 3 | — | Animation selection, countdown and relative loops |
+| X3 | [`04:B967`](../native-code/x3/x3-service-04b497.md) | `04:B967` | `023967` | 8/8 | 1 | — | Dash effect $0B allocation, scheduling and retirement |
+| X3 | [`04:B94A`](../native-code/x3/x3-service-04b497.md) | `04:B94A` | `02394A` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.
