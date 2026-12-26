@@ -142,5 +142,40 @@
       "X3 00:BD90": "x3-stage-variant",
       "X3 00:BE3B": "x3-stage-variant"
     }
+  },
+  {
+    "title": "X1 task transitions, pause transfers and HUD",
+    "tests": "test_x1_bank80_services",
+    "targets": {
+      "X1 80:89E1": "x1-shared-8089e1",
+      "X1 80:8AEA": "x1-shared-808aea",
+      "X1 80:C262": "x1-shared-80c262",
+      "X1 80:C590": "x1-shared-80c590",
+      "X1 80:C617": "x1-shared-80c590",
+      "X1 80:C9AE": "x1-shared-80c9ae",
+      "X1 80:CC56": "x1-shared-80cc56",
+      "X1 80:D902": "x1-shared-80d902",
+      "X1 80:D90B": "x1-shared-80d90b"
+    }
+  },
+  {
+    "title": "X3 carriers, pause and window tables",
+    "tests": "test_x3_bank00_services",
+    "targets": {
+      "X3 3C:B0F6": "x3-shared-3cb0f6",
+      "X3 3C:B136": "x3-shared-3cb0f6",
+      "X3 3C:B149": "x3-shared-3cb0f6",
+      "X3 00:8555": "x3-shared-008555",
+      "X3 00:88A2": "x3-shared-0088a2",
+      "X3 00:8B7C": "x3-shared-008b7c",
+      "X3 00:8B78": "x3-shared-008b7c",
+      "X3 00:90DE": "x3-shared-008b7c",
+      "X3 00:9571": "x3-shared-009571",
+      "X3 00:95BD": "x3-shared-009571",
+      "X3 00:95DC": "x3-shared-0095dc",
+      "X3 03:B97C": "x3-shared-0095dc",
+      "X3 03:B984": "x3-shared-0095dc",
+      "X3 00:A370": "x3-shared-00a370"
+    }
   }
 ]

@@ -1,0 +1,407 @@
+{
+  "id": "x1-shared-80d902",
+  "game": "X1",
+  "title": "Sixteen reserved OAM entries, player HP segments and the idle HUD phase",
+  "summary": "X1 USA v1.0, $80:D902 at headerless file offset $005902. This five-instruction return is both the fourth destination of the player HUD table at $80:D7EE and the continuation of its hide and clean-value paths. It reserves 16 low-table entries and four high-table bytes even when the gauge is idle. The active path in x1-life-cycle is extended here through all segment writes, the extra empty record emitted even for exact eight-point boundaries, and the subsequent transition from hide to idle.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "tools/parity/native_notes/x2-service-00d25a.json",
+    "tools/parity/native_notes/x3-shared-00dd55.json",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "XSharp/Engine/Entities/HUD/PlayerHealthHUD.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "809DD3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initial stage state in x1-life-cycle.",
+      "notes": {
+        "809DD5": "Weapon display will hide.",
+        "809DD8": "Player gauge starts at initialization.",
+        "809DDD": "Flag a refresh with 32 before the capacity clamp.",
+        "809DE3": "No third HUD record pointer here."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared caller. D zero, DBR $86. Each service sees M8/X16 before the later display bank switch.",
+      "notes": {
+        "80D58B": "First reserve space and handle player HP.",
+        "80D58E": "Weapon processing shares this reservation.",
+        "80D591": "The next preparation pass can enlarge it."
+      }
+    },
+    {
+      "at": "80D7E4",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Player dispatch at file offset $0057E4. Binary arithmetic and D zero. No range check on the byte offset.",
+      "notes": {
+        "80D7E6": "XBA puts zero in B.",
+        "80D7EA": "TAX widens the byte offset without inheriting the caller's B.",
+        "80D7EB": "Four program-bank words, offsets zero through six."
+      }
+    },
+    {
+      "at": "80D7F6",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Offset zero initializes and falls through without a wait.",
+      "notes": {
+        "80D7F8": "Advance to offset two.",
+        "80D801": "Initialize both reservation counters.",
+        "80D805": "Set the pending refresh bit in HP.",
+        "80D815": "$AA in four high-table bytes sets the size bit and clears the upper X bit for all 16 reserved entries.",
+        "80D81D": "X coordinate eight in each of seven low-table records.",
+        "80D822": "Start with Y = $E0.",
+        "80D82C": "Default tile $80 and attributes $34.",
+        "80D833": "Seven records occupy $0700..071B. The weapon base is next.",
+        "80D83A": "Base record Y = 80.",
+        "80D83F": "Base tile $86."
+      }
+    },
+    {
+      "at": "80D842",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Offset two. This gate was already present in x1-life-cycle.",
+      "notes": {
+        "80D848": "Repeat the reservation even before testing HP.",
+        "80D84D": "Only a negative HP byte needs a rebuild.",
+        "80D84F": "Clean HP jumps to $80:D902. No record write on this path."
+      }
+    },
+    {
+      "at": "80D852",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh initialization.",
+      "notes": {
+        "80D852": "Mask off bit seven.",
+        "80D857": "Below capacity retain the masked value and leave the raw refresh bit until TRB.",
+        "80D85C": "Equal or higher replaces HP with capacity immediately.",
+        "80D85F": "Remaining filled units.",
+        "80D863": "Start the running Y at 64.",
+        "80D865": "Skip the base record."
+      }
+    },
+    {
+      "at": "80D868",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Filled runs.",
+      "notes": {
+        "80D86A": "An exact zero emits no partial filled record.",
+        "80D871": "Subtraction underflow chooses partial fill in the reviewed HP range.",
+        "80D875": "Each full eight HP emits one record at the current Y.",
+        "80D87B": "Advance 16 pixels upward.",
+        "80D87F": "Filled tile $80.",
+        "80D886": "Four-byte stride."
+      }
+    },
+    {
+      "at": "80D888",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Partial fill for remainder r = 1..7.",
+      "notes": {
+        "80D888": "Double the negative remainder r minus eight.",
+        "80D88F": "Place at the current Y plus twice (eight minus r).",
+        "80D895": "The running Y now equals 64 minus twice the filled HP.",
+        "80D899": "Same filled tile."
+      }
+    },
+    {
+      "at": "80D8A0",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Commit and begin empty runs.",
+      "notes": {
+        "80D8A2": "Clear HP bit seven before subtracting.",
+        "80D8A9": "Compute capacity minus HP.",
+        "80D8B1": "This loop subtracts before checking zero.",
+        "80D8B5": "Underflow always leads to one final empty tile.",
+        "80D8B9": "Fulfilled groups of eight missing units each write a Y.",
+        "80D8C3": "Empty tile $82.",
+        "80D8CA": "Continue even from an exact multiple."
+      }
+    },
+    {
+      "at": "80D8CC",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Empty tail and cap. Ordinary capacity c is 16..32.",
+      "notes": {
+        "80D8CC": "A remainder of zero enters with minus eight.",
+        "80D8D3": "Final empty record Y = 80 minus 2c, including when the gauge is full.",
+        "80D8D9": "Next Y = 64 minus 2c.",
+        "80D8E6": "Place the cap. Records beyond it are not reset during an active refresh.",
+        "80D8EB": "Tile $84.",
+        "80D8EE": "B:A = $0084, X points to the cap relative to $0700. N set, Z and V clear, C set for the normal capacity range."
+      }
+    },
+    {
+      "at": "80D8EF",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Offset four, hide once.",
+      "notes": {
+        "80D8EF": "Start with the last of the seven player records.",
+        "80D8F4": "Hide by writing Y alone.",
+        "80D8FB": "Finish at X = $FFFC.",
+        "80D8FF": "Select six then fall through to its body."
+      }
+    },
+    {
+      "at": "80D902",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Offset six, also reached from offsets two and four. No stack or data bank change.",
+      "notes": {
+        "80D904": "Output starts after sixteen reserved entries.",
+        "80D908": "The next packed high-table byte is index four.",
+        "80D90A": "A low = 4, N and Z clear. B zero through the dispatcher. X, Y, C, V and widths unchanged by this tail. No HP read here."
+      }
+    },
+    {
+      "at": "80DA24",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Following reservation decision, previously noted in x1-service-8280b4.",
+      "notes": {
+        "80DA24": "Read the entire pointer with X16.",
+        "80DA27": "Zero uses the existing 16 and four.",
+        "80DA2F": "Nonzero replaces them with 24 and six."
+      }
+    },
+    {
+      "at": "80DA23",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared RTS at the end of the weapon hide path.",
+      "notes": {
+        "80DA23": "A zero pointer at $80:DA24 also returns here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F11",
+      "size": 1,
+      "meaning": "Player HUD phase. Zero initializes, two refreshes conditionally, four hides and six idles.",
+      "refs": [
+        "809DD8",
+        "80D7E7",
+        "80D7F8",
+        "80D8FF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Optional pointer for the following HUD pass.",
+      "refs": [
+        "809DE0",
+        "809DE3",
+        "80DA24"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "HP with pending refresh in bit seven.",
+      "refs": [
+        "809DDD",
+        "80D805",
+        "80D84A",
+        "80D85C",
+        "80D8A2",
+        "80D8A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9A",
+      "size": 1,
+      "meaning": "HP capacity.",
+      "refs": [
+        "80D854",
+        "80D859",
+        "80D8A5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Scratch. Filled remainder, then missing remainder. Negative values scale partial offsets.",
+      "refs": [
+        "80D85F",
+        "80D86F",
+        "80D888",
+        "80D8AC",
+        "80D8CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Running Y, decreasing by two pixels per health unit.",
+      "refs": [
+        "80D863",
+        "80D87B",
+        "80D895",
+        "80D8D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E4",
+      "size": 1,
+      "meaning": "First available OAM entry. Initially 16.",
+      "refs": [
+        "80D7FD",
+        "80D844",
+        "80D904",
+        "80DA2B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E5",
+      "size": 1,
+      "meaning": "High-table byte index, initially four.",
+      "refs": [
+        "80D801",
+        "80D848",
+        "80D908",
+        "80DA2F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0700",
+      "size": 28,
+      "meaning": "Seven player records. X, Y, tile and attributes occupy one byte each. Only Y and tile change during refresh.",
+      "refs": [
+        "80D81D",
+        "80D822",
+        "80D827",
+        "80D82C",
+        "80D8D3",
+        "80D8EB",
+        "80D8F4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0900",
+      "size": 4,
+      "meaning": "Packed upper bits of the first sixteen entries.",
+      "refs": [
+        "80D80A",
+        "80D80D",
+        "80D810",
+        "80D815"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D7EE",
+      "width": 2,
+      "bank": "80",
+      "target": "80D7F6",
+      "use": "80D7EB",
+      "meaning": "Offset $00. Initialize and refresh."
+    },
+    {
+      "at": "80D7F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D842",
+      "use": "80D7EB",
+      "meaning": "Offset $02. Check flag."
+    },
+    {
+      "at": "80D7F2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D8EF",
+      "use": "80D7EB",
+      "meaning": "Offset $04. Hide."
+    },
+    {
+      "at": "80D7F4",
+      "width": 2,
+      "bank": "80",
+      "target": "80D902",
+      "use": "80D7EB",
+      "meaning": "Offset $06. Reserve only."
+    },
+    {
+      "at": "80D58C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D7E4",
+      "use": "80D58B",
+      "meaning": "HP."
+    },
+    {
+      "at": "80D58F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D90B",
+      "use": "80D58E",
+      "meaning": "Weapon."
+    },
+    {
+      "at": "80D592",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA24",
+      "use": "80D591",
+      "meaning": "Optional HUD."
+    },
+    {
+      "at": "80D850",
+      "width": 2,
+      "bank": "80",
+      "target": "80D902",
+      "use": "80D84F",
+      "meaning": "Clean value skips the rebuild."
+    }
+  ],
+  "gaps": [
+    "Regression case. Sweep HP zero through each capacity 16..32 and check the exact emitted Y and tile writes, including the repeated final empty position. Then run a clean step and the hide-to-idle transition. A clean step writes both counters twice while idle reserves only once.",
+    "PlayerHealthHUD gets its position from Consts.HP_LEFT = 9 and HealthHUD repeats two-pixel middle rows. The native X byte is eight. Both use a two-pixel increment. Compare the visible bounds before changing alignment because a raw OAM origin can include transparent margins. The native update also clears bit seven before the death test in x1-life-cycle.",
+    "At offset four X2 $00:D4A7 and X3 $03:8FED hide eight entries beginning at low address $6001 and retain phase four. X1 hides seven at $0701 and advances to six. The later titles store the packed index in $E6. Their hardware windows are observed here only as CPU writes.",
+    "An active rewrite can emit fewer records than the previous one. Confirm any visible contribution of the retained tail, sprite priority and hardware clipping with an OAM and frame trace."
+  ]
+}

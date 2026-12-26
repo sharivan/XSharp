@@ -1,0 +1,506 @@
+{
+  "id": "x3-shared-009571",
+  "game": "X3",
+  "title": "Stage-zero scripted display setup and paired HDMA seeds",
+  "summary": "$00:9571 (headerless file offset $001571). $00:915C calls this entry followed by $00:95BD (file $0015BD) after loading stage zero checkpoint five. The first routine writes two ports, prepares display shadows and loads channel seven. The second supplies channel six plus both staging tables. Other callers can omit this second step. The active tables remain unchanged until the common interrupt path publishes them. Both services use DBR=$06 and leave D unchanged. The reviewed script has D zero.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008824.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharp/Engine/Demos/DemoController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "009115",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Script dispatch.",
+      "notes": {
+        "009117": "The entry at offset zero runs the pair. Offsets $0C and $12 reuse only the first helper."
+      }
+    },
+    {
+      "at": "009140",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Initial checkpoint-five path.",
+      "notes": {
+        "009142": "Advance the script before making the setup calls.",
+        "009149": "Stage zero.",
+        "009151": "Checkpoint five.",
+        "009154": "Existing checkpoint review covers the level setup.",
+        "009159": "Pass command $25 to the existing CPU service.",
+        "00915C": "Initialize window state and channel seven.",
+        "00915F": "Immediately follow with channel six and staging data."
+      }
+    },
+    {
+      "at": "009571",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Direct writes and window control.",
+      "notes": {
+        "009573": "Byte A required. Write $0A to BG3SC immediately. The $CE shadow is untouched.",
+        "009578": "Main-screen shadow.",
+        "00957B": "Sub-screen shadow receives the same value.",
+        "00957E": "Set the main-screen window mask at $212E. The layer enables themselves remain staged.",
+        "009583": "Window settings for BG1 and BG2.",
+        "009586": "Same bits for OBJ and color.",
+        "00958B": "BG3 and BG4 window settings.",
+        "009590": "Clear only bit three of the background mode shadow. The TRB result flag is temporary."
+      }
+    },
+    {
+      "at": "009596",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Fixed color and channel seven.",
+      "notes": {
+        "009596": "Clear the three fixed-color component shadows.",
+        "0095A1": "Color-math selection one.",
+        "0095A6": "Zero both BG3 scroll words.",
+        "0095B6": "Move seven bytes from $06:B557 to $00:08D1. Mode one writes the pair starting at $2126.",
+        "0095B9": "Restore DBR, which supplies N/Z. C and V are unchanged throughout.",
+        "0095BC": "Byte widths. B:A=$FFFF, X=$5E, Y=$D8. The current staging contents have not been replaced."
+      }
+    },
+    {
+      "at": "0095BD",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Companion channel six and staging seeds.",
+      "notes": {
+        "0095BD": "Force word registers. This helper does not require the caller’s M/X setting.",
+        "0095C9": "Move seven bytes to $00:08D8. The channel writes one byte to $212C.",
+        "0095D5": "Twenty bytes to $00:0952. The first table begins 13 bytes before the second and ends in its own zero count.",
+        "0095D8": "Restore DBR, setting N/Z and leaving C/V intact.",
+        "0095DB": "Return with byte widths, B:A=$FFFF, X=$56, Y=$66. No direct port writes here."
+      }
+    },
+    {
+      "at": "009334",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Script offset $0C after its two long requests.",
+      "notes": {
+        "00933D": "Channel seven only. The next service builds a different table from the words at $DA."
+      }
+    },
+    {
+      "at": "0093DA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Script offset $12 after its setup.",
+      "notes": {
+        "0093DD": "The same single helper.",
+        "0093E2": "Override just the main shadow with four.",
+        "0093E5": "Keep the custom window producer instead of $95BD."
+      }
+    },
+    {
+      "at": "00ABE6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Separate window initialization.",
+      "notes": {
+        "00ABE6": "The script later uses D=$00D6 and $03:B97C to produce its table."
+      }
+    },
+    {
+      "at": "00B03F",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Timed return to one active descriptor.",
+      "notes": {
+        "00B047": "Explicitly disable channel six.",
+        "00B04A": "Loading channel seven does not re-enable six."
+      }
+    },
+    {
+      "at": "0880FA",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Existing interrupt consumer, relocated to $7E:20FA.",
+      "notes": {
+        "0880FC": "Send the mode shadow after bit three has been cleared.",
+        "088106": "Send the selected color-math bits.",
+        "088115": "Last of the three window-selection bytes.",
+        "08812F": "The next visit writes $CE to BG3SC. A stale or deliberately different $CE can overwrite $0A."
+      }
+    },
+    {
+      "at": "088156",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Descriptor consumer at $7E:2156.",
+      "notes": {
+        "088158": "Rebuild the mask independently of prior $C4.",
+        "08815E": "Channel seven followed by six through one."
+      }
+    },
+    {
+      "at": "088166",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Transfer the live descriptors.",
+      "notes": {
+        "088169": "Mode one at $4370 and zero at $4360 for the pair.",
+        "08816F": "Targets $26 and $2C.",
+        "08817B": "High table address byte.",
+        "08818B": "Insert one for a live channel or zero for an inactive one.",
+        "08819A": "The two enabled descriptors alone give $C0."
+      }
+    },
+    {
+      "at": "088314",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Common publication at $7E:2314.",
+      "notes": {
+        "088316": "Publish the selected channels.",
+        "088319": "A zero mask skips the table copy.",
+        "088326": "Copy all 80 bytes to $0902. The two channel pointers now resolve to their respective staged records."
+      }
+    },
+    {
+      "at": "088334",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Layer publication at $7E:2334.",
+      "notes": {
+        "088336": "Main enable shadow to $212C.",
+        "08833B": "Sub enable shadow to $212D."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 4,
+      "meaning": "Horizontal and vertical BG3 scroll words.",
+      "refs": [
+        "0095A6",
+        "0095A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "Main and sub layer enable shadows. The later script can change just the first byte.",
+      "refs": [
+        "009578",
+        "00957B",
+        "0093E2",
+        "088334",
+        "088339"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "Rebuilt HDMA mask.",
+      "refs": [
+        "088158",
+        "08818B",
+        "08819A",
+        "088314"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "BG window shadows $33 and $02.",
+      "refs": [
+        "009583",
+        "00958B",
+        "088109",
+        "08810E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "OBJ and color window shadow $33.",
+      "refs": [
+        "009586",
+        "088113"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 5,
+      "meaning": "Color selection zero, math one, then red, green and blue reset to zero.",
+      "refs": [
+        "009593",
+        "0095A1",
+        "009596",
+        "009599",
+        "00959C",
+        "0880FF",
+        "088104"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CE",
+      "size": 2,
+      "meaning": "BG3SC shadow untouched here, followed by the mode shadow with bit three cleared.",
+      "refs": [
+        "009590",
+        "0880FA",
+        "08812D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 7,
+      "meaning": "Live channel seven, mode one, target $26, direct table $00:0902, indirect bank zero.",
+      "refs": [
+        "0095B0",
+        "0095B6",
+        "08815E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D8",
+      "size": 7,
+      "meaning": "Live channel six, mode zero, target $2C, direct table $00:090F, indirect bank zero.",
+      "refs": [
+        "0095C3",
+        "0095C9",
+        "00B047"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 13,
+      "meaning": "Window table. Pairs FF/00 for 15 rows, 00/FF for 127 and 18 rows, then FF/00 for one row and a zero count.",
+      "refs": [
+        "0095CF",
+        "0095D5",
+        "08831D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$095F",
+      "size": 7,
+      "meaning": "Layer table. Values $13, $13 and $17 for 127, 32 and one row before a zero count.",
+      "refs": [
+        "0095D5",
+        "088326"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0902",
+      "size": 80,
+      "meaning": "Active table area. The paired setup replaces only the first 20 bytes of its staged source.",
+      "refs": [
+        "088320",
+        "088326"
+      ]
+    },
+    {
+      "base": "PPU via DBR",
+      "offset": "$2109",
+      "size": 1,
+      "meaning": "BG3SC accepts the direct value and later the interrupt shadow.",
+      "refs": [
+        "009573",
+        "08812F"
+      ]
+    },
+    {
+      "base": "PPU via DBR",
+      "offset": "$212E",
+      "size": 1,
+      "meaning": "Main-screen window mask. The helper does not write $212F.",
+      "refs": [
+        "00957E"
+      ]
+    },
+    {
+      "base": "System I/O via DBR",
+      "offset": "$420C",
+      "size": 1,
+      "meaning": "Channels published on the common interrupt path.",
+      "refs": [
+        "088316"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009147",
+      "width": 2,
+      "bank": "00",
+      "target": "00A52B",
+      "use": "009146",
+      "meaning": "Prepare scene."
+    },
+    {
+      "at": "009155",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "009154",
+      "meaning": "Load checkpoint."
+    },
+    {
+      "at": "00915A",
+      "width": 2,
+      "bank": "00",
+      "target": "0084CA",
+      "use": "009159",
+      "meaning": "CPU command service."
+    },
+    {
+      "at": "009160",
+      "width": 2,
+      "bank": "00",
+      "target": "0095BD",
+      "use": "00915F",
+      "meaning": "Enable channel six and seed both tables."
+    },
+    {
+      "at": "0093E6",
+      "width": 2,
+      "bank": "00",
+      "target": "0095DC",
+      "use": "0093E5",
+      "meaning": "Build a dynamic table."
+    },
+    {
+      "at": "00915D",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "00915C",
+      "meaning": "Load channel seven and prepare the display shadows."
+    },
+    {
+      "at": "00933E",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "00933D",
+      "meaning": "Load channel seven and prepare the display shadows."
+    },
+    {
+      "at": "0093DE",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "0093DD",
+      "meaning": "Load channel seven and prepare the display shadows."
+    },
+    {
+      "at": "00ABE7",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "00ABE6",
+      "meaning": "Load channel seven and prepare the display shadows."
+    },
+    {
+      "at": "00B04B",
+      "width": 2,
+      "bank": "00",
+      "target": "009571",
+      "use": "00B04A",
+      "meaning": "Load channel seven and prepare the display shadows."
+    },
+    {
+      "at": "00911B",
+      "width": 2,
+      "bank": "00",
+      "target": "009133",
+      "use": "009117",
+      "meaning": "Script offset $00."
+    },
+    {
+      "at": "009127",
+      "width": 2,
+      "bank": "00",
+      "target": "009303",
+      "use": "009117",
+      "meaning": "Script offset $0C."
+    },
+    {
+      "at": "00912D",
+      "width": 2,
+      "bank": "00",
+      "target": "0093A9",
+      "use": "009117",
+      "meaning": "Script offset $12."
+    },
+    {
+      "at": "06B55A",
+      "width": 3,
+      "target": "000902",
+      "use": "0095B6",
+      "meaning": "Window table."
+    },
+    {
+      "at": "06883E",
+      "width": 3,
+      "target": "00090F",
+      "use": "0095C9",
+      "meaning": "Main-layer table."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed $CE differently from $0A and $CF with bit three set. Execute $915C and then the relocated shadow, descriptor and publication blocks in order. Check both direct port writes, the later $CE write, mask $C0, both table addresses and all sixty untouched staging bytes. Run $9571 alone with a separate live channel to check isolation.",
+    "X3StageOpening.ReadRemaining accepts the stage-five checkpoint-zero handoff. It rejects stage zero checkpoint five, so its READY countdown cannot validate this script. Compare a capture at the two descriptor installs, the subsequent NMI and visible layer changes. CPU traces do not establish HDMA timing or rendered output."
+  ],
+  "dataReads": [
+    {
+      "at": "06B557",
+      "use": "0095B6",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel seven descriptor."
+    },
+    {
+      "at": "06883B",
+      "use": "0095C9",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel six descriptor."
+    },
+    {
+      "at": "068842",
+      "use": "0095D5",
+      "count": 20,
+      "stride": 1,
+      "meaning": "Both staging tables."
+    }
+  ]
+}

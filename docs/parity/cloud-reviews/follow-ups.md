@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 172 additional test methods exercise the 84 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 222 additional test methods exercise the 107 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -137,5 +137,38 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:B978`](../native-code/x2/x2-service-08cb60.md) | `00:B978` | `003978` | 8/16 | 1 | — | Terrain material probes and the two-pass scene loader |
 | X3 | [`00:BD90`](../native-code/x3/x3-stage-variant.md) | `00:BD90` | `003D90` | 8/8 | 1 | — | Two-pass layout selection and scene expansion |
 | X3 | [`00:BE3B`](../native-code/x3/x3-stage-variant.md) | `00:BE3B` | `003E3B` | 8/16 | 1 | — | Two-pass layout selection and scene expansion |
+
+## X1 task transitions, pause transfers and HUD
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:89E1`](../native-code/x1/x1-shared-8089e1.md) | `80:89E1` | `0009E1` | 8/8 | 6 | — | Inline VRAM queue, selector flags and packet lengths |
+| X1 | [`80:8AEA`](../native-code/x1/x1-shared-808aea.md) | `80:8AEA` | `000AEA` | 16/8 | 7 | — | Seven-byte transfer parser and the exact bank-end exception |
+| X1 | [`80:C262`](../native-code/x1/x1-shared-80c262.md) | `80:C262` | `004262` | 8/8 | 3 | — | Stage information panel, priority clear and delayed single-cell updates |
+| X1 | [`80:C590`](../native-code/x1/x1-shared-80c590.md) | `80:C590` | `004590` | 8/8 | 2 | — | Pause resource load and return, direct VRAM access and the parallel stage preload |
+| X1 | [`80:C617`](../native-code/x1/x1-shared-80c590.md) | `80:C617` | `004617` | 8/8 | 2 | — | Pause resource load and return, direct VRAM access and the parallel stage preload |
+| X1 | [`80:C9AE`](../native-code/x1/x1-shared-80c9ae.md) | `80:C9AE` | `0049AE` | 8/8 | 2 | — | Pause display snapshot, window overrides and four actor view bytes |
+| X1 | [`80:CC56`](../native-code/x1/x1-shared-80cc56.md) | `80:CC56` | `004C56` | 8/8 | 5 | — | Pause HP packet, short end cell and reserve redraw order |
+| X1 | [`80:D902`](../native-code/x1/x1-shared-80d902.md) | `80:D902` | `005902` | 8/16 | 3 | — | Sixteen reserved OAM entries, player HP segments and the idle HUD phase |
+| X1 | [`80:D90B`](../native-code/x1/x1-shared-80d90b.md) | `80:D90B` | `00590B` | 8/16 | 4 | — | Weapon HUD, packed energy writeback and the zero-selection guard |
+
+## X3 carriers, pause and window tables
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`3C:B0F6`](../native-code/x3/x3-shared-3cb0f6.md) | `3C:B0F6` | `1E30F6` | 8/8 | 2 | — | Ganseki Carrier recoil, release and patrol script selectors |
+| X3 | [`3C:B136`](../native-code/x3/x3-shared-3cb0f6.md) | `3C:B136` | `1E3136` | 8/8 | 2 | — | Ganseki Carrier recoil, release and patrol script selectors |
+| X3 | [`3C:B149`](../native-code/x3/x3-shared-3cb0f6.md) | `3C:B149` | `1E3149` | 8/8 | 2 | — | Ganseki Carrier recoil, release and patrol script selectors |
+| X3 | [`00:8555`](../native-code/x3/x3-shared-008555.md) | `00:8555` | `000555` | 8/8 | 2 | — | Pause admission and the final parameterized CPU command |
+| X3 | [`00:88A2`](../native-code/x3/x3-shared-0088a2.md) | `00:88A2` | `0008A2` | 8/8 | 3 | — | Opening IRQ restoration, timed handoff and task $40 |
+| X3 | [`00:8B7C`](../native-code/x3/x3-shared-008b7c.md) | `00:8B7C` | `000B7C` | 8/8 | 3 | — | Opening scratch reset versus the menu’s full player-area clear |
+| X3 | [`00:8B78`](../native-code/x3/x3-shared-008b7c.md) | `00:8B78` | `000B78` | 8/8 | 2 | — | Opening scratch reset versus the menu’s full player-area clear |
+| X3 | [`00:90DE`](../native-code/x3/x3-shared-008b7c.md) | `00:90DE` | `0010DE` | 8/8 | 2 | — | Opening scratch reset versus the menu’s full player-area clear |
+| X3 | [`00:9571`](../native-code/x3/x3-shared-009571.md) | `00:9571` | `001571` | 8/8 | 2 | — | Stage-zero scripted display setup and paired HDMA seeds |
+| X3 | [`00:95BD`](../native-code/x3/x3-shared-009571.md) | `00:95BD` | `0015BD` | 8/8 | 2 | — | Stage-zero scripted display setup and paired HDMA seeds |
+| X3 | [`00:95DC`](../native-code/x3/x3-shared-0095dc.md) | `00:95DC` | `0015DC` | 16/8 | 2 | — | Window edge normalization, HDMA run lengths and four-boundary completion |
+| X3 | [`03:B97C`](../native-code/x3/x3-shared-0095dc.md) | `03:B97C` | `01B97C` | 16/8 | 3 | — | Window edge normalization, HDMA run lengths and four-boundary completion |
+| X3 | [`03:B984`](../native-code/x3/x3-shared-0095dc.md) | `03:B984` | `01B984` | 16/8 | 6 | — | Window edge normalization, HDMA run lengths and four-boundary completion |
+| X3 | [`00:A370`](../native-code/x3/x3-shared-00a370.md) | `00:A370` | `002370` | 8/8 | 4 | — | Pause snapshot, two restore gates and stale list entries |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

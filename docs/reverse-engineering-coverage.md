@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 440,214 | 27.988% | +245,273 | 446,488 | 28.387% | +245,273 |
+| X1 | 1,572,864 | 441,961 | 28.099% | +247,020 | 448,235 | 28.498% | +247,020 |
 | X2 | 1,572,864 | 474,528 | 30.170% | +246,022 | 489,866 | 31.145% | +245,037 |
-| X3 | 2,097,152 | 623,450 | 29.728% | +391,244 | 626,497 | 29.874% | +391,097 |
-| Total | 5,242,880 | 1,538,192 | 29.339% | +882,539 | 1,562,851 | 29.809% | +881,407 |
+| X3 | 2,097,152 | 624,829 | 29.794% | +392,623 | 627,876 | 29.939% | +392,476 |
+| Total | 5,242,880 | 1,541,318 | 29.398% | +885,665 | 1,565,977 | 29.869% | +884,533 |
 
 ### Semantic review
 
@@ -22,14 +22,14 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 339 | 71,591 | 161,675 | 8,719 | 9,067 | 1,656 | 56 |
+| X1 | 347 | 72,659 | 163,960 | 8,935 | 9,167 | 1,674 | 47 |
 | X2 | 353 | 82,320 | 187,292 | 10,494 | 9,226 | 1,530 | 109 |
-| X3 | 349 | 85,035 | 191,325 | 11,041 | 9,070 | 1,879 | 123 |
-| Total | 1,041 | 238,946 | 540,292 | 30,254 | 27,363 | 5,065 | 288 |
+| X3 | 356 | 85,611 | 192,647 | 11,105 | 9,150 | 1,899 | 116 |
+| Total | 1,056 | 240,590 | 543,899 | 30,534 | 27,543 | 5,103 | 272 |
 
 ### Isolated behavior and whole-scene parity
 
-The first two counts apply only to the frozen December assignments. A passing CPU probe executes the assigned entry with explicit memory and register inputs. It can replace a device response or external callee. It cannot establish console timing or equivalence with XSharp. The final column counts [registered scene references](parity/verified-movies.json) under the exact frame-by-frame policy. The audit checks the registry without replaying a movie.
+The first two counts apply only to the frozen December assignments. A passing CPU probe executes the assigned entry with explicit memory and register inputs. It can replace a device response or external callee. It cannot establish console timing or equivalence with XSharp. The final column counts [registered scene references](parity/verified-movies.json) under the exact frame-by-frame policy. The audit checks the registry without replaying a movie. The [instruction and branch report](parity/cloud-reviews/execution.md) covers both the original assignments and later probes.
 
 | Game | Assigned contracts | Entries reached by a passing probe | Registered scenes |
 | --- | ---: | ---: | ---: |

@@ -1,0 +1,373 @@
+{
+  "id": "x3-shared-008b7c",
+  "game": "X3",
+  "title": "Opening scratch reset versus the menu’s full player-area clear",
+  "summary": "$00:8B7C (headerless file offset $000B7C). $00:8B7C clears 24 bytes in ascending order. The bank-$07 opening calls it through $00:8B78 (file $000B78). Menu completion uses $00:90DE (file $0010DE) to clear 272 bytes in descending word order before selecting the successor. Both begin at the usual player base $09D8, independently of D. In this sequence the short range is also used as opening scratch. The long clear ends immediately before the three armor records at $0AE8. These routines use DBR=$06 to reach the low WRAM mirror.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-008561.md",
+    "docs/parity/native-code/x3/x3-shared-00da7f.md",
+    "docs/parity/native-code/x3/x3-actor-07.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008B78",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long-call bridge.",
+      "notes": {
+        "008B78": "The opening reaches the identical short reset, without an extra status save."
+      }
+    },
+    {
+      "at": "008B7C",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Twelve explicit word clears.",
+      "notes": {
+        "008B7C": "Only A is widened. The index width never changes.",
+        "008B7E": "First two bytes at the player base.",
+        "008B87": "This pair includes the byte at $09DE seeded after the near call.",
+        "008B93": "This pair begins at the second byte later set to one.",
+        "008B9F": "Last word $09EE/$09EF.",
+        "008BA4": "RTS with byte A. B:A, X, Y, flags other than M, D and DBR survive."
+      }
+    },
+    {
+      "at": "008969",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Near caller.",
+      "notes": {
+        "008971": "Set both vertical scroll words to $0100.",
+        "00897C": "Clear the opening scratch without erasing these scroll values.",
+        "008981": "Set $09DE to one.",
+        "008984": "Set $09E6 to one.",
+        "008987": "The two stores precede the yield and Start check."
+      }
+    },
+    {
+      "at": "078074",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Far caller.",
+      "notes": {
+        "078077": "Use the long bridge.",
+        "07807D": "The ordinary data bank supplies $0010.",
+        "078080": "Populate $09E9/$09EA after clearing.",
+        "078086": "The second seed at $06:B11F is zero. This word is later decremented in opening substeps zero and one."
+      }
+    },
+    {
+      "at": "008FCD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Menu completion gate.",
+      "notes": {
+        "008FCF": "A set phase skips transition installation."
+      }
+    },
+    {
+      "at": "008FD3",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Start transition.",
+      "notes": {
+        "008FD5": "First visit requests the transition and leaves the record alone."
+      }
+    },
+    {
+      "at": "008FD8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Subsequent visits.",
+      "notes": {
+        "008FDA": "A zero task byte is required before the full clear."
+      }
+    },
+    {
+      "at": "008FDD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Post-transition menu branch.",
+      "notes": {
+        "008FDD": "Clear all 272 bytes regardless of menu choice.",
+        "008FE2": "Enqueue the existing ($F6,$02) command after the clear.",
+        "008FE7": "Double menu choice in byte A.",
+        "008FE9": "The three verified offsets are zero, two and four. This code has no local bound check."
+      }
+    },
+    {
+      "at": "0090DE",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Descending word loop.",
+      "notes": {
+        "0090E0": "Word X starts at byte displacement 270.",
+        "0090E3": "The first store covers $0AE6/$0AE7, the last $09D8/$09D9.",
+        "0090E8": "The zero displacement is included before X underflows to $FFFE.",
+        "0090EA": "Truncate both indexes. The previous word DEX has set N and cleared Z.",
+        "0090EC": "A and B unchanged, X=$FE, Y low retained. C, V, D and DBR survive."
+      }
+    },
+    {
+      "at": "008FF2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Menu choice zero.",
+      "notes": {
+        "008FF2": "The three phase bytes are explicitly cleared a second time.",
+        "008FFB": "Enter the life-cycle initializer."
+      }
+    },
+    {
+      "at": "008FFE",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Menu choice one.",
+      "notes": {
+        "009017": "Test a separate long-WRAM byte after the common preparation calls.",
+        "009025": "With zero, enter the dispatcher directly at phase two."
+      }
+    },
+    {
+      "at": "009028",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Alternate completion of choice one.",
+      "notes": {
+        "00902E": "Clear the menu choices through $3C."
+      }
+    },
+    {
+      "at": "009031",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Menu choice two.",
+      "notes": {
+        "009031": "A different service precedes the reset of the menu state.",
+        "009040": "Continue at mode two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09D8",
+      "size": 24,
+      "meaning": "Opening scratch window. Also the first 24 bytes of the player area.",
+      "refs": [
+        "008B7E",
+        "008B9F",
+        "0090E3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DE",
+      "size": 1,
+      "meaning": "Seeded to one only at the reviewed near call.",
+      "refs": [
+        "008B87",
+        "008981"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Second one-byte seed, eight bytes after the first.",
+      "refs": [
+        "008B93",
+        "008984"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E9",
+      "size": 2,
+      "meaning": "Odd-address word from $06:B11D for the far caller.",
+      "refs": [
+        "07807D",
+        "078080"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09ED",
+      "size": 2,
+      "meaning": "Odd-address word from $06:B11F for opening movement.",
+      "refs": [
+        "078083",
+        "078086"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09F0",
+      "size": 248,
+      "meaning": "Additional bytes cleared only by the full loop. Includes ordinary HP at $09FF and mapped-input history at $0A0E through $0A13.",
+      "refs": [
+        "0090E0",
+        "0090E3",
+        "0090E8"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Phase latch preventing repeated transition requests.",
+      "refs": [
+        "008FCD",
+        "008FD3"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Menu selection before scaling.",
+      "refs": [
+        "008FE5",
+        "00902E",
+        "00903C"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "+$70",
+      "size": 1,
+      "meaning": "Nonzero task status defers the reset.",
+      "refs": [
+        "008FD8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00897D",
+      "width": 2,
+      "bank": "00",
+      "target": "008B7C",
+      "use": "00897C",
+      "meaning": "Near reset."
+    },
+    {
+      "at": "008988",
+      "width": 3,
+      "target": "008879",
+      "use": "008987",
+      "meaning": "Yield and check Start."
+    },
+    {
+      "at": "078078",
+      "width": 3,
+      "target": "008B78",
+      "use": "078077",
+      "meaning": "Long bridge."
+    },
+    {
+      "at": "008B79",
+      "width": 2,
+      "bank": "00",
+      "target": "008B7C",
+      "use": "008B78",
+      "meaning": "Same short body."
+    },
+    {
+      "at": "008FD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00867B",
+      "use": "008FD5",
+      "meaning": "Request transition."
+    },
+    {
+      "at": "008FDE",
+      "width": 2,
+      "bank": "00",
+      "target": "0090DE",
+      "use": "008FDD",
+      "meaning": "Full reset."
+    },
+    {
+      "at": "008FE3",
+      "width": 2,
+      "bank": "00",
+      "target": "008561",
+      "use": "008FE2",
+      "meaning": "Queue the command."
+    },
+    {
+      "at": "008FFC",
+      "width": 2,
+      "bank": "00",
+      "target": "00997F",
+      "use": "008FFB",
+      "meaning": "Initialize life cycle."
+    },
+    {
+      "at": "009026",
+      "width": 2,
+      "bank": "00",
+      "target": "009987",
+      "use": "009025",
+      "meaning": "Dispatch with phase already set."
+    },
+    {
+      "at": "009032",
+      "width": 2,
+      "bank": "00",
+      "target": "00E9AA",
+      "use": "009031",
+      "meaning": "Third choice service."
+    },
+    {
+      "at": "008FEC",
+      "width": 2,
+      "bank": "00",
+      "target": "008FF2",
+      "use": "008FE9",
+      "meaning": "Choice zero."
+    },
+    {
+      "at": "008FEE",
+      "width": 2,
+      "bank": "00",
+      "target": "008FFE",
+      "use": "008FE9",
+      "meaning": "Choice one."
+    },
+    {
+      "at": "008FF0",
+      "width": 2,
+      "bank": "00",
+      "target": "009031",
+      "use": "008FE9",
+      "meaning": "Choice two."
+    }
+  ],
+  "gaps": [
+    "Regression. Mark both ends and adjacent bytes, check the exact write order for all 12 or 136 words, then exercise the two distinct seed paths. Hold $70 nonzero and verify all three choices only write after the gate opens.",
+    "BizHawkStart.PlayerInitialized tests $09D9 against two for X3. Its position and HP readers use $09DC, $09DF and $09FF. The short reset can erase the position while leaving stale HP, then set the high integer X byte to one. Treat these as opening scratch unless the phase also admits gameplay. The full clear leaves equipment bytes at $1FD1 and the armor records intact. Compare the next initializer before assuming a fresh equipment state."
+  ]
+}

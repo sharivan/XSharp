@@ -1,0 +1,399 @@
+{
+  "id": "x1-shared-80d90b",
+  "game": "X1",
+  "title": "Weapon HUD, packed energy writeback and the zero-selection guard",
+  "summary": "X1 USA v1.0, $80:D90B at headerless file offset $00590B. The second OAM preparation pass shares the player HUD reservation. Initialization checks the equipped offset, seeds nine records and forces an energy refresh for a nonzero selection. A refresh clears bit seven, sets bit six and limits the integer energy to 28 without touching the fractional byte. The active handler has no zero-selection guard. Its address formula would alias the fourth reserve if a caller left the phase at two when clearing the equipped offset.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x1/x1-shared-809f0f.md",
+    "docs/parity/native-code/x1/x1-service-819588.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-07.md",
+    "tools/parity/native_notes/x1-shared-80d902.json",
+    "tools/parity/native_notes/x2-service-00d25a.json",
+    "tools/parity/native_notes/x3-shared-00dd55.json",
+    "XSharp/Engine/Entities/HUD/WeaponEnergyHUD.cs",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "819A0A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon cycling, D = $0BA8 and M8/X8.",
+      "notes": {
+        "819A0A": "Set equipped offset zero.",
+        "819A0E": "Choose hide before a later display update.",
+        "819A11": "Skip the ordinary weapon resource request."
+      }
+    },
+    {
+      "at": "819A28",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero player selection in x1-pool-f6a5-07.",
+      "notes": {
+        "819A30": "Player display attributes.",
+        "819A32": "Choose HUD initialization.",
+        "819A3B": "Also request the selected weapon data."
+      }
+    },
+    {
+      "at": "80C547",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Pause close in x1-pause-open.",
+      "notes": {
+        "80C54C": "Both HUD selectors receive four.",
+        "80C554": "Run the hide pass under D zero.",
+        "80C55B": "Request initialization before the eventual selection commit."
+      }
+    },
+    {
+      "at": "80D585",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Caller preserves P and DBR before forcing M8/X16. D zero, DBR $86 and binary arithmetic.",
+      "notes": {
+        "80D58B": "Player HUD reserves the first 16 records.",
+        "80D58E": "Weapon HUD uses the last nine of those records.",
+        "80D591": "Next HUD preparation can replace the reservation."
+      }
+    },
+    {
+      "at": "80D90B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Four program-bank words indexed by the byte at $1F12.",
+      "notes": {
+        "80D90D": "Clear B for word transfers from a byte accumulator.",
+        "80D911": "X16 receives a zero-extended offset.",
+        "80D912": "No validation or local stack change."
+      }
+    },
+    {
+      "at": "80D91D",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Offset zero, initialization gate.",
+      "notes": {
+        "80D91F": "Choose active phase two first.",
+        "80D925": "Nonzero offset continues with the weapon record.",
+        "80D929": "Zero instead selects idle, leaving all OAM and packed bytes untouched.",
+        "80D92C": "A = 6, N/Z clear."
+      }
+    },
+    {
+      "at": "80D92D",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Initialization for a selected weapon.",
+      "notes": {
+        "80D92D": "Y16 = equipped byte. Ordinary values are two through 16 in steps of two.",
+        "80D933": "Force the pending bit in the selected high byte.",
+        "80D93B": "X coordinate 24.",
+        "80D940": "Initialize Y to $E0.",
+        "80D94A": "Tile $80 and attributes $36.",
+        "80D951": "Nine records fill $071C..073F.",
+        "80D958": "Base record Y = 80.",
+        "80D95D": "Base tile $20. Fall through immediately into the active check."
+      }
+    },
+    {
+      "at": "80D960",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Offset two. The normal route must keep a weapon selected until the phase changes.",
+      "notes": {
+        "80D960": "Read the current equipped byte again. No test for zero here.",
+        "80D964": "Y can address $1F86 directly if this contract is violated.",
+        "80D967": "Refresh only for a negative packed byte.",
+        "80D969": "A clean value returns unchanged without a single write."
+      }
+    },
+    {
+      "at": "80D96C",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "Refresh. High-byte integer energy only.",
+      "notes": {
+        "80D96C": "Mask the two flags.",
+        "80D970": "Below 28, defer the high-byte write.",
+        "80D974": "At 28 or above, immediately replace it with $5C. No low-byte store.",
+        "80D979": "Save the clamped amount.",
+        "80D97D": "Running Y = 64.",
+        "80D97F": "First segment starts one record beyond the base.",
+        "80D984": "Exact zero skips the partial filled segment.",
+        "80D98B": "Underflow selects the partial record.",
+        "80D98F": "One filled tile $80 per eight points.",
+        "80D995": "Move upward by 16.",
+        "80D9A0": "Advance by one four-byte record."
+      }
+    },
+    {
+      "at": "80D9A2",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Partial fill.",
+      "notes": {
+        "80D9A2": "Double the negative result from subtracting eight.",
+        "80D9A9": "For remainder r, place the tile 2(8 minus r) below the running Y.",
+        "80D9AF": "The new running Y is 64 minus twice the clamped energy."
+      }
+    },
+    {
+      "at": "80D9BA",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Commit high byte and emit empty records.",
+      "notes": {
+        "80D9BD": "Clear refresh.",
+        "80D9BF": "Set availability even if initially clear.",
+        "80D9C1": "Always store on a refresh, including a second $5C write on the clamped path.",
+        "80D9C6": "Save the remaining low six bits.",
+        "80D9CB": "Missing points = 28 minus the stored integer amount.",
+        "80D9D2": "Subtract before checking for underflow.",
+        "80D9DA": "Full empty group at the running Y.",
+        "80D9E4": "Tile $82.",
+        "80D9EB": "Even an exact multiple reaches one more empty record."
+      }
+    },
+    {
+      "at": "80D9ED",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Mandatory final empty tile, cap and return. Offset six enters at the RTS.",
+      "notes": {
+        "80D9ED": "Scale the negative remainder, including minus eight.",
+        "80D9F4": "At fixed capacity 28 this Y is always 24.",
+        "80D9FE": "One more $82 even at full energy.",
+        "80DA07": "Cap Y = 8.",
+        "80DA0C": "Cap tile $84.",
+        "80DA0F": "After refresh B:A = $0084, X is the cap byte displacement, Y the selected offset, N and C set, Z and V clear. Idle returns the dispatcher value six. All paths retain D zero and M8/X16."
+      }
+    },
+    {
+      "at": "80DA10",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Offset four, hide.",
+      "notes": {
+        "80DA10": "Start at displacement $1C, one slot before the last initialized record.",
+        "80DA15": "Hide eight Y bytes from $0739 down to $071D. The ninth at $073D is not written.",
+        "80DA1C": "Signed X16 loop ends at $FFFC.",
+        "80DA20": "Choose idle six. N/Z clear from LDA, C/V unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F12",
+      "size": 1,
+      "meaning": "Even phase. Initialize zero, active two, hide four, idle six.",
+      "refs": [
+        "819A0E",
+        "819A32",
+        "80C54C",
+        "80C55B",
+        "80D90E",
+        "80D91F",
+        "80D929",
+        "80DA20"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Player +$33. Doubled selection offset.",
+      "refs": [
+        "819A0A",
+        "819A35",
+        "80D922",
+        "80D960"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F86",
+      "size": 1,
+      "meaning": "Fourth packed sub-tank byte. At zero offset the active index would alias this location.",
+      "refs": [
+        "80D964",
+        "80D9C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F87",
+      "size": 16,
+      "meaning": "Packed weapon words. Read the high byte at $1F86 plus an even nonzero offset. The low eight fractional bits survive every branch.",
+      "refs": [
+        "80D92E",
+        "80D933",
+        "80D964",
+        "80D974",
+        "80D9BA",
+        "80D9C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Filled and empty group countdowns.",
+      "refs": [
+        "80D979",
+        "80D989",
+        "80D9CD",
+        "80D9D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "Running Y in pixels.",
+      "refs": [
+        "80D97D",
+        "80D995",
+        "80D9AF",
+        "80D9E0",
+        "80D9FA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Clamped integer energy.",
+      "refs": [
+        "80D9C6",
+        "80D9CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$071C",
+      "size": 36,
+      "meaning": "Nine low-table sprite records. X and attributes are set only during initialization. The refresh updates a prefix of the Y and tile pairs and does not clear the tail.",
+      "refs": [
+        "80D93B",
+        "80D940",
+        "80D945",
+        "80D94A",
+        "80D958",
+        "80D95D",
+        "80D98F",
+        "80DA0C",
+        "80DA15"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D915",
+      "width": 2,
+      "bank": "80",
+      "target": "80D91D",
+      "use": "80D912",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "80D917",
+      "width": 2,
+      "bank": "80",
+      "target": "80D960",
+      "use": "80D912",
+      "meaning": "Offset $02. Refresh on sign."
+    },
+    {
+      "at": "80D919",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA10",
+      "use": "80D912",
+      "meaning": "Offset $04. Hide."
+    },
+    {
+      "at": "80D91B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA0F",
+      "use": "80D912",
+      "meaning": "Offset $06. Idle."
+    },
+    {
+      "at": "819A3C",
+      "width": 3,
+      "target": "808A7B",
+      "use": "819A3B",
+      "meaning": "Direct transfer."
+    },
+    {
+      "at": "80C555",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80C554",
+      "meaning": "Display pass."
+    },
+    {
+      "at": "80D58C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D7E4",
+      "use": "80D58B",
+      "meaning": "Player HUD."
+    },
+    {
+      "at": "80D58F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D90B",
+      "use": "80D58E",
+      "meaning": "Weapon HUD."
+    },
+    {
+      "at": "80D592",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA24",
+      "use": "80D591",
+      "meaning": "Additional HUD."
+    },
+    {
+      "at": "80D96A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DA0F",
+      "use": "80D969",
+      "meaning": "Clean-value return."
+    }
+  ],
+  "gaps": [
+    "Regression case. With offset two, pending high byte $FF and fraction $73, verify two writes of $5C and final word $5C73. The next clean refresh leaves both the word and the display untouched. Contrast offset zero at initialization with a synthetic active offset zero and reserve $8E. Only the latter overwrites that reserve with $4E.",
+    "WeaponEnergyHUD.FilledSegments scales managed energy to 28, OnPostThink reads the selected weapon, and the left anchor is HP_LEFT + 16 = 25. The ROM uses X = 24 and mutates the selected high byte while leaving the fraction alone. Check visible margins and normalized balances separately. The zero-offset alias requires a mismatched phase and has not been observed during play.",
+    "The comparison probes cover X2 $00:D5D1 and X3 $03:919F. Initialization uses icon tile $28 or $AC there and the raw meters are based at low address $601C. Their hide loops start at $603D and finish at $6021, leaving the base Y intact, and store phase four. X1 hides the base and leaves the final Y intact, then selects six.",
+    "Measure a live switch between weapons, any clamping before display, and visibility of retained records. No hardware compositing or controller-to-frame parity follows from these CPU writes."
+  ]
+}

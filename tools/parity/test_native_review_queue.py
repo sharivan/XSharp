@@ -160,6 +160,13 @@ class ReviewTests(unittest.TestCase):
             self.assertTrue((asm.SOURCE / (item["review"] + ".json")).is_file())
         for game, g in inventory["games"].items():
             r = report["games"][game]
+            observed = report["execution"]["games"][game]
+            self.assertEqual(observed["instructions"], r["instructionStarts"])
+            self.assertTrue(0 < observed["matchingWidths"] <= observed["reached"] <= observed["instructions"])
+            self.assertTrue(0 < observed["bothDirections"] <= observed["observed"] <= observed["conditionals"])
+            self.assertEqual(len(observed["partialBranches"]), observed["observed"] - observed["bothDirections"])
+            for site in observed["partialBranches"]:
+                self.assertIn(site["review"], observed["reviews"])
             self.assertEqual(len(g["directGaps"]), r["unresolvedTargets"])
             self.assertEqual(g["totals"], dict(instructions=r["instructionBytes"],
                              otherDocumented=r["documentedBytes"] - r["instructionBytes"],

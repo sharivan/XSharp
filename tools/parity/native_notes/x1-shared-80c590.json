@@ -1,0 +1,1112 @@
+{
+  "id": "x1-shared-80c590",
+  "game": "X1",
+  "title": "Pause resource load and return, direct VRAM access and the parallel stage preload",
+  "summary": "X1 USA v1.0, $80:C590 at headerless file offset $004590. The entry at $80:C590 and the inverse at $80:C617 (file offset $004617) share the same saved map, palette shadow and staged resource. Opening saves $1000 bytes from VRAM word $5800 and starts the stage preload before building the menu. Closing restores that map, rebuilds the foreground and waits for three separate statuses in sequence. Each poll yields at least once. The final palette copy covers only the lower half of the shadow. This review follows both calls together because the request started on open is consumed on close.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-shared-808bcb.md",
+    "docs/parity/native-code/x1/x1-shared-809ec3.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-service-80b42c.md",
+    "docs/parity/native-code/x1/x1-service-80b58d.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x1/x1-shared-809f0f.md",
+    "tools/parity/native_notes/x1-shared-80c9ae.json",
+    "tools/parity/native_notes/x1-shared-80cc56.json",
+    "tools/parity/native_notes/x1-shared-808aea.json",
+    "docs/parity/native-code/x2/x2-pause-open.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/native-pause-menus.md",
+    "docs/parity/pause-menus/native-resource-restore.json",
+    "docs/parity/pause-menus/x1-restore-contexts.csv",
+    "tools/PauseMenuExtractor/Program.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X1PauseMenuRaster.cs",
+    "XSharpShared/Engine/Menus/NativePauseMenuClock.cs",
+    "tools/parity/test_x1_bank80_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "80C454",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The existing pause handler makes the first of two independent backups. D = $1EC8 and DBR $86.",
+      "notes": {
+        "80C457": "Source $00:0300.",
+        "80C45A": "Destination $7F:C000.",
+        "80C460": "Copy 256 bytes before either local resource routine."
+      }
+    },
+    {
+      "at": "80C492",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The opening call.",
+      "notes": {
+        "80C497": "Load the page before initializing the menu cursor.",
+        "80C49E": "Half the equipped byte becomes the initial cursor."
+      }
+    },
+    {
+      "at": "80C558",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The closing call.",
+      "notes": {
+        "80C55E": "Clear the final display selector.",
+        "80C561": "Restore stage resources before the cursor commit.",
+        "80C56F": "Restore HDMA records.",
+        "80C572": "Bring back the stage display controls.",
+        "80C575": "Only here apply the final choice."
+      }
+    },
+    {
+      "at": "80C590",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Open. M8/X8 and DBR $86. Save DBR, D and P. Binary arithmetic and an active scheduler context are required.",
+      "notes": {
+        "80C598": "Use direct page zero for all resource calls.",
+        "80C59D": "Force blank immediately.",
+        "80C5A0": "Also force it in the brightness shadow during the map read.",
+        "80C5A2": "Save VRAM via reverse DMA.",
+        "80C5A7": "Merge both map clear requests.",
+        "80C5AA": "Set software brightness to zero before waiting.",
+        "80C5B1": "Staged list $48, then an explicit wait.",
+        "80C5B9": "Staged list $52 and another explicit wait."
+      }
+    },
+    {
+      "at": "80C5BF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Open starts a stage-specific worker without a local completion poll.",
+      "notes": {
+        "80C5C4": "Keep only the stage byte.",
+        "80C5C8": "ASL on the masked word clears carry. Use 4 + 2 times the stage.",
+        "80C5CB": "Only low Y is used.",
+        "80C5CC": "Read the word from the staging directory.",
+        "80C5D1": "Read two bytes of that list, then keep just the first.",
+        "80C5D5": "Resource ID.",
+        "80C5D9": "Begin at staging offset zero.",
+        "80C5DB": "Schedule $80:B271. As in x1-shared-80b301 this sets $F4 pending."
+      }
+    },
+    {
+      "at": "80C5E0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Open proceeds to menu resources.",
+      "notes": {
+        "80C5E2": "Palette selector $F8.",
+        "80C5EF": "Add the equipped even byte to $0100.",
+        "80C5F3": "Use the word selector.",
+        "80C5F9": "Wait, then force hardware blank once more.",
+        "80C601": "Queue both halves for the contiguous reserve prefix.",
+        "80C604": "Direct weapon bar writes.",
+        "80C607": "Base transfers, each eligible icon and label, then the fixed icon.",
+        "80C60A": "Direct lives digit writes.",
+        "80C60D": "Fifth explicit opening wait outside the staged helpers.",
+        "80C610": "Append HP only after this yield.",
+        "80C613": "Restore P first."
+      }
+    },
+    {
+      "at": "80C614",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Open return.",
+      "notes": {
+        "80C614": "Restore D.",
+        "80C615": "Restore DBR, setting N and clearing Z for $86. Other saved flags survive. A, X and Y are scratch."
+      }
+    },
+    {
+      "at": "80C617",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Close. The same M8/X8, DBR $86 and caller D. Protect DBR, D and P, then set D zero.",
+      "notes": {
+        "80C624": "Force blank.",
+        "80C627": "Write back the saved map before the first wait.",
+        "80C62A": "Software brightness zero.",
+        "80C630": "Rebuild the foreground from the already restored scroll position.",
+        "80C633": "Wait at least once before reading $F4.",
+        "80C638": "Stay while the open-time stage preload is pending.",
+        "80C63C": "Direct selector zero appends $2E00 bytes from $7F:0000 to VRAM word $1100.",
+        "80C63F": "Yield after this request."
+      }
+    },
+    {
+      "at": "80C642",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Close continues with stage and group programs.",
+      "notes": {
+        "80C647": "Palette selector $60 plus twice the stage.",
+        "80C64E": "Schedule the current object group.",
+        "80C654": "Read $40 only after the wait.",
+        "80C657": "Do not schedule the background until the object status clears.",
+        "80C659": "Schedule the background group.",
+        "80C65F": "Read $50 only after the wait.",
+        "80C662": "Repeat until zero."
+      }
+    },
+    {
+      "at": "80C664",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the lower palette half. Then request the remaining palette programs.",
+      "notes": {
+        "80C670": "Copy $7F:C000..C0FF to $00:0300..03FF. The move sets DBR to zero.",
+        "80C673": "Restore $86 before the loaders.",
+        "80C67C": "Weapon offset is still the pre-commit value.",
+        "80C67F": "Palette at displacement $10.",
+        "80C687": "Selector $1C at displacement $20.",
+        "80C68D": "Finally $A0 with no added displacement.",
+        "80C691": "Restore the saved P."
+      }
+    },
+    {
+      "at": "80C692",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Close return.",
+      "notes": {
+        "80C693": "As on opening, N/Z describe the restored bank $86. M8/X8, D = $1EC8 and saved C/V return.",
+        "80C694": "The caller still has to restore the other display state."
+      }
+    },
+    {
+      "at": "80CDDB",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Map backup at file offset $004DDB. Channel zero reads VRAM during forced blank.",
+      "notes": {
+        "80CDDD": "Increment after the high byte.",
+        "80CDE2": "VRAM read ports $2139 and $213A.",
+        "80CDEC": "Reverse direction, mode one.",
+        "80CDF4": "Destination $7F:A400.",
+        "80CDFA": "Set 4096 bytes.",
+        "80CE00": "VRAM word $5800.",
+        "80CE05": "Read the high port before enabling channel zero.",
+        "80CE0A": "Issue one DMA request."
+      }
+    },
+    {
+      "at": "80CE0E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Inverse map transfer at file offset $004E0E.",
+      "notes": {
+        "80CE15": "Write ports $2118 and $2119.",
+        "80CE1F": "Forward direction, mode one.",
+        "80CE27": "Same $7F:A400 buffer as the source.",
+        "80CE2D": "Same byte count.",
+        "80CE33": "Same word address.",
+        "80CE3A": "Issue without a read-port access."
+      }
+    },
+    {
+      "at": "80CA96",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon bars. M8/X8, D zero. Nine even indices in descending order, including the extra slot at $1F98.",
+      "notes": {
+        "80CA96": "Start at displacement $10.",
+        "80CAA2": "Write the address before checking availability.",
+        "80CAAA": "Require bit six.",
+        "80CAAE": "Skip the entire bar for a missing entry."
+      }
+    },
+    {
+      "at": "80CAB1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Full bar cells.",
+      "notes": {
+        "80CAB1": "Keep only five bits of the packed high byte.",
+        "80CAB7": "Cap values 29..31 to 28.",
+        "80CABD": "Seven cells to fill.",
+        "80CAC1": "If no full cells, arrive at SEP already narrow.",
+        "80CACA": "Remaining main cells after the full portion.",
+        "80CAD3": "Write $2887 once per full group of four."
+      }
+    },
+    {
+      "at": "80CAD9",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Partial and empty cells. Entry from the full loop is M16. The zero-full branch enters M8. SEP normalizes both.",
+      "notes": {
+        "80CADD": "Remainder modulo four.",
+        "80CAE1": "Charge one cell for a partial.",
+        "80CAF0": "Write $2883 plus the remainder.",
+        "80CAF7": "A completely full bar skips the empty loop.",
+        "80CB00": "Pad the remaining cells with $2883."
+      }
+    },
+    {
+      "at": "80CB06",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Bar caps. REP normalizes either incoming M width.",
+      "notes": {
+        "80CB0C": "Word preceding the first main cell.",
+        "80CB12": "Left cap $2882.",
+        "80CB19": "Word following the seven cells.",
+        "80CB22": "Right cap $6882."
+      }
+    },
+    {
+      "at": "80CB25",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Step to the next slot. The disabled path arrives with M8 and the cap path with M16.",
+      "notes": {
+        "80CB25": "Normalize to byte A.",
+        "80CB29": "Finish when X wraps to $FE.",
+        "80CB2B": "Otherwise process the next lower offset."
+      }
+    },
+    {
+      "at": "80CB2E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Bar return.",
+      "notes": {
+        "80CB2E": "X = $FE, M8/X8."
+      }
+    },
+    {
+      "at": "80CB2F",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Two fixed requests precede the ownership loop.",
+      "notes": {
+        "80CB40": "Mode one to VRAM.",
+        "80CB5B": "Request 16 bytes from $85:8000 to word $50A7.",
+        "80CB85": "Request 18 bytes from $85:8010 to word $50C6."
+      }
+    },
+    {
+      "at": "80CB88",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Icon cells, descending offsets $10..0.",
+      "notes": {
+        "80CB8E": "Second shift moves original bit six into carry.",
+        "80CB8F": "Skip both icon and label on a clear bit.",
+        "80CB93": "Y = slot number.",
+        "80CB9A": "Top pair starts $23 words before its bar.",
+        "80CBA0": "Read a word, use only the low byte as the icon index.",
+        "80CBAD": "Second icon cell is one greater.",
+        "80CBB6": "Lower pair starts three words before the bar.",
+        "80CBC0": "Add $1410 to the icon byte."
+      }
+    },
+    {
+      "at": "80CBCA",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Label record from the bank-$86 word directory. Y widens to address it.",
+      "notes": {
+        "80CBCC": "X remains the even slot displacement.",
+        "80CBD0": "Word destination at +0.",
+        "80CBD6": "Source low word at +2.",
+        "80CBDC": "Word load at +4. Keep only the byte length.",
+        "80CBE9": "Fixed bank $86.",
+        "80CBF3": "Execute the label DMA before reducing the slot offset.",
+        "80CBFA": "Continue down to zero."
+      }
+    },
+    {
+      "at": "80CBFC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Fixed icon after the last label.",
+      "notes": {
+        "80CC01": "Top pair at word $50A4.",
+        "80CC11": "Bottom pair at $50C4.",
+        "80CC1E": "Restore byte A."
+      }
+    },
+    {
+      "at": "80CC21",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Lives.",
+      "notes": {
+        "80CC29": "Low byte of $E0 plus spare lives.",
+        "80CC32": "Top cell at word $5AD9.",
+        "80CC3C": "Attributes $0800.",
+        "80CC42": "Second row, word $5AF9.",
+        "80CC4A": "Tile displacement $10.",
+        "80CC53": "M8/X8 for the next wait."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage selects the preload and the closing palette.",
+      "refs": [
+        "80C5C1",
+        "80C642"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B3",
+      "size": 1,
+      "meaning": "Brightness shadow. Direct INIDISP writes are separate.",
+      "refs": [
+        "80C5A0",
+        "80C5AA",
+        "80C62A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Merge map clear bits zero and one.",
+      "refs": [
+        "80C5A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0098",
+      "size": 1,
+      "meaning": "Resource ID from the first stage list entry.",
+      "refs": [
+        "80C5D1",
+        "80C5D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F8",
+      "size": 2,
+      "meaning": "Staging destination offset.",
+      "refs": [
+        "80C5D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F4",
+      "size": 1,
+      "meaning": "Staging worker pending flag.",
+      "refs": [
+        "80C5DB",
+        "80C636"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Object group task status.",
+      "refs": [
+        "80C64E",
+        "80C654"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0050",
+      "size": 1,
+      "meaning": "Background group task status.",
+      "refs": [
+        "80C659",
+        "80C65F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 256,
+      "meaning": "Lower half of the palette shadow. Copied in both directions.",
+      "refs": [
+        "80C460",
+        "80C670"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDB",
+      "size": 1,
+      "meaning": "Equipped byte before closing cursor commit.",
+      "refs": [
+        "80C49A",
+        "80C5E8",
+        "80C678",
+        "80C575"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F88",
+      "size": 17,
+      "meaning": "Nine high bytes at stride two. Bit six gates the bar, icon and label. The bar uses the low five bits.",
+      "refs": [
+        "80CAA7",
+        "80CAB1",
+        "80CB8A",
+        "80CB8E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F80",
+      "size": 1,
+      "meaning": "Spare lives for the two digit cells.",
+      "refs": [
+        "80CC29"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:A400",
+      "size": 4096,
+      "meaning": "Saved VRAM map. DMA to and from $5800 words.",
+      "refs": [
+        "80CDF4",
+        "80CDFA",
+        "80CE27",
+        "80CE2D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:C000",
+      "size": 256,
+      "meaning": "Palette backup, distinct from the VRAM map.",
+      "refs": [
+        "80C460",
+        "80C670"
+      ]
+    },
+    {
+      "base": "Label record",
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "Word destination, word source address in bank $86, byte count. Last load overlaps the following byte.",
+      "refs": [
+        "80CBD0",
+        "80CBD6",
+        "80CBDC",
+        "80CBDF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80C498",
+      "width": 2,
+      "bank": "80",
+      "target": "80C590",
+      "use": "80C497",
+      "meaning": "Open."
+    },
+    {
+      "at": "80C562",
+      "width": 2,
+      "bank": "80",
+      "target": "80C617",
+      "use": "80C561",
+      "meaning": "Close."
+    },
+    {
+      "at": "80C576",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE3E",
+      "use": "80C575",
+      "meaning": "Commit after closing."
+    },
+    {
+      "at": "80C5A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80CDDB",
+      "use": "80C5A2",
+      "meaning": "Read VRAM."
+    },
+    {
+      "at": "80C5B2",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80C5B1",
+      "meaning": "Staged list."
+    },
+    {
+      "at": "80C5BA",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80C5B9",
+      "meaning": "Staged list."
+    },
+    {
+      "at": "80C5DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80C5DB",
+      "meaning": "Start preload."
+    },
+    {
+      "at": "80C5E3",
+      "width": 3,
+      "target": "828011",
+      "use": "80C5E2",
+      "meaning": "Menu palette."
+    },
+    {
+      "at": "80C5F4",
+      "width": 3,
+      "target": "828011",
+      "use": "80C5F3",
+      "meaning": "Equipped palette."
+    },
+    {
+      "at": "80C602",
+      "width": 2,
+      "bank": "80",
+      "target": "80CD2C",
+      "use": "80C601",
+      "meaning": "Reserve prefix."
+    },
+    {
+      "at": "80C605",
+      "width": 2,
+      "bank": "80",
+      "target": "80CA96",
+      "use": "80C604",
+      "meaning": "Weapon bars."
+    },
+    {
+      "at": "80C608",
+      "width": 2,
+      "bank": "80",
+      "target": "80CB2F",
+      "use": "80C607",
+      "meaning": "Icons and labels."
+    },
+    {
+      "at": "80C60B",
+      "width": 2,
+      "bank": "80",
+      "target": "80CC21",
+      "use": "80C60A",
+      "meaning": "Lives."
+    },
+    {
+      "at": "80C611",
+      "width": 2,
+      "bank": "80",
+      "target": "80CC56",
+      "use": "80C610",
+      "meaning": "HP packet."
+    },
+    {
+      "at": "80C628",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE0E",
+      "use": "80C627",
+      "meaning": "Restore VRAM."
+    },
+    {
+      "at": "80C631",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "80C630",
+      "meaning": "Foreground."
+    },
+    {
+      "at": "80C63D",
+      "width": 2,
+      "bank": "80",
+      "target": "808A87",
+      "use": "80C63C",
+      "meaning": "Direct descriptor."
+    },
+    {
+      "at": "80C64B",
+      "width": 3,
+      "target": "828011",
+      "use": "80C64A",
+      "meaning": "Stage palette."
+    },
+    {
+      "at": "80C64F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80C64E",
+      "meaning": "Object group."
+    },
+    {
+      "at": "80C65A",
+      "width": 2,
+      "bank": "80",
+      "target": "80B430",
+      "use": "80C659",
+      "meaning": "Background group."
+    },
+    {
+      "at": "80C680",
+      "width": 3,
+      "target": "828000",
+      "use": "80C67F",
+      "meaning": "Weapon palette."
+    },
+    {
+      "at": "80C688",
+      "width": 3,
+      "target": "828000",
+      "use": "80C687",
+      "meaning": "Additional palette."
+    },
+    {
+      "at": "80C68E",
+      "width": 3,
+      "target": "828011",
+      "use": "80C68D",
+      "meaning": "Final palette."
+    },
+    {
+      "at": "86F5B7",
+      "width": 2,
+      "bank": "86",
+      "target": "86F691",
+      "use": "80C5B1",
+      "meaning": "Staging list $48."
+    },
+    {
+      "at": "86F5C1",
+      "width": 2,
+      "bank": "86",
+      "target": "86F6AF",
+      "use": "80C5B9",
+      "meaning": "Staging list $52."
+    },
+    {
+      "at": "86F573",
+      "width": 2,
+      "bank": "86",
+      "target": "86F5F7",
+      "use": "80C5CC",
+      "meaning": "Stage 0. First resource $1B."
+    },
+    {
+      "at": "868193",
+      "width": 2,
+      "bank": "86",
+      "target": "868423",
+      "use": "80C64A",
+      "meaning": "Closing stage 0 palette."
+    },
+    {
+      "at": "86F575",
+      "width": 2,
+      "bank": "86",
+      "target": "86F5FD",
+      "use": "80C5CC",
+      "meaning": "Stage 1. First resource $27."
+    },
+    {
+      "at": "868195",
+      "width": 2,
+      "bank": "86",
+      "target": "868428",
+      "use": "80C64A",
+      "meaning": "Closing stage 1 palette."
+    },
+    {
+      "at": "86F577",
+      "width": 2,
+      "bank": "86",
+      "target": "86F603",
+      "use": "80C5CC",
+      "meaning": "Stage 2. First resource $0D."
+    },
+    {
+      "at": "868197",
+      "width": 2,
+      "bank": "86",
+      "target": "86842D",
+      "use": "80C64A",
+      "meaning": "Closing stage 2 palette."
+    },
+    {
+      "at": "86F579",
+      "width": 2,
+      "bank": "86",
+      "target": "86F609",
+      "use": "80C5CC",
+      "meaning": "Stage 3. First resource $10."
+    },
+    {
+      "at": "868199",
+      "width": 2,
+      "bank": "86",
+      "target": "868432",
+      "use": "80C64A",
+      "meaning": "Closing stage 3 palette."
+    },
+    {
+      "at": "86F57B",
+      "width": 2,
+      "bank": "86",
+      "target": "86F60F",
+      "use": "80C5CC",
+      "meaning": "Stage 4. First resource $0E."
+    },
+    {
+      "at": "86819B",
+      "width": 2,
+      "bank": "86",
+      "target": "868437",
+      "use": "80C64A",
+      "meaning": "Closing stage 4 palette."
+    },
+    {
+      "at": "86F57D",
+      "width": 2,
+      "bank": "86",
+      "target": "86F615",
+      "use": "80C5CC",
+      "meaning": "Stage 5. First resource $44."
+    },
+    {
+      "at": "86819D",
+      "width": 2,
+      "bank": "86",
+      "target": "86843C",
+      "use": "80C64A",
+      "meaning": "Closing stage 5 palette."
+    },
+    {
+      "at": "86F57F",
+      "width": 2,
+      "bank": "86",
+      "target": "86F61B",
+      "use": "80C5CC",
+      "meaning": "Stage 6. First resource $60."
+    },
+    {
+      "at": "86819F",
+      "width": 2,
+      "bank": "86",
+      "target": "868441",
+      "use": "80C64A",
+      "meaning": "Closing stage 6 palette."
+    },
+    {
+      "at": "86F581",
+      "width": 2,
+      "bank": "86",
+      "target": "86F621",
+      "use": "80C5CC",
+      "meaning": "Stage 7. First resource $6E."
+    },
+    {
+      "at": "8681A1",
+      "width": 2,
+      "bank": "86",
+      "target": "868446",
+      "use": "80C64A",
+      "meaning": "Closing stage 7 palette."
+    },
+    {
+      "at": "86F583",
+      "width": 2,
+      "bank": "86",
+      "target": "86F627",
+      "use": "80C5CC",
+      "meaning": "Stage 8. First resource $0C."
+    },
+    {
+      "at": "8681A3",
+      "width": 2,
+      "bank": "86",
+      "target": "86844B",
+      "use": "80C64A",
+      "meaning": "Closing stage 8 palette."
+    },
+    {
+      "at": "86F585",
+      "width": 2,
+      "bank": "86",
+      "target": "86F62D",
+      "use": "80C5CC",
+      "meaning": "Stage 9. First resource $91."
+    },
+    {
+      "at": "8681A5",
+      "width": 2,
+      "bank": "86",
+      "target": "868450",
+      "use": "80C64A",
+      "meaning": "Closing stage 9 palette."
+    },
+    {
+      "at": "86F587",
+      "width": 2,
+      "bank": "86",
+      "target": "86F62D",
+      "use": "80C5CC",
+      "meaning": "Stage 10. First resource $91."
+    },
+    {
+      "at": "8681A7",
+      "width": 2,
+      "bank": "86",
+      "target": "868455",
+      "use": "80C64A",
+      "meaning": "Closing stage 10 palette."
+    },
+    {
+      "at": "86F589",
+      "width": 2,
+      "bank": "86",
+      "target": "86F633",
+      "use": "80C5CC",
+      "meaning": "Stage 11. First resource $94."
+    },
+    {
+      "at": "8681A9",
+      "width": 2,
+      "bank": "86",
+      "target": "86845A",
+      "use": "80C64A",
+      "meaning": "Closing stage 11 palette."
+    },
+    {
+      "at": "86F58B",
+      "width": 2,
+      "bank": "86",
+      "target": "86F639",
+      "use": "80C5CC",
+      "meaning": "Stage 12. First resource $95."
+    },
+    {
+      "at": "8681AB",
+      "width": 2,
+      "bank": "86",
+      "target": "86845F",
+      "use": "80C64A",
+      "meaning": "Closing stage 12 palette."
+    },
+    {
+      "at": "8698C5",
+      "width": 2,
+      "bank": "86",
+      "target": "869965",
+      "use": "80C63C",
+      "meaning": "Restore staged bytes."
+    },
+    {
+      "at": "86A116",
+      "width": 2,
+      "bank": "86",
+      "target": "86A128",
+      "use": "80CBCC",
+      "meaning": "Label slot 0. 16 bytes to VRAM word $50E7."
+    },
+    {
+      "at": "86A12A",
+      "width": 2,
+      "bank": "86",
+      "target": "86A155",
+      "use": "80CBD6",
+      "meaning": "Label slot 0 transfer source."
+    },
+    {
+      "at": "86A118",
+      "width": 2,
+      "bank": "86",
+      "target": "86A12D",
+      "use": "80CBCC",
+      "meaning": "Label slot 1. 14 bytes to VRAM word $5127."
+    },
+    {
+      "at": "86A12F",
+      "width": 2,
+      "bank": "86",
+      "target": "86A165",
+      "use": "80CBD6",
+      "meaning": "Label slot 1 transfer source."
+    },
+    {
+      "at": "86A11A",
+      "width": 2,
+      "bank": "86",
+      "target": "86A132",
+      "use": "80CBCC",
+      "meaning": "Label slot 2. 16 bytes to VRAM word $5167."
+    },
+    {
+      "at": "86A134",
+      "width": 2,
+      "bank": "86",
+      "target": "86A173",
+      "use": "80CBD6",
+      "meaning": "Label slot 2 transfer source."
+    },
+    {
+      "at": "86A11C",
+      "width": 2,
+      "bank": "86",
+      "target": "86A137",
+      "use": "80CBCC",
+      "meaning": "Label slot 3. 12 bytes to VRAM word $51A7."
+    },
+    {
+      "at": "86A139",
+      "width": 2,
+      "bank": "86",
+      "target": "86A183",
+      "use": "80CBD6",
+      "meaning": "Label slot 3 transfer source."
+    },
+    {
+      "at": "86A11E",
+      "width": 2,
+      "bank": "86",
+      "target": "86A13C",
+      "use": "80CBCC",
+      "meaning": "Label slot 4. 14 bytes to VRAM word $50B4."
+    },
+    {
+      "at": "86A13E",
+      "width": 2,
+      "bank": "86",
+      "target": "86A18F",
+      "use": "80CBD6",
+      "meaning": "Label slot 4 transfer source."
+    },
+    {
+      "at": "86A120",
+      "width": 2,
+      "bank": "86",
+      "target": "86A141",
+      "use": "80CBCC",
+      "meaning": "Label slot 5. 14 bytes to VRAM word $50F4."
+    },
+    {
+      "at": "86A143",
+      "width": 2,
+      "bank": "86",
+      "target": "86A19D",
+      "use": "80CBD6",
+      "meaning": "Label slot 5 transfer source."
+    },
+    {
+      "at": "86A122",
+      "width": 2,
+      "bank": "86",
+      "target": "86A146",
+      "use": "80CBCC",
+      "meaning": "Label slot 6. 16 bytes to VRAM word $5134."
+    },
+    {
+      "at": "86A148",
+      "width": 2,
+      "bank": "86",
+      "target": "86A1AB",
+      "use": "80CBD6",
+      "meaning": "Label slot 6 transfer source."
+    },
+    {
+      "at": "86A124",
+      "width": 2,
+      "bank": "86",
+      "target": "86A14B",
+      "use": "80CBCC",
+      "meaning": "Label slot 7. 10 bytes to VRAM word $5174."
+    },
+    {
+      "at": "86A14D",
+      "width": 2,
+      "bank": "86",
+      "target": "86A1BB",
+      "use": "80CBD6",
+      "meaning": "Label slot 7 transfer source."
+    },
+    {
+      "at": "86A126",
+      "width": 2,
+      "bank": "86",
+      "target": "86A150",
+      "use": "80CBCC",
+      "meaning": "Label slot 8. 16 bytes to VRAM word $51B4."
+    },
+    {
+      "at": "86A152",
+      "width": 2,
+      "bank": "86",
+      "target": "86A1C5",
+      "use": "80CBD6",
+      "meaning": "Label slot 8 transfer source."
+    }
+  ],
+  "gaps": [
+    "Regression case. Drive the three closing waits independently. Delay each status for a different number of waits and verify that no later request overtakes it. Seed the saved lower palette and a sentinel above it. Check the 256-byte copy before the later palette calls. Compare all nine bar lengths and label requests for sparse and full inventories.",
+    "BaseEngine.EnsureNativePauseClock selects a measured workload by stage, object and background. The 140 normal X1 contexts in x1-restore-contexts.csv repeat twice, with restoration at 24..54 and fade-in one later. The poll sites explain why a constant return delay is insufficient. X2 and X3 use different timing defaults. The saved 131 X3 contexts range from 45 through 71.",
+    "X1PauseMenuRaster and PauseMenuExtractor use the same bar, icon and label anchors. The raster always displays the extra slot with energy 28. The ROM tests even that ninth high byte and clamps its low five bits. The normal $DC00 refill agrees. A different raw value is a synthetic distinction until live reachability is established.",
+    "The probes record CPU requests and selected status changes. The $213A read, VRAM latch, DMA completion and worker timing require device-level observation. The existing resource timings concern controlled transactions, not full-stage parity."
+  ],
+  "dataReads": [
+    {
+      "at": "86A0F3",
+      "use": "80CA9F",
+      "count": 9,
+      "stride": 2,
+      "meaning": "Nine bar word destinations, also anchors for the icons."
+    },
+    {
+      "at": "86A10D",
+      "use": "80CBA0",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Nine icon bytes. Each masked word load additionally reads the following byte."
+    }
+  ]
+}

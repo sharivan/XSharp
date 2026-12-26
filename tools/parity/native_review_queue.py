@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 import annotated_routines as asm
 import audit_research_symbols as audit
+import native_execution
 import native_frontier
 from native_probe import Probe
 import verified_movies
@@ -117,7 +118,7 @@ def site_records(game, pc, sites, review, calls):
     return rows
 
 
-def trace_cases(images, modules):
+def trace_cases(images, modules, execution=None):
     """Attribute executed instructions only to passing tests with the pinned input.
 
     A mocked target, an unexecuted stop or a probe with modified ROM bytes is
@@ -141,7 +142,8 @@ def trace_cases(images, modules):
         out = run(probe, *args, **kwargs)
         if isinstance(probe.image, bytes) and probe.image in identities:
             game = identities[probe.image]
-            for pc in set(probe.trace):
+            for ins in probe.executed.values():
+                pc = ins.bus
                 if pc in probe.ram_code:
                     source = asm.storage(game, pc)
                     raw = probe.ram_code[pc]
@@ -149,6 +151,9 @@ def trace_cases(images, modules):
                         continue
                     if asm.read(probe.image, source, len(raw)) != raw:
                         continue
+                if execution is not None and not execution.record(
+                        game, ins, probe.branch_results.get(pc, 0), result.case):
+                    continue
                 visits[game, pc].add(result.case)
         return out
 
@@ -315,7 +320,9 @@ def coverage(games):
               "replace a device response or external callee. It cannot establish console timing or "
               "equivalence with XSharp. The final column counts [registered scene references]"
               "(parity/verified-movies.json) under the exact frame-by-frame policy. The audit "
-              "checks the registry without replaying a movie.", "",
+              "checks the registry without replaying a movie. "
+              "The [instruction and branch report](parity/cloud-reviews/execution.md) covers both "
+              "the original assignments and later probes.", "",
               "| Game | Assigned contracts | Entries reached by a passing probe | Registered scenes |",
               "| --- | ---: | ---: | ---: |"]
     for game, r in rows.items():
@@ -402,7 +409,8 @@ def build(images, *, check_history=False):
     files = asm.compile_notes(asm.SOURCE.glob("*.json"), images, reviews=reviews)
     asm.verify(files, asm.DEST)
     calls = {g: review.direct_calls() for g, review in reviews.items()}
-    visits, tests = trace_cases(images, PROBES)
+    execution = native_execution.Execution(reviews)
+    visits, tests = trace_cases(images, PROBES, execution)
     cases = reconcile(rows, decisions, reviews, calls, visits)
     offsets = {}
     audited = audit.audit(None, images, include_local=True, offset_sets=offsets)
@@ -412,19 +420,21 @@ def build(images, *, check_history=False):
     if any(not re.fullmatch(r"test_[a-z0-9_]+", name) or name in PROBES
            or not (HERE / (name + ".py")).is_file() for name in modules):
         raise ValueError("Expected distinct follow-up probe modules under tools/parity")
-    reached, count = trace_cases(images, modules)
+    reached, count = trace_cases(images, modules, execution)
     additions = native_frontier.follow_ups(schedule, reviews, reached, local_flow)
     detail = native_frontier.inventory(audited, reviews, calls, offsets, additions, count)
     return dict(schemaVersion=1, xsharpBase=BASE, studioBase=STUDIO_BASE, assignmentSha256=HANDOFF,
-                probeTests=tests, games=games, assignments=cases, frontier=detail)
+                probeTests=tests, games=games, assignments=cases, frontier=detail,
+                execution=execution.report(cases + additions, tests + count))
 
 
 def verify(report, write=False):
     original = COVERAGE.read_text(encoding="utf-8")
     updated = replace_section(original, coverage(report["games"]))
-    ledger = {k: v for k, v in report.items() if k != "frontier"}
+    ledger = {k: v for k, v in report.items() if k not in ("frontier", "execution")}
     asm.verify({"status.json": json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
-                "status.md": render_status(report), **native_frontier.render(report["frontier"])}, DEST, write)
+                "status.md": render_status(report), **native_frontier.render(report["frontier"]),
+                **native_execution.render(report["execution"])}, DEST, write)
     if original != updated:
         if not write:
             raise ValueError("Stale current audit in docs/reverse-engineering-coverage.md")

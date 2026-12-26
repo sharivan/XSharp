@@ -1,0 +1,600 @@
+{
+  "id": "x3-shared-0088a2",
+  "game": "X3",
+  "title": "Opening IRQ restoration, timed handoff and task $40",
+  "summary": "$00:88A2 (headerless file offset $0008A2). Direct long bridge to the previously reviewed $00:88A6. With DBR=$06 it restores the low word of the IRQ jump, sets the interrupt shadow and writes $81 to NMITIMEN before SEI. The bank byte is inherited. Two reachable opening paths differ in timing, task installation and the number of writes to $4200. D zero is established by the outer task and the bridge itself has no direct-page operands. The bounded phase trace counts visits to $07:8186, excluding the separate wait for the device and scheduler.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-07.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-shared-0087d7.md",
+    "docs/parity/native-code/x3/x3-interrupts.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharp/Engine/Demos/DemoController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0088A2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Far bridge.",
+      "notes": {
+        "0088A2": "Call the shared near service without saving status.",
+        "0088A5": "Return with byte A, B:A=$2381, I and N set, Z clear. C, V, D, DBR, indexes and index width survive."
+      }
+    },
+    {
+      "at": "0088A6",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Restore the IRQ destination.",
+      "notes": {
+        "0088AB": "Replace only $1FF8/$1FF9. Retaining the boot bank gives $7E:23C0.",
+        "0088B2": "Set the NMITIMEN shadow to $81.",
+        "0088B5": "Commit with bit seven set.",
+        "0088B9": "Mask IRQ after the hardware store. This instruction does not mask NMI."
+      }
+    },
+    {
+      "at": "04DA6B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Shared hardware write.",
+      "notes": {
+        "04DA70": "$81 enables NMI and auto joypad read while both timer IRQ bits are clear."
+      }
+    },
+    {
+      "at": "00803C",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Boot supplies the missing bank byte.",
+      "notes": {
+        "00803E": "DBR=$06. Copy the twelve-byte vector template in descending order.",
+        "008041": "Includes $1FFA, which neither opening installer modifies."
+      }
+    },
+    {
+      "at": "078000",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Initialize the opening block.",
+      "notes": {
+        "078005": "D zero.",
+        "07800E": "The three ordinary seed bytes at $06:B11A are $20, zero and zero.",
+        "078020": "First substep zero.",
+        "078023": "Clear the accumulator that will saturate at $90."
+      }
+    },
+    {
+      "at": "078038",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Select the alternate IRQ handler.",
+      "notes": {
+        "07803A": "Install $24AE in two separate stores.",
+        "07804C": "V timer low $20.",
+        "078057": "$31 enables both timer tests and auto joypad read."
+      }
+    },
+    {
+      "at": "078077",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Initial word seeds after the local clear.",
+      "notes": {
+        "078086": "$09ED starts at zero. It is a word even though its address is odd."
+      }
+    },
+    {
+      "at": "0780C7",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Call the phase step and wait for acknowledgment.",
+      "notes": {
+        "0780C9": "Enable the four-entry dispatch.",
+        "0780D7": "Write $31 again before the device request.",
+        "0780E7": "Set the pending count.",
+        "0780EA": "Exactly one phase advance per admitted outer iteration.",
+        "0780F8": "A pending count can add more yields, independently of phase time.",
+        "0780FD": "A cleared enable byte exits the loop."
+      }
+    },
+    {
+      "at": "078186",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Phase selector.",
+      "notes": {
+        "078189": "Disabled enters the ordinary $81B0 path directly.",
+        "07818E": "Double the byte index.",
+        "078190": "Program bank seven directory."
+      }
+    },
+    {
+      "at": "07819B",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Substep zero.",
+      "notes": {
+        "0781A0": "Subtract two per visit.",
+        "0781A6": "From zero, reach $FFF0 on visit eight.",
+        "0781AD": "Advance to one.",
+        "0781B6": "The third parameter gains eight on every visit.",
+        "0781B9": "One additional ramp step."
+      }
+    },
+    {
+      "at": "0781BC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Substep one.",
+      "notes": {
+        "0781BF": "Two ramp steps.",
+        "0781C8": "Add eight to the byte.",
+        "0781D3": "Subtract three from the word.",
+        "0781D9": "Another 21 visits reach $FFB1 on overall visit 29."
+      }
+    },
+    {
+      "at": "0781E4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Substep two, first part.",
+      "notes": {
+        "0781ED": "Test just seven low bits.",
+        "0781F7": "$E8 reaches zero after three increments of eight."
+      }
+    },
+    {
+      "at": "0781FB",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Substep two, second part.",
+      "notes": {
+        "078200": "Test before subtracting. Seven decrements from 32 reach four.",
+        "078205": "No phase change until the following visit."
+      }
+    },
+    {
+      "at": "078209",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Substep two, last visit.",
+      "notes": {
+        "07820B": "Seed eight on overall visit 40.",
+        "07820E": "Advance to three."
+      }
+    },
+    {
+      "at": "07828B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Ramp helper.",
+      "notes": {
+        "07828F": "Increment by two.",
+        "078295": "Clamp at $90 for the observed range."
+      }
+    },
+    {
+      "at": "078212",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Substep three.",
+      "notes": {
+        "078212": "Predecrement the byte. An incoming zero wraps to $FF.",
+        "078217": "On expiry clear the pending byte.",
+        "07821A": "Call the restoring bridge.",
+        "07821E": "Write $81 again while I is already set.",
+        "078222": "A word pointer follows.",
+        "078229": "Register task $40 with entry $00:9668.",
+        "07822F": "Clear the gate only after registration."
+      }
+    },
+    {
+      "at": "07826A",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Second identical completion body. No caller in the four-entry directory.",
+      "notes": {
+        "07826A": "Predecrement the byte. An incoming zero wraps to $FF.",
+        "07826F": "On expiry clear the pending byte.",
+        "078272": "Call the restoring bridge.",
+        "078276": "Write $81 again while I is already set.",
+        "07827A": "A word pointer follows.",
+        "078281": "Register task $40 with entry $00:9668.",
+        "078287": "Clear the gate only after registration."
+      }
+    },
+    {
+      "at": "0081AF",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Publish through the task installer.",
+      "notes": {
+        "0081B3": "D zero temporarily.",
+        "0081B4": "X=$10, hence pointer at $42 and status at $40."
+      }
+    },
+    {
+      "at": "0081A3",
+      "m": 16,
+      "x": 8,
+      "count": 6,
+      "role": "Publish pointer before status.",
+      "notes": {
+        "0081A6": "Write $9668.",
+        "0081AB": "Next write $0101."
+      }
+    },
+    {
+      "at": "0081AE",
+      "m": 16,
+      "x": 8,
+      "count": 1,
+      "role": "Task installer return.",
+      "notes": {
+        "0081AE": "Word A=$0101."
+      }
+    },
+    {
+      "at": "07815B",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Later return after actor $07 signals completion.",
+      "notes": {
+        "07815E": "A zero signal repeats the enclosing poll.",
+        "078162": "Seed 126 only when the signal is set.",
+        "078165": "One cooperative yield and Start test per visit. A Start escape can redirect control before decrement.",
+        "07816C": "Loop until the countdown is exhausted.",
+        "078178": "The parent now has mode bytes zero, four, four.",
+        "078181": "The final long call does not repeat $04:DA6B or register another task."
+      }
+    },
+    {
+      "at": "008879",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Ordinary wait or Start escape from inside the countdown.",
+      "notes": {
+        "00887B": "Yield for one task visit.",
+        "008882": "With no Start edge return normally.",
+        "008887": "A Start edge uses the near service directly. The existing delay review follows the stack switch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FF8",
+      "size": 3,
+      "meaning": "Low word of the long IRQ operand followed by the bank byte supplied at boot.",
+      "refs": [
+        "008041",
+        "07803A",
+        "07803F",
+        "0088AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt-enable shadow.",
+      "refs": [
+        "0088B2",
+        "04DA6B"
+      ]
+    },
+    {
+      "base": "System I/O via DBR",
+      "offset": "$4200",
+      "size": 1,
+      "meaning": "NMITIMEN. The timed phase handoff writes $81 twice. The later actor completion writes it once in the bridge.",
+      "refs": [
+        "078057",
+        "0780D7",
+        "04DA70",
+        "07821E",
+        "078276",
+        "078181"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09ED",
+      "size": 2,
+      "meaning": "Decrementing word in the opening scratch range.",
+      "refs": [
+        "078086",
+        "07819D",
+        "0781D3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A58",
+      "size": 3,
+      "meaning": "Three parameters. The first and third are tested by phase two.",
+      "refs": [
+        "078011",
+        "078017",
+        "07801D",
+        "0781EA",
+        "0781FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5B",
+      "size": 1,
+      "meaning": "Saturating ramp on the dispatched path.",
+      "refs": [
+        "078023",
+        "078297"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5C",
+      "size": 1,
+      "meaning": "Substep index zero through three.",
+      "refs": [
+        "078020",
+        "07818B",
+        "0781AD",
+        "0781E0",
+        "07820E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5D",
+      "size": 1,
+      "meaning": "Predecremented eight-visit timer.",
+      "refs": [
+        "07820B",
+        "078212",
+        "07826A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5E",
+      "size": 1,
+      "meaning": "Phase dispatch enable.",
+      "refs": [
+        "0780C9",
+        "0780FA",
+        "078186",
+        "07822F",
+        "078287"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A5F",
+      "size": 1,
+      "meaning": "Separate 126-yield countdown after the actor signal.",
+      "refs": [
+        "078162",
+        "078169"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDD",
+      "size": 1,
+      "meaning": "Pending byte tested in the outer loop and explicitly cleared at expiry.",
+      "refs": [
+        "0780E7",
+        "0780F5",
+        "078217",
+        "07826F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 4,
+      "meaning": "Task state word followed by entry word.",
+      "refs": [
+        "0081A6",
+        "0081AB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0088A3",
+      "width": 2,
+      "bank": "00",
+      "target": "0088A6",
+      "use": "0088A2",
+      "meaning": "Near restore."
+    },
+    {
+      "at": "0088B6",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "0088B5",
+      "meaning": "Commit interrupt shadow."
+    },
+    {
+      "at": "0780EB",
+      "width": 2,
+      "bank": "07",
+      "target": "078186",
+      "use": "0780EA",
+      "meaning": "Advance the opening step."
+    },
+    {
+      "at": "078078",
+      "width": 3,
+      "target": "008B78",
+      "use": "078077",
+      "meaning": "Clear scratch."
+    },
+    {
+      "at": "078166",
+      "width": 3,
+      "target": "008879",
+      "use": "078165",
+      "meaning": "Wait or escape."
+    },
+    {
+      "at": "008888",
+      "width": 2,
+      "bank": "00",
+      "target": "0088A6",
+      "use": "008887",
+      "meaning": "Near restore on Start."
+    },
+    {
+      "at": "0081B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "0081B4",
+      "meaning": "Task installer."
+    },
+    {
+      "at": "078182",
+      "width": 3,
+      "target": "0088A2",
+      "use": "078181",
+      "meaning": "Long restore bridge."
+    },
+    {
+      "at": "07821B",
+      "width": 3,
+      "target": "0088A2",
+      "use": "07821A",
+      "meaning": "Long restore bridge."
+    },
+    {
+      "at": "078273",
+      "width": 3,
+      "target": "0088A2",
+      "use": "078272",
+      "meaning": "Long restore bridge."
+    },
+    {
+      "at": "07821F",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "07821E",
+      "meaning": "Second hardware write."
+    },
+    {
+      "at": "078277",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "078276",
+      "meaning": "Second hardware write."
+    },
+    {
+      "at": "07822A",
+      "width": 3,
+      "target": "0081AF",
+      "use": "078229",
+      "meaning": "Publish task $40."
+    },
+    {
+      "at": "078282",
+      "width": 3,
+      "target": "0081AF",
+      "use": "078281",
+      "meaning": "Publish task $40."
+    },
+    {
+      "at": "078225",
+      "width": 2,
+      "bank": "00",
+      "target": "009668",
+      "use": "078224",
+      "meaning": "Bank-zero task pointer."
+    },
+    {
+      "at": "07827D",
+      "width": 2,
+      "bank": "00",
+      "target": "009668",
+      "use": "07827C",
+      "meaning": "Bank-zero task pointer."
+    },
+    {
+      "at": "0088A9",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E23C0",
+      "use": "0088A8",
+      "meaning": "Default IRQ destination given the retained bank."
+    },
+    {
+      "at": "06807A",
+      "width": 3,
+      "target": "7E23C0",
+      "use": "00803E",
+      "meaning": "Boot IRQ operand."
+    },
+    {
+      "at": "078193",
+      "width": 2,
+      "bank": "07",
+      "target": "07819B",
+      "use": "078190",
+      "meaning": "Subtract two."
+    },
+    {
+      "at": "078195",
+      "width": 2,
+      "bank": "07",
+      "target": "0781BC",
+      "use": "078190",
+      "meaning": "Subtract three."
+    },
+    {
+      "at": "078197",
+      "width": 2,
+      "bank": "07",
+      "target": "0781E4",
+      "use": "078190",
+      "meaning": "Converge on four."
+    },
+    {
+      "at": "078199",
+      "width": 2,
+      "bank": "07",
+      "target": "078212",
+      "use": "078190",
+      "meaning": "Eight visits then restore."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute the boot copies, the original opening seed writes and then 48 isolated calls to $07:8186. Check the visit numbers 8, 29, 40 and 48 and the task word after both writes to $4200. Compare a separate 126-yield no-Start path and an artificial non-$7E bank to prove the untouched byte.",
+    "DemoController.X3Opening is conditioned on the imported READY state, while X3StageOpening.ReadRemaining admits a stage-five checkpoint-zero handoff. Those counters do not describe this pre-game phase or its alternate interrupt vector. Compare admitted visits, interrupt acknowledgments and cooperative yields independently.",
+    "The four-entry directory reaches $07:8212. The separate completion body at $07:826A has identical CPU effects on direct entry. No live use of the latter is established. The tests omit device timing and Start-driven stack replacement."
+  ]
+}
