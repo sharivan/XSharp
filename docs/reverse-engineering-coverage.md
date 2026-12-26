@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 
@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 199,780 | 12.702% | +4,839 | 206,054 | 13.101% | +4,839 |
-| X2 | 1,572,864 | 235,156 | 14.951% | +6,650 | 250,494 | 15.926% | +5,665 |
-| X3 | 2,097,152 | 237,886 | 11.343% | +5,680 | 240,933 | 11.489% | +5,533 |
-| Total | 5,242,880 | 672,822 | 12.833% | +17,169 | 697,481 | 13.303% | +16,037 |
+| X1 | 1,572,864 | 440,214 | 27.988% | +245,273 | 446,488 | 28.387% | +245,273 |
+| X2 | 1,572,864 | 474,528 | 30.170% | +246,022 | 489,866 | 31.145% | +245,037 |
+| X3 | 2,097,152 | 623,450 | 29.728% | +391,244 | 626,497 | 29.874% | +391,097 |
+| Total | 5,242,880 | 1,538,192 | 29.339% | +882,539 | 1,562,851 | 29.809% | +881,407 |
 
 ### Semantic review
 

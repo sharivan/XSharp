@@ -1,0 +1,3293 @@
+{
+  "schemaVersion": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "directories": [
+    {
+      "field": "layout",
+      "address": "06:8888",
+      "fileOffset": "030888"
+    },
+    {
+      "field": "scene",
+      "address": "06:88F7",
+      "fileOffset": "0308F7"
+    },
+    {
+      "field": "block",
+      "address": "06:8966",
+      "fileOffset": "030966"
+    },
+    {
+      "field": "map",
+      "address": "06:89D5",
+      "fileOffset": "0309D5"
+    },
+    {
+      "field": "material",
+      "address": "06:8A44",
+      "fileOffset": "030A44"
+    },
+    {
+      "field": "backLayout",
+      "address": "06:8AB3",
+      "fileOffset": "030AB3"
+    },
+    {
+      "field": "backScene",
+      "address": "06:8B22",
+      "fileOffset": "030B22"
+    },
+    {
+      "field": "backBlock",
+      "address": "06:8B91",
+      "fileOffset": "030B91"
+    },
+    {
+      "field": "backMap",
+      "address": "06:8C00",
+      "fileOffset": "030C00"
+    }
+  ],
+  "distinctExpansions": 26,
+  "ranges": [
+    {
+      "kind": "directory",
+      "address": "06:8880",
+      "length": 1007,
+      "sha256": "2c6faec5a477794a4cb49cf26540b16ac939a2b5612477497818fa8f7570b55d"
+    },
+    {
+      "kind": "layout",
+      "address": "12:8000",
+      "length": 1534,
+      "sha256": "9411c5a9bfe46a653ae890b56dce25b190dc9d7b81711b827603b4ef71ae9ceb"
+    },
+    {
+      "kind": "scene",
+      "address": "12:8800",
+      "length": 29440,
+      "sha256": "e91f21c5de3f3e4be9631067687f280efbc21b7bc1bc020f3e7fc07dc2fe7ef4"
+    },
+    {
+      "kind": "scene",
+      "address": "13:8000",
+      "length": 30208,
+      "sha256": "c7b5b910f3eae72ba8fdf6aae9afa8fd8b0f3d811a225cb097522f7ae5d58a93"
+    },
+    {
+      "kind": "scene",
+      "address": "14:8000",
+      "length": 30848,
+      "sha256": "870a4c84c19ed820ecc55e65beba1ead991684a236701b06c3ed4ad11c4aea99"
+    },
+    {
+      "kind": "scene",
+      "address": "15:8000",
+      "length": 16000,
+      "sha256": "4ac26a496dbd24532c403c46db015fe6782fc1d3c900a6f97aaec789cc4f2374"
+    },
+    {
+      "kind": "block",
+      "address": "15:C000",
+      "length": 10384,
+      "sha256": "ff679d5cc2f3ff67841d3e9626877cf03d8751ae73215c8dca9fc620e5a9d315"
+    },
+    {
+      "kind": "block",
+      "address": "16:8000",
+      "length": 24016,
+      "sha256": "fc92aedf6c20ac4ade8166855daff1da214fe43e2b850da612744c206f49c931"
+    },
+    {
+      "kind": "block",
+      "address": "17:8000",
+      "length": 29208,
+      "sha256": "a6e4d51b4db47212f9091c7c32aa6a3771146deb6c69fc713a167f5fd8de765d"
+    },
+    {
+      "kind": "map",
+      "address": "18:8000",
+      "length": 4520,
+      "sha256": "9dab932b5966630a60629e159f19d5bae5c23cbc4bc6bd95f07fb64b09f69256"
+    },
+    {
+      "kind": "map",
+      "address": "18:91B0",
+      "length": 16,
+      "sha256": "d3773158adc0396bc6bc6d65830f4105310699749063f03f63db9ba895c96a17"
+    },
+    {
+      "kind": "map",
+      "address": "18:91D8",
+      "length": 8,
+      "sha256": "cd008f61b6f292f44893690c7fc967ccf5b6a7cdeaef0071796f953bf21f90f6"
+    },
+    {
+      "kind": "map",
+      "address": "18:91F0",
+      "length": 104,
+      "sha256": "eef1bdc550e3902772aa4e5c34efe159b8eeccd337432c4a922267451bcc9b67"
+    },
+    {
+      "kind": "map",
+      "address": "18:9260",
+      "length": 32,
+      "sha256": "492aa7c64760927e43124596ab0efd22be5a27be7bdae4b9468b517ee2a30038"
+    },
+    {
+      "kind": "map",
+      "address": "18:9288",
+      "length": 2760,
+      "sha256": "cabac463cef0cdd4d6a07110de70c52c3c170cd564a2871e4ac7d11ca5c19755"
+    },
+    {
+      "kind": "map",
+      "address": "18:9D58",
+      "length": 8,
+      "sha256": "2f7ccad7052e2e3223c04b0ea2b2e249a1d665c03ba4d8f4daa974d234ffb007"
+    },
+    {
+      "kind": "map",
+      "address": "18:9D68",
+      "length": 112,
+      "sha256": "153fea2381e9c05841830c6ef4d31a4be16a8ab6385f4f0c486c8c199101d1dd"
+    },
+    {
+      "kind": "map",
+      "address": "18:9E18",
+      "length": 320,
+      "sha256": "55f485a286ff95dd9797cf88b28cc73dbfd2623db35397c041f738e5da61ef0e"
+    },
+    {
+      "kind": "map",
+      "address": "18:9F60",
+      "length": 1432,
+      "sha256": "2eef064ddeaea7a6e60db1c686e636f70ae29dacd3cefb341b81149e41a90609"
+    },
+    {
+      "kind": "map",
+      "address": "18:A500",
+      "length": 16,
+      "sha256": "974b406c0c6330415e4456d3aae4c59b17795793e5a2bc9b4ef95b1f939f9671"
+    },
+    {
+      "kind": "map",
+      "address": "18:A518",
+      "length": 1216,
+      "sha256": "3ad88a7bc51685964a33fcebb8d3a842975902952d3149eea9f3262e97bcf338"
+    },
+    {
+      "kind": "map",
+      "address": "18:A9E0",
+      "length": 176,
+      "sha256": "242e33003810dc89e22ecaf180b66c51a2356bd14917e2546c31809687716aa9"
+    },
+    {
+      "kind": "map",
+      "address": "18:AA98",
+      "length": 16,
+      "sha256": "167573b2aa834d86b188d51542d2b35a8cb817f5c199cb09db5c1201de5f1659"
+    },
+    {
+      "kind": "map",
+      "address": "18:AAB8",
+      "length": 736,
+      "sha256": "8cd43f950c1ab8865a853562c184bfb95a9d92c5a0424d59031239f066153b49"
+    },
+    {
+      "kind": "map",
+      "address": "18:ADA0",
+      "length": 1296,
+      "sha256": "f04643e5648835ef6d3ede0a36bd857848b95d2cca40f364ec30c35204b76fea"
+    },
+    {
+      "kind": "map",
+      "address": "18:B2B8",
+      "length": 320,
+      "sha256": "e362c91c9d31bbae4088a0a4aa3cec1afcc757bc64a8bb40b42db0cdb19e2612"
+    },
+    {
+      "kind": "map",
+      "address": "18:B400",
+      "length": 320,
+      "sha256": "4d7aa6fd16299b9229c2d5c41e20ee19c7b7b5a923c526881d0e0fba07c40451"
+    },
+    {
+      "kind": "map",
+      "address": "18:B548",
+      "length": 8,
+      "sha256": "a425a006125173b10e5878f653ecbf3441c1ae02743dd93c44f550c0c5afdf1c"
+    },
+    {
+      "kind": "map",
+      "address": "18:B558",
+      "length": 80,
+      "sha256": "900257c3423007a1979177cf7cd641e482be3f44e4e1ee661583cab8ab905110"
+    },
+    {
+      "kind": "map",
+      "address": "18:B5B8",
+      "length": 896,
+      "sha256": "9aaa04ad4829b18c4ab8d2910aa3ca5ecc46b5e5e22b7817da45953ae6dc9256"
+    },
+    {
+      "kind": "map",
+      "address": "18:B958",
+      "length": 6384,
+      "sha256": "9c26a84d1ba8e606b465c3351717dfd06572b781d84cac5f504d351c8a31a45e"
+    },
+    {
+      "kind": "map",
+      "address": "18:D250",
+      "length": 8,
+      "sha256": "074e50e19c0a31d536845ba343a1086efdd475e3954d1c9e2b1ed12302711b26"
+    },
+    {
+      "kind": "map",
+      "address": "18:D260",
+      "length": 8,
+      "sha256": "d1304949e0ea619f9119eec1a728571961f0b622561c471bb96bb69b8739c8a5"
+    },
+    {
+      "kind": "map",
+      "address": "18:D270",
+      "length": 1528,
+      "sha256": "98d6ecd732606f8dc6b111046a8cfe0963e77953812e713d8ed9672140a12a44"
+    },
+    {
+      "kind": "map",
+      "address": "18:D870",
+      "length": 768,
+      "sha256": "a5d61e4d5cb0ab26c87d96792d32dc0f57a693d77a61c182a704c2cf402d2eea"
+    },
+    {
+      "kind": "map",
+      "address": "18:DB78",
+      "length": 3248,
+      "sha256": "1d2272f52c645805b0631f4bb711bd61e6a0f28436f0355a987049e8ebefb7f6"
+    },
+    {
+      "kind": "map",
+      "address": "18:E8A0",
+      "length": 24,
+      "sha256": "500b5c7da0c8c013a66dff0b02c57318a47c6251cbfeb07efca61e5fce10de58"
+    },
+    {
+      "kind": "map",
+      "address": "18:E8C0",
+      "length": 24,
+      "sha256": "cd4d13084b440c34f18de868b9dd1a6a671e52c42223a92f22a70df73c14959f"
+    },
+    {
+      "kind": "map",
+      "address": "18:E8E8",
+      "length": 48,
+      "sha256": "b5fc13921002608a89edcbda4b35469dbae3f30bb9d96fd109345777d66ab49b"
+    },
+    {
+      "kind": "map",
+      "address": "18:E930",
+      "length": 1056,
+      "sha256": "4c7fca072a982112694e47d569a53fb464fe5224702c4c2e203d64c98721fb0b"
+    },
+    {
+      "kind": "map",
+      "address": "18:ED58",
+      "length": 696,
+      "sha256": "14e87fdc25d272bbce9e6d003edb6e49458fa3624175479d7c6a8fd41ad9a698"
+    },
+    {
+      "kind": "map",
+      "address": "18:F028",
+      "length": 16,
+      "sha256": "647e8cf3ee42f854a96b864177852794b3a9c020f4b32be26209795b6939514c"
+    },
+    {
+      "kind": "map",
+      "address": "18:F040",
+      "length": 224,
+      "sha256": "67545593ae216c28667a8e4e4ba0d6792c6879e9c24dcecca80d5694a66f4a3a"
+    },
+    {
+      "kind": "map",
+      "address": "18:F128",
+      "length": 136,
+      "sha256": "631607efbc79d13b9d66cc8e0d48b1523dd39a7edd4661b574c134d21e9e458e"
+    },
+    {
+      "kind": "map",
+      "address": "18:F1B8",
+      "length": 40,
+      "sha256": "917ea4f02799abc8ccab6ed704b9df3a2836e343cdbeac226e83139dd2357485"
+    },
+    {
+      "kind": "map",
+      "address": "18:F1E8",
+      "length": 200,
+      "sha256": "b7e070d39f0d3d96819aa9971d78f38ce266247c8a924a74e83dd0275478e10c"
+    },
+    {
+      "kind": "map",
+      "address": "18:F2C0",
+      "length": 8,
+      "sha256": "2b87cebac496d1e0b6d713d506cc11684ed9cd6972e6b58d0b00c30f1329fbbd"
+    },
+    {
+      "kind": "map",
+      "address": "18:F2D8",
+      "length": 1224,
+      "sha256": "d700792ae5f14a79114148a1a478857161fa863b117e075adc53d01d2369f47e"
+    },
+    {
+      "kind": "map",
+      "address": "18:F7B0",
+      "length": 16,
+      "sha256": "37ea61181f98ee5b8b330887ae0ec55e34f78ad6c7fde22579c57e9ac1fdd114"
+    },
+    {
+      "kind": "map",
+      "address": "18:F7D0",
+      "length": 280,
+      "sha256": "293b5cd426a3d100224b3ee46e82dc21ab627a179c72e20ed071a652771ff681"
+    },
+    {
+      "kind": "map",
+      "address": "18:F8F0",
+      "length": 352,
+      "sha256": "a32bf07653e7052cb36595247bb0e146cf88d5bc93bc772ce02bd3328c931a92"
+    },
+    {
+      "kind": "map",
+      "address": "18:FA58",
+      "length": 32,
+      "sha256": "f75b27735df7acc969ad73a138390db9f325ae2ee4005d4fb37be00fce9c5c7d"
+    },
+    {
+      "kind": "map",
+      "address": "18:FA80",
+      "length": 64,
+      "sha256": "46c82a807d1f486c435106d2761e3c9e764abbd947a989d15da6652a470f7416"
+    },
+    {
+      "kind": "map",
+      "address": "18:FAD0",
+      "length": 40,
+      "sha256": "b3b4879b255a787de76a284ca4e6aea5cf077a65d07d18f391dcdc7028bf150e"
+    },
+    {
+      "kind": "map",
+      "address": "18:FB00",
+      "length": 8,
+      "sha256": "0323ad3a92454008f9ecf53386987e7f08bdbc03cede56bf8316f7aaa6d26fcf"
+    },
+    {
+      "kind": "map",
+      "address": "18:FB10",
+      "length": 1168,
+      "sha256": "730507e5f28632b6f7a37a3b6ac2d5c4652d228b3e52321ac584cf6ed48d6c9e"
+    },
+    {
+      "kind": "map",
+      "address": "19:8000",
+      "length": 16,
+      "sha256": "2231ca4a6f9ec183c0b823ba347593466a9496becc9b41ee2fbff09a7ad50f32"
+    },
+    {
+      "kind": "map",
+      "address": "19:8018",
+      "length": 104,
+      "sha256": "45180e59c1a0b97d063384a33fab1dc6dfac46fdb01a6c30b5d563fc3e4209cf"
+    },
+    {
+      "kind": "map",
+      "address": "19:8088",
+      "length": 184,
+      "sha256": "b79a38900249946dd397cab761c5dcd8633eb47b190455af462f37b24087e08f"
+    },
+    {
+      "kind": "map",
+      "address": "19:8148",
+      "length": 1168,
+      "sha256": "9d7e0dbd77d64b0cac9a6ca416235d5213bce37c279b10754d0b3a385332048c"
+    },
+    {
+      "kind": "map",
+      "address": "19:85E0",
+      "length": 208,
+      "sha256": "86e627386b63ca4935690bbb4e39339fcabfcb6bffa4fc2fd3223f367c30bb7e"
+    },
+    {
+      "kind": "map",
+      "address": "19:86B8",
+      "length": 312,
+      "sha256": "4f89164be403b60c4b2bb59a95d8667c14d72f4398a4c5d3049c2daed748de9f"
+    },
+    {
+      "kind": "map",
+      "address": "19:8800",
+      "length": 224,
+      "sha256": "5ea1b2062850ea6192c4ec8043c9600c6b474efbf8fc1eeb58933a1f1178b5d0"
+    },
+    {
+      "kind": "map",
+      "address": "19:88E8",
+      "length": 312,
+      "sha256": "8dbe84484cbd3240c03123489eb8b4170a362403f2a8c067d4d361d55a3b558f"
+    },
+    {
+      "kind": "map",
+      "address": "19:8A28",
+      "length": 16,
+      "sha256": "8a124c3f96dd161cdd224d695f60772ef46afe2a3805f67a0466a1f6cc2676ad"
+    },
+    {
+      "kind": "map",
+      "address": "19:8A40",
+      "length": 88,
+      "sha256": "4f1372428c681f07cf9d2a6205632f8fdf670997185f52556a2e82c58fab6bbe"
+    },
+    {
+      "kind": "map",
+      "address": "19:8AB0",
+      "length": 208,
+      "sha256": "432969e4990ec0609267e158b0fd7295f6751006a733da39233c3bf29f6621c1"
+    },
+    {
+      "kind": "map",
+      "address": "19:8B88",
+      "length": 632,
+      "sha256": "35ae4a5b0a240d165d6fedd5971b917bf1981d5d2bf5ffa7975293d6e76320df"
+    },
+    {
+      "kind": "map",
+      "address": "19:8E18",
+      "length": 464,
+      "sha256": "fa989c786235cc0186bec4f13101751198ee8a22dbd816eb4ad6c4f64025390f"
+    },
+    {
+      "kind": "map",
+      "address": "19:8FF0",
+      "length": 112,
+      "sha256": "026456e131a69298289a07e5d137be5284647b7ffb924e65d05f1b45a74dcfb3"
+    },
+    {
+      "kind": "map",
+      "address": "19:9068",
+      "length": 120,
+      "sha256": "b0653219a37f2ef16c5a0270d4c0339c84c41643f9f3d1350e51c5a50be9c409"
+    },
+    {
+      "kind": "map",
+      "address": "19:90E8",
+      "length": 120,
+      "sha256": "103aaee2849bc6ccada504cd8bd8ad3c7f27b543f99f43c1366f372dd8a4499d"
+    },
+    {
+      "kind": "map",
+      "address": "19:9168",
+      "length": 408,
+      "sha256": "e11073d8afda3911fdcdf62835b6f47f275137245745d68f0edb2831d8542e47"
+    },
+    {
+      "kind": "map",
+      "address": "19:9318",
+      "length": 48,
+      "sha256": "ac591cd504ba0c211f54e9f98555bccdf8d91d8962c25c296883c1dfb31f34ed"
+    },
+    {
+      "kind": "map",
+      "address": "19:9350",
+      "length": 16,
+      "sha256": "5d182fd61b99ff5ca2afc6ba20bf171348ed625150c7999b815e5957fecab379"
+    },
+    {
+      "kind": "map",
+      "address": "19:9370",
+      "length": 16,
+      "sha256": "6125e6ac0577c8902a82091a4c335bbccd6177ee33efbaa1995cc29d0691713d"
+    },
+    {
+      "kind": "map",
+      "address": "19:93C0",
+      "length": 8,
+      "sha256": "bcecc2f59bbe2ad822783004d180a390b6f4ad61a286273e87cb7df77c10a069"
+    },
+    {
+      "kind": "map",
+      "address": "19:93D0",
+      "length": 8,
+      "sha256": "d332f383872b3bd9b2d5c6e98effb6e4cb4a3d65404ae41cd61cef1010a0aecb"
+    },
+    {
+      "kind": "map",
+      "address": "19:93E0",
+      "length": 96,
+      "sha256": "8a4b4ba733fd59140e437fd2dd6253081f9f678d526d404ea7c3c99835642d00"
+    },
+    {
+      "kind": "map",
+      "address": "19:9450",
+      "length": 112,
+      "sha256": "690ffd4e581ec99f0691d8a9c6c4abdced0811e71f6ebb645ae675de74866111"
+    },
+    {
+      "kind": "map",
+      "address": "19:94E0",
+      "length": 280,
+      "sha256": "61e594f967e659c2887b04fd077bc737f7fe6f94c5cf28c46a1956aa88dc9484"
+    },
+    {
+      "kind": "map",
+      "address": "19:9628",
+      "length": 48,
+      "sha256": "2abe9ad99c25c346b8f6695b0d1af56a4e86b2ff4fb9c328eac392d2c24d925d"
+    },
+    {
+      "kind": "map",
+      "address": "19:9660",
+      "length": 464,
+      "sha256": "944954f0d3d168b709c8c10229cc85c914751c2e700efbfdc9be5625a93db228"
+    },
+    {
+      "kind": "map",
+      "address": "19:9898",
+      "length": 1864,
+      "sha256": "9de4af4fa281f41b045768a4ee9b47178afcc8e391034f2cf5a5fa54122329a7"
+    },
+    {
+      "kind": "map",
+      "address": "19:9FE8",
+      "length": 8,
+      "sha256": "d0ccb2c3f3f0dea16e3e9b232c4919d6bca3ceb2930bebed6907ab62bc589398"
+    },
+    {
+      "kind": "map",
+      "address": "19:9FF8",
+      "length": 16,
+      "sha256": "62036d60cbc455eb597c53fbea45d1c42307445837e3defecef0449f2ba62239"
+    },
+    {
+      "kind": "map",
+      "address": "19:A018",
+      "length": 2544,
+      "sha256": "0ed9b0181fccf13c133f5b00e6df5cf0ce986322af5a3d8370636c20dfc8e595"
+    },
+    {
+      "kind": "map",
+      "address": "19:AA10",
+      "length": 8,
+      "sha256": "87f254f61f13863036bc806b14565fb60a2bd17dd6dafdd75488a8f936ee544c"
+    },
+    {
+      "kind": "map",
+      "address": "19:AA20",
+      "length": 16,
+      "sha256": "248d82b02c727f6c480e432fb26551dc2ecb19e5c06f399fd5b9ccf21550b9cc"
+    },
+    {
+      "kind": "map",
+      "address": "19:AA38",
+      "length": 16,
+      "sha256": "30c83fd2ca328ec79a35834c9b0f1e35211b2ea95ac26e9e571e7ec3291a4af2"
+    },
+    {
+      "kind": "map",
+      "address": "19:AA50",
+      "length": 56,
+      "sha256": "4b642257137d209cdeb4141877720691adcfe7b53e67b6f98605bce9561cf915"
+    },
+    {
+      "kind": "map",
+      "address": "19:AAC8",
+      "length": 32,
+      "sha256": "b2eed2904c41768977a2fb75c54251724afb2f7cb2032c1613928afdbf054760"
+    },
+    {
+      "kind": "map",
+      "address": "19:AAF0",
+      "length": 40,
+      "sha256": "597edce6254120ad93c10ba71162c47a9bfb28fe8feae646354ae9200a57096a"
+    },
+    {
+      "kind": "map",
+      "address": "19:AB48",
+      "length": 56,
+      "sha256": "d18ed1831b4c96954d9680f07ae339869e8e8bc48dd09e3ed3cf98ba752d9902"
+    },
+    {
+      "kind": "map",
+      "address": "19:AB88",
+      "length": 1648,
+      "sha256": "4a33a37697c792f6a94f21c04ba130b25ed0ef5789efac02796f45e71236a088"
+    },
+    {
+      "kind": "map",
+      "address": "19:B200",
+      "length": 816,
+      "sha256": "ab1b449d1f8f2777ea955033bb682287a1cddf4ac96694b565780cfad4a5da21"
+    },
+    {
+      "kind": "map",
+      "address": "19:B538",
+      "length": 1040,
+      "sha256": "9de813c2973ad2d5363ebafb3b7eb764a55f70dad31fca26c2b55a1ccb046967"
+    },
+    {
+      "kind": "map",
+      "address": "19:B950",
+      "length": 16,
+      "sha256": "5d848cf4da6d508898e3b1734e2540077278551ac97759bc2a5f1a1cddf08193"
+    },
+    {
+      "kind": "map",
+      "address": "19:B968",
+      "length": 768,
+      "sha256": "9e5024521003f6b5bc8fd856959409a4554614f2a749192a9a00e72300d177ad"
+    },
+    {
+      "kind": "map",
+      "address": "19:BC70",
+      "length": 784,
+      "sha256": "fb2862d2e930ef28f7c2390e44a19a8ccfa8896d31650bd665c96f8752978b87"
+    },
+    {
+      "kind": "map",
+      "address": "19:BF88",
+      "length": 752,
+      "sha256": "b066cb44ff69bf2a4a8bf58397675fb819532afd17d4fb431567e407bac35ed9"
+    },
+    {
+      "kind": "map",
+      "address": "19:C280",
+      "length": 16,
+      "sha256": "bf5b1710126f4b3b54e6d40dbc45a6cc66c2a96f06d17929233dc2362f81900f"
+    },
+    {
+      "kind": "map",
+      "address": "19:C298",
+      "length": 8,
+      "sha256": "643136279298a990cedf8e4b58ff88dc12dc0269db40f1a2260a0855e5805fb5"
+    },
+    {
+      "kind": "map",
+      "address": "19:C2A8",
+      "length": 8,
+      "sha256": "993a6ffea4d58cf5c5bc0519f582e280f155949e4df350056e40864eb43ee628"
+    },
+    {
+      "kind": "map",
+      "address": "19:C2B8",
+      "length": 96,
+      "sha256": "26dd3999f6a2848b6c221c785e46497157dfe65022d6447f12842a66092fd65f"
+    },
+    {
+      "kind": "map",
+      "address": "19:C320",
+      "length": 48,
+      "sha256": "780792208a736a0287e366868cecd920a897639764780d857b7dadbdac5a7cb1"
+    },
+    {
+      "kind": "map",
+      "address": "19:C368",
+      "length": 16,
+      "sha256": "76b834c04bafd4b116225a182f93208251eb700efb697d9a52167cd17646123c"
+    },
+    {
+      "kind": "map",
+      "address": "19:C380",
+      "length": 224,
+      "sha256": "fd1997accc81bdf7ddc43e8d0a67d7fab22e17df9679856c485c731cb70826f9"
+    },
+    {
+      "kind": "map",
+      "address": "19:C470",
+      "length": 8,
+      "sha256": "fecd5b58e00fc88ecdb1c802ca19122e88510bbef748b8b1c1a75638c9b4e1f0"
+    },
+    {
+      "kind": "map",
+      "address": "19:C480",
+      "length": 8,
+      "sha256": "d7c30a2b55a8d7cd5c4036e0a200aa41d1acbaae8622e3a8c1f274b789a721dc"
+    },
+    {
+      "kind": "map",
+      "address": "19:C498",
+      "length": 2536,
+      "sha256": "30debf2486d2b6509bc67c85768f6bb498f6812eae7955679a1ebab259d60ff0"
+    },
+    {
+      "kind": "map",
+      "address": "19:CE90",
+      "length": 2784,
+      "sha256": "15c7bf8731999c2e993bd30bc820d14b4da04e5ba990a33dd243cc0df0fe4574"
+    },
+    {
+      "kind": "map",
+      "address": "19:D980",
+      "length": 344,
+      "sha256": "1c14ee38e1101ac4d3828809e47fc51f4c1c2e974c2a0992502668551c9e21a3"
+    },
+    {
+      "kind": "map",
+      "address": "19:DAE0",
+      "length": 360,
+      "sha256": "95362b0d88b39e27b6078850f3bcaeb094665c9dcf266f6689e1117cd46b9533"
+    },
+    {
+      "kind": "map",
+      "address": "19:DC50",
+      "length": 264,
+      "sha256": "667775064c2e74fdc0a7f47584b5041b59c379a77faef29ec295e5975f9fd532"
+    },
+    {
+      "kind": "map",
+      "address": "19:DD60",
+      "length": 72,
+      "sha256": "2f83aeacdaffb73690f7de590cba054e62d0f24963dcaddbf8dfbe937a6f4d9b"
+    },
+    {
+      "kind": "map",
+      "address": "19:DDB0",
+      "length": 904,
+      "sha256": "864ff0bb2c7113b17e0ddf6dae4ace922103278f634de90cb1fb750048566449"
+    },
+    {
+      "kind": "map",
+      "address": "19:E148",
+      "length": 32,
+      "sha256": "b3d3a4fd473ae2114ddc47166430c59f13e68e4bb950d1a17e655833d8b2a342"
+    },
+    {
+      "kind": "map",
+      "address": "19:E1A0",
+      "length": 8,
+      "sha256": "e7641f42a2cc8443a482f3e55449d2371588c5f27de0c6896b95fd96c153b34b"
+    },
+    {
+      "kind": "map",
+      "address": "19:E1B0",
+      "length": 8,
+      "sha256": "356cb19868bc6365f3118508bde87e8895325ac033a1c9d59d613c2b61dd7638"
+    },
+    {
+      "kind": "map",
+      "address": "19:E1E0",
+      "length": 1440,
+      "sha256": "82c74f8d453769f4370dfcbd364e4d105ccfa3549d4a3df253b97fe1503cf244"
+    },
+    {
+      "kind": "map",
+      "address": "19:E7B8",
+      "length": 352,
+      "sha256": "0b1e9b76a258b549863bd0604d2cc9134f45f74c6d0b4bf748e29412eae7a661"
+    },
+    {
+      "kind": "map",
+      "address": "19:E928",
+      "length": 40,
+      "sha256": "25907bf12b77d012e54fa8ae764053c5385b9a680668fb4466ac26bfd030a3b4"
+    },
+    {
+      "kind": "map",
+      "address": "19:E958",
+      "length": 8,
+      "sha256": "b113feadd2e91ec89cc888d698626d101aecef760cbf333bbfdeeedbdbb67a20"
+    },
+    {
+      "kind": "map",
+      "address": "19:E968",
+      "length": 8,
+      "sha256": "1d90a8ea491e3dad1ec848a73268e1ec4440e6143a2c91ca1be84c756fca9dbc"
+    },
+    {
+      "kind": "map",
+      "address": "19:E978",
+      "length": 312,
+      "sha256": "fd557ebe8911b162ab909620cf0580693eff8baff9a78f5061acf96e57170f80"
+    },
+    {
+      "kind": "map",
+      "address": "19:EAB8",
+      "length": 48,
+      "sha256": "88ac7e6a80739e6d5d9b4d3e65c3424a63c808ca8774d927a00d0bdc0be45fec"
+    },
+    {
+      "kind": "map",
+      "address": "19:EAF0",
+      "length": 24,
+      "sha256": "451e7e5dbd6a84061ac144f3712a0bff174b39338d6b45547a51d3485599abc1"
+    },
+    {
+      "kind": "map",
+      "address": "19:EB10",
+      "length": 352,
+      "sha256": "2f03393368151915786c99bbb70d2575fcbe5c8e42777737398d4b353cdce577"
+    },
+    {
+      "kind": "map",
+      "address": "19:EC78",
+      "length": 176,
+      "sha256": "bc7a1e463eed63ff987517ada01c0a4a8a859a5d5bccb8ea59548f4f0a306e60"
+    },
+    {
+      "kind": "map",
+      "address": "19:ED38",
+      "length": 64,
+      "sha256": "ae7f4521cba54c575287bb6155db79ad47a0be8ccbd4f7642df283111b828e23"
+    },
+    {
+      "kind": "map",
+      "address": "19:ED80",
+      "length": 616,
+      "sha256": "a3093d3dae997be8d5868e859d2690e86c9803fd07693df8ead75eb54c432ea0"
+    },
+    {
+      "kind": "map",
+      "address": "19:EFF0",
+      "length": 144,
+      "sha256": "c327dc23bc0b4de39f38fefb7ec2ada09d5567a350987f40d67cfd0fabefdd12"
+    },
+    {
+      "kind": "map",
+      "address": "19:F090",
+      "length": 104,
+      "sha256": "636733c0497812abfb1941a5ff68dc26c7ec23a841ca3d05cbce641677ec7923"
+    },
+    {
+      "kind": "map",
+      "address": "19:F120",
+      "length": 96,
+      "sha256": "d70ec63c2a57e87b0cc6237a9b72b431a93005a635d73b3523944875cac753e1"
+    },
+    {
+      "kind": "map",
+      "address": "19:F190",
+      "length": 112,
+      "sha256": "83a24ed50f10f0942a14d8a69e76897fbabb0affaf8fe9114a347393964140fb"
+    },
+    {
+      "kind": "map",
+      "address": "19:F210",
+      "length": 816,
+      "sha256": "573051de8bca541b63f13fc59d74a67778758e7df1597dc61958bf4cb852b6c1"
+    },
+    {
+      "kind": "map",
+      "address": "19:F548",
+      "length": 32,
+      "sha256": "d27f29caa0b45f29b18b831e13deff5396d45766ced622a0390a48d901cf3d94"
+    },
+    {
+      "kind": "map",
+      "address": "19:F570",
+      "length": 48,
+      "sha256": "ecf2f39bd7867dc68dfc3b3a3f100c4f31e45e1450c8d90d9231ad9bc40776a7"
+    },
+    {
+      "kind": "map",
+      "address": "19:F5A8",
+      "length": 88,
+      "sha256": "bd883127f3122e327186800053db20cb3d7d71f9f22947655d2843283559bdc7"
+    },
+    {
+      "kind": "map",
+      "address": "19:F6A8",
+      "length": 352,
+      "sha256": "c760a9ef31318e95ffd63b5ed203774e39f49e4503c5f363178de1b7d378e80a"
+    },
+    {
+      "kind": "material",
+      "address": "16:E000",
+      "length": 565,
+      "sha256": "a381b0de1e1a1d46d96bbb176f5451013f75c99baed1b0722e824d45126a6110"
+    },
+    {
+      "kind": "material",
+      "address": "16:E236",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:E23B",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:E23E",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:E395",
+      "length": 21,
+      "sha256": "b25488f7c4e38fbaded8ca5e1045953d62b97cd9cc9fe9eb9f022840dcc9d48c"
+    },
+    {
+      "kind": "material",
+      "address": "16:E3AB",
+      "length": 1,
+      "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    },
+    {
+      "kind": "material",
+      "address": "16:E3AD",
+      "length": 14,
+      "sha256": "27ab5565c9169b040310fbf64122a62a16f5b4e1e0f3b54b48322c628f2187f7"
+    },
+    {
+      "kind": "material",
+      "address": "16:E3C3",
+      "length": 40,
+      "sha256": "79af27a4caaefcad247c06748d1d2510d5d284323e4fe0e2fe930e3b3474c0e8"
+    },
+    {
+      "kind": "material",
+      "address": "16:E3EC",
+      "length": 179,
+      "sha256": "510e5bef58f850699ea9afc3e9aaffcfb2b7e316a1d01e7ee6724783eec466be"
+    },
+    {
+      "kind": "material",
+      "address": "16:E4A0",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:E4A3",
+      "length": 152,
+      "sha256": "d672b189fabceb2c8a50019b2751f0154a09c9b16ca25a4a9d16fb161fe76341"
+    },
+    {
+      "kind": "material",
+      "address": "16:E53C",
+      "length": 22,
+      "sha256": "10d3dc6089df78f389ebefc2adcda521ad5734f9feda9768130e870195251456"
+    },
+    {
+      "kind": "material",
+      "address": "16:E553",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:E557",
+      "length": 92,
+      "sha256": "15b62a642985f935af1e89766d519c9bf955faaee0c9e1b227581ea44619eae1"
+    },
+    {
+      "kind": "material",
+      "address": "16:E5B4",
+      "length": 162,
+      "sha256": "aab8df10048006873e1231e7e8c85a9a6b5025e42bcfdba84a22d9be2f2d1ed6"
+    },
+    {
+      "kind": "material",
+      "address": "16:E657",
+      "length": 40,
+      "sha256": "5cd706dd4a1c3b9e2e6c0112503d475acf24ddcf014972fc572314705958753e"
+    },
+    {
+      "kind": "material",
+      "address": "16:E680",
+      "length": 40,
+      "sha256": "2d5dbd38745192b9baa6e12cbc8f578034662ba0d7ad8baa0b2e88ebd4b1cd02"
+    },
+    {
+      "kind": "material",
+      "address": "16:E6A9",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:E6AB",
+      "length": 10,
+      "sha256": "b2986cdf5bc2d89ef4720fed71041e568d6c730cca60ef1b655775114914a3d0"
+    },
+    {
+      "kind": "material",
+      "address": "16:E6B7",
+      "length": 8,
+      "sha256": "f70a5c4fb6950d33425bd38116afc75c34fcb7af39117437fbf0bb567d63d381"
+    },
+    {
+      "kind": "material",
+      "address": "16:E709",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:E71E",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:E72B",
+      "length": 5,
+      "sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "kind": "material",
+      "address": "16:E741",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:E755",
+      "length": 12,
+      "sha256": "bc59c0867133b898bb1c25afdccd1e94d554fa7dc29153d66e573a273bccbdc4"
+    },
+    {
+      "kind": "material",
+      "address": "16:E762",
+      "length": 4,
+      "sha256": "9ade2472fdb3be89e02b6229e071456774d17af1c2856e72a77b3ba66f7caebc"
+    },
+    {
+      "kind": "material",
+      "address": "16:E778",
+      "length": 571,
+      "sha256": "ab8a9b328e0c654fb3947ec2ec53cece2e1b56057e1f6266a7c3cee4ff1cb7de"
+    },
+    {
+      "kind": "material",
+      "address": "16:EA40",
+      "length": 9,
+      "sha256": "a83f24b08d9ed65a0df9ed67130b9605328ba5c572ddadcb736694ba375854eb"
+    },
+    {
+      "kind": "material",
+      "address": "16:EA4A",
+      "length": 1,
+      "sha256": "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
+    },
+    {
+      "kind": "material",
+      "address": "16:EA4C",
+      "length": 1,
+      "sha256": "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
+    },
+    {
+      "kind": "material",
+      "address": "16:EA4E",
+      "length": 21,
+      "sha256": "a5a461bba480a8ae3d7497ccd7ff015f2d8056119dc2212110e863f37e5836af"
+    },
+    {
+      "kind": "material",
+      "address": "16:EA67",
+      "length": 166,
+      "sha256": "a0f4e35b5313ae4898b1f7afc084424dc21bdcc1e03f12ed65bec2900be82458"
+    },
+    {
+      "kind": "material",
+      "address": "16:EB0E",
+      "length": 96,
+      "sha256": "033af1fe9ff97c8591a54895ee01babd817a212e9b7b5faf2d334feb9ccf8834"
+    },
+    {
+      "kind": "material",
+      "address": "16:EB6F",
+      "length": 92,
+      "sha256": "7cc3b6d217aedee847c05febf96fe1630e323100c82b06b6f24a79d6e2cc6356"
+    },
+    {
+      "kind": "material",
+      "address": "16:ECEF",
+      "length": 2,
+      "sha256": "6ad5e2ca49baf38ed23255a6da9108c5793e411fa94459eb8bfdcbc9f5cc1b9f"
+    },
+    {
+      "kind": "material",
+      "address": "16:ECF3",
+      "length": 2,
+      "sha256": "6ad5e2ca49baf38ed23255a6da9108c5793e411fa94459eb8bfdcbc9f5cc1b9f"
+    },
+    {
+      "kind": "material",
+      "address": "16:ECFC",
+      "length": 9,
+      "sha256": "662630078ff04814620b740d2fbbaa44b84fd44c04efe78291b2f12cb2db5fe1"
+    },
+    {
+      "kind": "material",
+      "address": "16:ED18",
+      "length": 3,
+      "sha256": "2cf2b04b1bae57d1fb472a2e73a6066ad6df8fe5dfd000336dead1b2f7627caa"
+    },
+    {
+      "kind": "material",
+      "address": "16:ED1D",
+      "length": 6,
+      "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44"
+    },
+    {
+      "kind": "material",
+      "address": "16:ED26",
+      "length": 132,
+      "sha256": "5613e402209dcb07d42786a288204ca7855e1238f321a7d4421547b78f1e1f8f"
+    },
+    {
+      "kind": "material",
+      "address": "16:EDAB",
+      "length": 87,
+      "sha256": "d0df5f5c5336930f7ead55a3e0dc7218c3c66a23f0fe00f0c53c77a7edb772dc"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE05",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE08",
+      "length": 28,
+      "sha256": "c5f0392ff0888cd6dd26231d1b77b5318fdb3f2c9daf299e4c85e5d4c1aedfc3"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE25",
+      "length": 17,
+      "sha256": "0a0b16761fccb66950a0d903e51c500545d0c05a48de6d5921a8e41836bde7e3"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE37",
+      "length": 5,
+      "sha256": "6c8b75a80b0c64928093811d9069edcfb4bc6b099ebeffbf5853137759fa653f"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE3D",
+      "length": 25,
+      "sha256": "b227886ceeb974eb6933231e46fb6f096f8e20a8d13f89d2f1648f65e2659a11"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE58",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:EE5B",
+      "length": 113,
+      "sha256": "8ac723c1ffb1f2063f0c8578fc7114bf4feb39d00f469f79a9d25ee6cacec28c"
+    },
+    {
+      "kind": "material",
+      "address": "16:EFF3",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:EFF5",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:EFF8",
+      "length": 13,
+      "sha256": "f911fd37587bf7b9aca1af2c08146997809a21d3508e9993901c6462e832192d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F006",
+      "length": 23,
+      "sha256": "28e3c59c613946ebe6653b8b8a0dc527cc2f52430dc9054266202a4615d1ed94"
+    },
+    {
+      "kind": "material",
+      "address": "16:F01E",
+      "length": 7,
+      "sha256": "881e8e927230cc1a0d1613e71c501bccebfa1508654809d97572f906fe08a0c6"
+    },
+    {
+      "kind": "material",
+      "address": "16:F026",
+      "length": 46,
+      "sha256": "dd3f18964ffdcbbe466cda9c607a1b652e34dc0a30828ba7d003d574ee551547"
+    },
+    {
+      "kind": "material",
+      "address": "16:F055",
+      "length": 2,
+      "sha256": "a9032d0faccd7977d530484b5368c4dbc6c7c8964941a94a97a269c079c9f2ea"
+    },
+    {
+      "kind": "material",
+      "address": "16:F059",
+      "length": 12,
+      "sha256": "7fbdfe1ab032bfbf0069bcfab24dd82956b24b673910e1562f3cec137bdcd317"
+    },
+    {
+      "kind": "material",
+      "address": "16:F069",
+      "length": 12,
+      "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b"
+    },
+    {
+      "kind": "material",
+      "address": "16:F079",
+      "length": 12,
+      "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b"
+    },
+    {
+      "kind": "material",
+      "address": "16:F0C7",
+      "length": 2,
+      "sha256": "f16474a9900a44186e87098f5fcb153a1fab2e401e1a6db587168b204761b276"
+    },
+    {
+      "kind": "material",
+      "address": "16:F0D7",
+      "length": 4,
+      "sha256": "cd4064366edbcd2e5d3f5fb950d2ea0fc68552e3eaaeecdc48717670619f0bad"
+    },
+    {
+      "kind": "material",
+      "address": "16:F0E5",
+      "length": 14,
+      "sha256": "3a1f3bad05ab5d74b76a466e0ea5bce307253ce0201cacf80af7a633085e957d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F0F5",
+      "length": 28,
+      "sha256": "b8f33db296f72a48b4c14ac31b930bedc654789ba763a745a19a1702e06c0595"
+    },
+    {
+      "kind": "material",
+      "address": "16:F112",
+      "length": 39,
+      "sha256": "69dc8c016e5548a91e3b98e2e6a4b2a3f8089210a6cb9e56cce7cabfb05e5882"
+    },
+    {
+      "kind": "material",
+      "address": "16:F13A",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F13D",
+      "length": 11,
+      "sha256": "9c1f5842f0842977590dbab6d03707a5247c246706b8b5a5068c9717afd819f3"
+    },
+    {
+      "kind": "material",
+      "address": "16:F14B",
+      "length": 18,
+      "sha256": "985e7481d0932990f704f6c7695beb965d26356662a60f10a6c14d025d57b991"
+    },
+    {
+      "kind": "material",
+      "address": "16:F166",
+      "length": 7,
+      "sha256": "bfb91e214857297aa584703f4985355350d055a04e499ca7aef1b1818e108cbb"
+    },
+    {
+      "kind": "material",
+      "address": "16:F177",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F182",
+      "length": 7,
+      "sha256": "fcb6a26a64f8680a7cdaac3885a9b2491d0e9e90c034e16f684e0d02a4363682"
+    },
+    {
+      "kind": "material",
+      "address": "16:F192",
+      "length": 6,
+      "sha256": "60d0a57fe5292926581aeba31c9ca7f34ac685d45666863cc90f1f8387a0a5d4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1A2",
+      "length": 6,
+      "sha256": "60d0a57fe5292926581aeba31c9ca7f34ac685d45666863cc90f1f8387a0a5d4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1B0",
+      "length": 5,
+      "sha256": "367039c2f3c18ebbbbe5bdf82b4b86ae1ab535f42145a28957d5509ffca54525"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1B8",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1BF",
+      "length": 6,
+      "sha256": "b0a185cd86f2879ebc243631743c78ada595e23bfd990d73d538997b863f26d1"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1C7",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1CF",
+      "length": 2,
+      "sha256": "a9032d0faccd7977d530484b5368c4dbc6c7c8964941a94a97a269c079c9f2ea"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1D3",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1E3",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1F1",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F1F3",
+      "length": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "kind": "material",
+      "address": "16:F202",
+      "length": 6,
+      "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44"
+    },
+    {
+      "kind": "material",
+      "address": "16:F210",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F212",
+      "length": 5,
+      "sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F222",
+      "length": 51,
+      "sha256": "8e8fe47e4a33b178bf0433d8050cb0ad7ec323fbdeeab3ecfd857b4ce1805b7a"
+    },
+    {
+      "kind": "material",
+      "address": "16:F258",
+      "length": 6,
+      "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44"
+    },
+    {
+      "kind": "material",
+      "address": "16:F260",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F263",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F26D",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F26F",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F271",
+      "length": 12,
+      "sha256": "6d842a4f042a0f9a59b119d4cef90899ec05af9eb2583b453c1164240f525d0e"
+    },
+    {
+      "kind": "material",
+      "address": "16:F27F",
+      "length": 14,
+      "sha256": "67f49fd389a4ba9b412764d4c591b21f8b4d3bece868da994c7cce4fe7a1a610"
+    },
+    {
+      "kind": "material",
+      "address": "16:F291",
+      "length": 35,
+      "sha256": "d37c3a7e8f2f095933a73d44a383e1aa221a7ac772f2748e8c73b18bd87f21fb"
+    },
+    {
+      "kind": "material",
+      "address": "16:F2BA",
+      "length": 6,
+      "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44"
+    },
+    {
+      "kind": "material",
+      "address": "16:F2C1",
+      "length": 58,
+      "sha256": "3f694978414b11a090eab5e3af418d0c4cd1faed3de31056b0ef3ec84fd8f11c"
+    },
+    {
+      "kind": "material",
+      "address": "16:F308",
+      "length": 233,
+      "sha256": "06653db1d87f17bf6df9c366e237ed1b858b08a89398b85b7767649807fffbc6"
+    },
+    {
+      "kind": "material",
+      "address": "16:F3F2",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F3F4",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F3F8",
+      "length": 234,
+      "sha256": "47d09679258bf97d5cf699f3181e01e9ae0918416e8eb6ab4e7d2297d49f3b4b"
+    },
+    {
+      "kind": "material",
+      "address": "16:F537",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F539",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F53C",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:F53F",
+      "length": 7,
+      "sha256": "7e18099701a589ab38be14f9138a15e3bfd522f66d920c7d99fe6b2e8cb88fbc"
+    },
+    {
+      "kind": "material",
+      "address": "16:F54E",
+      "length": 4,
+      "sha256": "4bfafc7582d43e700e848bbfa171fecf38cef7cb5461ea8601556ebf76436492"
+    },
+    {
+      "kind": "material",
+      "address": "16:F553",
+      "length": 5,
+      "sha256": "27870e07b2abe74f01755afedb252fec3da92c49a70c0a09eefb44688367bdc2"
+    },
+    {
+      "kind": "material",
+      "address": "16:F55E",
+      "length": 7,
+      "sha256": "e91839c763a9533216b06bad59ea4128967d56b84379586f1b211d377d30f557"
+    },
+    {
+      "kind": "material",
+      "address": "16:F566",
+      "length": 105,
+      "sha256": "8f1b261da4bea5c233e540bcac1a81a3561c43e589e4cc5bc2c50617ce921017"
+    },
+    {
+      "kind": "material",
+      "address": "16:F5D0",
+      "length": 4,
+      "sha256": "84e94a4aeb52e4af847bd99747dc9d70db207e0dc85658f6a9547b62483bb5fb"
+    },
+    {
+      "kind": "material",
+      "address": "16:F5D5",
+      "length": 95,
+      "sha256": "c6f0022a1bdd01425afd05c1c881686e96d06cde304fcbc62d218624f42f2dc6"
+    },
+    {
+      "kind": "material",
+      "address": "16:F635",
+      "length": 102,
+      "sha256": "279c9385331ed4b7d25a8f2b2c97df305a8d35b217446edc21fb945323080b71"
+    },
+    {
+      "kind": "material",
+      "address": "16:F69C",
+      "length": 130,
+      "sha256": "084129dadbd2c3c4e8b657eb7f4699c394f634317434dc4cb21474d1577ce9d6"
+    },
+    {
+      "kind": "material",
+      "address": "16:F71F",
+      "length": 2,
+      "sha256": "75f8e0fe5d8f56d466a452cf43a316f11b85eccca065342d65543eef6f8e49cd"
+    },
+    {
+      "kind": "material",
+      "address": "16:F722",
+      "length": 96,
+      "sha256": "52ce393cfc0f4a4a6b877663547f6c376600abd8d34715c4b2302d43cf308b80"
+    },
+    {
+      "kind": "material",
+      "address": "16:F783",
+      "length": 6,
+      "sha256": "462b53ca17329d5290faec036527b3bf2b095c713e7d6593fe18d33866ee9b38"
+    },
+    {
+      "kind": "material",
+      "address": "16:F84A",
+      "length": 1,
+      "sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
+    },
+    {
+      "kind": "material",
+      "address": "16:F84C",
+      "length": 12,
+      "sha256": "c25c0acefe4f4ca3fb633586816ed33439ce4f4b1f8db6cfbe0e81c5cde7607b"
+    },
+    {
+      "kind": "material",
+      "address": "16:F859",
+      "length": 6,
+      "sha256": "39ada8f4ed23cab2a12bd511d0b7b6aaf3c7e927b8df1137e4f37c6a6442469b"
+    },
+    {
+      "kind": "material",
+      "address": "16:F862",
+      "length": 2,
+      "sha256": "a9032d0faccd7977d530484b5368c4dbc6c7c8964941a94a97a269c079c9f2ea"
+    },
+    {
+      "kind": "material",
+      "address": "16:F865",
+      "length": 28,
+      "sha256": "8a68ba04c0ed18e6602c9858038c83518f00d47b765e023ce11e7fe603e2f16e"
+    },
+    {
+      "kind": "material",
+      "address": "16:F883",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F885",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:F888",
+      "length": 48,
+      "sha256": "0d1d316193eb8106ec931095a0dbca62393e5c6215d90335a88f514bc6527748"
+    },
+    {
+      "kind": "material",
+      "address": "16:F8B9",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:F8BB",
+      "length": 266,
+      "sha256": "3cecebbad1ab23da2f729b535b3bd432f804004e13d2cac09d4cfc1076e3ea1e"
+    },
+    {
+      "kind": "material",
+      "address": "16:F9C7",
+      "length": 199,
+      "sha256": "78d311d544683caeb4e082e16f5fc3d16d3ce1520135e24dbbe27bb1fc9af150"
+    },
+    {
+      "kind": "material",
+      "address": "16:FB09",
+      "length": 22,
+      "sha256": "f9e414567380b259a8641ad7eb4c74885315c9d7f92e785dadf762f8a1042991"
+    },
+    {
+      "kind": "material",
+      "address": "16:FB25",
+      "length": 43,
+      "sha256": "53d4381a6bb2f943d74a9afb0464455ae1e7ffa1097d7a6cd0e97f3f8c1f5faa"
+    },
+    {
+      "kind": "material",
+      "address": "16:FB51",
+      "length": 45,
+      "sha256": "62f2ec0e94132aecb4d1e365cd8e31a47b1dc0e22a17f5e168f2db0fc3fc7f6e"
+    },
+    {
+      "kind": "material",
+      "address": "16:FB7F",
+      "length": 28,
+      "sha256": "eb4b0a42bd3f873fe20c8b10ee5aa4778127ac051bf3b316ba1482bd3a283aab"
+    },
+    {
+      "kind": "material",
+      "address": "16:FB9C",
+      "length": 4,
+      "sha256": "af0ff5439963767457709e63313da23382a6292190e2de1ba9c6c87dc6a1927e"
+    },
+    {
+      "kind": "material",
+      "address": "16:FBA1",
+      "length": 9,
+      "sha256": "db79015fa13ebdd8ba4ea190fbc4916eaba013b26a8b83aaa51a04ab929ca6f0"
+    },
+    {
+      "kind": "material",
+      "address": "16:FBAF",
+      "length": 17,
+      "sha256": "8381fea7a3e76ffe817bb540d442b94d330de941d555796a8ed0779a7766d7db"
+    },
+    {
+      "kind": "material",
+      "address": "16:FBC2",
+      "length": 48,
+      "sha256": "1a761a4ab867b70fba8c59c819428a9ee4d4c9c52ae01a8ecbcef352c484f00d"
+    },
+    {
+      "kind": "material",
+      "address": "16:FC1E",
+      "length": 4,
+      "sha256": "fd9868631c93ee014457bd0bbc0b3d4a9c883e6cde4f1cd86af10f4500588b8d"
+    },
+    {
+      "kind": "material",
+      "address": "16:FC31",
+      "length": 85,
+      "sha256": "953d834969348292a8a94f28b61fc4b2b58d5fe3ce7c0d0180fb25a9b380bb0a"
+    },
+    {
+      "kind": "material",
+      "address": "16:FCE1",
+      "length": 4,
+      "sha256": "b33be54dd0bc14c6ba9d5c8edb0181e4b866f88327d09dd64930b409156141e6"
+    },
+    {
+      "kind": "material",
+      "address": "16:FCEC",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD1A",
+      "length": 5,
+      "sha256": "f800fa7eba9c84178eb7a6df6b5cb458a0ac559a32c2a24ca3c483a113fdcc35"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD20",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD22",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD24",
+      "length": 39,
+      "sha256": "5c17c1e460877f1e66d07d9ada1ebeed796f31c3e61b9eaa358129cdd605bb8f"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD4C",
+      "length": 6,
+      "sha256": "5bde3636a6d54d2f29050435acf2b3e6a8fa5763781532cb8a2b3d2917f4f9dc"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD53",
+      "length": 3,
+      "sha256": "be367e52c6389363ef6de56b475723e442489352f472e469acab70b727dce777"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD57",
+      "length": 44,
+      "sha256": "a00abcca3de19cefccd6f11fc0a5d8d7fa01bccb583e0aa1c9cb5f6e05aa1b2c"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD84",
+      "length": 22,
+      "sha256": "7b99167c8c29ed9c427e3d5f5515d960ea1e064a33ffb36398d0ae6280e4e95e"
+    },
+    {
+      "kind": "material",
+      "address": "16:FD9C",
+      "length": 8,
+      "sha256": "1d9d9b41b775463568e4f4fe59835bebd9e0e61ac9df50e8e1d850049368dd51"
+    },
+    {
+      "kind": "material",
+      "address": "16:FDA5",
+      "length": 77,
+      "sha256": "cd602df1f8c44d112e507e53727a6bce45270dd2bdeb0e627c0cc1ec6fa35a6b"
+    },
+    {
+      "kind": "material",
+      "address": "16:FDF3",
+      "length": 18,
+      "sha256": "e9ac9dc45c175ab4eb920b7f66da9c27543caae1270a3692854b2497299c04bf"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE07",
+      "length": 13,
+      "sha256": "cc8b567854d8a23c24cc5e390b62698dd90f66137fe915c9db0491a2b4baeeb7"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE19",
+      "length": 12,
+      "sha256": "dbb9777a2ebc888eb6022f84d2a3551a1a8fae5c033c4ea829ef7158f5532b81"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE27",
+      "length": 14,
+      "sha256": "e33dfd60fa5a2666e3b0c55d6a0354a559e00cb18947040f620035f117907d48"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE37",
+      "length": 22,
+      "sha256": "fa39b41c790983bfed03704c7a7ca0085056a64fbaee2bedbac4325b392d4544"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE4E",
+      "length": 12,
+      "sha256": "5f99f1ef36f2bc1d70f87ad4d2aaa111e38940bfe98cc0b41040cd924f593a7e"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE62",
+      "length": 8,
+      "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE72",
+      "length": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE75",
+      "length": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "kind": "material",
+      "address": "16:FE79",
+      "length": 1,
+      "sha256": "41b805ea7ac014e23556e98bb374702a08344268f92489a02f0880849394a1e4"
+    },
+    {
+      "kind": "material",
+      "address": "16:FECA",
+      "length": 16,
+      "sha256": "5ce1db046fee8c5a642fe89027ff132a7c4172cfbbb095d1501a623250f035d8"
+    },
+    {
+      "kind": "material",
+      "address": "16:FEEA",
+      "length": 12,
+      "sha256": "6d842a4f042a0f9a59b119d4cef90899ec05af9eb2583b453c1164240f525d0e"
+    }
+  ],
+  "structuralBytes": {
+    "directory": 1007,
+    "layout": 1534,
+    "scene": 106496,
+    "block": 63608,
+    "map": 61240,
+    "material": 5517
+  },
+  "packageTotals": {
+    "positions": 1073920,
+    "equalIds": 1073918,
+    "omitted": 2,
+    "mapRecords": 7700,
+    "materialBytes": 5517,
+    "tileReferences": 8497
+  },
+  "rows": [
+    {
+      "index": "00",
+      "kind": "package",
+      "canonical": "00",
+      "pointers": {
+        "layout": "12:8000",
+        "scene": "12:8800",
+        "block": "16:8000",
+        "map": "18:8000",
+        "material": "16:E000",
+        "backLayout": "12:808C",
+        "backScene": "12:9D00",
+        "backBlock": "16:8E40",
+        "backMap": "18:8000"
+      },
+      "layers": [
+        {
+          "width": 30,
+          "height": 8,
+          "sceneCount": 42,
+          "streamBytes": 140,
+          "runs": 68,
+          "placedScenes": 42,
+          "blocks": 456,
+          "mapRecords": 584,
+          "materialBytes": 584,
+          "gridSha256": "5a2295a0ebba3205ab40430c32739fb3dde981b7238ecbbe8753128a06191de2",
+          "definitionsSha256": "48a5d6907c3072bb6f0158678383bd36e71a7da8cc8b2708495ac5232930b915",
+          "exceptionalCells": []
+        },
+        {
+          "width": 7,
+          "height": 10,
+          "sceneCount": 15,
+          "streamBytes": 32,
+          "runs": 14,
+          "placedScenes": 15,
+          "blocks": 246,
+          "mapRecords": 341,
+          "materialBytes": 0,
+          "gridSha256": "a80b9dbba156a0721500873373fb897a3950f55551658d4d30da5f364e48eb12",
+          "definitionsSha256": "e150678e1b1e6d455692d908445e66ec1aac9d6de274fe6805338452c19b77b9",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "01",
+      "kind": "package",
+      "canonical": "01",
+      "pointers": {
+        "layout": "12:80AC",
+        "scene": "12:A480",
+        "block": "16:95F0",
+        "map": "18:9D20",
+        "material": "16:E3A4",
+        "backLayout": "12:80EA",
+        "backScene": "12:C180",
+        "backBlock": "16:B160",
+        "backMap": "18:9D20"
+      },
+      "layers": [
+        {
+          "width": 21,
+          "height": 8,
+          "sceneCount": 58,
+          "streamBytes": 62,
+          "runs": 29,
+          "placedScenes": 58,
+          "blocks": 878,
+          "mapRecords": 782,
+          "materialBytes": 782,
+          "gridSha256": "aee167c5094b8b30680c8b11299c2dcff914167a7ab28063199afa9b753c8746",
+          "definitionsSha256": "18981284e82bbf3acd83a1bec578c3caab82e3801e68b6ad4b3f7dd0ee9024bb",
+          "exceptionalCells": []
+        },
+        {
+          "width": 12,
+          "height": 5,
+          "sceneCount": 32,
+          "streamBytes": 36,
+          "runs": 16,
+          "placedScenes": 32,
+          "blocks": 81,
+          "mapRecords": 139,
+          "materialBytes": 0,
+          "gridSha256": "72e3d9ac0c79a534de2abf8645eae2a0e0d43668900505cb4aa1349033b26ed1",
+          "definitionsSha256": "298c3c17157c2e5544b5c82b14e912c38d69ff9fee62910911eccadb01ec83e2",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "02",
+      "kind": "package",
+      "canonical": "02",
+      "pointers": {
+        "layout": "12:810E",
+        "scene": "12:D180",
+        "block": "16:B3E8",
+        "map": "18:BAB8",
+        "material": "16:E757",
+        "backLayout": "12:8146",
+        "backScene": "12:E880",
+        "backBlock": "16:C6A0",
+        "backMap": "18:BAB8"
+      },
+      "layers": [
+        {
+          "width": 25,
+          "height": 5,
+          "sceneCount": 46,
+          "streamBytes": 56,
+          "runs": 26,
+          "placedScenes": 46,
+          "blocks": 599,
+          "mapRecords": 592,
+          "materialBytes": 592,
+          "gridSha256": "3a9dc64277cd6882aa9334297eef04ab0b5dffaa0ce2f52e5e45ea65419c7d70",
+          "definitionsSha256": "8e9d93dd8c0342cde5477a14befcfa2bb8e149afcc594aa3ee0329187390e9d0",
+          "exceptionalCells": []
+        },
+        {
+          "width": 13,
+          "height": 6,
+          "sceneCount": 7,
+          "streamBytes": 36,
+          "runs": 16,
+          "placedScenes": 7,
+          "blocks": 97,
+          "mapRecords": 161,
+          "materialBytes": 0,
+          "gridSha256": "13cf6789c70dcdfe013f42392526f5cceefde646417cba363deb71baf5e5bbfd",
+          "definitionsSha256": "cb13429640a7947f1267b115b9e01d62eb98bd5e771d203f2b41141e57a1f14b",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "03",
+      "kind": "package",
+      "canonical": "03",
+      "pointers": {
+        "layout": "12:816A",
+        "scene": "13:8000",
+        "block": "16:C9A8",
+        "map": "18:D238",
+        "material": "16:EA47",
+        "backLayout": "12:81AA",
+        "backScene": "12:EC00",
+        "backBlock": "16:D740",
+        "backMap": "18:D238"
+      },
+      "layers": [
+        {
+          "width": 16,
+          "height": 10,
+          "sceneCount": 59,
+          "streamBytes": 64,
+          "runs": 30,
+          "placedScenes": 59,
+          "blocks": 435,
+          "mapRecords": 388,
+          "materialBytes": 388,
+          "gridSha256": "94d31fac13c1a0afb095345fbfeadfb7fea1b0707823859b3eeef9e6cd366c57",
+          "definitionsSha256": "303849060dbce98fcfb7d948c6242ee3f0eed71566497d75ac96026aa8ca4640",
+          "exceptionalCells": []
+        },
+        {
+          "width": 10,
+          "height": 7,
+          "sceneCount": 30,
+          "streamBytes": 40,
+          "runs": 18,
+          "placedScenes": 30,
+          "blocks": 210,
+          "mapRecords": 307,
+          "materialBytes": 0,
+          "gridSha256": "d644cf2bb8258d4860d916e923d09633baaecee2367e5ce5a47faa0020de5c7c",
+          "definitionsSha256": "cab978db026ef093af0d5f55b3685aa17f9832d83aa8cef2fa86ca310f538814",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "04",
+      "kind": "package",
+      "canonical": "04",
+      "pointers": {
+        "layout": "12:81D2",
+        "scene": "13:9D80",
+        "block": "17:8000",
+        "map": "18:E808",
+        "material": "16:ED01",
+        "backLayout": "12:8214",
+        "backScene": "13:B600",
+        "backBlock": "17:9430",
+        "backMap": "18:E808"
+      },
+      "layers": [
+        {
+          "width": 14,
+          "height": 12,
+          "sceneCount": 49,
+          "streamBytes": 66,
+          "runs": 31,
+          "placedScenes": 49,
+          "blocks": 646,
+          "mapRecords": 424,
+          "materialBytes": 424,
+          "gridSha256": "483b0703882af4ff06fc2d94c2a4fa0d32ab3ba018c50d514168ce42256093c3",
+          "definitionsSha256": "59914f19c5b277770c33cf90c6c0a118511059c0748039e5e05bae003110f89f",
+          "exceptionalCells": []
+        },
+        {
+          "width": 8,
+          "height": 9,
+          "sceneCount": 25,
+          "streamBytes": 42,
+          "runs": 19,
+          "placedScenes": 25,
+          "blocks": 169,
+          "mapRecords": 294,
+          "materialBytes": 0,
+          "gridSha256": "79cdb24027bbc9d63c7acc1fb5aa0ee2400ab196180a8e7e5b91eaa0ff5b13d4",
+          "definitionsSha256": "59fa2a0c41059abc1f8dc2566d879ccdd8bd956c287ffaff2862f32867895c2f",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "05",
+      "kind": "package",
+      "canonical": "05",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "16:EFF5",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      },
+      "layers": [
+        {
+          "width": 31,
+          "height": 16,
+          "sceneCount": 63,
+          "streamBytes": 92,
+          "runs": 44,
+          "placedScenes": 63,
+          "blocks": 486,
+          "mapRecords": 386,
+          "materialBytes": 386,
+          "gridSha256": "efc2cfc791e62c71b6cecd63f4b1764505191bbc750d238a4ac776fa2e14f2b0",
+          "definitionsSha256": "43c21b3d3f87d107468c756d2caf866f0155e5fb39b0941ca0ecc8f4cc8f1c0f",
+          "exceptionalCells": []
+        },
+        {
+          "width": 16,
+          "height": 10,
+          "sceneCount": 14,
+          "streamBytes": 84,
+          "runs": 40,
+          "placedScenes": 14,
+          "blocks": 132,
+          "mapRecords": 228,
+          "materialBytes": 0,
+          "gridSha256": "94abf6c834bb1b55b60fd575faf600313cc6cf704aa10e489508e951c1a0d748",
+          "definitionsSha256": "ebd500f766e38c01cd0c72f173e08fa841f144c9a01ba12750a2ef730af66c61",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "06",
+      "kind": "package",
+      "canonical": "06",
+      "pointers": {
+        "layout": "12:82EE",
+        "scene": "14:8000",
+        "block": "17:ACC8",
+        "map": "19:9460",
+        "material": "16:F281",
+        "backLayout": "12:8318",
+        "backScene": "14:9B00",
+        "backBlock": "17:C2D8",
+        "backMap": "19:9460"
+      },
+      "layers": [
+        {
+          "width": 22,
+          "height": 6,
+          "sceneCount": 54,
+          "streamBytes": 42,
+          "runs": 19,
+          "placedScenes": 54,
+          "blocks": 706,
+          "mapRecords": 581,
+          "materialBytes": 581,
+          "gridSha256": "19b4a2ee8d81b432cfa6b04ff1f7d82b62163c01fe9331c99cac8bea04afad4f",
+          "definitionsSha256": "d3e39fdedcfc7a4c67c01442b41dc58e42c7aa5c16b8091007d0e48dc79ff00c",
+          "exceptionalCells": []
+        },
+        {
+          "width": 13,
+          "height": 4,
+          "sceneCount": 4,
+          "streamBytes": 18,
+          "runs": 7,
+          "placedScenes": 4,
+          "blocks": 43,
+          "mapRecords": 85,
+          "materialBytes": 0,
+          "gridSha256": "b61c4750d43d243aefa9440cab36441cade4237b84c24fa6e703e305576cbd45",
+          "definitionsSha256": "3c25a2d9e119d18d7347c4ad4bec96ffc2d6af3a094b59295a92265e7fd18f0f",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "07",
+      "kind": "package",
+      "canonical": "07",
+      "pointers": {
+        "layout": "12:832A",
+        "scene": "14:9D00",
+        "block": "17:C430",
+        "map": "19:AA10",
+        "material": "16:F537",
+        "backLayout": "12:837C",
+        "backScene": "14:BC00",
+        "backBlock": "17:D6A0",
+        "backMap": "19:AA10"
+      },
+      "layers": [
+        {
+          "width": 31,
+          "height": 22,
+          "sceneCount": 62,
+          "streamBytes": 82,
+          "runs": 39,
+          "placedScenes": 62,
+          "blocks": 590,
+          "mapRecords": 574,
+          "materialBytes": 574,
+          "gridSha256": "f2c0558712dcca8babd2ae83a13ce3a27e12f280c94db6f1bf46f6786c3fc027",
+          "definitionsSha256": "6fc3402c13e9adac1874fb56c3cf8c0de814b1ccae2ad28ad8e8fd8dee351499",
+          "exceptionalCells": []
+        },
+        {
+          "width": 16,
+          "height": 13,
+          "sceneCount": 22,
+          "streamBytes": 52,
+          "runs": 24,
+          "placedScenes": 22,
+          "blocks": 137,
+          "mapRecords": 192,
+          "materialBytes": 0,
+          "gridSha256": "fd9f04d3d120e8d6db5589f8138cf0bf70675338c902d3905d5a303e1082a845",
+          "definitionsSha256": "a94d8b3bb3befce835eb77c1f33f309794ec326f636e26aa221715e9d5d0982c",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "08",
+      "kind": "package",
+      "canonical": "08",
+      "pointers": {
+        "layout": "12:83B0",
+        "scene": "14:C700",
+        "block": "17:DAE8",
+        "map": "19:C2E0",
+        "material": "16:F851",
+        "backLayout": "12:840E",
+        "backScene": "13:E900",
+        "backBlock": "17:EEC0",
+        "backMap": "19:C2E0"
+      },
+      "layers": [
+        {
+          "width": 16,
+          "height": 9,
+          "sceneCount": 60,
+          "streamBytes": 94,
+          "runs": 45,
+          "placedScenes": 60,
+          "blocks": 635,
+          "mapRecords": 565,
+          "materialBytes": 565,
+          "gridSha256": "6b246872e3ed6295ef3e86fe59e55ad60ad3899022942000c534e0d263528918",
+          "definitionsSha256": "e968a8221a1d3823ebbaf6c2cdfb8287a9d98cfa493109eccc130f627ac3fa82",
+          "exceptionalCells": []
+        },
+        {
+          "width": 32,
+          "height": 7,
+          "sceneCount": 26,
+          "streamBytes": 146,
+          "runs": 71,
+          "placedScenes": 26,
+          "blocks": 107,
+          "mapRecords": 127,
+          "materialBytes": 0,
+          "gridSha256": "2c24a3d4a05e8e0652650cbed7a721bdd267880b627e6dab6cb7a6d62df38f7a",
+          "definitionsSha256": "a3a53bfba18cb5d7d751959762f6bcebc907114fc32c410869591b4e9f45c24a",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "09",
+      "kind": "package",
+      "canonical": "09",
+      "pointers": {
+        "layout": "12:84A0",
+        "scene": "15:8000",
+        "block": "15:C000",
+        "map": "19:D8D0",
+        "material": "16:FB0F",
+        "backLayout": "12:84FA",
+        "backScene": "15:9B00",
+        "backBlock": "15:C8D0",
+        "backMap": "19:D8D0"
+      },
+      "layers": [
+        {
+          "width": 11,
+          "height": 16,
+          "sceneCount": 54,
+          "streamBytes": 90,
+          "runs": 43,
+          "placedScenes": 54,
+          "blocks": 282,
+          "mapRecords": 210,
+          "materialBytes": 210,
+          "gridSha256": "802d18446b8d3baad032855c140e76ead461f59f01d9ced28e6726a5c8b16ea2",
+          "definitionsSha256": "d4a46e90e5244662d9775396460bffa8ecbb30255f9e0ac06e9b6d9be1304b50",
+          "exceptionalCells": [
+            {
+              "scene": 26,
+              "x": 14,
+              "y": 15,
+              "block": 216,
+              "source": "15:C6C4",
+              "fileOffset": "0AC6C4",
+              "wram": "7E:5DFC",
+              "word": "04FE",
+              "pixels": [
+                [
+                  1760,
+                  2032
+                ]
+              ]
+            },
+            {
+              "scene": 49,
+              "x": 14,
+              "y": 15,
+              "block": 273,
+              "source": "15:C88C",
+              "fileOffset": "0AC88C",
+              "wram": "7E:8BFC",
+              "word": "0BFE",
+              "pixels": [
+                [
+                  1760,
+                  3824
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "width": 8,
+          "height": 7,
+          "sceneCount": 4,
+          "streamBytes": 20,
+          "runs": 8,
+          "placedScenes": 4,
+          "blocks": 38,
+          "mapRecords": 54,
+          "materialBytes": 0,
+          "gridSha256": "91cbc9401009d3516873efb6c38ffe3b98930b881ceefebb45331ee8e4edd9f2",
+          "definitionsSha256": "224a17d4751069b6affe34d80417319f6ba4f5c4f3ec2a2435000b4e9553f776",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "0A",
+      "kind": "package",
+      "canonical": "0A",
+      "pointers": {
+        "layout": "12:850E",
+        "scene": "15:9D00",
+        "block": "15:CA00",
+        "map": "19:E148",
+        "material": "16:FC1E",
+        "backLayout": "12:8524",
+        "backScene": "15:AC00",
+        "backBlock": "15:D320",
+        "backMap": "19:E148"
+      },
+      "layers": [
+        {
+          "width": 12,
+          "height": 4,
+          "sceneCount": 30,
+          "streamBytes": 22,
+          "runs": 9,
+          "placedScenes": 30,
+          "blocks": 292,
+          "mapRecords": 93,
+          "materialBytes": 93,
+          "gridSha256": "45f29f516d756ee0a05a860c207ed29489796c008ca9d94010fe8646cd549c13",
+          "definitionsSha256": "49df0a0d54f699c981a1a8d5c1cafb29260d08c30505793db416528c319966a4",
+          "exceptionalCells": []
+        },
+        {
+          "width": 7,
+          "height": 6,
+          "sceneCount": 5,
+          "streamBytes": 16,
+          "runs": 6,
+          "placedScenes": 5,
+          "blocks": 49,
+          "mapRecords": 94,
+          "materialBytes": 0,
+          "gridSha256": "b4690feae7fc6212c5d302847669322930e6d01137b120c75e23ecf98b40a02a",
+          "definitionsSha256": "9bf0547b911896c45cf0f024c3b44c34d5f09ca029a7dcfb59dee1f1cad48e01",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "0B",
+      "kind": "package",
+      "canonical": "0B",
+      "pointers": {
+        "layout": "12:8534",
+        "scene": "14:E500",
+        "block": "15:D4A8",
+        "map": "19:E7B8",
+        "material": "16:FCEC",
+        "backLayout": "12:858E",
+        "backScene": "15:AE80",
+        "backBlock": "15:E038",
+        "backMap": "19:E7B8"
+      },
+      "layers": [
+        {
+          "width": 13,
+          "height": 15,
+          "sceneCount": 39,
+          "streamBytes": 90,
+          "runs": 43,
+          "placedScenes": 39,
+          "blocks": 370,
+          "mapRecords": 151,
+          "materialBytes": 151,
+          "gridSha256": "6a31ab4b9e6985a403eb3c11eb7d1d702f51125c7cd1486df3798f4b5121d1d1",
+          "definitionsSha256": "d5fb321b19c0c33a5c8f65f77891c5161215e6ac1a905bed2629554a8d99f1cf",
+          "exceptionalCells": []
+        },
+        {
+          "width": 7,
+          "height": 9,
+          "sceneCount": 3,
+          "streamBytes": 30,
+          "runs": 13,
+          "placedScenes": 3,
+          "blocks": 23,
+          "mapRecords": 44,
+          "materialBytes": 0,
+          "gridSha256": "77ad6eac76827a9887bd22a71c07efdab8712dbd32b0a3c650f811470291a5a1",
+          "definitionsSha256": "8bb516e0fafd9910b0fe21b2303ae6cd303c9f7ef61681b095d8a93303046c44",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "0C",
+      "kind": "package",
+      "canonical": "0C",
+      "pointers": {
+        "layout": "12:85AC",
+        "scene": "15:B000",
+        "block": "15:E0F0",
+        "map": "19:EE28",
+        "material": "16:FDBA",
+        "backLayout": "12:85D4",
+        "backScene": "15:BB00",
+        "backBlock": "15:E618",
+        "backMap": "19:EE28"
+      },
+      "layers": [
+        {
+          "width": 17,
+          "height": 9,
+          "sceneCount": 22,
+          "streamBytes": 40,
+          "runs": 18,
+          "placedScenes": 22,
+          "blocks": 165,
+          "mapRecords": 187,
+          "materialBytes": 187,
+          "gridSha256": "2bec3e33027ff6f607b3c7069d10e17a942e64c211c9ffedf74ec90e10d492f3",
+          "definitionsSha256": "ab8f7fe741c95947319fea8eb68555d6bdfe23afc684e9e747bc068c1e030ffa",
+          "exceptionalCells": []
+        },
+        {
+          "width": 17,
+          "height": 9,
+          "sceneCount": 7,
+          "streamBytes": 42,
+          "runs": 19,
+          "placedScenes": 7,
+          "blocks": 79,
+          "mapRecords": 117,
+          "materialBytes": 0,
+          "gridSha256": "428ab8cf3b3a90e3c2ae58d793a0952aaac23210a173facdf7baaba4205b172d",
+          "definitionsSha256": "65cbe478f0fb2630b53084ef1ad7904c825331b8c7676db7e47ede616f76b1ef",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "0D",
+      "kind": "raw",
+      "canonical": "0D",
+      "pointers": {
+        "layout": "12:816A",
+        "scene": "13:8000",
+        "block": "16:C9A8",
+        "map": "18:D238",
+        "material": "16:EA47",
+        "backLayout": "12:80EA",
+        "backScene": "12:C180",
+        "backBlock": "16:B160",
+        "backMap": "18:9D20"
+      },
+      "layers": [
+        {
+          "width": 16,
+          "height": 10,
+          "sceneCount": 59,
+          "streamBytes": 64,
+          "runs": 30,
+          "placedScenes": 59,
+          "blocks": 435,
+          "mapRecords": 0,
+          "materialBytes": 0,
+          "gridSha256": "94d31fac13c1a0afb095345fbfeadfb7fea1b0707823859b3eeef9e6cd366c57",
+          "definitionsSha256": "303849060dbce98fcfb7d948c6242ee3f0eed71566497d75ac96026aa8ca4640",
+          "exceptionalCells": []
+        },
+        {
+          "width": 12,
+          "height": 5,
+          "sceneCount": 32,
+          "streamBytes": 36,
+          "runs": 16,
+          "placedScenes": 32,
+          "blocks": 81,
+          "mapRecords": 0,
+          "materialBytes": 0,
+          "gridSha256": "72e3d9ac0c79a534de2abf8645eae2a0e0d43668900505cb4aa1349033b26ed1",
+          "definitionsSha256": "298c3c17157c2e5544b5c82b14e912c38d69ff9fee62910911eccadb01ec83e2",
+          "exceptionalCells": []
+        }
+      ]
+    },
+    {
+      "index": "0E",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      },
+      "layers": [
+        {
+          "width": 31,
+          "height": 16,
+          "sceneCount": 63,
+          "streamBytes": 92,
+          "runs": 44,
+          "placedScenes": 63,
+          "blocks": 486,
+          "mapRecords": 0,
+          "materialBytes": 0,
+          "gridSha256": "efc2cfc791e62c71b6cecd63f4b1764505191bbc750d238a4ac776fa2e14f2b0",
+          "definitionsSha256": "43c21b3d3f87d107468c756d2caf866f0155e5fb39b0941ca0ecc8f4cc8f1c0f",
+          "exceptionalCells": []
+        },
+        {
+          "width": 16,
+          "height": 10,
+          "sceneCount": 14,
+          "streamBytes": 84,
+          "runs": 40,
+          "placedScenes": 14,
+          "blocks": 132,
+          "mapRecords": 0,
+          "materialBytes": 0,
+          "gridSha256": "94abf6c834bb1b55b60fd575faf600313cc6cf704aa10e489508e951c1a0d748",
+          "definitionsSha256": "ebd500f766e38c01cd0c72f173e08fa841f144c9a01ba12750a2ef730af66c61",
+          "exceptionalCells": []
+        }
+      ],
+      "hypotheticalMaterialBytesInsideStage04Blocks": 386
+    },
+    {
+      "index": "0F",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "10",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "11",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "12",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "13",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "14",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "15",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "16",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "17",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "18",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "19",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "1A",
+      "kind": "raw",
+      "canonical": "0E",
+      "pointers": {
+        "layout": "12:823E",
+        "scene": "13:C280",
+        "block": "17:9978",
+        "map": "19:8000",
+        "material": "17:87FC",
+        "backLayout": "12:829A",
+        "backScene": "13:E200",
+        "backBlock": "17:A8A8",
+        "backMap": "19:8000"
+      }
+    },
+    {
+      "index": "1B",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      },
+      "rejectedHeaders": [
+        {
+          "width": 255,
+          "height": 255,
+          "count": 255
+        },
+        {
+          "width": 255,
+          "height": 255,
+          "count": 255
+        }
+      ]
+    },
+    {
+      "index": "1C",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "1D",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "1E",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "1F",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "20",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "21",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "22",
+      "kind": "raw",
+      "canonical": "1B",
+      "pointers": {
+        "layout": "12:8792",
+        "scene": "15:8C00",
+        "block": "15:E890",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      }
+    },
+    {
+      "index": "23",
+      "kind": "raw",
+      "canonical": "23",
+      "pointers": {
+        "layout": "12:8892",
+        "scene": "15:BE80",
+        "block": "15:EF88",
+        "map": "1A:D8A8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      },
+      "rejectedHeaders": [
+        {
+          "width": 4,
+          "height": 0,
+          "count": 4
+        },
+        {
+          "width": 255,
+          "height": 255,
+          "count": 255
+        }
+      ]
+    },
+    {
+      "index": "24",
+      "kind": "raw",
+      "canonical": "24",
+      "pointers": {
+        "layout": "12:8898",
+        "scene": "15:8F80",
+        "block": "16:8490",
+        "map": "1B:82B8",
+        "material": "17:87FC",
+        "backLayout": "12:879A",
+        "backScene": "15:BF80",
+        "backBlock": "15:EA68",
+        "backMap": "1A:D8A8"
+      },
+      "rejectedHeaders": [
+        {
+          "width": 4,
+          "height": 0,
+          "count": 4
+        },
+        {
+          "width": 255,
+          "height": 255,
+          "count": 255
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "package": "X2/00.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 61440,
+          "equalIds": 61440,
+          "omitted": 0,
+          "mapRecords": 584,
+          "materialBytes": 584,
+          "tileReferences": 772
+        },
+        {
+          "layer": "Background",
+          "positions": 17920,
+          "equalIds": 17920,
+          "omitted": 0,
+          "mapRecords": 341,
+          "materialBytes": 0,
+          "tileReferences": 340
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/01.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 43008,
+          "equalIds": 43008,
+          "omitted": 0,
+          "mapRecords": 782,
+          "materialBytes": 782,
+          "tileReferences": 706
+        },
+        {
+          "layer": "Background",
+          "positions": 15360,
+          "equalIds": 15360,
+          "omitted": 0,
+          "mapRecords": 139,
+          "materialBytes": 0,
+          "tileReferences": 139
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/02.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 32000,
+          "equalIds": 32000,
+          "omitted": 0,
+          "mapRecords": 592,
+          "materialBytes": 592,
+          "tileReferences": 558
+        },
+        {
+          "layer": "Background",
+          "positions": 19968,
+          "equalIds": 19968,
+          "omitted": 0,
+          "mapRecords": 161,
+          "materialBytes": 0,
+          "tileReferences": 200
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/03.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 40960,
+          "equalIds": 40960,
+          "omitted": 0,
+          "mapRecords": 388,
+          "materialBytes": 388,
+          "tileReferences": 390
+        },
+        {
+          "layer": "Background",
+          "positions": 17920,
+          "equalIds": 17920,
+          "omitted": 0,
+          "mapRecords": 307,
+          "materialBytes": 0,
+          "tileReferences": 385
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/04.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 43008,
+          "equalIds": 43008,
+          "omitted": 0,
+          "mapRecords": 424,
+          "materialBytes": 424,
+          "tileReferences": 413
+        },
+        {
+          "layer": "Background",
+          "positions": 18432,
+          "equalIds": 18432,
+          "omitted": 0,
+          "mapRecords": 294,
+          "materialBytes": 0,
+          "tileReferences": 333
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/05.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 126976,
+          "equalIds": 126976,
+          "omitted": 0,
+          "mapRecords": 386,
+          "materialBytes": 386,
+          "tileReferences": 454
+        },
+        {
+          "layer": "Background",
+          "positions": 40960,
+          "equalIds": 40960,
+          "omitted": 0,
+          "mapRecords": 228,
+          "materialBytes": 0,
+          "tileReferences": 406
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/06.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 33792,
+          "equalIds": 33792,
+          "omitted": 0,
+          "mapRecords": 581,
+          "materialBytes": 581,
+          "tileReferences": 494
+        },
+        {
+          "layer": "Background",
+          "positions": 13312,
+          "equalIds": 13312,
+          "omitted": 0,
+          "mapRecords": 85,
+          "materialBytes": 0,
+          "tileReferences": 108
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/07.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 174592,
+          "equalIds": 174592,
+          "omitted": 0,
+          "mapRecords": 574,
+          "materialBytes": 574,
+          "tileReferences": 612
+        },
+        {
+          "layer": "Background",
+          "positions": 53248,
+          "equalIds": 53248,
+          "omitted": 0,
+          "mapRecords": 192,
+          "materialBytes": 0,
+          "tileReferences": 315
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/08.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 36864,
+          "equalIds": 36864,
+          "omitted": 0,
+          "mapRecords": 565,
+          "materialBytes": 565,
+          "tileReferences": 598
+        },
+        {
+          "layer": "Background",
+          "positions": 57344,
+          "equalIds": 57344,
+          "omitted": 0,
+          "mapRecords": 127,
+          "materialBytes": 0,
+          "tileReferences": 170
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/09.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 45056,
+          "equalIds": 45054,
+          "omitted": 2,
+          "mapRecords": 210,
+          "materialBytes": 210,
+          "tileReferences": 220
+        },
+        {
+          "layer": "Background",
+          "positions": 14336,
+          "equalIds": 14336,
+          "omitted": 0,
+          "mapRecords": 54,
+          "materialBytes": 0,
+          "tileReferences": 81
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/10.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 12288,
+          "equalIds": 12288,
+          "omitted": 0,
+          "mapRecords": 93,
+          "materialBytes": 93,
+          "tileReferences": 84
+        },
+        {
+          "layer": "Background",
+          "positions": 10752,
+          "equalIds": 10752,
+          "omitted": 0,
+          "mapRecords": 94,
+          "materialBytes": 0,
+          "tileReferences": 116
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/11.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 49920,
+          "equalIds": 49920,
+          "omitted": 0,
+          "mapRecords": 151,
+          "materialBytes": 151,
+          "tileReferences": 123
+        },
+        {
+          "layer": "Background",
+          "positions": 16128,
+          "equalIds": 16128,
+          "omitted": 0,
+          "mapRecords": 44,
+          "materialBytes": 0,
+          "tileReferences": 63
+        }
+      ],
+      "checkedVariantRows": []
+    },
+    {
+      "package": "X2/12.xlevel",
+      "layers": [
+        {
+          "layer": "Foreground",
+          "positions": 39168,
+          "equalIds": 39168,
+          "omitted": 0,
+          "mapRecords": 187,
+          "materialBytes": 187,
+          "tileReferences": 247
+        },
+        {
+          "layer": "Background",
+          "positions": 39168,
+          "equalIds": 39168,
+          "omitted": 0,
+          "mapRecords": 117,
+          "materialBytes": 0,
+          "tileReferences": 170
+        }
+      ],
+      "checkedVariantRows": []
+    }
+  ]
+}

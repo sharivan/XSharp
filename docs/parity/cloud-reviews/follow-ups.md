@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 169 additional test methods exercise the 78 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 172 additional test methods exercise the 84 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -126,5 +126,16 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`03:DB75`](../native-code/x3/x3-shared-03db75.md) | `03:DB75` | `01DB75` | 8/8 | 2 | — | Ride Armor station beam, live green samples and deployment timing |
 | X3 | [`03:DB11`](../native-code/x3/x3-shared-03db75.md) | `03:DB11` | `01DB11` | 8/8 | 1 | — | Ride Armor station beam, live green samples and deployment timing |
 | X3 | [`03:DB86`](../native-code/x3/x3-shared-03db75.md) | `03:DB86` | `01DB86` | 8/8 | 2 | — | Ride Armor station beam, live green samples and deployment timing |
+
+## Layout expansion and scene definitions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:BB6A`](../native-code/x1/x1-stage-variant.md) | `80:BB6A` | `003B6A` | 8/8 | 1 | — | Progression gates and foreground scene substitutions |
+| X1 | [`80:BC15`](../native-code/x1/x1-stage-variant.md) | `80:BC15` | `003C15` | 8/16 | 1 | — | Progression gates and foreground scene substitutions |
+| X2 | [`00:B8CD`](../native-code/x2/x2-service-08cb60.md) | `00:B8CD` | `0038CD` | 8/8 | 1 | — | Terrain material probes and the two-pass scene loader |
+| X2 | [`00:B978`](../native-code/x2/x2-service-08cb60.md) | `00:B978` | `003978` | 8/16 | 1 | — | Terrain material probes and the two-pass scene loader |
+| X3 | [`00:BD90`](../native-code/x3/x3-stage-variant.md) | `00:BD90` | `003D90` | 8/8 | 1 | — | Two-pass layout selection and scene expansion |
+| X3 | [`00:BE3B`](../native-code/x3/x3-stage-variant.md) | `00:BE3B` | `003E3B` | 8/16 | 1 | — | Two-pass layout selection and scene expansion |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

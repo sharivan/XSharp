@@ -130,5 +130,17 @@
       "X3 03:DB11": "x3-shared-03db75",
       "X3 03:DB86": "x3-shared-03db75"
     }
+  },
+  {
+    "title": "Layout expansion and scene definitions",
+    "tests": "test_native_layout_cpu",
+    "targets": {
+      "X1 80:BB6A": "x1-stage-variant",
+      "X1 80:BC15": "x1-stage-variant",
+      "X2 00:B8CD": "x2-service-08cb60",
+      "X2 00:B978": "x2-service-08cb60",
+      "X3 00:BD90": "x3-stage-variant",
+      "X3 00:BE3B": "x3-stage-variant"
+    }
   }
 ]

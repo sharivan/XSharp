@@ -2,7 +2,7 @@
 
 See [checkpoint tables and relative pointers](../native-checkpoints/README.md) and [type 2 event dispatch and placements](../native-events/README.md). The [stage event tables](../native-placements/README.md) include each original record. The [object dispatch tables](../native-dispatch/README.md) link selectors to code. Use each game's call index to find the callers of a routine and the unreviewed destinations.
 
-Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary.
+Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary. The [layout and scene comparison](../native-layouts/README.md) follows both layers from their ROM directories to WRAM and the level packages.
 
 Each review links the control flow to fields and pointers used by that code. The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. The instruction listings retain the CPU address and the width of both register groups.
 
