@@ -1,0 +1,93 @@
+{
+  "id": "x2-shared-07bdb4",
+  "title": "Crystal Snail facing at the end of the opening animation",
+  "game": "X2",
+  "summary": "Entry `$07:BDB4` at file offset `$03BDB4` in the unheadered image. The JSR at $07:BA22 runs on the negative animation marker before the already reviewed ground decision at $07:BE9B. D identifies the boss body. DBR=$06 supplies the low WRAM mirror. Enter with A and indexes eight bits. Widen A only, compare unsigned integer player X to body X and store $40 when player X is greater than or equal, zero otherwise. Return short with M8/X8, the full player word in B:A, X equal to the written direction, Y unchanged and carry set for the right-facing result. On the right branch LDX clears N and Z. On the left branch they still reflect the word comparison.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-crystal-snail.md",
+    "docs/parity/native-code/x2/x2-shared-07be9b.md",
+    "XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs",
+    "tools/parity/test_x2_bank07_scene_bosses.py",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "The earlier ground-decision test already covers equality at zero. Exercise both sides around $1234, the $7FFF/$8000 split and full word wrap. With player zero and body $FFFF, C is clear and N is also clear. This is an unsigned decision. The following jump overwrites X but retains +$39.",
+    "CrystalSnailControl.Fight uses PlayerX >= X in the Phase.Open end branch before LandOrFall, matching this order. The recoil and slow-time callers also use LandOrFall but do not run this facing update there. Compare the next body attribute update separately from the direction latch."
+  ],
+  "blocks": [
+    {
+      "at": "07BA22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opening completion from the shared ground review.",
+      "notes": {
+        "07BA22": "Refresh the retained direction.",
+        "07BA25": "Choose idle or fall independently from floor bit two."
+      }
+    },
+    {
+      "at": "07BDB4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Word comparison and byte direction.",
+      "notes": {
+        "07BDB4": "Word accumulator only.",
+        "07BDB6": "Default to a zero direction byte.",
+        "07BDB8": "Read the integer player coordinate.",
+        "07BDBD": "Player left of the body preserves X=0.",
+        "07BDBF": "Equality also chooses $40.",
+        "07BDC1": "Write just one byte, preserving the adjacent shell byte.",
+        "07BDC3": "Restore M8 without changing comparison carry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Crystal Snail body at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X.",
+      "refs": [
+        "07BDBB"
+      ]
+    },
+    {
+      "base": "Crystal Snail body at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Facing latch zero or $40.",
+      "refs": [
+        "07BDC1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "07BDB8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07BA23",
+      "width": 2,
+      "bank": "07",
+      "target": "07BDB4",
+      "use": "07BA22",
+      "meaning": "Refresh the retained direction."
+    },
+    {
+      "at": "07BA26",
+      "width": 2,
+      "bank": "07",
+      "target": "07BE9B",
+      "use": "07BA25",
+      "meaning": "Choose idle or fall independently from floor bit two."
+    }
+  ]
+}

@@ -5,42 +5,32 @@
       "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 174057,
-        "otherDocumented": 1216804,
-        "localOnly": 4662,
-        "unaccounted": 177341
+        "instructions": 174983,
+        "otherDocumented": 1258243,
+        "localOnly": 4531,
+        "unaccounted": 135107
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 24374,
-          "otherDocumented": 1653,
+          "instructions": 25175,
+          "otherDocumented": 1677,
           "localOnly": 0,
-          "unaccounted": 6741,
+          "unaccounted": 5916,
           "unaccountedFileRanges": [
             "0003C8..0003D8",
             "000556..0005B4",
             "0005D7..0005DB",
             "000602..000610",
             "00061B..0006C5",
-            "0009CF..0009E0",
-            "000C4E..000C8C",
+            "000C85..000C8C",
             "000CAE..000CB0",
             "000CCF..000CE0",
             "000EEF..00107E",
-            "0010AC..0010AF",
-            "0010C3..001106",
+            "001102..001106",
             "001121..001159",
-            "0011AA..0011B4",
-            "0011DC..00124C",
-            "0012A2..0012AF",
-            "0012B6..001313",
-            "001319..00131A",
-            "00131D..00132A",
-            "001344..00134E",
-            "001381..00138F",
-            "001434..0014D0",
+            "00145C..0014D0",
             "001592..0015A3",
             "001604..00161D",
             "001633..00191A",
@@ -48,9 +38,6 @@
             "001CA3..001CD7",
             "001D0E..001D15",
             "001D68..001D69",
-            "001DE6..001DFA",
-            "001E36..001E45",
-            "001E62..001E7A",
             "001F7E..001FDB",
             "002019..00203D",
             "002676..0026A3",
@@ -61,7 +48,7 @@
             "002780..002807",
             "00282E..002882",
             "00289D..00291A",
-            "00312D..003170",
+            "003140..003170",
             "00324E..003251",
             "0035C0..0035E5",
             "004F3E..0051F0",
@@ -76,10 +63,6 @@
             "0062D2..0062E7",
             "0062F4..0063D6",
             "0063DF..006558",
-            "006ED4..006ED7",
-            "006EDA..006F49",
-            "006F64..006FD3",
-            "007025..007062",
             "0070A6..00726E",
             "007296..0072FE",
             "007324..007335",
@@ -317,9 +300,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 17991,
+          "otherDocumented": 18024,
           "localOnly": 380,
-          "unaccounted": 14323,
+          "unaccounted": 14290,
           "unaccountedFileRanges": [
             "030075..030132",
             "030878..0308BF",
@@ -327,7 +310,7 @@
             "031B79..031B92",
             "031BA3..031C16",
             "031C27..03203E",
-            "03223F..032551",
+            "032260..032551",
             "03255C..03258E",
             "03259F..0326AF",
             "0326B2..0326DD",
@@ -434,9 +417,9 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 23411,
-          "otherDocumented": 1034,
-          "localOnly": 1815,
+          "instructions": 23536,
+          "otherDocumented": 1040,
+          "localOnly": 1684,
           "unaccounted": 6508,
           "unaccountedFileRanges": [
             "0423FD..042406",
@@ -1337,24 +1320,23 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 3872,
+          "otherDocumented": 21792,
           "localOnly": 0,
-          "unaccounted": 28896,
+          "unaccounted": 10976,
           "unaccountedFileRanges": [
-            "158000..15F0DF"
+            "158000..15AADF"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 8184,
+          "otherDocumented": 31640,
           "localOnly": 0,
-          "unaccounted": 24584,
+          "unaccounted": 1128,
           "unaccountedFileRanges": [
-            "160000..164B9F",
             "165C20..165C9F",
-            "166C18..167FFF"
+            "167C18..167FFF"
           ]
         },
         {
@@ -1391,7 +1373,40 @@
           ]
         }
       ],
-      "directGaps": [],
+      "directGaps": [
+        {
+          "target": "80:F0A6",
+          "fileOffset": "0070A6",
+          "evidence": "unaccounted",
+          "callers": [
+            {
+              "source": "80:F025",
+              "site": "80:F025",
+              "fileOffset": "007025",
+              "operation": "JSR",
+              "m": 8,
+              "x": 8,
+              "review": "x1-shared-80ef64"
+            }
+          ]
+        },
+        {
+          "target": "80:F1A2",
+          "fileOffset": "0071A2",
+          "evidence": "unaccounted",
+          "callers": [
+            {
+              "source": "80:EF8E",
+              "site": "80:EF8E",
+              "fileOffset": "006F8E",
+              "operation": "JSR",
+              "m": 8,
+              "x": 8,
+              "review": "x1-shared-80ef64"
+            }
+          ]
+        }
+      ],
       "possibleSuccessors": [
         {
           "target": "80:8556",
@@ -1439,24 +1454,6 @@
           }
         },
         {
-          "target": "80:90C3",
-          "fileOffset": "0010C3",
-          "edges": {
-            "return site": [
-              "80:90C0"
-            ]
-          }
-        },
-        {
-          "target": "80:90DB",
-          "fileOffset": "0010DB",
-          "edges": {
-            "branch": [
-              "80:90B4"
-            ]
-          }
-        },
-        {
           "target": "80:9126",
           "fileOffset": "001126",
           "edges": {
@@ -1471,36 +1468,6 @@
           "edges": {
             "branch": [
               "80:9193"
-            ]
-          }
-        },
-        {
-          "target": "80:91DC",
-          "fileOffset": "0011DC",
-          "edges": {
-            "return site": [
-              "80:91D9"
-            ]
-          }
-        },
-        {
-          "target": "80:92A2",
-          "fileOffset": "0012A2",
-          "edges": {
-            "branch": [
-              "80:9282"
-            ],
-            "fallthrough": [
-              "80:92A0"
-            ]
-          }
-        },
-        {
-          "target": "80:9344",
-          "fileOffset": "001344",
-          "edges": {
-            "return site": [
-              "80:9341"
             ]
           }
         },
@@ -1537,37 +1504,6 @@
           "edges": {
             "fallthrough": [
               "80:9D0B"
-            ]
-          }
-        },
-        {
-          "target": "80:9DE6",
-          "fileOffset": "001DE6",
-          "edges": {
-            "fallthrough": [
-              "80:9DE3"
-            ]
-          }
-        },
-        {
-          "target": "80:9E36",
-          "fileOffset": "001E36",
-          "edges": {
-            "branch": [
-              "80:9E1C",
-              "80:9E21"
-            ],
-            "return site": [
-              "80:9E33"
-            ]
-          }
-        },
-        {
-          "target": "80:9E62",
-          "fileOffset": "001E62",
-          "edges": {
-            "return site": [
-              "80:9E5F"
             ]
           }
         },
@@ -1640,28 +1576,6 @@
           "edges": {
             "branch": [
               "80:E7C5"
-            ]
-          }
-        },
-        {
-          "target": "80:EF64",
-          "fileOffset": "006F64",
-          "edges": {
-            "branch": [
-              "80:EF58",
-              "80:EF5E"
-            ],
-            "fallthrough": [
-              "80:EF62"
-            ]
-          }
-        },
-        {
-          "target": "80:F025",
-          "fileOffset": "007025",
-          "edges": {
-            "fallthrough": [
-              "80:F022"
             ]
           }
         },
@@ -2391,15 +2305,6 @@
           }
         },
         {
-          "target": "88:877B",
-          "fileOffset": "04077B",
-          "edges": {
-            "branch": [
-              "88:874A"
-            ]
-          }
-        },
-        {
           "target": "88:ABF9",
           "fileOffset": "042BF9",
           "edges": {
@@ -2428,8 +2333,8 @@
         }
       ],
       "gapSurvey": {
-        "uniformBytes": 72015,
-        "remainingBytes": 105326,
+        "uniformBytes": 70941,
+        "remainingBytes": 64166,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -2850,138 +2755,10 @@
           {
             "fileOffset": "158000",
             "highMirror": "AB:8000",
-            "size": 10977,
+            "size": 10976,
             "targets": [],
             "value": "FF",
-            "digest": "9991bdaebe5fc465dee9e85e3c09d10c5054b309102626be1dc12f1fb9c8a4e3"
-          },
-          {
-            "fileOffset": "15B6C0",
-            "highMirror": "AB:B6C0",
-            "size": 34,
-            "targets": [],
-            "value": "00",
-            "digest": "eb142b0cae0baa72a767ebc0823d1be94e14c5bfc52d8e417fc4302fceb6240c"
-          },
-          {
-            "fileOffset": "15B8C0",
-            "highMirror": "AB:B8C0",
-            "size": 32,
-            "targets": [],
-            "value": "00",
-            "digest": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-          },
-          {
-            "fileOffset": "15BCE0",
-            "highMirror": "AB:BCE0",
-            "size": 66,
-            "targets": [],
-            "value": "00",
-            "digest": "efbb03b7a7f6fd3c29391d4d0281e1830a85caadd831c3f04716faca4107a42e"
-          },
-          {
-            "fileOffset": "15BEE0",
-            "highMirror": "AB:BEE0",
-            "size": 64,
-            "targets": [],
-            "value": "00",
-            "digest": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
-          },
-          {
-            "fileOffset": "15C1BC",
-            "highMirror": "AB:C1BC",
-            "size": 292,
-            "targets": [],
-            "value": "00",
-            "digest": "3453f578e4f10a1cafd84b6500620ae42aeb9b31d700b3b9c3ef5498062a25d4"
-          },
-          {
-            "fileOffset": "15CADF",
-            "highMirror": "AB:CADF",
-            "size": 33,
-            "targets": [],
-            "value": "00",
-            "digest": "7f9c9e31ac8256ca2f258583df262dbc7d6f68f2a03043d5c99a4ae5a7396ce9"
-          },
-          {
-            "fileOffset": "15CE9F",
-            "highMirror": "AB:CE9F",
-            "size": 65,
-            "targets": [],
-            "value": "00",
-            "digest": "98ce42deef51d40269d542f5314bef2c7468d401ad5d85168bfab4c0108f75f7"
-          },
-          {
-            "fileOffset": "15CF7F",
-            "highMirror": "AB:CF7F",
-            "size": 65,
-            "targets": [],
-            "value": "00",
-            "digest": "98ce42deef51d40269d542f5314bef2c7468d401ad5d85168bfab4c0108f75f7"
-          },
-          {
-            "fileOffset": "15D180",
-            "highMirror": "AB:D180",
-            "size": 64,
-            "targets": [],
-            "value": "00",
-            "digest": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
-          },
-          {
-            "fileOffset": "15D260",
-            "highMirror": "AB:D260",
-            "size": 32,
-            "targets": [],
-            "value": "00",
-            "digest": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-          },
-          {
-            "fileOffset": "15D49F",
-            "highMirror": "AB:D49F",
-            "size": 33,
-            "targets": [],
-            "value": "00",
-            "digest": "7f9c9e31ac8256ca2f258583df262dbc7d6f68f2a03043d5c99a4ae5a7396ce9"
-          },
-          {
-            "fileOffset": "15D6A0",
-            "highMirror": "AB:D6A0",
-            "size": 64,
-            "targets": [],
-            "value": "00",
-            "digest": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
-          },
-          {
-            "fileOffset": "15E1AF",
-            "highMirror": "AB:E1AF",
-            "size": 53,
-            "targets": [],
-            "value": "00",
-            "digest": "353fd628b7f6e7d426e5d6a27d1bc3ac22fa7f812e7594cf2ec5ca1175785b50"
-          },
-          {
-            "fileOffset": "1604A0",
-            "highMirror": "AC:84A0",
-            "size": 32,
-            "targets": [],
-            "value": "14",
-            "digest": "f8e628cc32beb4520511268c0ef7912f1112f6fde04393577a117f92e2de4bc2"
-          },
-          {
-            "fileOffset": "1647A0",
-            "highMirror": "AC:C7A0",
-            "size": 32,
-            "targets": [],
-            "value": "00",
-            "digest": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-          },
-          {
-            "fileOffset": "16489F",
-            "highMirror": "AC:C89F",
-            "size": 79,
-            "targets": [],
-            "value": "00",
-            "digest": "41681f90ae14d87dee5d37d19500fc21d85c2b3e7b0dd697a27c36d03e3606ba"
+            "digest": "654400146808c4c7bcf666eb03738dda4d3b7640d0003e0fef88328b52bf7e66"
           },
           {
             "fileOffset": "165C20",
@@ -2990,14 +2767,6 @@
             "targets": [],
             "value": "00",
             "digest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
-          },
-          {
-            "fileOffset": "1678D7",
-            "highMirror": "AC:F8D7",
-            "size": 33,
-            "targets": [],
-            "value": "FF",
-            "digest": "ffb8b6e27a06ffb98ecf60d261a6818cdc573f8256f06429000a2b125b070c37"
           },
           {
             "fileOffset": "167C18",
@@ -3034,12 +2803,6 @@
         ],
         "remaining": [
           {
-            "fileOffset": "1604C0",
-            "highMirror": "AC:84C0",
-            "size": 17120,
-            "targets": []
-          },
-          {
             "fileOffset": "066000",
             "highMirror": "8C:E000",
             "size": 7228,
@@ -3052,39 +2815,9 @@
             "targets": []
           },
           {
-            "fileOffset": "15E1E4",
-            "highMirror": "AB:E1E4",
-            "size": 3836,
-            "targets": []
-          },
-          {
             "fileOffset": "02504A",
             "highMirror": "84:D04A",
             "size": 3502,
-            "targets": []
-          },
-          {
-            "fileOffset": "166C18",
-            "highMirror": "AC:EC18",
-            "size": 3263,
-            "targets": []
-          },
-          {
-            "fileOffset": "15AAE1",
-            "highMirror": "AB:AAE1",
-            "size": 3039,
-            "targets": []
-          },
-          {
-            "fileOffset": "15D6E0",
-            "highMirror": "AB:D6E0",
-            "size": 2767,
-            "targets": []
-          },
-          {
-            "fileOffset": "15C2E0",
-            "highMirror": "AB:C2E0",
-            "size": 2047,
             "targets": []
           },
           {
@@ -3118,21 +2851,9 @@
             "targets": []
           },
           {
-            "fileOffset": "160000",
-            "highMirror": "AC:8000",
-            "size": 1184,
-            "targets": []
-          },
-          {
             "fileOffset": "0308D6",
             "highMirror": "86:88D6",
             "size": 1094,
-            "targets": []
-          },
-          {
-            "fileOffset": "15B8E0",
-            "highMirror": "AB:B8E0",
-            "size": 1024,
             "targets": []
           },
           {
@@ -3142,33 +2863,21 @@
             "targets": []
           },
           {
-            "fileOffset": "15CB00",
-            "highMirror": "AB:CB00",
-            "size": 927,
-            "targets": []
-          },
-          {
             "fileOffset": "0248CC",
             "highMirror": "84:C8CC",
             "size": 852,
             "targets": []
           },
           {
-            "fileOffset": "1678F8",
-            "highMirror": "AC:F8F8",
-            "size": 800,
-            "targets": []
-          },
-          {
-            "fileOffset": "03223F",
-            "highMirror": "86:A23F",
-            "size": 787,
-            "targets": []
-          },
-          {
             "fileOffset": "02FB00",
             "highMirror": "85:FB00",
             "size": 768,
+            "targets": []
+          },
+          {
+            "fileOffset": "032260",
+            "highMirror": "86:A260",
+            "size": 754,
             "targets": []
           },
           {
@@ -3200,18 +2909,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1648EE",
-            "highMirror": "AC:C8EE",
-            "size": 690,
-            "targets": []
-          },
-          {
-            "fileOffset": "15BF20",
-            "highMirror": "AB:BF20",
-            "size": 668,
-            "targets": []
-          },
-          {
             "fileOffset": "02E940",
             "highMirror": "85:E940",
             "size": 640,
@@ -3238,12 +2935,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15D280",
-            "highMirror": "AB:D280",
-            "size": 543,
-            "targets": []
-          },
-          {
             "fileOffset": "02DFE0",
             "highMirror": "85:DFE0",
             "size": 512,
@@ -3262,18 +2953,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15D4C0",
-            "highMirror": "AB:D4C0",
-            "size": 480,
-            "targets": []
-          },
-          {
-            "fileOffset": "15B6E2",
-            "highMirror": "AB:B6E2",
-            "size": 478,
-            "targets": []
-          },
-          {
             "fileOffset": "0460F3",
             "highMirror": "88:E0F3",
             "size": 465,
@@ -3289,7 +2968,10 @@
             "fileOffset": "0070A6",
             "highMirror": "80:F0A6",
             "size": 457,
-            "targets": []
+            "targets": [
+              "80:F0A6",
+              "80:F1A2"
+            ]
           },
           {
             "fileOffset": "0C7CC0",
@@ -3301,18 +2983,6 @@
             "fileOffset": "035DD9",
             "highMirror": "86:DDD9",
             "size": 452,
-            "targets": []
-          },
-          {
-            "fileOffset": "15CFC0",
-            "highMirror": "AB:CFC0",
-            "size": 448,
-            "targets": []
-          },
-          {
-            "fileOffset": "15BD22",
-            "highMirror": "AB:BD22",
-            "size": 446,
             "targets": []
           },
           {
@@ -3496,12 +3166,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1647C0",
-            "highMirror": "AC:C7C0",
-            "size": 223,
-            "targets": []
-          },
-          {
             "fileOffset": "033BBF",
             "highMirror": "86:BBBF",
             "size": 216,
@@ -3640,24 +3304,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15D1C0",
-            "highMirror": "AB:D1C0",
-            "size": 160,
-            "targets": []
-          },
-          {
-            "fileOffset": "15CEE0",
-            "highMirror": "AB:CEE0",
-            "size": 159,
-            "targets": []
-          },
-          {
-            "fileOffset": "001434",
-            "highMirror": "80:9434",
-            "size": 157,
-            "targets": []
-          },
-          {
             "fileOffset": "0240D0",
             "highMirror": "84:C0D0",
             "size": 153,
@@ -3750,6 +3396,12 @@
             "targets": []
           },
           {
+            "fileOffset": "00145C",
+            "highMirror": "80:945C",
+            "size": 117,
+            "targets": []
+          },
+          {
             "fileOffset": "0226CB",
             "highMirror": "84:A6CB",
             "size": 116,
@@ -3760,28 +3412,6 @@
             "highMirror": "86:9BA3",
             "size": 116,
             "targets": []
-          },
-          {
-            "fileOffset": "0011DC",
-            "highMirror": "80:91DC",
-            "size": 113,
-            "targets": [
-              "80:91DC"
-            ]
-          },
-          {
-            "fileOffset": "006EDA",
-            "highMirror": "80:EEDA",
-            "size": 112,
-            "targets": []
-          },
-          {
-            "fileOffset": "006F64",
-            "highMirror": "80:EF64",
-            "size": 112,
-            "targets": [
-              "80:EF64"
-            ]
           },
           {
             "fileOffset": "022A63",
@@ -3854,12 +3484,6 @@
             "targets": [
               "80:8556"
             ]
-          },
-          {
-            "fileOffset": "0012B6",
-            "highMirror": "80:92B6",
-            "size": 94,
-            "targets": []
           },
           {
             "fileOffset": "001F7E",
@@ -3994,21 +3618,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0010C3",
-            "highMirror": "80:90C3",
-            "size": 68,
-            "targets": [
-              "80:90C3",
-              "80:90DB"
-            ]
-          },
-          {
-            "fileOffset": "00312D",
-            "highMirror": "80:B12D",
-            "size": 68,
-            "targets": []
-          },
-          {
             "fileOffset": "00B79D",
             "highMirror": "81:B79D",
             "size": 68,
@@ -4081,12 +3690,6 @@
             "targets": []
           },
           {
-            "fileOffset": "000C4E",
-            "highMirror": "80:8C4E",
-            "size": 63,
-            "targets": []
-          },
-          {
             "fileOffset": "00CEF9",
             "highMirror": "81:CEF9",
             "size": 63,
@@ -4103,14 +3706,6 @@
             "highMirror": "86:CD09",
             "size": 63,
             "targets": []
-          },
-          {
-            "fileOffset": "007025",
-            "highMirror": "80:F025",
-            "size": 62,
-            "targets": [
-              "80:F025"
-            ]
           },
           {
             "fileOffset": "0238C7",
@@ -4228,6 +3823,12 @@
             "fileOffset": "03255C",
             "highMirror": "86:A55C",
             "size": 51,
+            "targets": []
+          },
+          {
+            "fileOffset": "003140",
+            "highMirror": "80:B140",
+            "size": 49,
             "targets": []
           },
           {
@@ -4681,14 +4282,6 @@
             "targets": []
           },
           {
-            "fileOffset": "001E62",
-            "highMirror": "80:9E62",
-            "size": 25,
-            "targets": [
-              "80:9E62"
-            ]
-          },
-          {
             "fileOffset": "033AC1",
             "highMirror": "86:BAC1",
             "size": 25,
@@ -4851,14 +4444,6 @@
             "targets": []
           },
           {
-            "fileOffset": "001DE6",
-            "highMirror": "80:9DE6",
-            "size": 21,
-            "targets": [
-              "80:9DE6"
-            ]
-          },
-          {
             "fileOffset": "008220",
             "highMirror": "81:8220",
             "size": 21,
@@ -4906,12 +4491,6 @@
             "fileOffset": "0161FF",
             "highMirror": "82:E1FF",
             "size": 19,
-            "targets": []
-          },
-          {
-            "fileOffset": "0009CF",
-            "highMirror": "80:89CF",
-            "size": 18,
             "targets": []
           },
           {
@@ -4973,14 +4552,6 @@
             "highMirror": "95:F638",
             "size": 17,
             "targets": []
-          },
-          {
-            "fileOffset": "001E36",
-            "highMirror": "80:9E36",
-            "size": 16,
-            "targets": [
-              "80:9E36"
-            ]
           },
           {
             "fileOffset": "007FB0",
@@ -5304,29 +4875,9 @@
             ]
           },
           {
-            "fileOffset": "001381",
-            "highMirror": "80:9381",
-            "size": 15,
-            "targets": []
-          },
-          {
             "fileOffset": "0353D9",
             "highMirror": "86:D3D9",
             "size": 15,
-            "targets": []
-          },
-          {
-            "fileOffset": "0012A2",
-            "highMirror": "80:92A2",
-            "size": 14,
-            "targets": [
-              "80:92A2"
-            ]
-          },
-          {
-            "fileOffset": "00131D",
-            "highMirror": "80:931D",
-            "size": 14,
             "targets": []
           },
           {
@@ -5424,20 +4975,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0011AA",
-            "highMirror": "80:91AA",
-            "size": 11,
-            "targets": []
-          },
-          {
-            "fileOffset": "001344",
-            "highMirror": "80:9344",
-            "size": 11,
-            "targets": [
-              "80:9344"
-            ]
-          },
-          {
             "fileOffset": "013EED",
             "highMirror": "82:BEED",
             "size": 11,
@@ -5529,6 +5066,12 @@
             "fileOffset": "067CC7",
             "highMirror": "8C:FCC7",
             "size": 9,
+            "targets": []
+          },
+          {
+            "fileOffset": "000C85",
+            "highMirror": "80:8C85",
+            "size": 8,
             "targets": []
           },
           {
@@ -6656,6 +6199,12 @@
             ]
           },
           {
+            "fileOffset": "001102",
+            "highMirror": "80:9102",
+            "size": 5,
+            "targets": []
+          },
+          {
             "fileOffset": "00EAC1",
             "highMirror": "81:EAC1",
             "size": 5,
@@ -6714,12 +6263,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0010AC",
-            "highMirror": "80:90AC",
-            "size": 4,
-            "targets": []
-          },
-          {
             "fileOffset": "002747",
             "highMirror": "80:A747",
             "size": 4,
@@ -6740,12 +6283,6 @@
           {
             "fileOffset": "005F26",
             "highMirror": "80:DF26",
-            "size": 4,
-            "targets": []
-          },
-          {
-            "fileOffset": "006ED4",
-            "highMirror": "80:EED4",
             "size": 4,
             "targets": []
           },
@@ -7143,12 +6680,6 @@
             "fileOffset": "0AFA16",
             "highMirror": "95:FA16",
             "size": 3,
-            "targets": []
-          },
-          {
-            "fileOffset": "001319",
-            "highMirror": "80:9319",
-            "size": 2,
             "targets": []
           },
           {
@@ -8645,19 +8176,19 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 197206,
-        "otherDocumented": 1202805,
-        "localOnly": 14504,
-        "unaccounted": 158349
+        "instructions": 197830,
+        "otherDocumented": 1210776,
+        "localOnly": 14486,
+        "unaccounted": 149772
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 24753,
+          "instructions": 24905,
           "otherDocumented": 1299,
           "localOnly": 0,
-          "unaccounted": 6716,
+          "unaccounted": 6564,
           "unaccountedFileRanges": [
             "0001DF..0001EC",
             "0001FE..00020D",
@@ -8712,7 +8243,6 @@
             "002EFF..002FB5",
             "002FDE..003035",
             "00303B..0030E0",
-            "003110..0031A7",
             "0031B9..0031DE",
             "00323B..00323E",
             "003C9C..003D1F",
@@ -9002,9 +8532,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 14955,
+          "otherDocumented": 15070,
           "localOnly": 1185,
-          "unaccounted": 16616,
+          "unaccounted": 16501,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -9013,7 +8543,7 @@
             "03187B..0318D6",
             "0318E7..031975",
             "03197F..031B9B",
-            "031D6A..031E99",
+            "031DD1..031E99",
             "031E9C..03211E",
             "032121..032127",
             "03212A..032362",
@@ -9028,8 +8558,10 @@
             "032FC6..032FF3",
             "033045..03304E",
             "0330B3..0330B5",
-            "0330C3..0330D5",
-            "0330DE..033170",
+            "0330C3..0330C5",
+            "0330CC..0330CD",
+            "0330D2..0330D5",
+            "0330E0..033170",
             "033174..033178",
             "03317C..033180",
             "033184..0331F7",
@@ -9140,9 +8672,9 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 26050,
+          "instructions": 26068,
           "otherDocumented": 1674,
-          "localOnly": 4017,
+          "localOnly": 3999,
           "unaccounted": 1027,
           "unaccountedFileRanges": [
             "0382C3..038308",
@@ -9169,10 +8701,10 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 21404,
-          "otherDocumented": 1464,
+          "instructions": 21858,
+          "otherDocumented": 1352,
           "localOnly": 3632,
-          "unaccounted": 6268,
+          "unaccounted": 5926,
           "unaccountedFileRanges": [
             "0402CF..0402DF",
             "0405DC..0405DC",
@@ -9185,7 +8717,6 @@
             "0419BC..0419CC",
             "041A1A..041A79",
             "042726..042733",
-            "042735..04273D",
             "042AB8..042AC3",
             "042B24..042B57",
             "042B68..042BEA",
@@ -9204,15 +8735,13 @@
             "0445E7..0445F9",
             "044624..044659",
             "044C00..044C27",
-            "044D4D..044D5D",
             "0450F1..04514D",
             "045432..045564",
             "045589..0455A8",
-            "045BDA..045BE3",
-            "045CB1..045CDC",
+            "045BDA..045BDE",
             "045D43..045D4D",
             "0460A1..0460BD",
-            "046191..0462B9",
+            "04629C..0462B9",
             "046475..04647A",
             "04650E..04652C",
             "04653E..04657E",
@@ -10010,12 +9539,11 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 23840,
+          "otherDocumented": 31808,
           "localOnly": 0,
-          "unaccounted": 8928,
+          "unaccounted": 960,
           "unaccountedFileRanges": [
             "1594C0..1594FF",
-            "159F80..15BE9F",
             "15CF20..15D29F"
           ]
         },
@@ -10075,134 +9603,6 @@
         }
       ],
       "directGaps": [
-        {
-          "target": "07:BDB4",
-          "fileOffset": "03BDB4",
-          "evidence": "local only",
-          "callers": [
-            {
-              "source": "07:BA22",
-              "site": "07:BA22",
-              "fileOffset": "03BA22",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-shared-07be9b"
-            }
-          ]
-        },
-        {
-          "target": "08:CD4D",
-          "fileOffset": "044D4D",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "01:B863",
-              "site": "01:B863",
-              "fileOffset": "00B863",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-pararoid-r5"
-            }
-          ]
-        },
-        {
-          "target": "08:DBDF",
-          "fileOffset": "045BDF",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:E0F7",
-              "site": "00:E0F7",
-              "fileOffset": "0060F7",
-              "operation": "JSL",
-              "m": 16,
-              "x": 8,
-              "review": "x2-camera-scroll"
-            }
-          ]
-        },
-        {
-          "target": "08:DCB1",
-          "fileOffset": "045CB1",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "01:E0AA",
-              "site": "01:E0AA",
-              "fileOffset": "00E0AA",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-pool-f59a-07"
-            }
-          ]
-        },
-        {
-          "target": "08:DCCC",
-          "fileOffset": "045CCC",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "01:E10C",
-              "site": "01:E10C",
-              "fileOffset": "00E10C",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-pool-f59a-07"
-            }
-          ]
-        },
-        {
-          "target": "08:DD15",
-          "fileOffset": "045D15",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "29:962F",
-              "site": "29:962F",
-              "fileOffset": "14962F",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-4d"
-            }
-          ]
-        },
-        {
-          "target": "08:E07F",
-          "fileOffset": "04607F",
-          "evidence": "documented byte",
-          "callers": [
-            {
-              "source": "08:E032",
-              "site": "08:E032",
-              "fileOffset": "046032",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-chop-register"
-            }
-          ]
-        },
-        {
-          "target": "08:E191",
-          "fileOffset": "046191",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "08:DB5D",
-              "site": "08:DB5D",
-              "fileOffset": "045B5D",
-              "operation": "JSL",
-              "m": 8,
-              "x": 16,
-              "review": "x2-actor-42"
-            }
-          ]
-        },
         {
           "target": "15:F95A",
           "fileOffset": "0AF95A",
@@ -10780,15 +10180,6 @@
           "edges": {
             "fallthrough": [
               "00:AFDC"
-            ]
-          }
-        },
-        {
-          "target": "00:B110",
-          "fileOffset": "003110",
-          "edges": {
-            "fallthrough": [
-              "00:B10E"
             ]
           }
         },
@@ -11983,24 +11374,6 @@
           }
         },
         {
-          "target": "08:BFE9",
-          "fileOffset": "043FE9",
-          "edges": {
-            "fallthrough": [
-              "08:BFE6"
-            ]
-          }
-        },
-        {
-          "target": "08:C008",
-          "fileOffset": "044008",
-          "edges": {
-            "branch": [
-              "08:BFDA"
-            ]
-          }
-        },
-        {
           "target": "08:C182",
           "fileOffset": "044182",
           "edges": {
@@ -12433,8 +11806,8 @@
         }
       ],
       "gapSurvey": {
-        "uniformBytes": 65788,
-        "remainingBytes": 92561,
+        "uniformBytes": 65754,
+        "remainingBytes": 84018,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -13013,14 +12386,6 @@
             "digest": "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7"
           },
           {
-            "fileOffset": "15AD80",
-            "highMirror": "AB:AD80",
-            "size": 34,
-            "targets": [],
-            "value": "00",
-            "digest": "eb142b0cae0baa72a767ebc0823d1be94e14c5bfc52d8e417fc4302fceb6240c"
-          },
-          {
             "fileOffset": "15CF58",
             "highMirror": "AB:CF58",
             "size": 52,
@@ -13125,12 +12490,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15ADA2",
-            "highMirror": "AB:ADA2",
-            "size": 4350,
-            "targets": []
-          },
-          {
             "fileOffset": "146012",
             "highMirror": "A8:E012",
             "size": 3965,
@@ -13140,12 +12499,6 @@
             "fileOffset": "0405DF",
             "highMirror": "88:85DF",
             "size": 3657,
-            "targets": []
-          },
-          {
-            "fileOffset": "159F80",
-            "highMirror": "AB:9F80",
-            "size": 3584,
             "targets": []
           },
           {
@@ -13499,24 +12852,10 @@
             "targets": []
           },
           {
-            "fileOffset": "031D6A",
-            "highMirror": "86:9D6A",
-            "size": 304,
-            "targets": []
-          },
-          {
             "fileOffset": "0357E3",
             "highMirror": "86:D7E3",
             "size": 300,
             "targets": []
-          },
-          {
-            "fileOffset": "046191",
-            "highMirror": "88:E191",
-            "size": 297,
-            "targets": [
-              "08:E191"
-            ]
           },
           {
             "fileOffset": "02D620",
@@ -13699,6 +13038,12 @@
             "targets": []
           },
           {
+            "fileOffset": "031DD1",
+            "highMirror": "86:9DD1",
+            "size": 201,
+            "targets": []
+          },
+          {
             "fileOffset": "0AF95A",
             "highMirror": "95:F95A",
             "size": 197,
@@ -13866,14 +13211,6 @@
             "targets": []
           },
           {
-            "fileOffset": "003110",
-            "highMirror": "80:B110",
-            "size": 152,
-            "targets": [
-              "00:B110"
-            ]
-          },
-          {
             "fileOffset": "006AC0",
             "highMirror": "80:EAC0",
             "size": 148,
@@ -13888,12 +13225,6 @@
             "targets": [
               "03:8277"
             ]
-          },
-          {
-            "fileOffset": "0330DE",
-            "highMirror": "86:B0DE",
-            "size": 147,
-            "targets": []
           },
           {
             "fileOffset": "043522",
@@ -13911,6 +13242,12 @@
             "fileOffset": "0354F9",
             "highMirror": "86:D4F9",
             "size": 146,
+            "targets": []
+          },
+          {
+            "fileOffset": "0330E0",
+            "highMirror": "86:B0E0",
+            "size": 145,
             "targets": []
           },
           {
@@ -14956,15 +14293,6 @@
             ]
           },
           {
-            "fileOffset": "045CB1",
-            "highMirror": "88:DCB1",
-            "size": 44,
-            "targets": [
-              "08:DCB1",
-              "08:DCCC"
-            ]
-          },
-          {
             "fileOffset": "14C217",
             "highMirror": "A9:C217",
             "size": 44,
@@ -15397,6 +14725,12 @@
             "targets": []
           },
           {
+            "fileOffset": "04629C",
+            "highMirror": "88:E29C",
+            "size": 30,
+            "targets": []
+          },
+          {
             "fileOffset": "149D07",
             "highMirror": "A9:9D07",
             "size": 30,
@@ -15790,12 +15124,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0330C3",
-            "highMirror": "86:B0C3",
-            "size": 19,
-            "targets": []
-          },
-          {
             "fileOffset": "0445E7",
             "highMirror": "88:C5E7",
             "size": 19,
@@ -15909,14 +15237,6 @@
             "size": 17,
             "targets": [
               "08:99BC"
-            ]
-          },
-          {
-            "fileOffset": "044D4D",
-            "highMirror": "88:CD4D",
-            "size": 17,
-            "targets": [
-              "08:CD4D"
             ]
           },
           {
@@ -16453,14 +15773,6 @@
             "targets": []
           },
           {
-            "fileOffset": "045BDA",
-            "highMirror": "88:DBDA",
-            "size": 10,
-            "targets": [
-              "08:DBDF"
-            ]
-          },
-          {
             "fileOffset": "0B70DB",
             "highMirror": "96:F0DB",
             "size": 10,
@@ -16511,12 +15823,6 @@
             "targets": [
               "01:8623"
             ]
-          },
-          {
-            "fileOffset": "042735",
-            "highMirror": "88:A735",
-            "size": 9,
-            "targets": []
           },
           {
             "fileOffset": "0B715D",
@@ -17487,6 +16793,12 @@
             "targets": []
           },
           {
+            "fileOffset": "045BDA",
+            "highMirror": "88:DBDA",
+            "size": 5,
+            "targets": []
+          },
+          {
             "fileOffset": "0B7BAA",
             "highMirror": "96:FBAA",
             "size": 5,
@@ -17581,6 +16893,12 @@
           {
             "fileOffset": "02800E",
             "highMirror": "85:800E",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "0330D2",
+            "highMirror": "86:B0D2",
             "size": 4,
             "targets": []
           },
@@ -17775,6 +17093,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0330C3",
+            "highMirror": "86:B0C3",
+            "size": 3,
+            "targets": []
+          },
+          {
             "fileOffset": "03DBD5",
             "highMirror": "87:DBD5",
             "size": 3,
@@ -17947,6 +17271,12 @@
           {
             "fileOffset": "028090",
             "highMirror": "85:8090",
+            "size": 2,
+            "targets": []
+          },
+          {
+            "fileOffset": "0330CC",
+            "highMirror": "86:B0CC",
             "size": 2,
             "targets": []
           },
@@ -18975,9 +18305,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 201268,
-        "otherDocumented": 1647115,
+        "otherDocumented": 1660469,
         "localOnly": 3047,
-        "unaccounted": 245722
+        "unaccounted": 232368
       },
       "banks": [
         {
@@ -19485,9 +18815,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 12398,
+          "otherDocumented": 12632,
           "localOnly": 469,
-          "unaccounted": 19889,
+          "unaccounted": 19655,
           "unaccountedFileRanges": [
             "030081..03017F",
             "0307F8..03083A",
@@ -19507,8 +18837,6 @@
             "031C5E..031C7D",
             "031C96..031CB1",
             "031CC4..031F64",
-            "032085..032110",
-            "032114..032171",
             "032190..032841",
             "032844..032853",
             "032855..0328E3",
@@ -20454,23 +19782,22 @@
           "bank": "AB",
           "fileOffset": "158000",
           "instructions": 0,
-          "otherDocumented": 3184,
+          "otherDocumented": 8816,
           "localOnly": 0,
-          "unaccounted": 29584,
+          "unaccounted": 23952,
           "unaccountedFileRanges": [
-            "158470..15E1FF",
-            "15EA00..15FFFF"
+            "158470..15E1FF"
           ]
         },
         {
           "bank": "AC",
           "fileOffset": "160000",
           "instructions": 0,
-          "otherDocumented": 30752,
+          "otherDocumented": 32000,
           "localOnly": 0,
-          "unaccounted": 2016,
+          "unaccounted": 768,
           "unaccountedFileRanges": [
-            "160000..16079F",
+            "1604E0..16079F",
             "163B20..163B5F"
           ]
         },
@@ -20782,9 +20109,9 @@
           "bank": "BE",
           "fileOffset": "1F0000",
           "instructions": 0,
-          "otherDocumented": 19488,
+          "otherDocumented": 25728,
           "localOnly": 0,
-          "unaccounted": 13280,
+          "unaccounted": 7040,
           "unaccountedFileRanges": [
             "1F12E0..1F12FF",
             "1F14E0..1F14FF",
@@ -20801,7 +20128,7 @@
             "1F33A0..1F33FF",
             "1F35A0..1F35FF",
             "1F4400..1F577F",
-            "1F6580..1F7FFF"
+            "1F7DE0..1F7FFF"
           ]
         },
         {
@@ -23674,8 +23001,8 @@
         }
       ],
       "gapSurvey": {
-        "uniformBytes": 129286,
-        "remainingBytes": 116436,
+        "uniformBytes": 122989,
+        "remainingBytes": 109379,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -24262,142 +23589,6 @@
             "digest": "f4afb7bd1814fc0a0efacb1fcdd3828c7fe1601df4f53d42e98aaf2b51413b88"
           },
           {
-            "fileOffset": "15EA00",
-            "highMirror": "AB:EA00",
-            "size": 130,
-            "targets": [],
-            "value": "00",
-            "digest": "e55a5c27736a8761c8e96acec072102325e08cb2d0dbb4d4702cfe38f8ab0709"
-          },
-          {
-            "fileOffset": "15EA97",
-            "highMirror": "AB:EA97",
-            "size": 41,
-            "targets": [],
-            "value": "00",
-            "digest": "9e1736c43d19118e6ce4302118af337109491ecc52757dfb949bad6a7940b0c2"
-          },
-          {
-            "fileOffset": "15EADB",
-            "highMirror": "AB:EADB",
-            "size": 37,
-            "targets": [],
-            "value": "00",
-            "digest": "ab24a95f44ceca5d2aed4b6d056adddd8539f44c6cd6ca506534e830c82ea8a8"
-          },
-          {
-            "fileOffset": "15EB1B",
-            "highMirror": "AB:EB1B",
-            "size": 267,
-            "targets": [],
-            "value": "00",
-            "digest": "82f9a5d07d2ed70801a407aefc9336fb4582b17a23686cbd30ce31881a289b85"
-          },
-          {
-            "fileOffset": "15ECBF",
-            "highMirror": "AB:ECBF",
-            "size": 271,
-            "targets": [],
-            "value": "00",
-            "digest": "fb5a84b8d151d7705990e0b26b0a2f326c587126f56a9b33068a534836bdd682"
-          },
-          {
-            "fileOffset": "15EDD3",
-            "highMirror": "AB:EDD3",
-            "size": 45,
-            "targets": [],
-            "value": "00",
-            "digest": "8a1020634191c27b63d3c2aa45b723f696ddf2743ca8996a33ed0e47ddd7fc07"
-          },
-          {
-            "fileOffset": "15EE6B",
-            "highMirror": "AB:EE6B",
-            "size": 41,
-            "targets": [],
-            "value": "00",
-            "digest": "9e1736c43d19118e6ce4302118af337109491ecc52757dfb949bad6a7940b0c2"
-          },
-          {
-            "fileOffset": "15EEAB",
-            "highMirror": "AB:EEAB",
-            "size": 317,
-            "targets": [],
-            "value": "00",
-            "digest": "bb7907518ae9e1f695e7188b7b22ae2535497428c8fc7ef112adea04514db95b"
-          },
-          {
-            "fileOffset": "15EFFF",
-            "highMirror": "AB:EFFF",
-            "size": 279,
-            "targets": [],
-            "value": "00",
-            "digest": "74ca16b1138459ef2afb19324097332626ee7c897687c5adc5488f93bf0c11ff"
-          },
-          {
-            "fileOffset": "15F1AF",
-            "highMirror": "AB:F1AF",
-            "size": 243,
-            "targets": [],
-            "value": "00",
-            "digest": "e359325e557e4cf3ab0972ffbdcb10c51624ab4c41a0b1b31867cc7bd124e695"
-          },
-          {
-            "fileOffset": "15F33F",
-            "highMirror": "AB:F33F",
-            "size": 143,
-            "targets": [],
-            "value": "00",
-            "digest": "660b0fd63d20d0f2b3aa7179d51400a3f10089a6a065c32c03b34c99ccbe5074"
-          },
-          {
-            "fileOffset": "15F3D3",
-            "highMirror": "AB:F3D3",
-            "size": 45,
-            "targets": [],
-            "value": "00",
-            "digest": "8a1020634191c27b63d3c2aa45b723f696ddf2743ca8996a33ed0e47ddd7fc07"
-          },
-          {
-            "fileOffset": "15F417",
-            "highMirror": "AB:F417",
-            "size": 41,
-            "targets": [],
-            "value": "00",
-            "digest": "9e1736c43d19118e6ce4302118af337109491ecc52757dfb949bad6a7940b0c2"
-          },
-          {
-            "fileOffset": "15F457",
-            "highMirror": "AB:F457",
-            "size": 443,
-            "targets": [],
-            "value": "00",
-            "digest": "2ba380ec3ae7aff244ac225a0328c408f1e7e7ccb4b27a474a48f95740d9e178"
-          },
-          {
-            "fileOffset": "15F6BB",
-            "highMirror": "AB:F6BB",
-            "size": 325,
-            "targets": [],
-            "value": "00",
-            "digest": "2d4f5400a0fbba6dfa7d3e4542b4e16e71d9a733502308b31400e36f97172ba7"
-          },
-          {
-            "fileOffset": "160298",
-            "highMirror": "AC:8298",
-            "size": 88,
-            "targets": [],
-            "value": "00",
-            "digest": "10eef285deef7a4b7c82b22aa53589b7833df29de3814649c772bbd5c832f365"
-          },
-          {
-            "fileOffset": "160320",
-            "highMirror": "AC:8320",
-            "size": 193,
-            "targets": [],
-            "value": "00",
-            "digest": "e5266235cd0af9680382063b69dfe20e3d734f980a85095440b981ba012756b9"
-          },
-          {
             "fileOffset": "1604E0",
             "highMirror": "AC:84E0",
             "size": 704,
@@ -24742,76 +23933,12 @@
             "digest": "d6cff7dcce3511f068c61563906640f73a9453865774286706b83ec2fbc129a1"
           },
           {
-            "fileOffset": "1F6580",
-            "highMirror": "BE:E580",
-            "size": 540,
-            "targets": [],
-            "value": "00",
-            "digest": "f7bce5f450d01d8da55246e6c310697e2e1f3f6b90b328177d64d793d06fcea8"
-          },
-          {
-            "fileOffset": "1F67A8",
-            "highMirror": "BE:E7A8",
-            "size": 50,
-            "targets": [],
-            "value": "00",
-            "digest": "cc2786e1f9910a9d811400edcddaf7075195f7a16b216dcbefba3bc7c4f2ae51"
-          },
-          {
-            "fileOffset": "1F67E8",
-            "highMirror": "BE:E7E8",
-            "size": 48,
-            "targets": [],
-            "value": "00",
-            "digest": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
-          },
-          {
-            "fileOffset": "1F682C",
-            "highMirror": "BE:E82C",
-            "size": 42,
-            "targets": [],
-            "value": "00",
-            "digest": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca"
-          },
-          {
-            "fileOffset": "1F686C",
-            "highMirror": "BE:E86C",
-            "size": 40,
-            "targets": [],
-            "value": "00",
-            "digest": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
-          },
-          {
-            "fileOffset": "1F68B0",
-            "highMirror": "BE:E8B0",
-            "size": 34,
-            "targets": [],
-            "value": "00",
-            "digest": "eb142b0cae0baa72a767ebc0823d1be94e14c5bfc52d8e417fc4302fceb6240c"
-          },
-          {
-            "fileOffset": "1F68F0",
-            "highMirror": "BE:E8F0",
-            "size": 32,
-            "targets": [],
-            "value": "00",
-            "digest": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-          },
-          {
-            "fileOffset": "1F6B7F",
-            "highMirror": "BE:EB7F",
-            "size": 2561,
-            "targets": [],
-            "value": "00",
-            "digest": "9d2ecd65812d7181f83a7684abbf2d41b28e358e19fd4a5aa8407f6717cda063"
-          },
-          {
-            "fileOffset": "1F7DDF",
-            "highMirror": "BE:FDDF",
-            "size": 545,
+            "fileOffset": "1F7DE0",
+            "highMirror": "BE:FDE0",
+            "size": 544,
             "targets": [],
             "value": "FF",
-            "digest": "903e66e08fbc5f037efde623d1a8c537bd689b0234fcf260f3ebfe7836319d2c"
+            "digest": "af71f904a725ecb2d9bae2414f79a793539f38f39a6bbf14da7be38a8b49f683"
           },
           {
             "fileOffset": "1FF4B9",
@@ -24857,18 +23984,6 @@
             "fileOffset": "02E7E9",
             "highMirror": "85:E7E9",
             "size": 2292,
-            "targets": []
-          },
-          {
-            "fileOffset": "1F7580",
-            "highMirror": "BE:F580",
-            "size": 2143,
-            "targets": []
-          },
-          {
-            "fileOffset": "15F800",
-            "highMirror": "AB:F800",
-            "size": 2048,
             "targets": []
           },
           {
@@ -25045,12 +24160,6 @@
             "targets": []
           },
           {
-            "fileOffset": "160000",
-            "highMirror": "AC:8000",
-            "size": 664,
-            "targets": []
-          },
-          {
             "fileOffset": "018B1B",
             "highMirror": "83:8B1B",
             "size": 645,
@@ -25066,12 +24175,6 @@
             "fileOffset": "0346B1",
             "highMirror": "86:C6B1",
             "size": 635,
-            "targets": []
-          },
-          {
-            "fileOffset": "1F6910",
-            "highMirror": "BE:E910",
-            "size": 623,
             "targets": []
           },
           {
@@ -25392,12 +24495,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1603E1",
-            "highMirror": "AC:83E1",
-            "size": 255,
-            "targets": []
-          },
-          {
             "fileOffset": "023209",
             "highMirror": "84:B209",
             "size": 252,
@@ -25630,12 +24727,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15F612",
-            "highMirror": "AB:F612",
-            "size": 169,
-            "targets": []
-          },
-          {
             "fileOffset": "0061A3",
             "highMirror": "80:E1A3",
             "size": 167,
@@ -25688,12 +24779,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15F2A2",
-            "highMirror": "AB:F2A2",
-            "size": 157,
-            "targets": []
-          },
-          {
             "fileOffset": "1E26E4",
             "highMirror": "BC:A6E4",
             "size": 156,
@@ -25717,18 +24802,6 @@
             "fileOffset": "06646E",
             "highMirror": "8C:E46E",
             "size": 154,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EC26",
-            "highMirror": "AB:EC26",
-            "size": 153,
-            "targets": []
-          },
-          {
-            "fileOffset": "15F116",
-            "highMirror": "AB:F116",
-            "size": 153,
             "targets": []
           },
           {
@@ -25820,12 +24893,6 @@
             "targets": [
               "01:9835"
             ]
-          },
-          {
-            "fileOffset": "032085",
-            "highMirror": "86:A085",
-            "size": 140,
-            "targets": []
           },
           {
             "fileOffset": "029C08",
@@ -26052,12 +25119,6 @@
             ]
           },
           {
-            "fileOffset": "15EE00",
-            "highMirror": "AB:EE00",
-            "size": 107,
-            "targets": []
-          },
-          {
             "fileOffset": "01A7AB",
             "highMirror": "83:A7AB",
             "size": 105,
@@ -26168,12 +25229,6 @@
             "fileOffset": "042CED",
             "highMirror": "88:ACED",
             "size": 95,
-            "targets": []
-          },
-          {
-            "fileOffset": "032114",
-            "highMirror": "86:A114",
-            "size": 94,
             "targets": []
           },
           {
@@ -26903,12 +25958,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1602F0",
-            "highMirror": "AC:82F0",
-            "size": 48,
-            "targets": []
-          },
-          {
             "fileOffset": "1E293A",
             "highMirror": "BC:A93A",
             "size": 48,
@@ -27540,12 +26589,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1F68D2",
-            "highMirror": "BE:E8D2",
-            "size": 30,
-            "targets": []
-          },
-          {
             "fileOffset": "0013BD",
             "highMirror": "80:93BD",
             "size": 29,
@@ -27626,12 +26669,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1F6894",
-            "highMirror": "BE:E894",
-            "size": 28,
-            "targets": []
-          },
-          {
             "fileOffset": "000F52",
             "highMirror": "80:8F52",
             "size": 27,
@@ -27671,18 +26708,6 @@
           {
             "fileOffset": "0A681F",
             "highMirror": "94:E81F",
-            "size": 27,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EAC0",
-            "highMirror": "AB:EAC0",
-            "size": 27,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EB00",
-            "highMirror": "AB:EB00",
             "size": 27,
             "targets": []
           },
@@ -27938,30 +26963,6 @@
             "targets": []
           },
           {
-            "fileOffset": "15EE94",
-            "highMirror": "AB:EE94",
-            "size": 23,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EFE8",
-            "highMirror": "AB:EFE8",
-            "size": 23,
-            "targets": []
-          },
-          {
-            "fileOffset": "15F400",
-            "highMirror": "AB:F400",
-            "size": 23,
-            "targets": []
-          },
-          {
-            "fileOffset": "15F440",
-            "highMirror": "AB:F440",
-            "size": 23,
-            "targets": []
-          },
-          {
             "fileOffset": "0013EA",
             "highMirror": "80:93EA",
             "size": 22,
@@ -28041,12 +27042,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1F6856",
-            "highMirror": "BE:E856",
-            "size": 22,
-            "targets": []
-          },
-          {
             "fileOffset": "002BEE",
             "highMirror": "80:ABEE",
             "size": 21,
@@ -28057,12 +27052,6 @@
           {
             "fileOffset": "006D8C",
             "highMirror": "80:ED8C",
-            "size": 21,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EA82",
-            "highMirror": "AB:EA82",
             "size": 21,
             "targets": []
           },
@@ -28105,12 +27094,6 @@
           {
             "fileOffset": "037427",
             "highMirror": "86:F427",
-            "size": 20,
-            "targets": []
-          },
-          {
-            "fileOffset": "1F6818",
-            "highMirror": "BE:E818",
             "size": 20,
             "targets": []
           },
@@ -28690,12 +27673,6 @@
             "targets": []
           },
           {
-            "fileOffset": "1F67DA",
-            "highMirror": "BE:E7DA",
-            "size": 14,
-            "targets": []
-          },
-          {
             "fileOffset": "000C5B",
             "highMirror": "80:8C5B",
             "size": 13,
@@ -28812,12 +27789,6 @@
           {
             "fileOffset": "0A70AB",
             "highMirror": "94:F0AB",
-            "size": 12,
-            "targets": []
-          },
-          {
-            "fileOffset": "1F679C",
-            "highMirror": "BE:E79C",
             "size": 12,
             "targets": []
           },
@@ -30376,18 +29347,6 @@
           {
             "fileOffset": "0A73B6",
             "highMirror": "94:F3B6",
-            "size": 5,
-            "targets": []
-          },
-          {
-            "fileOffset": "15EDCE",
-            "highMirror": "AB:EDCE",
-            "size": 5,
-            "targets": []
-          },
-          {
-            "fileOffset": "15F3CE",
-            "highMirror": "AB:F3CE",
             "size": 5,
             "targets": []
           },
@@ -32328,7 +31287,7 @@
       }
     }
   },
-  "probeTests": 708,
+  "probeTests": 745,
   "followUps": [
     {
       "game": "X2",
@@ -43525,6 +42484,697 @@
         "JMP ($C533,X)"
       ],
       "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:B44C",
+      "source": "80:B44C",
+      "fileOffset": "00344C",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-80b42c",
+      "group": "Dynamic tile transfers, suspension and palette requests",
+      "title": "Background tile requests run in scheduler slot $20",
+      "tests": [
+        "test_native_tile_programs.TilePrograms.test_all_bounded_pairs_queue_modes_and_actual_palette_dispatch"
+      ],
+      "localInstructions": 77,
+      "missing": [],
+      "exits": [
+        "JMP 80:80F8",
+        "JMP 80:B46E"
+      ],
+      "calls": [
+        "JSL 82:8011",
+        "JSR 80:8100"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B101",
+      "source": "00:B101",
+      "fileOffset": "003101",
+      "m": 8,
+      "x": 8,
+      "review": "x2-event-15",
+      "group": "Dynamic tile transfers, suspension and palette requests",
+      "title": "Crossing direction and resource selection",
+      "tests": [
+        "test_native_tile_programs.TilePrograms.test_all_bounded_pairs_queue_modes_and_actual_palette_dispatch",
+        "test_native_tile_programs.TilePrograms.test_x2_boundary_rechecks_budget_then_appends_a_short_tail_for_each_record"
+      ],
+      "localInstructions": 77,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B123"
+      ],
+      "calls": [
+        "JSL 01:8011",
+        "JSR 00:815F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B110",
+      "source": "00:B110",
+      "fileOffset": "003110",
+      "m": 16,
+      "x": 16,
+      "review": "x2-service-00b110",
+      "group": "Dynamic tile transfers, suspension and palette requests",
+      "title": "Dynamic tile queue, budget stalls and the post-transfer palette call",
+      "tests": [
+        "test_native_tile_programs.TilePrograms.test_all_bounded_pairs_queue_modes_and_actual_palette_dispatch",
+        "test_native_tile_programs.TilePrograms.test_x2_boundary_rechecks_budget_then_appends_a_short_tail_for_each_record"
+      ],
+      "localInstructions": 70,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B123"
+      ],
+      "calls": [
+        "JSL 01:8011",
+        "JSR 00:815F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B123",
+      "source": "00:B123",
+      "fileOffset": "003123",
+      "m": 16,
+      "x": 16,
+      "review": "x2-service-00b110",
+      "group": "Dynamic tile transfers, suspension and palette requests",
+      "title": "Dynamic tile queue, budget stalls and the post-transfer palette call",
+      "tests": [
+        "test_native_tile_programs.TilePrograms.test_all_bounded_pairs_queue_modes_and_actual_palette_dispatch",
+        "test_native_tile_programs.TilePrograms.test_x2_boundary_rechecks_budget_then_appends_a_short_tail_for_each_record",
+        "test_native_tile_programs.TilePrograms.test_x2_exact_remainder_from_a_post_yield_fixture"
+      ],
+      "localInstructions": 60,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157",
+        "JMP 00:B123"
+      ],
+      "calls": [
+        "JSL 01:8011",
+        "JSR 00:815F"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B5CC",
+      "source": "00:B5CC",
+      "fileOffset": "0035CC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-event-09",
+      "group": "Dynamic tile transfers, suspension and palette requests",
+      "title": "Buffalo BG3 transfer and re-entry timing",
+      "tests": [
+        "test_native_tile_programs.TilePrograms.test_all_bounded_pairs_queue_modes_and_actual_palette_dispatch",
+        "test_native_tile_programs.TilePrograms.test_x3_staging_is_not_counted_as_cartridge_input"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A",
+        "JMP 00:B5EE"
+      ],
+      "calls": [
+        "JSL 01:805B",
+        "JSR 00:8162"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:BDB4",
+      "source": "07:BDB4",
+      "fileOffset": "03BDB4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07bdb4",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Crystal Snail facing at the end of the opening animation",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_snail_end_marker_updates_unsigned_facing_before_land_or_fall"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 07:BDC5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:CD4D",
+      "source": "08:CD4D",
+      "fileOffset": "044D4D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08cd4d",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Pararoid R5 contact-only terrain entry and stationary bypass",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_pararoid_conditional_suppression_and_descriptor_guard_difference",
+        "test_x2_bank08_objects.X2Bank08Objects.test_pararoid_probe_preserves_coordinates_and_records_side_bits"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTL 08:CD7D"
+      ],
+      "calls": [
+        "JSR 08:CD8D",
+        "JSR 08:CE4C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:DBDF",
+      "source": "08:DBDF",
+      "fileOffset": "045BDF",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-08dbdf",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Camera lower-bound damage and the shared hurt entry",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_camera_clamp_activates_damage_at_256_only_for_positive_health",
+        "test_x2_bank08_objects.X2Bank08Objects.test_camera_damage_preserves_status_and_reuses_the_armor_gate"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTL 08:DC2E",
+        "RTL 08:DC3B"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSR 08:DA15"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:DCB1",
+      "source": "08:DCB1",
+      "fileOffset": "045CB1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dcb1",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Door action override, save slot and competing release requests",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_door_save_and_reissue_respect_context_and_current_action"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 08:DCCB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:DCCC",
+      "source": "08:DCCC",
+      "fileOffset": "045CCC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dcb1",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Door action override, save slot and competing release requests",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_door_release_competes_with_the_following_request",
+        "test_x2_bank08_objects.X2Bank08Objects.test_door_save_and_reissue_respect_context_and_current_action"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTL 08:DCDC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:A735",
+      "source": "08:A735",
+      "fileOffset": "042735",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dcb1",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Door action override, save slot and competing release requests",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_door_action_waits_or_runs_animation"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 08:A734",
+        "RTS 08:A73D"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:DD15",
+      "source": "08:DD15",
+      "fileOffset": "045D15",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dd15",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Capsule celebration request, action $38 and crystal allocation",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_capsule_celebration_queues_then_dispatches_after_gate"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 08:DD1F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "08:B613",
+      "source": "08:B613",
+      "fileOffset": "043613",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dd15",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Capsule celebration request, action $38 and crystal allocation",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_capsule_celebration_queues_then_dispatches_after_gate",
+        "test_x2_bank08_objects.X2Bank08Objects.test_celebration_end_marker_precedes_event_bit",
+        "test_x2_bank08_objects.X2Bank08Objects.test_celebration_real_control_clock_and_resource_request_before_allocation"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JMP 08:B9B4",
+        "JMP 08:C65A",
+        "JMP 08:C65F"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSR 08:BFD0"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:BFD0",
+      "source": "08:BFD0",
+      "fileOffset": "043FD0",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08dd15",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Capsule celebration request, action $38 and crystal allocation",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_celebration_end_marker_precedes_event_bit",
+        "test_x2_bank08_objects.X2Bank08Objects.test_celebration_real_control_clock_and_resource_request_before_allocation"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 08:C00A"
+      ],
+      "calls": [
+        "JSL 00:8707",
+        "JSL 00:DA97"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:E07F",
+      "source": "08:E07F",
+      "fileOffset": "04607F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-08e07f",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Sub-tank constructor at drop index six with zero weight",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_forced_sub_tank_column_scans_words_and_retains_fractional_bytes"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 08:E0A0"
+      ],
+      "calls": [
+        "JSL 00:DA7D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:E191",
+      "source": "08:E191",
+      "fileOffset": "046191",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08e191",
+      "group": "X2 reward selection, capsule effect and projectile impact",
+      "title": "Weapon contact point, independent overlap fallbacks and signed offsets",
+      "tests": [
+        "test_x2_bank08_objects.X2Bank08Objects.test_shot_feedback_axes_both_orientations_and_strict_fallback",
+        "test_x2_bank08_objects.X2Bank08Objects.test_shot_feedback_replays_charged_case_and_writes_only_two_words",
+        "test_x2_bank08_objects.X2Bank08Objects.test_shot_feedback_width_boundaries_are_not_generic_box_arithmetic"
+      ],
+      "localInstructions": 118,
+      "missing": [],
+      "exits": [
+        "RTL 08:E29B"
+      ],
+      "calls": [
+        "JSL 08:D865"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:90C3",
+      "source": "80:90C3",
+      "fileOffset": "0010C3",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8090c3",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Stage-entry vertical sweep through equality and one overshoot",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_90c3_camera_preload_dispatches_eight_ten_column_rows_then_advances_on_overshoot",
+        "test_x1_bank80_successors.X1Bank80Successors.test_90c3_occupancy_clear_only_on_initial_zero_branch"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 80:90DA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:90DB",
+      "source": "80:90DB",
+      "fileOffset": "0010DB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8090c3",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Stage-entry vertical sweep through equality and one overshoot",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_90c3_camera_preload_dispatches_eight_ten_column_rows_then_advances_on_overshoot"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JMP 80:89BD",
+        "JMP 80:DC4C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:91DC",
+      "source": "80:91DC",
+      "fileOffset": "0011DC",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8092a2",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Three-choice title menu, idle expiry and confirmation wait",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_91dc_title_initialization_and_negative_index_clear_bound"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 80:9270"
+      ],
+      "calls": [
+        "JSL 81:812E",
+        "JSL 82:8000",
+        "JSL 82:8011",
+        "JSR 80:8100",
+        "JSR 80:8973",
+        "JSR 80:89E1",
+        "JSR 80:935D",
+        "JSR 80:9434",
+        "JSR 80:9448",
+        "JSR 80:B12D",
+        "JSR 80:B301",
+        "JSR 80:D585"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:92A2",
+      "source": "80:92A2",
+      "fileOffset": "0012A2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8092a2",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Three-choice title menu, idle expiry and confirmation wait",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_92a2_title_choice_priority_and_simultaneous_start",
+        "test_x1_bank80_successors.X1Bank80Successors.test_92a2_zero_count_wrap_and_expiry_clear_all_five_bytes",
+        "test_x1_bank80_successors.X1Bank80Successors.test_9344_confirm_wait_skip_and_three_post_fade_paths"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 80:8995",
+        "RTS 80:92B5",
+        "RTS 80:92C1"
+      ],
+      "calls": [
+        "JSL 84:9086",
+        "JSR 80:8873",
+        "JSR 80:D585"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:9344",
+      "source": "80:9344",
+      "fileOffset": "001344",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-8092a2",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Three-choice title menu, idle expiry and confirmation wait",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_9344_confirm_wait_skip_and_three_post_fade_paths"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP 80:94D9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:9DE6",
+      "source": "80:9DE6",
+      "fileOffset": "001DE6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-809e36",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Checkpoint loader, paired task gates and stage resource publication",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_9e36_all_checkpoint_selectors_and_extra_stage_five_background_pass"
+      ],
+      "localInstructions": 57,
+      "missing": [],
+      "exits": [
+        "JMP 80:DB87"
+      ],
+      "calls": [
+        "JSL 82:8000",
+        "JSL 82:8011",
+        "JSR 80:8100",
+        "JSR 80:8B90",
+        "JSR 80:B08B",
+        "JSR 80:B12D",
+        "JSR 80:B301",
+        "JSR 80:B430",
+        "JSR 80:B4FD",
+        "JSR 80:B584",
+        "JSR 80:B58D",
+        "JSR 80:BAD7",
+        "JSR 80:E60D"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:9E36",
+      "source": "80:9E36",
+      "fileOffset": "001E36",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-809e36",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Checkpoint loader, paired task gates and stage resource publication",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_9e36_all_checkpoint_selectors_and_extra_stage_five_background_pass",
+        "test_x1_bank80_successors.X1Bank80Successors.test_9e36_sequential_stage_tasks_wait_before_poll_even_when_immediately_complete"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JMP 80:DB87"
+      ],
+      "calls": [
+        "JSL 82:8000",
+        "JSL 82:8011",
+        "JSR 80:8100",
+        "JSR 80:B08B",
+        "JSR 80:B301",
+        "JSR 80:B430",
+        "JSR 80:B4FD"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:9E62",
+      "source": "80:9E62",
+      "fileOffset": "001E62",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-809e36",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Checkpoint loader, paired task gates and stage resource publication",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_9e36_all_checkpoint_selectors_and_extra_stage_five_background_pass",
+        "test_x1_bank80_successors.X1Bank80Successors.test_9e36_sequential_stage_tasks_wait_before_poll_even_when_immediately_complete"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP 80:DB87"
+      ],
+      "calls": [
+        "JSR 80:8100",
+        "JSR 80:B430",
+        "JSR 80:B4FD"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:EF64",
+      "source": "80:EF64",
+      "fileOffset": "006F64",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-80ef64",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Password screen cursor, competing input edges and shared transfer order",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_ef64_editor_moves_before_edit_ignores_bottom_row_and_prioritizes_decrement"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "RTS 80:EFA2",
+        "RTS 80:EFB9"
+      ],
+      "calls": [
+        "JSR 80:F1A2"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:F025",
+      "source": "80:F025",
+      "fileOffset": "007025",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-80ef64",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Password screen cursor, competing input edges and shared transfer order",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_f025_modal_setup_editor_and_output_share_four_waits_with_d_zero"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 80:F062"
+      ],
+      "calls": [
+        "JSL 80:87A2",
+        "JSL 82:8000",
+        "JSL 82:8011",
+        "JSR 80:8100",
+        "JSR 80:B301",
+        "JSR 80:F0A6"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "88:870E",
+      "source": "88:870E",
+      "fileOffset": "04070E",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-88877b",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Sting Chameleon hit, recoil selection and contact cadence",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_all_columns_both_rows_recovery_cadence_and_lethal_precedence",
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_recoil_selected_on_hit_but_velocity_written_next_visit",
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_reveal_tick_clears_previous_suppression_before_real_hit"
+      ],
+      "localInstructions": 77,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4",
+        "JMP 88:879A"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:8F07",
+        "JSL 84:9B03",
+        "JSL 84:9B43",
+        "JSL 84:AC9B",
+        "JSR ($87BD,X)"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "88:877B",
+      "source": "88:877B",
+      "fileOffset": "04077B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-88877b",
+      "group": "X1 initial camera scan, menu input and reveal hit processing",
+      "title": "Sting Chameleon hit, recoil selection and contact cadence",
+      "tests": [
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_all_columns_both_rows_recovery_cadence_and_lethal_precedence",
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_recoil_selected_on_hit_but_velocity_written_next_visit",
+        "test_x1_bank80_successors.X1Bank80Successors.test_877b_reveal_tick_clears_previous_suppression_before_real_hit"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JML 82:80B4"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:9B03"
+      ]
     }
   ]
 }

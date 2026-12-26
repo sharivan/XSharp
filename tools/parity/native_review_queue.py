@@ -21,6 +21,7 @@ import native_frontier
 import native_port_transfers as ports
 import native_pose_programs as poses
 import native_animation_graph as clocks
+import native_tile_programs as tiles
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -295,7 +296,9 @@ def coverage(games):
         "The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor "
         "handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates "
         "frame pointers from shared records and excludes the unresolved bank tails. "
-        "See the [screen transfer inventory](parity/native-screen-transfers/README.md) for "
+        "See the [dynamic background study](parity/native-tile-programs/README.md) for "
+        "tile transfer queues and checkpoint state. See the "
+        "[screen transfer inventory](parity/native-screen-transfers/README.md) for "
         "inline words, externally addressed data, aliased suffixes and queue sizes. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
@@ -494,6 +497,13 @@ def build(images, *, check_history=False):
                            clockStarts=len(data["paths"]), clockRows=len(data["frames"]),
                            clockTicks=data["ticks"],
                            clockOpenEdges=sum("stop" in r for r in data["frames"].values()))
+    tile_data = {game: tiles.catalogue(game, image) for game, image in images.items()}
+    asm.verify(tiles.documents(tile_data), tiles.DEST)
+    for game, data in tile_data.items():
+        games[game].update(tileControlBytes=data["controlBytes"],
+                           tileRomInputBytes=data["verifiedBytes"]-data["controlBytes"],
+                           tileSelectors=sum(len(s["selectors"]) for s in data["stages"]),
+                           tileRecords=len(data["commands"]), tileStaged=len(data["staged"]))
     resources = {game: streams.catalogue(game, image) for game, image in images.items()}
     asm.verify(streams.documents(resources), streams.DEST)
     for game, data in resources.items():

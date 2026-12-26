@@ -5,6 +5,7 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | Game | Topic | Scope | Differing fields in the controlled run |
 | --- | --- | --- | --- |
 | X1 | [Sting Chameleon chooses the airborne tongue one hold earlier](#pursuit) | Controller | wait |
+| X1 | [Sting Chameleon accepts a hit on the reveal update](#reveal) | Controller and contact gate | defeatVisit, contacts |
 | X2 | [Sea Canthller requests weapon energy on exit](#drops) | Controller | misses, requests |
 | X2 | [Giga Crush latches the screen-relative center](#giga) | Controller and host inputs | moved |
 | X2 | [The X2 charge selector advances after the palette request](#charge) | Controller output | blink |
@@ -59,6 +60,40 @@ Keep the four direction cases and the empty retarget. Check +03, +34, +39, +14, 
 - `XSharp.Tests/X1StingChameleonControlTests.cs`
 - `test_x1_banks07_08.X1Banks07And08.test_8e4f_first_match_jumps_to_hold_then_retargets_at_32_not_64`
 - `test_x1_banks07_08.X1Banks07And08.test_8e4f_mirrored_aim_order_all_inclusive_edges_and_ground_test`
+
+<a id="reveal"></a>
+
+## X1 · Sting Chameleon accepts a hit on the reveal update
+
+[Native evidence](../native-code/x1/x1-shared-88877b.md)
+
+**Setup**
+
+Start the final pursuit hold with two visits left, hidden, at (128,112) and 32 HP. Supply an overlapping column 1B weapon throughout. In a separate visible hold of 20, hit once for one point and remove that weapon. Count eight consecutive visits.
+
+**Native result**
+
+The first hidden visit skips the weapon check. On visit two, 88:8ADA and 88:873B clear suppression before the weapon scan at 84:9B43. Column 1B selects defeat on that visit. In the one-point case, the recovery timer runs from 59 through 52 and the CPU calls 84:9B03 only at 56 and 52.
+
+**XSharp**
+
+StingChameleonControl.Step checks both wasHidden and Hidden. The same lethal input selects defeat on visit three. During visible recovery the timer agrees, but BodyContact is true at all eight values. Column1BWaitsUntilTheUpdateAfterReveal tests the later boundary.
+
+**Scope**
+
+The CPU case runs the weapon scan with a controlled hitbox. The managed case supplies its damage result. The contact comparison is between the native call gate and the controller flag. Other engine filters may still suppress damage or contact.
+
+**Next check**
+
+Test the penultimate hidden visit and the reveal with and without a live weapon. Compare weapon health, recoil, defeat and contact admission independently. Keep the visible recovery test separate from the extra hold.
+
+### Files and tests
+
+- `XSharp.Bosses.X1/Controllers/StingChameleonControl.cs`
+- `XSharp.Tests/X1StingChameleonControlTests.cs`
+- `test_x1_bank80_successors.X1Bank80Successors.test_877b_reveal_tick_clears_previous_suppression_before_real_hit`
+- `test_x1_bank80_successors.X1Bank80Successors.test_877b_all_columns_both_rows_recovery_cadence_and_lethal_precedence`
+- `test_native_engine_findings.Findings.test_eight_visits_after_one_hit_preserve_the_timer_but_filter_contact`
 
 <a id="drops"></a>
 

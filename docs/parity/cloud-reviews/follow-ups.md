@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 708 additional test methods exercise the 481 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 745 additional test methods exercise the 509 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -644,5 +644,48 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`08:C3C9`](../native-code/x2/x2-shared-08c375.md) | `08:C3C9` | `0443C9` | 8/8 | 1 | — | Wall kick and death requests for type-one effect $10 |
 | X2 | [`08:C43E`](../native-code/x2/x2-shared-08c43e.md) | `08:C43E` | `04443E` | 8/8 | 1 | — | Strike Chain pressed-bit injection before command processing |
 | X2 | [`08:C52E`](../native-code/x2/x2-shared-08c52e.md) | `08:C52E` | `04452E` | 8/8 | 3 | — | Shoryuken directional prefix, expiry and action acceptance |
+
+## Dynamic tile transfers, suspension and palette requests
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:B44C`](../native-code/x1/x1-service-80b42c.md) | `80:B44C` | `00344C` | 8/8 | 1 | — | Background tile requests run in scheduler slot $20 |
+| X2 | [`00:B101`](../native-code/x2/x2-event-15.md) | `00:B101` | `003101` | 8/8 | 2 | — | Crossing direction and resource selection |
+| X2 | [`00:B110`](../native-code/x2/x2-service-00b110.md) | `00:B110` | `003110` | 16/16 | 2 | — | Dynamic tile queue, budget stalls and the post-transfer palette call |
+| X2 | [`00:B123`](../native-code/x2/x2-service-00b110.md) | `00:B123` | `003123` | 16/16 | 3 | — | Dynamic tile queue, budget stalls and the post-transfer palette call |
+| X3 | [`00:B5CC`](../native-code/x3/x3-event-09.md) | `00:B5CC` | `0035CC` | 8/8 | 2 | — | Buffalo BG3 transfer and re-entry timing |
+
+## X2 reward selection, capsule effect and projectile impact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:BDB4`](../native-code/x2/x2-shared-07bdb4.md) | `07:BDB4` | `03BDB4` | 8/8 | 1 | — | Crystal Snail facing at the end of the opening animation |
+| X2 | [`08:CD4D`](../native-code/x2/x2-shared-08cd4d.md) | `08:CD4D` | `044D4D` | 8/8 | 2 | — | Pararoid R5 contact-only terrain entry and stationary bypass |
+| X2 | [`08:DBDF`](../native-code/x2/x2-shared-08dbdf.md) | `08:DBDF` | `045BDF` | 16/8 | 2 | — | Camera lower-bound damage and the shared hurt entry |
+| X2 | [`08:DCB1`](../native-code/x2/x2-shared-08dcb1.md) | `08:DCB1` | `045CB1` | 8/8 | 1 | — | Door action override, save slot and competing release requests |
+| X2 | [`08:DCCC`](../native-code/x2/x2-shared-08dcb1.md) | `08:DCCC` | `045CCC` | 8/8 | 2 | — | Door action override, save slot and competing release requests |
+| X2 | [`08:A735`](../native-code/x2/x2-shared-08dcb1.md) | `08:A735` | `042735` | 8/8 | 1 | — | Door action override, save slot and competing release requests |
+| X2 | [`08:DD15`](../native-code/x2/x2-shared-08dd15.md) | `08:DD15` | `045D15` | 8/8 | 1 | — | Capsule celebration request, action $38 and crystal allocation |
+| X2 | [`08:B613`](../native-code/x2/x2-shared-08dd15.md) | `08:B613` | `043613` | 8/8 | 3 | — | Capsule celebration request, action $38 and crystal allocation |
+| X2 | [`08:BFD0`](../native-code/x2/x2-shared-08dd15.md) | `08:BFD0` | `043FD0` | 8/8 | 2 | — | Capsule celebration request, action $38 and crystal allocation |
+| X2 | [`08:E07F`](../native-code/x2/x2-shared-08e07f.md) | `08:E07F` | `04607F` | 8/8 | 1 | — | Sub-tank constructor at drop index six with zero weight |
+| X2 | [`08:E191`](../native-code/x2/x2-shared-08e191.md) | `08:E191` | `046191` | 8/16 | 3 | — | Weapon contact point, independent overlap fallbacks and signed offsets |
+
+## X1 initial camera scan, menu input and reveal hit processing
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:90C3`](../native-code/x1/x1-shared-8090c3.md) | `80:90C3` | `0010C3` | 8/8 | 2 | — | Stage-entry vertical sweep through equality and one overshoot |
+| X1 | [`80:90DB`](../native-code/x1/x1-shared-8090c3.md) | `80:90DB` | `0010DB` | 8/8 | 1 | — | Stage-entry vertical sweep through equality and one overshoot |
+| X1 | [`80:91DC`](../native-code/x1/x1-shared-8092a2.md) | `80:91DC` | `0011DC` | 8/8 | 1 | — | Three-choice title menu, idle expiry and confirmation wait |
+| X1 | [`80:92A2`](../native-code/x1/x1-shared-8092a2.md) | `80:92A2` | `0012A2` | 8/8 | 3 | — | Three-choice title menu, idle expiry and confirmation wait |
+| X1 | [`80:9344`](../native-code/x1/x1-shared-8092a2.md) | `80:9344` | `001344` | 8/8 | 1 | — | Three-choice title menu, idle expiry and confirmation wait |
+| X1 | [`80:9DE6`](../native-code/x1/x1-shared-809e36.md) | `80:9DE6` | `001DE6` | 8/8 | 1 | — | Checkpoint loader, paired task gates and stage resource publication |
+| X1 | [`80:9E36`](../native-code/x1/x1-shared-809e36.md) | `80:9E36` | `001E36` | 8/8 | 2 | — | Checkpoint loader, paired task gates and stage resource publication |
+| X1 | [`80:9E62`](../native-code/x1/x1-shared-809e36.md) | `80:9E62` | `001E62` | 8/8 | 2 | — | Checkpoint loader, paired task gates and stage resource publication |
+| X1 | [`80:EF64`](../native-code/x1/x1-shared-80ef64.md) | `80:EF64` | `006F64` | 8/8 | 1 | — | Password screen cursor, competing input edges and shared transfer order |
+| X1 | [`80:F025`](../native-code/x1/x1-shared-80ef64.md) | `80:F025` | `007025` | 8/8 | 1 | — | Password screen cursor, competing input edges and shared transfer order |
+| X1 | [`88:870E`](../native-code/x1/x1-shared-88877b.md) | `88:870E` | `04070E` | 8/8 | 3 | — | Sting Chameleon hit, recoil selection and contact cadence |
+| X1 | [`88:877B`](../native-code/x1/x1-shared-88877b.md) | `88:877B` | `04077B` | 8/8 | 3 | — | Sting Chameleon hit, recoil selection and contact cadence |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

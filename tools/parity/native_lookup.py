@@ -59,6 +59,7 @@ def matching_spans(game, image, pos, paths=None):
             if name in (f"docs/parity/native-resource-streams/{game.lower()}.json",
                         f"docs/parity/native-port-transfers/{game.lower()}.json",
                         f"docs/parity/native-animation-graph/{game.lower()}.json",
+                        f"docs/parity/native-tile-programs/{game.lower()}.json",
                         f"docs/parity/native-pose-programs/{game.lower()}.json",
                         f"docs/parity/native-screen-transfers/{game.lower()}.json",
                         f"docs/parity/native-sprite-assemblies/{game.lower()}.json"):
@@ -68,6 +69,8 @@ def matching_spans(game, image, pos, paths=None):
                     import native_port_transfers as directory
                 elif "/native-animation-graph/" in name:
                     import native_animation_graph as directory
+                elif "/native-tile-programs/" in name:
+                    import native_tile_programs as directory
                 elif "/native-pose-programs/" in name:
                     import native_pose_programs as directory
                 elif "/native-screen-transfers/" in name:

@@ -1,0 +1,222 @@
+{
+  "id": "x2-shared-08dcb1",
+  "title": "Door action override, save slot and competing release requests",
+  "game": "X2",
+  "summary": "Entry `$08:DCB1` at file offset `$045CB1` in the unheadered image. The vertical door starts with $08:DC9C then calls $08:DCB1. The first helper queues the previous hold action from $0A42 and sets the phase-restore flag. The second reads the live action at $09DA. When already $1C, it leaves the predecessor request untouched. Otherwise it saves the live action at $0A45 and $0A46, clears $0A60, queues $9C and clears the phase-restore flag. At handoff $08:DCCC, file $045CCC, reissues $0A45 with its high bit set. The very next call to $08:DCDD can replace that value again. These helpers use byte A with DBR=$06 and do not require D to address the player. The later player dispatch uses D=$09D8 to consume a pending request.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f59a-07.md",
+    "docs/parity/native-code/x2/x2-intro-door.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "Drive the actual callers with current actions zero, $1C and $2A. With $1C, $0A42=4 and a preexisting $0A45=$1A, the first pair leaves request $84 with the phase bit set. The later reissue produces $9A and clears the phase bit. The two save locations are not interchangeable.",
+    "With positive HP and player +$A5 bit four clear, the follow-up $08:DCDD overwrites the reissued action by $9E and changes +$6E to $80. If bit four is set the saved request remains and bit five is set. Zero low HP skips the follow-up. A separate dispatch probe executes the real $1C pointer and substitutes only the sequence update at $08:C673.",
+    "BossDoor manages host crossing, input lock and animation through player methods. Track the live action, the two saved values and the order of writes on a second transfer before comparing at a gameplay boundary. No animation change is implied merely by a pending request write."
+  ],
+  "blocks": [
+    {
+      "at": "01E0A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical door opening caller.",
+      "notes": {
+        "01E0A6": "Restore the earlier held action and request its saved phase.",
+        "01E0AA": "Then conditionally override from the live action."
+      }
+    },
+    {
+      "at": "01E10C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later door handoff.",
+      "notes": {
+        "01E10C": "Reissue the second saved action.",
+        "01E110": "Allow the common player gate to replace that request."
+      }
+    },
+    {
+      "at": "08DCB1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional transfer request.",
+      "notes": {
+        "08DCB1": "Read current live action instead of any pending request.",
+        "08DCB6": "When already in action $1C leave all state untouched and return Z=1.",
+        "08DCB8": "Save the live action in the second save byte.",
+        "08DCBB": "Duplicate it at the hold byte, including action zero.",
+        "08DCBE": "Clear player +$88.",
+        "08DCC3": "Request action $1C.",
+        "08DCC8": "Clear bit seven. Z reflects the prior bit state.",
+        "08DCCB": "Long return without changing X, Y or D."
+      }
+    },
+    {
+      "at": "08DCCC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reissue without phase restore.",
+      "notes": {
+        "08DCCC": "Use the second save slot even when the earlier override was skipped.",
+        "08DCCF": "Set request bit seven.",
+        "08DCD1": "Publish the pending action.",
+        "08DCD6": "Clear the saved-phase bit.",
+        "08DCD9": "Clear the hold byte. The following call may set it again."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing player switch after the pending-action gate.",
+      "notes": {
+        "08962F": "Use the live action once the request has been processed.",
+        "089631": "Resolve the short action pointer in program bank $08."
+      }
+    },
+    {
+      "at": "08A734",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared return preceding the action.",
+      "notes": {
+        "08A734": "A nonzero +$2F reaches this RTS."
+      }
+    },
+    {
+      "at": "08A735",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action $1C after acceptance.",
+      "notes": {
+        "08A735": "This time D is the player.",
+        "08A737": "A nonzero byte suppresses even the animation tick.",
+        "08A739": "Advance the current sequence without selecting a new one."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09DA",
+      "size": 1,
+      "meaning": "Live action.",
+      "refs": [
+        "08DCB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A45",
+      "size": 1,
+      "meaning": "Second saved action, distinct from $0A42.",
+      "refs": [
+        "08DCB8",
+        "08DCCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A46",
+      "size": 1,
+      "meaning": "Hold byte receives the action value then zero.",
+      "refs": [
+        "08DCBB",
+        "08DCD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "Player +$88 involved in the combined control gate.",
+      "refs": [
+        "08DCBE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending action request.",
+      "refs": [
+        "08DCC3",
+        "08DCD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Saved-phase flag in bit seven.",
+      "refs": [
+        "08DCC8",
+        "08DCD6"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero holds the current sequence in action $1C.",
+      "refs": [
+        "08A735"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089650",
+      "width": 2,
+      "bank": "08",
+      "target": "08A735",
+      "use": "089631",
+      "meaning": "Action $1C selected through the existing player table."
+    },
+    {
+      "at": "01E0A7",
+      "width": 3,
+      "target": "08DC9C",
+      "use": "01E0A6",
+      "meaning": "Restore the earlier held action and request its saved phase."
+    },
+    {
+      "at": "01E0AB",
+      "width": 3,
+      "target": "08DCB1",
+      "use": "01E0AA",
+      "meaning": "Then conditionally override from the live action."
+    },
+    {
+      "at": "01E10D",
+      "width": 3,
+      "target": "08DCCC",
+      "use": "01E10C",
+      "meaning": "Reissue the second saved action."
+    },
+    {
+      "at": "01E111",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "01E110",
+      "meaning": "Allow the common player gate to replace that request."
+    },
+    {
+      "at": "08A73A",
+      "width": 3,
+      "target": "08C673",
+      "use": "08A739",
+      "meaning": "Advance the current sequence without selecting a new one."
+    }
+  ]
+}

@@ -671,5 +671,51 @@
       "X2 08:C43E": "x2-shared-08c43e",
       "X2 08:C52E": "x2-shared-08c52e"
     }
+  },
+  {
+    "title": "Dynamic tile transfers, suspension and palette requests",
+    "tests": "test_native_tile_programs",
+    "targets": {
+      "X1 80:B44C": "x1-service-80b42c",
+      "X2 00:B101": "x2-event-15",
+      "X2 00:B110": "x2-service-00b110",
+      "X2 00:B123": "x2-service-00b110",
+      "X3 00:B5CC": "x3-event-09"
+    }
+  },
+  {
+    "title": "X2 reward selection, capsule effect and projectile impact",
+    "tests": "test_x2_bank08_objects",
+    "targets": {
+      "X2 07:BDB4": "x2-shared-07bdb4",
+      "X2 08:CD4D": "x2-shared-08cd4d",
+      "X2 08:DBDF": "x2-shared-08dbdf",
+      "X2 08:DCB1": "x2-shared-08dcb1",
+      "X2 08:DCCC": "x2-shared-08dcb1",
+      "X2 08:A735": "x2-shared-08dcb1",
+      "X2 08:DD15": "x2-shared-08dd15",
+      "X2 08:B613": "x2-shared-08dd15",
+      "X2 08:BFD0": "x2-shared-08dd15",
+      "X2 08:E07F": "x2-shared-08e07f",
+      "X2 08:E191": "x2-shared-08e191"
+    }
+  },
+  {
+    "title": "X1 initial camera scan, menu input and reveal hit processing",
+    "tests": "test_x1_bank80_successors",
+    "targets": {
+      "X1 80:90C3": "x1-shared-8090c3",
+      "X1 80:90DB": "x1-shared-8090c3",
+      "X1 80:91DC": "x1-shared-8092a2",
+      "X1 80:92A2": "x1-shared-8092a2",
+      "X1 80:9344": "x1-shared-8092a2",
+      "X1 80:9DE6": "x1-shared-809e36",
+      "X1 80:9E36": "x1-shared-809e36",
+      "X1 80:9E62": "x1-shared-809e36",
+      "X1 80:EF64": "x1-shared-80ef64",
+      "X1 80:F025": "x1-shared-80ef64",
+      "X1 88:870E": "x1-shared-88877b",
+      "X1 88:877B": "x1-shared-88877b"
+    }
   }
 ]

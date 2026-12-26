@@ -1,0 +1,931 @@
+{
+  "id": "x1-shared-8092a2",
+  "game": "X1",
+  "title": "Three-choice title menu, idle expiry and confirmation wait",
+  "summary": "X1 USA v1.0, $80:92A2 at headerless file offset $0012A2. The common Start test follows navigation, so a direction and Start can commit the new choice together. The setup return at $80:91DC (file $0011DC), the timed confirmation and the second destination at $80:9344 (file $001344) belong to this same state machine. Setup writes only one word in the $9434 clear despite a large initial index. Confirmation hands off to a fresh campaign, a password session or the options routine.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-80935d.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-878000.md",
+    "docs/parity/native-code/x1/x1-shared-80ecfb.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/X1IntroPassword.cs",
+    "tools/parity/test_x1_bank80_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "808C4E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Task D zero, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "808C4E": "Reset the first three phase bytes and choice. This prefix leaves $3B alone.",
+        "808C58": "Call by even byte offset.",
+        "808C5B": "Suspend until next visit.",
+        "808C5E": "Re-read the outer state."
+      }
+    },
+    {
+      "at": "808C64",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier sequence.",
+      "notes": {
+        "808C66": "Dispatch a scene by $39.",
+        "808C6B": "Only a nonzero resulting scene checks for Start.",
+        "808C71": "No edge leaves these phase bytes intact.",
+        "808C75": "Queue command $F1.",
+        "808C7A": "Change to the three-choice state for the next outer visit.",
+        "808C7C": "Clear offsets $39 through $3C."
+      }
+    },
+    {
+      "at": "8091AA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choice controller.",
+      "notes": {
+        "8091AC": "Tail dispatch by $39."
+      }
+    },
+    {
+      "at": "8091B5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Setup through the reset calls in x1-shared-808b90.",
+      "notes": {
+        "8091B7": "Select navigation for later visits.",
+        "8091B9": "Initial choice zero.",
+        "8091BD": "Release tasks selected by $1E.",
+        "8091C0": "Fade and request blanking.",
+        "8091C8": "Reset window zero.",
+        "8091CD": "Reset window one.",
+        "8091D0": "Display reset.",
+        "8091D3": "Clear gameplay work area.",
+        "8091D6": "Reset HDMA.",
+        "8091D9": "Hide sprites and wait."
+      }
+    },
+    {
+      "at": "8091DC",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Setup continuation.",
+      "notes": {
+        "8091DC": "Clear global $1F99.",
+        "8091DF": "Clear $7F:8000..83FF.",
+        "8091E2": "Clear $7E:E800..EBFF.",
+        "8091E5": "Clear only $7E:A5FE..A5FF.",
+        "8091EC": "Request X=$10, Y=0.",
+        "8091F2": "Palette selector $12.",
+        "8091FA": "Request X=$30, Y=$40.",
+        "809200": "Staged transfer selector $20.",
+        "809203": "Wait before player setup.",
+        "80920B": "Set bit four.",
+        "80920E": "First player update.",
+        "809212": "Clear the two subordinate player states.",
+        "80921A": "Set player +$2B to four.",
+        "80921F": "Set +$27 to 30.",
+        "809222": "Second player update.",
+        "80922D": "The OR produces $72.",
+        "809238": "Player X = 32.",
+        "80923E": "Player Y = 166.",
+        "809244": "Overlapping word clears at $0BDE and $0BDF zero three bytes.",
+        "809247": "Zero both foreground coordinate words.",
+        "809259": "Prepare the display.",
+        "80925E": "Append inline selector four.",
+        "809263": "Append selector $10 for choice zero.",
+        "809266": "Submit the palette and transfer sequence with waits.",
+        "809269": "Raise brightness.",
+        "80926E": "First idle countdown is 255."
+      }
+    },
+    {
+      "at": "809448",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First local clear.",
+      "notes": {
+        "80944A": "Pop $7E now and $86 later.",
+        "809451": "512 word stores in descending order.",
+        "809456": "Continue through X zero.",
+        "809458": "Set DBR to $86 regardless of its incoming value."
+      }
+    },
+    {
+      "at": "809434",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Second local clear.",
+      "notes": {
+        "809436": "Same DBR pair.",
+        "80943A": "X starts at $85FE with N set.",
+        "80943D": "$2000 + $85FE = $A5FE.",
+        "809442": "After two decrements X is $85FC, still negative. BPL falls through immediately.",
+        "809444": "Restore expected DBR $86. SEP narrows X to $FC."
+      }
+    },
+    {
+      "at": "809271",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Previous, also in x1-shared-8089e1.",
+      "notes": {
+        "809273": "Bit three has priority.",
+        "80927A": "Wrap negative to two.",
+        "80927E": "Use the new value."
+      }
+    },
+    {
+      "at": "809280",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Next and confirm.",
+      "notes": {
+        "809282": "Neither bit present goes directly to the Start test.",
+        "809289": "Wrap three to zero.",
+        "809290": "Use $86:8875 + choice. Replace only low Y.",
+        "80929B": "Append selector $10 plus choice.",
+        "8092A0": "Reset idle to 240.",
+        "8092A2": "Both incoming paths read the same sampled edge byte again.",
+        "8092A6": "Start clear enters the idle update.",
+        "8092AA": "Start selects phase four.",
+        "8092AE": "Load 60 even on a simultaneous direction edge.",
+        "8092B2": "Set player +$59 to two. Return before idle display, draw or decrement."
+      }
+    },
+    {
+      "at": "8092B6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Idle update.",
+      "notes": {
+        "8092B6": "Prepare display.",
+        "8092B9": "Advance the random state.",
+        "8092BD": "A navigation tick already spends one count, leaving 239. Old zero wraps to 255.",
+        "8092BF": "Expire on a one-to-zero transition."
+      }
+    },
+    {
+      "at": "8092C2",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry.",
+      "notes": {
+        "8092C2": "Clear all five state bytes.",
+        "8092CE": "Queue $F6 with parameter four.",
+        "8092D1": "Fade back to blanking through the wait helper."
+      }
+    },
+    {
+      "at": "8092D4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Confirmation loop.",
+      "notes": {
+        "8092D6": "Set player +$2B to four.",
+        "8092D9": "Player update.",
+        "8092DD": "Save P and D across slot visits.",
+        "8092DF": "Update the eight $40-byte slots starting at $1228.",
+        "8092E2": "Update the twelve $20-byte slots starting at $0C98.",
+        "8092E5": "Restore D zero before the countdown."
+      }
+    },
+    {
+      "at": "8092E7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown.",
+      "notes": {
+        "8092E7": "Prepare display even while waiting.",
+        "8092EC": "Only an old zero advances.",
+        "8092EE": "Spend one visit.",
+        "8092F7": "An additional Start clears the remaining delay but still returns this visit."
+      }
+    },
+    {
+      "at": "8092FA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Wait latch.",
+      "notes": {
+        "8092FC": "Nonzero already armed the fade."
+      }
+    },
+    {
+      "at": "809300",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Registration.",
+      "notes": {
+        "809300": "Arm once.",
+        "809302": "Install fade worker at slot $70."
+      }
+    },
+    {
+      "at": "8089CF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fade wrapper.",
+      "notes": {
+        "8089D1": "Slot offset $40.",
+        "8089D8": "Register entry $89DB."
+      }
+    },
+    {
+      "at": "8089DB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Fade task, separate stack.",
+      "notes": {
+        "8089DB": "Request blanking.",
+        "8089DE": "Finish the worker."
+      }
+    },
+    {
+      "at": "809305",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Await fade.",
+      "notes": {
+        "809307": "Read just the low task byte. Busy returns immediately."
+      }
+    },
+    {
+      "at": "80930A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Completed fade.",
+      "notes": {
+        "80930A": "Clear the player record.",
+        "80930F": "Queue $F6 with parameter two.",
+        "809314": "Scale choice to a byte offset.",
+        "809316": "Jump through the program-bank directory."
+      }
+    },
+    {
+      "at": "809381",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Player clear.",
+      "notes": {
+        "809386": "72 words, $0BA8..0C37.",
+        "80938B": "Continue through X zero."
+      }
+    },
+    {
+      "at": "80931F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choice zero.",
+      "notes": {
+        "80931F": "Clear three action bytes again.",
+        "809328": "Enter campaign initialization at the complete reset."
+      }
+    },
+    {
+      "at": "80932B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choice one.",
+      "notes": {
+        "80932D": "Reset window zero.",
+        "809332": "Reset window one.",
+        "809335": "Display reset.",
+        "809338": "Clear gameplay work area.",
+        "80933B": "Reset HDMA.",
+        "80933E": "Hide sprites and wait.",
+        "809341": "Run the password screen until it returns.",
+        "809346": "Resume campaign phase two.",
+        "809348": "Clear only $D2 and $D3 here.",
+        "80934C": "Jump past initialization, preserving the value of $D4 at editor return."
+      }
+    },
+    {
+      "at": "80934F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choice two.",
+      "notes": {
+        "80934F": "Run options.",
+        "809352": "Return to the outer scene sequence with $38..3C zero."
+      }
+    },
+    {
+      "at": "8094D1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinct campaign landing sites in x1-life-cycle.",
+      "notes": {
+        "8094D1": "Only the first choice starts with all four stores.",
+        "8094DB": "Dispatch a campaign phase.",
+        "8094DE": "Wait for the next visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0038",
+      "size": 5,
+      "meaning": "Outer phase, submenu phase, fade latch, countdown and zero-based choice.",
+      "refs": [
+        "808C56",
+        "8091AA",
+        "8092A0",
+        "8092AA",
+        "8092AE",
+        "8092BD",
+        "809300",
+        "809312"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0070",
+      "size": 4,
+      "meaning": "Fade task state and entry.",
+      "refs": [
+        "8089D1",
+        "8089D8",
+        "809305"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Sampled edge byte.",
+      "refs": [
+        "809271",
+        "8092A2",
+        "8092F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D1",
+      "size": 4,
+      "meaning": "Campaign state.",
+      "refs": [
+        "809346",
+        "809348",
+        "80934A",
+        "8094D1",
+        "8094D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA8",
+      "size": 144,
+      "meaning": "Player record.",
+      "refs": [
+        "80921A",
+        "80921F",
+        "809238",
+        "80923E",
+        "809293",
+        "8092B2",
+        "809386"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$A5FE",
+      "size": 2,
+      "meaning": "Only the final word implied by the initial index.",
+      "refs": [
+        "80943A",
+        "80943D",
+        "809442"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$E800",
+      "size": 1024,
+      "meaning": "Full descending clear.",
+      "refs": [
+        "809451",
+        "809456"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808C60",
+      "width": 2,
+      "bank": "80",
+      "target": "808C64",
+      "use": "808C58",
+      "meaning": "Offset $00. Earlier sequence."
+    },
+    {
+      "at": "808C62",
+      "width": 2,
+      "bank": "80",
+      "target": "8091AA",
+      "use": "808C58",
+      "meaning": "Offset $02. Choice controller."
+    },
+    {
+      "at": "8091AF",
+      "width": 2,
+      "bank": "80",
+      "target": "8091B5",
+      "use": "8091AC",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "8091B1",
+      "width": 2,
+      "bank": "80",
+      "target": "809271",
+      "use": "8091AC",
+      "meaning": "Offset $02. Navigation."
+    },
+    {
+      "at": "8091B3",
+      "width": 2,
+      "bank": "80",
+      "target": "8092D4",
+      "use": "8091AC",
+      "meaning": "Offset $04. Confirmation."
+    },
+    {
+      "at": "809319",
+      "width": 2,
+      "bank": "80",
+      "target": "80931F",
+      "use": "809316",
+      "meaning": "Offset $00. New session."
+    },
+    {
+      "at": "80931B",
+      "width": 2,
+      "bank": "80",
+      "target": "80932B",
+      "use": "809316",
+      "meaning": "Offset $02. Password."
+    },
+    {
+      "at": "80931D",
+      "width": 2,
+      "bank": "80",
+      "target": "80934F",
+      "use": "809316",
+      "meaning": "Offset $04. Options."
+    },
+    {
+      "at": "8094E3",
+      "width": 2,
+      "bank": "80",
+      "target": "8094E7",
+      "use": "8094DB",
+      "meaning": "Offset $00. New session."
+    },
+    {
+      "at": "8094E5",
+      "width": 2,
+      "bank": "80",
+      "target": "80953F",
+      "use": "8094DB",
+      "meaning": "Offset $02. Campaign mode."
+    },
+    {
+      "at": "808C5C",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808C5B",
+      "meaning": "Suspend until next visit."
+    },
+    {
+      "at": "808C76",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "808C75",
+      "meaning": "Queue command $F1."
+    },
+    {
+      "at": "8091BE",
+      "width": 2,
+      "bank": "80",
+      "target": "80814E",
+      "use": "8091BD",
+      "meaning": "Release tasks selected by $1E."
+    },
+    {
+      "at": "8091C1",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "8091C0",
+      "meaning": "Fade and request blanking."
+    },
+    {
+      "at": "8091C9",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8091C8",
+      "meaning": "Reset window zero."
+    },
+    {
+      "at": "8091CE",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8091CD",
+      "meaning": "Reset window one."
+    },
+    {
+      "at": "8091D1",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "8091D0",
+      "meaning": "Display reset."
+    },
+    {
+      "at": "8091D4",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "8091D3",
+      "meaning": "Clear gameplay work area."
+    },
+    {
+      "at": "8091D7",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "8091D6",
+      "meaning": "Reset HDMA."
+    },
+    {
+      "at": "8091DA",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "8091D9",
+      "meaning": "Hide sprites and wait."
+    },
+    {
+      "at": "8091E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80B12D",
+      "use": "8091DF",
+      "meaning": "Clear $7F:8000..83FF."
+    },
+    {
+      "at": "8091E3",
+      "width": 2,
+      "bank": "80",
+      "target": "809448",
+      "use": "8091E2",
+      "meaning": "Clear $7E:E800..EBFF."
+    },
+    {
+      "at": "8091E6",
+      "width": 2,
+      "bank": "80",
+      "target": "809434",
+      "use": "8091E5",
+      "meaning": "Clear only $7E:A5FE..A5FF."
+    },
+    {
+      "at": "8091ED",
+      "width": 3,
+      "target": "828000",
+      "use": "8091EC",
+      "meaning": "Request X=$10, Y=0."
+    },
+    {
+      "at": "8091F3",
+      "width": 3,
+      "target": "828011",
+      "use": "8091F2",
+      "meaning": "Palette selector $12."
+    },
+    {
+      "at": "8091FB",
+      "width": 3,
+      "target": "828000",
+      "use": "8091FA",
+      "meaning": "Request X=$30, Y=$40."
+    },
+    {
+      "at": "809201",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809200",
+      "meaning": "Staged transfer selector $20."
+    },
+    {
+      "at": "809204",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809203",
+      "meaning": "Wait before player setup."
+    },
+    {
+      "at": "80920F",
+      "width": 3,
+      "target": "81812E",
+      "use": "80920E",
+      "meaning": "First player update."
+    },
+    {
+      "at": "809223",
+      "width": 3,
+      "target": "81812E",
+      "use": "809222",
+      "meaning": "Second player update."
+    },
+    {
+      "at": "80925A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809259",
+      "meaning": "Prepare the display."
+    },
+    {
+      "at": "80925F",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80925E",
+      "meaning": "Append inline selector four."
+    },
+    {
+      "at": "809264",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "809263",
+      "meaning": "Append selector $10 for choice zero."
+    },
+    {
+      "at": "809267",
+      "width": 2,
+      "bank": "80",
+      "target": "80935D",
+      "use": "809266",
+      "meaning": "Submit the palette and transfer sequence with waits."
+    },
+    {
+      "at": "80926A",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "809269",
+      "meaning": "Raise brightness."
+    },
+    {
+      "at": "80929C",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80929B",
+      "meaning": "Append selector $10 plus choice."
+    },
+    {
+      "at": "8092B7",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "8092B6",
+      "meaning": "Prepare display."
+    },
+    {
+      "at": "8092BA",
+      "width": 3,
+      "target": "849086",
+      "use": "8092B9",
+      "meaning": "Advance the random state."
+    },
+    {
+      "at": "8092CF",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "8092CE",
+      "meaning": "Queue $F6 with parameter four."
+    },
+    {
+      "at": "8092D2",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "8092D1",
+      "meaning": "Fade back to blanking through the wait helper."
+    },
+    {
+      "at": "8092DA",
+      "width": 3,
+      "target": "81812E",
+      "use": "8092D9",
+      "meaning": "Player update."
+    },
+    {
+      "at": "8092E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D3F3",
+      "use": "8092DF",
+      "meaning": "Update the eight $40-byte slots starting at $1228."
+    },
+    {
+      "at": "8092E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80D450",
+      "use": "8092E2",
+      "meaning": "Update the twelve $20-byte slots starting at $0C98."
+    },
+    {
+      "at": "8092E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "8092E7",
+      "meaning": "Prepare display even while waiting."
+    },
+    {
+      "at": "809303",
+      "width": 2,
+      "bank": "80",
+      "target": "8089CF",
+      "use": "809302",
+      "meaning": "Install fade worker at slot $70."
+    },
+    {
+      "at": "8089D9",
+      "width": 2,
+      "bank": "80",
+      "target": "80813B",
+      "use": "8089D8",
+      "meaning": "Register entry $89DB."
+    },
+    {
+      "at": "8089DC",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "8089DB",
+      "meaning": "Request blanking."
+    },
+    {
+      "at": "8089DF",
+      "width": 2,
+      "bank": "80",
+      "target": "8080F8",
+      "use": "8089DE",
+      "meaning": "Finish the worker."
+    },
+    {
+      "at": "80930B",
+      "width": 2,
+      "bank": "80",
+      "target": "809381",
+      "use": "80930A",
+      "meaning": "Clear the player record."
+    },
+    {
+      "at": "809310",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "80930F",
+      "meaning": "Queue $F6 with parameter two."
+    },
+    {
+      "at": "809329",
+      "width": 2,
+      "bank": "80",
+      "target": "8094D1",
+      "use": "809328",
+      "meaning": "Enter campaign initialization at the complete reset."
+    },
+    {
+      "at": "80932E",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80932D",
+      "meaning": "Reset window zero."
+    },
+    {
+      "at": "809333",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809332",
+      "meaning": "Reset window one."
+    },
+    {
+      "at": "809336",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809335",
+      "meaning": "Display reset."
+    },
+    {
+      "at": "809339",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809338",
+      "meaning": "Clear gameplay work area."
+    },
+    {
+      "at": "80933C",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "80933B",
+      "meaning": "Reset HDMA."
+    },
+    {
+      "at": "80933F",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "80933E",
+      "meaning": "Hide sprites and wait."
+    },
+    {
+      "at": "809342",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE9B",
+      "use": "809341",
+      "meaning": "Run the password screen until it returns."
+    },
+    {
+      "at": "80934D",
+      "width": 2,
+      "bank": "80",
+      "target": "8094D9",
+      "use": "80934C",
+      "meaning": "Jump past initialization, preserving the value of $D4 at editor return."
+    },
+    {
+      "at": "809350",
+      "width": 2,
+      "bank": "80",
+      "target": "80EA1D",
+      "use": "80934F",
+      "meaning": "Run options."
+    },
+    {
+      "at": "8094DF",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "8094DE",
+      "meaning": "Wait for the next visit."
+    }
+  ],
+  "gaps": [
+    "Regression case. Press previous, next and Start together on choice zero. Choice two and Y low $C6 win immediately, the timer becomes 60 and the random routine does not run. Press Start again on the next visit. The timer becomes zero, the fade registers one visit later and only a later visit with $70 clear may enter options.",
+    "CampaignGameManager.OnPlayerTeleportCompleted can transfer to StageSelectionLevelId after IntroPasswordScreen finishes. BaseEngine.EnterIntroPassword uses a dedicated post-intro layout. That path has different ownership from this title confirmation, where choice one waits for the editor and then bypasses the complete campaign reset. Verify the host destination, initialized fields and timing independently.",
+    "Tests execute the indexed choices, clears, inline queue, empty slot scans, countdown and registration. They replace initial blanking, graphics setup, player, waiting, rendering and destination calls with explicit hooks. The $D4 sentinel isolates stores after editor return. It cannot establish which value a real editor leaves there. The earlier scene directory and live task schedule remain separate. No X2 or X3 timing is inferred."
+  ]
+}

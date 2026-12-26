@@ -1,0 +1,325 @@
+{
+  "id": "x2-shared-08dd15",
+  "title": "Capsule celebration request, action $38 and crystal allocation",
+  "game": "X2",
+  "summary": "Entry `$08:DD15` at file offset `$045D15` in the unheadered image. The capsule caller sets phase $0C with a delay of 60 before the long request. With byte registers and DBR=$06 the helper stores $B8 to $0A7B and clears bit seven at $0A7D. It returns without changing the capsule direct page or selecting the animation. An eligible player pass strips the request bit, resets the phase and dispatches action $38 at $08:B613. The first visit selects sequence $76. Later visits test the negative end marker before the low event bit. On that bit the caller requests event $1D and runs the $08:BFD0 crystal constructor before advancing the sequence. This review completes the successful allocation tail after the existing transfer note.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "XSharp/Engine/Players/X2ArmorCapsuleAcquisitionControl.cs",
+    "XSharp/Engine/Players/X2CapsulePlayerAnimation.cs",
+    "XSharp/Engine/Entities/Objects/X2CapsulePlayerScene.cs",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "Exercise the actual pending-action check with live actions $0C and $58. Both defer this request. Action $1C consumes it. With player sequence groups zero and $18, the first event arrives on visit ten and the action resets on visit 59. The capsule body’s 60-update delay is an independent clock. The test runs the real sequence and transfer code with a hook for the event request.",
+    "With no free small records the transfer request and event still occur. Only successful allocation produces $10/$22, masked attributes, integer coordinates and the two bank-$7F control bytes. Test $81 in the control flags to distinguish the terminating branch from bit zero alone.",
+    "X2ArmorCapsuleAcquisitionControl exposes RequestExitPose with a 60-update release delay. X2CapsulePlayerAnimation checks the end marker first and X2CapsulePlayerScene sends its event before TryCreate. Compare a blocked player request and a saturated shared pool in an integrated host run. The two bank-$7F writes and transfer ordering are protocol observations, not a rendering measurement."
+  ],
+  "blocks": [
+    {
+      "at": "299623",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing capsule delay at phase $0A.",
+      "notes": {
+        "299623": "Predecrement the body timer.",
+        "299625": "Skip the request until it expires.",
+        "299629": "Advance to phase $0C.",
+        "29962D": "Start the 60-update release delay.",
+        "29962F": "Queue action $38."
+      }
+    },
+    {
+      "at": "08DD15",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Pending action writer with the capsule still in D.",
+      "notes": {
+        "08DD17": "Publish $80 plus $38.",
+        "08DD1C": "Clear phase restore. Z reports whether the bit was previously clear.",
+        "08DD1F": "Long return with A.low=$80 and X and Y intact."
+      }
+    },
+    {
+      "at": "08962F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Player dispatch after admission.",
+      "notes": {
+        "08962F": "Load the accepted action byte.",
+        "089631": "Use a bank-$08 short pointer."
+      }
+    },
+    {
+      "at": "08B613",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Action $38, first visit.",
+      "notes": {
+        "08B613": "Phase zero starts the sequence.",
+        "08B617": "Set phase one once.",
+        "08B61B": "Tail-select sequence $76."
+      }
+    },
+    {
+      "at": "08B61E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Later visits test the terminal marker first.",
+      "notes": {
+        "08B61E": "Read the current flags before advancing time.",
+        "08B622": "On a negative marker clear the action and return to standing."
+      }
+    },
+    {
+      "at": "08B625",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal marker and sequence advance.",
+      "notes": {
+        "08B625": "Extract bit zero as carry.",
+        "08B626": "A clear bit skips both requests.",
+        "08B62A": "Issue event $1D.",
+        "08B62E": "Request the transfer then try to construct the crystal.",
+        "08B631": "Tail-call sequence advancement."
+      }
+    },
+    {
+      "at": "08BFD0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer prefix from the existing queue review.",
+      "notes": {
+        "08BFD0": "List selector $16.",
+        "08BFD2": "Request the transfer before testing pool capacity.",
+        "08BFD6": "The small-slot allocator returns X16 and M8."
+      }
+    },
+    {
+      "at": "08BFDA",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small effect initialization.",
+      "notes": {
+        "08BFDA": "A failed scan skips every remaining write.",
+        "08BFDC": "Activate a free slot.",
+        "08BFE1": "Family-one effect ID $10.",
+        "08BFE6": "Subtype $22.",
+        "08BFEB": "Retain player attribute bits four through six only.",
+        "08BFF2": "Set the first effect control byte to 48.",
+        "08BFF8": "Set the second to 16."
+      }
+    },
+    {
+      "at": "08BFFC",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Origin and common return.",
+      "notes": {
+        "08BFFC": "Widen A and clear carry on success.",
+        "08C000": "Integer X only.",
+        "08C005": "Integer Y only.",
+        "08C008": "Force byte widths. Failure reaches this instruction with M8.",
+        "08C00A": "Return to the caller before sequence advancement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule actor at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Delay before the request, then 60 to the next transition.",
+      "refs": [
+        "299623",
+        "29962D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending player action $B8.",
+      "refs": [
+        "08DD17"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Phase restore disabled by clearing bit seven.",
+      "refs": [
+        "08DD1C"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-visit gate.",
+      "refs": [
+        "08B613",
+        "08B617"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Sign wins over bit zero.",
+      "refs": [
+        "08B61E",
+        "08B625"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low status one on success.",
+      "refs": [
+        "08BFDC"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer player X.",
+      "refs": [
+        "08C000"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer player Y.",
+      "refs": [
+        "08C005"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect and subtype $10/$22.",
+      "refs": [
+        "08BFE1",
+        "08BFE6"
+      ]
+    },
+    {
+      "base": "Small slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute masked by $70.",
+      "refs": [
+        "08BFED"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$839B",
+      "size": 1,
+      "meaning": "First byte staged after allocation.",
+      "refs": [
+        "08BFF2"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$829B",
+      "size": 1,
+      "meaning": "Second byte staged after allocation.",
+      "refs": [
+        "08BFF8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08966C",
+      "width": 2,
+      "bank": "08",
+      "target": "08B613",
+      "use": "089631",
+      "meaning": "Offset $38 in the player table."
+    },
+    {
+      "at": "299630",
+      "width": 3,
+      "target": "08DD15",
+      "use": "29962F",
+      "meaning": "Queue action $38."
+    },
+    {
+      "at": "08B61C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65A",
+      "use": "08B61B",
+      "meaning": "Tail-select sequence $76."
+    },
+    {
+      "at": "08B623",
+      "width": 2,
+      "bank": "08",
+      "target": "08B9B4",
+      "use": "08B622",
+      "meaning": "On a negative marker clear the action and return to standing."
+    },
+    {
+      "at": "08B62B",
+      "width": 3,
+      "target": "008549",
+      "use": "08B62A",
+      "meaning": "Issue event $1D."
+    },
+    {
+      "at": "08B62F",
+      "width": 2,
+      "bank": "08",
+      "target": "08BFD0",
+      "use": "08B62E",
+      "meaning": "Request the transfer then try to construct the crystal."
+    },
+    {
+      "at": "08B632",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65F",
+      "use": "08B631",
+      "meaning": "Tail-call sequence advancement."
+    },
+    {
+      "at": "08BFD3",
+      "width": 3,
+      "target": "008707",
+      "use": "08BFD2",
+      "meaning": "Request the transfer before testing pool capacity."
+    },
+    {
+      "at": "08BFD7",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08BFD6",
+      "meaning": "The small-slot allocator returns X16 and M8."
+    }
+  ]
+}

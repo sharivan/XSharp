@@ -34,6 +34,48 @@
       }
     },
     {
+      "id": "reveal",
+      "title": "Sting Chameleon accepts a hit on the reveal update",
+      "game": "X1",
+      "scope": "Controller and contact gate",
+      "evidence": "native-code/x1/x1-shared-88877b.md",
+      "tests": {
+        "test_x1_bank80_successors": [
+          "test_877b_reveal_tick_clears_previous_suppression_before_real_hit",
+          "test_877b_all_columns_both_rows_recovery_cadence_and_lethal_precedence"
+        ],
+        "test_native_engine_findings": [
+          "test_eight_visits_after_one_hit_preserve_the_timer_but_filter_contact"
+        ]
+      },
+      "managedFiles": [
+        "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs",
+        "XSharp.Tests/X1StingChameleonControlTests.cs"
+      ],
+      "setup": "Start the final pursuit hold with two visits left, hidden, at (128,112) and 32 HP. Supply an overlapping column 1B weapon throughout. In a separate visible hold of 20, hit once for one point and remove that weapon. Count eight consecutive visits.",
+      "observed": "The first hidden visit skips the weapon check. On visit two, 88:8ADA and 88:873B clear suppression before the weapon scan at 84:9B43. Column 1B selects defeat on that visit. In the one-point case, the recovery timer runs from 59 through 52 and the CPU calls 84:9B03 only at 56 and 52.",
+      "implementation": "StingChameleonControl.Step checks both wasHidden and Hidden. The same lethal input selects defeat on visit three. During visible recovery the timer agrees, but BodyContact is true at all eight values. Column1BWaitsUntilTheUpdateAfterReveal tests the later boundary.",
+      "limitations": "The CPU case runs the weapon scan with a controlled hitbox. The managed case supplies its damage result. The contact comparison is between the native call gate and the controller flag. Other engine filters may still suppress damage or contact.",
+      "nextCheck": "Test the penultimate hidden visit and the reveal with and without a live weapon. Compare weapon health, recoil, defeat and contact admission independently. Keep the visible recovery test separate from the extra hold.",
+      "targets": {
+        "defeatVisit": 2,
+        "contacts": [
+          56,
+          52
+        ],
+        "recovery": [
+          59,
+          58,
+          57,
+          56,
+          55,
+          54,
+          53,
+          52
+        ]
+      }
+    },
+    {
       "id": "drops",
       "title": "Sea Canthller requests weapon energy on exit",
       "game": "X2",
@@ -283,6 +325,29 @@
       ],
       "script": 12
     },
+    "reveal": {
+      "defeatVisit": 3,
+      "contacts": [
+        59,
+        58,
+        57,
+        56,
+        55,
+        54,
+        53,
+        52
+      ],
+      "recovery": [
+        59,
+        58,
+        57,
+        56,
+        55,
+        54,
+        53,
+        52
+      ]
+    },
     "drops": {
       "counts": [
         220,
@@ -387,6 +452,28 @@
       "wait": {
         "native": 33,
         "managed": 65
+      }
+    },
+    "reveal": {
+      "defeatVisit": {
+        "native": 2,
+        "managed": 3
+      },
+      "contacts": {
+        "native": [
+          56,
+          52
+        ],
+        "managed": [
+          59,
+          58,
+          57,
+          56,
+          55,
+          54,
+          53,
+          52
+        ]
       }
     },
     "drops": {

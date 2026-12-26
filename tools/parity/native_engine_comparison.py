@@ -60,6 +60,33 @@ while (b.State != Boss.Phase.AirTongue) {
 bossStates.Add($"{wait} {b.State}");
 Console.WriteLine(JsonSerializer.Serialize(new {id = "pursuit", wait, bossStates, script = b.Script}));
 
+Boss Hold(bool hidden, byte timer) {
+    var actor = new Boss(128, 112);
+    Seed(actor, "State", Boss.Phase.TongueWait);
+    Seed(actor, "Health", (byte)32);
+    Seed(actor, "Airborne", true);
+    Seed(actor, "Hidden", hidden);
+    Seed(actor, "Timer", timer);
+    return actor;
+}
+var hide = Hold(true, 2);
+var defeat = new List<bool>();
+for (int i = 0; i < 3; i++) {
+    var response = hide.Step(new(128, 112, WeaponDamage: 127), () => throw new InvalidDataException());
+    defeat.Add(response.BeginDefeat);
+}
+var visible = Hold(false, 20);
+var contacts = new List<int>();
+var recovery = new List<int>();
+for (int i = 0; i < 8; i++) {
+    var response = visible.Step(new(128, 112, WeaponDamage: (byte)(i == 0 ? 1 : 0)),
+                                () => throw new InvalidDataException());
+    recovery.Add(visible.HitTimer);
+    if (response.BodyContact) contacts.Add(visible.HitTimer);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "reveal", defeatVisit = defeat.IndexOf(true)+1,
+    contacts, recovery}));
+
 static SeaCanthllerRoute Prepare() {
     var route = new SeaCanthllerRoute();
     route.Reset((384, 1216));

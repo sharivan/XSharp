@@ -8,8 +8,8 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 0 | 0 | 0 | 0 | 0 | 0 | 110 |
-| X2 | 26 | 26 | 3 | 1 | 22 | 0 | 205 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 99 |
+| X2 | 18 | 18 | 1 | 0 | 17 | 0 | 202 |
 | X3 | 70 | 70 | 2 | 10 | 58 | 0 | 186 |
 
 ## X1
@@ -18,6 +18,8 @@ The [call index](../native-code/x1-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
+| `80:F0A6` | `0070A6` | unaccounted | 1 | [JSR 80:F025](../native-code/x1/x1-shared-80ef64.md) | 8/8 |
+| `80:F1A2` | `0071A2` | unaccounted | 1 | [JSR 80:EF8E](../native-code/x1/x1-shared-80ef64.md) | 8/8 |
 
 ## X2
 
@@ -25,14 +27,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `07:BDB4` | `03BDB4` | local only | 1 | [JSR 07:BA22](../native-code/x2/x2-shared-07be9b.md) | 8/8 |
-| `08:CD4D` | `044D4D` | unaccounted | 1 | [JSL 01:B863](../native-code/x2/x2-actor-pararoid-r5.md) | 8/8 |
-| `08:DBDF` | `045BDF` | unaccounted | 1 | [JSL 00:E0F7](../native-code/x2/x2-camera-scroll.md) | 16/8 |
-| `08:DCB1` | `045CB1` | unaccounted | 1 | [JSL 01:E0AA](../native-code/x2/x2-pool-f59a-07.md) | 8/8 |
-| `08:DCCC` | `045CCC` | unaccounted | 1 | [JSL 01:E10C](../native-code/x2/x2-pool-f59a-07.md) | 8/8 |
-| `08:DD15` | `045D15` | documented byte | 1 | [JSL 29:962F](../native-code/x2/x2-actor-4d.md) | 8/8 |
-| `08:E07F` | `04607F` | documented byte | 1 | [JMP 08:E032](../native-code/x2/x2-actor-chop-register.md) | 8/8 |
-| `08:E191` | `046191` | unaccounted | 1 | [JSL 08:DB5D](../native-code/x2/x2-actor-42.md) | 8/16 |
 | `15:F95A` | `0AF95A` | unaccounted | 1 | [JSL 00:A3A1](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
 | `15:F979` | `0AF979` | unaccounted | 1 | [JSL 00:A513](../native-code/x2/x2-additional-checkpoints-07.md) | 8/8 |
 | `15:F9A0` | `0AF9A0` | unaccounted | 1 | [JSL 00:A3A9](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |

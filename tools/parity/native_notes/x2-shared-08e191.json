@@ -1,0 +1,436 @@
+{
+  "id": "x2-shared-08e191",
+  "title": "Weapon contact point, independent overlap fallbacks and signed offsets",
+  "game": "X2",
+  "summary": "Entry `$08:E191` at file offset `$046191` in the unheadered image. The $08:DB5D caller has byte A, word indexes, D on the receiver, X on the weapon and DBR=$06. The long helper saves P and recomputes inclusive overlap through $08:D865. It assumes an admitted pair with valid +$20 words and never branches on the returned carry. For each axis compare the weapon half-extent with the low byte of the positive overlap depth. If smaller, use the weapon integer origin for that axis. Otherwise halve the full depth word with a logical right shift. If the receiver center is less than the weapon center, use the receiver’s positive edge minus half the depth. Otherwise use its negative edge plus half the depth. The result goes to $0000/$0002 and the caller copies it to weapon +$33/+$35. The helper preserves D and P. It returns X as the receiver descriptor. Y holds the weapon descriptor except on vertical fallback, where it holds the weapon base.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-actor-42.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharp.Gameplay.X2/NativeBuster.cs",
+    "XSharp.Tests/X2BusterControlTests.cs",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "X2BusterControl.ContactPoint agrees with the ordinary charged-impact case. Starting with receiver position 5783 + 123/256, 115 + 227/256 and weapon origin 5812.5, 118 with X offset -3, the actual caller stores 5799 and 118 while preserving the fractional origin. Probe 128 signed combinations of offsets, mirroring, directions and depths one to eight. The strict fallback is independent per axis and equality takes the edge formula.",
+    "The managed axis calculation uses full integers. Two synthetic cases expose width limits. With coincident X=100, half-widths 127 and 128 produce depth $0100. Native byte CMP sees zero and the word shift gives 128, so X=101 rather than the managed origin 100. For mirrored receiver dx=-128 at X=300, the overlap test negates after sign extension but the reconstruction negates before extension. Against a weapon at 443 with half-widths 10 and 5, the native X is 182 instead of the full-width result 438. Test actual descriptor reachability before changing the engine.",
+    "The probe supplies synthetic descriptors in the low WRAM mirror and exercises the original code and caller. These arithmetic boundaries do not demonstrate a gameplay discrepancy for the reviewed projectiles. Missing descriptors or a rejected pair are outside the helper’s admitted-input contract."
+  ],
+  "blocks": [
+    {
+      "at": "08DB54",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Existing feedback caller. Save two result bytes and the weapon pointer before recomputing overlap.",
+      "notes": {
+        "08DB54": "Preserve the previous low result byte.",
+        "08DB58": "Preserve the previous high result byte.",
+        "08DB5C": "Save the weapon base because the helper replaces X.",
+        "08DB5D": "Produce the two integer contact words.",
+        "08DB61": "Recover the original weapon base.",
+        "08DB67": "Publish impact X.",
+        "08DB6D": "Publish impact Y."
+      }
+    },
+    {
+      "at": "08E191",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap and horizontal gate.",
+      "notes": {
+        "08E191": "Save the complete incoming status.",
+        "08E194": "Calculate signed overlap words and positive depths. No carry gate follows.",
+        "08E198": "Save the weapon base in scratch.",
+        "08E19C": "Load its descriptor pointer.",
+        "08E19F": "Y becomes the weapon descriptor.",
+        "08E1A0": "X becomes the receiver descriptor.",
+        "08E1A7": "Compare the byte half-width against the low byte of horizontal depth.",
+        "08E1AA": "Use the weapon origin when the half-width is strictly smaller.",
+        "08E1AC": "Shift the high byte first.",
+        "08E1AF": "Rotate carry into the low byte for floor(depth / 2).",
+        "08E1B2": "Read the sign of horizontal penetration.",
+        "08E1B5": "Negative selects the receiver’s left edge."
+      }
+    },
+    {
+      "at": "08E1B7",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver X at its positive edge.",
+      "notes": {
+        "08E1B7": "Horizontal center displacement byte.",
+        "08E1BA": "Test receiver-facing bit six through V.",
+        "08E1BE": "Negate in byte mode before sign extension.",
+        "08E1C1": "Refresh N from the resulting byte.",
+        "08E1C5": "A negative byte needs high bits set.",
+        "08E1C7": "Otherwise zero-extend."
+      }
+    },
+    {
+      "at": "08E1CC",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Negative X displacement.",
+      "notes": {
+        "08E1CC": "Extend the signed low byte to a word."
+      }
+    },
+    {
+      "at": "08E1E8",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver X at its negative edge.",
+      "notes": {
+        "08E1E8": "Horizontal center displacement byte.",
+        "08E1EB": "Test receiver-facing bit six through V.",
+        "08E1EF": "Negate in byte mode before sign extension.",
+        "08E1F2": "Refresh N from the resulting byte.",
+        "08E1F6": "A negative byte needs high bits set.",
+        "08E1F8": "Otherwise zero-extend."
+      }
+    },
+    {
+      "at": "08E1FD",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Negative X displacement.",
+      "notes": {
+        "08E1FD": "Extend the signed low byte to a word."
+      }
+    },
+    {
+      "at": "08E1CF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Right edge minus half the depth.",
+      "notes": {
+        "08E1D0": "Add the signed offset to receiver integer X.",
+        "08E1D2": "Keep the adjusted center temporarily.",
+        "08E1D8": "Use the low half-width byte.",
+        "08E1DC": "Add it to the center.",
+        "08E1E0": "Move inward by half the horizontal depth.",
+        "08E1E3": "Replace the signed penetration word by contact X."
+      }
+    },
+    {
+      "at": "08E200",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Left edge plus half the depth.",
+      "notes": {
+        "08E201": "Adjust receiver X.",
+        "08E203": "Preserve the center across the width read.",
+        "08E20A": "Save unsigned half-width.",
+        "08E20F": "Subtract the half-width from the restored center.",
+        "08E213": "Add half the horizontal depth.",
+        "08E216": "Store contact X."
+      }
+    },
+    {
+      "at": "08E21B",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Horizontal fallback.",
+      "notes": {
+        "08E21D": "Preserve the weapon descriptor for the vertical axis.",
+        "08E21E": "Use the saved weapon base.",
+        "08E221": "Read the raw weapon integer origin without applying the descriptor offset.",
+        "08E227": "Recover the descriptor."
+      }
+    },
+    {
+      "at": "08E228",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical gate.",
+      "notes": {
+        "08E228": "Return to byte comparisons.",
+        "08E22D": "Compare weapon half-height with depth low byte.",
+        "08E230": "Strictly smaller takes the raw weapon Y.",
+        "08E232": "Halve the word depth.",
+        "08E238": "Read the sign of vertical penetration.",
+        "08E23B": "Negative selects the receiver’s top edge."
+      }
+    },
+    {
+      "at": "08E23D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver Y at its bottom edge.",
+      "notes": {
+        "08E23D": "Read the vertical offset with no mirror step.",
+        "08E242": "Use N from the byte read despite widening A.",
+        "08E244": "Zero-extend a nonnegative offset."
+      }
+    },
+    {
+      "at": "08E249",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Negative Y displacement.",
+      "notes": {
+        "08E249": "Sign-extend the offset to a word."
+      }
+    },
+    {
+      "at": "08E265",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver Y at its top edge.",
+      "notes": {
+        "08E265": "Read the vertical offset with no mirror step.",
+        "08E26A": "Use N from the byte read despite widening A.",
+        "08E26C": "Zero-extend a nonnegative offset."
+      }
+    },
+    {
+      "at": "08E271",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Negative Y displacement.",
+      "notes": {
+        "08E271": "Sign-extend the offset to a word."
+      }
+    },
+    {
+      "at": "08E24C",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Bottom edge minus half the depth.",
+      "notes": {
+        "08E24D": "Adjust integer Y.",
+        "08E24F": "Keep the adjusted center.",
+        "08E255": "Mask the half-height.",
+        "08E259": "Add it to the center.",
+        "08E25D": "Subtract half the vertical depth.",
+        "08E260": "Store contact Y."
+      }
+    },
+    {
+      "at": "08E274",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Top edge plus half the depth.",
+      "notes": {
+        "08E275": "Adjust integer Y.",
+        "08E277": "Preserve the adjusted center.",
+        "08E27E": "Keep the unsigned half-height.",
+        "08E283": "Subtract it from the restored center.",
+        "08E287": "Add half the vertical depth.",
+        "08E28A": "Store contact Y."
+      }
+    },
+    {
+      "at": "08E28F",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Vertical fallback and common status restoration.",
+      "notes": {
+        "08E291": "Recover the weapon base. This time Y remains the base.",
+        "08E294": "Read weapon integer Y without its vertical offset.",
+        "08E297": "Store the fallback coordinate.",
+        "08E29A": "Every path restores the entry P including M, X and carry."
+      }
+    },
+    {
+      "at": "08E29B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return to $08:DB61.",
+      "notes": {
+        "08E29B": "Long return in the original widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Receiver at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, adjusted by signed and possibly mirrored dx.",
+      "refs": [
+        "08E1D0",
+        "08E201"
+      ]
+    },
+    {
+      "base": "Receiver at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, adjusted by signed dy.",
+      "refs": [
+        "08E24D",
+        "08E275"
+      ]
+    },
+    {
+      "base": "Receiver at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 mirrors the horizontal displacement.",
+      "refs": [
+        "08E1BA",
+        "08E1EB"
+      ]
+    },
+    {
+      "base": "Receiver at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short descriptor pointer loaded into X.",
+      "refs": [
+        "08E1A0"
+      ]
+    },
+    {
+      "base": "Weapon at saved X",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short weapon descriptor pointer transferred to Y.",
+      "refs": [
+        "08E19C",
+        "08E19F"
+      ]
+    },
+    {
+      "base": "Weapon at saved X",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Integer impact coordinates X and Y written by the feedback caller.",
+      "refs": [
+        "08DB67",
+        "08DB6D"
+      ]
+    },
+    {
+      "base": "Weapon descriptor at Y",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Unsigned half-width and half-height.",
+      "refs": [
+        "08E1A4",
+        "08E22A"
+      ]
+    },
+    {
+      "base": "Receiver descriptor at X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Signed dx and dy then unsigned half-width and half-height.",
+      "refs": [
+        "08E1B7",
+        "08E1D5",
+        "08E23D",
+        "08E252"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed penetration on entry to the horizontal gate, then contact X.",
+      "refs": [
+        "08E1B2",
+        "08E1E3",
+        "08E216",
+        "08E224"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed penetration on entry to the vertical gate, then contact Y.",
+      "refs": [
+        "08E238",
+        "08E260",
+        "08E28A",
+        "08E297"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Horizontal depth. Halved in place only on the edge path.",
+      "refs": [
+        "08E1A7",
+        "08E1AC",
+        "08E1AF",
+        "08E1E0",
+        "08E213"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Vertical depth. Halved in place only on the edge path.",
+      "refs": [
+        "08E22D",
+        "08E232",
+        "08E235",
+        "08E25D",
+        "08E287"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Temporary adjusted center or half-extent.",
+      "refs": [
+        "08E1D2",
+        "08E20A",
+        "08E24F",
+        "08E27E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Preserved weapon base after the overlap calculation.",
+      "refs": [
+        "08E198",
+        "08E21E",
+        "08E291"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08DB5E",
+      "width": 3,
+      "target": "08E191",
+      "use": "08DB5D",
+      "meaning": "Produce the two integer contact words."
+    },
+    {
+      "at": "08E195",
+      "width": 3,
+      "target": "08D865",
+      "use": "08E194",
+      "meaning": "Calculate signed overlap words and positive depths. No carry gate follows."
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "id": "x2-shared-08e07f",
+  "title": "Sub-tank constructor at drop index six with zero weight",
+  "game": "X2",
+  "summary": "Entry `$08:E07F` at file offset `$04607F` in the unheadered image. The existing jump table at $08:E00D points offset $0C to $08:E032, which tail-jumps to $08:E07F. With M8/X8, D on the source and DBR=$06, the constructor calls $00:DA7D. That allocator examines sixteen word-status records at $1518 through $17E8 in $30-byte strides, returning M8/X16 and Z set for a free word. On success the constructor increments the status low byte, selects family-zero ID five with argument zero and copies only integer X and Y. Its return forces byte indexes. The existing family-zero dispatch links ID five to the sub-tank action at $01:DA9E. The existence of this branch does not establish a live random sub-tank drop.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-shared-07dc0b.md",
+    "docs/parity/native-code/x2/x2-shared-01dc7e.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-dispatch/x2.md",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverDrop.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "tools/parity/test_x2_bank08_objects.py"
+  ],
+  "gaps": [
+    "The ten consecutive eight-byte distributions at $06:B096 through $06:B0E5 each total 256. Run all 256 input bytes through the real subtraction loop for each row, substituting only the byte returned by $08:CB42. All 2,560 results match the individual weights and none select index six. The verified reads below stop at each row’s last positive index. The test also checks the trailing unused bytes directly.",
+    "Force the jump at $08:E032 separately. With the first fifteen word statuses set to $0100 the last slot succeeds and retains both fractions. Running again with all slots occupied returns A.low=1, X=$18 and no record writes. These forced tests say nothing about normal drop probability.",
+    "CannonDriverDrop.Select uses row four and names its three possible results. That row needs no random sub-tank case. SubTankItem placement and the four family-zero stage references remain separate evidence. Check any caller supplying a row outside the ten distributions before extending the reachability conclusion."
+  ],
+  "blocks": [
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Weighted selector from the existing drop reviews, here exercised across ten complete rows.",
+      "notes": {
+        "08DFF5": "Multiply the row by eight in byte A.",
+        "08DFF8": "Prepare the predecessor of the first row index.",
+        "08DFFA": "Obtain one random byte before testing any weights.",
+        "08DFFE": "Advance to the next weight.",
+        "08E000": "Subtract this byte with carry set.",
+        "08E003": "A covered weight advances again. The first borrow selects the bucket.",
+        "08E006": "Keep the low three index bits.",
+        "08E008": "Convert to a byte offset in the short pointer table.",
+        "08E00A": "Dispatch in the program bank."
+      }
+    },
+    {
+      "at": "08E032",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Directly entered for the allocation tests.",
+      "notes": {
+        "08E032": "Route index six to the ID-five constructor."
+      }
+    },
+    {
+      "at": "08E07F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Long allocator call.",
+      "notes": {
+        "08E07F": "Return X16 and M8 from the family-zero slot scan."
+      }
+    },
+    {
+      "at": "08E083",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a single slot.",
+      "notes": {
+        "08E083": "On failure skip all record writes.",
+        "08E085": "Increment the low status from zero to one.",
+        "08E08A": "Set family-zero ID five.",
+        "08E08D": "Force a zero argument even if stale data remains.",
+        "08E090": "Use word coordinates.",
+        "08E094": "Leave the fractional X byte untouched.",
+        "08E099": "Leave the fractional Y byte untouched.",
+        "08E09C": "Restore M8."
+      }
+    },
+    {
+      "at": "08E09E",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared exit.",
+      "notes": {
+        "08E09E": "Truncate the slot pointer or exclusive bound to a byte.",
+        "08E0A0": "Return through the original long call."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Source at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "08E092"
+      ]
+    },
+    {
+      "base": "Source at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "08E097"
+      ]
+    },
+    {
+      "base": "Family-zero record at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low byte set to one only after a zero word was found.",
+      "refs": [
+        "08E085"
+      ]
+    },
+    {
+      "base": "Family-zero record at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copied integer X.",
+      "refs": [
+        "08E094"
+      ]
+    },
+    {
+      "base": "Family-zero record at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Copied integer Y.",
+      "refs": [
+        "08E099"
+      ]
+    },
+    {
+      "base": "Family-zero record at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID five and argument zero.",
+      "refs": [
+        "08E08A",
+        "08E08D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "Drop index 0."
+    },
+    {
+      "at": "08E00F",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02A",
+      "use": "08E00A",
+      "meaning": "Drop index 1."
+    },
+    {
+      "at": "08E011",
+      "width": 2,
+      "bank": "08",
+      "target": "08E026",
+      "use": "08E00A",
+      "meaning": "Drop index 2."
+    },
+    {
+      "at": "08E013",
+      "width": 2,
+      "bank": "08",
+      "target": "08E021",
+      "use": "08E00A",
+      "meaning": "Drop index 3."
+    },
+    {
+      "at": "08E015",
+      "width": 2,
+      "bank": "08",
+      "target": "08E01D",
+      "use": "08E00A",
+      "meaning": "Drop index 4."
+    },
+    {
+      "at": "08E017",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02F",
+      "use": "08E00A",
+      "meaning": "Drop index 5."
+    },
+    {
+      "at": "08E019",
+      "width": 2,
+      "bank": "08",
+      "target": "08E032",
+      "use": "08E00A",
+      "meaning": "Drop index 6."
+    },
+    {
+      "at": "08DFFB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08DFFA",
+      "meaning": "Obtain one random byte before testing any weights."
+    },
+    {
+      "at": "08E033",
+      "width": 2,
+      "bank": "08",
+      "target": "08E07F",
+      "use": "08E032",
+      "meaning": "Route index six to the ID-five constructor."
+    },
+    {
+      "at": "08E080",
+      "width": 3,
+      "target": "00DA7D",
+      "use": "08E07F",
+      "meaning": "Return X16 and M8 from the family-zero slot scan."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 0,
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 0 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 8,
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 1 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 16,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Row 2 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 24,
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 3 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 32,
+      "count": 3,
+      "stride": 1,
+      "meaning": "Row 4 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 40,
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 5 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 48,
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 6 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 56,
+      "count": 4,
+      "stride": 1,
+      "meaning": "Row 7 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 64,
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 8 through its final reachable weight."
+    },
+    {
+      "at": "06B096",
+      "use": "08E000",
+      "firstIndex": 72,
+      "count": 2,
+      "stride": 1,
+      "meaning": "Row 9 through its final reachable weight."
+    }
+  ]
+}

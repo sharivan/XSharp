@@ -1,5 +1,6 @@
 """Protect reproducible cases while allowing a local controller to change."""
 from copy import deepcopy
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -21,6 +22,8 @@ class Findings(unittest.TestCase):
             handoff.check_path(path, handoff.asm.ROOT, ".cs")
         delta = handoff.differences(self.data, self.data["measurements"])
         self.assertEqual(delta["pursuit"]["wait"], dict(native=33, managed=65))
+        self.assertEqual(delta["reveal"]["defeatVisit"], dict(native=2, managed=3))
+        self.assertEqual(delta["reveal"]["contacts"]["native"], [56, 52])
         self.assertEqual(delta["drops"]["requests"], dict(native=4, managed=3))
         self.assertEqual(delta["giga"], {"moved": dict(native=14, managed=19)})
         self.assertEqual(delta["chimera"]["calls"], dict(native=494, managed=465))
@@ -54,6 +57,21 @@ class Findings(unittest.TestCase):
         for text in (source + source, "private void Change() {}", "void Change() {rider.X();}"):
             with self.assertRaises(ValueError):
                 managed.prefix(text, "Change", "rider.")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires X1 USA 1.0")
+    def test_eight_visits_after_one_hit_preserve_the_timer_but_filter_contact(self):
+        import test_x1_bank80_successors as routes
+        fixture = routes.X1Bank80Successors()
+        fixture.rom = handoff.asm.load_game("X1")
+        cpu = fixture.chameleon(0)
+        checks = []
+        for remaining in range(59, 51, -1):
+            fixture.chameleon_visit(cpu)
+            self.assertEqual((cpu.byte(cpu.d+0x27) & 127, cpu.byte(cpu.d+0x33)), (31, remaining))
+            if 0x849B03 in cpu.trace:
+                checks.append(remaining)
+            cpu.put(0x1228, 0)
+        self.assertEqual(checks, [56, 52])
 
     def test_fixed_fields_disappear_from_difference_report(self):
         obs = deepcopy(self.data["measurements"])
