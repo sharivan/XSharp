@@ -1,0 +1,136 @@
+{
+  "id": "x2-shared-018115",
+  "title": "Presentation palette clear and the later replacement transfer",
+  "game": "X2",
+  "summary": "Entry `$01:8115` at file offset `$008115` in the unheadered image. The stage presentation calls $01:8115 at $00:BA8B after the four-ID-$69 constructor. Its normal D=$0D18 does not affect these absolute accesses. DBR=$06 aliases low WRAM. The routine forces byte A and indexes, clears exactly $0380 through $03FF in descending order, then increments the shared palette notification. A later countdown path calls the adjacent transfer already listed with $01:8139. It replaces the same range in ascending order and increments the notification again. The clear alone does not schedule an independent frame wait.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-69.md",
+    "docs/parity/native-code/x2/x2-shared-018139.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "X2NormalNmiWorkPlanner accounts for a 512-byte transfer when palettePending is true. Here the game mutates a 128-byte portion of the shadow and increments one byte. With $00A1=$FF the increment wraps to zero. A transfer budget cannot by itself predict the overwritten interval or whether that synthetic wrap can occur before NMI.",
+    "Run setup from $00:BA87 and observe the descending store addresses, adjacent sentinel bytes and the notification. At a later isolated countdown value of one, run through the real MVN and verify the restored range against this revision in memory. Confirm intermediate display states in an emulator, including the effect of any intervening writers."
+  ],
+  "blocks": [
+    {
+      "at": "00BA87",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing presentation setup.",
+      "notes": {
+        "00BA87": "Construct the four auxiliary actor records.",
+        "00BA8B": "Clear the palette window before returning to the scene setup."
+      }
+    },
+    {
+      "at": "018115",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Descending clear and notification.",
+      "notes": {
+        "018115": "Force byte A and indexes. A keeps its value. High index bytes are discarded.",
+        "018117": "Start 127 bytes past the base.",
+        "018119": "Absolute indexed store in the DBR low WRAM mirror.",
+        "01811D": "Stop at X=$FF after writing the zero offset.",
+        "01811F": "Increment the byte once. Final N and Z come from this increment.",
+        "018122": "RTL with unchanged D, DBR, C and V. No caller widths are restored."
+      }
+    },
+    {
+      "at": "00BAF9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown at a later phase.",
+      "notes": {
+        "00BAF9": "Predecrement the presentation wait byte.",
+        "00BAFB": "Only the visit reaching zero enters the transfer.",
+        "00BAFD": "Replace the same interval using the adjacent long entry."
+      }
+    },
+    {
+      "at": "018123",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Adjacent transfer confirms the interval.",
+      "notes": {
+        "018123": "Use word A and indexes for the move.",
+        "018126": "The count in A is one less than the byte length.",
+        "01812F": "Copy 128 bytes to bank zero and leave DBR there temporarily.",
+        "018132": "Recover the caller data bank.",
+        "018135": "Publish after the replacement. The same byte is used by the preceding clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0380",
+      "size": 128,
+      "meaning": "Palette shadow words numbered 64 through 127 relative to the $0300 buffer.",
+      "refs": [
+        "018119",
+        "01812C",
+        "01812F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette notification. Both services increment modulo 256.",
+      "refs": [
+        "01811F",
+        "018135"
+      ]
+    },
+    {
+      "base": "Parent at $0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Wait counter gating the later replacement transfer.",
+      "refs": [
+        "00BAF9",
+        "00BAFB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BA88",
+      "width": 3,
+      "target": "018098",
+      "use": "00BA87",
+      "meaning": "Construct the four auxiliary actor records."
+    },
+    {
+      "at": "00BA8C",
+      "width": 3,
+      "target": "018115",
+      "use": "00BA8B",
+      "meaning": "Clear the palette window before returning to the scene setup."
+    },
+    {
+      "at": "00BAFE",
+      "width": 3,
+      "target": "018123",
+      "use": "00BAFD",
+      "meaning": "Replace the same interval using the adjacent long entry."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "05F60A",
+      "use": "01812F",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Source range of the later transfer. This check records its footprint only."
+    }
+  ]
+}

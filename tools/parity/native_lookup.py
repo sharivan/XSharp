@@ -57,9 +57,12 @@ def matching_spans(game, image, pos, paths=None):
                 dict(address=asm.label(a), fileOffset=f"{start:06X}", length=n, index=pos-start, sha256=h)
                 for a, start, n, h in sorted(matches)])
             if name in (f"docs/parity/native-resource-streams/{game.lower()}.json",
+                        f"docs/parity/native-port-transfers/{game.lower()}.json",
                         f"docs/parity/native-sprite-assemblies/{game.lower()}.json"):
                 if "/native-resource-streams/" in name:
                     import native_resource_streams as directory
+                elif "/native-port-transfers/" in name:
+                    import native_port_transfers as directory
                 else:
                     import native_sprite_assemblies as directory
                 if directory.catalogue(game, image) != data:

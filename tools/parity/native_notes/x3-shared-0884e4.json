@@ -1,0 +1,281 @@
+{
+  "id": "x3-shared-0884e4",
+  "game": "X3",
+  "title": "Odd opening IRQ, two channel-zero requests and scroll publication",
+  "summary": "$08:84E4 (headerless file offset $0404E4). Runtime $7E:24E4 continues the odd path from $7E:24AE after forced blank, M8/X8, D zero, DBR=$06. The boot copy at $08:8000 maps through $08:8623. Three independent near calls at runtime $7E:25A1, $7E:253A and $7E:2564 read the pending VRAM byte, the palette byte and the six scroll words. Each request coalesces every nonzero count into a single trigger. Only the even path raises $09CE. Both schedule the next compare.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs",
+    "XSharp/Engine/Demos/X3MovieClock.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0884C0",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Existing even path at $7E:24C0.",
+      "notes": {
+        "0884C8": "Odd jumps into a second poll, bypassing brightness and the scheduler-ready increment.",
+        "0884D5": "Only this path increments the ready byte.",
+        "0884D8": "Both paths share the compare epilogue."
+      }
+    },
+    {
+      "at": "0884DA",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Forced blank and immediate shadows.",
+      "notes": {
+        "0884DD": "Wait for bit six of HVBJOY.",
+        "0884E1": "Force blank without modifying the brightness shadow.",
+        "0884E7": "Main mask.",
+        "0884ED": "Sub mask.",
+        "0884F3": "Mode shadow.",
+        "0884F9": "One raw fixed-color write. No component-select bits are forced here.",
+        "0884FF": "BG3 screen base and size.",
+        "088505": "BG3/BG4 character base.",
+        "088508": "Poll controllers. The helper returns both widths at sixteen."
+      }
+    },
+    {
+      "at": "08850B",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Restore byte widths and issue three short calls in WRAM.",
+      "notes": {
+        "08850B": "Narrow A and both indexes after input.",
+        "08850D": "Consume a pending VRAM request.",
+        "088510": "Consume a palette request even when no VRAM transfer ran.",
+        "088513": "Always publish six scroll words."
+      }
+    },
+    {
+      "at": "088516",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Existing compare and context restoration.",
+      "notes": {
+        "088520": "Increment the counter with byte wrap.",
+        "088528": "Even after increment selects $000E. Odd selects $00BE.",
+        "088532": "Restore saved registers at word widths.",
+        "088539": "RTI would restore interrupted P and PC. The probe stops immediately before this instruction."
+      }
+    },
+    {
+      "at": "0885A1",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Runtime $7E:25A1, source file $0405A1.",
+      "notes": {
+        "0885A4": "When zero, return with Z set, no stores.",
+        "0885A6": "Clear the entire byte before programming the transfer.",
+        "0885AB": "VMAIN=$84, increment after the high byte and use address remapping.",
+        "0885B3": "VRAM word address $6000.",
+        "0885B9": "Mode one alternates the two ports beginning at $2118.",
+        "0885BF": "Source offset $B000.",
+        "0885C5": "Word write spans bank and length low. It also writes zero to $4305.",
+        "0885CB": "Write both length bytes, $2800.",
+        "0885D2": "Trigger channel zero.",
+        "0885D5": "On trigger B:A=$2801, N/Z clear. M8, X/Y, D, DBR and C/V preserved."
+      }
+    },
+    {
+      "at": "08853A",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Runtime $7E:253A, source file $04053A.",
+      "notes": {
+        "08853C": "Return immediately for zero with Z set. This helper never reads or clears $A2.",
+        "088540": "CGRAM address zero.",
+        "088543": "Mode zero.",
+        "088548": "One port at $2122.",
+        "08854E": "Source $00:0300.",
+        "088557": "Length $0200 bytes.",
+        "08855C": "Trigger channel zero.",
+        "08855F": "Clear only $A1, after the trigger.",
+        "088563": "On trigger A low=1, N/Z clear, Y truncated to zero by SEP. X, B, D, DBR and C/V preserved."
+      }
+    },
+    {
+      "at": "088564",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Runtime $7E:2564, source file $040564.",
+      "notes": {
+        "088564": "No request gate. Low byte first.",
+        "08856B": "High byte to the same port.",
+        "088570": "BG1 vertical.",
+        "08857A": "BG2 horizontal.",
+        "088584": "BG2 vertical.",
+        "08858E": "BG3 horizontal.",
+        "088598": "BG3 vertical.",
+        "0885A0": "A low and N/Z reflect the high byte of BG3 Y. B, indexes, widths, D, DBR, C and V survive."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDC",
+      "size": 1,
+      "meaning": "Low bit selects the current path, then the next vertical compare after increment.",
+      "refs": [
+        "0884C3",
+        "0884C8",
+        "088520",
+        "088528"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDD",
+      "size": 1,
+      "meaning": "Pending VRAM request, cleared before the trigger.",
+      "refs": [
+        "0885A1",
+        "0885A6",
+        "0885D2"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$A1",
+      "size": 1,
+      "meaning": "Pending palette request, cleared after the trigger.",
+      "refs": [
+        "08853A",
+        "08855C",
+        "08855F"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "+$B5",
+      "size": 12,
+      "meaning": "Independent scroll bytes written twice per port in ascending order.",
+      "refs": [
+        "088564",
+        "08856E",
+        "088578",
+        "088582",
+        "08858C",
+        "088596",
+        "08859B"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$B000",
+      "size": 10240,
+      "meaning": "A-bus range for the first request. No transfer data is read by the CPU probe.",
+      "refs": [
+        "0885BF",
+        "0885C5",
+        "0885CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "A-bus range for the second request.",
+      "refs": [
+        "08854E",
+        "088551",
+        "088557"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$4300",
+      "size": 7,
+      "meaning": "Channel zero reused. The transfer length low byte receives two writes in the VRAM setup.",
+      "refs": [
+        "0885B9",
+        "0885BF",
+        "0885C5",
+        "0885CB",
+        "088543",
+        "088548",
+        "08854E",
+        "088551",
+        "088557"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$420B",
+      "size": 1,
+      "meaning": "Exactly one write per nonzero request.",
+      "refs": [
+        "0885D2",
+        "08855C"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$210D",
+      "size": 6,
+      "meaning": "BG1 through BG3, horizontal then vertical, low byte then high byte.",
+      "refs": [
+        "088566",
+        "08856B",
+        "088570",
+        "08857A",
+        "088584",
+        "08858E",
+        "088598",
+        "08859D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "088509",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25DC",
+      "use": "088508",
+      "meaning": "Read controllers."
+    },
+    {
+      "at": "08850E",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E25A1",
+      "use": "08850D",
+      "meaning": "Pending VRAM."
+    },
+    {
+      "at": "088511",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E253A",
+      "use": "088510",
+      "meaning": "Palette."
+    },
+    {
+      "at": "088514",
+      "width": 2,
+      "bank": "7E",
+      "target": "7E2564",
+      "use": "088513",
+      "meaning": "Scroll."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute the real boot copy, input reader and alternate IRQ through the restore preceding RTI. Exercise all request combinations, both parity paths including wrap from $FF, stale $A2 and distinct values for every scroll byte. Check every channel write, request clear order, restored context and timer pair.",
+    "X3MovieClock and X3StageOpening count admitted inputs and transition work. A wait on $1FDD requires an odd IRQ or explicit software clear. An even IRQ raises the scheduler-ready byte while leaving both transfers pending. No fixed equivalence to one imported input is established.",
+    "The probes do not emulate DMA, display blanking windows, interrupt preemption or the RTI frame. Capture those separately to test timing and actual pixels."
+  ]
+}

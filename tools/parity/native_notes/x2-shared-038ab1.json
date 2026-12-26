@@ -1,0 +1,104 @@
+{
+  "id": "x2-shared-038ab1",
+  "title": "Rabbit Ride Armor source retention rectangle",
+  "game": "X2",
+  "summary": "Entry `$03:8AB1` at file offset `$018AB1` in the unheadered image. At $03:8070 the phase-two source checks camera-relative position before touching its active attributes. D=$0CC8, DBR=$06, byte A and indexes and binary arithmetic are assumed. Two word subtractions and biases test X in [-128,384) and Y in [-128,352) relative to the camera. Each comparison uses the low sixteen bits. Carry set rejects the source and the caller clears the header. The helper writes no visibility marker and queues no sprite.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RideroidG routes the ArmorOnly case through UsesGenericController. That choice alone does not verify the singleton retention interval. The narrower camera gate in x2-service-00d834 should not substitute for this source lifetime check.",
+    "Probe both axes immediately before, on and beyond the boundaries with origins zero and $FFF0. Confirm that the horizontal rejection skips the Y comparison and that $00:DB5C clears the two status words and +$0E word on the rejected route. A retention decision does not establish later projectile allocation or visibility."
+  ],
+  "blocks": [
+    {
+      "at": "038070",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing phase-two lifetime test.",
+      "notes": {
+        "038070": "Check the singleton before processing its action.",
+        "038073": "Carry clear continues at the attribute load.",
+        "038075": "Clear this record directly. There is no placement-pointer cleanup in this call."
+      }
+    },
+    {
+      "at": "038AB1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Two unsigned word checks with a common epilogue.",
+      "notes": {
+        "038AB1": "Force word A. X and Y are untouched.",
+        "038AB6": "Subtract the camera X from the integer record X.",
+        "038ABA": "Add the left margin with an independent carry clear.",
+        "038ABD": "Admit 512 horizontal positions after wrapping.",
+        "038AC0": "Reject immediately. N, Z and C reflect the X comparison.",
+        "038AC5": "Only an admitted X reaches the camera Y subtraction.",
+        "038ACC": "Admit 480 vertical positions.",
+        "038ACF": "Return to byte A without changing the comparison flags.",
+        "038AD1": "Full B:A holds the last biased coordinate. Carry set is outside."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The fractional byte at +$04 is ignored.",
+      "refs": [
+        "038AB4"
+      ]
+    },
+    {
+      "base": "Vehicle at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, read only for admitted X.",
+      "refs": [
+        "038AC3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used in the first test.",
+      "refs": [
+        "038AB6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y used in the second test.",
+      "refs": [
+        "038AC5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038071",
+      "width": 2,
+      "bank": "03",
+      "target": "038AB1",
+      "use": "038070",
+      "meaning": "Check the singleton before processing its action."
+    },
+    {
+      "at": "038076",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "038075",
+      "meaning": "Clear this record directly. There is no placement-pointer cleanup in this call."
+    }
+  ]
+}

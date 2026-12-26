@@ -1,0 +1,200 @@
+{
+  "id": "x2-shared-03963f",
+  "title": "Searchlight shutdown, mask restoration and inactive refresh",
+  "game": "X2",
+  "summary": "Entry `$03:963F` at file offset `$01963F` in the unheadered image. The Sea Canthller searchlight calls this short service with D on the linked actor, byte A and indexes and DBR=$06. It disables two HDMA headers, clears three window selection shadows and the top nibble of a fourth control byte, resets the left and right window-one edges, restores the main and sub screen masks and clears the global sign bit. Two local stop paths restore three saved color bytes directly. The outer retirement path first runs the parity-dependent copy at $03:9671 even though both channels have already been disabled.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-shared-008a8d.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "SeaCanthllerSearchlight.Stop hides the sprite and calls Kill. Advance can also suppress visibility during phase six. Check reset of the shared mask and color state separately from the visibility flag. The native outer stop still stages a fresh inactive table.",
+    "Seed nonzero channel and color controls, including low bits unrelated to this effect. Test all three stop sites through their color restoration, then invoke the relocated channel uploader. With other headers clear, the probe sees two writes of zero to $420C. No hardware raster timing has been measured.",
+    "The helper leaves $00CA unchanged and preserves the low nibble at $00C9. A new effect using these registers can therefore inherit state. Capture the next owner and actual frame order before interpreting any residual color."
+  ],
+  "blocks": [
+    {
+      "at": "03913D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outer stop with a final parity copy.",
+      "notes": {
+        "03913D": "Disable both headers before touching the staged rows.",
+        "039140": "Refresh the staging tables while the activity flags remain clear.",
+        "039146": "Restore the first saved color.",
+        "03914C": "Restore the second saved color.",
+        "039152": "Restore the third saved color."
+      }
+    },
+    {
+      "at": "039219",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Local exit from the sweep phase.",
+      "notes": {
+        "039219": "Disable both headers and restore the hardware masks.",
+        "03921C": "Read three saved colors without an intervening copy.",
+        "039230": "Set the local phase to six.",
+        "039232": "Return from this phase."
+      }
+    },
+    {
+      "at": "0392CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Local exit from the capture phase.",
+      "notes": {
+        "0392CF": "Disable both headers and restore the hardware masks.",
+        "0392D2": "Read three saved colors without an intervening copy.",
+        "0392E6": "Set the local phase to six.",
+        "0392E8": "Return from this phase."
+      }
+    },
+    {
+      "at": "03963F",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Channel release and direct PPU writes.",
+      "notes": {
+        "03963F": "Disable the channel-three descriptor.",
+        "039642": "Disable channel two independently.",
+        "039645": "Clear three low WRAM shadows, skipping $00C7.",
+        "039650": "Clear only bits four through seven.",
+        "039653": "Right edge first, zero.",
+        "039658": "Left edge next, 255.",
+        "03965D": "Write TMW=$17.",
+        "039660": "Update the matching shadow.",
+        "039665": "Write TSW=$13.",
+        "039668": "Update the sub-screen shadow.",
+        "03966D": "Clear the global sign bit and set Z from its previous intersection with $80.",
+        "039670": "Return A=$80 with N set. C, V, D and indexes are preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$08ED",
+      "size": 1,
+      "meaning": "Channel three activity.",
+      "refs": [
+        "03963F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08F4",
+      "size": 1,
+      "meaning": "Channel two activity.",
+      "refs": [
+        "039642"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "Two selection shadows reset to zero.",
+      "refs": [
+        "039645",
+        "039648"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 2,
+      "meaning": "Zero first byte. Preserve low nibble of second byte.",
+      "refs": [
+        "03964B",
+        "039650"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA8",
+      "size": 2,
+      "meaning": "Main and sub screen window-mask shadows after the direct writes.",
+      "refs": [
+        "039660",
+        "039668"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit seven cleared on shutdown.",
+      "refs": [
+        "03966D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 3,
+      "meaning": "Saved colors restored to $00CB through $00CD.",
+      "refs": [
+        "039143",
+        "039149",
+        "03914F",
+        "03921C",
+        "0392D2"
+      ]
+    },
+    {
+      "base": "Searchlight at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Six on either local stop.",
+      "refs": [
+        "039230",
+        "0392E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03913E",
+      "width": 2,
+      "bank": "03",
+      "target": "03963F",
+      "use": "03913D",
+      "meaning": "Disable both headers before touching the staged rows."
+    },
+    {
+      "at": "039141",
+      "width": 2,
+      "bank": "03",
+      "target": "039671",
+      "use": "039140",
+      "meaning": "Refresh the staging tables while the activity flags remain clear."
+    },
+    {
+      "at": "03921A",
+      "width": 2,
+      "bank": "03",
+      "target": "03963F",
+      "use": "039219",
+      "meaning": "Disable both headers and restore the hardware masks."
+    },
+    {
+      "at": "0392D0",
+      "width": 2,
+      "bank": "03",
+      "target": "03963F",
+      "use": "0392CF",
+      "meaning": "Disable both headers and restore the hardware masks."
+    }
+  ]
+}

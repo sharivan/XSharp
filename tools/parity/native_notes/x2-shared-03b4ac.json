@@ -1,0 +1,363 @@
+{
+  "id": "x2-shared-03b4ac",
+  "title": "Morph Moth cocoon angle step and sign-crossing clock",
+  "game": "X2",
+  "summary": "Entry `$03:B4AC` at file offset `$01B4AC` in the unheadered image. The $03:AC17 dispatcher selects acceleration and swing with byte offsets two and four. D names the cocoon, DBR=$06 and arithmetic is binary. $03:B4AC saves the entire high angle byte, then adjusts signed angular speed by +16 below $8000 or -16 at and above $8000. It adds the updated speed to the angle modulo 65536. Acceleration examines the new sign crossing immediately and increases the speed magnitude by 128. Swing examines the preceding crossing before the next step. An expired swing count announces coast but still steps the angle and offers a scrap allocation on that visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-morph-moth.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-22.md",
+    "docs/parity/native-code/x2/x2-shared-03b650.md",
+    "docs/parity/native-code/x2/x2-pool-f653-2d.md",
+    "XSharp.Bosses.X2/Controllers/MorphMothControl.cs",
+    "XSharp.Bosses.X2/Controllers/MorphMothThread.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "MorphMothControl.Swing and Crossed use the same prior side and updated speed. The two branches of Cocoon use the same ordering of the crossing test relative to Swing. The managed Count and Timer transitions agree for the bounded sequence. Link positions, absolute frame timing and hardware geometry are separate checks.",
+    "Starting at angle $8000 and zero speed, accelerating handler visits 1, 19, 53, 103, 169, 251 and 349 trigger the seven increases. After the last one the signed speed is -912. Visit 350 consumes one draw for two through five crossings and does not advance the angle. These are visits to this substate, independent of interruptions or scheduling.",
+    "Probe zero, both signed word extremes and angle wrap. In swing, consume an earlier crossing on entry with one count left and test both one and 32 as the next delay. The selected phase becomes six immediately, yet a successful fourth-clock scrap allocation still writes old body Y minus twelve before the anchor update."
+  ],
+  "blocks": [
+    {
+      "at": "03AC17",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Cocoon substate dispatch.",
+      "notes": {
+        "03AC17": "Use the current byte offset.",
+        "03AC19": "Jump through the program-bank table."
+      }
+    },
+    {
+      "at": "03AC26",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Arm seven accelerating crossings.",
+      "notes": {
+        "03AC28": "Initial signed speed is zero.",
+        "03AC2D": "Initialize both angle words to $8000.",
+        "03AC3A": "Clear bit six of both attribute copies.",
+        "03AC40": "Seven crossings remain.",
+        "03AC46": "Select base script zero through the existing suppression gate.",
+        "03AC4B": "Advance to offset two."
+      }
+    },
+    {
+      "at": "03AC4E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Zero count at the start of an acceleration visit.",
+      "notes": {
+        "03AC50": "A nonzero count still permits the angle step.",
+        "03AC52": "Draw once on the visit after the last decrement.",
+        "03AC5A": "Store two plus the low two bits.",
+        "03AC5E": "Select the swing offset four.",
+        "03AC60": "No angle step or anchor update here."
+      }
+    },
+    {
+      "at": "03AC61",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active acceleration order.",
+      "notes": {
+        "03AC61": "Step angle first, retaining the old high byte.",
+        "03AC64": "Apply a speed increase on this same crossing.",
+        "03AC67": "Tail-call the existing link anchor update."
+      }
+    },
+    {
+      "at": "03AC6A",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Swing checks the earlier sign before taking the next step.",
+      "notes": {
+        "03AC6D": "XOR with the previously saved high byte.",
+        "03AC6F": "Only a sign change decrements the remaining count.",
+        "03AC73": "Continue the step without a draw while counts remain.",
+        "03AC75": "Draw the next wait on the last crossing.",
+        "03AC7C": "Store one through 32.",
+        "03AC80": "Advance to six without returning early.",
+        "03AC82": "Perform one more angle step even on this transition.",
+        "03AC8A": "Use signed Y displacement minus twelve.",
+        "03AC8F": "Try the clock-gated loose scrap before refreshing the body position.",
+        "03AC92": "Tail-call the anchor update."
+      }
+    },
+    {
+      "at": "03B4AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Save the old side and decelerate the upper half of the angle word.",
+      "notes": {
+        "03B4AE": "Capture the complete high byte before any write.",
+        "03B4B5": "Use the entire angle word, independent of incoming carry.",
+        "03B4BB": "Unsigned below $8000 adds sixteen.",
+        "03B4C0": "At equality or above subtract sixteen without borrow.",
+        "03B4C3": "Join at the speed write."
+      }
+    },
+    {
+      "at": "03B4C5",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Lower half and common integration.",
+      "notes": {
+        "03B4C8": "Add sixteen to the speed word.",
+        "03B4CB": "Commit the adjusted speed before applying it.",
+        "03B4CD": "Discard any carry from the adjustment.",
+        "03B4D1": "Store the angle modulo 65536.",
+        "03B4D6": "Return byte A with N, Z, C and V from the final word ADC. D and indexes are unchanged."
+      }
+    },
+    {
+      "at": "03B4D7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Immediate crossing test in acceleration.",
+      "notes": {
+        "03B4DB": "Only the sign of the XOR matters.",
+        "03B4E0": "No crossing leaves speed and count as they were."
+      }
+    },
+    {
+      "at": "03B4E1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Increase nonnegative speed.",
+      "notes": {
+        "03B4E5": "Negative speeds take the subtraction branch.",
+        "03B4E8": "Zero takes the positive increase, with word wrap."
+      }
+    },
+    {
+      "at": "03B4ED",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Increase negative magnitude and consume a crossing.",
+      "notes": {
+        "03B4EE": "Subtract 128 without saturation.",
+        "03B4F1": "No additional angle integration occurs here.",
+        "03B4F5": "Only this path decrements the accelerating count. N and Z describe the byte result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Cocoon at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even offset selecting initialization, acceleration, swing and coast.",
+      "refs": [
+        "03AC17",
+        "03AC4B",
+        "03AC5E",
+        "03AC80"
+      ]
+    },
+    {
+      "base": "Cocoon at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Next coast wait, one through 32.",
+      "refs": [
+        "03AC7C"
+      ]
+    },
+    {
+      "base": "Cocoon at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Remaining sign crossings. Different branches count at different points in the step.",
+      "refs": [
+        "03AC40",
+        "03AC4E",
+        "03AC5A",
+        "03AC71",
+        "03B4F5"
+      ]
+    },
+    {
+      "base": "Cocoon at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Wrapping signed angular speed word.",
+      "refs": [
+        "03AC28",
+        "03B4BD",
+        "03B4C5",
+        "03B4CB",
+        "03B4F1"
+      ]
+    },
+    {
+      "base": "Cocoon at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Second angle word initialized in parallel. No later use in the step.",
+      "refs": [
+        "03AC30"
+      ]
+    },
+    {
+      "base": "Cocoon at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "High byte of the pre-step angle, used to detect sign changes.",
+      "refs": [
+        "03AC34",
+        "03AC42",
+        "03AC6D",
+        "03B4B1",
+        "03B4D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "Current angle. The high byte at $1F54 supplies the side.",
+      "refs": [
+        "03AC2D",
+        "03AC6A",
+        "03B4AE",
+        "03B4B5",
+        "03B4CE",
+        "03B4D1",
+        "03B4DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary signed Y displacement supplied to the scrap launcher.",
+      "refs": [
+        "03AC8A",
+        "03AC8F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03AC1C",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC26",
+      "use": "03AC19",
+      "meaning": "Initialize the swing."
+    },
+    {
+      "at": "03AC1E",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC4E",
+      "use": "03AC19",
+      "meaning": "Accelerate for seven crossings."
+    },
+    {
+      "at": "03AC20",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC6A",
+      "use": "03AC19",
+      "meaning": "Count the remaining crossings."
+    },
+    {
+      "at": "03AC22",
+      "width": 2,
+      "bank": "03",
+      "target": "03AC95",
+      "use": "03AC19",
+      "meaning": "Continue on the coast timer."
+    },
+    {
+      "at": "03AC24",
+      "width": 2,
+      "bank": "03",
+      "target": "03ACBE",
+      "use": "03AC19",
+      "meaning": "Follow the later drop path."
+    },
+    {
+      "at": "03AC47",
+      "width": 2,
+      "bank": "03",
+      "target": "03B650",
+      "use": "03AC46",
+      "meaning": "Select base script zero through the existing suppression gate."
+    },
+    {
+      "at": "03AC53",
+      "width": 3,
+      "target": "08CB42",
+      "use": "03AC52",
+      "meaning": "Draw once on the visit after the last decrement."
+    },
+    {
+      "at": "03AC62",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4AC",
+      "use": "03AC61",
+      "meaning": "Step angle first, retaining the old high byte."
+    },
+    {
+      "at": "03AC65",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4D7",
+      "use": "03AC64",
+      "meaning": "Apply a speed increase on this same crossing."
+    },
+    {
+      "at": "03AC68",
+      "width": 2,
+      "bank": "03",
+      "target": "03B309",
+      "use": "03AC67",
+      "meaning": "Tail-call the existing link anchor update."
+    },
+    {
+      "at": "03AC76",
+      "width": 3,
+      "target": "08CB42",
+      "use": "03AC75",
+      "meaning": "Draw the next wait on the last crossing."
+    },
+    {
+      "at": "03AC83",
+      "width": 2,
+      "bank": "03",
+      "target": "03B4AC",
+      "use": "03AC82",
+      "meaning": "Perform one more angle step even on this transition."
+    },
+    {
+      "at": "03AC90",
+      "width": 2,
+      "bank": "03",
+      "target": "03B2D1",
+      "use": "03AC8F",
+      "meaning": "Try the clock-gated loose scrap before refreshing the body position."
+    },
+    {
+      "at": "03AC93",
+      "width": 2,
+      "bank": "03",
+      "target": "03B309",
+      "use": "03AC92",
+      "meaning": "Tail-call the anchor update."
+    }
+  ]
+}

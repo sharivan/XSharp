@@ -1,0 +1,307 @@
+{
+  "id": "x2-shared-00d4bb",
+  "title": "Player health records, capacity clamp and shared reservation",
+  "game": "X2",
+  "summary": "Entry `$00:D4BB` at file offset `$0054BB` in the unheadered image. The $00:D4A7 dispatch is already covered by the life-cycle and C4 surveys. This extends its initialization and segment writes through the pending ranges at $00:D525, $00:D56C and $00:D590. The $00:D25F caller uses D=0, DBR=$06, byte A, word indexes and binary arithmetic. Initialization reserves sixteen entries, seeds both HUD regions, marks health and falls through to mode two. A redraw consumes bit seven and limits the player byte to the current capacity. The active and empty regions use overlapping eight-point segments at two pixels per point. The final empty write occurs even at a multiple of eight.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-life-cycle.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "tools/parity/native_notes/x2-shared-00d7e6.json",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "tools/parity/native_notes/x1-shared-80d902.json",
+    "XSharp/Engine/Entities/HUD/HealthHUD.cs",
+    "XSharp/Engine/Entities/HUD/PlayerHealthHUD.cs",
+    "tools/parity/test_x1_bank80_services.py",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "PlayerHealthHUD.OnPostThink projects Engine.HealthCapacity and Player.Health. HealthHUD.GetHeight uses the same two-pixel unit, but neither this sizing rule nor a visually matching gauge verifies native byte writeback, shared reservation or queue order.",
+    "Probe each of nine capacities from 16 through 32 against every low-seven-bit health value. Verify the write on equality, the final empty component, a clean second visit and offsets four, six and eight. The maximum normal component offset is $18, immediately before the weapon icon at $1C.",
+    "The first X2 hide includes Y at $601D and leaves mode four. The X1 comparison ends one record earlier and advances to mode six. X3 also hides eight entries and retains four. Tests observe posted C4 bytes only. Capture composition and clipping before drawing conclusions about visible overlap."
+  ],
+  "blocks": [
+    {
+      "at": "00D4A7",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Existing player HUD dispatch for the five mode entries.",
+      "notes": {
+        "00D4A9": "Clear the hidden accumulator byte before TAX.",
+        "00D4AA": "Use an even byte offset without scaling.",
+        "00D4AE": "Read the destination word in program bank zero."
+      }
+    },
+    {
+      "at": "00D4BB",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve and initialize both regions.",
+      "notes": {
+        "00D4BD": "Write the low byte of the sixteen-entry reservation.",
+        "00D4C3": "Reserve four high-table bytes.",
+        "00D4C7": "Force the first redraw even for zero health.",
+        "00D4CC": "Mark all four high-table bytes with $AA.",
+        "00D4DF": "Set X=8 for every low-table record.",
+        "00D4E4": "Hide each initial Y at $E0.",
+        "00D4EE": "Tile $80 and attribute $34 complete the four bytes.",
+        "00D4F5": "Finish after offset $3C. The next HUD may overwrite the last nine records.",
+        "00D4FC": "Put the first icon at Y=80.",
+        "00D501": "Use tile $86. Fall into the refresh path without changing the selector."
+      }
+    },
+    {
+      "at": "00D504",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Previously reviewed refresh gate.",
+      "notes": {
+        "00D506": "Reassert the reservation even on a clean visit.",
+        "00D511": "N set requests the clamp and redraw.",
+        "00D513": "A clean byte joins the reservation-only exit."
+      }
+    },
+    {
+      "at": "00D516",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Clamp, then post full active segments.",
+      "notes": {
+        "00D516": "Strip the request bit from A.",
+        "00D51B": "Unsigned below skips the capacity store. Equality writes it.",
+        "00D523": "Save the clamped count.",
+        "00D527": "Initial Y=64.",
+        "00D529": "Start four bytes past the icon.",
+        "00D52E": "Zero suppresses any partial active record.",
+        "00D535": "Negative residual selects a partial component.",
+        "00D539": "Full component Y decreases by sixteen pixels per iteration.",
+        "00D543": "Use the active tile.",
+        "00D54A": "Loop after advancing X by four."
+      }
+    },
+    {
+      "at": "00D54C",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Partial active component, acknowledgement and full empty components.",
+      "notes": {
+        "00D54C": "Double the negative residual in byte arithmetic.",
+        "00D553": "Place the partial component at 80 minus twice health.",
+        "00D559": "The next Y is 64 minus twice health.",
+        "00D55D": "Partial and full active segments use the same tile.",
+        "00D566": "Clear the request marker in memory.",
+        "00D56D": "Subtract acknowledged health from capacity.",
+        "00D575": "Subtract eight even at zero.",
+        "00D579": "Every ordinary empty run ends with a negative residual.",
+        "00D57D": "Emit the current Y and step up sixteen.",
+        "00D587": "Use tile $82 for empty segments.",
+        "00D58E": "Advance to the next record."
+      }
+    },
+    {
+      "at": "00D590",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Final empty record and top.",
+      "notes": {
+        "00D590": "Double the last signed remainder.",
+        "00D597": "For ordinary capacities this Y is 80 minus twice capacity.",
+        "00D5A1": "Always write one final empty record.",
+        "00D5AA": "Top Y equals 64 minus twice capacity.",
+        "00D5AF": "Write tile $84. N set and Z clear.",
+        "00D5B2": "Return with word X on the top component and byte A=$84."
+      }
+    },
+    {
+      "at": "00D5B3",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Existing hide and reservation exits.",
+      "notes": {
+        "00D5B3": "Start on the weapon icon record.",
+        "00D5B8": "Hide Y at offsets $1D through one in reverse steps of four.",
+        "00D5C3": "Leave mode four selected.",
+        "00D5C6": "Mode six and a clean refresh also enter here.",
+        "00D5CE": "Maintain the standard reservation.",
+        "00D5D0": "Mode eight jumps here directly without reserving."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F22",
+      "size": 1,
+      "meaning": "Even player HUD mode zero through eight.",
+      "refs": [
+        "00D4AA",
+        "00D5C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Health and request bit seven.",
+      "refs": [
+        "00D4C7",
+        "00D50E",
+        "00D520",
+        "00D566",
+        "00D56D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD1",
+      "size": 1,
+      "meaning": "Current maximum health.",
+      "refs": [
+        "00D518",
+        "00D51D",
+        "00D569"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$E4",
+      "size": 3,
+      "meaning": "Low-table count word and high-table count byte.",
+      "refs": [
+        "00D4BD",
+        "00D4BF",
+        "00D4C3",
+        "00D506",
+        "00D50C",
+        "00D5C8",
+        "00D5CE"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Remaining count, then doubled negative remainder.",
+      "refs": [
+        "00D523",
+        "00D533",
+        "00D54C",
+        "00D570",
+        "00D577",
+        "00D590"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Current vertical position.",
+      "refs": [
+        "00D527",
+        "00D53F",
+        "00D559",
+        "00D583",
+        "00D59D"
+      ]
+    },
+    {
+      "base": "C4 area",
+      "offset": "$6200",
+      "size": 4,
+      "meaning": "Four high-table bytes set to $AA during initialization.",
+      "refs": [
+        "00D4CC",
+        "00D4CF",
+        "00D4D2",
+        "00D4D7"
+      ]
+    },
+    {
+      "base": "C4 at $6000 + X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Initial X, Y, tile and attribute. Sixteen records at four-byte spacing.",
+      "refs": [
+        "00D4DF",
+        "00D4E4",
+        "00D4E9",
+        "00D4EE"
+      ]
+    },
+    {
+      "base": "C4 at $6000 + X",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Y and tile for active, empty and top components. Hide writes Y only.",
+      "refs": [
+        "00D539",
+        "00D543",
+        "00D553",
+        "00D55D",
+        "00D57D",
+        "00D587",
+        "00D597",
+        "00D5A1",
+        "00D5AA",
+        "00D5AF",
+        "00D5B8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D4B1",
+      "width": 2,
+      "bank": "00",
+      "target": "00D4BB",
+      "use": "00D4AE",
+      "meaning": "Initialize both regions and redraw."
+    },
+    {
+      "at": "00D4B3",
+      "width": 2,
+      "bank": "00",
+      "target": "00D504",
+      "use": "00D4AE",
+      "meaning": "Refresh marked health only."
+    },
+    {
+      "at": "00D4B5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5B3",
+      "use": "00D4AE",
+      "meaning": "Hide eight records."
+    },
+    {
+      "at": "00D4B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5C6",
+      "use": "00D4AE",
+      "meaning": "Reserve without drawing."
+    },
+    {
+      "at": "00D4B9",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5D0",
+      "use": "00D4AE",
+      "meaning": "Leave the reservation unchanged."
+    },
+    {
+      "at": "00D514",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5C6",
+      "use": "00D513",
+      "meaning": "A clean byte joins the reservation-only exit."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "x2-shared-02aa45",
+  "title": "Road Rider correction when the player is on the opposite side",
+  "game": "X2",
+  "summary": "Entry `$02:AA45` at file offset `$012A45` in the unheadered image. The grounded call at $02:A986 enters with byte A and indexes, DBR=$06, binary arithmetic and D on the actor. The player integer X is compared as an unsigned word. Equality puts the player on the right. Only a mismatch with the complete facing byte permits the speed test. Signed 8.8 speeds in [-1024,1024) subpixels per update bypass correction. Otherwise add 96 for left facing or subtract 96 for right facing, using wrapping word arithmetic. The next grade and crest checks see the corrected speed.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/parity/native-code/x2/x2-shared-02a381.md",
+    "docs/parity/native-code/x2/x2-shared-02a4ca.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RoadRiderMotion.Drive matches the tested inequalities including the tie at the actor X and the asymmetric endpoints. The byte comparison at $02:AA52 uses all eight facing bits, while the arithmetic uses only bit six. The two ordinary facing values agree with the managed Direction enum. No other value has been demonstrated in play.",
+    "Probe both facings at player X equal, one smaller and one greater. Include speeds -1025, -1024, 1023, 1024 and both word extremes. The speed adjustment depends on facing even if an artificial velocity points the other way. The tests stop before the later per-grade limits."
+  ],
+  "blocks": [
+    {
+      "at": "02A986",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded caller.",
+      "notes": {
+        "02A986": "Apply the correction before the grade and crest calls."
+      }
+    },
+    {
+      "at": "02AA45",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Side, dead zone and direction-specific increment.",
+      "notes": {
+        "02AA45": "Widen A only.",
+        "02AA47": "Default to player on the right.",
+        "02AA4E": "C set includes exact equality.",
+        "02AA50": "Use zero when the player is strictly left.",
+        "02AA52": "CPX compares the entire byte despite word A.",
+        "02AA54": "Matching side skips all speed work.",
+        "02AA59": "Bias a signed 8.8 word by four pixels.",
+        "02AA5F": "The unsigned test excludes -1024 and includes +1024 from correction.",
+        "02AA64": "BIT word at +$32 puts +$33 bit six into V.",
+        "02AA68": "Right facing selects minus 96.",
+        "02AA6C": "Apply the signed increment without incoming carry.",
+        "02AA6E": "Store only after the side and magnitude gates.",
+        "02AA72": "Return M8/X8 with X holding the player side. Flags come from CPX, CMP or the final word ADC."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "02AA49"
+      ]
+    },
+    {
+      "base": "Road Rider at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X compared unsigned.",
+      "refs": [
+        "02AA4C"
+      ]
+    },
+    {
+      "base": "Road Rider at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing zero for left or $40 for right. The word BIT reads this as the high byte.",
+      "refs": [
+        "02AA52",
+        "02AA64"
+      ]
+    },
+    {
+      "base": "Road Rider at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed corrected before the crest check.",
+      "refs": [
+        "02AA56",
+        "02AA6C",
+        "02AA6E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A987",
+      "width": 2,
+      "bank": "02",
+      "target": "02AA45",
+      "use": "02A986",
+      "meaning": "Apply the correction before the grade and crest calls."
+    }
+  ]
+}

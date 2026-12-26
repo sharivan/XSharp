@@ -1,0 +1,291 @@
+{
+  "id": "x3-shared-00dd27",
+  "game": "X3",
+  "title": "One pending background anchor between primary and secondary scroll",
+  "summary": "$00:DD27 (headerless file offset $005D27). The victory worker can tail-call $00:E480 (file $006480) to save the old secondary coordinates and replace a single pending pointer with D. $00:DA10 consumes it after primary follow and before the separate background dispatcher. A nonzero $1F2B postpones the entire camera sequence. A nonzero $1F3A only blocks this producer. The two services are byte-identical to X2 USA $00:E26D and $00:D228 respectively. The caller and state gates still need separate treatment. Normal DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-meta-capsule.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "docs/parity/native-code/x3/x3-shared-00b87b.md",
+    "docs/parity/native-code/x2/x2-actor-1c.md",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GreenhousePlatform.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE393",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Existing victory worker presentation choice.",
+      "notes": {
+        "3FE396": "A nonzero completion byte bypasses both presentation paths.",
+        "3FE39B": "Zero at $1EAA selects the ordinary path.",
+        "3FE39D": "Forward the live worker direct page to the long submission entry."
+      }
+    },
+    {
+      "at": "3FE3A1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary presentation.",
+      "notes": {
+        "3FE3A1": "Enter the existing display submission path instead."
+      }
+    },
+    {
+      "at": "3FE3A5",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Finished worker.",
+      "notes": {
+        "3FE3A5": "No new anchor or display request."
+      }
+    },
+    {
+      "at": "00E480",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Submit at most one live reference.",
+      "notes": {
+        "00E481": "Force byte registers. PLP later restores widths but cannot recover high index bytes discarded here.",
+        "00E486": "A nonzero gate returns without changing any pending pointer or backup coordinates.",
+        "00E48D": "Save secondary X and Y before any later camera changes.",
+        "00E496": "Capture D itself, without copying the actor fields.",
+        "00E497": "Overwrite the prior pointer. Submitting D zero would leave the empty sentinel.",
+        "00E49C": "Restore entry status even when the submission was blocked."
+      }
+    },
+    {
+      "at": "00E49D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long return.",
+      "notes": {
+        "00E49D": "On acceptance B:A=D. On rejection the low byte holds $1F3A. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "00DA08",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Existing ordinary update order.",
+      "notes": {
+        "00DA0B": "Skip all three calls when $1F2B is nonzero. Pending state survives that skip.",
+        "00DA0D": "Follow and constrain primary scroll first.",
+        "00DA10": "Resolve the pending pointer using the updated primary scroll.",
+        "00DA13": "Secondary dispatch still runs and can override the computed coordinates."
+      }
+    },
+    {
+      "at": "00DD27",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Consume once using current actor fields.",
+      "notes": {
+        "00DD27": "Use 16-bit A/X/Y and clear carry for the first addition.",
+        "00DD2C": "No pointer. Leave A, both secondary coordinates and the pending word untouched.",
+        "00DD2E": "Reference X at +$12. X is a near low-WRAM address.",
+        "00DD35": "Subtract actor X from the wrapped sum with primary X.",
+        "00DD38": "Store without clamping or testing actor activity.",
+        "00DD3E": "Discard the horizontal subtraction carry before the vertical sum.",
+        "00DD43": "Reference Y plus primary Y minus actor Y.",
+        "00DD49": "Clear both pointer bytes after both outputs are committed.",
+        "00DD4C": "Always exit with M8/X8. On the empty path X=0, Z set, N/C clear, V unchanged.",
+        "00DD4E": "After consumption B:A holds the Y result, X the low pointer byte and N/Z/C/V describe the final word subtraction. D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "00E0CE",
+      "m": 16,
+      "x": 8,
+      "count": 15,
+      "role": "Existing secondary handoff.",
+      "notes": {
+        "00E0D0": "Nonzero $1EAA prevents the normal snapshot from replacing the one captured at submission.",
+        "00E0DC": "Use the selected background mode. Offset $0C returns without positioning.",
+        "00E0E3": "Optional motion-based queue updates precede publication.",
+        "00E0ED": "The result now resides at $00B9/$00BB."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Worker completion gate for this producer.",
+      "refs": [
+        "3FE393",
+        "3FE396"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EAA",
+      "size": 1,
+      "meaning": "Secondary +$12. Steers the worker to the pending-anchor route and suppresses normal sample capture.",
+      "refs": [
+        "3FE398",
+        "3FE39B",
+        "00E0CE",
+        "00E0D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3A",
+      "size": 1,
+      "meaning": "Submission gate only. An existing pending word can still be consumed.",
+      "refs": [
+        "00E483",
+        "00E486"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2B",
+      "size": 1,
+      "meaning": "Frame pass gate, independent of the submission gate.",
+      "refs": [
+        "00DA08",
+        "00DA0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F42",
+      "size": 2,
+      "meaning": "Pending D. Each accepted producer replaces the word. Zero means no pending record.",
+      "refs": [
+        "00E497",
+        "00DD29",
+        "00DD2C",
+        "00DD49"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EBA",
+      "size": 4,
+      "meaning": "Old secondary X and Y saved on successful submission.",
+      "refs": [
+        "00E48D",
+        "00E493",
+        "00E0D4",
+        "00E0D8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Result X before mode processing.",
+      "refs": [
+        "00E48A",
+        "00DD38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA0",
+      "size": 2,
+      "meaning": "Result Y before mode processing.",
+      "refs": [
+        "00E490",
+        "00DD46"
+      ]
+    },
+    {
+      "base": "Submitted record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X read at consumption time.",
+      "refs": [
+        "00DD35"
+      ]
+    },
+    {
+      "base": "Submitted record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y read at consumption time.",
+      "refs": [
+        "00DD43"
+      ]
+    },
+    {
+      "base": "Submitted record",
+      "offset": "+$12",
+      "size": 4,
+      "meaning": "Two reference words added to current primary X and Y before subtraction.",
+      "refs": [
+        "00DD2E",
+        "00DD31",
+        "00DD3B",
+        "00DD3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE39E",
+      "width": 3,
+      "target": "00E480",
+      "use": "3FE39D",
+      "meaning": "Pending reference."
+    },
+    {
+      "at": "3FE3A2",
+      "width": 3,
+      "target": "02D636",
+      "use": "3FE3A1",
+      "meaning": "Ordinary submission."
+    },
+    {
+      "at": "00DA0E",
+      "width": 2,
+      "bank": "00",
+      "target": "00DFC6",
+      "use": "00DA0D",
+      "meaning": "Primary."
+    },
+    {
+      "at": "00DA11",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD27",
+      "use": "00DA10",
+      "meaning": "Consume."
+    },
+    {
+      "at": "00DA14",
+      "width": 2,
+      "bank": "00",
+      "target": "00E0C6",
+      "use": "00DA13",
+      "meaning": "Secondary."
+    },
+    {
+      "at": "00E0E4",
+      "width": 2,
+      "bank": "00",
+      "target": "00B889",
+      "use": "00E0E3",
+      "meaning": "Optional strips."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare all 30 producer and 40 consumer bytes against X2. Replace a pending record, reject another without erasing the old one and skip a frame with $1F2B. Supply coordinates only after acceptance. Verify the hold-mode publication of $FFF8 and $0006, the preserved backup and the empty repeat.",
+    "BackgroundFollow.ApplyCameraAnchor adds an offset after rounding the camera down, and rejects rising or interrupted states. GreenhousePlatform uses this operation for X2. The X3 path accepts a deferred live record with wrapped words. Verify the victory worker’s exact reference fields, last-writer precedence and later mode changes in XSharp before claiming matching behavior.",
+    "The focused test supplies a synthetic record and passive mode. It does not establish which victory sequences elect this path or the lifetime of a deferred pointer across scene changes."
+  ]
+}

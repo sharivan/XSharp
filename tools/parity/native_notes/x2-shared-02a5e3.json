@@ -1,0 +1,419 @@
+{
+  "id": "x2-shared-02a5e3",
+  "title": "Vehicle reverse input, turn admission and same-call overrides",
+  "game": "X2",
+  "summary": "Entry `$02:A5E3` at file offset `$0125E3` in the unheadered image. The ground call at $02:A17C and two airborne tails share a local service at $02:A5E3. D=$0CC8, DBR=$06, byte A and indexes, binary arithmetic. Opposite held input selects the test. Facing zero requires bit zero and facing $40 requires bit one. Signed speeds in [-512,512) admit action $0A when +$2F is zero. Outside this range, adjust speed by 96 subpixels opposite the facing regardless of +$2F. Action $0A is a request. Ground code continues through boost, crest and jump. Either later launch may replace the turn before its dispatcher runs.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-25.md",
+    "docs/parity/native-code/x2/x2-pool-f653-35.md",
+    "docs/parity/native-code/x2/x2-shared-02a381.md",
+    "docs/parity/native-code/x2/x2-shared-02a4ca.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RoadRiderMotion.Drive uses a 96-subpixel step after an opposite-side player test at a four-pixel threshold. This vehicle tests held input at a two-pixel threshold and supports a separate turn animation. Reusing the enemy correction would miss both the trigger and the phase transition.",
+    "Test both facings, all combinations of the two directional bits, both lock values and signed boundary neighbors. At a grounded crest, the probe observes writes $0A then $06, followed by another $06 when the jump edge is set. The relocated C4 bridge runs with ready status and a supplied result. No coprocessor arithmetic is inferred.",
+    "The turn test intercepts the CPU request $75 and supplies a terrain class at completion. A sign-clear animation marker leaves the facing unchanged. A sign-set marker toggles it once, clears inhibition and returns to ground action four. Confirm the marker timing and reachable overlap with the grounded launch in a live trace."
+  ],
+  "blocks": [
+    {
+      "at": "02A179",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing ground action after its support test.",
+      "notes": {
+        "02A179": "Handle firing before examining reverse input.",
+        "02A17C": "Request a turn or adjust speed.",
+        "02A17F": "Boost still runs after a turn request.",
+        "02A182": "A crest can overwrite the requested action."
+      }
+    },
+    {
+      "at": "02A185",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ground jump follows the crest.",
+      "notes": {
+        "02A185": "A fresh jump can replace both the earlier phase and upward speed."
+      }
+    },
+    {
+      "at": "02A19D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rising action lock.",
+      "notes": {
+        "02A19F": "Set the airborne flag before the upper-contact check."
+      }
+    },
+    {
+      "at": "02A1BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rising action tail.",
+      "notes": {
+        "02A1BB": "Advance the animation.",
+        "02A1BF": "Tail-call the reverse service with the airborne flag set."
+      }
+    },
+    {
+      "at": "02A1D1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Falling action lock and landing.",
+      "notes": {
+        "02A1D3": "Start each visit with the lock set.",
+        "02A1D5": "Process the firing edge.",
+        "02A1DC": "A missing floor keeps the lock and falling velocity.",
+        "02A1E0": "Landing requests ground action four.",
+        "02A1E3": "Clear the lock before the same-visit tail.",
+        "02A1EA": "Restore the ground acceleration pair.",
+        "02A1EC": "Zero upward speed."
+      }
+    },
+    {
+      "at": "02A201",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Falling action tail.",
+      "notes": {
+        "02A201": "Advance animation after movement.",
+        "02A205": "The landing call can immediately replace action four with a turn."
+      }
+    },
+    {
+      "at": "02A5E3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite input and slow-speed path.",
+      "notes": {
+        "02A5E5": "BIT uses facing bit six as V.",
+        "02A5E9": "For right facing require held bit one.",
+        "02A5EB": "The byte test accepts simultaneous opposite direction bits.",
+        "02A5ED": "No selected input returns immediately.",
+        "02A5EF": "Widen A and clear carry for the bias.",
+        "02A5F6": "Biased words below $0400 represent -512 through 511.",
+        "02A5FB": "SEP preserves the comparison carry.",
+        "02A5FF": "A nonzero airborne flag blocks the slow turn only.",
+        "02A603": "Tail-call the action store with $0A."
+      }
+    },
+    {
+      "at": "02A606",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Fast-speed path and shared return.",
+      "notes": {
+        "02A606": "Clear carry and select word A.",
+        "02A60B": "Word BIT uses facing as its high byte. It leaves carry clear.",
+        "02A60F": "Select minus 96 for right facing and plus 96 otherwise.",
+        "02A612": "Add to the signed 8.8 speed.",
+        "02A616": "Return to byte A. N, Z, C and V on this path describe the word addition.",
+        "02A618": "The no-input and locked paths return here without a speed write."
+      }
+    },
+    {
+      "at": "02A42C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Existing state change helper.",
+      "notes": {
+        "02A42C": "Install the next action offset.",
+        "02A42E": "Reset the entry byte without changing flags."
+      }
+    },
+    {
+      "at": "02A208",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Turn action when the request survives until dispatch.",
+      "notes": {
+        "02A20A": "Skip initialization after the first entry.",
+        "02A210": "Set turn inhibition bit seven.",
+        "02A212": "Discard the active shot pose countdown.",
+        "02A216": "Submit the CPU request $75.",
+        "02A21C": "Reset the pose base.",
+        "02A220": "Assign animation $1C.",
+        "02A225": "Notify the controlling player with $80.",
+        "02A22A": "Stay in the turn until the animation marker has its high bit set.",
+        "02A22E": "Clear inhibition.",
+        "02A234": "Toggle only facing bit six.",
+        "02A23C": "Select the flat recovery animation.",
+        "02A23F": "Sample the terrain class.",
+        "02A245": "Flat keeps the initial selection.",
+        "02A24B": "Set the slope base and assign it immediately.",
+        "02A250": "Notify the controlling player of the slope pose.",
+        "02A255": "Request ground action four and clear entry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action offset and entry byte.",
+      "refs": [
+        "02A42C",
+        "02A42E",
+        "02A208",
+        "02A20C"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven ends the turn.",
+      "refs": [
+        "02A228",
+        "02A22A"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit seven suppresses ordinary pose changes and shots.",
+      "refs": [
+        "02A210",
+        "02A22E"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity.",
+      "refs": [
+        "02A5F1",
+        "02A612",
+        "02A614"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne turn lock. Cleared on the landing visit.",
+      "refs": [
+        "02A19F",
+        "02A1D3",
+        "02A1E3",
+        "02A5FD"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit six selects opposite direction and correction sign.",
+      "refs": [
+        "02A5E5",
+        "02A60B",
+        "02A230",
+        "02A234"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pose base $10 on turn entry, $16 on a nonflat exit.",
+      "refs": [
+        "02A21C",
+        "02A238",
+        "02A249"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "High byte of held mapped input. Only bits zero and one are tested here.",
+      "refs": [
+        "02A5EB"
+      ]
+    },
+    {
+      "base": "Vehicle at $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Shot pose timer cleared on turn entry.",
+      "refs": [
+        "02A212"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A17A",
+      "width": 2,
+      "bank": "02",
+      "target": "02A2BA",
+      "use": "02A179",
+      "meaning": "Handle firing before examining reverse input."
+    },
+    {
+      "at": "02A17D",
+      "width": 2,
+      "bank": "02",
+      "target": "02A5E3",
+      "use": "02A17C",
+      "meaning": "Request a turn or adjust speed."
+    },
+    {
+      "at": "02A180",
+      "width": 2,
+      "bank": "02",
+      "target": "02A339",
+      "use": "02A17F",
+      "meaning": "Boost still runs after a turn request."
+    },
+    {
+      "at": "02A183",
+      "width": 2,
+      "bank": "02",
+      "target": "02A381",
+      "use": "02A182",
+      "meaning": "A crest can overwrite the requested action."
+    },
+    {
+      "at": "02A186",
+      "width": 2,
+      "bank": "02",
+      "target": "02A67A",
+      "use": "02A185",
+      "meaning": "A fresh jump can replace both the earlier phase and upward speed."
+    },
+    {
+      "at": "02A1BC",
+      "width": 3,
+      "target": "08C673",
+      "use": "02A1BB",
+      "meaning": "Advance the animation."
+    },
+    {
+      "at": "02A1C0",
+      "width": 2,
+      "bank": "02",
+      "target": "02A5E3",
+      "use": "02A1BF",
+      "meaning": "Tail-call the reverse service with the airborne flag set."
+    },
+    {
+      "at": "02A1D6",
+      "width": 2,
+      "bank": "02",
+      "target": "02A2BA",
+      "use": "02A1D5",
+      "meaning": "Process the firing edge."
+    },
+    {
+      "at": "02A1E1",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A1E0",
+      "meaning": "Landing requests ground action four."
+    },
+    {
+      "at": "02A202",
+      "width": 3,
+      "target": "08C673",
+      "use": "02A201",
+      "meaning": "Advance animation after movement."
+    },
+    {
+      "at": "02A206",
+      "width": 2,
+      "bank": "02",
+      "target": "02A5E3",
+      "use": "02A205",
+      "meaning": "The landing call can immediately replace action four with a turn."
+    },
+    {
+      "at": "02A604",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A603",
+      "meaning": "Tail-call the action store with $0A."
+    },
+    {
+      "at": "02A217",
+      "width": 3,
+      "target": "008549",
+      "use": "02A216",
+      "meaning": "Submit the CPU request $75."
+    },
+    {
+      "at": "02A221",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A220",
+      "meaning": "Assign animation $1C."
+    },
+    {
+      "at": "02A226",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A225",
+      "meaning": "Notify the controlling player with $80."
+    },
+    {
+      "at": "02A23D",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A23C",
+      "meaning": "Select the flat recovery animation."
+    },
+    {
+      "at": "02A240",
+      "width": 3,
+      "target": "08D6FA",
+      "use": "02A23F",
+      "meaning": "Sample the terrain class."
+    },
+    {
+      "at": "02A24C",
+      "width": 2,
+      "bank": "02",
+      "target": "02A619",
+      "use": "02A24B",
+      "meaning": "Set the slope base and assign it immediately."
+    },
+    {
+      "at": "02A251",
+      "width": 2,
+      "bank": "02",
+      "target": "02A431",
+      "use": "02A250",
+      "meaning": "Notify the controlling player of the slope pose."
+    },
+    {
+      "at": "02A256",
+      "width": 2,
+      "bank": "02",
+      "target": "02A42C",
+      "use": "02A255",
+      "meaning": "Request ground action four and clear entry."
+    }
+  ]
+}

@@ -1,0 +1,646 @@
+{
+  "id": "x3-shared-008a40",
+  "game": "X3",
+  "title": "Two staggered opening records, four movements and one shared palette backup",
+  "summary": "$00:8A40 (headerless file offset $000A40). $00:89A8 starts two records at $0A18 and $0A38. With byte registers, DBR=$06, D initially zero and binary arithmetic, $00:8A40 advances each once per admitted visit, then $00:8BB8 publishes integer coordinates. The first record captures a single sixteen-color source via $04:D9A7 (file $0259A7). Both records fade that same source into distinct destinations via $04:D9CE (file $0259CE). With the scheduler wait acknowledged and no early exit, record zero retires after 142 visits and record one after 150.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-008b7c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0088a2.md",
+    "XSharpShared/Graphics/Snes/SnesTileRenderer.cs",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0089A8",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Outer iteration and transition.",
+      "notes": {
+        "0089A8": "Assign selectors zero and one.",
+        "0089B2": "Activate both records.",
+        "0089B8": "Seed both state bytes to zero.",
+        "0089BE": "Always update the lower address first.",
+        "0089C1": "Gather scroll words after the two local copies.",
+        "0089C4": "One ordinary opening wait, which may also redirect the sequence.",
+        "0089CE": "Test both activity bytes after the wait, including the last retirement.",
+        "0089D2": "Advance outer state to four. Clear the next four bytes."
+      }
+    },
+    {
+      "at": "008A40",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Track two 32-byte records through D.",
+      "notes": {
+        "008A46": "Install D=$0A18 while retaining the caller’s D.",
+        "008A49": "Inactive records leave the existing scroll scratch intact.",
+        "008A4B": "An active update can clear activity on this visit. Still copy its resulting coordinates.",
+        "008A53": "Selector times eight maps to BG1 or BG2.",
+        "008A56": "Copy +3,+4 from the horizontal 24-bit value. Omit the fraction at +2.",
+        "008A60": "Copy +6,+7 from the vertical 24-bit value. Omit the fraction at +5.",
+        "008A6C": "Stride $20.",
+        "008A70": "Stop at $0A58, exclusive.",
+        "008A78": "B:A=$0A58, M8/X8, C set and V clear. N/Z follow restored D. X and Y depend on the last active update. DBR unchanged."
+      }
+    },
+    {
+      "at": "008A79",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "First dispatch.",
+      "notes": {
+        "008A7D": "Selectors zero and one share the second dispatch."
+      }
+    },
+    {
+      "at": "008A84",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "State dispatch.",
+      "notes": {
+        "008A88": "Eight near pointers. The normal entry reaches states zero through four only."
+      }
+    },
+    {
+      "at": "008A9B",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "State 0, set up one record.",
+      "notes": {
+        "008A9B": "Initialize integer scroll without clearing fractions yet.",
+        "008AA0": "Four motion passes.",
+        "008AA4": "Initial waits $10 and $18 by record.",
+        "008AA9": "Palette byte offsets $40 and $60.",
+        "008AB0": "Only selector zero copies the source.",
+        "008AB6": "Copy $20 bytes beginning at $0340 to $0880. This also zeroes the high byte of $08C0.",
+        "008ABC": "Replace only the low destination byte.",
+        "008AC3": "Subtract 31 from all three channels for the first publication.",
+        "008AC7": "Enter wait state one."
+      }
+    },
+    {
+      "at": "008ACA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "States 1 and 5, delay.",
+      "notes": {
+        "008ACA": "Predecrement. A zero seed would wrap to 255.",
+        "008ACE": "Only reaching zero advances the state."
+      }
+    },
+    {
+      "at": "008AD1",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "States 2 and 6, motion seed.",
+      "notes": {
+        "008AD3": "Start the darkening amount at 31.",
+        "008AD5": "Reset integer positions, then clear both fractions.",
+        "008ADE": "Horizontal increment $0003CF, or 975 units of 1/256 pixel.",
+        "008AEA": "Vertical increment $FFF983, or minus 1661 in the same units.",
+        "008AF4": "The ordinary path enters state three."
+      }
+    },
+    {
+      "at": "008AF7",
+      "m": 8,
+      "x": 8,
+      "count": 43,
+      "role": "State 3, decrease subtraction and move only while the vertical increment is negative.",
+      "notes": {
+        "008B00": "Use the old amount before decreasing it.",
+        "008B06": "Decrease by two and clamp any negative byte to zero.",
+        "008B10": "Check the top byte of the current vertical increment before adding either component.",
+        "008B12": "Horizontal fraction first, then carry through integer low and high.",
+        "008B26": "Reset carry and do the vertical 24-bit addition.",
+        "008B39": "Add $50 to the 24-bit vertical increment after moving.",
+        "008B4B": "The 21st addition takes the increment to +19. The next visit detects that sign."
+      }
+    },
+    {
+      "at": "008B4C",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "One motion pass completed.",
+      "notes": {
+        "008B4C": "Count down from four.",
+        "008B50": "Enter state four only when another pass remains."
+      }
+    },
+    {
+      "at": "008B53",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Last pass.",
+      "notes": {
+        "008B53": "Clear activity with state still three. The caller publishes the final position once."
+      }
+    },
+    {
+      "at": "008B56",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "State 4, darken for the next pass.",
+      "notes": {
+        "008B5F": "Apply old amounts 0, 3, ... 30.",
+        "008B68": "Advance by three, reaching 33 on visit eleven.",
+        "008B70": "Restart at state two, where the amount is reset before another application."
+      }
+    },
+    {
+      "at": "008B73",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "State 7.",
+      "notes": {
+        "008B75": "Select state three on the next visit. No motion on this one."
+      }
+    },
+    {
+      "at": "008BA5",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Integer position seed.",
+      "notes": {
+        "008BAA": "Horizontal minus 79.",
+        "008BAF": "Vertical plus 71.",
+        "008BB3": "Low fractions are outside these two word stores."
+      }
+    },
+    {
+      "at": "04D9A7",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Capture a contiguous source.",
+      "notes": {
+        "04D9A9": "Ignore B and multiply byte A by 32.",
+        "04D9B2": "Keep the full destination offset.",
+        "04D9B5": "Save a byte length. The equality loop requires a positive even value for a bounded ordinary copy.",
+        "04D9BB": "Read bank zero explicitly.",
+        "04D9BF": "Write consecutive words through DBR.",
+        "04D9CD": "Exit M8/X8 with X and Y truncated, N clear, Z and C set by the final equal compare."
+      }
+    },
+    {
+      "at": "04D9CE",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Apply one subtraction to the whole saved block.",
+      "notes": {
+        "04D9D3": "Zero-extend the byte amount.",
+        "04D9D6": "Use absolute scratch independent of D.",
+        "04D9D9": "Read both destination bytes. Selector one relies on earlier initialization of the high byte.",
+        "04D9DF": "Always recompute from the backup, never from the last dimmed output.",
+        "04D9E5": "Write the new word through bank zero.",
+        "04D9F4": "Increment the byte palette request once per block, even if the words match.",
+        "04D9F7": "M8/X8, N/Z follow the request increment, C set from equality. D and DBR retained."
+      }
+    },
+    {
+      "at": "04D9F8",
+      "m": 16,
+      "x": 16,
+      "count": 28,
+      "role": "Per-word operation, valid here for amounts zero through 31.",
+      "notes": {
+        "04D9FE": "Copy amount for this word.",
+        "04DA04": "Retain red.",
+        "04DA0D": "Negative difference clamps to zero.",
+        "04DA13": "Move the amount to green bit positions.",
+        "04DA19": "Retain green, subtract and clamp in place.",
+        "04DA2B": "Shift another five bits for blue.",
+        "04DA31": "Ignore the unused high bit of the saved word.",
+        "04DA3D": "Merge all three results without channel borrow."
+      }
+    },
+    {
+      "at": "04DA41",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Advance the channel mask.",
+      "notes": {
+        "04DA41": "Five word shifts of absolute scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0A18",
+      "size": 64,
+      "meaning": "Two records in ascending address order. The exclusive end is $0A58.",
+      "refs": [
+        "0089B2",
+        "0089B5",
+        "008A46",
+        "008A6C",
+        "008A70"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active latch. Inactive records preserve the last published values.",
+      "refs": [
+        "008A47",
+        "008A49",
+        "008B53",
+        "0089C8",
+        "0089CB"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Selector, also choosing the start delay, destination palette range and scroll record.",
+      "refs": [
+        "008A4E",
+        "008A79",
+        "008AA2",
+        "008AAE"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$02",
+      "size": 3,
+      "meaning": "Horizontal 24-bit position, fraction first.",
+      "refs": [
+        "008AD8",
+        "008BAA",
+        "008B17",
+        "008B1D",
+        "008B23",
+        "008A54",
+        "008A59"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$05",
+      "size": 3,
+      "meaning": "Vertical 24-bit position, fraction first.",
+      "refs": [
+        "008ADA",
+        "008BAF",
+        "008B2A",
+        "008B30",
+        "008B36",
+        "008A5E",
+        "008A63"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Byte state, doubled for dispatch.",
+      "refs": [
+        "008A84",
+        "008AC7",
+        "008ACE",
+        "008AF4",
+        "008B50",
+        "008B70",
+        "008B75"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$09",
+      "size": 3,
+      "meaning": "Vertical increment. The high-byte sign gates motion.",
+      "refs": [
+        "008AEA",
+        "008AEE",
+        "008AF2",
+        "008B0E",
+        "008B3D",
+        "008B43",
+        "008B49"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$0C",
+      "size": 3,
+      "meaning": "Fixed horizontal increment.",
+      "refs": [
+        "008ADE",
+        "008AE2",
+        "008AE6",
+        "008B15",
+        "008B1B",
+        "008B21"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Delay count.",
+      "refs": [
+        "008AA7",
+        "008ACA"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Low byte of the destination offset.",
+      "refs": [
+        "008AAC",
+        "008ABC",
+        "008AF9",
+        "008B58"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Amount applied before either -2 or +3 adjustment.",
+      "refs": [
+        "008AD3",
+        "008AFC",
+        "008B04",
+        "008B06",
+        "008B0C",
+        "008B68"
+      ]
+    },
+    {
+      "base": "Record D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Motion passes remaining.",
+      "refs": [
+        "008AA0",
+        "008B4C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 32,
+      "meaning": "One shared unmodified source, copied before either destination is dimmed.",
+      "refs": [
+        "04D9BF",
+        "04D9DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08C0",
+      "size": 2,
+      "meaning": "Byte offset from $0300. Full word initialized once.",
+      "refs": [
+        "04D9B2",
+        "008ABC",
+        "04D9D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08C2",
+      "size": 6,
+      "meaning": "Amount, original word and intermediate channel combination.",
+      "refs": [
+        "04D9D3",
+        "04D9F8",
+        "04DA10",
+        "04DA28"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Post-transfer palette request count. Consumption occurs outside the record update.",
+      "refs": [
+        "04D9F4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008A80",
+      "width": 2,
+      "bank": "00",
+      "target": "008A84",
+      "use": "008A7D",
+      "meaning": "Selector zero."
+    },
+    {
+      "at": "008A82",
+      "width": 2,
+      "bank": "00",
+      "target": "008A84",
+      "use": "008A7D",
+      "meaning": "Selector one."
+    },
+    {
+      "at": "008A8B",
+      "width": 2,
+      "bank": "00",
+      "target": "008A9B",
+      "use": "008A88",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "008A8D",
+      "width": 2,
+      "bank": "00",
+      "target": "008ACA",
+      "use": "008A88",
+      "meaning": "Initial wait."
+    },
+    {
+      "at": "008A8F",
+      "width": 2,
+      "bank": "00",
+      "target": "008AD1",
+      "use": "008A88",
+      "meaning": "Seed."
+    },
+    {
+      "at": "008A91",
+      "width": 2,
+      "bank": "00",
+      "target": "008AF7",
+      "use": "008A88",
+      "meaning": "Move."
+    },
+    {
+      "at": "008A93",
+      "width": 2,
+      "bank": "00",
+      "target": "008B56",
+      "use": "008A88",
+      "meaning": "Darken."
+    },
+    {
+      "at": "008A95",
+      "width": 2,
+      "bank": "00",
+      "target": "008ACA",
+      "use": "008A88",
+      "meaning": "Alternate wait."
+    },
+    {
+      "at": "008A97",
+      "width": 2,
+      "bank": "00",
+      "target": "008AD1",
+      "use": "008A88",
+      "meaning": "Alternate seed."
+    },
+    {
+      "at": "008A99",
+      "width": 2,
+      "bank": "00",
+      "target": "008B73",
+      "use": "008A88",
+      "meaning": "Return to motion."
+    },
+    {
+      "at": "0089BF",
+      "width": 2,
+      "bank": "00",
+      "target": "008A40",
+      "use": "0089BE",
+      "meaning": "Update."
+    },
+    {
+      "at": "0089C2",
+      "width": 2,
+      "bank": "00",
+      "target": "008BB8",
+      "use": "0089C1",
+      "meaning": "Publish."
+    },
+    {
+      "at": "0089C5",
+      "width": 3,
+      "target": "008879",
+      "use": "0089C4",
+      "meaning": "Wait."
+    },
+    {
+      "at": "008A4C",
+      "width": 2,
+      "bank": "00",
+      "target": "008A79",
+      "use": "008A4B",
+      "meaning": "Select state."
+    },
+    {
+      "at": "008A9C",
+      "width": 2,
+      "bank": "00",
+      "target": "008BA5",
+      "use": "008A9B",
+      "meaning": "Position."
+    },
+    {
+      "at": "008AB7",
+      "width": 3,
+      "target": "04D9A7",
+      "use": "008AB6",
+      "meaning": "Backup."
+    },
+    {
+      "at": "008AC4",
+      "width": 3,
+      "target": "04D9CE",
+      "use": "008AC3",
+      "meaning": "First dim."
+    },
+    {
+      "at": "008AD6",
+      "width": 2,
+      "bank": "00",
+      "target": "008BA5",
+      "use": "008AD5",
+      "meaning": "Reposition."
+    },
+    {
+      "at": "008B01",
+      "width": 3,
+      "target": "04D9CE",
+      "use": "008B00",
+      "meaning": "Brighten."
+    },
+    {
+      "at": "008B60",
+      "width": 3,
+      "target": "04D9CE",
+      "use": "008B5F",
+      "meaning": "Darken."
+    },
+    {
+      "at": "04D9E3",
+      "width": 2,
+      "bank": "04",
+      "target": "04D9F8",
+      "use": "04D9E2",
+      "meaning": "Subtract."
+    },
+    {
+      "at": "04DA14",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA41",
+      "use": "04DA13",
+      "meaning": "Green."
+    },
+    {
+      "at": "04DA2C",
+      "width": 2,
+      "bank": "04",
+      "target": "04DA41",
+      "use": "04DA2B",
+      "meaning": "Blue."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute all 150 waits with synthetic distinct palettes and no Start. Check each record’s visits, all four 21-step motions, 11-visit darken intervals and the final fractional residues $FB and $5F despite both displayed integer coordinates reaching zero. Check the single backup, 244 palette publications and the untouched third background.",
+    "SnesTileRenderer.SubtractFixedColor implements the same clamped five-bit differences for valid channel amounts. These routines mutate palette words from a retained source and increment a transfer request. A per-pixel operation alone does not account for the shared backup, start offset and staggered publication. X3StageOpening.ScrollOffset models another stage-specific fill.",
+    "The wait probe assumes admission and does not invoke the interrupt-side palette consumer. The request count is therefore cumulative. No physical frame duration, early Start path, display output or ordinary entry into states five through seven is claimed."
+  ],
+  "dataReads": [
+    {
+      "at": "0687F4",
+      "use": "008AA4",
+      "count": 2,
+      "stride": 1,
+      "meaning": "The two initial delays."
+    },
+    {
+      "at": "0687F6",
+      "use": "008AA9",
+      "count": 2,
+      "stride": 1,
+      "meaning": "The two destination offsets."
+    }
+  ]
+}

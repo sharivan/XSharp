@@ -1,0 +1,466 @@
+{
+  "id": "x2-shared-039671",
+  "title": "Searchlight C4 edge requests and alternating HDMA buffers",
+  "game": "X2",
+  "summary": "Entry `$03:9671` at file offset `$019671` in the unheadered image. The active sweep and capture paths issue C4 command $22 and copy two 226-byte blocks to alternate bank-$7F pages before enabling channels three and two. The parity bit comes from $09CC. The seventh byte of each indirect HDMA descriptor terminates its list. The two line runs describe 112 then 113 bytes per edge, leaving one copied byte outside the described range. The core copy saves P and DBR, uses word registers and restores both on exit. D remains on the linked actor. Ordinary callers have byte A and indexes, DBR=$06 and binary arithmetic. X and Y are clobbered. After SEP they hold $2C or $3A and $6A.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-shared-008a8d.md",
+    "docs/parity/native-code/x2/x2-shared-00a6ed.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "SeaCanthllerSearchlightControl.Advance matches the measured reversal thresholds. Render derives two edges with tangent and floor, uses an angular spread of 16 or zero and fills rectangles. The native command arguments have the same heading offset and source displacement. Actual C4 rounding, saturation, line inclusion and hardware color math are unverified.",
+    "Run both parities and both modes through the relocated command helper with a ready status. The probe supplies separate synthetic edge arrays, checks alternating destinations, untouched guards, seven zero extension bytes, descriptor addresses and actual $4320 and $4330 register programming from relocated WRAM. These tests establish the CPU requests and copies only.",
+    "The release test in the same module exercises the inactive copy. The final $420C value is $0C with just these headers active and zero after shutdown. The simultaneous presence of other HDMA owners, exact first visible row and last-line retention remain open."
+  ],
+  "blocks": [
+    {
+      "at": "039119",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Existing subtype-one setup, shown for the indirect channel headers.",
+      "notes": {
+        "03911B": "Preserve DBR explicitly across MVN.",
+        "03911C": "Select the pair of bank-six headers.",
+        "03911F": "Place them at $08ED and $08F4.",
+        "039125": "Move fourteen bytes, including two initially clear enable flags.",
+        "039128": "Restore the normal data bank."
+      }
+    },
+    {
+      "at": "039233",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active wide sweep.",
+      "notes": {
+        "039233": "Advance the byte heading and reverse at a limit.",
+        "039236": "Configure selection and color controls.",
+        "039239": "Clear this selection shadow for the wide path.",
+        "03923C": "Post the two separated heading endpoints.",
+        "03923F": "Copy the edge buffers before enabling the channels.",
+        "039244": "Activate channel three, then two.",
+        "03924C": "Set the global sign bit."
+      }
+    },
+    {
+      "at": "0392E9",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Active narrow capture.",
+      "notes": {
+        "0392EC": "Use the low three clock bits for a periodic request.",
+        "0392F2": "Submit CPU request $2D once per eight clock values.",
+        "0392F6": "Advance the same heading.",
+        "0392F9": "Configure selection and color controls.",
+        "0392FE": "This phase sets the extra selection byte to $22.",
+        "039301": "Draw once for the temporary colors.",
+        "03930B": "The three-times index wraps to a byte.",
+        "03930F": "Update the three temporary color shadows.",
+        "03931E": "Post equal heading endpoints and a different width parameter.",
+        "039321": "Stage the parity-selected buffers.",
+        "039326": "Only then enable both channels.",
+        "03932E": "Mark the effect active."
+      }
+    },
+    {
+      "at": "039498",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Byte heading step and positive limit.",
+      "notes": {
+        "03949D": "Add the signed byte step modulo 256.",
+        "0394A3": "Branch by step sign.",
+        "0394A9": "A nonnegative step reverses at heading 224 or higher.",
+        "0394AB": "Keep the step on a lower result."
+      }
+    },
+    {
+      "at": "0394AD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Negative limit and reversal.",
+      "notes": {
+        "0394B1": "A negative step keeps heading 32 and reverses only below 32.",
+        "0394B8": "Negate the step without clamping the heading.",
+        "0394BA": "Increment the reversal count modulo 256."
+      }
+    },
+    {
+      "at": "0395C5",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wide-sweep command arguments.",
+      "notes": {
+        "0395CA": "Subtract 128 and retain eight bits of heading.",
+        "0395D7": "First heading minus 16 as a word.",
+        "0395DE": "Second heading plus 16.",
+        "0395E1": "Width parameter zero.",
+        "0395E4": "Submit the shared command."
+      }
+    },
+    {
+      "at": "0395E8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from wide setup.",
+      "notes": {
+        "0395E8": "RTS after restoring the saved caller status."
+      }
+    },
+    {
+      "at": "0395E9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow-capture command arguments.",
+      "notes": {
+        "0395F4": "Use the same masked heading origin.",
+        "0395F7": "Both endpoints are equal.",
+        "039600": "Width parameter $0100.",
+        "039603": "Submit the shared command."
+      }
+    },
+    {
+      "at": "039607",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from narrow setup.",
+      "notes": {
+        "039607": "RTS after restoring the saved caller status."
+      }
+    },
+    {
+      "at": "039608",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the command and invoke the relocated bridge.",
+      "notes": {
+        "03960C": "Use the camera integer origin.",
+        "039615": "Second camera word.",
+        "03961B": "Add 23 to the actor X.",
+        "039624": "Add 24 to the actor Y.",
+        "03962C": "Start at the high byte of the last three-byte argument.",
+        "03962E": "Clear the seventh, sixth and remaining extension bytes in descending order.",
+        "039634": "Step down by three to include offset zero.",
+        "03963A": "Invoke the copied bridge with A=2 and Y=$22. Tests seed ready status and separate result bytes.",
+        "03963E": "Return with byte A."
+      }
+    },
+    {
+      "at": "039671",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Even clock and common copy preamble.",
+      "notes": {
+        "039672": "Preserve DBR because every MVN sets it to the destination bank.",
+        "039678": "Test only the low bit of the word at $09CC.",
+        "03967B": "Odd selects the other pair.",
+        "039686": "Copy $6800 through $68E1 to $7F:E000.",
+        "039692": "Copy $6900 through $69E1 to $7F:E100.",
+        "03969E": "Copy fourteen bytes of indirect controls to staging at $095C.",
+        "0396A1": "Skip the odd copy."
+      }
+    },
+    {
+      "at": "0396A3",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Odd clock and status restore.",
+      "notes": {
+        "0396AC": "Same first input, destination $7F:E200.",
+        "0396B8": "Same second input, destination $7F:E300.",
+        "0396C4": "Copy alternate indirect controls to the same staging area.",
+        "0396C7": "Discard the index high bytes before restoring status.",
+        "0396C9": "Restore caller DBR.",
+        "0396CA": "Recover the saved P including incoming operand widths."
+      }
+    },
+    {
+      "at": "0396CB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common copy return.",
+      "notes": {
+        "0396CB": "Full B:A=$FFFF after the last MVN. D is unchanged."
+      }
+    },
+    {
+      "at": "0396CC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set the active control bits for an even clock.",
+      "notes": {
+        "0396CE": "Set $00C6 to two.",
+        "0396D6": "An odd clock uses zero for $00C8.",
+        "0396DA": "Even uses $22."
+      }
+    },
+    {
+      "at": "0396DC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Odd control value and shared color setup.",
+      "notes": {
+        "0396DE": "Store the parity-dependent value.",
+        "0396E8": "Keep the two low bits and force bit seven.",
+        "0396F0": "Preserve the other bits and add $20."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Searchlight at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed step and current heading.",
+      "refs": [
+        "03949A",
+        "03949D",
+        "03949F",
+        "0394B8",
+        "0395CA",
+        "0395EE"
+      ]
+    },
+    {
+      "base": "Searchlight at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Reversal counter, incremented at either outward limit.",
+      "refs": [
+        "0394BA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared clock low bit controls the active shadow and page pair.",
+      "refs": [
+        "0392E9",
+        "039675",
+        "0396D1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08ED",
+      "size": 14,
+      "meaning": "Two seven-byte channel headers. Channel three targets $2126 and channel two targets $2127. Both use indirect bank $7F.",
+      "refs": [
+        "039125",
+        "039244",
+        "039247",
+        "039326",
+        "039329"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$095C",
+      "size": 14,
+      "meaning": "Two staged seven-byte lists. Interrupt copy moves them to $090C and $0913.",
+      "refs": [
+        "039698",
+        "03969E",
+        "0396BE",
+        "0396C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 6,
+      "meaning": "Selection and color controls, including the parity-dependent byte.",
+      "refs": [
+        "039239",
+        "0392FE",
+        "0396CE",
+        "0396DE",
+        "0396E8",
+        "0396F0"
+      ]
+    },
+    {
+      "base": "C4 command area",
+      "offset": "$7F80",
+      "size": 21,
+      "meaning": "Seven low words with a zero extension byte each. Camera X and Y, source X and Y, two headings and width.",
+      "refs": [
+        "03960F",
+        "039615",
+        "03961E",
+        "039627",
+        "0395D7",
+        "0395DE",
+        "0395E1",
+        "03962E"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000 or $E200",
+      "size": 226,
+      "meaning": "First edge, clock parity selects one page pair.",
+      "refs": [
+        "039686",
+        "0396AC"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E100 or $E300",
+      "size": 226,
+      "meaning": "Second edge, always 256 bytes after the first.",
+      "refs": [
+        "039692",
+        "0396B8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039234",
+      "width": 2,
+      "bank": "03",
+      "target": "039498",
+      "use": "039233",
+      "meaning": "Advance the byte heading and reverse at a limit."
+    },
+    {
+      "at": "039237",
+      "width": 2,
+      "bank": "03",
+      "target": "0396CC",
+      "use": "039236",
+      "meaning": "Configure selection and color controls."
+    },
+    {
+      "at": "03923D",
+      "width": 2,
+      "bank": "03",
+      "target": "0395C5",
+      "use": "03923C",
+      "meaning": "Post the two separated heading endpoints."
+    },
+    {
+      "at": "039240",
+      "width": 2,
+      "bank": "03",
+      "target": "039671",
+      "use": "03923F",
+      "meaning": "Copy the edge buffers before enabling the channels."
+    },
+    {
+      "at": "0392F3",
+      "width": 3,
+      "target": "00851E",
+      "use": "0392F2",
+      "meaning": "Submit CPU request $2D once per eight clock values."
+    },
+    {
+      "at": "0392F7",
+      "width": 2,
+      "bank": "03",
+      "target": "039498",
+      "use": "0392F6",
+      "meaning": "Advance the same heading."
+    },
+    {
+      "at": "0392FA",
+      "width": 2,
+      "bank": "03",
+      "target": "0396CC",
+      "use": "0392F9",
+      "meaning": "Configure selection and color controls."
+    },
+    {
+      "at": "039302",
+      "width": 3,
+      "target": "08CB42",
+      "use": "039301",
+      "meaning": "Draw once for the temporary colors."
+    },
+    {
+      "at": "03931F",
+      "width": 2,
+      "bank": "03",
+      "target": "0395E9",
+      "use": "03931E",
+      "meaning": "Post equal heading endpoints and a different width parameter."
+    },
+    {
+      "at": "039322",
+      "width": 2,
+      "bank": "03",
+      "target": "039671",
+      "use": "039321",
+      "meaning": "Stage the parity-selected buffers."
+    },
+    {
+      "at": "0395E5",
+      "width": 2,
+      "bank": "03",
+      "target": "039608",
+      "use": "0395E4",
+      "meaning": "Submit the shared command."
+    },
+    {
+      "at": "039604",
+      "width": 2,
+      "bank": "03",
+      "target": "039608",
+      "use": "039603",
+      "meaning": "Submit the shared command."
+    },
+    {
+      "at": "03963B",
+      "width": 3,
+      "target": "7E2683",
+      "use": "03963A",
+      "meaning": "Invoke the copied bridge with A=2 and Y=$22. Tests seed ready status and separate result bytes."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CD10",
+      "use": "039125",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Channel headers for two indirect mode-zero transfers."
+    },
+    {
+      "at": "06CD1E",
+      "use": "03969E",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Even controls reference $E000, $E070, $E100 and $E170 in the indirect bank."
+    },
+    {
+      "at": "06CD2C",
+      "use": "0396C4",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Odd controls reference $E200, $E270, $E300 and $E370 in the indirect bank."
+    }
+  ]
+}

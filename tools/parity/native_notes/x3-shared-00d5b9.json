@@ -1,0 +1,185 @@
+{
+  "id": "x3-shared-00d5b9",
+  "game": "X3",
+  "title": "Pause tilemap capture and the matching reverse transfer request",
+  "summary": "$00:D5B9 (headerless file offset $0055B9). The opening helper captures VRAM before the pause screen is built. It programs channel zero for $1000 bytes from VRAM word $5800 through the read pair $2139/$213A into $7F:A400. The close helper at $00:D5F7 reverses direction over the same span using the write pair at $2118. These are CPU-side transfer requests only. The menu caller has selected D zero, M8/X8 and the normal I/O mirror through DBR=$06.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00d415.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00cc88.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CB7B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Existing opening setup.",
+      "notes": {
+        "00CB83": "Select direct page zero while keeping the menu D on the stack.",
+        "00CB88": "Request forced blank.",
+        "00CB8B": "Set the shadow too, unlike the later close path.",
+        "00CB8D": "Save the tilemap before loading pause data.",
+        "00CB92": "Set low three request bits without clearing other bits.",
+        "00CB95": "Clear brightness shadow, then yield."
+      }
+    },
+    {
+      "at": "00D5B9",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Channel-zero capture.",
+      "notes": {
+        "00D5B9": "Mask interrupt enable to shadow bit zero.",
+        "00D5BD": "Disable all HDMA channels locally.",
+        "00D5C2": "VMAIN=$80.",
+        "00D5C7": "B-bus base $39 selects $2139 and $213A.",
+        "00D5CC": "A-bus bank $7F.",
+        "00D5D1": "Bit seven selects B-to-A, mode one alternates the two read registers.",
+        "00D5D9": "Destination offset $A400.",
+        "00D5DF": "Transfer $1000 bytes.",
+        "00D5E5": "VMADD=$5800, a word address.",
+        "00D5EA": "Read $213A once before the trigger. The next LDA discards the returned byte.",
+        "00D5EF": "Request channel zero only.",
+        "00D5F2": "Write shadow OR $80, without restoring HDMA locally.",
+        "00D5F6": "A low is the enabled control value, B=$58, N set and Z clear. C/V, indexes, D and DBR preserved."
+      }
+    },
+    {
+      "at": "00CC93",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing restore point.",
+      "notes": {
+        "00CC98": "The inverse routine at $D5F7 changes B-bus base to $18 and channel mode to $01. It does not read $213A."
+      }
+    },
+    {
+      "at": "04DA6B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Enable helper.",
+      "notes": {
+        "04DA70": "Set bit seven even if it was clear in the shadow."
+      }
+    },
+    {
+      "at": "04DA74",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Mask helper.",
+      "notes": {
+        "04DA79": "Use only bit zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Read for both interrupt writes. No read of the old hardware register is needed.",
+      "refs": [
+        "04DA6B",
+        "04DA74"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Forced-blank shadow, then zero.",
+      "refs": [
+        "00CB8B",
+        "00CB95",
+        "00CC9B"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$4300",
+      "size": 7,
+      "meaning": "Control, port, A-bus destination low/high/bank and transfer length.",
+      "refs": [
+        "00D5C7",
+        "00D5CC",
+        "00D5D1",
+        "00D5D9",
+        "00D5DF"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2116",
+      "size": 2,
+      "meaning": "Initial VRAM word address for the read.",
+      "refs": [
+        "00D5E5"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$213A",
+      "size": 1,
+      "meaning": "Single pre-transfer high-port read.",
+      "refs": [
+        "00D5EA"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$A400",
+      "size": 4096,
+      "meaning": "Intended capture area reused on close.",
+      "refs": [
+        "00D5CC",
+        "00D5D9",
+        "00D5DF",
+        "00D5EF",
+        "00CC98"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CB8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5B9",
+      "use": "00CB8D",
+      "meaning": "Capture."
+    },
+    {
+      "at": "00D5BA",
+      "width": 3,
+      "target": "04DA74",
+      "use": "00D5B9",
+      "meaning": "Mask."
+    },
+    {
+      "at": "00D5F3",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "00D5F2",
+      "meaning": "Enable."
+    },
+    {
+      "at": "00CC99",
+      "width": 2,
+      "bank": "00",
+      "target": "00D5F7",
+      "use": "00CC98",
+      "meaning": "Matching writeback."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed five shadow values, require an explicit $213A response for the capture and compare every port write against the restore request. Verify matching length, A-bus range and VRAM word origin, opposite directions and distinct port pairs.",
+    "X3PauseMenuRaster.Begin clears its private composition buffer and Draw restores elements from the package. NativePauseMenu retains a video snapshot for managed state. This test checks the native live tilemap transaction independently of that presentation model. VRAM read buffering, exact payload and timing around HDMA still require console measurements."
+  ]
+}

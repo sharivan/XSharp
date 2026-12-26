@@ -1,0 +1,205 @@
+{
+  "id": "x3-shared-03b89f",
+  "game": "X3",
+  "title": "Fixed-color window shadows between the partial save and initial bounds",
+  "summary": "$03:B89F (headerless file offset $01B89F). Fall-through within substep zero of $03:B867. The move has consumed seven bytes from $06:B557 and restored DBR=$06. M8/X16 remain in effect here with D=$0CC8. The earlier stores disable both screen window masks immediately. This span stages the color window, layer selection and three equal fixed-color components before REP at $03:B8BF. The separate NMI copy at $7E:20FF issues the actual color register writes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-048cd4.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0095dc.md",
+    "docs/parity/native-code/x3/x3-service-7e2043.md",
+    "XSharp/Engine/Entities/PlayerGigaCrush.cs",
+    "XSharp/Engine/SnesColorComposition.cs",
+    "XSharpShared/Graphics/Snes/SnesWindowColorFrame.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B867",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch by the specialized slot.",
+      "notes": {
+        "03B86A": "An even byte offset, zero for the setup visit."
+      }
+    },
+    {
+      "at": "03B877",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Complete the first substep through the last shadow write.",
+      "notes": {
+        "03B883": "Move seven descriptor bytes to $08D1 through $08D7. Restore DBR afterward.",
+        "03B887": "Index widths stay at sixteen.",
+        "03B889": "Save eleven fields. The usual TM backup at $7F:CD4B is skipped.",
+        "03B88F": "Advance +3 from zero to two.",
+        "03B893": "TM=$13, then TS zero.",
+        "03B899": "Disable main and sub window layer masks in I/O. The saved software masks are independent.",
+        "03B89F": "Clear BG1 and BG2 window selection.",
+        "03B8A2": "Clear BG3 and BG4 window selection.",
+        "03B8A7": "WOBJSEL=$20 enables the first non-inverted window for the color region.",
+        "03B8AC": "CGWSEL=$10 selects fixed color and permits arithmetic inside the region.",
+        "03B8B1": "CGADSUB=$13 enables addition for BG1, BG2 and eligible OBJ colors, with no halving.",
+        "03B8B6": "Red component 15 without a channel-select bit.",
+        "03B8B9": "Green component 15.",
+        "03B8BC": "Blue component 15. No return here. B:A=$FF0F, X=$B55E, Y=$08D8 and N/Z clear. C and V survive."
+      }
+    },
+    {
+      "at": "03B8BF",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Continue at the existing geometry seed with the caller’s word indexes.",
+      "notes": {
+        "03B8BF": "Force both widths to sixteen even though this path already has X16.",
+        "03B8C1": "Read the linked record pointer from the slot.",
+        "03B8C9": "Low X becomes the left edge. The right edge is one greater.",
+        "03B8D4": "Low Y becomes the bottom edge. The top is one less in word arithmetic."
+      }
+    },
+    {
+      "at": "0880FF",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Ordinary interrupt path after boot, D zero and DBR=$06.",
+      "notes": {
+        "088101": "Program $2130 and $2131 before publishing the window selectors.",
+        "088115": "WOBJSEL consumes $C8.",
+        "08811C": "First write $2F for the setup values.",
+        "088123": "Second write $4F.",
+        "08812A": "Third write $8F. Each selects exactly one component in this case."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Dedicated slot $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep dispatch byte.",
+      "refs": [
+        "03B86A",
+        "03B88D",
+        "03B88F"
+      ]
+    },
+    {
+      "base": "Dedicated slot $0CC8",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Linked record pointer for the initial bounds.",
+      "refs": [
+        "03B8C1",
+        "03B8C3",
+        "03B8CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 7,
+      "meaning": "Channel descriptor at the start of the ordinary HDMA list.",
+      "refs": [
+        "03B87D",
+        "03B883"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 2,
+      "meaning": "TM and TS staged before the two immediate mask writes.",
+      "refs": [
+        "03B893",
+        "03B896",
+        "03B899",
+        "03B89C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "BG window selectors. $C7 between them and the OBJ selector is not overwritten.",
+      "refs": [
+        "03B89F",
+        "03B8A2",
+        "088109",
+        "08810E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 3,
+      "meaning": "Color window, arithmetic region and enabled layers.",
+      "refs": [
+        "03B8A7",
+        "03B8AC",
+        "03B8B1",
+        "0880FF",
+        "088104",
+        "088113"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Raw five-bit component values for this setup.",
+      "refs": [
+        "03B8B6",
+        "03B8B9",
+        "03B8BC",
+        "088118",
+        "08811F",
+        "088126"
+      ]
+    },
+    {
+      "base": "I/O mirror",
+      "offset": "$2132",
+      "size": 1,
+      "meaning": "Red, green and blue selectors added by the ordinary interrupt service.",
+      "refs": [
+        "08811C",
+        "088123",
+        "08812A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B86F",
+      "width": 2,
+      "bank": "03",
+      "target": "03B877",
+      "use": "03B86C",
+      "meaning": "First substep."
+    },
+    {
+      "at": "03B88A",
+      "width": 3,
+      "target": "048C86",
+      "use": "03B889",
+      "meaning": "Skip the TM save."
+    }
+  ],
+  "gaps": [
+    "Regression. Begin at substep zero with distinct nonzero shadows, a sentinel for the skipped mask and the real boot copy. Stop at the REP and check register widths, descriptor, partial save and two immediate stores. Then run the relocated publisher through $7E:212A and verify the register order, including the three distinct channel selects.",
+    "SnesWindowColorFrame.TestWindow and Region support this selection and Apply excludes low OBJ colors. RenderGigaColorWorld reads Player.GigaWindow, whose declared controller is X2GigaWindowControl. That connection alone does not demonstrate a managed X3 publisher for this slot.",
+    "This verifies the shadow values and two CPU-side write sequences. Actual scanline edges, eligibility of individual sprites and interrupt timing require a rendered trace."
+  ],
+  "dataReads": [
+    {
+      "at": "06B557",
+      "use": "03B883",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Exact descriptor span from the move setup."
+    }
+  ]
+}

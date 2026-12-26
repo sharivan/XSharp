@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 394 additional test methods exercise the 259 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 471 additional test methods exercise the 328 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -362,5 +362,84 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`82:8000`](../native-code/x1/x1-service-828011.md) | `82:8000` | `010000` | 8/8 | 3 | — | Palette program loader, destination displacement and status restoration |
 | X2 | [`01:8000`](../native-code/x2/x2-service-018011.md) | `01:8000` | `008000` | 8/8 | 4 | — | Palette descriptor copying and caller status |
 | X3 | [`01:804A`](../native-code/x3/x3-service-00b1dc.md) | `01:804A` | `00804A` | 8/16 | 4 | — | Deferred object loads and scatter transfers at boss transitions |
+
+## X2 HUD, patrol and encounter transitions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:D4BB`](../native-code/x2/x2-shared-00d4bb.md) | `00:D4BB` | `0054BB` | 8/16 | 1 | — | Player health records, capacity clamp and shared reservation |
+| X2 | [`00:D5E3`](../native-code/x2/x2-shared-00d5e3.md) | `00:D5E3` | `0055E3` | 8/16 | 2 | — | Packed weapon meter, icon sharing and zero-selection behavior |
+| X2 | [`01:8115`](../native-code/x2/x2-shared-018115.md) | `01:8115` | `008115` | 8/8 | 2 | — | Presentation palette clear and the later replacement transfer |
+| X2 | [`01:C2F6`](../native-code/x2/x2-shared-01c2f6.md) | `01:C2F6` | `00C2F6` | 8/8 | 3 | — | Hanged Reploid gravity uses the raw field parameter |
+| X2 | [`01:DC7E`](../native-code/x2/x2-shared-01dc7e.md) | `01:DC7E` | `00DC7E` | 8/8 | 3 | — | Sub-tank descriptor selected after every outer phase |
+| X2 | [`02:A305`](../native-code/x2/x2-shared-02a305.md) | `02:A305` | `012305` | 8/8 | 3 | — | Vehicle grade changes adjust the pose base before release |
+| X2 | [`02:A5E3`](../native-code/x2/x2-shared-02a5e3.md) | `02:A5E3` | `0125E3` | 8/8 | 3 | — | Vehicle reverse input, turn admission and same-call overrides |
+| X2 | [`02:AA17`](../native-code/x2/x2-shared-02aa17.md) | `02:AA17` | `012A17` | 8/8 | 1 | — | Road Rider grade changes reload a fixed body selector |
+| X2 | [`02:AA45`](../native-code/x2/x2-shared-02aa45.md) | `02:AA45` | `012A45` | 8/8 | 2 | — | Road Rider correction when the player is on the opposite side |
+| X2 | [`02:C11B`](../native-code/x2/x2-shared-02c11b.md) | `02:C11B` | `01411B` | 8/8 | 2 | — | Refleczer destruction selects type-one ID $37 before the shared allocator |
+| X2 | [`03:8AB1`](../native-code/x2/x2-shared-038ab1.md) | `03:8AB1` | `018AB1` | 8/8 | 2 | — | Rabbit Ride Armor source retention rectangle |
+| X2 | [`03:8B11`](../native-code/x2/x2-shared-038b11.md) | `03:8B11` | `018B11` | 8/8 | 3 | — | Mounted destruction begins with nine effects and a two-effect continuation |
+| X2 | [`03:8B7C`](../native-code/x2/x2-shared-038b7c.md) | `03:8B7C` | `018B7C` | 8/8 | 3 | — | Alternating eight-effect tail and preserved slot links |
+| X2 | [`03:963F`](../native-code/x2/x2-shared-03963f.md) | `03:963F` | `01963F` | 8/8 | 1 | — | Searchlight shutdown, mask restoration and inactive refresh |
+| X2 | [`03:9671`](../native-code/x2/x2-shared-039671.md) | `03:9671` | `019671` | 8/8 | 3 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:B4AC`](../native-code/x2/x2-shared-03b4ac.md) | `03:B4AC` | `01B4AC` | 8/8 | 3 | — | Morph Moth cocoon angle step and sign-crossing clock |
+| X2 | [`00:D525`](../native-code/x2/x2-shared-00d4bb.md) | `00:D525` | `005525` | 8/16 | 2 | — | Player health records, capacity clamp and shared reservation |
+| X2 | [`00:D56C`](../native-code/x2/x2-shared-00d4bb.md) | `00:D56C` | `00556C` | 8/16 | 2 | — | Player health records, capacity clamp and shared reservation |
+| X2 | [`00:D590`](../native-code/x2/x2-shared-00d4bb.md) | `00:D590` | `005590` | 8/16 | 2 | — | Player health records, capacity clamp and shared reservation |
+| X2 | [`00:D5E8`](../native-code/x2/x2-shared-00d5e3.md) | `00:D5E8` | `0055E8` | 8/16 | 1 | — | Packed weapon meter, icon sharing and zero-selection behavior |
+| X2 | [`00:D5EE`](../native-code/x2/x2-shared-00d5e3.md) | `00:D5EE` | `0055EE` | 8/16 | 1 | — | Packed weapon meter, icon sharing and zero-selection behavior |
+| X2 | [`00:D62D`](../native-code/x2/x2-shared-00d5e3.md) | `00:D62D` | `00562D` | 8/16 | 3 | — | Packed weapon meter, icon sharing and zero-selection behavior |
+| X2 | [`00:D6AE`](../native-code/x2/x2-shared-00d5e3.md) | `00:D6AE` | `0056AE` | 8/16 | 3 | — | Packed weapon meter, icon sharing and zero-selection behavior |
+| X2 | [`03:8B02`](../native-code/x2/x2-shared-038b11.md) | `03:8B02` | `018B02` | 8/8 | 2 | — | Mounted destruction begins with nine effects and a two-effect continuation |
+| X2 | [`03:9498`](../native-code/x2/x2-shared-039671.md) | `03:9498` | `019498` | 8/8 | 2 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:95C5`](../native-code/x2/x2-shared-039671.md) | `03:95C5` | `0195C5` | 8/8 | 1 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:95E9`](../native-code/x2/x2-shared-039671.md) | `03:95E9` | `0195E9` | 8/8 | 1 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:9608`](../native-code/x2/x2-shared-039671.md) | `03:9608` | `019608` | 16/8 | 1 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:96CC`](../native-code/x2/x2-shared-039671.md) | `03:96CC` | `0196CC` | 8/8 | 1 | — | Searchlight C4 edge requests and alternating HDMA buffers |
+| X2 | [`03:B4D7`](../native-code/x2/x2-shared-03b4ac.md) | `03:B4D7` | `01B4D7` | 8/8 | 2 | — | Morph Moth cocoon angle step and sign-crossing clock |
+
+## X3 options, palette pairs and copied interrupt code
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:8A40`](../native-code/x3/x3-shared-008a40.md) | `00:8A40` | `000A40` | 8/8 | 2 | — | Two staggered opening records, four movements and one shared palette backup |
+| X3 | [`04:D9A7`](../native-code/x3/x3-shared-008a40.md) | `04:D9A7` | `0259A7` | 8/8 | 2 | — | Two staggered opening records, four movements and one shared palette backup |
+| X3 | [`04:D9CE`](../native-code/x3/x3-shared-008a40.md) | `04:D9CE` | `0259CE` | 8/8 | 2 | — | Two staggered opening records, four movements and one shared palette backup |
+| X3 | [`04:D9F8`](../native-code/x3/x3-shared-008a40.md) | `04:D9F8` | `0259F8` | 16/16 | 2 | — | Two staggered opening records, four movements and one shared palette backup |
+| X3 | [`04:DA41`](../native-code/x3/x3-shared-008a40.md) | `04:DA41` | `025A41` | 16/16 | 2 | — | Two staggered opening records, four movements and one shared palette backup |
+| X3 | [`00:8BB4`](../native-code/x3/x3-shared-008bb4.md) | `00:8BB4` | `000BB4` | 8/8 | 2 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`00:8BB8`](../native-code/x3/x3-shared-008bb4.md) | `00:8BB8` | `000BB8` | 8/8 | 3 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`07:8026`](../native-code/x3/x3-shared-008bb4.md) | `07:8026` | `038026` | 8/8 | 1 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`07:805A`](../native-code/x3/x3-shared-008bb4.md) | `07:805A` | `03805A` | 8/8 | 1 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`07:8089`](../native-code/x3/x3-shared-008bb4.md) | `07:8089` | `038089` | 16/8 | 1 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`07:809A`](../native-code/x3/x3-shared-008bb4.md) | `07:809A` | `03809A` | 8/8 | 1 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`07:80BF`](../native-code/x3/x3-shared-008bb4.md) | `07:80BF` | `0380BF` | 8/8 | 1 | — | Six opening scroll words and the two request bytes consumed by the alternate IRQ |
+| X3 | [`00:D451`](../native-code/x3/x3-shared-00d451.md) | `00:D451` | `005451` | 8/8 | 2 | — | Pause life digit and the inherited carry from equipment icons |
+| X3 | [`00:D5B9`](../native-code/x3/x3-shared-00d5b9.md) | `00:D5B9` | `0055B9` | 8/8 | 1 | — | Pause tilemap capture and the matching reverse transfer request |
+| X3 | [`00:D6D6`](../native-code/x3/x3-shared-00d6d6.md) | `00:D6D6` | `0056D6` | 8/8 | 3 | — | Pause weapon changes release linked targets before pool cleanup |
+| X3 | [`00:D712`](../native-code/x3/x3-shared-00d6d6.md) | `00:D712` | `005712` | 8/8 | 3 | — | Pause weapon changes release linked targets before pool cleanup |
+| X3 | [`00:DD27`](../native-code/x3/x3-shared-00dd27.md) | `00:DD27` | `005D27` | 8/8 | 1 | — | One pending background anchor between primary and secondary scroll |
+| X3 | [`00:E480`](../native-code/x3/x3-shared-00dd27.md) | `00:E480` | `006480` | 8/8 | 2 | — | One pending background anchor between primary and secondary scroll |
+| X3 | [`00:E66F`](../native-code/x3/x3-shared-00e66f.md) | `00:E66F` | `00666F` | 8/8 | 7 | — | Dialogue task, banked reader, thirteen control handlers and transfer timing |
+| X3 | [`00:E624`](../native-code/x3/x3-shared-00e66f.md) | `00:E624` | `006624` | 8/8 | 2 | — | Dialogue task, banked reader, thirteen control handlers and transfer timing |
+| X3 | [`00:E921`](../native-code/x3/x3-shared-00e66f.md) | `00:E921` | `006921` | 8/8 | 8 | — | Dialogue task, banked reader, thirteen control handlers and transfer timing |
+| X3 | [`00:E965`](../native-code/x3/x3-shared-00e66f.md) | `00:E965` | `006965` | 8/8 | 2 | — | Dialogue task, banked reader, thirteen control handlers and transfer timing |
+| X3 | [`00:E972`](../native-code/x3/x3-shared-00e66f.md) | `00:E972` | `006972` | 8/8 | 5 | — | Dialogue task, banked reader, thirteen control handlers and transfer timing |
+| X3 | [`00:EA2F`](../native-code/x3/x3-shared-00ea2f.md) | `00:EA2F` | `006A2F` | 8/8 | 4 | — | Options navigation, held-repeat timing, mode selection and six binding labels |
+| X3 | [`00:EBE0`](../native-code/x3/x3-shared-00ea2f.md) | `00:EBE0` | `006BE0` | 8/8 | 2 | — | Options navigation, held-repeat timing, mode selection and six binding labels |
+| X3 | [`00:EC41`](../native-code/x3/x3-shared-00ea2f.md) | `00:EC41` | `006C41` | 8/8 | 3 | — | Options navigation, held-repeat timing, mode selection and six binding labels |
+| X3 | [`00:ECAA`](../native-code/x3/x3-shared-00ea2f.md) | `00:ECAA` | `006CAA` | 8/8 | 4 | — | Options navigation, held-repeat timing, mode selection and six binding labels |
+| X3 | [`00:ECFC`](../native-code/x3/x3-shared-00ea2f.md) | `00:ECFC` | `006CFC` | 8/8 | 2 | — | Options navigation, held-repeat timing, mode selection and six binding labels |
+| X3 | [`00:EFC9`](../native-code/x3/x3-shared-00efc9.md) | `00:EFC9` | `006FC9` | 8/8 | 1 | — | Stage-end display inputs, work clear and two sixteen-byte presentation lists |
+| X3 | [`00:F322`](../native-code/x3/x3-shared-00f322.md) | `00:F322` | `007322` | 8/8 | 4 | — | Sixteen display cells, the shared override and the separate prompt |
+| X3 | [`00:F33E`](../native-code/x3/x3-shared-00f322.md) | `00:F33E` | `00733E` | 8/8 | 4 | — | Sixteen display cells, the shared override and the separate prompt |
+| X3 | [`00:F3FF`](../native-code/x3/x3-shared-00f322.md) | `00:F3FF` | `0073FF` | 8/8 | 1 | — | Sixteen display cells, the shared override and the separate prompt |
+| X3 | [`00:F3E4`](../native-code/x3/x3-shared-00f3e4.md) | `00:F3E4` | `0073E4` | 8/8 | 3 | — | Dedicated pair of palette effects after the display grid |
+| X3 | [`00:F3AE`](../native-code/x3/x3-shared-00f3e4.md) | `00:F3AE` | `0073AE` | 8/8 | 3 | — | Dedicated pair of palette effects after the display grid |
+| X3 | [`03:B89F`](../native-code/x3/x3-shared-03b89f.md) | `03:B89F` | `01B89F` | 8/16 | 1 | — | Fixed-color window shadows between the partial save and initial bounds |
+| X3 | [`7E:24E4`](../native-code/x3/x3-shared-0884e4.md) | `08:84E4` | `0404E4` | 8/8 | 1 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
+| X3 | [`7E:253A`](../native-code/x3/x3-shared-0884e4.md) | `08:853A` | `04053A` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
+| X3 | [`7E:2564`](../native-code/x3/x3-shared-0884e4.md) | `08:8564` | `040564` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
+| X3 | [`7E:25A1`](../native-code/x3/x3-shared-0884e4.md) | `08:85A1` | `0405A1` | 8/8 | 2 | — | Odd opening IRQ, two channel-zero requests and scroll publication |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

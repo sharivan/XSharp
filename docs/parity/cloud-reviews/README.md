@@ -14,6 +14,8 @@ to their [worker input and output sizes](../native-resource-streams/README.md).
 For a frame address, see [sprite assembly selectors](../native-sprite-assemblies/README.md).
 For collision data, start with the [level package comparison](../native-layouts/README.md)
 and [material probes](../native-materials/README.md).
+For CPU port writes and the extent of opaque payloads, see the
+[transfer directory and handshake tests](../native-port-transfers/README.md).
 
 Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.
 

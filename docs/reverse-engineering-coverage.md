@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,176,509 | 74.800% | +981,568 | 1,182,783 | 75.199% | +981,568 |
-| X2 | 1,572,864 | 1,095,245 | 69.634% | +866,739 | 1,110,583 | 70.609% | +865,754 |
-| X3 | 2,097,152 | 1,392,990 | 66.423% | +1,160,784 | 1,396,037 | 66.568% | +1,160,637 |
-| Total | 5,242,880 | 3,664,744 | 69.899% | +3,009,091 | 3,689,403 | 70.370% | +3,007,959 |
+| X1 | 1,572,864 | 1,274,938 | 81.058% | +1,079,997 | 1,281,212 | 81.457% | +1,079,997 |
+| X2 | 1,572,864 | 1,212,578 | 77.094% | +984,072 | 1,227,803 | 78.062% | +982,974 |
+| X3 | 2,097,152 | 1,499,374 | 71.496% | +1,267,168 | 1,502,421 | 71.641% | +1,267,021 |
+| Total | 5,242,880 | 3,986,890 | 76.044% | +3,331,237 | 4,011,436 | 76.512% | +3,329,992 |
 
 ### Staging streams within the documented bytes
 
@@ -27,6 +27,17 @@ The [worker audit](parity/native-resource-streams/README.md) separates selectors
 | X3 | 1,105 | 296,676 | 261,516 |
 | Total | 2,775 | 627,861 | 931,634 |
 
+### CPU transfer boundaries within the documented bytes
+
+The [port transfer audit](parity/native-port-transfers/README.md) verifies the source intervals of distinct streams and how their counts and destination fields are consumed. Opaque bytes have a checked location and length. No credit for their content or receiving processor behavior follows from these bounds. The totals above include each interval once.
+
+| Game | Directory bytes | Header bytes | Opaque payload bytes |
+| --- | ---: | ---: | ---: |
+| X1 | 219 | 556 | 100,411 |
+| X2 | 300 | 832 | 117,789 |
+| X3 | 300 | 792 | 105,079 |
+| Total | 819 | 2,180 | 323,279 |
+
 ### Semantic review
 
 Reviews connect decoded control flow to the fields and pointers it consumes. A field can have several descriptions. The two counts for direct targets use the runtime destination of a JSR, JSL, JMP or JML found in reviewed code. A listing at an entry can still have open questions. Additional reviews may expose new targets. There is no established denominator for semantic coverage across a whole game.
@@ -34,9 +45,9 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 359 | 73,827 | 166,712 | 9,088 | 9,331 | 1,706 | 34 |
-| X2 | 375 | 84,299 | 191,457 | 10,661 | 9,472 | 1,580 | 83 |
-| X3 | 367 | 86,844 | 195,196 | 11,236 | 9,277 | 1,939 | 103 |
-| Total | 1,101 | 244,970 | 553,365 | 30,985 | 28,080 | 5,225 | 220 |
+| X2 | 391 | 85,085 | 193,192 | 10,743 | 9,577 | 1,602 | 68 |
+| X3 | 380 | 88,398 | 198,673 | 11,382 | 9,427 | 1,979 | 90 |
+| Total | 1,130 | 247,310 | 558,577 | 31,213 | 28,335 | 5,287 | 192 |
 
 ### Isolated behavior and whole-scene parity
 

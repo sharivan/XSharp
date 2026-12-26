@@ -1,0 +1,204 @@
+{
+  "id": "x2-shared-02c11b",
+  "title": "Refleczer destruction selects type-one ID $37 before the shared allocator",
+  "game": "X2",
+  "summary": "Entry `$02:C11B` at file offset `$01411B` in the unheadered image. The previously unlisted long entry at $02:C11B feeds the common $02:C12D tail with ID $37. The adjacent $02:C125 variant uses $2B. D points to the dying actor, DBR=$06 and A and indexes are bytes. The $2F:F6C1 loop makes six attempts in descending selector order. Success consumes a random draw for the attribute and sets parameter bit seven. Later initialization consumes two independent velocity draws for each surviving child. Exhaustion changes neither the child pool nor the random state and does not break the caller loop.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-refleczer.md",
+    "docs/parity/native-code/x2/x2-actor-barrier-attacker.md",
+    "docs/parity/native-code/x2/x2-actor-weather-seed.md",
+    "docs/parity/native-code/x2/x2-actor-4f.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Refleczer.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "Refleczer.ThinkOriginalControl covers the live firing sequence. The subtype guard in X2DebrisMotion.Initialize excludes all four resulting high-bit parameters $C0, $BF, $84 and $83. Confirm whether another destruction path represents this batch before mapping it to that class.",
+    "Run the six requests with zero through six free slots, prefill the remaining headers with $0100 and seed nonzero subpixels and state. Check that success copies only integer coordinates, clears the link and leaves those other bytes unchanged. A child initialized at $01:F068 selects base $ED34 and two more draws. No assumption is made about its eventual draw order relative to other effects.",
+    "The tests isolate the six requests between the earlier transient effect and the later drop. Their own allocations, timing and effect on the RNG stream are outside the six-attempt count."
+  ],
+  "blocks": [
+    {
+      "at": "2FF6C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Existing Refleczer exhaustion loop.",
+      "notes": {
+        "2FF6C1": "Start with index five.",
+        "2FF6C3": "Preserve the byte index across an allocator that widens X.",
+        "2FF6C4": "Read parameter 5 down to 0 in bank six.",
+        "2FF6C7": "Select the ID $37 adapter.",
+        "2FF6CB": "Recover the caller index after the adapter restores byte widths.",
+        "2FF6CD": "All six attempts run even after failure."
+      }
+    },
+    {
+      "at": "02C11B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate effect family.",
+      "notes": {
+        "02C11B": "Store the requested parameter in absolute scratch.",
+        "02C120": "Set ID $37 before any pool search.",
+        "02C123": "Skip the adjacent ID $2B setup."
+      }
+    },
+    {
+      "at": "02C12D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common pool search.",
+      "notes": {
+        "02C12D": "Scan forty headers at 32-byte spacing. Both exits leave X wide and the failure result nonzero."
+      }
+    },
+    {
+      "at": "02C131",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate and copy only the required fields.",
+      "notes": {
+        "02C131": "On failure skip every child write and random call.",
+        "02C133": "Increment a free header low byte from zero to one.",
+        "02C139": "Install the selected family ID.",
+        "02C13F": "Force high-bit launch behavior while preserving the low seven parameter bits.",
+        "02C144": "Take exactly one attribute draw for this successful request.",
+        "02C14A": "Toggle only bit six of the parent attribute.",
+        "02C151": "Clear the child link as a word.",
+        "02C156": "Copy integer X while preserving the child fraction.",
+        "02C15B": "Copy integer Y. No +$02 reset occurs here."
+      }
+    },
+    {
+      "at": "02C15E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common long return.",
+      "notes": {
+        "02C15E": "Both success and failure force byte widths. Failure enters with A already narrow.",
+        "02C160": "The parent uses its saved X and ignores return flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Parameter followed by ID $37, overwritten on every request.",
+      "refs": [
+        "02C11B",
+        "02C120",
+        "02C136",
+        "02C13C"
+      ]
+    },
+    {
+      "base": "Parent at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute copied with random bit-six inversion.",
+      "refs": [
+        "02C148",
+        "02C14A"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Live byte after the allocator found a zero word.",
+      "refs": [
+        "02C12D",
+        "02C133"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied directly.",
+      "refs": [
+        "02C154",
+        "02C156"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied directly.",
+      "refs": [
+        "02C159",
+        "02C15B"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $37 and parameter with forced bit seven.",
+      "refs": [
+        "02C139",
+        "02C13F",
+        "02C141"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link cleared on allocation.",
+      "refs": [
+        "02C151"
+      ]
+    },
+    {
+      "base": "Type-one child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Randomized attribute.",
+      "refs": [
+        "02C14C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FF6C8",
+      "width": 3,
+      "target": "02C11B",
+      "use": "2FF6C7",
+      "meaning": "Select the ID $37 adapter."
+    },
+    {
+      "at": "02C12E",
+      "width": 3,
+      "target": "00DA97",
+      "use": "02C12D",
+      "meaning": "Scan forty headers at 32-byte spacing. Both exits leave X wide and the failure result nonzero."
+    },
+    {
+      "at": "02C145",
+      "width": 3,
+      "target": "08CB42",
+      "use": "02C144",
+      "meaning": "Take exactly one attribute draw for this successful request."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D58B",
+      "use": "2FF6C4",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Six effect requests read in reverse index order, including two repeated pairs."
+    }
+  ]
+}

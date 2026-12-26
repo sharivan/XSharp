@@ -1,0 +1,170 @@
+{
+  "id": "x2-shared-038b7c",
+  "title": "Alternating eight-effect tail and preserved slot links",
+  "game": "X2",
+  "summary": "Entry `$03:8B7C` at file offset `$018B7C` in the unheadered image. The final effect group enters by JSR from $03:9CB3 or by JMP from the singleton path at $03:89E8. D names the source, DBR=$06, binary arithmetic and byte A are expected. The loop widens indexes, starts Y at seven and requests eight more type-one ID $2B records. Odd Y selects $40 and even Y selects $3F. It uses two different velocity tables and the live attribute at +$11. No link clear precedes the coordinate copy.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "tools/parity/test_x2_banks01_03.py"
+  ],
+  "gaps": [
+    "RideroidG.OnBreak represents a countdown. A single combined batch would change failure behavior, family selection and the order in which the two kinds of attributes reach children. The alternate source issues seventeen requests at full capacity, compared with nineteen for the mounted actor.",
+    "Check all sixteen pairs of velocity indices using intercepted draws. Repeat with the real random routine and a prefilled +$0C word. The final eight children keep $ABBA where the first eleven cleared it. No downstream dependence on the retained link has been established.",
+    "An allocation failure exits early without a velocity draw. This probe does not assume other slots remain stable between later game updates."
+  ],
+  "blocks": [
+    {
+      "at": "0389E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate sequence in the vehicle controller.",
+      "notes": {
+        "0389E3": "Set the local delay to thirty.",
+        "0389E5": "Run the first group of nine.",
+        "0389E8": "Tail-call this group directly, skipping the pair of ID $37 effects."
+      }
+    },
+    {
+      "at": "038B7C",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Alternating ID $2B parameter loop.",
+      "notes": {
+        "038B7C": "Widen X and Y.",
+        "038B7E": "Count seven down to zero, inclusive.",
+        "038B81": "Try a fresh allocation even after the previous caller failed.",
+        "038B85": "Any failure ends this group.",
+        "038B8C": "Every record uses ID $2B.",
+        "038B90": "Odd or even remaining count controls the parameter.",
+        "038B95": "Store $40 first, then $3F.",
+        "038B9A": "Copy parent +$11 exactly.",
+        "038BA2": "Vertical acceleration 48 and horizontal zero.",
+        "038BA7": "Copy integer position without clearing the link.",
+        "038BAB": "Preserve the word loop counter.",
+        "038BAC": "Draw an even offset for the horizontal word.",
+        "038BB7": "Store the first speed.",
+        "038BBA": "Draw a second even offset for vertical speed.",
+        "038BC5": "Store upward speed before restoring Y.",
+        "038BCC": "Stop on word underflow.",
+        "038BCE": "Both exits restore byte widths. The successful loop leaves Y=$FF and N set."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attribute copied directly.",
+      "refs": [
+        "038B98"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and alternating parameters $40 or $3F.",
+      "refs": [
+        "038B8C",
+        "038B95"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copy of source +$11.",
+      "refs": [
+        "038B9A"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward velocity words.",
+      "refs": [
+        "038BB7",
+        "038BC5"
+      ]
+    },
+    {
+      "base": "Child at X",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration 48 and horizontal acceleration zero.",
+      "refs": [
+        "038B9D",
+        "038BA2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0389E6",
+      "width": 2,
+      "bank": "03",
+      "target": "038B11",
+      "use": "0389E5",
+      "meaning": "Run the first group of nine."
+    },
+    {
+      "at": "0389E9",
+      "width": 2,
+      "bank": "03",
+      "target": "038B7C",
+      "use": "0389E8",
+      "meaning": "Tail-call this group directly, skipping the pair of ID $37 effects."
+    },
+    {
+      "at": "038B82",
+      "width": 3,
+      "target": "00DA97",
+      "use": "038B81",
+      "meaning": "Try a fresh allocation even after the previous caller failed."
+    },
+    {
+      "at": "038BA8",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "038BA7",
+      "meaning": "Copy integer position without clearing the link."
+    },
+    {
+      "at": "038BAD",
+      "width": 3,
+      "target": "08CB42",
+      "use": "038BAC",
+      "meaning": "Draw an even offset for the horizontal word."
+    },
+    {
+      "at": "038BBB",
+      "width": 3,
+      "target": "08CB42",
+      "use": "038BBA",
+      "meaning": "Draw a second even offset for vertical speed."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B2D8",
+      "use": "038BB4",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Signed horizontal velocity choices of the final group."
+    },
+    {
+      "at": "06B2E0",
+      "use": "038BC2",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Upward velocity choices of the final group."
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import annotated_routines as asm
 import audit_research_symbols as audit
 import native_execution
 import native_frontier
+import native_port_transfers as ports
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -316,6 +317,17 @@ def coverage(games):
     for game, r in rows.items():
         lines.append(f"| {game} | {r['resourceDirectoryBytes']:,} | {r['resourceControlBytes']:,} | "
                      f"{r['resourceOpaqueBytes']:,} |")
+    lines += ["", "### CPU transfer boundaries within the documented bytes", "",
+              "The [port transfer audit](parity/native-port-transfers/README.md) verifies the "
+              "source intervals of distinct streams and how their counts and destination fields "
+              "are consumed. Opaque bytes have a checked location and length. No credit for "
+              "their content or receiving processor behavior follows from these bounds. "
+              "The totals above include each interval once.", "",
+              "| Game | Directory bytes | Header bytes | Opaque payload bytes |",
+              "| --- | ---: | ---: | ---: |"]
+    for game, r in rows.items():
+        lines.append(f"| {game} | {r['portDirectoryBytes']:,} | {r['portHeaderBytes']:,} | "
+                     f"{r['portOpaqueBytes']:,} |")
     lines += ["", "### Semantic review", "",
               "Reviews connect decoded control flow to the fields and pointers it consumes. A field "
               "can have several descriptions. The two counts for direct targets use the runtime "
@@ -430,6 +442,11 @@ def build(images, *, check_history=False):
     offsets = {}
     audited = audit.audit(None, images, include_local=True, offset_sets=offsets)
     games = summarize(audited, reviews, calls, cases, verified_movies.collection(asm.ROOT))
+    envelopes = {game: ports.catalogue(game, image) for game, image in images.items()}
+    asm.verify(ports.documents(envelopes), ports.DEST)
+    for game, data in envelopes.items():
+        games[game].update(portDirectoryBytes=data["directoryBytes"], portHeaderBytes=data["headerBytes"],
+                           portOpaqueBytes=data["opaqueBytes"])
     resources = {game: streams.catalogue(game, image) for game, image in images.items()}
     asm.verify(streams.documents(resources), streams.DEST)
     for game, data in resources.items():
