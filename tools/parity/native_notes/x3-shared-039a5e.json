@@ -1,0 +1,354 @@
+{
+  "id": "x3-shared-039a5e",
+  "game": "X3",
+  "title": "Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump",
+  "summary": "$03:9A5E (headerless file offset $019A5E). Action $0A tests the dismount chord and then the current pose sign before considering a Shot or direction. No branch starts a normal jump here. The earlier Dash check is separate from this action. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-03a3b2.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-03a554.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039A5E",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Entry and dismount priority.",
+      "notes": {
+        "039A60": "Step nonzero skips the initial setup.",
+        "039A64": "Clear the motion flag and reset the unsigned horizontal magnitude to 304.",
+        "039A74": "Arm shake with A=10, X=2, Y=1.",
+        "039A7A": "Test water bit zero independently of the persistent flood bit.",
+        "039A7E": "Dry only. Attempt up to four effects.",
+        "039A83": "Request command $32 even when wet.",
+        "039A89": "Select pilot and vehicle pose four.",
+        "039A92": "Force support for this first visit only.",
+        "039A94": "A nonzero step enters here. Held Up with a new Jump overrides even a terminal marker.",
+        "039A9B": "Queue $16."
+      }
+    },
+    {
+      "at": "039A9E",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Terminal marker.",
+      "notes": {
+        "039AA0": "The sign is sampled before the script advances.",
+        "039AA4": "Queue idle. No further button test on this visit."
+      }
+    },
+    {
+      "at": "039AA7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Inhibition, flood and lost support.",
+      "notes": {
+        "039AAB": "Inhibition advances the script in place.",
+        "039AB1": "Persistent flood does the same.",
+        "039AB9": "Proceed on support in either contact byte.",
+        "039ABD": "Otherwise queue falling."
+      }
+    },
+    {
+      "at": "039AC0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Only a Shot edge at this priority.",
+      "notes": {
+        "039AC2": "Jump mask $80 alone has no effect here.",
+        "039AC6": "Models zero and one queue melee. Ranged models use the shared count gate."
+      }
+    },
+    {
+      "at": "039AC9",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Steer without leaving landing.",
+      "notes": {
+        "039ACC": "Z set, including a new Right turn, skips motion.",
+        "039ACE": "Accepted facing sets signed 304 for models zero to two or 64 for Frog.",
+        "039AD1": "Apply X only. The action remains $0A.",
+        "039AD5": "Advance once, including on visits with no accepted input."
+      }
+    },
+    {
+      "at": "03A6D9",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Landing effect producer at $03:A6D9 (file $01A6D9).",
+      "notes": {
+        "03A6DB": "Count down in word Y through 3, 2, 1, 0.",
+        "03A6DE": "Scan forty entries from $1818, stride 32. Return with byte A and word indexes.",
+        "03A6E2": "Z clear stops the loop on the first miss. No random value consumed for that miss.",
+        "03A6E9": "ID nine and subtype zero. No fraction reset.",
+        "03A6F3": "Integer Y plus 28.",
+        "03A6F9": "Advance $09D6 once per admitted record.",
+        "03A701": "Magnitude eight to fifteen inclusive.",
+        "03A707": "Only Y=1 keeps a positive X offset, giving the third allocation on the right.",
+        "03A70E": "Add the signed offset to integer X, regardless of facing.",
+        "03A718": "Normalize indexes even on an early miss."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039A5E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Mask two suppresses attack and movement after the terminal test.",
+      "refs": [
+        "039AA7"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker, negative on completion.",
+      "refs": [
+        "039A9E"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "A support bit is forced in the first byte on entry and later tested in the union.",
+      "refs": [
+        "039A92",
+        "039AB3",
+        "039AB5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Saved magnitude reset to $0130 on entry.",
+      "refs": [
+        "039A68",
+        "039A6C"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Mapped edge high byte, Shot mask $40.",
+      "refs": [
+        "039AC0"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Current water status mask one controls effects. Persistent mask four controls motion.",
+      "refs": [
+        "039A78",
+        "039AAD"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X plus or minus a small random offset.",
+      "refs": [
+        "03A70E",
+        "03A710"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y plus 28 in whole pixels.",
+      "refs": [
+        "03A6F1",
+        "03A6F6"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID nine, subtype zero.",
+      "refs": [
+        "03A6E9",
+        "03A6EC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039520",
+      "width": 2,
+      "bank": "03",
+      "target": "039A5E",
+      "use": "0394EA",
+      "meaning": "Occupied landing."
+    },
+    {
+      "at": "039A75",
+      "width": 3,
+      "target": "04D5A2",
+      "use": "039A74",
+      "meaning": "Arm the stepped camera shake."
+    },
+    {
+      "at": "039A7F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A6D9",
+      "use": "039A7E",
+      "meaning": "Dry landing effect burst."
+    },
+    {
+      "at": "039A84",
+      "width": 3,
+      "target": "01802B",
+      "use": "039A83",
+      "meaning": "CPU command request."
+    },
+    {
+      "at": "039A8A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039A89",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039A8D",
+      "width": 3,
+      "target": "04B967",
+      "use": "039A8C",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039A95",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039A94",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039A9C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039A9B",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039AA5",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039AA4",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039ABE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039ABD",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039AC7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A29B",
+      "use": "039AC6",
+      "meaning": "Ground attack selection."
+    },
+    {
+      "at": "039ACA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A389",
+      "use": "039AC9",
+      "meaning": "Return Z from the asymmetric facing update."
+    },
+    {
+      "at": "039ACF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A338",
+      "use": "039ACE",
+      "meaning": "Write model-specific walking speed."
+    },
+    {
+      "at": "039AD2",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "039AD1",
+      "meaning": "Horizontal integration only."
+    },
+    {
+      "at": "039AD6",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039AD5",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "03A6DF",
+      "width": 3,
+      "target": "02D859",
+      "use": "03A6DE",
+      "meaning": "Find an empty 32-byte effect record."
+    },
+    {
+      "at": "03A6FA",
+      "width": 3,
+      "target": "04BE35",
+      "use": "03A6F9",
+      "meaning": "Advance the random state."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_controls.py isolates effects with a supplied dry position (144,128) and random seed $8A95. The empty pool admits four ID nine records at X 132,135,152,130 and Y 156. Two free slots stop at the third search. A full pool never advances the seed. Wet skips all four searches. Each case still arms the same shake and accepts a simultaneous Shot and Jump as melee.",
+    "Input sequence. kangaroo_landing_inputs runs the stage 7 layout, the 22 entrance dispatches and one Jump pulse at the first idle visit. Visit 53 finds support, 54 selects landing, 55 to 68 execute the script, 69 sees its terminal marker and queues idle. Independent second Jump pulses at 54 through 69 have no immediate effect on action or step. A pulse at 70 queues Jump. At 55, Up plus Jump queues dismount, Shot with or without Jump queues melee, Left or Right moves by 304 subpixels in that direction and keeps landing. A Dash edge enters the dash routine before $03:9A5E can run and moves 1024 subpixels.",
+    "XSharp. ChimeraRideArmor.UpdateVehicle tests Jump before Shot while grounded. Its in-place landing movement branch is limited to Frog. The OnThink and DoPhysics comparison in docs/parity/native-kangaroo-inputs/README.md observes Jump on visits 55 through 69 and Walking for either direction on 55. Keep these separate from the artificial isolated effect cases, which supply support and engine-external flags."
+  ]
+}

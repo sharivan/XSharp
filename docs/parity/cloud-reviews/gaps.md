@@ -6,9 +6,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | Game | Unknown bytes | Uniform runs | Bytes in runs | Runs with targets | Other intervals | Other bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 103,995 | 51 | 70,508 | 0 | 764 | 33,487 |
-| X2 | 118,614 | 81 | 65,572 | 0 | 819 | 53,042 |
-| X3 | 193,877 | 118 | 122,989 | 0 | 1,098 | 70,888 |
+| X1 | 103,141 | 51 | 70,508 | 0 | 760 | 32,633 |
+| X2 | 118,277 | 81 | 65,572 | 0 | 811 | 52,705 |
+| X3 | 192,670 | 118 | 122,989 | 0 | 1,075 | 69,681 |
 
 ## X1
 
@@ -27,7 +27,6 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `80:CF3E` | `004F3E` | 691 |  |
 | `85:E940` | `02E940` | 640 |  |
 | `86:9C27` | `031C27` | 635 |  |
-| `84:A76D` | `02276D` | 608 | `84:A76D` |
 | `85:F300` | `02F300` | 544 |  |
 | `85:DFE0` | `02DFE0` | 512 |  |
 | `85:E3E0` | `02E3E0` | 512 |  |
@@ -36,6 +35,7 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 | `98:FCC0` | `0C7CC0` | 456 |  |
 | `86:DDD9` | `035DD9` | 452 |  |
 | `86:D4EC` | `0354EC` | 444 |  |
+| `85:8112` | `028112` | 432 |  |
 
 ### Repeated bytes by value
 

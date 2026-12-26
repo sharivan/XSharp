@@ -5,10 +5,10 @@
       "sha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 186139,
-        "otherDocumented": 1279511,
+        "instructions": 187327,
+        "otherDocumented": 1279177,
         "localOnly": 3219,
-        "unaccounted": 103995
+        "unaccounted": 103141
       },
       "banks": [
         {
@@ -133,17 +133,13 @@
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 12406,
-          "otherDocumented": 15429,
+          "instructions": 13594,
+          "otherDocumented": 15095,
           "localOnly": 0,
-          "unaccounted": 4933,
+          "unaccounted": 4079,
           "unaccountedFileRanges": [
             "022108..022186",
             "02264F..02266C",
-            "022674..022685",
-            "0226CB..02273E",
-            "02276D..0229CC",
-            "022A63..022AD2",
             "022AEC..022B4B",
             "022DD3..022DEA",
             "023D6A..023D6B",
@@ -1306,64 +1302,6 @@
       ],
       "possibleSuccessors": [
         {
-          "target": "84:9495",
-          "fileOffset": "021495",
-          "edges": {
-            "fallthrough": [
-              "84:9493"
-            ]
-          }
-        },
-        {
-          "target": "84:94A3",
-          "fileOffset": "0214A3",
-          "edges": {
-            "branch": [
-              "84:9493"
-            ]
-          }
-        },
-        {
-          "target": "84:9F97",
-          "fileOffset": "021F97",
-          "edges": {
-            "fallthrough": [
-              "84:9F94"
-            ]
-          }
-        },
-        {
-          "target": "84:9FBA",
-          "fileOffset": "021FBA",
-          "edges": {
-            "return site": [
-              "84:9FB6"
-            ]
-          }
-        },
-        {
-          "target": "84:A413",
-          "fileOffset": "022413",
-          "edges": {
-            "fallthrough": [
-              "84:A411"
-            ]
-          }
-        },
-        {
-          "target": "84:A76D",
-          "fileOffset": "02276D",
-          "edges": {
-            "branch": [
-              "84:A756",
-              "84:A767"
-            ],
-            "return site": [
-              "84:A769"
-            ]
-          }
-        },
-        {
           "target": "87:9050",
           "fileOffset": "039050",
           "edges": {
@@ -1420,7 +1358,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 70508,
-        "remainingBytes": 33487,
+        "remainingBytes": 32633,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1899,14 +1837,6 @@
             "targets": []
           },
           {
-            "fileOffset": "02276D",
-            "highMirror": "84:A76D",
-            "size": 608,
-            "targets": [
-              "84:A76D"
-            ]
-          },
-          {
             "fileOffset": "02F300",
             "highMirror": "85:F300",
             "size": 544,
@@ -2252,21 +2182,9 @@
             "targets": []
           },
           {
-            "fileOffset": "0226CB",
-            "highMirror": "84:A6CB",
-            "size": 116,
-            "targets": []
-          },
-          {
             "fileOffset": "031BA3",
             "highMirror": "86:9BA3",
             "size": 116,
-            "targets": []
-          },
-          {
-            "fileOffset": "022A63",
-            "highMirror": "84:AA63",
-            "size": 112,
             "targets": []
           },
           {
@@ -2994,12 +2912,6 @@
           {
             "fileOffset": "01E8C6",
             "highMirror": "83:E8C6",
-            "size": 18,
-            "targets": []
-          },
-          {
-            "fileOffset": "022674",
-            "highMirror": "84:A674",
             "size": 18,
             "targets": []
           },
@@ -6431,10 +6343,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 206812,
-        "otherDocumented": 1232952,
-        "localOnly": 14486,
-        "unaccounted": 118614
+        "instructions": 207753,
+        "otherDocumented": 1232980,
+        "localOnly": 13854,
+        "unaccounted": 118277
       },
       "banks": [
         {
@@ -6480,10 +6392,10 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 28943,
-          "otherDocumented": 1417,
-          "localOnly": 644,
-          "unaccounted": 1764,
+          "instructions": 29750,
+          "otherDocumented": 1445,
+          "localOnly": 12,
+          "unaccounted": 1561,
           "unaccountedFileRanges": [
             "00806E..008097",
             "00AE0F..00AE15",
@@ -6494,15 +6406,6 @@
             "00C67C..00C681",
             "00C6C3..00C833",
             "00C918..00C980",
-            "00D1B9..00D1F1",
-            "00D205..00D209",
-            "00D220..00D243",
-            "00D257..00D25B",
-            "00D2A0..00D2A4",
-            "00D497..00D4CF",
-            "00D4E3..00D4E3",
-            "00D4FC..00D51F",
-            "00D533..00D533",
             "00DAFF..00DB04",
             "00DB07..00DBD6",
             "00EC8B..00EC8E",
@@ -6877,10 +6780,10 @@
         {
           "bank": "88",
           "fileOffset": "040000",
-          "instructions": 21864,
+          "instructions": 21998,
           "otherDocumented": 5009,
           "localOnly": 3632,
-          "unaccounted": 2263,
+          "unaccounted": 2129,
           "unaccountedFileRanges": [
             "0402CF..0402DF",
             "0405DC..0405DC",
@@ -6910,8 +6813,9 @@
             "0445E7..0445F9",
             "044624..044659",
             "044C00..044C27",
-            "0450F1..04514D",
-            "045432..045564",
+            "0450F1..045115",
+            "045432..045508",
+            "045557..045564",
             "045589..0455A8",
             "045BDA..045BDE",
             "045D43..045D4D",
@@ -7779,6 +7683,22 @@
               "review": "x2-shared-00edd8"
             }
           ]
+        },
+        {
+          "target": "08:DD43",
+          "fileOffset": "045D43",
+          "evidence": "unaccounted",
+          "callers": [
+            {
+              "source": "01:CBBB",
+              "site": "01:CBBB",
+              "fileOffset": "00CBBB",
+              "operation": "JSL",
+              "m": 8,
+              "x": 8,
+              "review": "x2-shared-01cb41"
+            }
+          ]
         }
       ],
       "possibleSuccessors": [
@@ -7797,84 +7717,6 @@
           "edges": {
             "return site": [
               "01:C8B4"
-            ]
-          }
-        },
-        {
-          "target": "01:CB41",
-          "fileOffset": "00CB41",
-          "edges": {
-            "return site": [
-              "01:CB3D"
-            ]
-          }
-        },
-        {
-          "target": "01:D205",
-          "fileOffset": "00D205",
-          "edges": {
-            "branch": [
-              "01:D1FA"
-            ]
-          }
-        },
-        {
-          "target": "01:D220",
-          "fileOffset": "00D220",
-          "edges": {
-            "branch": [
-              "01:D20E"
-            ],
-            "fallthrough": [
-              "01:D21E"
-            ]
-          }
-        },
-        {
-          "target": "01:D257",
-          "fileOffset": "00D257",
-          "edges": {
-            "branch": [
-              "01:D24C"
-            ]
-          }
-        },
-        {
-          "target": "01:D2A0",
-          "fileOffset": "00D2A0",
-          "edges": {
-            "branch": [
-              "01:D296"
-            ]
-          }
-        },
-        {
-          "target": "01:D4E3",
-          "fileOffset": "00D4E3",
-          "edges": {
-            "branch": [
-              "01:D4D8"
-            ]
-          }
-        },
-        {
-          "target": "01:D4FC",
-          "fileOffset": "00D4FC",
-          "edges": {
-            "branch": [
-              "01:D4E8"
-            ],
-            "fallthrough": [
-              "01:D4FA"
-            ]
-          }
-        },
-        {
-          "target": "01:D533",
-          "fileOffset": "00D533",
-          "edges": {
-            "branch": [
-              "01:D528"
             ]
           }
         },
@@ -9196,7 +9038,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65572,
-        "remainingBytes": 53042,
+        "remainingBytes": 52705,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -10105,12 +9947,6 @@
             "targets": []
           },
           {
-            "fileOffset": "045432",
-            "highMirror": "88:D432",
-            "size": 307,
-            "targets": []
-          },
-          {
             "fileOffset": "011800",
             "highMirror": "82:9800",
             "size": 304,
@@ -10274,6 +10110,12 @@
             "fileOffset": "0370C3",
             "highMirror": "86:F0C3",
             "size": 221,
+            "targets": []
+          },
+          {
+            "fileOffset": "045432",
+            "highMirror": "88:D432",
+            "size": 215,
             "targets": []
           },
           {
@@ -10724,12 +10566,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0450F1",
-            "highMirror": "88:D0F1",
-            "size": 93,
-            "targets": []
-          },
-          {
             "fileOffset": "01261E",
             "highMirror": "82:A61E",
             "size": 92,
@@ -11070,18 +10906,6 @@
             "fileOffset": "0004A9",
             "highMirror": "80:84A9",
             "size": 58,
-            "targets": []
-          },
-          {
-            "fileOffset": "00D1B9",
-            "highMirror": "81:D1B9",
-            "size": 57,
-            "targets": []
-          },
-          {
-            "fileOffset": "00D497",
-            "highMirror": "81:D497",
-            "size": 57,
             "targets": []
           },
           {
@@ -11444,26 +11268,16 @@
             "targets": []
           },
           {
-            "fileOffset": "14BFB9",
-            "highMirror": "A9:BFB9",
+            "fileOffset": "0450F1",
+            "highMirror": "88:D0F1",
             "size": 37,
             "targets": []
           },
           {
-            "fileOffset": "00D220",
-            "highMirror": "81:D220",
-            "size": 36,
-            "targets": [
-              "01:D220"
-            ]
-          },
-          {
-            "fileOffset": "00D4FC",
-            "highMirror": "81:D4FC",
-            "size": 36,
-            "targets": [
-              "01:D4FC"
-            ]
+            "fileOffset": "14BFB9",
+            "highMirror": "A9:BFB9",
+            "size": 37,
+            "targets": []
           },
           {
             "fileOffset": "014457",
@@ -12336,6 +12150,12 @@
             "targets": []
           },
           {
+            "fileOffset": "045557",
+            "highMirror": "88:D557",
+            "size": 14,
+            "targets": []
+          },
+          {
             "fileOffset": "0B70C9",
             "highMirror": "96:F0C9",
             "size": 14,
@@ -12489,7 +12309,9 @@
             "fileOffset": "045D43",
             "highMirror": "88:DD43",
             "size": 11,
-            "targets": []
+            "targets": [
+              "08:DD43"
+            ]
           },
           {
             "fileOffset": "0B71F7",
@@ -13435,30 +13257,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00D205",
-            "highMirror": "81:D205",
-            "size": 5,
-            "targets": [
-              "01:D205"
-            ]
-          },
-          {
-            "fileOffset": "00D257",
-            "highMirror": "81:D257",
-            "size": 5,
-            "targets": [
-              "01:D257"
-            ]
-          },
-          {
-            "fileOffset": "00D2A0",
-            "highMirror": "81:D2A0",
-            "size": 5,
-            "targets": [
-              "01:D2A0"
-            ]
-          },
-          {
             "fileOffset": "020130",
             "highMirror": "84:8130",
             "size": 5,
@@ -14177,22 +13975,6 @@
             "highMirror": "80:EF12",
             "size": 1,
             "targets": []
-          },
-          {
-            "fileOffset": "00D4E3",
-            "highMirror": "81:D4E3",
-            "size": 1,
-            "targets": [
-              "01:D4E3"
-            ]
-          },
-          {
-            "fileOffset": "00D533",
-            "highMirror": "81:D533",
-            "size": 1,
-            "targets": [
-              "01:D533"
-            ]
           },
           {
             "fileOffset": "01213E",
@@ -14928,10 +14710,10 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 211129,
-        "otherDocumented": 1689700,
+        "instructions": 212310,
+        "otherDocumented": 1689726,
         "localOnly": 2446,
-        "unaccounted": 193877
+        "unaccounted": 192670
       },
       "banks": [
         {
@@ -15052,10 +14834,10 @@
         {
           "bank": "81",
           "fileOffset": "008000",
-          "instructions": 27534,
-          "otherDocumented": 2231,
+          "instructions": 27797,
+          "otherDocumented": 2235,
           "localOnly": 0,
-          "unaccounted": 3003,
+          "unaccounted": 2736,
           "unaccountedFileRanges": [
             "008127..008128",
             "00818B..008199",
@@ -15072,11 +14854,6 @@
             "00A100..00A157",
             "00A17C..00A18A",
             "00CE3D..00CE3D",
-            "00D6C6..00D6C7",
-            "00D6CC..00D708",
-            "00D724..00D725",
-            "00D748..00D80C",
-            "00D81B..00D81F",
             "00E3E5..00E3FD",
             "00E408..00E438",
             "00E455..00E460",
@@ -15125,10 +14902,10 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 17057,
-          "otherDocumented": 6573,
+          "instructions": 17975,
+          "otherDocumented": 6591,
           "localOnly": 605,
-          "unaccounted": 8533,
+          "unaccounted": 7597,
           "unaccountedFileRanges": [
             "018078..01807C",
             "0180DA..0180F0",
@@ -15142,17 +14919,11 @@
             "01889B..018AA7",
             "018B1B..018D9F",
             "018E50..018EA6",
-            "019516..019517",
-            "01951E..019521",
-            "019526..019527",
-            "01952A..01952B",
-            "01952E..01952F",
             "019532..019539",
             "01953C..01953D",
             "019540..019541",
             "019544..019595",
             "0195A6..0195D9",
-            "01960E..019682",
             "019767..019781",
             "01978C..0197CD",
             "0197F4..019814",
@@ -15160,27 +14931,14 @@
             "01981E..01985F",
             "019885..019955",
             "019963..01996B",
-            "019976..0199C9",
-            "0199DA..0199FE",
-            "019A25..019A93",
-            "019A9E..019AD9",
+            "019976..0199AF",
             "019AFF..019B4A",
-            "019B56..019B72",
-            "019B80..019B98",
-            "019BA2..019BB8",
-            "019BC2..019BEA",
-            "019BF5..019C27",
             "019C4F..019C7F",
-            "019CA7..019D02",
-            "019D79..019DB8",
-            "019DC3..019DF6",
-            "019E04..019E19",
-            "019E2D..019E47",
+            "019CA7..019CD7",
             "019F6E..01A133",
-            "01A149..01A1B3",
-            "01A35B..01A388",
+            "01A371..01A388",
             "01A632..01A63C",
-            "01A6B3..01A71A",
+            "01A6B4..01A6D8",
             "01A82D..01A836",
             "01A83B..01A83E",
             "01A844..01A849",
@@ -15394,9 +15152,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 15007,
+          "otherDocumented": 15011,
           "localOnly": 469,
-          "unaccounted": 17280,
+          "unaccounted": 17276,
           "unaccountedFileRanges": [
             "030081..03017F",
             "0307F8..0307FA",
@@ -15433,7 +15191,8 @@
             "033418..03342B",
             "03346C..033470",
             "033473..0334C2",
-            "0334C7..033516",
+            "0334C7..03350C",
+            "033511..033516",
             "03351B..03353E",
             "033545..033546",
             "033549..033556",
@@ -17203,24 +16962,6 @@
           }
         },
         {
-          "target": "01:D748",
-          "fileOffset": "00D748",
-          "edges": {
-            "branch": [
-              "01:D72C"
-            ]
-          }
-        },
-        {
-          "target": "01:D81B",
-          "fileOffset": "00D81B",
-          "edges": {
-            "branch": [
-              "01:D811"
-            ]
-          }
-        },
-        {
           "target": "01:D854",
           "fileOffset": "00D854",
           "edges": {
@@ -17357,95 +17098,11 @@
           }
         },
         {
-          "target": "03:99DA",
-          "fileOffset": "0199DA",
-          "edges": {
-            "return site": [
-              "03:99D7"
-            ]
-          }
-        },
-        {
-          "target": "03:9A25",
-          "fileOffset": "019A25",
-          "edges": {
-            "branch": [
-              "03:9A1E"
-            ]
-          }
-        },
-        {
-          "target": "03:9A9E",
-          "fileOffset": "019A9E",
-          "edges": {
-            "branch": [
-              "03:9A97"
-            ]
-          }
-        },
-        {
           "target": "03:9AFF",
           "fileOffset": "019AFF",
           "edges": {
             "branch": [
               "03:9AF8"
-            ]
-          }
-        },
-        {
-          "target": "03:9B80",
-          "fileOffset": "019B80",
-          "edges": {
-            "branch": [
-              "03:9B79"
-            ]
-          }
-        },
-        {
-          "target": "03:9BA2",
-          "fileOffset": "019BA2",
-          "edges": {
-            "branch": [
-              "03:9B9B"
-            ]
-          }
-        },
-        {
-          "target": "03:9BAC",
-          "fileOffset": "019BAC",
-          "edges": {
-            "branch": [
-              "03:9BA0"
-            ]
-          }
-        },
-        {
-          "target": "03:9BC2",
-          "fileOffset": "019BC2",
-          "edges": {
-            "branch": [
-              "03:9BBB"
-            ],
-            "fallthrough": [
-              "03:9BC0"
-            ]
-          }
-        },
-        {
-          "target": "03:9BC7",
-          "fileOffset": "019BC7",
-          "edges": {
-            "branch": [
-              "03:9BC0"
-            ]
-          }
-        },
-        {
-          "target": "03:9BF5",
-          "fileOffset": "019BF5",
-          "edges": {
-            "branch": [
-              "03:9BEE"
             ]
           }
         },
@@ -17464,52 +17121,6 @@
           "edges": {
             "branch": [
               "03:9CA0"
-            ]
-          }
-        },
-        {
-          "target": "03:9DC3",
-          "fileOffset": "019DC3",
-          "edges": {
-            "branch": [
-              "03:9DBC"
-            ]
-          }
-        },
-        {
-          "target": "03:9E04",
-          "fileOffset": "019E04",
-          "edges": {
-            "branch": [
-              "03:9DF9"
-            ]
-          }
-        },
-        {
-          "target": "03:9E0D",
-          "fileOffset": "019E0D",
-          "edges": {
-            "branch": [
-              "03:9E02"
-            ]
-          }
-        },
-        {
-          "target": "03:9E2D",
-          "fileOffset": "019E2D",
-          "edges": {
-            "fallthrough": [
-              "03:9E2B"
-            ]
-          }
-        },
-        {
-          "target": "03:9E36",
-          "fileOffset": "019E36",
-          "edges": {
-            "branch": [
-              "03:9E1E",
-              "03:9E22"
             ]
           }
         },
@@ -18184,7 +17795,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122989,
-        "remainingBytes": 70888,
+        "remainingBytes": 69681,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -19686,14 +19297,6 @@
             "targets": []
           },
           {
-            "fileOffset": "00D748",
-            "highMirror": "81:D748",
-            "size": 197,
-            "targets": [
-              "01:D748"
-            ]
-          },
-          {
             "fileOffset": "002E59",
             "highMirror": "80:AE59",
             "size": 196,
@@ -19998,12 +19601,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01960E",
-            "highMirror": "83:960E",
-            "size": 117,
-            "targets": []
-          },
-          {
             "fileOffset": "020783",
             "highMirror": "84:8783",
             "size": 115,
@@ -20028,14 +19625,6 @@
             "highMirror": "86:D98A",
             "size": 112,
             "targets": []
-          },
-          {
-            "fileOffset": "019A25",
-            "highMirror": "83:9A25",
-            "size": 111,
-            "targets": [
-              "03:9A25"
-            ]
           },
           {
             "fileOffset": "00EB4C",
@@ -20064,12 +19653,6 @@
             ]
           },
           {
-            "fileOffset": "01A149",
-            "highMirror": "83:A149",
-            "size": 107,
-            "targets": []
-          },
-          {
             "fileOffset": "01BA33",
             "highMirror": "83:BA33",
             "size": 106,
@@ -20092,12 +19675,6 @@
           {
             "fileOffset": "0096F9",
             "highMirror": "81:96F9",
-            "size": 104,
-            "targets": []
-          },
-          {
-            "fileOffset": "01A6B3",
-            "highMirror": "83:A6B3",
             "size": 104,
             "targets": []
           },
@@ -20162,14 +19739,6 @@
             "highMirror": "85:958C",
             "size": 93,
             "targets": []
-          },
-          {
-            "fileOffset": "019CA7",
-            "highMirror": "83:9CA7",
-            "size": 92,
-            "targets": [
-              "03:9CA7"
-            ]
           },
           {
             "fileOffset": "027F43",
@@ -20262,14 +19831,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019976",
-            "highMirror": "83:9976",
-            "size": 84,
-            "targets": [
-              "03:9976"
-            ]
-          },
-          {
             "fileOffset": "01ABDA",
             "highMirror": "83:ABDA",
             "size": 83,
@@ -20308,12 +19869,6 @@
           {
             "fileOffset": "033473",
             "highMirror": "86:B473",
-            "size": 80,
-            "targets": []
-          },
-          {
-            "fileOffset": "0334C7",
-            "highMirror": "86:B4C7",
             "size": 80,
             "targets": []
           },
@@ -20402,6 +19957,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0334C7",
+            "highMirror": "86:B4C7",
+            "size": 70,
+            "targets": []
+          },
+          {
             "fileOffset": "043C25",
             "highMirror": "88:BC25",
             "size": 70,
@@ -20475,12 +20036,6 @@
             "fileOffset": "043919",
             "highMirror": "88:B919",
             "size": 65,
-            "targets": []
-          },
-          {
-            "fileOffset": "019D79",
-            "highMirror": "83:9D79",
-            "size": 64,
             "targets": []
           },
           {
@@ -20562,17 +20117,11 @@
             "targets": []
           },
           {
-            "fileOffset": "00D6CC",
-            "highMirror": "81:D6CC",
-            "size": 61,
-            "targets": []
-          },
-          {
-            "fileOffset": "019A9E",
-            "highMirror": "83:9A9E",
-            "size": 60,
+            "fileOffset": "019976",
+            "highMirror": "83:9976",
+            "size": 58,
             "targets": [
-              "03:9A9E"
+              "03:9976"
             ]
           },
           {
@@ -20658,14 +20207,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019DC3",
-            "highMirror": "83:9DC3",
-            "size": 52,
-            "targets": [
-              "03:9DC3"
-            ]
-          },
-          {
             "fileOffset": "030807",
             "highMirror": "86:8807",
             "size": 52,
@@ -20677,14 +20218,6 @@
             "size": 51,
             "targets": [
               "00:8281"
-            ]
-          },
-          {
-            "fileOffset": "019BF5",
-            "highMirror": "83:9BF5",
-            "size": 51,
-            "targets": [
-              "03:9BF5"
             ]
           },
           {
@@ -20717,6 +20250,14 @@
             "size": 49,
             "targets": [
               "03:9C4F"
+            ]
+          },
+          {
+            "fileOffset": "019CA7",
+            "highMirror": "83:9CA7",
+            "size": 49,
+            "targets": [
+              "03:9CA7"
             ]
           },
           {
@@ -20777,12 +20318,6 @@
               "00:C258",
               "00:C266"
             ]
-          },
-          {
-            "fileOffset": "01A35B",
-            "highMirror": "83:A35B",
-            "size": 46,
-            "targets": []
           },
           {
             "fileOffset": "02CC14",
@@ -20847,15 +20382,6 @@
             "highMirror": "80:8FA4",
             "size": 41,
             "targets": []
-          },
-          {
-            "fileOffset": "019BC2",
-            "highMirror": "83:9BC2",
-            "size": 41,
-            "targets": [
-              "03:9BC2",
-              "03:9BC7"
-            ]
           },
           {
             "fileOffset": "0445B0",
@@ -20971,12 +20497,10 @@
             ]
           },
           {
-            "fileOffset": "0199DA",
-            "highMirror": "83:99DA",
+            "fileOffset": "01A6B4",
+            "highMirror": "83:A6B4",
             "size": 37,
-            "targets": [
-              "03:99DA"
-            ]
+            "targets": []
           },
           {
             "fileOffset": "01BAD1",
@@ -21277,12 +20801,6 @@
             ]
           },
           {
-            "fileOffset": "019B56",
-            "highMirror": "83:9B56",
-            "size": 29,
-            "targets": []
-          },
-          {
             "fileOffset": "01AC57",
             "highMirror": "83:AC57",
             "size": 29,
@@ -21355,15 +20873,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019E2D",
-            "highMirror": "83:9E2D",
-            "size": 27,
-            "targets": [
-              "03:9E2D",
-              "03:9E36"
-            ]
-          },
-          {
             "fileOffset": "023ED8",
             "highMirror": "84:BED8",
             "size": 27,
@@ -21412,14 +20921,6 @@
             ]
           },
           {
-            "fileOffset": "019B80",
-            "highMirror": "83:9B80",
-            "size": 25,
-            "targets": [
-              "03:9B80"
-            ]
-          },
-          {
             "fileOffset": "021D9A",
             "highMirror": "84:9D9A",
             "size": 25,
@@ -21454,6 +20955,12 @@
             "targets": [
               "00:CB9A"
             ]
+          },
+          {
+            "fileOffset": "01A371",
+            "highMirror": "83:A371",
+            "size": 24,
+            "targets": []
           },
           {
             "fileOffset": "01B6A5",
@@ -21624,15 +21131,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019BA2",
-            "highMirror": "83:9BA2",
-            "size": 23,
-            "targets": [
-              "03:9BA2",
-              "03:9BAC"
-            ]
-          },
-          {
             "fileOffset": "03DB94",
             "highMirror": "87:DB94",
             "size": 23,
@@ -21652,15 +21150,6 @@
             "size": 22,
             "targets": [
               "00:ED68"
-            ]
-          },
-          {
-            "fileOffset": "019E04",
-            "highMirror": "83:9E04",
-            "size": 22,
-            "targets": [
-              "03:9E04",
-              "03:9E0D"
             ]
           },
           {
@@ -23746,6 +23235,12 @@
             "targets": []
           },
           {
+            "fileOffset": "033511",
+            "highMirror": "86:B511",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "036ACB",
             "highMirror": "86:EACB",
             "size": 6,
@@ -23912,14 +23407,6 @@
             "size": 5,
             "targets": [
               "80:9522"
-            ]
-          },
-          {
-            "fileOffset": "00D81B",
-            "highMirror": "81:D81B",
-            "size": 5,
-            "targets": [
-              "01:D81B"
             ]
           },
           {
@@ -24117,12 +23604,6 @@
           {
             "fileOffset": "00F53C",
             "highMirror": "81:F53C",
-            "size": 4,
-            "targets": []
-          },
-          {
-            "fileOffset": "01951E",
-            "highMirror": "83:951E",
             "size": 4,
             "targets": []
           },
@@ -24543,44 +24024,8 @@
             "targets": []
           },
           {
-            "fileOffset": "00D6C6",
-            "highMirror": "81:D6C6",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "00D724",
-            "highMirror": "81:D724",
-            "size": 2,
-            "targets": []
-          },
-          {
             "fileOffset": "00FB71",
             "highMirror": "81:FB71",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "019516",
-            "highMirror": "83:9516",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "019526",
-            "highMirror": "83:9526",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "01952A",
-            "highMirror": "83:952A",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "01952E",
-            "highMirror": "83:952E",
             "size": 2,
             "targets": []
           },
@@ -25965,7 +25410,7 @@
       }
     }
   },
-  "probeTests": 1248,
+  "probeTests": 1294,
   "followUps": [
     {
       "game": "X2",
@@ -54256,6 +53701,2139 @@
         "RTS 84:8E4C"
       ],
       "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9495",
+      "source": "84:9495",
+      "fileOffset": "021495",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-849495",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Ceiling hit and miss, hazard damage on all three terrain axes",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_all_base_foreground_spike_cells_and_two_lower_corners",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_all_material_bytes_and_contact_search",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_row_carry_and_alternate_miss_flags",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_lava_clear_bit_changes_both_contact_depth_and_damage",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_lethal_tiles_use_the_same_immunity_and_round_up_the_half",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_nonlethal_spike_directions_armor_and_immunity"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 84:94A2"
+      ],
+      "calls": [
+        "JSR 84:9308"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:94A3",
+      "source": "84:94A3",
+      "fileOffset": "0214A3",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-849495",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Ceiling hit and miss, hazard damage on all three terrain axes",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_all_material_bytes_and_contact_search",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_row_carry_and_alternate_miss_flags",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_wet_and_dry_have_different_gravity_widths"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 84:94A8"
+      ],
+      "calls": [
+        "JSR 84:9308"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9F97",
+      "source": "84:9F97",
+      "fileOffset": "021F97",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-849f97",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Player hold guard, retained action and release draw",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_surviving_player_restores_before_bus_boundary",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_hold_is_idempotent_and_each_release_path_draws_once"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTL 84:9FAC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9FBA",
+      "source": "84:9FBA",
+      "fileOffset": "021FBA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-849f97",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Player hold guard, retained action and release draw",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_surviving_player_restores_before_bus_boundary",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_hold_is_idempotent_and_each_release_path_draws_once"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 84:9FC8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A413",
+      "source": "84:A413",
+      "fileOffset": "022413",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-84a413",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Extra-life publication before the post-allocation bus read",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_life_checks_slot_word_and_retains_reused_bytes",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_life_from_weighted_row_draws_before_capacity"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 84:A422"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:A76D",
+      "source": "84:A76D",
+      "fileOffset": "02276D",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a76d",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Shared boss defeat countdown, component changes and late smoke",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_through_the_zero_hp_stage_clear"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JMP 84:AA63"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSR 84:AA85"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:943F",
+      "source": "84:943F",
+      "fileOffset": "02143F",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-849495",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Ceiling hit and miss, hazard damage on all three terrain axes",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_all_base_foreground_spike_cells_and_two_lower_corners",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_nonlethal_spike_directions_armor_and_immunity",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_two_synthetic_contacts_can_spend_all_sixteen_hp_in_one_pass"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 84:9472"
+      ],
+      "calls": [
+        "JSL 84:9F2A",
+        "JSR 84:93DD"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9590",
+      "source": "84:9590",
+      "fileOffset": "021590",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-849495",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Ceiling hit and miss, hazard damage on all three terrain axes",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_all_base_foreground_spike_cells_and_two_lower_corners",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_all_material_bytes_and_contact_search",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_ceiling_row_carry_and_alternate_miss_flags",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_nonlethal_spike_directions_armor_and_immunity"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 84:95C3"
+      ],
+      "calls": [
+        "JSL 84:9F2A",
+        "JSR 84:9542"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:98B0",
+      "source": "84:98B0",
+      "fileOffset": "0218B0",
+      "m": 8,
+      "x": 16,
+      "review": "x1-shared-849495",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Ceiling hit and miss, hazard damage on all three terrain axes",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_all_base_foreground_spike_cells_and_two_lower_corners",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_floor_padding_can_set_pending_damage_three_times_without_a_hit",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_nonlethal_spike_directions_armor_and_immunity",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_two_synthetic_contacts_can_spend_all_sixteen_hp_in_one_pass"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "JMP 84:977A",
+        "RTS 84:98F9"
+      ],
+      "calls": [
+        "JSL 84:9F2A",
+        "JSR 84:96B5"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:A6CB",
+      "source": "84:A6CB",
+      "fileOffset": "0226CB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a76d",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Shared boss defeat countdown, component changes and late smoke",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_surviving_player_restores_before_bus_boundary",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_through_the_zero_hp_stage_clear"
+      ],
+      "localInstructions": 76,
+      "missing": [],
+      "exits": [
+        "JMP 84:AA63",
+        "RTL 84:A6D8"
+      ],
+      "calls": [
+        "JSL 80:88A2",
+        "JSL 84:9FAD",
+        "JSL 84:9FE6",
+        "JSL 84:A041",
+        "JSR 84:AA85"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:A829",
+      "source": "84:A829",
+      "fileOffset": "022829",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a76d",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Shared boss defeat countdown, component changes and late smoke",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_through_the_zero_hp_stage_clear",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_scatter_allocates_only_after_three_draws",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_smoke_on_odd_fade_ticks_and_last_scatter"
+      ],
+      "localInstructions": 104,
+      "missing": [],
+      "exits": [
+        "JMP 84:AA63"
+      ],
+      "calls": [
+        "JSR 84:AA85"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:AA85",
+      "source": "84:AA85",
+      "fileOffset": "022A85",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-84a76d",
+      "group": "Spike contact, defeat and shared handlers",
+      "title": "Shared boss defeat countdown, component changes and late smoke",
+      "tests": [
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_defeat_through_the_zero_hp_stage_clear",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_scatter_allocates_only_after_three_draws",
+        "test_x1_bank84_suffixes.FieldSuffixTests.test_boss_smoke_on_odd_fade_ticks_and_last_scatter"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 84:AAD2"
+      ],
+      "calls": [
+        "JSL 82:82D3",
+        "JSL 84:9086"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:960E",
+      "source": "03:960E",
+      "fileOffset": "01960E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03960e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_script_terminal_observed_on_the_following_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_sensor_closed_edges_handoff_and_disqualifiers",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "RTS 03:9623",
+        "RTS 03:9682"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSL 04:CC5C",
+        "JSR 03:A149",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9624",
+      "source": "03:9624",
+      "fileOffset": "019624",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03960e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_script_terminal_observed_on_the_following_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_sensor_closed_edges_handoff_and_disqualifiers",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "RTS 03:9682"
+      ],
+      "calls": [
+        "JSL 04:CC5C",
+        "JSR 03:A149",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9CD8",
+      "source": "03:9CD8",
+      "fileOffset": "019CD8",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03960e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_script_terminal_observed_on_the_following_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 03:9CF7",
+        "RTS 03:9D02"
+      ],
+      "calls": [
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSR 03:A267",
+        "JSR 03:A6B3"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:A149",
+      "source": "03:A149",
+      "fileOffset": "01A149",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03960e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_script_terminal_observed_on_the_following_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_sensor_closed_edges_handoff_and_disqualifiers",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "JMP 03:A39E"
+      ],
+      "calls": [
+        "JSL 00:872F",
+        "JSL 01:802B",
+        "JSL 04:B6D0"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:A6B3",
+      "source": "03:A6B3",
+      "fileOffset": "01A6B3",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-03960e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor boarding sensor, handoff and delayed script completion",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_boarding_script_terminal_observed_on_the_following_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 03:A6B3"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:99B0",
+      "source": "03:99B0",
+      "fileOffset": "0199B0",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_airborne_shot_chord_inhibition_and_ceiling_order",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($99B5,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:99BB",
+      "source": "03:99BB",
+      "fileOffset": "0199BB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 03:99EB"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967",
+        "JSR 03:A267",
+        "JSR 03:A67C",
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:99C6",
+      "source": "03:99C6",
+      "fileOffset": "0199C6",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 03:99EB"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967",
+        "JSR 03:A267",
+        "JSR 03:A67C"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:99DA",
+      "source": "03:99DA",
+      "fileOffset": "0199DA",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 03:99EB"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 04:B967",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:99EC",
+      "source": "03:99EC",
+      "fileOffset": "0199EC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:99FA",
+        "RTS 03:9A5D"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A35B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:99FF",
+      "source": "03:99FF",
+      "fileOffset": "0199FF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_airborne_shot_chord_inhibition_and_ceiling_order",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:9A5D"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A35B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:A35B",
+      "source": "03:A35B",
+      "fileOffset": "01A35B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0399b0",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor jump can integrate horizontal motion twice at takeoff",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_airborne_shot_chord_inhibition_and_ceiling_order",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_fall_impulse_gravity_clamp_and_unoccupied_touchdown",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 03:A370"
+      ],
+      "calls": [
+        "JSR 03:A389"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9A5E",
+      "source": "03:9A5E",
+      "fileOffset": "019A5E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039a5e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_landing_shake_four_effects_and_capacity"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A29B",
+        "RTS 03:9AD9"
+      ],
+      "calls": [
+        "JSL 01:802B",
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSL 04:D5A2",
+        "JSR 03:A25C",
+        "JSR 03:A267",
+        "JSR 03:A338",
+        "JSR 03:A389",
+        "JSR 03:A6D9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9A94",
+      "source": "03:9A94",
+      "fileOffset": "019A94",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039a5e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_landing_shake_four_effects_and_capacity"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A29B",
+        "RTS 03:9AD9"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSR 03:A25C",
+        "JSR 03:A338",
+        "JSR 03:A389"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9AC9",
+      "source": "03:9AC9",
+      "fileOffset": "019AC9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039a5e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 03:9AD9"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSR 03:A338",
+        "JSR 03:A389"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:A6D9",
+      "source": "03:A6D9",
+      "fileOffset": "01A6D9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039a5e",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_landing_shake_four_effects_and_capacity"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 03:A71A"
+      ],
+      "calls": [
+        "JSL 02:D859",
+        "JSL 04:BE35"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9B56",
+      "source": "03:9B56",
+      "fileOffset": "019B56",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039b56",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor dash exit, 65th movement and end-script controls",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_counter_and_end_script_on_sustained_support",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_side_stop_and_exit_priority",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "JMP 03:9815",
+        "JMP 03:A272",
+        "JMP 03:A289",
+        "RTS 03:9BAB",
+        "RTS 03:9BD3"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A267",
+        "JSR 03:A2D7",
+        "JSR 03:A60D",
+        "JSR 03:A71B",
+        "JSR 03:A78E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9B80",
+      "source": "03:9B80",
+      "fileOffset": "019B80",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039b56",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor dash exit, 65th movement and end-script controls",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_counter_and_end_script_on_sustained_support",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_side_stop_and_exit_priority",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A289",
+        "RTS 03:9BAB",
+        "RTS 03:9BD3"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A2D7",
+        "JSR 03:A60D"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9BC7",
+      "source": "03:9BC7",
+      "fileOffset": "019BC7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039b56",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor dash exit, 65th movement and end-script controls",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_counter_and_end_script_on_sustained_support",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "RTS 03:9BD3"
+      ],
+      "calls": [
+        "JSL 02:D7F3",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9BD4",
+      "source": "03:9BD4",
+      "fileOffset": "019BD4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039b56",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor dash exit, 65th movement and end-script controls",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_counter_and_end_script_on_sustained_support",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_dash_side_stop_and_exit_priority"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A277",
+        "JMP 03:A289",
+        "JMP 03:A29B",
+        "RTS 03:9C27"
+      ],
+      "calls": [
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSR 03:A25C",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9D79",
+      "source": "03:9D79",
+      "fileOffset": "019D79",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039d79",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_airborne_shot_chord_inhibition_and_ceiling_order",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_fall_impulse_gravity_clamp_and_unoccupied_touchdown",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 94,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:9E47"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSL 04:B967",
+        "JSL 04:D5A2",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A267",
+        "JSR 03:A35B",
+        "JSR 03:A67C",
+        "JSR 03:A7B2"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9DB5",
+      "source": "03:9DB5",
+      "fileOffset": "019DB5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039d79",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_airborne_shot_chord_inhibition_and_ceiling_order",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_fall_impulse_gravity_clamp_and_unoccupied_touchdown",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 66,
+      "missing": [],
+      "exits": [
+        "JMP 03:A272",
+        "JMP 03:A2B6",
+        "RTS 03:9E47"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSL 04:D5A2",
+        "JSR 03:9B4B",
+        "JSR 03:A25C",
+        "JSR 03:A35B",
+        "JSR 03:A67C"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9DE5",
+      "source": "03:9DE5",
+      "fileOffset": "019DE5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039d79",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_fall_impulse_gravity_clamp_and_unoccupied_touchdown",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "JMP 03:A2B6",
+        "RTS 03:9E47"
+      ],
+      "calls": [
+        "JSL 02:D6F8",
+        "JSL 04:B94A",
+        "JSR 03:9B4B",
+        "JSR 03:A35B",
+        "JSR 03:A67C"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9E36",
+      "source": "03:9E36",
+      "fileOffset": "019E36",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039d79",
+      "group": "Mounted jump, dash and landing controls",
+      "title": "Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths",
+      "tests": [
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_fall_impulse_gravity_clamp_and_unoccupied_touchdown",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_hawk_thrust_gates_after_a_real_boarding_and_ascent",
+        "test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 03:9E47"
+      ],
+      "calls": [
+        "JSL 02:D6F8"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CAA5",
+      "source": "01:CAA5",
+      "fileOffset": "00CAA5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_distinguishes_contacts_and_uses_corrected_x_for_facing",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($CAAA,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CAAE",
+      "source": "01:CAAE",
+      "fileOffset": "00CAAE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_distinguishes_contacts_and_uses_corrected_x_for_facing",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTL 01:CABA",
+        "RTL 01:CB00"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CB01",
+      "source": "01:CB01",
+      "fileOffset": "00CB01",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_distinguishes_contacts_and_uses_corrected_x_for_facing",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTL 01:CB14"
+      ],
+      "calls": [
+        "JSL 00:E26D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CB41",
+      "source": "01:CB41",
+      "fileOffset": "00CB41",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_distinguishes_contacts_and_uses_corrected_x_for_facing",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JML 00:E26D",
+        "RTL 01:CB61"
+      ],
+      "calls": [
+        "JSL 08:CD2E",
+        "JSL 08:D79A",
+        "JSR ($CB62,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CB6C",
+      "source": "01:CB6C",
+      "fileOffset": "00CB6C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_distinguishes_contacts_and_uses_corrected_x_for_facing",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cb41_lethal_receiver_result_restores_health_and_retains_the_platform",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 01:CBAC"
+      ],
+      "calls": [
+        "JSL 08:DCDD",
+        "JSL 08:DFA9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CBAD",
+      "source": "01:CBAD",
+      "fileOffset": "00CBAD",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 01:CBCC",
+        "RTS 01:CBD9"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:DD43"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CBDA",
+      "source": "01:CBDA",
+      "fileOffset": "00CBDA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 01:CD37"
+      ],
+      "calls": [
+        "JSL 00:D957",
+        "JSL 08:DFA9"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CBFF",
+      "source": "01:CBFF",
+      "fileOffset": "00CBFF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 01:CD10"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:DFA9",
+        "JSR 01:CD37"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CC30",
+      "source": "01:CC30",
+      "fileOffset": "00CC30",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP ($CC38,X)"
+      ],
+      "calls": [
+        "JSR 01:CD37"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CC42",
+      "source": "01:CC42",
+      "fileOffset": "00CC42",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 01:CC5B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CC5C",
+      "source": "01:CC5C",
+      "fileOffset": "00CC5C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 01:CC60"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CC61",
+      "source": "01:CC61",
+      "fileOffset": "00CC61",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "JML 01:CD10"
+      ],
+      "calls": [
+        "JSL 00:B1A8",
+        "JSL 01:8011"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CCDB",
+      "source": "01:CCDB",
+      "fileOffset": "00CCDB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 01:CCF0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CCF1",
+      "source": "01:CCF1",
+      "fileOffset": "00CCF1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 01:CD0B"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CD0C",
+      "source": "01:CD0C",
+      "fileOffset": "00CD0C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JML 00:DB5C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:CD10",
+      "source": "01:CD10",
+      "fileOffset": "00CD10",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cc61",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 01:CD36"
+      ],
+      "calls": [
+        "JSL 08:E10B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:CD37",
+      "source": "01:CD37",
+      "fileOffset": "00CD37",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01cb41",
+      "group": "Rocket acceleration and transfer",
+      "title": "Overdrive Rocket activation, boarding, flight and current-contact carry",
+      "tests": [
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cbda_latched_boarding_without_the_current_contact_does_not_carry",
+        "test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 01:CD44"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:D1B9",
+      "source": "01:D1B9",
+      "fileOffset": "00D1B9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JMP 01:D2A5",
+        "RTS 01:D1D6",
+        "RTS 01:D1F1",
+        "RTS 01:D209"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:D919",
+        "JSL 01:D386",
+        "JSL 01:D40B",
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D205",
+      "source": "01:D205",
+      "fileOffset": "00D205",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D209"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D220",
+      "source": "01:D220",
+      "fileOffset": "00D220",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JMP 01:D2A5",
+        "RTS 01:D25B"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:D919",
+        "JSL 01:D386",
+        "JSL 01:D40B",
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D257",
+      "source": "01:D257",
+      "fileOffset": "00D257",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D25B"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D2A0",
+      "source": "01:D2A0",
+      "fileOffset": "00D2A0",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D2A4"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D497",
+      "source": "01:D497",
+      "fileOffset": "00D497",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "JMP 01:D58D",
+        "RTS 01:D4B4",
+        "RTS 01:D4CF",
+        "RTS 01:D4E3"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:D919",
+        "JSL 01:D386",
+        "JSL 01:D40B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D4E3",
+      "source": "01:D4E3",
+      "fileOffset": "00D4E3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 01:D4E3"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:D4FC",
+      "source": "01:D4FC",
+      "fileOffset": "00D4FC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JMP 01:D58D",
+        "RTS 01:D533"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:D919",
+        "JSL 01:D386",
+        "JSL 01:D40B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "01:D533",
+      "source": "01:D533",
+      "fileOffset": "00D533",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_ceiling_skips_integration_while_fall_clamp_happens_after_motion",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_fall_blink_threshold_preserved_lifetime_and_contact_branch",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 01:D533"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:D588",
+      "source": "01:D588",
+      "fileOffset": "00D588",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-01d205",
+      "group": "Recovery collection and state changes",
+      "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+      "tests": [
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_all_64_original_placements_over_static_foregrounds",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_d205_d257_d2a0_ammo_ticks_on_miss_health_waits_for_supported_script",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_supported_timer_and_type_specific_animation_resumption",
+        "test_x2_bank01_pickups.X2Bank01Pickups.test_three_games_same_flat_recovery_kinematics_and_support_clocks"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D58C"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D116",
+      "source": "08:D116",
+      "fileOffset": "045116",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 08:D14D"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D0DC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D122",
+      "source": "08:D122",
+      "fileOffset": "045122",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 08:D14D"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D0DC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D12C",
+      "source": "08:D12C",
+      "fileOffset": "04512C",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 08:D14D"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D0DC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D509",
+      "source": "08:D509",
+      "fileOffset": "045509",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_real_stage_nine_floor_subthreshold_and_reaction_gates"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JMP 08:D351",
+        "RTS 08:D556"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D242"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D515",
+      "source": "08:D515",
+      "fileOffset": "045515",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "JMP 08:D351",
+        "RTS 08:D556"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D242"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D51F",
+      "source": "08:D51F",
+      "fileOffset": "04551F",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_real_stage_nine_floor_subthreshold_and_reaction_gates"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "JMP 08:D351",
+        "RTS 08:D556"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D242"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D531",
+      "source": "08:D531",
+      "fileOffset": "045531",
+      "m": 8,
+      "x": 16,
+      "review": "x2-shared-08d509",
+      "group": "Spike contact and immunity",
+      "title": "Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor",
+      "tests": [
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_d509_and_d116_player_context_and_floor_rejection_after_request",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling",
+        "test_x2_bank08_spikes.X2Bank08Spikes.test_real_stage_nine_floor_subthreshold_and_reaction_gates"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 08:D556"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 08:D242"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D6CC",
+      "source": "01:D6CC",
+      "fileOffset": "00D6CC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 01:D708"
+      ],
+      "calls": [
+        "JSL 02:D636",
+        "JSL 04:B967"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D6BD",
+      "source": "01:D6BD",
+      "fileOffset": "00D6BD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 01:D6C5"
+      ],
+      "calls": [
+        "JSR ($D6C6,X)",
+        "JSR 01:D67B"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D709",
+      "source": "01:D709",
+      "fileOffset": "00D709",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "JMP ($D722,X)",
+        "RTS 01:D717",
+        "RTS 01:D71C"
+      ],
+      "calls": [
+        "JSL 02:D58A",
+        "JSL 02:D917"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D72A",
+      "source": "01:D72A",
+      "fileOffset": "00D72A",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "JMP 01:D820",
+        "RTS 01:D747",
+        "RTS 01:D762",
+        "RTS 01:D776"
+      ],
+      "calls": [
+        "JSL 01:D614",
+        "JSL 01:D69E",
+        "JSL 02:D636",
+        "JSL 02:D6F8"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D748",
+      "source": "01:D748",
+      "fileOffset": "00D748",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 01:D820",
+        "RTS 01:D762",
+        "RTS 01:D776"
+      ],
+      "calls": [
+        "JSL 01:D614",
+        "JSL 01:D69E",
+        "JSL 02:D636",
+        "JSL 02:D6F8"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D763",
+      "source": "01:D763",
+      "fileOffset": "00D763",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JMP 01:D820",
+        "RTS 01:D776"
+      ],
+      "calls": [
+        "JSL 01:D614",
+        "JSL 01:D69E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D777",
+      "source": "01:D777",
+      "fileOffset": "00D777",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_placed_health_rising_ceiling_and_first_admitted_player_contact",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "JMP 01:D820",
+        "RTS 01:D7C6"
+      ],
+      "calls": [
+        "JSL 01:D614",
+        "JSL 01:D69E",
+        "JSL 02:D636",
+        "JSL 02:D6F8"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D7C7",
+      "source": "01:D7C7",
+      "fileOffset": "00D7C7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "JMP ($D825,X)",
+        "RTS 01:D7E9",
+        "RTS 01:D802",
+        "RTS 01:D81F"
+      ],
+      "calls": [
+        "JSL 01:D614",
+        "JSL 01:D69E",
+        "JSL 02:D636",
+        "JSL 04:B94A",
+        "JSL 04:B967"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D7EA",
+      "source": "01:D7EA",
+      "fileOffset": "00D7EA",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "JMP ($D825,X)",
+        "RTS 01:D802",
+        "RTS 01:D81F"
+      ],
+      "calls": [
+        "JSL 01:D69E",
+        "JSL 02:D636",
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D81B",
+      "source": "01:D81B",
+      "fileOffset": "00D81B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_all_recovery_placements_and_weapon_dependent_foregrounds",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass",
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_stage_four_belt_rearm_and_second_use_of_the_same_slot"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D81F"
+      ],
+      "calls": [
+        "JSL 04:B94A"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "01:D92E",
+      "source": "01:D92E",
+      "fileOffset": "00D92E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-01d6cc",
+      "group": "Paired recoveries and conveyor displacement",
+      "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+      "tests": [
+        "test_x3_bank01_pickups.X3Bank01Pickups.test_both_contact_orders_switch_slots_within_the_cleanup_pass"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 01:D932"
+      ],
+      "calls": [
+        "JSL 02:D928"
+      ]
     }
   ]
 }

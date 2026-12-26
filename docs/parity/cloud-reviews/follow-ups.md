@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1248 additional test methods exercise the 1191 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1294 additional test methods exercise the 1272 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1579,5 +1579,116 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`84:8DEA`](../native-code/x1/x1-shared-848d57.md) | `84:8DEA` | `020DEA` | 8/8 | 1 | — | RGB component reader and writer vectors |
 | X1 | [`84:8E07`](../native-code/x1/x1-shared-848d57.md) | `84:8E07` | `020E07` | 8/8 | 2 | — | RGB component reader and writer vectors |
 | X1 | [`84:8E29`](../native-code/x1/x1-shared-848d57.md) | `84:8E29` | `020E29` | 8/8 | 1 | — | RGB component reader and writer vectors |
+
+## Spike contact, defeat and shared handlers
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:9495`](../native-code/x1/x1-shared-849495.md) | `84:9495` | `021495` | 8/16 | 6 | — | Ceiling hit and miss, hazard damage on all three terrain axes |
+| X1 | [`84:94A3`](../native-code/x1/x1-shared-849495.md) | `84:94A3` | `0214A3` | 8/16 | 3 | — | Ceiling hit and miss, hazard damage on all three terrain axes |
+| X1 | [`84:9F97`](../native-code/x1/x1-shared-849f97.md) | `84:9F97` | `021F97` | 8/8 | 2 | — | Player hold guard, retained action and release draw |
+| X1 | [`84:9FBA`](../native-code/x1/x1-shared-849f97.md) | `84:9FBA` | `021FBA` | 8/8 | 2 | — | Player hold guard, retained action and release draw |
+| X1 | [`84:A413`](../native-code/x1/x1-shared-84a413.md) | `84:A413` | `022413` | 8/16 | 2 | — | Extra-life publication before the post-allocation bus read |
+| X1 | [`84:A76D`](../native-code/x1/x1-shared-84a76d.md) | `84:A76D` | `02276D` | 8/8 | 1 | — | Shared boss defeat countdown, component changes and late smoke |
+| X1 | [`84:943F`](../native-code/x1/x1-shared-849495.md) | `84:943F` | `02143F` | 8/16 | 3 | — | Ceiling hit and miss, hazard damage on all three terrain axes |
+| X1 | [`84:9590`](../native-code/x1/x1-shared-849495.md) | `84:9590` | `021590` | 8/16 | 4 | — | Ceiling hit and miss, hazard damage on all three terrain axes |
+| X1 | [`84:98B0`](../native-code/x1/x1-shared-849495.md) | `84:98B0` | `0218B0` | 8/16 | 4 | — | Ceiling hit and miss, hazard damage on all three terrain axes |
+| X1 | [`84:A6CB`](../native-code/x1/x1-shared-84a76d.md) | `84:A6CB` | `0226CB` | 8/8 | 2 | — | Shared boss defeat countdown, component changes and late smoke |
+| X1 | [`84:A829`](../native-code/x1/x1-shared-84a76d.md) | `84:A829` | `022829` | 8/8 | 3 | — | Shared boss defeat countdown, component changes and late smoke |
+| X1 | [`84:AA85`](../native-code/x1/x1-shared-84a76d.md) | `84:AA85` | `022A85` | 8/8 | 3 | — | Shared boss defeat countdown, component changes and late smoke |
+
+## Mounted jump, dash and landing controls
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:960E`](../native-code/x3/x3-shared-03960e.md) | `03:960E` | `01960E` | 8/8 | 5 | — | Ride Armor boarding sensor, handoff and delayed script completion |
+| X3 | [`03:9624`](../native-code/x3/x3-shared-03960e.md) | `03:9624` | `019624` | 8/8 | 5 | — | Ride Armor boarding sensor, handoff and delayed script completion |
+| X3 | [`03:9CD8`](../native-code/x3/x3-shared-03960e.md) | `03:9CD8` | `019CD8` | 8/8 | 4 | — | Ride Armor boarding sensor, handoff and delayed script completion |
+| X3 | [`03:A149`](../native-code/x3/x3-shared-03960e.md) | `03:A149` | `01A149` | 8/8 | 5 | — | Ride Armor boarding sensor, handoff and delayed script completion |
+| X3 | [`03:A6B3`](../native-code/x3/x3-shared-03960e.md) | `03:A6B3` | `01A6B3` | 8/8 | 4 | — | Ride Armor boarding sensor, handoff and delayed script completion |
+| X3 | [`03:99B0`](../native-code/x3/x3-shared-0399b0.md) | `03:99B0` | `0199B0` | 8/8 | 4 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:99BB`](../native-code/x3/x3-shared-0399b0.md) | `03:99BB` | `0199BB` | 8/8 | 3 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:99C6`](../native-code/x3/x3-shared-0399b0.md) | `03:99C6` | `0199C6` | 16/8 | 3 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:99DA`](../native-code/x3/x3-shared-0399b0.md) | `03:99DA` | `0199DA` | 8/8 | 3 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:99EC`](../native-code/x3/x3-shared-0399b0.md) | `03:99EC` | `0199EC` | 8/8 | 3 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:99FF`](../native-code/x3/x3-shared-0399b0.md) | `03:99FF` | `0199FF` | 8/8 | 4 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:A35B`](../native-code/x3/x3-shared-0399b0.md) | `03:A35B` | `01A35B` | 8/8 | 5 | — | Ride Armor jump can integrate horizontal motion twice at takeoff |
+| X3 | [`03:9A5E`](../native-code/x3/x3-shared-039a5e.md) | `03:9A5E` | `019A5E` | 8/8 | 2 | — | Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump |
+| X3 | [`03:9A94`](../native-code/x3/x3-shared-039a5e.md) | `03:9A94` | `019A94` | 8/8 | 2 | — | Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump |
+| X3 | [`03:9AC9`](../native-code/x3/x3-shared-039a5e.md) | `03:9AC9` | `019AC9` | 8/8 | 1 | — | Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump |
+| X3 | [`03:A6D9`](../native-code/x3/x3-shared-039a5e.md) | `03:A6D9` | `01A6D9` | 8/8 | 2 | — | Occupied Ride Armor landing accepts attacks and steering while ignoring an isolated Jump |
+| X3 | [`03:9B56`](../native-code/x3/x3-shared-039b56.md) | `03:9B56` | `019B56` | 8/8 | 4 | — | Ride Armor dash exit, 65th movement and end-script controls |
+| X3 | [`03:9B80`](../native-code/x3/x3-shared-039b56.md) | `03:9B80` | `019B80` | 8/8 | 4 | — | Ride Armor dash exit, 65th movement and end-script controls |
+| X3 | [`03:9BC7`](../native-code/x3/x3-shared-039b56.md) | `03:9BC7` | `019BC7` | 8/8 | 3 | — | Ride Armor dash exit, 65th movement and end-script controls |
+| X3 | [`03:9BD4`](../native-code/x3/x3-shared-039b56.md) | `03:9BD4` | `019BD4` | 8/8 | 2 | — | Ride Armor dash exit, 65th movement and end-script controls |
+| X3 | [`03:9D79`](../native-code/x3/x3-shared-039d79.md) | `03:9D79` | `019D79` | 8/8 | 4 | — | Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths |
+| X3 | [`03:9DB5`](../native-code/x3/x3-shared-039d79.md) | `03:9DB5` | `019DB5` | 8/8 | 4 | — | Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths |
+| X3 | [`03:9DE5`](../native-code/x3/x3-shared-039d79.md) | `03:9DE5` | `019DE5` | 8/8 | 3 | — | Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths |
+| X3 | [`03:9E36`](../native-code/x3/x3-shared-039d79.md) | `03:9E36` | `019E36` | 8/8 | 3 | — | Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths |
+
+## Rocket acceleration and transfer
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:CAA5`](../native-code/x2/x2-shared-01cb41.md) | `01:CAA5` | `00CAA5` | 8/8 | 4 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CAAE`](../native-code/x2/x2-shared-01cb41.md) | `01:CAAE` | `00CAAE` | 8/8 | 4 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CB01`](../native-code/x2/x2-shared-01cb41.md) | `01:CB01` | `00CB01` | 8/8 | 4 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CB41`](../native-code/x2/x2-shared-01cb41.md) | `01:CB41` | `00CB41` | 8/8 | 5 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CB6C`](../native-code/x2/x2-shared-01cb41.md) | `01:CB6C` | `00CB6C` | 8/8 | 4 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CBAD`](../native-code/x2/x2-shared-01cb41.md) | `01:CBAD` | `00CBAD` | 8/8 | 2 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CBDA`](../native-code/x2/x2-shared-01cb41.md) | `01:CBDA` | `00CBDA` | 8/8 | 2 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CBFF`](../native-code/x2/x2-shared-01cb41.md) | `01:CBFF` | `00CBFF` | 8/8 | 1 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+| X2 | [`01:CC30`](../native-code/x2/x2-shared-01cc61.md) | `01:CC30` | `00CC30` | 8/8 | 2 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CC42`](../native-code/x2/x2-shared-01cc61.md) | `01:CC42` | `00CC42` | 8/8 | 2 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CC5C`](../native-code/x2/x2-shared-01cc61.md) | `01:CC5C` | `00CC5C` | 8/8 | 2 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CC61`](../native-code/x2/x2-shared-01cc61.md) | `01:CC61` | `00CC61` | 8/8 | 2 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CCDB`](../native-code/x2/x2-shared-01cc61.md) | `01:CCDB` | `00CCDB` | 8/8 | 1 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CCF1`](../native-code/x2/x2-shared-01cc61.md) | `01:CCF1` | `00CCF1` | 8/8 | 1 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CD0C`](../native-code/x2/x2-shared-01cc61.md) | `01:CD0C` | `00CD0C` | 8/8 | 1 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CD10`](../native-code/x2/x2-shared-01cc61.md) | `01:CD10` | `00CD10` | 8/8 | 2 | — | Overdrive Rocket white transition, masked explosions and arena transfer |
+| X2 | [`01:CD37`](../native-code/x2/x2-shared-01cb41.md) | `01:CD37` | `00CD37` | 8/8 | 3 | — | Overdrive Rocket activation, boarding, flight and current-contact carry |
+
+## Recovery collection and state changes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:D1B9`](../native-code/x2/x2-shared-01d205.md) | `01:D1B9` | `00D1B9` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D205`](../native-code/x2/x2-shared-01d205.md) | `01:D205` | `00D205` | 8/8 | 3 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D220`](../native-code/x2/x2-shared-01d205.md) | `01:D220` | `00D220` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D257`](../native-code/x2/x2-shared-01d205.md) | `01:D257` | `00D257` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D2A0`](../native-code/x2/x2-shared-01d205.md) | `01:D2A0` | `00D2A0` | 8/8 | 4 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D497`](../native-code/x2/x2-shared-01d205.md) | `01:D497` | `00D497` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D4E3`](../native-code/x2/x2-shared-01d205.md) | `01:D4E3` | `00D4E3` | 8/8 | 3 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D4FC`](../native-code/x2/x2-shared-01d205.md) | `01:D4FC` | `00D4FC` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D533`](../native-code/x2/x2-shared-01d205.md) | `01:D533` | `00D533` | 8/8 | 6 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+| X2 | [`01:D588`](../native-code/x2/x2-shared-01d205.md) | `01:D588` | `00D588` | 8/8 | 4 | — | Two recovery items, launch, post-motion clamp and animation on a miss |
+
+## Spike contact and immunity
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:D116`](../native-code/x2/x2-shared-08d509.md) | `08:D116` | `045116` | 8/16 | 3 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D122`](../native-code/x2/x2-shared-08d509.md) | `08:D122` | `045122` | 8/16 | 1 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D12C`](../native-code/x2/x2-shared-08d509.md) | `08:D12C` | `04512C` | 8/16 | 3 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D509`](../native-code/x2/x2-shared-08d509.md) | `08:D509` | `045509` | 8/16 | 4 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D515`](../native-code/x2/x2-shared-08d509.md) | `08:D515` | `045515` | 8/16 | 1 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D51F`](../native-code/x2/x2-shared-08d509.md) | `08:D51F` | `04551F` | 8/16 | 4 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+| X2 | [`08:D531`](../native-code/x2/x2-shared-08d509.md) | `08:D531` | `045531` | 8/16 | 4 | — | Nonlethal spikes on original X2 foregrounds, vertical rejection and body armor |
+
+## Paired recoveries and conveyor displacement
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`01:D6CC`](../native-code/x3/x3-shared-01d6cc.md) | `01:D6CC` | `00D6CC` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D6BD`](../native-code/x3/x3-shared-01d6cc.md) | `01:D6BD` | `00D6BD` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D709`](../native-code/x3/x3-shared-01d6cc.md) | `01:D709` | `00D709` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D72A`](../native-code/x3/x3-shared-01d6cc.md) | `01:D72A` | `00D72A` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D748`](../native-code/x3/x3-shared-01d6cc.md) | `01:D748` | `00D748` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D763`](../native-code/x3/x3-shared-01d6cc.md) | `01:D763` | `00D763` | 8/8 | 1 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D777`](../native-code/x3/x3-shared-01d6cc.md) | `01:D777` | `00D777` | 8/8 | 4 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D7C7`](../native-code/x3/x3-shared-01d6cc.md) | `01:D7C7` | `00D7C7` | 8/8 | 3 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D7EA`](../native-code/x3/x3-shared-01d6cc.md) | `01:D7EA` | `00D7EA` | 8/8 | 3 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D81B`](../native-code/x3/x3-shared-01d6cc.md) | `01:D81B` | `00D81B` | 8/8 | 3 | — | Placed health recovery from launch through contact, belt release and slot reuse |
+| X3 | [`01:D92E`](../native-code/x3/x3-shared-01d6cc.md) | `01:D92E` | `00D92E` | 8/8 | 1 | — | Placed health recovery from launch through contact, belt release and slot reuse |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

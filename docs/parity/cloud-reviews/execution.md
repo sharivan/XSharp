@@ -1,14 +1,14 @@
 # Instruction and conditional branch evidence
 
-The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 1344 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
+The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 1390 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
 
 An instruction counts when its actual bytes, including operand length, match a reviewed instruction at the same file offset. The width column additionally requires M and X to match at least one review of that offset. An opcode with a fixed length can execute under several width combinations. This distinction matters for accumulator and index operations. Relocated code must still match the installed template. The probe records each conditional decision before changing PC, including zero-displacement branches.
 
 | Game | Reviewed starts | Executed | Matching widths | Conditional sites | Visited | Both outcomes | Other starts or lengths |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 82,430 | 25,247 | 25,213 | 7,781 | 2,232 | 1,685 | 133 |
-| X2 | 91,038 | 22,237 | 22,181 | 7,830 | 1,768 | 1,372 | 107 |
-| X3 | 93,873 | 22,172 | 22,074 | 8,595 | 1,886 | 1,408 | 330 |
+| X1 | 82,937 | 25,989 | 25,955 | 7,836 | 2,310 | 1,746 | 75 |
+| X2 | 91,436 | 23,021 | 22,967 | 7,872 | 1,854 | 1,452 | 85 |
+| X3 | 94,393 | 23,278 | 23,179 | 8,678 | 2,033 | 1,501 | 309 |
 
 The [machine-readable record](execution.json) lists partially exercised branches, unmatched instruction runs and all reviews touched. Each run groups adjacent addresses with the same widths, example test and reason. It can include disjoint paths in that test. Use the cited fixture to reproduce it. No unlisted instruction is added to verified byte coverage here. Check the [open transfers](frontier.md) for known predecessors. The next addresses are expressed in the canonical listing’s program bank.
 
@@ -97,7 +97,7 @@ The table includes each review named by the two registers. A review can share co
 | [x1-shared-82bf32](../native-code/x1/x1-shared-82bf32.md) | 65 / 65 | 65 | 5 / 5 | 5 |
 | [x1-shared-82bfec](../native-code/x1/x1-shared-82bfec.md) | 155 / 155 | 155 | 25 / 25 | 25 |
 | [x1-shared-82c125](../native-code/x1/x1-shared-82c125.md) | 110 / 110 | 110 | 16 / 16 | 15 |
-| [x1-shared-82c4e5](../native-code/x1/x1-shared-82c4e5.md) | 147 / 196 | 147 | 16 / 18 | 5 |
+| [x1-shared-82c4e5](../native-code/x1/x1-shared-82c4e5.md) | 147 / 196 | 147 | 16 / 18 | 6 |
 | [x1-shared-82c533](../native-code/x1/x1-shared-82c533.md) | 221 / 226 | 221 | 28 / 28 | 22 |
 | [x1-shared-82de86](../native-code/x1/x1-shared-82de86.md) | 194 / 207 | 192 | 19 / 19 | 16 |
 | [x1-shared-82dfc0](../native-code/x1/x1-shared-82dfc0.md) | 238 / 246 | 237 | 19 / 20 | 17 |
@@ -138,12 +138,16 @@ The table includes each review named by the two registers. A review can share co
 | [x1-shared-848af0](../native-code/x1/x1-shared-848af0.md) | 302 / 304 | 302 | 7 / 7 | 6 |
 | [x1-shared-848d57](../native-code/x1/x1-shared-848d57.md) | 118 / 118 | 118 | 1 / 1 | 1 |
 | [x1-shared-849156](../native-code/x1/x1-shared-849156.md) | 185 / 195 | 185 | 2 / 5 | 2 |
+| [x1-shared-849495](../native-code/x1/x1-shared-849495.md) | 152 / 160 | 152 | 19 / 21 | 15 |
+| [x1-shared-849f97](../native-code/x1/x1-shared-849f97.md) | 23 / 31 | 23 | 2 / 4 | 1 |
 | [x1-shared-849ff2](../native-code/x1/x1-shared-849ff2.md) | 83 / 91 | 83 | 7 / 7 | 4 |
 | [x1-shared-84a014](../native-code/x1/x1-shared-84a014.md) | 74 / 80 | 74 | 6 / 6 | 6 |
 | [x1-shared-84a01d](../native-code/x1/x1-shared-84a01d.md) | 89 / 89 | 89 | 9 / 9 | 8 |
 | [x1-shared-84a026](../native-code/x1/x1-shared-84a026.md) | 262 / 268 | 262 | 23 / 23 | 18 |
 | [x1-shared-84a038](../native-code/x1/x1-shared-84a038.md) | 96 / 103 | 96 | 7 / 8 | 6 |
 | [x1-shared-84a041](../native-code/x1/x1-shared-84a041.md) | 124 / 124 | 124 | 11 / 11 | 11 |
+| [x1-shared-84a413](../native-code/x1/x1-shared-84a413.md) | 23 / 26 | 23 | 2 / 3 | 2 |
+| [x1-shared-84a76d](../native-code/x1/x1-shared-84a76d.md) | 360 / 362 | 360 | 33 / 33 | 31 |
 | [x1-shared-84b479](../native-code/x1/x1-shared-84b479.md) | 178 / 185 | 178 | 17 / 17 | 16 |
 | [x1-shared-878000](../native-code/x1/x1-shared-878000.md) | 214 / 234 | 214 | 17 / 17 | 16 |
 | [x1-shared-87813b](../native-code/x1/x1-shared-87813b.md) | 170 / 187 | 170 | 12 / 13 | 11 |
@@ -166,11 +170,11 @@ The table includes each review named by the two registers. A review can share co
 | [x1-shared-88a708](../native-code/x1/x1-shared-88a708.md) | 113 / 115 | 113 | 11 / 11 | 9 |
 | [x1-shared-88db7e](../native-code/x1/x1-shared-88db7e.md) | 258 / 260 | 257 | 22 / 22 | 20 |
 | [x1-stage-variant](../native-code/x1/x1-stage-variant.md) | 194 / 212 | 194 | 15 / 15 | 12 |
-| [x1-terrain-slopes](../native-code/x1/x1-terrain-slopes.md) | 236 / 388 | 236 | 21 / 33 | 13 |
+| [x1-terrain-slopes](../native-code/x1/x1-terrain-slopes.md) | 243 / 388 | 243 | 21 / 33 | 16 |
 | [x2-actor-4c](../native-code/x2/x2-actor-4c.md) | 286 / 853 | 286 | 24 / 53 | 19 |
 | [x2-actor-blecker-spotlight](../native-code/x2/x2-actor-blecker-spotlight.md) | 170 / 332 | 166 | 12 / 32 | 8 |
 | [x2-actor-chop-register](../native-code/x2/x2-actor-chop-register.md) | 238 / 1071 | 238 | 15 / 72 | 13 |
-| [x2-actor-disk-boy08](../native-code/x2/x2-actor-disk-boy08.md) | 593 / 1287 | 590 | 56 / 118 | 48 |
+| [x2-actor-disk-boy08](../native-code/x2/x2-actor-disk-boy08.md) | 596 / 1287 | 593 | 56 / 118 | 50 |
 | [x2-boot-scheduler](../native-code/x2/x2-boot-scheduler.md) | 236 / 270 | 236 | 18 / 18 | 12 |
 | [x2-event-15](../native-code/x2/x2-event-15.md) | 151 / 261 | 150 | 4 / 8 | 4 |
 | [x2-resource-worker](../native-code/x2/x2-resource-worker.md) | 116 / 124 | 116 | 14 / 14 | 8 |
@@ -273,6 +277,9 @@ The table includes each review named by the two registers. A review can share co
 | [x2-shared-01c9b1](../native-code/x2/x2-shared-01c9b1.md) | 22 / 22 | 22 | 1 / 1 | 1 |
 | [x2-shared-01c9d9](../native-code/x2/x2-shared-01c9d9.md) | 66 / 66 | 66 | 2 / 2 | 2 |
 | [x2-shared-01ca3a](../native-code/x2/x2-shared-01ca3a.md) | 46 / 46 | 46 | 5 / 5 | 5 |
+| [x2-shared-01cb41](../native-code/x2/x2-shared-01cb41.md) | 153 / 153 | 153 | 15 / 15 | 15 |
+| [x2-shared-01cc61](../native-code/x2/x2-shared-01cc61.md) | 99 / 99 | 99 | 4 / 4 | 4 |
+| [x2-shared-01d205](../native-code/x2/x2-shared-01d205.md) | 98 / 98 | 98 | 14 / 14 | 14 |
 | [x2-shared-01dc7e](../native-code/x2/x2-shared-01dc7e.md) | 51 / 51 | 51 | 3 / 3 | 3 |
 | [x2-shared-02a305](../native-code/x2/x2-shared-02a305.md) | 36 / 36 | 36 | 4 / 4 | 4 |
 | [x2-shared-02a381](../native-code/x2/x2-shared-02a381.md) | 65 / 72 | 65 | 7 / 7 | 7 |
@@ -343,6 +350,7 @@ The table includes each review named by the two registers. A review can share co
 | [x2-shared-08c861](../native-code/x2/x2-shared-08c861.md) | 543 / 702 | 542 | 24 / 29 | 22 |
 | [x2-shared-08ca5c](../native-code/x2/x2-shared-08ca5c.md) | 95 / 133 | 95 | 3 / 3 | 3 |
 | [x2-shared-08cd4d](../native-code/x2/x2-shared-08cd4d.md) | 33 / 33 | 33 | 3 / 3 | 3 |
+| [x2-shared-08d509](../native-code/x2/x2-shared-08d509.md) | 66 / 66 | 66 | 9 / 9 | 9 |
 | [x2-shared-08dbdf](../native-code/x2/x2-shared-08dbdf.md) | 28 / 28 | 28 | 3 / 3 | 3 |
 | [x2-shared-08dcb1](../native-code/x2/x2-shared-08dcb1.md) | 29 / 29 | 29 | 2 / 2 | 2 |
 | [x2-shared-08dd15](../native-code/x2/x2-shared-08dd15.md) | 52 / 52 | 52 | 5 / 5 | 5 |
@@ -380,7 +388,7 @@ The table includes each review named by the two registers. A review can share co
 | [x2-shared-2ffc72](../native-code/x2/x2-shared-2ffc72.md) | 39 / 39 | 39 | 3 / 3 | 3 |
 | [x2-shared-2ffcb8](../native-code/x2/x2-shared-2ffcb8.md) | 45 / 45 | 45 | 4 / 4 | 4 |
 | [x2-shared-2ffd1d](../native-code/x2/x2-shared-2ffd1d.md) | 35 / 35 | 35 | 4 / 4 | 4 |
-| [x2-terrain-slopes](../native-code/x2/x2-terrain-slopes.md) | 291 / 535 | 291 | 25 / 56 | 22 |
+| [x2-terrain-slopes](../native-code/x2/x2-terrain-slopes.md) | 294 / 535 | 294 | 25 / 56 | 24 |
 | [x3-actor-10](../native-code/x3/x3-actor-10.md) | 49 / 403 | 49 | 0 / 25 | 0 |
 | [x3-actor-4f](../native-code/x3/x3-actor-4f.md) | 53 / 802 | 53 | 2 / 69 | 2 |
 | [x3-boot-scheduler](../native-code/x3/x3-boot-scheduler.md) | 273 / 281 | 273 | 18 / 18 | 14 |
@@ -440,9 +448,10 @@ The table includes each review named by the two registers. A review can share co
 | [x3-shared-0181d3](../native-code/x3/x3-shared-0181d3.md) | 124 / 132 | 124 | 7 / 7 | 6 |
 | [x3-shared-01af4a](../native-code/x3/x3-shared-01af4a.md) | 68 / 68 | 68 | 7 / 7 | 6 |
 | [x3-shared-01c7a0](../native-code/x3/x3-shared-01c7a0.md) | 75 / 75 | 75 | 8 / 8 | 6 |
+| [x3-shared-01d6cc](../native-code/x3/x3-shared-01d6cc.md) | 179 / 194 | 178 | 24 / 25 | 14 |
 | [x3-shared-01d942](../native-code/x3/x3-shared-01d942.md) | 122 / 171 | 122 | 18 / 27 | 6 |
 | [x3-shared-01dabd](../native-code/x3/x3-shared-01dabd.md) | 51 / 55 | 51 | 3 / 3 | 3 |
-| [x3-shared-01dae1](../native-code/x3/x3-shared-01dae1.md) | 202 / 242 | 202 | 27 / 33 | 15 |
+| [x3-shared-01dae1](../native-code/x3/x3-shared-01dae1.md) | 205 / 242 | 205 | 28 / 33 | 17 |
 | [x3-shared-01fcb5](../native-code/x3/x3-shared-01fcb5.md) | 103 / 103 | 103 | 13 / 13 | 13 |
 | [x3-shared-02c584](../native-code/x3/x3-shared-02c584.md) | 101 / 105 | 101 | 7 / 8 | 5 |
 | [x3-shared-02d5da](../native-code/x3/x3-shared-02d5da.md) | 64 / 141 | 64 | 7 / 12 | 7 |
@@ -456,15 +465,20 @@ The table includes each review named by the two registers. A review can share co
 | [x3-shared-0386e9](../native-code/x3/x3-shared-0386e9.md) | 71 / 71 | 71 | 4 / 4 | 4 |
 | [x3-shared-039005](../native-code/x3/x3-shared-039005.md) | 350 / 350 | 350 | 19 / 19 | 19 |
 | [x3-shared-0392bf](../native-code/x3/x3-shared-0392bf.md) | 171 / 176 | 171 | 8 / 8 | 8 |
+| [x3-shared-03960e](../native-code/x3/x3-shared-03960e.md) | 159 / 162 | 159 | 20 / 20 | 18 |
 | [x3-shared-039683](../native-code/x3/x3-shared-039683.md) | 182 / 201 | 182 | 29 / 29 | 17 |
-| [x3-shared-039b4b](../native-code/x3/x3-shared-039b4b.md) | 28 / 45 | 28 | 6 / 9 | 3 |
+| [x3-shared-0399b0](../native-code/x3/x3-shared-0399b0.md) | 88 / 88 | 88 | 14 / 14 | 13 |
+| [x3-shared-039a5e](../native-code/x3/x3-shared-039a5e.md) | 82 / 84 | 82 | 12 / 12 | 9 |
+| [x3-shared-039b4b](../native-code/x3/x3-shared-039b4b.md) | 32 / 45 | 32 | 8 / 9 | 4 |
+| [x3-shared-039b56](../native-code/x3/x3-shared-039b56.md) | 108 / 113 | 108 | 22 / 22 | 14 |
+| [x3-shared-039d79](../native-code/x3/x3-shared-039d79.md) | 91 / 97 | 91 | 18 / 18 | 11 |
 | [x3-shared-039f1d](../native-code/x3/x3-shared-039f1d.md) | 155 / 163 | 155 | 26 / 26 | 16 |
 | [x3-shared-03a25c](../native-code/x3/x3-shared-03a25c.md) | 156 / 220 | 156 | 23 / 31 | 18 |
-| [x3-shared-03a39e](../native-code/x3/x3-shared-03a39e.md) | 81 / 98 | 81 | 13 / 13 | 12 |
-| [x3-shared-03a3b2](../native-code/x3/x3-shared-03a3b2.md) | 155 / 161 | 155 | 35 / 37 | 31 |
+| [x3-shared-03a39e](../native-code/x3/x3-shared-03a39e.md) | 90 / 98 | 89 | 13 / 13 | 13 |
+| [x3-shared-03a3b2](../native-code/x3/x3-shared-03a3b2.md) | 159 / 161 | 159 | 37 / 37 | 33 |
 | [x3-shared-03a4b7](../native-code/x3/x3-shared-03a4b7.md) | 54 / 54 | 54 | 8 / 8 | 8 |
 | [x3-shared-03a4d0](../native-code/x3/x3-shared-03a4d0.md) | 96 / 96 | 96 | 6 / 6 | 6 |
-| [x3-shared-03a554](../native-code/x3/x3-shared-03a554.md) | 92 / 93 | 92 | 8 / 8 | 8 |
+| [x3-shared-03a554](../native-code/x3/x3-shared-03a554.md) | 93 / 93 | 93 | 8 / 8 | 8 |
 | [x3-shared-03a5ec](../native-code/x3/x3-shared-03a5ec.md) | 22 / 22 | 22 | 2 / 2 | 2 |
 | [x3-shared-03a74d](../native-code/x3/x3-shared-03a74d.md) | 62 / 62 | 62 | 13 / 13 | 13 |
 | [x3-shared-03a7bf](../native-code/x3/x3-shared-03a7bf.md) | 66 / 70 | 66 | 9 / 9 | 8 |
@@ -540,6 +554,6 @@ The table includes each review named by the two registers. A review can share co
 | [x3-shared-3fe2fc](../native-code/x3/x3-shared-3fe2fc.md) | 103 / 103 | 102 | 13 / 13 | 11 |
 | [x3-shared-3fe34a](../native-code/x3/x3-shared-3fe34a.md) | 110 / 112 | 110 | 10 / 10 | 9 |
 | [x3-stage-variant](../native-code/x3/x3-stage-variant.md) | 127 / 214 | 127 | 8 / 14 | 8 |
-| [x3-terrain-motion](../native-code/x3/x3-terrain-motion.md) | 104 / 186 | 104 | 10 / 28 | 8 |
+| [x3-terrain-motion](../native-code/x3/x3-terrain-motion.md) | 110 / 186 | 110 | 11 / 28 | 8 |
 
 Regenerate with `python -B tools/parity/native_review_queue.py --write`.

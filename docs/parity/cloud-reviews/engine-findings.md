@@ -39,10 +39,16 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X2 | [Strike Chain reflection changes the response and the next movement](#chain-reflect) | Actor 64 on extension | chainLaunch, chainCollision |
 | X1 | [A wall impact before opening omits horizontal shake](#armadillo-impact) | Roll decision | Separate tool |
 | X3 | [Damage on the release marker can cancel a Kangaroo drill](#kangaroo) | Mounted attack | Separate tool |
-| X1 | [The first rescue blast can fail before the impact signal](#rescue-pool) | Weapon admission | Separate tool |
 | X2 | [The surviving head can take priority over the support](#reploid-zones) | Enemy contact | Separate tool |
 | X3 | [Facing can change the priority of a jump or punch](#kangaroo-turn) | Mounted input | Separate tool |
 | X3 | [Nonlethal spike damage on the floor and right wall](#spike-damage) | Terrain damage | Separate tool |
+| X1 | [An unallocated rescue shot can still signal a hit](#rescue-pool) | Weapon admission | Separate tool |
+| X2 | [The white transition continues to request effects before transfer](#rocket-white) | Rocket clock | Separate tool |
+| X2 | [An item request advances the seed before Pararoid S-38 retires](#pararoid-last-draw) | Defeat clock | Separate tool |
+| X3 | [A new jump must wait for the landing action to finish](#kangaroo-landing) | Mounted input | Separate tool |
+| X3 | [The first vertical dash-jump visit integrates horizontal motion twice](#kangaroo-dash-jump) | Mounted motion | Separate tool |
+| X1 | [X1 nonlethal spikes request eight units before armor](#spike-x1) | Terrain damage | Separate tool |
+| X2 | [The X2 ceiling and damage amount require separate checks](#spike-x2) | Terrain damage | Separate tool |
 
 ## Run from the XSharp root
 
@@ -1252,41 +1258,6 @@ Separate advancement of the script marker from the recovery timer during recoil.
 - `XSharp.Tests/X3RideArmorSlotTests.cs`
 - `test_x3_bank01_03_hud.X3HUDAndControllerTests.test_drill_release_marker_crossed_during_actual_contact_response`
 
-<a id="rescue-pool"></a>
-
-## X1 · The first rescue blast can fail before the impact signal
-
-[Native evidence](../native-code/x1/x1-shared-88a708.md)
-
-**Setup**
-
-Place the ally at (7155.25,431.9375), player at (7330,417), camera at (7203,256). Occupy all eight weapon slots. Release the first slot just after the attempt at age 201.
-
-**Native result**
-
-The sole attempt at $88:A744 fails before $88:A74A. The ally enters action $0A at age 223 and remains at step 2 waiting for the missing signal through age 300. The later blast uses a different order and publishes a signal before its reservation.
-
-**XSharp**
-
-IntroRescueShot.Launch returns null when no original slot is available. IntroRescueMotion owns the age and impact independently. The caller stores the null result without telling that controller to cancel its first shot.
-
-**Scope**
-
-The exhausted pool is synthetic. The managed result here is a source review. A natural encounter with all eight slots occupied has not been established.
-
-**Next check**
-
-Hold all slots busy across the first reservation in an engine test. Compare the first and second signals separately. Keep the normal rescue capture as a control.
-
-### Files and tests
-
-- `XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs`
-- `XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs`
-- `XSharp.Tests/IntroRescueShotTests.cs`
-- `test_x1_bank83_riders.Bank83RidersTests.test_exhausted_first_request_has_no_impact_acknowledgment`
-- `test_x1_bank83_riders.Bank83RidersTests.test_second_signal_precedes_the_weapon_reservation`
-- `test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding`
-
 <a id="reploid-zones"></a>
 
 ## X2 · The surviving head can take priority over the support
@@ -1385,3 +1356,243 @@ Check the base request before armor reduction in OnBlockedRight and OnLanded. Ke
 - `XSharp/Engine/Entities/PlayerBodyBarrier.cs`
 - `XSharp/Engine/PlayerArmor.cs`
 - `test_x3_collision_dynamic.X3DynamicCollisionTests.test_nonlethal_spikes_at_the_two_native_layouts`
+
+<a id="rescue-pool"></a>
+
+## X1 · An unallocated rescue shot can still signal a hit
+
+[Native evidence](../native-code/x1/x1-shared-88a708.md)
+
+**Setup**
+
+Use the rescue capture with the camera left at 7203. Occupy zero, seven or eight weapon slots. Release one busy slot just after the sole attempt at age 201.
+
+**Native result**
+
+With capacity, $88:A74A succeeds and the impact occurs at age 244. At capacity the $88:A744 attempt fails. There is no impact, the ally remains at phase 10 step 2 through age 300 and the later free slot is unused.
+
+**XSharp**
+
+IntroRescueShot.Launch returns null for the full pool. IntroRescueMotion advances its shot for 55 visits even then. The [three managed trials](../native-event-gates/README.md) all signal impact at 244. The first ally state difference occurs at 246 and the final phase and step are 10 and 4.
+
+**Scope**
+
+The exhausted pool is synthetic. The fixture calls the actual controller and launcher with a flat floor. It does not tick the returned projectile independently or establish how often the pool fills in a scene.
+
+**Next check**
+
+Observe reservation success before accepting the first impact. Preserve the later shot's signal before reservation and the normal rescue capture as controls.
+
+### Files and tests
+
+- `XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs`
+- `XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs`
+- `XSharp.Tests/IntroRescueShotTests.cs`
+- `test_x1_bank83_riders.Bank83RidersTests.test_exhausted_first_request_has_no_impact_acknowledgment`
+- `test_x1_bank83_riders.Bank83RidersTests.test_second_signal_precedes_the_weapon_reservation`
+- `test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding`
+
+<a id="rocket-white"></a>
+
+## X2 · The white transition continues to request effects before transfer
+
+[Native evidence](../native-code/x2/x2-shared-01cc61.md)
+
+**Setup**
+
+Enter Whitening with seed $1234. Run 64 visits starting at ticks 1, 0 and 254.
+
+**Native result**
+
+Visits 3 through 64 reach $08:E10B. A multiple of four consumes two position draws and a multiple of 16 adds a command draw first. The three clocks consume 36, 33 and 36 draws. On visit 64 the player arrives at (6127,96) and camera at (5984,0).
+
+**XSharp**
+
+The [controlled comparison](../native-event-gates/README.md) finds the same color levels and transfer. OverdriveRocketControl emits the explosion flags only at transfer during this phase. Applying the caller's draw order consumes 3, 0 and 0 draws. The first differences occur on visits 4, 5 and 3.
+
+**Scope**
+
+The managed probe runs the real controller and engine RNG, applying the host's draw order to the returned flags. It does not execute the host effects or compare the screen.
+
+**Next check**
+
+Inspect the two entry visits separately. Then compare command choice, position draws, resulting seed and transfer coordinates at all three clock offsets.
+
+### Files and tests
+
+- `XSharp.Bosses.X2/Controllers/OverdriveRocketControl.cs`
+- `XSharp.Bosses.X2/OverdriveRocket.cs`
+- `XSharp/Engine/RNG.cs`
+- `test_x2_bank01_rocket.X2Bank01Rocket.test_cc61_every_counted_white_visit_runs_the_explosion_gate`
+- `test_x2_bank01_rocket.X2Bank01Rocket.test_cbad_launch_flight_current_contact_transfer_and_cleanup`
+
+<a id="pararoid-last-draw"></a>
+
+## X2 · An item request advances the seed before Pararoid S-38 retires
+
+[Native evidence](../native-code/x2/x2-shared-01c9b1.md)
+
+**Setup**
+
+After lethal contact, start the 180 counted visits at ticks 0 and 13. Use (4000,1888), seed $1234 and a full small-effect pool.
+
+**Native result**
+
+The clock restores three bounds, calls $08:DFF5 with row 1 and frees the body. The extra draw advances $C6AB to $54FF even when the item pool is full. A free item slot receives ID 04 in this trial.
+
+**XSharp**
+
+The [two managed trials](../native-event-gates/README.md) agree on every countdown value and retire on visit 180. AdvanceDefeat consumes 36 draws, ending at $C6AB. The original consumes 37. Tick 13 places the last three effect draws and the item draw on the same visit.
+
+**Scope**
+
+The C# trial uses a prepared live body without encounter camera bounds. It counts RNG events and observes removal. It does not enumerate item entities or compare camera state.
+
+**Next check**
+
+Trace the last effect before any item call. Preserve the draw when item allocation fails. Compare bounds restoration, item origin and clearing of the body separately.
+
+### Files and tests
+
+- `XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs`
+- `XSharp.Enemies.X2/X2ActorDispatcher.cs`
+- `test_x2_bank01_actors.X2Bank01Actors.test_c9b1_final_item_draw_follows_three_bounds_restores`
+- `test_x2_bank01_actors.X2Bank01Actors.test_c9b1_all_row_one_intervals_and_failed_allocation`
+
+<a id="kangaroo-landing"></a>
+
+## X3 · A new jump must wait for the landing action to finish
+
+[Native evidence](../native-code/x3/x3-shared-039a5e.md)
+
+**Setup**
+
+After boarding, jump from idle at visit 1. Land at 54. Test each new Jump edge independently through 70. At 55 also test movement, Dash, Shot and chords.
+
+**Native result**
+
+A Jump edge through visit 69 cannot start a new jump. Visit 69 returns to idle and 70 accepts the edge. At 55, Jump plus Shot punches and Up plus Jump dismounts. Horizontal input can move the vehicle while its state remains Landing.
+
+**XSharp**
+
+The [24 cases](../native-kangaroo-inputs/README.md) differ on action in 18 trials. ChimeraRideArmor accepts a new jump at 55 and chooses it over Shot. Horizontal input alone starts Walking at 55 without the native first displacement.
+
+**Scope**
+
+The C# trial supplies a mounted pilot, a fixed pose and support at the landing dispatch. It measures the first decision on each edge without reproducing the preceding jump or all combat.
+
+**Next check**
+
+Separate the landing action's permitted inputs from idle decisions. Check the return to idle and the next edge, including the two chords and both horizontal directions.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs`
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `test_x3_vehicle_controls.X3VehicleControlTests.test_jump_delay_landing_gate_and_action_priority`
+
+<a id="kangaroo-dash-jump"></a>
+
+## X3 · The first vertical dash-jump visit integrates horizontal motion twice
+
+[Native evidence](../native-code/x3/x3-shared-0399b0.md)
+
+**Setup**
+
+Face right. Hold Dash for three visits. Pulse Jump on 4 and select no direction, Right or Left through visit 14. Compare displacements in 1/256 pixel.
+
+**Native result**
+
+At visit 13, $02:D7F3 spends the previous +1024 horizontal dash speed. $02:D6F8 applies the new velocity. The three total displacements are +1024, +2048 and zero. All first vertical changes are -1299.
+
+**XSharp**
+
+Across [42 samples](../native-kangaroo-inputs/README.md) only the three X changes at visit 13 differ. The C# movements are zero, +1024 and -1024. Y matches throughout.
+
+**Scope**
+
+Managed input, think and physics run on a mounted pilot with a synthetic pose. Support is removed before visit 5. The probe omits walls, platforms and the rest of the level.
+
+**Next check**
+
+Compare the order of the horizontal-only step and IntegratePhysicsVelocity when leaving the dash. Keep direction reversal and visits 12 and 14 as controls.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs`
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `test_x3_vehicle_controls.X3VehicleControlTests.test_dash_jump_integrates_twice_on_the_first_vertical_visit`
+
+<a id="spike-x1"></a>
+
+## X1 · X1 nonlethal spikes request eight units before armor
+
+[Native evidence](../native-code/x1/x1-shared-849495.md)
+
+**Setup**
+
+Use foregrounds 02 and 0B for vertical approaches and 07 for horizontal approaches. Begin at 16 HP with and without body armor, with a separate immune control in each case.
+
+**Native result**
+
+All six layouts request 8. An unprotected player retains 8 HP and an armored player retains 12. Immunity preserves 16 in either equipment state.
+
+**XSharp**
+
+The [X1 profile](../native-spike-profiles/README.md) keeps 12 HP without armor and 14 with armor after a single nonlethal tile. All immune controls keep 16 HP. The common damage constant is 4.
+
+**Scope**
+
+Only the native probe uses the six foreground positions. The managed probe runs four Player ticks per isolated tile. Lethal surfaces, repeated damage and wall kicks are outside the trial.
+
+**Next check**
+
+Check the base request for all four directions before the X1 armor adjustment. Keep the X2 and X3 profiles as controls when changing a shared rule.
+
+### Files and tests
+
+- `XSharpShared/Engine/Consts.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp/Engine/Entities/PlayerBodyBarrier.cs`
+- `XSharp/Engine/PlayerArmor.cs`
+- `test_x1_bank84_suffixes.FieldSuffixTests.test_nonlethal_spike_directions_armor_and_immunity`
+
+<a id="spike-x2"></a>
+
+## X2 · The X2 ceiling and damage amount require separate checks
+
+[Native evidence](../native-code/x2/x2-shared-08d509.md)
+
+**Setup**
+
+Test vertical and lateral approaches on stage 09 and three additional floors. Use 16 HP, with and without body armor. Repeat under immunity.
+
+**Native result**
+
+The seven positions request 2. Normal hits leave 14 or 15 HP according to armor, including the ceiling. Both immune controls retain 16 HP.
+
+**XSharp**
+
+The [X2 profile](../native-spike-profiles/README.md) retains 12 or 13 HP on the floor and walls. An ordinary ceiling contact retains 16 HP even without immunity. Calling OnBlockedUp directly after the first tick in a separate test leaves 12 or 13 HP.
+
+**Scope**
+
+The managed geometry is a single translated tile. The direct call isolates the response after the sensor activates. It does not establish a second hit or prove the exact cause of the missed ceiling transition.
+
+**Next check**
+
+Inspect the previous ceiling latch, deferred resolution and current sensor before OnBlockedUp. Check request size and armor reduction independently of contact admission.
+
+### Files and tests
+
+- `XSharpShared/Engine/Consts.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp/Engine/Entities/PlayerBodyBarrier.cs`
+- `XSharp/Engine/PlayerArmor.cs`
+- `XSharp/Engine/Entities/Sprite.cs`
+- `XSharp/Engine/Collision/SpriteCollider.cs`
+- `test_x2_bank08_spikes.X2Bank08Spikes.test_four_directions_nonlethal_spikes_on_native_foregrounds`
+- `test_x2_bank08_spikes.X2Bank08Spikes.test_hud_consumes_the_native_health_marker_after_floor_or_ceiling`

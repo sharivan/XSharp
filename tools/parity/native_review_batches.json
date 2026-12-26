@@ -1651,5 +1651,122 @@
       "X1 84:8E07": "x1-shared-848d57",
       "X1 84:8E29": "x1-shared-848d57"
     }
+  },
+  {
+    "title": "Spike contact, defeat and shared handlers",
+    "tests": "test_x1_bank84_suffixes",
+    "targets": {
+      "X1 84:9495": "x1-shared-849495",
+      "X1 84:94A3": "x1-shared-849495",
+      "X1 84:9F97": "x1-shared-849f97",
+      "X1 84:9FBA": "x1-shared-849f97",
+      "X1 84:A413": "x1-shared-84a413",
+      "X1 84:A76D": "x1-shared-84a76d",
+      "X1 84:943F": "x1-shared-849495",
+      "X1 84:9590": "x1-shared-849495",
+      "X1 84:98B0": "x1-shared-849495",
+      "X1 84:A6CB": "x1-shared-84a76d",
+      "X1 84:A829": "x1-shared-84a76d",
+      "X1 84:AA85": "x1-shared-84a76d"
+    }
+  },
+  {
+    "title": "Mounted jump, dash and landing controls",
+    "tests": "test_x3_vehicle_controls",
+    "targets": {
+      "X3 03:960E": "x3-shared-03960e",
+      "X3 03:9624": "x3-shared-03960e",
+      "X3 03:9CD8": "x3-shared-03960e",
+      "X3 03:A149": "x3-shared-03960e",
+      "X3 03:A6B3": "x3-shared-03960e",
+      "X3 03:99B0": "x3-shared-0399b0",
+      "X3 03:99BB": "x3-shared-0399b0",
+      "X3 03:99C6": "x3-shared-0399b0",
+      "X3 03:99DA": "x3-shared-0399b0",
+      "X3 03:99EC": "x3-shared-0399b0",
+      "X3 03:99FF": "x3-shared-0399b0",
+      "X3 03:A35B": "x3-shared-0399b0",
+      "X3 03:9A5E": "x3-shared-039a5e",
+      "X3 03:9A94": "x3-shared-039a5e",
+      "X3 03:9AC9": "x3-shared-039a5e",
+      "X3 03:A6D9": "x3-shared-039a5e",
+      "X3 03:9B56": "x3-shared-039b56",
+      "X3 03:9B80": "x3-shared-039b56",
+      "X3 03:9BC7": "x3-shared-039b56",
+      "X3 03:9BD4": "x3-shared-039b56",
+      "X3 03:9D79": "x3-shared-039d79",
+      "X3 03:9DB5": "x3-shared-039d79",
+      "X3 03:9DE5": "x3-shared-039d79",
+      "X3 03:9E36": "x3-shared-039d79"
+    }
+  },
+  {
+    "title": "Rocket acceleration and transfer",
+    "tests": "test_x2_bank01_rocket",
+    "targets": {
+      "X2 01:CAA5": "x2-shared-01cb41",
+      "X2 01:CAAE": "x2-shared-01cb41",
+      "X2 01:CB01": "x2-shared-01cb41",
+      "X2 01:CB41": "x2-shared-01cb41",
+      "X2 01:CB6C": "x2-shared-01cb41",
+      "X2 01:CBAD": "x2-shared-01cb41",
+      "X2 01:CBDA": "x2-shared-01cb41",
+      "X2 01:CBFF": "x2-shared-01cb41",
+      "X2 01:CC30": "x2-shared-01cc61",
+      "X2 01:CC42": "x2-shared-01cc61",
+      "X2 01:CC5C": "x2-shared-01cc61",
+      "X2 01:CC61": "x2-shared-01cc61",
+      "X2 01:CCDB": "x2-shared-01cc61",
+      "X2 01:CCF1": "x2-shared-01cc61",
+      "X2 01:CD0C": "x2-shared-01cc61",
+      "X2 01:CD10": "x2-shared-01cc61",
+      "X2 01:CD37": "x2-shared-01cb41"
+    }
+  },
+  {
+    "title": "Recovery collection and state changes",
+    "tests": "test_x2_bank01_pickups",
+    "targets": {
+      "X2 01:D1B9": "x2-shared-01d205",
+      "X2 01:D205": "x2-shared-01d205",
+      "X2 01:D220": "x2-shared-01d205",
+      "X2 01:D257": "x2-shared-01d205",
+      "X2 01:D2A0": "x2-shared-01d205",
+      "X2 01:D497": "x2-shared-01d205",
+      "X2 01:D4E3": "x2-shared-01d205",
+      "X2 01:D4FC": "x2-shared-01d205",
+      "X2 01:D533": "x2-shared-01d205",
+      "X2 01:D588": "x2-shared-01d205"
+    }
+  },
+  {
+    "title": "Spike contact and immunity",
+    "tests": "test_x2_bank08_spikes",
+    "targets": {
+      "X2 08:D116": "x2-shared-08d509",
+      "X2 08:D122": "x2-shared-08d509",
+      "X2 08:D12C": "x2-shared-08d509",
+      "X2 08:D509": "x2-shared-08d509",
+      "X2 08:D515": "x2-shared-08d509",
+      "X2 08:D51F": "x2-shared-08d509",
+      "X2 08:D531": "x2-shared-08d509"
+    }
+  },
+  {
+    "title": "Paired recoveries and conveyor displacement",
+    "tests": "test_x3_bank01_pickups",
+    "targets": {
+      "X3 01:D6CC": "x3-shared-01d6cc",
+      "X3 01:D6BD": "x3-shared-01d6cc",
+      "X3 01:D709": "x3-shared-01d6cc",
+      "X3 01:D72A": "x3-shared-01d6cc",
+      "X3 01:D748": "x3-shared-01d6cc",
+      "X3 01:D763": "x3-shared-01d6cc",
+      "X3 01:D777": "x3-shared-01d6cc",
+      "X3 01:D7C7": "x3-shared-01d6cc",
+      "X3 01:D7EA": "x3-shared-01d6cc",
+      "X3 01:D81B": "x3-shared-01d6cc",
+      "X3 01:D92E": "x3-shared-01d6cc"
+    }
   }
 ]

@@ -1,0 +1,460 @@
+{
+  "id": "x2-shared-01d205",
+  "title": "Two recovery items, launch, post-motion clamp and animation on a miss",
+  "game": "X2",
+  "summary": "Entry `$01:D205` at file offset `$00D205` in the unheadered image. X2 family zero uses ID one for weapon energy and ID two for health. This pairs their previously open motion and miss paths, including the health return at $01:D4E3 (file $00D4E3). The wrappers $01:D15E and $01:D42A call their major routines and update the contact descriptor afterward. See x2-shared-01d3ed for attachment, support, contact and release. The ordinary $00:CFF1 pass saves the previous position and clears the submission mark. Here D selects a 48-byte item slot, DBR=$06 and A/X use 8/8 at action entry and return. Positive signed 8.8 vertical velocity points upward.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-garakuta-robot.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/parity/native-code/x1/x1-shared-82e3ff.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-01.md",
+    "tools/parity/native_layouts.py",
+    "tools/parity/native_placements.py",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/NativeX1ItemDrops.cs",
+    "XSharp/Engine/Entities/Items/X1DropImport.cs",
+    "tools/parity/test_x2_bank01_pickups.py"
+  ],
+  "gaps": [
+    "The pickup_traces regression walks all 13 X2 placement streams, places each of the ten ammo and 54 health records in $1518 and uses the static foreground maps and material pointer. Parameters are $80 or $81 for ammo (7 and 3), $80 or $82 for health (41 and 13). With the camera centered on each item, no active player and zero initial slot fractions, all 64 select phase four within five to fourteen admitted visits. All retain a supported lifetime of 240 through two further visits. The comparison fixes the counts of each pair of settling visit and signed subpixel displacement. It leaves stage loading, dynamic replacements and actual camera admission unmeasured.",
+    "On the synthetic flat floor at Y=128, initialize a large drop at (128,112). Dynamic subtype zero takes the apex branch at visit 16, first sets floor on 32 and selects supported phase four on 33. At that point Y is 121+8/256 and the timer is 240. Subtype $80 skips the launch impulse. It still integrates 55 subpixels on visit three and enters support on visit 14. Separate controls cover the ceiling bypass, speed cap, low-timer flicker, contact, expiry and the persistent timer on placed items.",
+    "The same synthetic setup compares 17 state bytes per visit for 35 updates with X1 $80:D344 and X3 $00:DAF0 for both IDs and parameters 0 and $80. Phase, substep, position, velocity, submission status, countdown, blink and contact agree across all three titles. The comparison excludes script addresses, damage handling and other terrain classes.",
+    "Item.AdvanceX1Recovery contains a similar rise, apex and landing model. Its selection depends on UseX1RecoveryMotion. The separate placed-health branch is specific to X3. The generic Item.OnThink increments DurationFrameCounter for side and overhead blocks as well as a landing. Compare the X2 spawn path, first supported visit and subsequent loss of support against the supplied per-visit traces before reusing a controller. These are source differences, with engine-side trajectories left for measurement."
+  ],
+  "blocks": [
+    {
+      "at": "01D1AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo live action directory.",
+      "notes": {
+        "01D1AE": "The byte at +$02 indexes four program-bank words with no additional scaling."
+      }
+    },
+    {
+      "at": "01D1B9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo launch setup is a separate visit.",
+      "notes": {
+        "01D1B9": "Read the local substep with X8.",
+        "01D1BB": "Nonzero enters the rising update. A fresh item increments the substep once.",
+        "01D1BF": "Clear horizontal speed and seed upward $02F5 (757/256 pixels per visit).",
+        "01D1CA": "N from the subtype distinguishes placements. A set high bit clears upward velocity.",
+        "01D1D0": "The acceleration word is $0037. The setup visit ends before motion and submission."
+      }
+    },
+    {
+      "at": "01D1D7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo preexisting ceiling contact and apex transition.",
+      "notes": {
+        "01D1D7": "Read the previous contact bits before moving.",
+        "01D1DB": "Bit three skips both integration and submission on this visit.",
+        "01D1DD": "Subtract acceleration and apply the new velocities.",
+        "01D1E1": "Submit the current pose before testing the updated velocity sign.",
+        "01D1E7": "A nonnegative high byte continues to the existing terrain and player checks.",
+        "01D1E9": "Select the fall action, clear both velocity bytes and return before contact or animation."
+      }
+    },
+    {
+      "at": "01D205",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo rising miss.",
+      "notes": {
+        "01D205": "Call the animation advance service after a failed player check."
+      }
+    },
+    {
+      "at": "01D220",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo falling displacement and flicker before contact.",
+      "notes": {
+        "01D220": "Run signed integration even if the caller has just consumed the previous floor bit and selected phase four.",
+        "01D228": "Compare the new upward word against $FB00 (−1280).",
+        "01D22B": "BPL tests the sign of the difference. In the ordinary fall range, retain speeds of at most five downward pixels per visit.",
+        "01D230": "Clamp only after the displacement. The following visit uses this speed.",
+        "01D236": "Read the remaining lifetime before the supported decrement path.",
+        "01D238": "At least 60 always requests submission.",
+        "01D23E": "With fewer than 60, skip submission on even logic ticks. Continue to collision either way.",
+        "01D240": "Submit the current pose."
+      }
+    },
+    {
+      "at": "01D257",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo falling miss.",
+      "notes": {
+        "01D257": "Advance the weapon pickup script even when the flicker gate suppressed submission."
+      }
+    },
+    {
+      "at": "01D2A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ammo supported miss.",
+      "notes": {
+        "01D2A0": "Advance the supported animation on a failed player check. Timer expiry and support loss exit before reaching this service."
+      }
+    },
+    {
+      "at": "01D48A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health live action directory.",
+      "notes": {
+        "01D48C": "The byte at +$02 indexes four program-bank words with no additional scaling."
+      }
+    },
+    {
+      "at": "01D497",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Health launch setup is a separate visit.",
+      "notes": {
+        "01D497": "Read the local substep with X8.",
+        "01D499": "Nonzero enters the rising update. A fresh item increments the substep once.",
+        "01D49D": "Clear horizontal speed and seed upward $02F5 (757/256 pixels per visit).",
+        "01D4A8": "N from the subtype distinguishes placements. A set high bit clears upward velocity.",
+        "01D4AE": "The acceleration word is $0037. The setup visit ends before motion and submission."
+      }
+    },
+    {
+      "at": "01D4B5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Health preexisting ceiling contact and apex transition.",
+      "notes": {
+        "01D4B5": "Read the previous contact bits before moving.",
+        "01D4B9": "Bit three skips both integration and submission on this visit.",
+        "01D4BB": "Subtract acceleration and apply the new velocities.",
+        "01D4BF": "Submit the current pose before testing the updated velocity sign.",
+        "01D4C5": "A nonnegative high byte continues to the existing terrain and player checks.",
+        "01D4C7": "Select the fall action, clear both velocity bytes and return before contact or animation."
+      }
+    },
+    {
+      "at": "01D4E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Health rising miss.",
+      "notes": {
+        "01D4E3": "Return immediately. The health flight pose remains on its initial script tick."
+      }
+    },
+    {
+      "at": "01D4FC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Health falling displacement and flicker before contact.",
+      "notes": {
+        "01D4FC": "Run signed integration even if the caller has just consumed the previous floor bit and selected phase four.",
+        "01D504": "Compare the new upward word against $FB00 (−1280).",
+        "01D507": "BPL tests the sign of the difference. In the ordinary fall range, retain speeds of at most five downward pixels per visit.",
+        "01D50C": "Clamp only after the displacement. The following visit uses this speed.",
+        "01D512": "Read the remaining lifetime before the supported decrement path.",
+        "01D514": "At least 60 always requests submission.",
+        "01D51A": "With fewer than 60, skip submission on even logic ticks. Continue to collision either way.",
+        "01D51C": "Submit the current pose."
+      }
+    },
+    {
+      "at": "01D533",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Health falling miss.",
+      "notes": {
+        "01D533": "Keep the same flight animation until the supported handler initializes its own selector."
+      }
+    },
+    {
+      "at": "01D588",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Health supported miss.",
+      "notes": {
+        "01D588": "Advance the supported animation on a failed player check. Timer expiry and support loss exit before reaching this service."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset. A launch ends by selecting two at the apex or on an old ceiling bit.",
+      "refs": [
+        "01D1AC",
+        "01D1EB",
+        "01D48A",
+        "01D4C9"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First rising visit increments this byte. The health landing entry later resets it to allow a separate supported script.",
+      "refs": [
+        "01D1B9",
+        "01D1BD",
+        "01D497",
+        "01D49B"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "High bit selects a placement with no launch impulse.",
+      "refs": [
+        "01D1C8",
+        "01D1CA",
+        "01D4A6",
+        "01D4A8"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity cleared on launch.",
+      "refs": [
+        "01D1C1",
+        "01D49F"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Reset on the apex visit and capped after downward integration.",
+      "refs": [
+        "01D1C6",
+        "01D1ED",
+        "01D230",
+        "01D4A4",
+        "01D4CB",
+        "01D50C"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration word 55.",
+      "refs": [
+        "01D1D2",
+        "01D1D4",
+        "01D4B0",
+        "01D4B2"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Remaining supported visits. Falling motion reads the byte for submission without consuming it.",
+      "refs": [
+        "01D234",
+        "01D236",
+        "01D510",
+        "01D512"
+      ]
+    },
+    {
+      "base": "Item D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Previous contact flags. Ceiling bit three suppresses another rising step.",
+      "refs": [
+        "01D1D7",
+        "01D1D9",
+        "01D4B5",
+        "01D4B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low logic tick bit used for the falling flicker gate.",
+      "refs": [
+        "01D23A",
+        "01D23D",
+        "01D516",
+        "01D519"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01D1B1",
+      "width": 2,
+      "bank": "01",
+      "target": "01D1B9",
+      "use": "01D1AE",
+      "meaning": "Launch or rise."
+    },
+    {
+      "at": "01D1B3",
+      "width": 2,
+      "bank": "01",
+      "target": "01D20A",
+      "use": "01D1AE",
+      "meaning": "Fall or begin settling."
+    },
+    {
+      "at": "01D1B5",
+      "width": 2,
+      "bank": "01",
+      "target": "01D25C",
+      "use": "01D1AE",
+      "meaning": "Supported phase."
+    },
+    {
+      "at": "01D1B7",
+      "width": 2,
+      "bank": "01",
+      "target": "01D2A5",
+      "use": "01D1AE",
+      "meaning": "Collection."
+    },
+    {
+      "at": "01D48F",
+      "width": 2,
+      "bank": "01",
+      "target": "01D497",
+      "use": "01D48C",
+      "meaning": "Launch or rise."
+    },
+    {
+      "at": "01D491",
+      "width": 2,
+      "bank": "01",
+      "target": "01D4E4",
+      "use": "01D48C",
+      "meaning": "Fall or begin settling."
+    },
+    {
+      "at": "01D493",
+      "width": 2,
+      "bank": "01",
+      "target": "01D534",
+      "use": "01D48C",
+      "meaning": "Supported phase."
+    },
+    {
+      "at": "01D495",
+      "width": 2,
+      "bank": "01",
+      "target": "01D58D",
+      "use": "01D48C",
+      "meaning": "Collection."
+    },
+    {
+      "at": "01D1DE",
+      "width": 3,
+      "target": "00D919",
+      "use": "01D1DD",
+      "meaning": "Subtract acceleration and apply the new velocities."
+    },
+    {
+      "at": "01D1E2",
+      "width": 3,
+      "target": "00D859",
+      "use": "01D1E1",
+      "meaning": "Submit the current pose before testing the updated velocity sign."
+    },
+    {
+      "at": "01D206",
+      "width": 3,
+      "target": "08C673",
+      "use": "01D205",
+      "meaning": "Call the animation advance service after a failed player check."
+    },
+    {
+      "at": "01D221",
+      "width": 3,
+      "target": "00D919",
+      "use": "01D220",
+      "meaning": "Run signed integration even if the caller has just consumed the previous floor bit and selected phase four."
+    },
+    {
+      "at": "01D241",
+      "width": 3,
+      "target": "00D859",
+      "use": "01D240",
+      "meaning": "Submit the current pose."
+    },
+    {
+      "at": "01D258",
+      "width": 3,
+      "target": "08C673",
+      "use": "01D257",
+      "meaning": "Advance the weapon pickup script even when the flicker gate suppressed submission."
+    },
+    {
+      "at": "01D2A1",
+      "width": 3,
+      "target": "08C673",
+      "use": "01D2A0",
+      "meaning": "Advance the supported animation on a failed player check. Timer expiry and support loss exit before reaching this service."
+    },
+    {
+      "at": "01D4BC",
+      "width": 3,
+      "target": "00D919",
+      "use": "01D4BB",
+      "meaning": "Subtract acceleration and apply the new velocities."
+    },
+    {
+      "at": "01D4C0",
+      "width": 3,
+      "target": "00D859",
+      "use": "01D4BF",
+      "meaning": "Submit the current pose before testing the updated velocity sign."
+    },
+    {
+      "at": "01D4FD",
+      "width": 3,
+      "target": "00D919",
+      "use": "01D4FC",
+      "meaning": "Run signed integration even if the caller has just consumed the previous floor bit and selected phase four."
+    },
+    {
+      "at": "01D51D",
+      "width": 3,
+      "target": "00D859",
+      "use": "01D51C",
+      "meaning": "Submit the current pose."
+    },
+    {
+      "at": "01D589",
+      "width": 3,
+      "target": "08C673",
+      "use": "01D588",
+      "meaning": "Advance the supported animation on a failed player check. Timer expiry and support loss exit before reaching this service."
+    }
+  ]
+}

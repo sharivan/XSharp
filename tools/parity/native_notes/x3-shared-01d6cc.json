@@ -1,0 +1,671 @@
+{
+  "id": "x3-shared-01d6cc",
+  "game": "X3",
+  "title": "Placed health recovery from launch through contact, belt release and slot reuse",
+  "summary": "$01:D6CC (headerless file offset $00D6CC). All 45 placed health items in the fifteen X3 event streams have parameter $80. Like the nine energy items they suppress the upward impulse but still take one apex movement and one extra fall integration on the transition to support. The grounded health script begins one dispatch later. This extends the prior transaction and dispenser analyses through movement, two-item arbitration and retirement. Ordinary dispatch uses D equal to a 48-byte slot in $1518..$17E8, DBR=$06, binary M8 X8. The controller returns M8 X8 with A, X, Y and arithmetic flags scratch.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-65.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-01.md",
+    "docs/parity/native-code/x3/x3-shared-01dae1.md",
+    "docs/parity/native-code/x3/x3-stage-variant.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/BigHealthRecover.cs",
+    "XSharp/Engine/Entities/Items/BigAmmoRecover.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "XSharp.Tests/X3PlacedHealthTests.cs",
+    "XSharp.Tests/X3RecoveryTimingTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DAF0",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Ordinary and restricted dispatch.",
+      "notes": {
+        "00DAF2": "Only the ordinary dispatch updates the integer position snapshot.",
+        "00DAFA": "The restricted pass enters here with the previous snapshot.",
+        "00DAFE": "Clear the submission bit before selecting the controller.",
+        "00DB04": "ID two uses word offset four in program bank zero."
+      }
+    },
+    {
+      "at": "00F4D7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Health bridge.",
+      "notes": {
+        "00F4D7": "JSL keeps D at the selected item."
+      }
+    },
+    {
+      "at": "01D6BD",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Outer state.",
+      "notes": {
+        "01D6BF": "The mode byte already contains the word-table displacement.",
+        "01D6C2": "Refresh the size or attachment pointer even after retirement."
+      }
+    },
+    {
+      "at": "01D6CC",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "First dispatch.",
+      "notes": {
+        "01D6CE": "Set active mode two. This code has no velocity or fraction initialization.",
+        "01D6D4": "Start unattached.",
+        "01D6D8": "Negative sentinel until support.",
+        "01D6E3": "The flags copied to +$2F initially suppress the extra vertical reach.",
+        "01D6EE": "Low seven parameter bits zero keep radii six. A nonzero value selects four.",
+        "01D6F7": "Request a draw in the inner camera window.",
+        "01D6FD": "Vehicle-independent item script family $12.",
+        "01D704": "Use (parameter & $7F) plus one. The first placed script is selector one."
+      }
+    },
+    {
+      "at": "01D709",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Active stage area.",
+      "notes": {
+        "01D70D": "C clear inside X [-64,320) and Y [-64,288) relative to the camera, in the ordinary local range.",
+        "01D713": "Negative parameter outside the release window clears the linked marker then frees the slot."
+      }
+    },
+    {
+      "at": "01D718",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Other offscreen exit.",
+      "notes": {
+        "01D718": "Nonnegative parameter requests mode four for later retirement."
+      }
+    },
+    {
+      "at": "01D71D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action selection.",
+      "notes": {
+        "01D71D": "Action offsets zero, two, four and six index the local table."
+      }
+    },
+    {
+      "at": "01D72A",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Setup dispatch.",
+      "notes": {
+        "01D72E": "Mark the one-time speed reset.",
+        "01D732": "Clear both horizontal velocity bytes.",
+        "01D739": "Y stays byte-wide. N comes from parameter bit seven.",
+        "01D73D": "Placed items discard the +757 upward impulse.",
+        "01D743": "55 subpixels downward per integration. No draw or collision on setup."
+      }
+    },
+    {
+      "at": "01D748",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Overhead and apex.",
+      "notes": {
+        "01D74C": "An existing ceiling bit bypasses integration and draw.",
+        "01D74E": "On placed dispatch three this adds 55 to screen Y.",
+        "01D758": "Nonnegative native speed is still rising or stationary.",
+        "01D75C": "Enter fall, leave step untouched.",
+        "01D75E": "Clear vertical speed but keep the position fraction. No terrain, overlap or pose tick on this return."
+      }
+    },
+    {
+      "at": "01D763",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Still rising.",
+      "notes": {
+        "01D767": "The health overlap entry bypasses the energy-specific $0A8E guard.",
+        "01D76B": "Miss returns without an animation tick.",
+        "01D773": "Enter the transaction in this same dispatch."
+      }
+    },
+    {
+      "at": "01D776",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rising miss.",
+      "notes": {
+        "01D776": "Return to the post-action bounds refresh."
+      }
+    },
+    {
+      "at": "01D777",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Fall and support commitment.",
+      "notes": {
+        "01D77B": "Read support from the preceding terrain pass.",
+        "01D77D": "When present, remove the reach suppression and select ground before integrating again.",
+        "01D787": "A nonnegative remaining count survives. Any high-bit value is reset to 240.",
+        "01D78D": "Clear blink parity.",
+        "01D78F": "The fall and first support paths share this integration.",
+        "01D79A": "Use the wrapped N from CMP. In the normal range the stored speed is capped at -1280 only after position changes.",
+        "01D7A7": "Counts at least 60 submit without checking parity.",
+        "01D7AD": "Below 60, even global ticks skip the draw only.",
+        "01D7B3": "Terrain can correct the origin including its X fraction on a belt.",
+        "01D7BB": "Z set skips the transaction.",
+        "01D7C3": "Even the final falling dispatch can jump to recovery after contact."
+      }
+    },
+    {
+      "at": "01D7C6",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Falling miss.",
+      "notes": {
+        "01D7C6": "No flight animation tick here, unlike $01:D4E5 in the energy controller."
+      }
+    },
+    {
+      "at": "01D7C7",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Grounded action $04.",
+      "notes": {
+        "01D7CB": "First ground dispatch only. The earlier support commitment reset this step.",
+        "01D7D3": "Use low seven bits plus two. Placed items select two.",
+        "01D7D7": "Recheck support without integrating the stored velocity.",
+        "01D7DF": "Ground contact retains the last velocity.",
+        "01D7E3": "On loss of support clear Y speed and return to fall. No overlap, draw or animation on that dispatch."
+      }
+    },
+    {
+      "at": "01D7EA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Timed path.",
+      "notes": {
+        "01D7EC": "Attached items bypass expiration.",
+        "01D7F0": "Negative parameter also bypasses it.",
+        "01D7F6": "Check 60 before decrement. Only a smaller old value changes parity.",
+        "01D7FE": "Expiration schedules mode four without a final overlap."
+      }
+    },
+    {
+      "at": "01D803",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Ground contact.",
+      "notes": {
+        "01D807": "Odd local blink parity skips only the submission.",
+        "01D80D": "Use the same low-seven-HP and $1F1D gates as flight.",
+        "01D819": "Resume with the existing health transaction on the same dispatch."
+      }
+    },
+    {
+      "at": "01D81B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Ground miss.",
+      "notes": {
+        "01D81B": "Only now advance the health pose."
+      }
+    },
+    {
+      "at": "01D614",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Terrain wrapper shared with energy.",
+      "notes": {
+        "01D616": "A nonzero attachment skips the entire service.",
+        "01D61B": "Temporarily clear +$30, the first byte just beyond this 48-byte record.",
+        "01D622": "Restore it before the scheduler can process the next item."
+      }
+    },
+    {
+      "at": "01D67B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Attachment descriptor.",
+      "notes": {
+        "01D67D": "Widen indexes only.",
+        "01D681": "Attached overlap uses radii 16 and 6."
+      }
+    },
+    {
+      "at": "01D688",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Ordinary descriptor.",
+      "notes": {
+        "01D68F": "Parameter $80 selects the large descriptor.",
+        "01D696": "Normalize indexes even if the retirement service returned X16."
+      }
+    },
+    {
+      "at": "01D92E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Normal collection retirement.",
+      "notes": {
+        "01D92E": "The short release leaves the placement marker alone."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode byte, active two or retirement four.",
+      "refs": [
+        "01D6BD",
+        "01D6CE",
+        "01D71A",
+        "01D800"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action displacement and independent setup or transaction step.",
+      "refs": [
+        "01D71D",
+        "01D72A",
+        "01D75C",
+        "01D781",
+        "01D783",
+        "01D815"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed parameter $80. Sign suppresses impulse and expiration, low seven bits choose radius and pose.",
+      "refs": [
+        "01D6EA",
+        "01D739",
+        "01D7CD",
+        "01D7EE"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 1/256 pixel per update, positive upward.",
+      "refs": [
+        "01D737",
+        "01D73D",
+        "01D795",
+        "01D79F",
+        "01D7E5",
+        "01D7E7"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word in $06.",
+      "refs": [
+        "01D6F3",
+        "01D684",
+        "01D694"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Remaining count then blink byte, reused in health recovery.",
+      "refs": [
+        "01D6D8",
+        "01D785",
+        "01D78B",
+        "01D78D",
+        "01D7F8",
+        "01D7FA"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Attachment bypasses terrain and expiration.",
+      "refs": [
+        "01D6D4",
+        "01D614",
+        "01D7EA"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two support and bit three ceiling.",
+      "refs": [
+        "01D748",
+        "01D777",
+        "01D7DB"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Suppress extra floor reach until support.",
+      "refs": [
+        "01D6E3",
+        "01D77D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F49F",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4D7",
+      "use": "00DB04",
+      "meaning": "Health pickup bridge."
+    },
+    {
+      "at": "01D6C6",
+      "width": 2,
+      "bank": "01",
+      "target": "01D6CC",
+      "use": "01D6BF",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01D6C8",
+      "width": 2,
+      "bank": "01",
+      "target": "01D709",
+      "use": "01D6BF",
+      "meaning": "Active."
+    },
+    {
+      "at": "01D6CA",
+      "width": 2,
+      "bank": "01",
+      "target": "01D92E",
+      "use": "01D6BF",
+      "meaning": "Release."
+    },
+    {
+      "at": "01D722",
+      "width": 2,
+      "bank": "01",
+      "target": "01D72A",
+      "use": "01D71F",
+      "meaning": "Setup and rise."
+    },
+    {
+      "at": "01D724",
+      "width": 2,
+      "bank": "01",
+      "target": "01D777",
+      "use": "01D71F",
+      "meaning": "Fall."
+    },
+    {
+      "at": "01D726",
+      "width": 2,
+      "bank": "01",
+      "target": "01D7C7",
+      "use": "01D71F",
+      "meaning": "Ground."
+    },
+    {
+      "at": "01D728",
+      "width": 2,
+      "bank": "01",
+      "target": "01D820",
+      "use": "01D71F",
+      "meaning": "Health transaction."
+    },
+    {
+      "at": "01D6E8",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4D5",
+      "use": "01D6E7",
+      "meaning": "Large initial."
+    },
+    {
+      "at": "01D6F1",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4CB",
+      "use": "01D6F0",
+      "meaning": "Small initial."
+    },
+    {
+      "at": "01D682",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4DF",
+      "use": "01D681",
+      "meaning": "Attached."
+    },
+    {
+      "at": "01D689",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4D5",
+      "use": "01D688",
+      "meaning": "Large refresh."
+    },
+    {
+      "at": "01D692",
+      "width": 2,
+      "bank": "06",
+      "target": "06D4CB",
+      "use": "01D691",
+      "meaning": "Small refresh."
+    },
+    {
+      "at": "00F4D8",
+      "width": 3,
+      "target": "01D6BD",
+      "use": "00F4D7",
+      "meaning": "Enter the health controller."
+    },
+    {
+      "at": "01D6C3",
+      "width": 2,
+      "bank": "01",
+      "target": "01D67B",
+      "use": "01D6C2",
+      "meaning": "Refresh bounds."
+    },
+    {
+      "at": "01D6F8",
+      "width": 3,
+      "target": "02D636",
+      "use": "01D6F7",
+      "meaning": "Draw-window test."
+    },
+    {
+      "at": "01D705",
+      "width": 3,
+      "target": "04B967",
+      "use": "01D704",
+      "meaning": "Install pose."
+    },
+    {
+      "at": "01D70A",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01D709",
+      "meaning": "Release-window test."
+    },
+    {
+      "at": "01D714",
+      "width": 3,
+      "target": "02D917",
+      "use": "01D713",
+      "meaning": "Rearm and release."
+    },
+    {
+      "at": "01D74F",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01D74E",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "01D753",
+      "width": 3,
+      "target": "02D636",
+      "use": "01D752",
+      "meaning": "Draw-window test."
+    },
+    {
+      "at": "01D764",
+      "width": 3,
+      "target": "01D614",
+      "use": "01D763",
+      "meaning": "Item terrain."
+    },
+    {
+      "at": "01D768",
+      "width": 3,
+      "target": "01D69E",
+      "use": "01D767",
+      "meaning": "Health contact."
+    },
+    {
+      "at": "01D774",
+      "width": 2,
+      "bank": "01",
+      "target": "01D820",
+      "use": "01D773",
+      "meaning": "Apply health transaction."
+    },
+    {
+      "at": "01D790",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01D78F",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "01D7B0",
+      "width": 3,
+      "target": "02D636",
+      "use": "01D7AF",
+      "meaning": "Draw-window test."
+    },
+    {
+      "at": "01D7B4",
+      "width": 3,
+      "target": "01D614",
+      "use": "01D7B3",
+      "meaning": "Item terrain."
+    },
+    {
+      "at": "01D7B8",
+      "width": 3,
+      "target": "01D69E",
+      "use": "01D7B7",
+      "meaning": "Health contact."
+    },
+    {
+      "at": "01D7C4",
+      "width": 2,
+      "bank": "01",
+      "target": "01D820",
+      "use": "01D7C3",
+      "meaning": "Apply health transaction."
+    },
+    {
+      "at": "01D7D4",
+      "width": 3,
+      "target": "04B967",
+      "use": "01D7D3",
+      "meaning": "Install pose."
+    },
+    {
+      "at": "01D7D8",
+      "width": 3,
+      "target": "01D614",
+      "use": "01D7D7",
+      "meaning": "Item terrain."
+    },
+    {
+      "at": "01D80A",
+      "width": 3,
+      "target": "02D636",
+      "use": "01D809",
+      "meaning": "Draw-window test."
+    },
+    {
+      "at": "01D80E",
+      "width": 3,
+      "target": "01D69E",
+      "use": "01D80D",
+      "meaning": "Health contact."
+    },
+    {
+      "at": "01D81C",
+      "width": 3,
+      "target": "04B94A",
+      "use": "01D81B",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "01D61E",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "01D61D",
+      "meaning": "Terrain service."
+    },
+    {
+      "at": "01D92F",
+      "width": 3,
+      "target": "02D928",
+      "use": "01D92E",
+      "meaning": "Release only."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_pickups.py pickup_traces measures centered-camera item dispatches without a player. The first phase-four visit and final Y delta in subpixels are (5,-1572) twice, (5,-548) three times, (8,368) 33 times, (10,827) three times, (11,1523) twelve times and (14,2405) once. The 13 placements in stages two and three give identical observations on the alternate layouts. Here and below a visit counts an item update, with no assumption about screen refresh.",
+    "The stage four event at $3C:DD58 (file $1E5D58, index 27) is the only one of 54 whose X changes in that window. conveyor_cycles uses actual $00:DD75 and $00:DE3A with a supplied camera crossing to X=1472, Y=822. Floor $37 calls $04:C938 on visits 9 through 101, moving left by 128 subpixels each while X speed stays zero. Support is lost at 102. Visit 148 rearms $7E:FA89 and clears the slot. Repeating the same crossing without resetting RAM preserves fraction bytes X=128, Y=50 and speed -1280 on the first dispatch. This time support ends on 103 and retirement is on 149. Dynamic stage edits and route reachability are outside this result.",
+    "paired_recoveries runs stage three events 76 and 77 ($3C:DAF8 and $3C:DAFF), then independently 79 and 80 ($3C:DB0D and $3C:DB14). The camera moves to (4288,1620) or (4288,2132). After fourteen passes place the player at X=4560 on the source Y with HP 8/16 and weapon offset two at $4000. Contact visit one selects the first slot, giving eight increments on 5 through 33 at stride four. The other slot only resubmits. On 34 the first cleanup writes zero to $1F28. The ordinary continuation starts the second transaction and writes one before the pass ends. It increments on 38 through 66 at stride four, unlocks on 67 and both slots retire on 68. The first pair grants energy then HP, the other HP then energy. This is an item-pass trace with synthetic player state.",
+    "XSharp. Item.AdvanceX3PlacedHealth isolates launch, apex, support and retained velocity, with partial coverage in X3PlacedHealthTests. BigAmmoRecover is outside the X3PlacedHealth condition even though the ROM shares this motion on every corresponding energy placement. Compare its nine paths separately. Check whether player healing and PlayerWeapons.StartWeaponEnergyRecovery reproduce the paired same-pass unlock and second award. The overlap probes supply the standing descriptor and exclude player dispatch."
+  ]
+}

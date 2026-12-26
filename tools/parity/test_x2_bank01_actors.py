@@ -30,9 +30,12 @@ def defeat_actor(image, seed):
     return p
 
 
-def pararoid_defeat_samples(image, first_tick=0):
+def pararoid_defeat_samples(image, first_tick=0, *, full_effect_pool=False):
     """One dispatch per visit, beginning one update after a lethal hit."""
     p = defeat_actor(image, 0x1234)
+    if full_effect_pool:
+        for slot in range(0x1818, 0x1D18, 32):
+            p.put(slot, 1)
     rows = []
     for i in range(180):
         tick = (first_tick + i) & 255

@@ -1,0 +1,240 @@
+{
+  "id": "x1-shared-84a413",
+  "game": "X1",
+  "title": "Extra-life publication before the post-allocation bus read",
+  "summary": "X1 USA v1.0, $84:A413 at headerless file offset $022413. The Batton death branch and row-one weighted path converge at the same sixteen-slot allocator. Only the weighted path consumes a draw. Success publishes the life selector and two integer coordinates before the read at this entry, leaving three tested bytes from the previous occupant. The exhausted case returns to the actor without entering this suffix.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-batton-m501.md",
+    "docs/parity/native-code/x1/x1-drop-motion.md",
+    "docs/parity/native-code/x1/x1-shared-82c4e5.md",
+    "docs/parity/native-code/x1/x1-actor-iworm.md",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonM501.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharpShared/Engine/Enemies/X1/X1ItemDrops.cs",
+    "XSharp/Engine/NativeX1ItemDrops.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Items/LifeUp.cs",
+    "tools/parity/test_x1_bank84_suffixes.py"
+  ],
+  "blocks": [
+    {
+      "at": "81AC92",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "After the actor death effect in x1-actor-batton-m501. Enter with M8/X8, D at the source actor, DBR $86 and binary arithmetic. The test starts after the independent effect request.",
+      "notes": {
+        "81AC92": "Read variant in +$38.",
+        "81AC94": "Zero selects weighted row one.",
+        "81AC96": "Direct life request. No weighted draw.",
+        "81AC9A": "Short return on exhaustion."
+      }
+    },
+    {
+      "at": "81AC9B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative call to x1-drop-motion.",
+      "notes": {
+        "81AC9B": "A = 1.",
+        "81AC9D": "Draw, subtract weights and jump by bucket.",
+        "81ACA1": "Return with byte widths."
+      }
+    },
+    {
+      "at": "84A394",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Index established in x1-drop-motion.",
+      "notes": {
+        "84A394": "The fifth zero-based outcome selects offset $0A."
+      }
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weighted life bridge.",
+      "notes": {
+        "84A3B9": "Preserve the long-call frame."
+      }
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared constructor from the existing life notes. The allocator reads the leading word of each slot at stride $30. It returns M8/X16, Z set when the word was zero.",
+      "notes": {
+        "84A3F7": "Reserve the first free item slot at or after $1628."
+      }
+    },
+    {
+      "at": "84A3FB",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Successful publication before the new suffix. The four stores target the allocated record via DBR $86. The integer sources are direct-page words.",
+      "notes": {
+        "84A3FB": "No slot below $1928. Return immediately.",
+        "84A3FD": "Increment only the low active byte.",
+        "84A402": "Item kind four.",
+        "84A409": "Integer X without +$04.",
+        "84A40E": "Integer Y without +$07.",
+        "84A411": "Narrow A and retain the slot address in X16."
+      }
+    },
+    {
+      "at": "84A413",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the supported long read. The comparison and conditional store are a static boundary. No bank $40 access occurs in the test.",
+      "notes": {
+        "84A413": "Read one byte independently of DBR and X.",
+        "84A417": "Stop before this bus access.",
+        "84A41D": "Conditional write beyond the measured prefix."
+      }
+    },
+    {
+      "at": "84A420",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Shared epilogue observed via the full-pool branch.",
+      "notes": {
+        "84A420": "Narrow the indices. On exhaustion X loses the high byte of $1928.",
+        "84A422": "Return long to the caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Batton variant.",
+      "refs": [
+        "81AC92"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X.",
+      "refs": [
+        "84A407"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y.",
+      "refs": [
+        "84A40C"
+      ]
+    },
+    {
+      "base": "Item at $1628 + 48 × slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Both bytes must be zero at allocation. Only the first changes here.",
+      "refs": [
+        "84A3FD"
+      ]
+    },
+    {
+      "base": "Item at $1628 + 48 × slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Retained X fraction followed by the copied word.",
+      "refs": [
+        "84A409"
+      ]
+    },
+    {
+      "base": "Item at $1628 + 48 × slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Retained Y fraction followed by the copied word.",
+      "refs": [
+        "84A40E"
+      ]
+    },
+    {
+      "base": "Item at $1628 + 48 × slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Kind becomes four, the following byte is untouched.",
+      "refs": [
+        "84A402"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9B",
+      "size": 1,
+      "meaning": "Conditional clear after the unmeasured comparison.",
+      "refs": [
+        "84A41D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Outcome five. Enter the life bridge."
+    },
+    {
+      "at": "81AC97",
+      "width": 3,
+      "target": "84A3F7",
+      "use": "81AC96",
+      "meaning": "Direct life request. No weighted draw."
+    },
+    {
+      "at": "81AC9E",
+      "width": 3,
+      "target": "84A37F",
+      "use": "81AC9D",
+      "meaning": "Draw, subtract weights and jump by bucket."
+    },
+    {
+      "at": "84A3BA",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3F7",
+      "use": "84A3B9",
+      "meaning": "Preserve the long-call frame."
+    },
+    {
+      "at": "84A3F8",
+      "width": 3,
+      "target": "8282B9",
+      "use": "84A3F7",
+      "meaning": "Reserve the first free item slot at or after $1628."
+    },
+    {
+      "at": "84A414",
+      "width": 3,
+      "target": "00804E",
+      "use": "84A413",
+      "meaning": "Fixed ROM byte read after all four stores."
+    }
+  ],
+  "gaps": [
+    "Regression case. Occupy successive records with alternating $0100 and $0001. A single free slot at $18F8 receives kind four, X = $1234 and Y = $5678. Its prior +$04, +$07 and +$0B remain $84, $87 and $8B. All sixteen occupied records return to $81:AC9A without writing an item.",
+    "The weighted branch from zero variant converts seeds $00FB, $00FC and $00FD into $02FD, $02FE and $02FF, even on exhaustion. Only the last two enter the life path. Nonzero variant performs no selection draw.",
+    "BattonM501.OnSpawn sets a life weight of 100. DropOriginalX1Item sends Life to DropLifeUp before checking the native item pool for other kinds. BaseEngine.DropLifeUp forwards the supplied origin directly. Verify full-pool suppression and retained fractions in the live spawn pipeline, including any later slot assignment.",
+    "The successful constructor is measured through the ROM read only. The subsequent device comparison, possible $1F9B change and successful return need a supported bus trace. No constructed device value or cartridge write is used."
+  ]
+}

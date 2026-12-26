@@ -1,0 +1,278 @@
+{
+  "id": "x1-shared-849f97",
+  "game": "X1",
+  "title": "Player hold guard, retained action and release draw",
+  "summary": "X1 USA v1.0, $84:9F97 at headerless file offset $021F97. This pair continues the opening-door and item paths from x1-boss-door and x1-life-cycle. The first hold copies the action twice and enters $18. Repeating it preserves both saves. Release consumes only the first save, clears the other and advances the gameplay seed before a bus comparison. All three sampled callers reach the same observation boundary.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-pool-f336-01.md",
+    "docs/parity/native-code/x1/x1-shared-84a041.md",
+    "XSharp/Engine/Entities/Objects/BossDoor.cs",
+    "XSharp/Engine/NativeX1HeartTank.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x1_bank84_suffixes.py"
+  ],
+  "blocks": [
+    {
+      "at": "81E081",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon refill admission. D addresses the item, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "81E081": "Save current action once."
+      }
+    },
+    {
+      "at": "81E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon refill release.",
+      "notes": {
+        "81E0EF": "Restore and consume one RNG draw."
+      }
+    },
+    {
+      "at": "81E715",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Door admission. D addresses the item, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "81E715": "Save current action once."
+      }
+    },
+    {
+      "at": "81E788",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Door release.",
+      "notes": {
+        "81E788": "Restore and consume one RNG draw."
+      }
+    },
+    {
+      "at": "81EB0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Heart capacity admission. D addresses the item, M8/X8, DBR $86 and binary arithmetic.",
+      "notes": {
+        "81EB0E": "Save current action once."
+      }
+    },
+    {
+      "at": "81EB7C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Heart capacity release.",
+      "notes": {
+        "81EB7C": "Restore and consume one RNG draw."
+      }
+    },
+    {
+      "at": "849F85",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The two saved bytes are shared globally, independent of the item slot. There is no stack of previous actions.",
+      "notes": {
+        "849F8A": "Already $18 returns with C and Z set from CMP.",
+        "849F8C": "Save for restoration.",
+        "849F8F": "Publish a second copy.",
+        "849F94": "Enter hold before inspecting ROM."
+      }
+    },
+    {
+      "at": "849F97",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary pinned-image path ends at the first equality. Read the three literal targets as ROM bytes, independent of DBR.",
+      "notes": {
+        "849F97": "Read one byte.",
+        "849F9B": "The first two bytes agree on this revision.",
+        "849F9F": "Taken in all measured new holds, C = Z = 1.",
+        "849FA1": "Second comparison is a static alternative.",
+        "849FA9": "Possible bit set on the double mismatch. No write in either observed hold case.",
+        "849FAC": "RTL with D and widths unchanged."
+      }
+    },
+    {
+      "at": "849FAD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release as documented in x1-life-cycle. The argument is global. No test for action $18 occurs on this path.",
+      "notes": {
+        "849FB0": "Restore from $0C12, which persists.",
+        "849FB3": "Clear only the second copy.",
+        "849FB6": "Update $0BA6 once. The low A result is the new seed low byte."
+      }
+    },
+    {
+      "at": "849FBA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "TAX is a byte transfer in the reviewed item contexts. The probe stops at $9FBF before accessing bank $40. The rest is disassembly only.",
+      "notes": {
+        "849FBA": "Select one of 256 positions with the draw's low byte.",
+        "849FBB": "Read the supported ROM address without changing B.",
+        "849FBF": "External bus behavior is unresolved.",
+        "849FC5": "This write requires a condition outside the measured prefix.",
+        "849FC8": "Static long return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 1,
+      "meaning": "Player action.",
+      "refs": [
+        "849F85",
+        "849F94",
+        "849FB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C12",
+      "size": 1,
+      "meaning": "Saved action used for restoration.",
+      "refs": [
+        "849F8C",
+        "849FAD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Transient duplicate. Cleared before the RNG call.",
+      "refs": [
+        "849F8F",
+        "849FB3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Gameplay seed. X8 at release receives its new low byte.",
+      "refs": [
+        "849FB6",
+        "849FBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F9F",
+      "size": 1,
+      "meaning": "Static alternate branch only.",
+      "refs": [
+        "849FA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Conditional clear beyond the measured bus boundary.",
+      "refs": [
+        "849FC5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81E082",
+      "width": 3,
+      "target": "849F85",
+      "use": "81E081",
+      "meaning": "Save current action once."
+    },
+    {
+      "at": "81E0F0",
+      "width": 3,
+      "target": "849FAD",
+      "use": "81E0EF",
+      "meaning": "Restore and consume one RNG draw."
+    },
+    {
+      "at": "81E716",
+      "width": 3,
+      "target": "849F85",
+      "use": "81E715",
+      "meaning": "Save current action once."
+    },
+    {
+      "at": "81E789",
+      "width": 3,
+      "target": "849FAD",
+      "use": "81E788",
+      "meaning": "Restore and consume one RNG draw."
+    },
+    {
+      "at": "81EB0F",
+      "width": 3,
+      "target": "849F85",
+      "use": "81EB0E",
+      "meaning": "Save current action once."
+    },
+    {
+      "at": "81EB7D",
+      "width": 3,
+      "target": "849FAD",
+      "use": "81EB7C",
+      "meaning": "Restore and consume one RNG draw."
+    },
+    {
+      "at": "849FB7",
+      "width": 3,
+      "target": "849086",
+      "use": "849FB6",
+      "meaning": "Update $0BA6 once. The low A result is the new seed low byte."
+    },
+    {
+      "at": "849F98",
+      "width": 3,
+      "target": "849D0A",
+      "use": "849F97",
+      "meaning": "Absolute long ROM read independent of the current data bank."
+    },
+    {
+      "at": "849F9C",
+      "width": 3,
+      "target": "849AF5",
+      "use": "849F9B",
+      "meaning": "Absolute long ROM read independent of the current data bank."
+    },
+    {
+      "at": "849FA2",
+      "width": 3,
+      "target": "849D0E",
+      "use": "849FA1",
+      "meaning": "Absolute long ROM read independent of the current data bank."
+    },
+    {
+      "at": "849FBC",
+      "width": 3,
+      "target": "008000",
+      "use": "849FBB",
+      "meaning": "Base of the byte-indexed read. X8 in all six sampled caller sites."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start the refill, door or heart admission at action six. A second admission while $18 must leave both saves equal to six. Release restores six, keeps $0C12 = 6 and clears $0C16. Seed $1234 becomes $366A, X becomes $6A and B stays $9C, the low byte of the tripled previous seed.",
+    "BossDoor.OnPlayerCrossing and CompleteNativeX1HeartTankAcquiring each schedule a draw at the transition. RNG.NextValue returns the committed word. Its low byte is sufficient here. BossDoor's source comment uses different addresses for the crossing and release. In this pinned image the JSL is at $81:E788 and enters $84:9FAD.",
+    "The samples begin at admitted caller sites. Eligibility and the number of frozen updates belong to the original item notes. The tests do not model the bank $40 device read or assert its memory effects. A complete return trace on hardware is still needed."
+  ]
+}

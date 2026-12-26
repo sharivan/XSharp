@@ -1,0 +1,377 @@
+{
+  "id": "x3-shared-039d79",
+  "game": "X3",
+  "title": "Ride Armor fall handoff, Hawk thrust, signed cap and two touchdown paths",
+  "summary": "$03:9D79 (headerless file offset $019D79). Action $18 consumes two independent flags for preserved motion and preserved pose. Holding Jump in a Hawk can apply upward thrust for forty eligible updates before gravity. The cap compares before that gravity update. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-039b4b.md",
+    "docs/parity/native-code/x3/x3-shared-03a7bf.md",
+    "docs/parity/native-code/x3/x3-shared-02d76c.md",
+    "docs/parity/native-code/x3/x3-shared-04c469.md",
+    "docs/parity/native-code/x3/x3-service-04d5a2.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-23.md",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039D79",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "First dispatch. Reset unless the preserve flag was set.",
+      "notes": {
+        "039D7B": "Nonzero step skips all initialization.",
+        "039D81": "TRB clears mask $10. Z comes from the old value.",
+        "039D83": "A set old bit preserves velocities and the existing acceleration and backup.",
+        "039D85": "Use current water flag, then clear the horizontal acceleration.",
+        "039D8C": "Zero both velocities before checking the ground.",
+        "039D92": "Keep the two acceleration bytes together."
+      }
+    },
+    {
+      "at": "039D94",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Flight budget and pose continuity.",
+      "notes": {
+        "039D94": "Narrow A. The preserve branch arrives with M8 already.",
+        "039D98": "Supply 40 on every model. The later consumer requires model two.",
+        "039D9E": "V clear means empty. Still install a vehicle script in that case.",
+        "039DA4": "An occupied vehicle coming from the jump can preserve its existing script.",
+        "039DA6": "Consume mask two only on that path."
+      }
+    },
+    {
+      "at": "039DAA",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Install a new pose.",
+      "notes": {
+        "039DAC": "Pilot selector $1A on the occupied path only.",
+        "039DB1": "Vehicle selector $1A."
+      }
+    },
+    {
+      "at": "039DB5",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Occupied dismount precedes both contact and Shot.",
+      "notes": {
+        "039DB7": "Empty falls skip the predicate.",
+        "039DC0": "Tail to action $16."
+      }
+    },
+    {
+      "at": "039DC3",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Unoccupied touchdown.",
+      "notes": {
+        "039DC9": "Without support continue to the motion gates.",
+        "039DCD": "Branch around the immediate shake if piloted.",
+        "039DCF": "Clear +$2F for the empty path.",
+        "039DD7": "A=10, X=2, Y=1, both widths eight.",
+        "039DDD": "Queue action $16, which also handles the empty opening."
+      }
+    },
+    {
+      "at": "039DE0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Occupied touchdown.",
+      "notes": {
+        "039DE0": "Queue action $0A. Its first visit starts the shake and handles the next input."
+      }
+    },
+    {
+      "at": "039DE5",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Airborne gates.",
+      "notes": {
+        "039DE9": "Bit one of +$0B skips all motion here.",
+        "039DEF": "Empty falls still apply gravity.",
+        "039DF5": "Flood skips steering and thrust but keeps the gravity step.",
+        "039DF7": "Test shot interlock via V.",
+        "039E02": "An interlocked shot can advance the script and still steer."
+      }
+    },
+    {
+      "at": "039E04",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Free to attack.",
+      "notes": {
+        "039E04": "A Shot edge exits to the launcher before steering or gravity."
+      }
+    },
+    {
+      "at": "039E0D",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Occupied, controllable motion.",
+      "notes": {
+        "039E0D": "Clear X velocity before testing the asymmetric steering predicate.",
+        "039E16": "Only the Hawk checks held Jump here.",
+        "039E1E": "No held Jump means no fuel spent.",
+        "039E24": "Use the low bits before decrement.",
+        "039E28": "Attempt the effect on counts 40, 36, down through 4.",
+        "039E2B": "Allocation status does not suppress consumption.",
+        "039E32": "Replace Y velocity with +256 upward. Gravity applies immediately."
+      }
+    },
+    {
+      "at": "039E36",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Clamp before acceleration.",
+      "notes": {
+        "039E38": "$FA80 is -1408 subpixels with up positive.",
+        "039E3D": "BMI tests bit 15 of the wrapped subtraction. At ordinary speeds, a less negative velocity skips the store.",
+        "039E41": "M16 X8. A dry cap visit ends at -1472, a wet cap visit at -1440 with gravity $20.",
+        "039E45": "The inhibited branch can also reach this SEP with M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039D79"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Mask $40 selects an occupied vehicle. Mask two inhibits local motion.",
+      "refs": [
+        "039D9C",
+        "039DB5",
+        "039DCB",
+        "039DE5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and vertical signed velocities, 256 units per pixel.",
+      "refs": [
+        "039D8C",
+        "039D8E",
+        "039E0D",
+        "039E32",
+        "039E3B"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Either bit two indicates support before the next terrain call.",
+      "refs": [
+        "039DC3",
+        "039DC5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$45",
+      "size": 2,
+      "meaning": "Gravity and horizontal acceleration backup on the ordinary entry.",
+      "refs": [
+        "039D90",
+        "039D92"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "Held-update budget for Hawk thrust.",
+      "refs": [
+        "039D98",
+        "039E20",
+        "039E2B"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Two is Hawk.",
+      "refs": [
+        "039E14"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit four preserves incoming motion, bit one preserves the occupied script, bit two inhibits control, bit six gates a Shot.",
+      "refs": [
+        "039D81",
+        "039DA2",
+        "039DA6",
+        "039DF1",
+        "039DF7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03952E",
+      "width": 2,
+      "bank": "03",
+      "target": "039D79",
+      "use": "0394EA",
+      "meaning": "Fall, with or without a pilot."
+    },
+    {
+      "at": "039D86",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "039D85",
+      "meaning": "Sample gravity from wet bit zero."
+    },
+    {
+      "at": "039DAD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "039DAC",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "039DB2",
+      "width": 3,
+      "target": "04B967",
+      "use": "039DB1",
+      "meaning": "Install the selected vehicle script."
+    },
+    {
+      "at": "039DBA",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039DB9",
+      "meaning": "Dismount predicate, Z clear on the chord."
+    },
+    {
+      "at": "039DC1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039DC0",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039DD8",
+      "width": 3,
+      "target": "04D5A2",
+      "use": "039DD7",
+      "meaning": "Arm the stepped camera shake."
+    },
+    {
+      "at": "039DDE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039DDD",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039DE3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A272",
+      "use": "039DE2",
+      "meaning": "Change action and clear step."
+    },
+    {
+      "at": "039DFC",
+      "width": 2,
+      "bank": "03",
+      "target": "039B4B",
+      "use": "039DFB",
+      "meaning": "Clear the interlock on a negative marker."
+    },
+    {
+      "at": "039DFF",
+      "width": 3,
+      "target": "04B94A",
+      "use": "039DFE",
+      "meaning": "Advance the current vehicle script."
+    },
+    {
+      "at": "039E0B",
+      "width": 2,
+      "bank": "03",
+      "target": "03A2B6",
+      "use": "039E0A",
+      "meaning": "Air attack selection."
+    },
+    {
+      "at": "039E12",
+      "width": 2,
+      "bank": "03",
+      "target": "03A35B",
+      "use": "039E11",
+      "meaning": "Apply signed steering magnitude."
+    },
+    {
+      "at": "039E29",
+      "width": 2,
+      "bank": "03",
+      "target": "03A67C",
+      "use": "039E28",
+      "meaning": "Model two effect request."
+    },
+    {
+      "at": "039E42",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "039E41",
+      "meaning": "Apply acceleration and integrate both axes."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_controls.py supplies the Hawk in stage 7, executes the occupied handoff, and holds Jump from the first idle visit. Fall is selected at 32. Thrust gives +192 net upward speed on visits 33 through 72. The trace sees ten effect requests at four-visit intervals, without assuming that every allocation succeeded. Visit 72 is 21474 subpixels above the initial position. Visit 101 has support and -1472 velocity. Visit 102 selects landing at initial integer Y plus 158 fractional units.",
+    "Boundary tests isolate the two flag consumptions, empty touchdown, Up plus Jump with Shot, and the 16-bit clamp. $7FFF is a deliberately out-of-range input and also takes the store because $FA80 minus $7FFF wraps to $7A81.",
+    "XSharp. X3RideArmorMotion.BeginFall and FallImpulse use 40 held visits, while ChimeraRideArmor.FallStep also caps before gravity in the opposite Y convention. Their ordinary arithmetic agrees with this trace. The engine reads VehicleGravity from current submersion, whereas the ROM reads a saved acceleration byte. Check changing water status during a fall, external recoil and the unusual wrapped case separately."
+  ]
+}

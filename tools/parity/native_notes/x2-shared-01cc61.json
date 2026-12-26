@@ -1,0 +1,361 @@
+{
+  "id": "x2-shared-01cc61",
+  "title": "Overdrive Rocket white transition, masked explosions and arena transfer",
+  "game": "X2",
+  "summary": "Entry `$01:CC61` at file offset `$00CC61` in the unheadered image. X2 type 3 ID $3E action eight starts at $01:CC30 and subtracts eight from the background offset before every substep. After two setup visits, the white counter increases once per pair of visits for 31 levels. Every counted visit reaches $01:CCD7 and its long jump to $01:CD10. That includes visits where DEC or CMP takes the early branch. The transfer preserves screen-relative X, installs arena bounds and suppresses the shared slot publisher before the fall. D is the actor, DBR=$06, M/X enter and return at 8/8. A16 is used for coordinates and argument words.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-08d651.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/parity/native-dispatch/x2.md",
+    "docs/parity/native-placements/x2.md",
+    "XSharp.Bosses.X2/Controllers/OverdriveRocketControl.cs",
+    "XSharp.Bosses.X2/OverdriveRocket.cs",
+    "XSharp.Tests/X2OverdriveRocketControlTests.cs",
+    "tools/parity/test_x2_bank01_rocket.py"
+  ],
+  "gaps": [
+    "The rocket_whiten_samples regression uses the measured post-braking Y=2686+208/256 and player/camera X=7822/7679. With consecutive logic ticks 1..64, $08:E10B executes 62 times. There are 16 effect allocation attempts, four command requests and 36 draws from $1234 to $C6AB. On visit 64 the destination is player (6127,96), camera (5984,0). The test also shifts the logic tick alignment through byte wrap and runs a full boarding-to-release path with native collision and movement.",
+    "OverdriveRocketControl.Whiten returns before RequestExplosion on nonterminal updates. Its caller consumes one RNG draw per ExplosionSound and two per Explosion. The isolated .NET comparison reaches the request only on transfer. Across three 64-visit runs starting at ticks 1, 0 and 254, the native gate consumes 36, 33 and 36 draws, respectively. The measured controller outputs imply 3, 0 and 0 corresponding draws. Player and camera destinations agree in all three cases. X2OverdriveRocketControlTests.TransferSamplesCurrentScreenXOnceAndWaitsForTheFallBeforeRestoringColor uses tick one on the earlier visits, which does not exercise the missing gates. Preserve the first two setup visits, then check the mask every substep-four visit.",
+    "The source probes include both staging routines, field writes, command IDs, RNG and slot allocation. No asset data or command playback is recorded. A full game may have other RNG consumers and occupied slots. Camera focus, rendered brightness, frame admission and cross-title behavior remain outside the isolated measurement."
+  ],
+  "blocks": [
+    {
+      "at": "01CC30",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active action eight enters a five-way substep table.",
+      "notes": {
+        "01CC30": "Subtract eight from $00BF, including on post-transfer visits.",
+        "01CC35": "Use +$03 as an even displacement. The indirect jump preserves the return to $01:CB46."
+      }
+    },
+    {
+      "at": "01CC42",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Visit one installs the control bytes.",
+      "notes": {
+        "01CC44": "Spend this visit setting up substep two.",
+        "01CC4B": "Store $3F to $00CA, with $00C9 and the three level bytes cleared.",
+        "01CC59": "Seed the two-visit divider."
+      }
+    },
+    {
+      "at": "01CC5C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Visit two selects counting.",
+      "notes": {
+        "01CC5C": "Substep four begins on the next visit. The two setup visits skip the masked producer."
+      }
+    },
+    {
+      "at": "01CC61",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Advance all three channels and perform a single transfer at level 31.",
+      "notes": {
+        "01CC63": "Z clear jumps to the effect tail even on the first half of each divider period.",
+        "01CC67": "Reload the divider before incrementing the parallel level bytes.",
+        "01CC75": "Test only $00CB against 31.",
+        "01CC77": "A level below 31 also jumps to the same producer.",
+        "01CC7B": "Select the falling wait before the scene change.",
+        "01CC7F": "Latch bit six. The suffix at $01:CB59 skips $00:E26D on this visit.",
+        "01CC83": "Raise $1FB4 before both staging calls.",
+        "01CC88": "Run the scene staging list with Y=$6E.",
+        "01CC91": "Run the second staging service after selecting index two at $1F1A.",
+        "01CC9B": "Sample player X minus the old camera X before overwriting either.",
+        "01CCA2": "Write (screen X + 5984) modulo 65536.",
+        "01CCA8": "Set player Y to 96.",
+        "01CCAE": "Set camera origin to (5984,0).",
+        "01CCB7": "Minimum X becomes 6048. The companion word at $1E66 is cleared.",
+        "01CCC0": "Set both maximum X words to 7680.",
+        "01CCC6": "Clear both minimum Y words.",
+        "01CCCF": "Set both maximum Y words to 792."
+      }
+    },
+    {
+      "at": "01CCD7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Serve every visit to substep four.",
+      "notes": {
+        "01CCD7": "Long jump to the masked effect helper. The RTS at $01:CD36 returns to $01:CB46."
+      }
+    },
+    {
+      "at": "01CCDB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the player to reach Y=768.",
+      "notes": {
+        "01CCE5": "C clear keeps level 31. No masked request in this phase.",
+        "01CCE9": "Select substep eight for the next visit.",
+        "01CCED": "Write the rightward facing command."
+      }
+    },
+    {
+      "at": "01CCF1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Decrease all three level bytes every visit.",
+      "notes": {
+        "01CCFA": "Z from the last decrement controls the exit.",
+        "01CCFC": "Clear the color control byte when the last level reaches zero.",
+        "01CD01": "Major mode four removes the slot next visit.",
+        "01CD05": "Set $1E98 to one and clear $1EAA."
+      }
+    },
+    {
+      "at": "01CD0C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove on the next major dispatch.",
+      "notes": {
+        "01CD0C": "Tail-call the common slot clear."
+      }
+    },
+    {
+      "at": "01CD10",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set offsets and masks for the shared producer.",
+      "notes": {
+        "01CD15": "Origin X offset −32.",
+        "01CD1B": "Origin Y offset −64.",
+        "01CD21": "Low six bits of a position draw.",
+        "01CD27": "Low seven bits of the other position draw.",
+        "01CD2D": "Effect mask three. The command test inside the shared producer uses 15.",
+        "01CD32": "Submit a positional command on a low-nibble zero. Draw X then Y and attempt allocation on low-two-bit zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Select mode four after the last clear step.",
+      "refs": [
+        "01CD01",
+        "01CD0C"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep byte 0, 2, 4, 6 or 8.",
+      "refs": [
+        "01CC33",
+        "01CC44",
+        "01CC5E",
+        "01CC7B",
+        "01CCE9"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Two-visit divider used only while increasing brightness.",
+      "refs": [
+        "01CC59",
+        "01CC61",
+        "01CC67"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Transfer bit six suppresses scene publication.",
+      "refs": [
+        "01CC7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Word arguments X/Y offsets, X/Y masks and cadence.",
+      "refs": [
+        "01CD15",
+        "01CD1B",
+        "01CD21",
+        "01CD27",
+        "01CD2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Control byte $3F during the transition, then zero.",
+      "refs": [
+        "01CC4B",
+        "01CCFC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Three level bytes. First controls transfer, last controls removal.",
+      "refs": [
+        "01CC69",
+        "01CC6C",
+        "01CC6F",
+        "01CC72",
+        "01CCF1",
+        "01CCF4",
+        "01CCF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X preserved relative to the old camera X.",
+      "refs": [
+        "01CC97",
+        "01CC9B",
+        "01CCA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y set to 96, later tested against 768.",
+      "refs": [
+        "01CCA8",
+        "01CCDD",
+        "01CCE0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X sampled before replacing it with 5984.",
+      "refs": [
+        "01CC9B",
+        "01CCAE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y cleared on transfer.",
+      "refs": [
+        "01CCB1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1A",
+      "size": 1,
+      "meaning": "Index two passed to the second staging service.",
+      "refs": [
+        "01CC8E",
+        "01CC91"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01CC38",
+      "width": 2,
+      "bank": "01",
+      "target": "01CC42",
+      "use": "01CC35",
+      "meaning": "Initialize color controls."
+    },
+    {
+      "at": "01CC3A",
+      "width": 2,
+      "bank": "01",
+      "target": "01CC5C",
+      "use": "01CC35",
+      "meaning": "Select counting."
+    },
+    {
+      "at": "01CC3C",
+      "width": 2,
+      "bank": "01",
+      "target": "01CC61",
+      "use": "01CC35",
+      "meaning": "Advance white level and service effects."
+    },
+    {
+      "at": "01CC3E",
+      "width": 2,
+      "bank": "01",
+      "target": "01CCDB",
+      "use": "01CC35",
+      "meaning": "Wait for player Y."
+    },
+    {
+      "at": "01CC40",
+      "width": 2,
+      "bank": "01",
+      "target": "01CCF1",
+      "use": "01CC35",
+      "meaning": "Clear one level per visit."
+    },
+    {
+      "at": "01CC31",
+      "width": 2,
+      "bank": "01",
+      "target": "01CD37",
+      "use": "01CC30",
+      "meaning": "Subtract eight from $00BF, including on post-transfer visits."
+    },
+    {
+      "at": "01CC89",
+      "width": 3,
+      "target": "018011",
+      "use": "01CC88",
+      "meaning": "Run the scene staging list with Y=$6E."
+    },
+    {
+      "at": "01CC92",
+      "width": 3,
+      "target": "00B1A8",
+      "use": "01CC91",
+      "meaning": "Run the second staging service after selecting index two at $1F1A."
+    },
+    {
+      "at": "01CCD8",
+      "width": 3,
+      "target": "01CD10",
+      "use": "01CCD7",
+      "meaning": "Long jump to the masked effect helper. The RTS at $01:CD36 returns to $01:CB46."
+    },
+    {
+      "at": "01CD0D",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01CD0C",
+      "meaning": "Tail-call the common slot clear."
+    },
+    {
+      "at": "01CD33",
+      "width": 3,
+      "target": "08E10B",
+      "use": "01CD32",
+      "meaning": "Submit a positional command on a low-nibble zero. Draw X then Y and attempt allocation on low-two-bit zero."
+    }
+  ]
+}

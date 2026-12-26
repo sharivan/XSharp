@@ -1,0 +1,834 @@
+{
+  "id": "x1-shared-84a76d",
+  "game": "X1",
+  "title": "Shared boss defeat countdown, component changes and late smoke",
+  "summary": "X1 USA v1.0, $84:A76D at headerless file offset $02276D. The 13-entry table at $84:A672 links the initial hold in x1-pool-f3cf-43 to the award in x1-boss-victory. In the measured zero-HP player case, dispatch visit 0 arms 60, visit 60 starts the effects and visit 503 returns $80. With the first effect visit numbered tick 0, scatter is still called on 313. The smoke test also runs on odd ticks 133 through 191. Its four-tick clock can therefore select 15 additional attempts.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-43.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-84a041.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "tools/parity/native_notes/x1-shared-849f97.json",
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "docs/bosses/review/X1-StingChameleon.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerX1Victory.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/BossVictoryTests.cs",
+    "tools/parity/test_x1_bank84_suffixes.py"
+  ],
+  "blocks": [
+    {
+      "at": "84A66D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat entry, M8/X8, actor direct page, DBR $86 and binary arithmetic. The table performs a tail jump, so each long return goes directly to the caller.",
+      "notes": {
+        "84A66D": "Already doubled byte offset.",
+        "84A66F": "No range check. The last legal offset is $18."
+      }
+    },
+    {
+      "at": "84A6CB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step 2 decrements the timer armed by step zero. That step set the actor status to $FF, incremented the update gates and requested the $18 hold for a player with HP.",
+      "notes": {
+        "84A6CF": "Predecrement byte. An initial zero would wrap.",
+        "84A6D4": "Continue in this visit on expiry.",
+        "84A6D6": "Earlier visits return zero."
+      }
+    },
+    {
+      "at": "84A6D9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Take a 512-byte snapshot before the first modification. MVN changes DBR, so PLB precedes the absolute reads.",
+      "notes": {
+        "84A6E2": "Move count minus one.",
+        "84A6E5": "$00:0300..04FF to $7F:E200..E3FF.",
+        "84A6E8": "Recover DBR.",
+        "84A6ED": "Use scratch at D = 0."
+      }
+    },
+    {
+      "at": "84A6EE",
+      "count": 23,
+      "m": 16,
+      "x": 16,
+      "role": "Increase just the low five bits of 192 words. Process $0300..03FF and $0480..04FF, skipping the 64 middle words.",
+      "notes": {
+        "84A6F4": "Separate red.",
+        "84A6F8": "Add seven.",
+        "84A700": "Clamp to 31.",
+        "84A708": "Keep all other bits unchanged.",
+        "84A70D": "Replace the low component.",
+        "84A715": "First 128 words.",
+        "84A71A": "Finish after byte displacement $1FE.",
+        "84A721": "Resume at displacement $180."
+      }
+    },
+    {
+      "at": "84A726",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Save the biased version for the three flash restorations. Rejoin the six clears documented in x1-pool-f3cf-43.",
+      "notes": {
+        "84A726": "Restore the actor's direct page.",
+        "84A731": "$00:0300..04FF to $7F:E400..E5FF.",
+        "84A739": "Set bit zero, keep the other bits.",
+        "84A73C": "Increment the lock that x1-boss-victory shows being cleared for a surviving player."
+      }
+    },
+    {
+      "at": "84A751",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The branch from x1-shared-84a041 decides which path can be followed through the available buses.",
+      "notes": {
+        "84A754": "Ignore the refresh bit.",
+        "84A756": "Zero jumps directly to effect setup, without a player restoration draw.",
+        "84A758": "A surviving player uses x1-shared-849f97. That trace ends before the bank $40 read."
+      }
+    },
+    {
+      "at": "84A76D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Effect tick zero. The first update of the 120 timer is on the next dispatch.",
+      "notes": {
+        "84A76F": "Arm 120.",
+        "84A775": "Separate count of component changes.",
+        "84A779": "Advance to offset four.",
+        "84A77F": "Submit the positional CPU request.",
+        "84A783": "Short smoke attempt.",
+        "84A786": "Tail-call the scatter wrapper."
+      }
+    },
+    {
+      "at": "84A789",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Step four. Effect tick 120 fills the working span with $FF on timer expiry. The overlapping forward move repeats the byte just written.",
+      "notes": {
+        "84A78D": "One countdown per visit.",
+        "84A792": "Skip the fill until zero.",
+        "84A796": "Seed byte.",
+        "84A7A5": "Copy 511 bytes from $0300 to $0301.",
+        "84A7A8": "Recover DBR.",
+        "84A7AD": "Start a two-visit step.",
+        "84A7B5": "Set update bit.",
+        "84A7BA": "Smoke test on both paths.",
+        "84A7BD": "Scatter on both paths."
+      }
+    },
+    {
+      "at": "84A7C0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Steps six, ten and fourteen restore the biased words on ticks 122, 126 and 130.",
+      "notes": {
+        "84A7C9": "Wait one visit.",
+        "84A7D7": "Copy 512 bytes from $7F:E400 to $00:0300.",
+        "84A7DF": "Reset interval.",
+        "84A7E3": "Advance two.",
+        "84A7EC": "Smoke test.",
+        "84A7EF": "Scatter."
+      }
+    },
+    {
+      "at": "84A7F2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Steps eight and twelve repeat the fill on ticks 124 and 128.",
+      "notes": {
+        "84A7FB": "Wait one visit.",
+        "84A800": "Seed $FF.",
+        "84A80E": "Forward overlap again.",
+        "84A816": "Reset interval.",
+        "84A81A": "Advance two.",
+        "84A823": "Smoke test.",
+        "84A826": "Scatter."
+      }
+    },
+    {
+      "at": "84A829",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step $10. On odd ticks 131..191 the countdown remains one. The smoke service still sees the independent low two bits of $0B9C.",
+      "notes": {
+        "84A832": "Even ticks skip the smoke service.",
+        "84A836": "Smoke test on every intervening wait.",
+        "84A839": "Scatter."
+      }
+    },
+    {
+      "at": "84A83C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Even ticks 132..192 apply 31 changes. Save actor D while using words in low scratch.",
+      "notes": {
+        "84A83E": "Reload two before touching the component counter.",
+        "84A847": "Consume one change.",
+        "84A851": "D = 0.",
+        "84A852": "Start byte displacement zero."
+      }
+    },
+    {
+      "at": "84A855",
+      "count": 41,
+      "m": 16,
+      "x": 16,
+      "role": "Brighten $0300..03FF and $04A0..04FF by one per component. Each field saturates independently at 31. The reconstructed word has bit 15 clear.",
+      "notes": {
+        "84A859": "Blue mask.",
+        "84A85F": "Green mask.",
+        "84A865": "Red mask.",
+        "84A875": "Blue ceiling.",
+        "84A885": "Green ceiling.",
+        "84A888": "Merge into scratch $06.",
+        "84A892": "Red ceiling.",
+        "84A897": "Publish all three components.",
+        "84A89F": "First 128 words.",
+        "84A8A4": "End at 512 bytes.",
+        "84A8AB": "Skip the 64 untouched words and 16 words reserved for darkening."
+      }
+    },
+    {
+      "at": "84A8B0",
+      "count": 46,
+      "m": 16,
+      "x": 16,
+      "role": "Darken $0480..049F by one per component. The 64 words at $0400..047F are unchanged throughout these 31 updates.",
+      "notes": {
+        "84A8B3": "Read one of sixteen words.",
+        "84A8CB": "Subtract one from masked blue.",
+        "84A8D0": "Negative clamps to zero.",
+        "84A8D8": "Repeat for green.",
+        "84A8E4": "Decrement red.",
+        "84A8EC": "Publish the recombined word.",
+        "84A8F4": "Stride two until $20.",
+        "84A8F6": "Restore D.",
+        "84A8FB": "Replace the whole update byte with one.",
+        "84A902": "If changes remain, keep this step.",
+        "84A906": "Arm 90.",
+        "84A90C": "Reset count to 31.",
+        "84A914": "Scatter even on the last change."
+      }
+    },
+    {
+      "at": "84A917",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step $12 checks before decrementing. Ticks 193..282 consume exactly 90 visits.",
+      "notes": {
+        "84A91B": "Zero at entry advances the middle strip on this visit.",
+        "84A91E": "Decrement to zero without changing the strip yet.",
+        "84A922": "Keep the scatter wrapper active."
+      }
+    },
+    {
+      "at": "84A925",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Ticks 283..313 add the packed increment to the 16 darkened words. The preceding 31 decrements guarantee a zero start for the regular path. This loop has no saturation checks.",
+      "notes": {
+        "84A927": "Start at the final word.",
+        "84A92E": "One packed step.",
+        "84A936": "Reverse order.",
+        "84A93C": "Request publication.",
+        "84A948": "Hold this step until all 31 changes complete.",
+        "84A94C": "Next countdown is 40.",
+        "84A952": "Reset to 31.",
+        "84A95A": "Last scatter call includes tick 313."
+      }
+    },
+    {
+      "at": "84A95D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step $14. The first restore occurs on tick 353, then every other tick through 413.",
+      "notes": {
+        "84A961": "Predecrement.",
+        "84A966": "Zero restores immediately.",
+        "84A96A": "No scatter on this phase."
+      }
+    },
+    {
+      "at": "84A96B",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Restore all 256 words toward the original low 15 bits. Every component unequal to the saved target is decremented by one. This depends on the preceding brightening sequence.",
+      "notes": {
+        "84A96D": "Continue at two-visit intervals.",
+        "84A977": "Save actor context and use low scratch.",
+        "84A97B": "Original word at the same displacement.",
+        "84A991": "Current word.",
+        "84A99A": "Equal blue stays unchanged.",
+        "84A99D": "Otherwise subtract one.",
+        "84A9A8": "Equal green stays unchanged.",
+        "84A9B4": "Compare red.",
+        "84A9B8": "Subtract one if unequal.",
+        "84A9BB": "Write the rebuilt word.",
+        "84A9C3": "Repeat for 512 bytes.",
+        "84A9C5": "Restore D.",
+        "84A9CA": "Publish. The count and final 30-visit handoff are in x1-boss-victory."
+      }
+    },
+    {
+      "at": "84AA63",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Primary scatter. x1-service-84a4ab covers the three draws and allocation. No device response is assumed on successful allocation.",
+      "notes": {
+        "84AA65": "Clock mask three.",
+        "84AA6D": "X base −31.",
+        "84AA70": "Y base −31.",
+        "84AA76": "X mask 63.",
+        "84AA79": "Y mask 63.",
+        "84AA7E": "Choose request, X and Y before trying the 31-slot pool.",
+        "84AA82": "Low A reports incomplete.",
+        "84AA84": "Return directly to the caller."
+      }
+    },
+    {
+      "at": "84AA85",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Optional smoke. Admission precedes the random offsets.",
+      "notes": {
+        "84AA88": "Low two gameplay counter bits.",
+        "84AA8A": "Return immediately on a nonzero residue.",
+        "84AA8C": "Search for a free $20-byte record. M8/X16 on return."
+      }
+    },
+    {
+      "at": "84AA90",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "The flag from the allocation determines whether the two offset draws are made. With just one available slot this smoke can leave the following scatter with no capacity.",
+      "notes": {
+        "84AA90": "Z clear skips all writes and both draws.",
+        "84AA92": "Activate.",
+        "84AA97": "Kind nine.",
+        "84AA9C": "Parameter $80.",
+        "84AAA3": "Only bit 6 from the actor.",
+        "84AAA8": "Horizontal draw.",
+        "84AAAF": "Bit zero goes to C. Magnitude 0..15 after shifting.",
+        "84AAB2": "Negate when the discarded bit was one.",
+        "84AAB9": "Copy only integer X.",
+        "84AABC": "Vertical draw.",
+        "84AAC3": "Magnitude 0..7.",
+        "84AACD": "Copy only integer Y.",
+        "84AAD0": "All exits M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = boss record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Defeat step as an even byte displacement, $00 through $18.",
+      "refs": [
+        "84A66D",
+        "84A779",
+        "84A7B1",
+        "84A7E3",
+        "84A81A",
+        "84A910",
+        "84A956"
+      ]
+    },
+    {
+      "base": "D = boss record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for small smoke.",
+      "refs": [
+        "84AAB7"
+      ]
+    },
+    {
+      "base": "D = boss record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y for small smoke.",
+      "refs": [
+        "84AACB"
+      ]
+    },
+    {
+      "base": "D = boss record",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Only bit 6 is copied.",
+      "refs": [
+        "84AA9F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Publication request. Early steps set a bit, later steps write the whole byte.",
+      "refs": [
+        "84A739",
+        "84A7B7",
+        "84A8FB",
+        "84A93C",
+        "84A9CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Independent four-visit clock input.",
+      "refs": [
+        "84AA85"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven bits determine the player branch.",
+      "refs": [
+        "84A751"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F49",
+      "size": 1,
+      "meaning": "Incremented after taking the second snapshot.",
+      "refs": [
+        "84A73C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Working words. The two special subranges are $0400..047F and $0480..049F.",
+      "refs": [
+        "84A6F1",
+        "84A70D",
+        "84A7A5",
+        "84A7D7",
+        "84A897",
+        "84A8EC",
+        "84A931",
+        "84A9BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 8,
+      "meaning": "Temporary components during color updates, then two integer bases and two masks during scatter.",
+      "refs": [
+        "84A85C",
+        "84A862",
+        "84A868",
+        "84A878",
+        "84AA6D",
+        "84AA70",
+        "84AA76",
+        "84AA79"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Scatter gate mask.",
+      "refs": [
+        "84AA65"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$E000",
+      "size": 1,
+      "meaning": "Primary byte countdown.",
+      "refs": [
+        "84A6D0",
+        "84A76F",
+        "84A7AD",
+        "84A83E",
+        "84A906",
+        "84A94C",
+        "84A96D"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$E001",
+      "size": 1,
+      "meaning": "31 changes per sweep.",
+      "refs": [
+        "84A775",
+        "84A847",
+        "84A90C",
+        "84A944",
+        "84A952"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$E200",
+      "size": 512,
+      "meaning": "Original working words.",
+      "refs": [
+        "84A6E5",
+        "84A97B"
+      ]
+    },
+    {
+      "base": "WRAM $7F",
+      "offset": "$E400",
+      "size": 512,
+      "meaning": "Biased working words.",
+      "refs": [
+        "84A731",
+        "84A7D7"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte.",
+      "refs": [
+        "84AA92"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "84AAB9"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "84AACD"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Kind nine.",
+      "refs": [
+        "84AA97"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $80.",
+      "refs": [
+        "84AA9C"
+      ]
+    },
+    {
+      "base": "Small slot at $1928 + 32 × index",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "Direction bit.",
+      "refs": [
+        "84AAA3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84A672",
+      "width": 2,
+      "bank": "84",
+      "target": "84A68C",
+      "use": "84A66F",
+      "meaning": "Offset $00. Initial hold. See x1-pool-f3cf-43."
+    },
+    {
+      "at": "84A674",
+      "width": 2,
+      "bank": "84",
+      "target": "84A6CB",
+      "use": "84A66F",
+      "meaning": "Offset $02. 60 visits to the effect setup."
+    },
+    {
+      "at": "84A676",
+      "width": 2,
+      "bank": "84",
+      "target": "84A789",
+      "use": "84A66F",
+      "meaning": "Offset $04. 120 visits to the first flash."
+    },
+    {
+      "at": "84A678",
+      "width": 2,
+      "bank": "84",
+      "target": "84A7C0",
+      "use": "84A66F",
+      "meaning": "Offset $06. First restoration after two visits."
+    },
+    {
+      "at": "84A67A",
+      "width": 2,
+      "bank": "84",
+      "target": "84A7F2",
+      "use": "84A66F",
+      "meaning": "Offset $08. Second flash after two visits."
+    },
+    {
+      "at": "84A67C",
+      "width": 2,
+      "bank": "84",
+      "target": "84A7C0",
+      "use": "84A66F",
+      "meaning": "Offset $0A. Second restoration after two visits."
+    },
+    {
+      "at": "84A67E",
+      "width": 2,
+      "bank": "84",
+      "target": "84A7F2",
+      "use": "84A66F",
+      "meaning": "Offset $0C. Third flash after two visits."
+    },
+    {
+      "at": "84A680",
+      "width": 2,
+      "bank": "84",
+      "target": "84A7C0",
+      "use": "84A66F",
+      "meaning": "Offset $0E. Third restoration after two visits."
+    },
+    {
+      "at": "84A682",
+      "width": 2,
+      "bank": "84",
+      "target": "84A829",
+      "use": "84A66F",
+      "meaning": "Offset $10. 31 brightness changes in 62 visits."
+    },
+    {
+      "at": "84A684",
+      "width": 2,
+      "bank": "84",
+      "target": "84A917",
+      "use": "84A66F",
+      "meaning": "Offset $12. Hold for 90, then 31 additions."
+    },
+    {
+      "at": "84A686",
+      "width": 2,
+      "bank": "84",
+      "target": "84A95D",
+      "use": "84A66F",
+      "meaning": "Offset $14. Wait 40 and restore over 31 changes."
+    },
+    {
+      "at": "84A688",
+      "width": 2,
+      "bank": "84",
+      "target": "84A9E5",
+      "use": "84A66F",
+      "meaning": "Offset $16. Final 30 visits and stage branch in x1-boss-victory."
+    },
+    {
+      "at": "84A68A",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA3B",
+      "use": "84A66F",
+      "meaning": "Offset $18. Idle zero return."
+    },
+    {
+      "at": "84A759",
+      "width": 3,
+      "target": "849FAD",
+      "use": "84A758",
+      "meaning": "A surviving player uses x1-shared-849f97. That trace ends before the bank $40 read."
+    },
+    {
+      "at": "84A780",
+      "width": 3,
+      "target": "8088A2",
+      "use": "84A77F",
+      "meaning": "Submit the positional CPU request."
+    },
+    {
+      "at": "84A784",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA85",
+      "use": "84A783",
+      "meaning": "Short smoke attempt."
+    },
+    {
+      "at": "84A787",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A786",
+      "meaning": "Tail-call the scatter wrapper."
+    },
+    {
+      "at": "84A7BB",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA85",
+      "use": "84A7BA",
+      "meaning": "Smoke test on both paths."
+    },
+    {
+      "at": "84A7BE",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A7BD",
+      "meaning": "Scatter on both paths."
+    },
+    {
+      "at": "84A7ED",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA85",
+      "use": "84A7EC",
+      "meaning": "Smoke test."
+    },
+    {
+      "at": "84A7F0",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A7EF",
+      "meaning": "Scatter."
+    },
+    {
+      "at": "84A824",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA85",
+      "use": "84A823",
+      "meaning": "Smoke test."
+    },
+    {
+      "at": "84A827",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A826",
+      "meaning": "Scatter."
+    },
+    {
+      "at": "84A837",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA85",
+      "use": "84A836",
+      "meaning": "Smoke test on every intervening wait."
+    },
+    {
+      "at": "84A83A",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A839",
+      "meaning": "Scatter."
+    },
+    {
+      "at": "84A915",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A914",
+      "meaning": "Scatter even on the last change."
+    },
+    {
+      "at": "84A923",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A922",
+      "meaning": "Keep the scatter wrapper active."
+    },
+    {
+      "at": "84A95B",
+      "width": 2,
+      "bank": "84",
+      "target": "84AA63",
+      "use": "84A95A",
+      "meaning": "Last scatter call includes tick 313."
+    },
+    {
+      "at": "84AA7F",
+      "width": 3,
+      "target": "84A4C6",
+      "use": "84AA7E",
+      "meaning": "Choose request, X and Y before trying the 31-slot pool."
+    },
+    {
+      "at": "84AA8D",
+      "width": 3,
+      "target": "8282D3",
+      "use": "84AA8C",
+      "meaning": "Search for a free $20-byte record. M8/X16 on return."
+    },
+    {
+      "at": "84AAA9",
+      "width": 3,
+      "target": "849086",
+      "use": "84AAA8",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "84AABD",
+      "width": 3,
+      "target": "849086",
+      "use": "84AABC",
+      "meaning": "Vertical draw."
+    }
+  ],
+  "gaps": [
+    "Regression case. Run stage four with masked player HP zero and 31 occupied effects. The phase changes occur on visits 0, 60, 180, 182, 184, 186, 188, 190, 252, 373, 473 and 503. The synthetic 15-bit words return to their original values. Visit 503 sets $1F8E bit 6 and returns $80 while $1F23 stays zero and $1F49 remains one. Visit 504 returns zero.",
+    "The effect clock is an explicit input, incremented by one per dispatch in that sweep. Give tick 133 an aligned clock and one free slot, origin (150,70), seed $1234. Smoke receives (155,64), then the scatter attempt uses (170,83), exhausting five draws and leaving seed $39EC. With no slot the three remaining draws leave $E9F6 and attempted position (132,93).",
+    "Boss.cs uses the same 60-update freeze and effect-tick threshold of 443 for completion. AdvanceX1Explosions only tries smoke before 132 and cuts off all scatter after 312. If the clock on tick zero is odd, the native tests admit 15 later smoke opportunities. Initial phase three also admits scatter on 313. Free capacity and clock alignment still determine which differences affect actual RNG state.",
+    "The managed fade uses separate controller levels. Compare per-component timing and the 64-word exclusion before assuming visual parity. GameManager.OnBossDefeated records a clear and invokes the victory path. Measure whether a dead player can enter that managed handoff. The native trace follows admitted CPU dispatches, without assuming the outer scheduler keeps a dead player's stage active.",
+    "The surviving-player check stops before the unsupported bank $40 access in x1-shared-849f97. A successful scatter allocation stops before the bank $70 access. No device behavior, interrupt timing, display rendering or playback is simulated."
+  ]
+}
