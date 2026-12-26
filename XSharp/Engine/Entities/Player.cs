@@ -905,6 +905,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool PressedDash => !InputLocked && (NoClip || Engine.CanPlayerDash) &&
         (!LastKeys.HasFlag(Keys.DASH) && Keys.HasFlag(Keys.DASH) || commandDashStarted || ForcedPressedKeys.HasFlag(Keys.DASH));
 
+    // X1 $81:8770 samples +56 again on the sixth wall-kick update.
+    // A new edge can refresh it during preparation, a held button cannot.
+    private bool HasWallDashImpulse => commandWallDashRemaining != 0 ||
+        Physics is not StrictMegaManXPhysicsProfile && PressingDash;
+
     private Keys ForcedPressedKeys => Engine?.GetForcedPlayerPresses(this) ?? Keys.NONE;
 
     public bool PressingLWeaponSwitch => !InputLocked && Keys.HasFlag(Keys.LWS);
@@ -2633,7 +2638,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // the floor can return to idle with that byte intact.
                                 if (Physics.UseOriginalWalkingResumeTiming)
                                     WalkingResumeUpdatesRemaining = wallJumpDir == Direction.RIGHT ? 0x40 : 0;
-                                baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
 
                                 jumping = true;
                                 jumpingFrames = 0;
@@ -2816,7 +2821,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 else if (wallJumpFrameCounter == 6)
                                 {
                                     // X2 $10/02 prepares the impulse, then returns without displacement.
-                                    baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
                                     Velocity = (WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
                                 }
                             }
@@ -2824,7 +2829,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             {
                                 if (!Physics.UseOriginalWallJumpTiming)
                                 {
-                                    baseHSpeed = PressingDash || commandWallDashRemaining != 0 ? Physics.DashSpeed : Physics.WalkingSpeed;
+                                    baseHSpeed = HasWallDashImpulse ? Physics.DashSpeed : Physics.WalkingSpeed;
                                     Velocity = new Vector(WallJumpingToLeft ? baseHSpeed : -baseHSpeed, -Physics.JumpSpeed);
                                 }
                             }
