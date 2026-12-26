@@ -5,6 +5,24 @@ namespace XSharp.Tests;
 
 public class ForegroundBlendTests
 {
+    // X3/04, linux-x3-foreground, image 2104. Convert the two BGR555
+    // samples independently of the renderer, including the transparent OBJ.
+    [Theory]
+    [InlineData(0x0905, 0x40C4, 0x24E4)]
+    [InlineData(0x1DAC, 0x40C4, 0x2D28)]
+    [InlineData(0x1947, 0x7E00, 0x49A3)]
+    [InlineData(0x1D8B, null, 0x1D8B)]
+    public void ForegroundBlendMatchesTheCapturedTileAndActorDots(int background, int? actor, int expected)
+    {
+        static int Expand(int value) => (value & 31) * 8 + ((value & 31) >> 2);
+        static int Pixel(int color) => unchecked((int)0xFF000000) |
+            Expand(color) << 16 | Expand(color >> 5) << 8 | Expand(color >> 10);
+
+        int[] pixels = [Pixel(background)];
+        ForegroundBlend.Composite(pixels, [actor is int color ? Pixel(color) : 0]);
+        Assert.Equal(Pixel(expected), pixels[0]);
+    }
+
     [Fact]
     public void ForegroundBlendPreservesTransparentAreasAndAveragesBeforeClamping()
     {

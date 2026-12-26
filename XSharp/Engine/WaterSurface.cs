@@ -96,7 +96,7 @@ public abstract partial class BaseEngine
         ObjectTile == 0 && customLevel?.HasWaterDisplay == true &&
         Camera is { } camera && camera.Left == 256 && camera.Top == 1024 &&
         Boss is { Alive: true, MarkedToRemove: false } and IDynamicWaterSource source &&
-        source.GetSurfaceY(camera.LeftTop).HasValue);
+        source.GetScrollReferenceY(camera.LeftTop).HasValue);
 
     // X2 $02:E394..E439. A single type 1/$20 controller survives a move
     // away from its marker. The checkpoint seeds the first reference only.
@@ -131,9 +131,12 @@ public abstract partial class BaseEngine
             }
         }
         if (CurrentStage != 10)
-            player.WaterReference = DynamicWaterSource?.GetSurfaceY(player.Origin) ??
+        {
+            int? published = DynamicWaterSource?.GetScrollReferenceY(player.Origin);
+            player.WaterReference = published is > 0 ? published.Value :
                 WaterWindow.X2Reference(player.WaterReference, player.Origin.X.Floor(), player.Origin.Y.Floor(),
                     CurrentCheckpoint?.Point == 3);
+        }
     }
 
     public bool UsesX3WaterReference => CurrentGame == OriginalGame.X3 && CurrentStage is 4 or 11;

@@ -116,7 +116,7 @@ public abstract partial class BaseEngine
     {
         if (!Editing && snesPass != null)
             foreach (var entity in aliveEntities)
-                if (entity is ForegroundBlend { Alive: true, Active: true, Enabled: true, MarkedToRemove: false } blend && !IsInterfaceEntity(entity))
+                if (entity is ForegroundBlend { DisplayedActive: true } blend && !IsInterfaceEntity(entity))
                     return blend;
         return null;
     }

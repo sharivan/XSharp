@@ -23,6 +23,10 @@ public sealed class BubbleCrabWater
     public ushort Waterline => (ushort)(YRaw >> 8);
     public ushort SharedWaterline => entryWaterline ?? Waterline;
     [XSharp.Serialization.NamedSnapshotOnly] private ushort? entryWaterline;
+
+    // The rematch reader at $1818 visits $1F40 before the writer at $1838.
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort? previousShared;
+    internal ushort ScrollReference => previousShared ?? SharedWaterline;
     public int Index { get; private set; }
     public int Wait { get; private set; }
     public short Upward { get; private set; }
@@ -53,6 +57,7 @@ public sealed class BubbleCrabWater
 
     public void Advance(ushort cameraY, bool defeated = false)
     {
+        previousShared = SharedWaterline;
         if (Retired)
             return;
         stopRequested |= defeated;
