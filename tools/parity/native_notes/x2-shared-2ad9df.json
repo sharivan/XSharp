@@ -1,0 +1,166 @@
+{
+  "id": "x2-shared-2ad9df",
+  "title": "Long movement bridge for projectile $2C and conversion timing",
+  "game": "X2",
+  "summary": "Entry `$2A:D9DF` at file offset `$1559DF` in the unheadered image. The call at $29:CF38 is a cross-bank bridge into the near movement routine already decoded in x2-shared-2ada71. D points to the projectile in $1318..14D8, DBR=$06 and M8/X8. The caller publishes its angle word at $7F80 and $0300 at $7F83, advances animation, then calls the bridge. The near routine issues command $10 through relocated $7E:2683 and independently adds two little-endian 24-bit device results to the 16.8 coordinates. The bridge preserves the resulting flags, including carry from the last Y byte. RTS unwinds the local call and RTL returns to the bounds test. The post-add clamps, 50-visit travel cap and 15-visit conversion delay are detailed in x2-actor-fishern.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-fishern.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-actor-4c.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/Enemies/Functional/FishernMotion.cs",
+    "XSharp.Tests/X2FishernReviewTests.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "tools/parity/test_x2_bank2a_services.py"
+  ],
+  "gaps": [
+    "Regression executes the real $00:CE41 loader and the relocated readiness checks with $7F5E=0. It records command and interrupt-port writes. Synthetic $7F86 and $7F89 include both signs, carry across all three bytes and independent carry restart. Equality counts as a clamp at lower bounds ($0E20,$0D20). At upper bounds ($0EE0,$0DB8) equality continues. Integer corrections leave the fraction bytes intact.",
+    "With angle $0157 and synthetic results (+1,-1) subpixel, start at ($0E80,$0D80). After 50 movement visits, 15 waiting visits and RNG seed two, the next conversion creates body $19 with timer 378 and integer position ($0E80,$0D7F). The child retains its previous fractions. At a lower clamp the same conversion occurs after one travel and fifteen wait visits. Masked player health zero and a full body pool suppress creation. The projectile clears in either case. The test stops before $00:DB73 because the native path has already pulled two JSR return addresses.",
+    "FishernMotion and X2FishernReviewTests cover the swimming actor. Its stage-placement tests cannot establish the predecessor projectile timing, independent body-slot reservation or inherited fractions. Capture the actual command results, occlusion and player interaction before assigning any in-game trajectory to these vectors."
+  ],
+  "blocks": [
+    {
+      "at": "29CF25",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Travel caller, extending the earlier Fishern trace across its movement call.",
+      "notes": {
+        "29CF25": "Widen A to read angle and magnitude.",
+        "29CF29": "Publish the angle word.",
+        "29CF2F": "Set magnitude $0300.",
+        "29CF34": "Advance animation first.",
+        "29CF38": "Use the cross-bank wrapper.",
+        "29CF3C": "Clamp integer coordinates only. TXA gives a zero, one or two count.",
+        "29CF3F": "A clamp skips the decrement.",
+        "29CF41": "Otherwise count down from 50.",
+        "29CF47": "Start the separate 15-visit delay.",
+        "29CF49": "Two increments move the action to offset two."
+      }
+    },
+    {
+      "at": "2AD9DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the existing near movement entry.",
+      "notes": {
+        "2AD9DF": "The JSR returns after the final Y byte update at $2A:DA15.",
+        "2AD9E2": "Preserve the last ADC flags across the long return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Projectile D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset zero for travel, two for the conversion delay.",
+      "refs": [
+        "29CF49",
+        "29CF4B"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 X, added first. Integer clamps preserve +$04.",
+      "refs": [
+        "29CF38",
+        "29CF3C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 Y, starts with carry clear regardless of X overflow.",
+      "refs": [
+        "29CF38",
+        "29CF3C"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Angle word previously masked to nine bits by the creator.",
+      "refs": [
+        "29CF27",
+        "29CF29"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Travel timer, reused by the delay.",
+      "refs": [
+        "29CF41",
+        "29CF47"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F80",
+      "size": 2,
+      "meaning": "Angle input.",
+      "refs": [
+        "29CF29"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F83",
+      "size": 2,
+      "meaning": "Magnitude input.",
+      "refs": [
+        "29CF2F"
+      ]
+    },
+    {
+      "base": "Cx4 registers",
+      "offset": "$7F86",
+      "size": 6,
+      "meaning": "Two 24-bit results consumed by the near movement helper.",
+      "refs": [
+        "2AD9DF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29CF35",
+      "width": 3,
+      "target": "08C673",
+      "use": "29CF34",
+      "meaning": "Advance animation first."
+    },
+    {
+      "at": "29CF39",
+      "width": 3,
+      "target": "2AD9DF",
+      "use": "29CF38",
+      "meaning": "Use the cross-bank wrapper."
+    },
+    {
+      "at": "29CF3D",
+      "width": 2,
+      "bank": "29",
+      "target": "29CFA9",
+      "use": "29CF3C",
+      "meaning": "Clamp integer coordinates only. TXA gives a zero, one or two count."
+    },
+    {
+      "at": "2AD9E0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9E3",
+      "use": "2AD9DF",
+      "meaning": "The JSR returns after the final Y byte update at $2A:DA15."
+    }
+  ]
+}

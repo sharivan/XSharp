@@ -1,0 +1,318 @@
+{
+  "id": "x3-shared-05b050",
+  "game": "X3",
+  "title": "Vile Mk-II wreck bursts, palette-dependent exit and shield clock",
+  "summary": "$05:B050 (headerless file offset $02B050). The stage $0E armor runs $05:B050 before every wreck wait or completion test. Clock $09CC gates effects every eight ticks and an additional command draw every sixteen. A separate clock $09CB governs the two color channels once the initial 60-visit countdown has elapsed. During the shield wait $05:B075 (file $02B075) instead replaces one display flag from $09CC before the shield timer update. D is the $63 slot, DBR=$06 and both callers enter with M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-63.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-14.md",
+    "docs/parity/native-code/x3/x3-actor-45.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05AF16",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Wreck entry after any floor wait.",
+      "notes": {
+        "05AF21": "Initialize 60. The following palette preparations run on this entry, outside the timed visits.",
+        "05AF2E": "Phase two is the wreck wait.",
+        "05AF30": "Save the current colors. The following two loops replace the targets with $7FFF, as listed in x3-actor-63."
+      }
+    },
+    {
+      "at": "05AF56",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wreck wait.",
+      "notes": {
+        "05AF56": "Run the periodic request even on the final transfer visit.",
+        "05AF5D": "One to zero still takes the update tail. The next visit first checks completion."
+      }
+    },
+    {
+      "at": "05AF61",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Sample completion before allowing another color update.",
+      "notes": {
+        "05AF66": "Require both low bits. The channel helper can complete them only after this test.",
+        "05AF6C": "Publish phase four before the transfer.",
+        "05AF73": "The transfer starts one visit after the final matching color check."
+      }
+    },
+    {
+      "at": "05AF77",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Incomplete or ordinary tail.",
+      "notes": {
+        "05AF77": "Advance unfinished ranges only when $09CB modulo eight is zero.",
+        "05AF7B": "The isolated timing probe stops before this visibility update."
+      }
+    },
+    {
+      "at": "05B050",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Wreck burst.",
+      "notes": {
+        "05B053": "Reject any of seven residues. On that path A low is the nonzero residue, N/Z clear, C/V preserved.",
+        "05B05F": "Both signed coordinate biases are minus sixteen.",
+        "05B068": "Both random displacement masks are $0024. The possible signed offsets on each axis are −16, −12, 16 and 20.",
+        "05B06D": "Clear the secondary mask byte. Every admitted call reaches the two coordinate draws.",
+        "05B070": "The existing $04:D6FB review uses a different secondary mask. This caller enters in M8/X8 and always attempts the effect.",
+        "05B074": "Return with M8/X8. The command and effect helpers may change A, X and Y. On admission PHP/PLP in $D6FB preserves the caller flags from loading $0024."
+      }
+    },
+    {
+      "at": "04D6FB",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Narrow-entry command gate and first displacement draw.",
+      "notes": {
+        "04D701": "Clock multiples of sixteen take one extra random draw before positioning.",
+        "04D70C": "Index zero selects command $23. Index one selects $26.",
+        "04D716": "The zero value from $B06D guarantees Z set when tested against the clock.",
+        "04D71D": "The X and Y draws precede the $04:D6AE allocation even if all forty slots are occupied."
+      }
+    },
+    {
+      "at": "05AE36",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Shield duration and pulse index.",
+      "notes": {
+        "05AE3D": "Use a two-bit random index. Durations in storage order are 180, 140, 100, 80.",
+        "05AE42": "The same index supplies the later child selector."
+      }
+    },
+    {
+      "at": "05AE51",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Shield wait and expiry override.",
+      "notes": {
+        "05AE51": "Write bit one before decrementing.",
+        "05AE54": "A zero starting count wraps to $FF. One goes to the pulse wait on this visit.",
+        "05AE60": "The final tick forces bit one clear even if set by the helper just called.",
+        "05AE66": "Set both live and saved receiver to $1D."
+      }
+    },
+    {
+      "at": "05B075",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Shield attribute replacement.",
+      "notes": {
+        "05B078": "Extract exactly bit one. Two clear clocks alternate with two set clocks.",
+        "05B081": "Replace only that bit, preserving direction and other attributes.",
+        "05B086": "Low A and N/Z reflect the merged byte. B, C, V, X, Y, widths, D and DBR preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Armor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Replace bit one on each shield visit, force clear on the final one.",
+      "refs": [
+        "05B07D",
+        "05B084",
+        "05AE60"
+      ]
+    },
+    {
+      "base": "Armor D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shield duration or initial wreck delay. Reused across phases.",
+      "refs": [
+        "05AE40",
+        "05AE54",
+        "05AF21",
+        "05AF5D"
+      ]
+    },
+    {
+      "base": "Armor D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Wreck phase two advances to four after both channels complete.",
+      "refs": [
+        "05AF2E",
+        "05AF6C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared shield bit, effect interval and command interval.",
+      "refs": [
+        "05B050",
+        "05B075",
+        "04D6FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Saved shield receiver. Later repurposed for the two wreck completion bits.",
+      "refs": [
+        "05AE66",
+        "05AF61",
+        "05AF64"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two signed biases on the wreck path. The shield helper writes only the low byte.",
+      "refs": [
+        "05B05C",
+        "05B05F",
+        "05B07A"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Two word masks for random placement.",
+      "refs": [
+        "05B065",
+        "05B068"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0008",
+      "size": 1,
+      "meaning": "Zero disables the secondary rejection test.",
+      "refs": [
+        "05B06D",
+        "04D716"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05AF31",
+      "width": 3,
+      "target": "02DFF7",
+      "use": "05AF30",
+      "meaning": "Back up the colors."
+    },
+    {
+      "at": "05AF57",
+      "width": 2,
+      "bank": "05",
+      "target": "05B050",
+      "use": "05AF56",
+      "meaning": "Wreck request."
+    },
+    {
+      "at": "05AF74",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05AF73",
+      "meaning": "Next transfer."
+    },
+    {
+      "at": "05AF78",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "05AF77",
+      "meaning": "Palette channels."
+    },
+    {
+      "at": "05B071",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "05B070",
+      "meaning": "Masked random burst."
+    },
+    {
+      "at": "04D706",
+      "width": 3,
+      "target": "04BE35",
+      "use": "04D705",
+      "meaning": "Command draw."
+    },
+    {
+      "at": "04D710",
+      "width": 3,
+      "target": "018000",
+      "use": "04D70F",
+      "meaning": "CPU command."
+    },
+    {
+      "at": "04D71E",
+      "width": 3,
+      "target": "04BE35",
+      "use": "04D71D",
+      "meaning": "X draw."
+    },
+    {
+      "at": "05AE37",
+      "width": 3,
+      "target": "04BE35",
+      "use": "05AE36",
+      "meaning": "Duration draw."
+    },
+    {
+      "at": "05AE52",
+      "width": 2,
+      "bank": "05",
+      "target": "05B075",
+      "use": "05AE51",
+      "meaning": "Replace shield flag."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare shield counts zero, one and two over two clock periods. Force both capacities and both command choices. Initialize the real wreck entry, then advance both synthetic clocks together from visit one. With both ranges uniformly $7FFF, $4210 or zero, the transfer branch is reached on wait visit 65, 185 or 313 respectively.",
+    "The first eligible comparison in that harness is visit 64. The color routine counts equality before stepping each component, requiring an extra eligible comparison after the final changes. The caller sees completion on the following visit. The tests stop before the visibility tail and transfer, leaving other actors and normal clock phasing unmeasured.",
+    "VileArmorPart uses FrameCounter bit one for shield brightening. VileMkIIControl.BreakArmor starts a fixed 256-visit Wreck outside the fortress. Compare the original incoming colors, both clock phases, extra random draws and the subsequent transfer before deriving any encounter-wide timing difference."
+  ],
+  "dataReads": [
+    {
+      "at": "06B471",
+      "use": "04D70C",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Command selection by one random bit."
+    },
+    {
+      "at": "06EDF6",
+      "use": "05AE3D",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Shield durations indexed by the low two bits."
+    },
+    {
+      "at": "06EDFA",
+      "use": "05AE42",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Corresponding pulse indices zero through three."
+    }
+  ]
+}

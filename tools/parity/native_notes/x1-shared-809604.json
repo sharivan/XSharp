@@ -1,0 +1,1267 @@
+{
+  "id": "x1-shared-809604",
+  "game": "X1",
+  "title": "First-visit stage introduction, counter-driven holds and converging cameras",
+  "summary": "X1 USA v1.0, $80:9604 at headerless file offset $001604. The stage route has twelve phases before the checkpoint dispatcher. Slots one through eight use an introduction only while the corresponding completion bit is clear. Starting at the first setup visit with both fractional scroll bytes zero, the uninterrupted path takes 400 plus the stage delay visits through the checkpoint handoff, including setup and exit. A repeated stage, stage zero and the fortress bypass this in two visits. Scheduler waits inside a visit are separate. The return from temporary layout selection at $80:9633 (file $001633) belongs to this same setup.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-stage-route.md",
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-shared-80bad7.md",
+    "docs/parity/native-code/x1/x1-shared-809e36.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-809f0f.md",
+    "docs/parity/native-code/x1/x1-shared-819e0e.md",
+    "docs/parity/native-code/x1/x1-map-animation.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-event-03.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x1_bank80_scenes.py"
+  ],
+  "blocks": [
+    {
+      "at": "809579",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Major phase two. D zero and data bank $86, binary arithmetic, byte indexes.",
+      "notes": {
+        "80957E": "Remember the integer foreground scroll.",
+        "809584": "Remember the integer background scroll.",
+        "80958B": "Select by even byte offset in bank $80."
+      }
+    },
+    {
+      "at": "8095A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Admission from x1-stage-route.",
+      "notes": {
+        "8095A6": "Clear the bypass marker before looking at stage.",
+        "8095B0": "Stage zero and all other bypasses select the last phase and save the same byte to $1FA0."
+      }
+    },
+    {
+      "at": "8095B6",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Test the stage before entering the introduction.",
+      "notes": {
+        "8095B6": "Read the eligibility byte with the original stage.",
+        "8095BD": "Carry set also rejects stages nine and above.",
+        "8095BF": "Pack bit six of eight status bytes into A. See x1-boss-victory.",
+        "8095C5": "Ignore the all-clear comparison flags and isolate this one stage.",
+        "8095CC": "Advance to two before doing setup work.",
+        "8095D0": "First destination.",
+        "8095D5": "Second destination.",
+        "8095DA": "Common palette request.",
+        "8095E7": "Reset display state.",
+        "8095EA": "Clear actor and camera storage through $1F49.",
+        "8095ED": "Disable HDMA.",
+        "8095F0": "Clear display queue and yield.",
+        "8095F5": "Override mode with one.",
+        "809601": "Select phase four for both bars."
+      }
+    },
+    {
+      "at": "809604",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "After display setup.",
+      "notes": {
+        "809604": "Clear 1024 bytes of object staging.",
+        "809607": "Yield.",
+        "80960C": "Common palette selector $A2.",
+        "809615": "Compute $2E plus twice the stage.",
+        "809618": "Load that resource list.",
+        "80961B": "Yield.",
+        "809624": "Use stage plus thirteen.",
+        "809627": "Load temporary layout, as in x1-shared-80bad7.",
+        "809630": "Restore stage by byte addition with $F3 and cleared carry."
+      }
+    },
+    {
+      "at": "809633",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Camera setup and a second temporary stage window.",
+      "notes": {
+        "809638": "Foreground Y starts at zero.",
+        "809641": "Background Y starts 512 pixels below.",
+        "809649": "Initial foreground work.",
+        "80964C": "Initial background work.",
+        "809657": "Hold foreground coordinates, phase four.",
+        "80965C": "Hold background coordinates, phase twelve.",
+        "809672": "Object group zero.",
+        "80967B": "Expose stage plus thirteen to another task.",
+        "80967E": "Register worker at $80:B0A7, see x1-service-80b087.",
+        "809681": "Yield at least once.",
+        "809687": "Retry until the worker clears its status byte.",
+        "80968F": "Restore the real stage only after the wait.",
+        "809692": "Save sixteen palette words.",
+        "80969D": "Request selector $0154 at X=$0050 with wide indexes."
+      }
+    },
+    {
+      "at": "8096A3",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Build the first four short slots.",
+      "notes": {
+        "8096A3": "Increment status in four consecutive records after reset.",
+        "8096B1": "ID $10 for all four.",
+        "8096BF": "Common flags $30.",
+        "8096CD": "Subtypes four, five, four and stage-dependent.",
+        "8096DA": "Lookup by restored stage.",
+        "8096E2": "Only the fourth gets secondary phase two.",
+        "8096EA": "X=128.",
+        "8096F9": "Y=112.",
+        "809709": "Issue CPU request $22.",
+        "80970E": "88 visits before color ramp.",
+        "809710": "First cue.",
+        "809714": "Run one slot pass before changing the third slot flag."
+      }
+    },
+    {
+      "at": "809719",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After restoring D and P.",
+      "notes": {
+        "80971B": "Set bit six on the third short slot.",
+        "80971E": "Raise brightness inline."
+      }
+    },
+    {
+      "at": "809721",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Offset two.",
+      "notes": {
+        "809721": "Update actors and cameras before testing this visit.",
+        "809726": "Compare the old timer with 84 then 48. The next table byte $FF never matches.",
+        "809731": "Append a CPU request on a match.",
+        "809734": "Expire on decrement from one.",
+        "80973E": "One further CPU request at expiry.",
+        "809743": "Initialize at $E0 without incrementing yet.",
+        "80974A": "Return through display preparation."
+      }
+    },
+    {
+      "at": "80974D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four.",
+      "notes": {
+        "809752": "31 increments through $FF.",
+        "80975C": "Hold for sixteen visits.",
+        "80975E": "Write the new value to all three channels even on the transition.",
+        "809767": "One combined update.",
+        "80976A": "Prepare display."
+      }
+    },
+    {
+      "at": "80976D",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Offset six.",
+      "notes": {
+        "80976F": "Return without an update on fifteen visits.",
+        "809779": "Restore saved palette.",
+        "80977C": "Increment, rather than replace, the fourth status byte.",
+        "80977F": "Force reinitialization.",
+        "80978D": "Secondary phase four.",
+        "80979D": "First combined update initializes the fourth slot.",
+        "8097A0": "Second combined update processes phase four on the same visit.",
+        "8097A3": "Prepare display."
+      }
+    },
+    {
+      "at": "8097A6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting return.",
+      "notes": {
+        "8097A6": "D unchanged."
+      }
+    },
+    {
+      "at": "8097A7",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eight.",
+      "notes": {
+        "8097AC": "Reverse the channel ramp over 31 visits.",
+        "8097B4": "Use X16 so A keeps the final color byte.",
+        "8097B9": "Foreground velocity +2.",
+        "8097BE": "Background velocity -2.",
+        "8097C3": "Accelerations +0.75 and -0.75.",
+        "8097CC": "No actor update during this ramp."
+      }
+    },
+    {
+      "at": "8097D6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Offset ten.",
+      "notes": {
+        "8097D6": "Integrate both layers first.",
+        "8097E0": "Keep velocities up to four on the normal positive range. Larger steps already moved.",
+        "8097E9": "Limit the negative velocity to minus four after movement.",
+        "8097F3": "Compare integer foreground Y against 224, unsigned.",
+        "8097F8": "At threshold, change accelerations to -40 and +40 subpixels.",
+        "809805": "Tail update even on the crossing visit."
+      }
+    },
+    {
+      "at": "809808",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twelve.",
+      "notes": {
+        "809808": "Integrate with the new accelerations.",
+        "80980D": "Continue until the foreground velocity high byte has bit seven set.",
+        "809818": "Force reverse velocities, four pixels per visit.",
+        "80981F": "Clear accelerations.",
+        "809825": "Update both layers."
+      }
+    },
+    {
+      "at": "809828",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Offset fourteen.",
+      "notes": {
+        "809828": "Integrate the reverse movement.",
+        "809833": "Carry clear while integer foreground Y is above 256.",
+        "809835": "Clamp both integer words at 256. Fractions survive.",
+        "80983F": "Append CPU request $20.",
+        "809848": "Queue the inline stream for stage plus $37.",
+        "80984F": "Reactivate first and sixth short slots.",
+        "80985A": "First slot gets secondary phase two.",
+        "809864": "Sixth slot is a map animation.",
+        "80986D": "First subtype is one higher than the fourth slot's.",
+        "809871": "Stage-specific delay, in visits.",
+        "80987B": "Publish map selector $13 both in the slot and at $0BCF.",
+        "80988C": "Both use X=128 and Y=368."
+      }
+    },
+    {
+      "at": "809894",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Common return. M16 on the continuing branch and M8 on completion. SEP is width-independent.",
+      "notes": {
+        "809896": "One combined update."
+      }
+    },
+    {
+      "at": "809899",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Offset sixteen.",
+      "notes": {
+        "80989B": "Positive remaining time still updates.",
+        "80989F": "33 visits in the next phase.",
+        "8098A5": "Disable slots two through five.",
+        "8098B3": "Clear their primary and secondary phase bytes together.",
+        "8098C3": "Prewrite ID $1D.",
+        "8098DB": "Assign subtypes zero to three. Their status bytes remain clear."
+      }
+    },
+    {
+      "at": "8098EC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait path.",
+      "notes": {
+        "8098EC": "Combined update.",
+        "8098EF": "Display preparation."
+      }
+    },
+    {
+      "at": "8098F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Offset eighteen.",
+      "notes": {
+        "8098F4": "First 32 visits update.",
+        "8098FC": "The 33rd starts the final 120-visit hold."
+      }
+    },
+    {
+      "at": "8098FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait path.",
+      "notes": {
+        "8098FF": "Combined update.",
+        "809902": "Display preparation."
+      }
+    },
+    {
+      "at": "809905",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twenty.",
+      "notes": {
+        "809908": "Combine both input bytes.",
+        "80990D": "Any high-nibble bit bypasses the decrement.",
+        "809911": "Otherwise wait for zero. No combined update.",
+        "809917": "Fade to forced blank before returning."
+      }
+    },
+    {
+      "at": "80991B",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Offset twenty-two. See x1-checkpoint-loader for the next major phase.",
+      "notes": {
+        "809928": "Reset first destination.",
+        "80992D": "Reset second destination.",
+        "809930": "Reset display.",
+        "809933": "Clear actor and camera storage.",
+        "809936": "Disable HDMA.",
+        "809939": "Clear display queue.",
+        "80993E": "Reset palette.",
+        "809942": "Yield.",
+        "809947": "Repeat second destination.",
+        "80994C": "Common list.",
+        "80994F": "Yield.",
+        "80995A": "Resource list at four plus twice the real stage.",
+        "809967": "Checkpoint three for the special route, otherwise zero.",
+        "80996A": "Refill acquired entries.",
+        "80996F": "Major phase four with both local offsets reset."
+      }
+    },
+    {
+      "at": "809F7E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common pass.",
+      "notes": {
+        "809F80": "Update short slots.",
+        "809F83": "Apply foreground camera.",
+        "809F86": "Apply background camera.",
+        "809F89": "Restore D and flags for the caller."
+      }
+    },
+    {
+      "at": "809F8B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from pass.",
+      "notes": {
+        "809F8B": "M8 and X8 restored."
+      }
+    },
+    {
+      "at": "809F8C",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Signed 8.8 velocities and 16.8 scroll positions.",
+      "notes": {
+        "809F8D": "Clear carry for the first acceleration.",
+        "809F93": "Save the updated velocity.",
+        "809F99": "Add to the low two bytes.",
+        "809FA5": "Sign extend from the velocity high byte, retaining carry.",
+        "809FAD": "Add sign and carry to the top byte.",
+        "809FB8": "Independent background acceleration.",
+        "809FC0": "Apply new background velocity.",
+        "809FD4": "Sign extension with carry.",
+        "809FDA": "Restore caller flags."
+      }
+    },
+    {
+      "at": "809FDB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return.",
+      "notes": {
+        "809FDB": "M8 on the three paths above."
+      }
+    },
+    {
+      "at": "80A019",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Palette save.",
+      "notes": {
+        "80A020": "Save sixteen words in reverse order from $04A0 through $04BE."
+      }
+    },
+    {
+      "at": "80A02A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Palette restore.",
+      "notes": {
+        "80A031": "Restore those words.",
+        "80A03A": "Signal a pending palette update."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Sign extension scratch.",
+      "refs": [
+        "809FA0",
+        "809FA7",
+        "809FAD",
+        "809FC7",
+        "809FCE",
+        "809FD4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Worker status.",
+      "refs": [
+        "809684"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Current input bytes.",
+      "refs": [
+        "809905",
+        "809908"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Fixed color channel commands.",
+      "refs": [
+        "80975E",
+        "809761",
+        "809764",
+        "8097CC",
+        "8097CF",
+        "8097D2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Even phase.",
+      "refs": [
+        "809589",
+        "8095B0",
+        "8095CC",
+        "80984D",
+        "809915",
+        "809971"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D7",
+      "size": 1,
+      "meaning": "Hold or color ramp.",
+      "refs": [
+        "80970E",
+        "809734",
+        "809750",
+        "8097AA",
+        "809874",
+        "809899",
+        "8098F2",
+        "80990F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D9",
+      "size": 4,
+      "meaning": "Cue index then hold, then signed foreground and background velocities.",
+      "refs": [
+        "809710",
+        "809724",
+        "80975C",
+        "8097B9",
+        "8097BE",
+        "809F93",
+        "809FBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DD",
+      "size": 4,
+      "meaning": "Foreground and background accelerations.",
+      "refs": [
+        "8097C3",
+        "8097C8",
+        "809F91",
+        "809FB8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$04C0",
+      "size": 32,
+      "meaning": "Temporary palette copy.",
+      "refs": [
+        "80A020",
+        "80A02E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1928",
+      "size": 192,
+      "meaning": "First six short slots. Status, phase and subphase at offsets zero to two. ID and subtype at ten and eleven.",
+      "refs": [
+        "8096A3",
+        "8096B1",
+        "8096DD",
+        "80977C",
+        "809852",
+        "809864",
+        "8098C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4F",
+      "size": 3,
+      "meaning": "Foreground scroll, fraction first.",
+      "refs": [
+        "809638",
+        "8097ED",
+        "809835",
+        "809F9B",
+        "809FB0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E8F",
+      "size": 3,
+      "meaning": "Background scroll, fraction first.",
+      "refs": [
+        "809641",
+        "809838",
+        "809FC2",
+        "809FD7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage, temporarily plus thirteen during two distinct windows.",
+      "refs": [
+        "8095A9",
+        "809624",
+        "809630",
+        "80967B",
+        "80968F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA0",
+      "size": 1,
+      "meaning": "Bypass indicator.",
+      "refs": [
+        "8095A6",
+        "8095B2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80958E",
+      "width": 2,
+      "bank": "80",
+      "target": "8095A6",
+      "use": "80958B",
+      "meaning": "Offset $00. Admission."
+    },
+    {
+      "at": "809590",
+      "width": 2,
+      "bank": "80",
+      "target": "809721",
+      "use": "80958B",
+      "meaning": "Offset $02. Opening hold."
+    },
+    {
+      "at": "809592",
+      "width": 2,
+      "bank": "80",
+      "target": "80974D",
+      "use": "80958B",
+      "meaning": "Offset $04. Color increase."
+    },
+    {
+      "at": "809594",
+      "width": 2,
+      "bank": "80",
+      "target": "80976D",
+      "use": "80958B",
+      "meaning": "Offset $06. Short hold."
+    },
+    {
+      "at": "809596",
+      "width": 2,
+      "bank": "80",
+      "target": "8097A7",
+      "use": "80958B",
+      "meaning": "Offset $08. Color decrease."
+    },
+    {
+      "at": "809598",
+      "width": 2,
+      "bank": "80",
+      "target": "8097D6",
+      "use": "80958B",
+      "meaning": "Offset $0A. Convergence."
+    },
+    {
+      "at": "80959A",
+      "width": 2,
+      "bank": "80",
+      "target": "809808",
+      "use": "80958B",
+      "meaning": "Offset $0C. Deceleration."
+    },
+    {
+      "at": "80959C",
+      "width": 2,
+      "bank": "80",
+      "target": "809828",
+      "use": "80958B",
+      "meaning": "Offset $0E. Reverse."
+    },
+    {
+      "at": "80959E",
+      "width": 2,
+      "bank": "80",
+      "target": "809899",
+      "use": "80958B",
+      "meaning": "Offset $10. Stage delay."
+    },
+    {
+      "at": "8095A0",
+      "width": 2,
+      "bank": "80",
+      "target": "8098F2",
+      "use": "80958B",
+      "meaning": "Offset $12. Second delay."
+    },
+    {
+      "at": "8095A2",
+      "width": 2,
+      "bank": "80",
+      "target": "809905",
+      "use": "80958B",
+      "meaning": "Offset $14. Skippable hold."
+    },
+    {
+      "at": "8095A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80991B",
+      "use": "80958B",
+      "meaning": "Offset $16. Preload handoff."
+    },
+    {
+      "at": "8095C0",
+      "width": 2,
+      "bank": "80",
+      "target": "80A001",
+      "use": "8095BF",
+      "meaning": "Pack bit six of eight status bytes into A. See x1-boss-victory."
+    },
+    {
+      "at": "8095D1",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8095D0",
+      "meaning": "First destination."
+    },
+    {
+      "at": "8095D6",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8095D5",
+      "meaning": "Second destination."
+    },
+    {
+      "at": "8095DB",
+      "width": 3,
+      "target": "828011",
+      "use": "8095DA",
+      "meaning": "Common palette request."
+    },
+    {
+      "at": "8095E8",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "8095E7",
+      "meaning": "Reset display state."
+    },
+    {
+      "at": "8095EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "8095EA",
+      "meaning": "Clear actor and camera storage through $1F49."
+    },
+    {
+      "at": "8095EE",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "8095ED",
+      "meaning": "Disable HDMA."
+    },
+    {
+      "at": "8095F1",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "8095F0",
+      "meaning": "Clear display queue and yield."
+    },
+    {
+      "at": "809605",
+      "width": 2,
+      "bank": "80",
+      "target": "80B12D",
+      "use": "809604",
+      "meaning": "Clear 1024 bytes of object staging."
+    },
+    {
+      "at": "809608",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809607",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80960D",
+      "width": 3,
+      "target": "828011",
+      "use": "80960C",
+      "meaning": "Common palette selector $A2."
+    },
+    {
+      "at": "809619",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "809618",
+      "meaning": "Load that resource list."
+    },
+    {
+      "at": "80961C",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80961B",
+      "meaning": "Yield."
+    },
+    {
+      "at": "809628",
+      "width": 2,
+      "bank": "80",
+      "target": "80BAD7",
+      "use": "809627",
+      "meaning": "Load temporary layout, as in x1-shared-80bad7."
+    },
+    {
+      "at": "80964A",
+      "width": 2,
+      "bank": "80",
+      "target": "80B584",
+      "use": "809649",
+      "meaning": "Initial foreground work."
+    },
+    {
+      "at": "80964D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B58D",
+      "use": "80964C",
+      "meaning": "Initial background work."
+    },
+    {
+      "at": "80967F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B08B",
+      "use": "80967E",
+      "meaning": "Register worker at $80:B0A7, see x1-service-80b087."
+    },
+    {
+      "at": "809682",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809681",
+      "meaning": "Yield at least once."
+    },
+    {
+      "at": "809693",
+      "width": 2,
+      "bank": "80",
+      "target": "80A019",
+      "use": "809692",
+      "meaning": "Save sixteen palette words."
+    },
+    {
+      "at": "80969E",
+      "width": 3,
+      "target": "828000",
+      "use": "80969D",
+      "meaning": "Request selector $0154 at X=$0050 with wide indexes."
+    },
+    {
+      "at": "80970A",
+      "width": 2,
+      "bank": "80",
+      "target": "8087B0",
+      "use": "809709",
+      "meaning": "Issue CPU request $22."
+    },
+    {
+      "at": "809715",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "809714",
+      "meaning": "Run one slot pass before changing the third slot flag."
+    },
+    {
+      "at": "80971F",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80971E",
+      "meaning": "Raise brightness inline."
+    },
+    {
+      "at": "809722",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "809721",
+      "meaning": "Update actors and cameras before testing this visit."
+    },
+    {
+      "at": "809732",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "809731",
+      "meaning": "Append a CPU request on a match."
+    },
+    {
+      "at": "80973F",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80973E",
+      "meaning": "One further CPU request at expiry."
+    },
+    {
+      "at": "80974B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80974A",
+      "meaning": "Return through display preparation."
+    },
+    {
+      "at": "809768",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "809767",
+      "meaning": "One combined update."
+    },
+    {
+      "at": "80976B",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80976A",
+      "meaning": "Prepare display."
+    },
+    {
+      "at": "80977A",
+      "width": 2,
+      "bank": "80",
+      "target": "80A02A",
+      "use": "809779",
+      "meaning": "Restore saved palette."
+    },
+    {
+      "at": "80979E",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "80979D",
+      "meaning": "First combined update initializes the fourth slot."
+    },
+    {
+      "at": "8097A1",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "8097A0",
+      "meaning": "Second combined update processes phase four on the same visit."
+    },
+    {
+      "at": "8097A4",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "8097A3",
+      "meaning": "Prepare display."
+    },
+    {
+      "at": "8097D7",
+      "width": 2,
+      "bank": "80",
+      "target": "809F8C",
+      "use": "8097D6",
+      "meaning": "Integrate both layers first."
+    },
+    {
+      "at": "809806",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "809805",
+      "meaning": "Tail update even on the crossing visit."
+    },
+    {
+      "at": "809809",
+      "width": 2,
+      "bank": "80",
+      "target": "809F8C",
+      "use": "809808",
+      "meaning": "Integrate with the new accelerations."
+    },
+    {
+      "at": "809826",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "809825",
+      "meaning": "Update both layers."
+    },
+    {
+      "at": "809829",
+      "width": 2,
+      "bank": "80",
+      "target": "809F8C",
+      "use": "809828",
+      "meaning": "Integrate the reverse movement."
+    },
+    {
+      "at": "809840",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80983F",
+      "meaning": "Append CPU request $20."
+    },
+    {
+      "at": "809849",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "809848",
+      "meaning": "Queue the inline stream for stage plus $37."
+    },
+    {
+      "at": "809897",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "809896",
+      "meaning": "One combined update."
+    },
+    {
+      "at": "8098ED",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "8098EC",
+      "meaning": "Combined update."
+    },
+    {
+      "at": "8098F0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "8098EF",
+      "meaning": "Display preparation."
+    },
+    {
+      "at": "809900",
+      "width": 2,
+      "bank": "80",
+      "target": "809F7E",
+      "use": "8098FF",
+      "meaning": "Combined update."
+    },
+    {
+      "at": "809903",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809902",
+      "meaning": "Display preparation."
+    },
+    {
+      "at": "809918",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "809917",
+      "meaning": "Fade to forced blank before returning."
+    },
+    {
+      "at": "809929",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809928",
+      "meaning": "Reset first destination."
+    },
+    {
+      "at": "80992E",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "80992D",
+      "meaning": "Reset second destination."
+    },
+    {
+      "at": "809931",
+      "width": 2,
+      "bank": "80",
+      "target": "80891B",
+      "use": "809930",
+      "meaning": "Reset display."
+    },
+    {
+      "at": "809934",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "809933",
+      "meaning": "Clear actor and camera storage."
+    },
+    {
+      "at": "809937",
+      "width": 2,
+      "bank": "80",
+      "target": "808BCB",
+      "use": "809936",
+      "meaning": "Disable HDMA."
+    },
+    {
+      "at": "80993A",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "809939",
+      "meaning": "Clear display queue."
+    },
+    {
+      "at": "80993F",
+      "width": 3,
+      "target": "828011",
+      "use": "80993E",
+      "meaning": "Reset palette."
+    },
+    {
+      "at": "809943",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809942",
+      "meaning": "Yield."
+    },
+    {
+      "at": "809948",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "809947",
+      "meaning": "Repeat second destination."
+    },
+    {
+      "at": "80994D",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80994C",
+      "meaning": "Common list."
+    },
+    {
+      "at": "809950",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80994F",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80995B",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80995A",
+      "meaning": "Resource list at four plus twice the real stage."
+    },
+    {
+      "at": "80996B",
+      "width": 2,
+      "bank": "80",
+      "target": "809F0F",
+      "use": "80996A",
+      "meaning": "Refill acquired entries."
+    },
+    {
+      "at": "809F81",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "809F80",
+      "meaning": "Update short slots."
+    },
+    {
+      "at": "809F84",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "809F83",
+      "meaning": "Apply foreground camera."
+    },
+    {
+      "at": "809F87",
+      "width": 2,
+      "bank": "80",
+      "target": "80DEF1",
+      "use": "809F86",
+      "meaning": "Apply background camera."
+    }
+  ],
+  "gaps": [
+    "Regression case. Cross thirteen stages with no completion or one of eight single completions. For each admitted stage hold the worker busy for one extra yield and verify both temporary windows and the late delay. Stage one takes 502 visits without input. After 48, 26 and five movement visits respectively, integer Y pairs are (224,287), (273,238) and (256,256). Fractions $68 and $98 survive the clamp. Test skip independently on both input bytes.",
+    "CampaignGameManager stores completed level identities and optionally enables native escape rules. Neither this gate nor X1StageOpening.LoadingIntro represents the twelve-phase introduction. The host's BossIntroducing and delayed spawn in BaseEngine concern in-stage encounters. Keep that timer separate from these pre-checkpoint waits.",
+    "The test runs slot processing and both camera controllers. Resource requests, scheduler completion, map transfer work and the closing fade are isolated. Display preparation is an exit boundary. This establishes dispatcher counts, not elapsed television frames. The visible composition and equivalents in X2 and X3 remain unmeasured."
+  ],
+  "dataReads": [
+    {
+      "at": "8688BD",
+      "use": "809726",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Opening comparisons including the final nonmatching byte."
+    },
+    {
+      "at": "8688C0",
+      "use": "8095B6",
+      "firstIndex": 1,
+      "count": 12,
+      "stride": 1,
+      "meaning": "Admission by nonzero stage."
+    },
+    {
+      "at": "8688CD",
+      "use": "8095C5",
+      "firstIndex": 1,
+      "count": 8,
+      "stride": 1,
+      "meaning": "Completion mask."
+    },
+    {
+      "at": "8688D6",
+      "use": "8096DA",
+      "firstIndex": 1,
+      "count": 8,
+      "stride": 1,
+      "meaning": "Fourth slot subtype."
+    },
+    {
+      "at": "8688D6",
+      "use": "809785",
+      "firstIndex": 1,
+      "count": 8,
+      "stride": 1,
+      "meaning": "Reuse the fourth subtype."
+    },
+    {
+      "at": "8688D6",
+      "use": "80986A",
+      "firstIndex": 1,
+      "count": 8,
+      "stride": 1,
+      "meaning": "Predecessor of the first slot subtype."
+    },
+    {
+      "at": "8688DF",
+      "use": "809871",
+      "firstIndex": 1,
+      "count": 8,
+      "stride": 1,
+      "meaning": "Duration for stage one through eight."
+    }
+  ]
+}

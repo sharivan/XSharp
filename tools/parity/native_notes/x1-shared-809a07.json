@@ -1,0 +1,685 @@
+{
+  "id": "x1-shared-809a07",
+  "game": "X1",
+  "title": "Checkpoint handoff, READY lifetime and the separate victory transition",
+  "summary": "X1 USA v1.0, $80:9A07 at headerless file offset $001A07. On the ordinary entry path, the update after camera equality installs the player, then selects a stage-specific CPU command. The next visit claims the last short slot for READY. In the special route the same slot is disabled immediately, but brightness is still scheduled. The victory path at $80:9D0E (file $001D0E) also installs a checkpoint after overshoot, but it uses a fixed command, raises brightness inline and stays under the victory dispatcher.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-0a.md",
+    "docs/parity/native-code/x1/x1-shared-8090c3.md",
+    "docs/parity/native-code/x1/x1-shared-809e36.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "XSharp/Engine/Demos/StageReadySequence.cs",
+    "XSharp.Tests/X1StageOpeningTests.cs",
+    "tools/parity/test_x1_bank80_scenes.py"
+  ],
+  "blocks": [
+    {
+      "at": "809976",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stage dispatcher in x1-checkpoint-loader. D zero, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "809978": "Select the stage phase by even byte offset. Ordinary entry uses zero. Victory uses $0A."
+      }
+    },
+    {
+      "at": "809989",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary entry.",
+      "notes": {
+        "80998B": "Nonzero local latch resumes the camera sweep."
+      }
+    },
+    {
+      "at": "8099D7",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "After resource setup in x1-checkpoint-loader.",
+      "notes": {
+        "8099DF": "Write current Y plus 32.",
+        "8099E4": "Equality still scans.",
+        "8099E6": "Only Z clear and N clear after the word comparison reaches the clamp.",
+        "8099EA": "Return via the event scan."
+      }
+    },
+    {
+      "at": "8099ED",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Overshoot.",
+      "notes": {
+        "8099EF": "Restore target Y.",
+        "8099F2": "Synchronize previous Y.",
+        "8099FB": "Player D = $0BA8.",
+        "8099FC": "Resolve current stage and checkpoint. Write +$64 from record byte 28 and integer X and Y from words at offsets three and five.",
+        "809A00": "Restore D zero.",
+        "809A03": "Select phase two.",
+        "809A05": "Reset its local latch."
+      }
+    },
+    {
+      "at": "809A07",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request at the end of overshoot.",
+      "notes": {
+        "809A0A": "Read a byte for the stage number at DBR $86.",
+        "809A10": "Zero route uses that byte directly.",
+        "809A14": "Special route needs Y16 for selector $01F4.",
+        "809A17": "Apply the palette program before the changed request.",
+        "809A1B": "Restore byte indexes.",
+        "809A1F": "Player and weapon HUDs receive phase four.",
+        "809A27": "Replace A with $2D for both gate bytes.",
+        "809A2D": "Tail-call the local CPU command path. The caller already has D zero. See x1-shared-8087a2 for request handling."
+      }
+    },
+    {
+      "at": "809A30",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First READY phase visit, from x1-pool-f3cf-0a.",
+      "notes": {
+        "809A32": "Resume existing slot only on later visits.",
+        "809A34": "Set the local latch.",
+        "809A3B": "Prepare display before claiming the slot.",
+        "809A3E": "Increment status in place, no free search.",
+        "809A43": "Short slot ID $0A.",
+        "809A49": "Ordinary route keeps the status.",
+        "809A4B": "Special route clears status immediately. ID survives.",
+        "809A4E": "Both routes schedule the brightness worker at $70."
+      }
+    },
+    {
+      "at": "809A51",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Later visit.",
+      "notes": {
+        "809A53": "Scan all 31 short slots, changing D.",
+        "809A56": "Recover global D.",
+        "809A57": "Restore P."
+      }
+    },
+    {
+      "at": "809A58",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "After scan.",
+      "notes": {
+        "809A58": "Prepare display again.",
+        "809A5E": "Wait on this exact slot after the update.",
+        "809A62": "When status clears, select phase four.",
+        "809A64": "Reset the next local latch.",
+        "809A66": "Increment the CPU request gate. N and Z from this byte on transition."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Existing x1-pool-f3cf-0a slot pass.",
+      "notes": {
+        "80D360": "D = $1928 plus slot number times 32.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear previous submission bit.",
+        "80D36F": "Type $0A maps to the bridge at $F489.",
+        "80D378": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80F489",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "READY bridge.",
+      "notes": {
+        "80F489": "Call the slot handler with D unchanged."
+      }
+    },
+    {
+      "at": "81F081",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "READY setup in x1-pool-f3cf-0a.",
+      "notes": {
+        "81F083": "An initialized actor skips setup.",
+        "81F08B": "Store $32.",
+        "81F095": "Position at current camera X plus 128.",
+        "81F09E": "Position at current camera Y plus 112.",
+        "81F0A4": "Delay 32.",
+        "81F0A8": "Pose group $19.",
+        "81F0AC": "Select index zero."
+      }
+    },
+    {
+      "at": "81F0B0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later visits.",
+      "notes": {
+        "81F0B2": "Only an old zero tests the marker.",
+        "81F0B4": "Count to zero without a pose advance."
+      }
+    },
+    {
+      "at": "81F0B7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal gate.",
+      "notes": {
+        "81F0B9": "Nonnegative advances the pose.",
+        "81F0BB": "A previously negative marker releases the slot."
+      }
+    },
+    {
+      "at": "81F0BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and present.",
+      "notes": {
+        "81F0BF": "Pose update can produce the terminal marker.",
+        "81F0C3": "Still submit on the update that produced the marker."
+      }
+    },
+    {
+      "at": "809BA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Victory dispatcher in x1-boss-victory.",
+      "notes": {
+        "809BA5": "Use $D4 as an even byte offset."
+      }
+    },
+    {
+      "at": "809CD8",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stage nine and checkpoint three, prepared by x1-boss-victory.",
+      "notes": {
+        "809CE0": "Same 32-pixel increment.",
+        "809CE5": "Still scan at equality.",
+        "809CE7": "N clear after excluding equality clamps.",
+        "809CEB": "Return via event scan."
+      }
+    },
+    {
+      "at": "809CEE",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Different overshoot continuation.",
+      "notes": {
+        "809CF3": "Synchronize both Y words.",
+        "809CFD": "Use the same checkpoint service under player D.",
+        "809D01": "Restore caller D.",
+        "809D06": "Set nested state six. Leave $D3 at $0A.",
+        "809D08": "Publish six to both gate bytes.",
+        "809D0E": "Issue fixed CPU command $25.",
+        "809D10": "This call returns here.",
+        "809D13": "Enter the brightness ramp inline. It uses the original short return. No READY registration."
+      }
+    },
+    {
+      "at": "809D16",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Next victory visit in x1-boss-victory.",
+      "notes": {
+        "809D1B": "Set both bytes of $1E68 to form $0500.",
+        "809D23": "Translate current input.",
+        "809D26": "Stage update.",
+        "809D29": "Prepare display.",
+        "809D2F": "Wait for negative departure latch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 2,
+      "meaning": "Stage phase and phase-local offset or latch.",
+      "refs": [
+        "809976",
+        "809989",
+        "809A03",
+        "809A05",
+        "809A34",
+        "809A62",
+        "809BA3",
+        "809D06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D7",
+      "size": 2,
+      "meaning": "Target foreground Y.",
+      "refs": [
+        "8099E2",
+        "8099ED",
+        "809CE3",
+        "809CEE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1CE8",
+      "size": 32,
+      "meaning": "Last short slot. Status +0, type +$0A.",
+      "refs": [
+        "809A3E",
+        "809A43",
+        "809A4B",
+        "809A5B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Foreground Y.",
+      "refs": [
+        "8099DF",
+        "8099EF",
+        "809CE0",
+        "809CF0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Previous foreground Y.",
+      "refs": [
+        "8099F2",
+        "809CF3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F11",
+      "size": 2,
+      "meaning": "Player and weapon display selectors.",
+      "refs": [
+        "809A1F",
+        "809A22",
+        "809A38"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Request gate.",
+      "refs": [
+        "809A66"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F31",
+      "size": 1,
+      "meaning": "Route-dependent gate.",
+      "refs": [
+        "809A27",
+        "809D08"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3B",
+      "size": 1,
+      "meaning": "Pause admission blocked while nonzero.",
+      "refs": [
+        "809A2A",
+        "809D0B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index.",
+      "refs": [
+        "809A07"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Special route test.",
+      "refs": [
+        "809A0D",
+        "809A46"
+      ]
+    },
+    {
+      "base": "D = $1CE8",
+      "offset": "+$0C",
+      "size": 1,
+      "meaning": "READY delay.",
+      "refs": [
+        "81F0A4",
+        "81F0B0",
+        "81F0B4"
+      ]
+    },
+    {
+      "base": "D = $1CE8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative terminal marker.",
+      "refs": [
+        "81F0B7",
+        "81F0B9"
+      ]
+    },
+    {
+      "base": "D = $1CE8",
+      "offset": "+$13",
+      "size": 4,
+      "meaning": "Pose ticks, script cursor and group.",
+      "refs": [
+        "81F0A8",
+        "81F0AC",
+        "81F0BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80997B",
+      "width": 2,
+      "bank": "80",
+      "target": "809989",
+      "use": "809978",
+      "meaning": "Offset $00. Preload."
+    },
+    {
+      "at": "80997D",
+      "width": 2,
+      "bank": "80",
+      "target": "809A30",
+      "use": "809978",
+      "meaning": "Offset $02. READY."
+    },
+    {
+      "at": "80997F",
+      "width": 2,
+      "bank": "80",
+      "target": "809A6A",
+      "use": "809978",
+      "meaning": "Offset $04. Active."
+    },
+    {
+      "at": "809981",
+      "width": 2,
+      "bank": "80",
+      "target": "809B39",
+      "use": "809978",
+      "meaning": "Offset $06. Death."
+    },
+    {
+      "at": "809983",
+      "width": 2,
+      "bank": "80",
+      "target": "809B86",
+      "use": "809978",
+      "meaning": "Offset $08. Departure."
+    },
+    {
+      "at": "809985",
+      "width": 2,
+      "bank": "80",
+      "target": "809BA3",
+      "use": "809978",
+      "meaning": "Offset $0A. Victory."
+    },
+    {
+      "at": "809987",
+      "width": 2,
+      "bank": "80",
+      "target": "809D4C",
+      "use": "809978",
+      "meaning": "Offset $0C. Later scene."
+    },
+    {
+      "at": "809BA8",
+      "width": 2,
+      "bank": "80",
+      "target": "809BB2",
+      "use": "809BA5",
+      "meaning": "Offset $00. Delay setup."
+    },
+    {
+      "at": "809BAA",
+      "width": 2,
+      "bank": "80",
+      "target": "809BC3",
+      "use": "809BA5",
+      "meaning": "Offset $02. Countdown."
+    },
+    {
+      "at": "809BAC",
+      "width": 2,
+      "bank": "80",
+      "target": "809CD8",
+      "use": "809BA5",
+      "meaning": "Offset $04. Camera."
+    },
+    {
+      "at": "809BAE",
+      "width": 2,
+      "bank": "80",
+      "target": "809D16",
+      "use": "809BA5",
+      "meaning": "Offset $06. Departure poll."
+    },
+    {
+      "at": "809BB0",
+      "width": 2,
+      "bank": "80",
+      "target": "809CCD",
+      "use": "809BA5",
+      "meaning": "Offset $08. Later wait."
+    },
+    {
+      "at": "80F3E3",
+      "width": 2,
+      "bank": "80",
+      "target": "80F489",
+      "use": "80D36F",
+      "meaning": "Short slot $0A."
+    },
+    {
+      "at": "8099EB",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "8099EA",
+      "meaning": "Return via the event scan."
+    },
+    {
+      "at": "8099FD",
+      "width": 3,
+      "target": "80E689",
+      "use": "8099FC",
+      "meaning": "Resolve current stage and checkpoint. Write +$64 from record byte 28 and integer X and Y from words at offsets three and five."
+    },
+    {
+      "at": "809A18",
+      "width": 3,
+      "target": "828011",
+      "use": "809A17",
+      "meaning": "Apply the palette program before the changed request."
+    },
+    {
+      "at": "809A2E",
+      "width": 2,
+      "bank": "80",
+      "target": "8087B0",
+      "use": "809A2D",
+      "meaning": "Tail-call the local CPU command path. The caller already has D zero. See x1-shared-8087a2 for request handling."
+    },
+    {
+      "at": "809A3C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809A3B",
+      "meaning": "Prepare display before claiming the slot."
+    },
+    {
+      "at": "809A4F",
+      "width": 2,
+      "bank": "80",
+      "target": "8089BD",
+      "use": "809A4E",
+      "meaning": "Both routes schedule the brightness worker at $70."
+    },
+    {
+      "at": "809A54",
+      "width": 2,
+      "bank": "80",
+      "target": "80D35B",
+      "use": "809A53",
+      "meaning": "Scan all 31 short slots, changing D."
+    },
+    {
+      "at": "809A59",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809A58",
+      "meaning": "Prepare display again."
+    },
+    {
+      "at": "80F48A",
+      "width": 3,
+      "target": "81F081",
+      "use": "80F489",
+      "meaning": "Call the slot handler with D unchanged."
+    },
+    {
+      "at": "81F0AD",
+      "width": 3,
+      "target": "848F07",
+      "use": "81F0AC",
+      "meaning": "Select index zero."
+    },
+    {
+      "at": "81F0BC",
+      "width": 3,
+      "target": "828398",
+      "use": "81F0BB",
+      "meaning": "A previously negative marker releases the slot."
+    },
+    {
+      "at": "81F0C0",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81F0BF",
+      "meaning": "Pose update can produce the terminal marker."
+    },
+    {
+      "at": "81F0C4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81F0C3",
+      "meaning": "Still submit on the update that produced the marker."
+    },
+    {
+      "at": "809CEC",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "809CEB",
+      "meaning": "Return via event scan."
+    },
+    {
+      "at": "809CFE",
+      "width": 3,
+      "target": "80E689",
+      "use": "809CFD",
+      "meaning": "Use the same checkpoint service under player D."
+    },
+    {
+      "at": "809D11",
+      "width": 2,
+      "bank": "80",
+      "target": "8087B0",
+      "use": "809D10",
+      "meaning": "This call returns here."
+    },
+    {
+      "at": "809D14",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "809D13",
+      "meaning": "Enter the brightness ramp inline. It uses the original short return. No READY registration."
+    },
+    {
+      "at": "809D24",
+      "width": 2,
+      "bank": "80",
+      "target": "80E559",
+      "use": "809D23",
+      "meaning": "Translate current input."
+    },
+    {
+      "at": "809D27",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "809D26",
+      "meaning": "Stage update."
+    },
+    {
+      "at": "809D2A",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809D29",
+      "meaning": "Prepare display."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check all 44 checkpoint records through the placement and CPU request boundary. For stage zero sweep the eight 32-pixel steps, then overshoot. Track 164 consecutive occupied READY intervals including the allocation and terminal marker. The next update releases the slot. Compare special stage zero point three, where status is already zero after allocation, with victory stage nine point three, which bypasses allocation completely.",
+    "X1StageOpening and StageReadySequence agree on 164 occupied intervals, the delay, all pose cursor and tick pairs, and the final single terminal interval. StageReadySequence cites $81:F091 for release. In this revision $F091 lies inside the operand of LDA at $F08F. The actual long jump to release is $81:F0BB. X1StageOpening.LoadingIntro deliberately restricts admission. Its timing should not be generalized to the two special branches.",
+    "The probe runs actual slot and display logic with the other actors absent. It stops before the ordinary CPU command service, substitutes the victory request and wait, and does not advance other scheduler slots. This checks controller visits and ordering independently of video timing. Other titles' shared sequence parameters require separate ROM confirmation."
+  ],
+  "dataReads": [
+    {
+      "at": "8688B0",
+      "use": "809A0A",
+      "count": 13,
+      "stride": 1,
+      "meaning": "CPU request selector for ordinary stages zero through twelve, before the optional override."
+    }
+  ]
+}

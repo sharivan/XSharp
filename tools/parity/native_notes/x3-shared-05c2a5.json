@@ -1,0 +1,775 @@
+{
+  "id": "x3-shared-05c2a5",
+  "game": "X3",
+  "title": "Vile fortress deadline, digit scheduling and shared palette target",
+  "summary": "$05:C2A5 (headerless file offset $02C2A5). The Trapper review identified a different actor at $05:C109. This is stage $09 event $40. Both roles of the countdown copy the same 224 bytes before consulting their parameter. Only the units role initializes and decrements the word at $7F:CDA4. The tens role has an independent phase and screen transfer. In ascending slot order, a later child misses the tens transfer at 540 remaining, while a newly allocated earlier child misses it at 539. These are CPU probes with synthetic slot layouts. DBR=$06, D=$0D18 + $40*n for n=0..14, binary M8/X8 at the actor dispatch.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-service-04d06f.md",
+    "docs/levels/native-stage-variants.md",
+    "XSharp/Engine/Entities/HUD/VileCountdown.cs",
+    "XSharp/Engine/NativeVileCountdown.cs",
+    "tests/XSharp.LevelSmoke/VileCountdownSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Unrestricted ascending pass.",
+      "notes": {
+        "00DCC5": "TCD selects the next body each time.",
+        "00DCCC": "Resolve the live slot now. A child reserved into a higher slot can initialize later in this pass.",
+        "00DCD2": "The ordering test keeps $1F27 zero. The restricted branch is outside the timing claim.",
+        "00DCDA": "Fifteen records, stride 64, exclusive stop $10D8."
+      }
+    },
+    {
+      "at": "00DD20",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Body dispatch from the saved position path.",
+      "notes": {
+        "00DD24": "ID $40 doubles to byte offset $80. Bank zero aliases the $80 directory used by x3-actor-trapper."
+      }
+    },
+    {
+      "at": "00FC47",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long-call bridge.",
+      "notes": {
+        "00FC47": "Both roles share this route."
+      }
+    },
+    {
+      "at": "05C109",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Body state.",
+      "notes": {
+        "05C10B": "Even byte index into six near addresses."
+      }
+    },
+    {
+      "at": "05C11B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Shared setup.",
+      "notes": {
+        "05C11B": "Initialize this ID from the ordinary enemy record.",
+        "05C129": "The palette copy is unconditional, even when this record is the tens child.",
+        "05C130": "Parameter zero is the placed owner. One is created by $C21F."
+      }
+    },
+    {
+      "at": "05C138",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Owner initialization.",
+      "notes": {
+        "05C13D": "Write 3000. The first decrement is on the next active visit.",
+        "05C144": "Use 60 for the first digit change.",
+        "05C14E": "Stage the BG program before attempting the second record.",
+        "05C151": "Failure leaves the owner active."
+      }
+    },
+    {
+      "at": "05C155",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Tens initialization.",
+      "notes": {
+        "05C15A": "The initial interval is 60, subsequent intervals 600.",
+        "05C160": "Active substate two selects the tens handler.",
+        "05C168": "Begin with five in the tens column."
+      }
+    },
+    {
+      "at": "05C16D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume at active state two.",
+      "notes": {
+        "05C16D": "Rewrite the main state without clearing the role, counters or pending display."
+      }
+    },
+    {
+      "at": "05C173",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume at active state two.",
+      "notes": {
+        "05C173": "Rewrite the main state without clearing the role, counters or pending display."
+      }
+    },
+    {
+      "at": "05C179",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume at active state two.",
+      "notes": {
+        "05C179": "Rewrite the main state without clearing the role, counters or pending display."
+      }
+    },
+    {
+      "at": "05C17F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Active dispatch.",
+      "notes": {
+        "05C181": "The role performs its own time and transfer tests before visibility work.",
+        "05C188": "Each active role requests its own burst, including after its digit stops."
+      }
+    },
+    {
+      "at": "05C190",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Release.",
+      "notes": {
+        "05C192": "Both outcomes reach the same slot clear."
+      }
+    },
+    {
+      "at": "05C199",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Units tick.",
+      "notes": {
+        "05C199": "Compare the command schedule before testing the stop latch. This admits one last command on the visit after expiry.",
+        "05C1A7": "Write the decremented 16-bit deadline before branching. Starting at zero without the stop latch wraps to $FFFF.",
+        "05C1AD": "Only a nonterminal visit decrements the local counter.",
+        "05C1B8": "Zero becomes nine on an ordinary interval boundary.",
+        "05C1C0": "All entries here normalize A to word width.",
+        "05C1C9": "The units destination subtracts zero."
+      }
+    },
+    {
+      "at": "05C1CD",
+      "m": 16,
+      "x": 8,
+      "count": 16,
+      "role": "Expiry before the local interval update.",
+      "notes": {
+        "05C1CF": "The ordinary sequence takes one to zero here without the nine wrap.",
+        "05C1DA": "Queue the final digit before testing protection.",
+        "05C1E2": "Only bit one of $1F5D bypasses the damage call.",
+        "05C1E9": "Apply requested damage $7F through the existing player routine.",
+        "05C1EF": "Latch expiry on either path."
+      }
+    },
+    {
+      "at": "05C1F2",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Tens tick.",
+      "notes": {
+        "05C1F2": "Observe the global deadline at this slot’s turn, including after the local stop latch.",
+        "05C1FF": "The next refill is 600 visits.",
+        "05C208": "A newly zero tens digit skips exactly this transfer.",
+        "05C20F": "Subtract one from the common destination to address the column on the left."
+      }
+    },
+    {
+      "at": "05C21A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Tens stop.",
+      "notes": {
+        "05C21C": "Latch without queuing zero. The next visit takes the normal transfer path."
+      }
+    },
+    {
+      "at": "05C21F",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Independent enemy reservation.",
+      "notes": {
+        "05C221": "The first free header word wins. Its relation to owner D is unchecked.",
+        "05C231": "Same ID, parameter one.",
+        "05C23C": "World X minus sixteen, same integer Y. BG destinations come from the separate transfer routine."
+      }
+    },
+    {
+      "at": "05C247",
+      "m": 8,
+      "x": 8,
+      "count": 39,
+      "role": "Per-body burst.",
+      "notes": {
+        "05C24B": "Use the global clock low nibble. No random draws before a successful small-slot search.",
+        "05C25C": "Actor $10 with phase one, assembly eight and selector five.",
+        "05C277": "Use the newly written high seed byte as unsigned X displacement from the camera.",
+        "05C288": "A second independent draw sets integer Y.",
+        "05C297": "Borrow the reserved record as D for animation setup.",
+        "05C2A3": "Recover incoming flags. No caller tests a success flag."
+      }
+    },
+    {
+      "at": "05C2A4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Near return.",
+      "notes": {
+        "05C2A4": "D and DBR restored after success or refusal."
+      }
+    },
+    {
+      "at": "05C2A5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Common target copy.",
+      "notes": {
+        "05C2A7": "Save DBR before MVN changes it to the destination bank.",
+        "05C2B1": "A+1 = 224 bytes, from $06:C76E..C84D to $7F:C960..CA3F.",
+        "05C2B4": "PLB restores $06 and clears N/Z. C and V survive.",
+        "05C2B7": "A=$FFFF, X=$4E, Y=$40 after truncation. D unchanged."
+      }
+    },
+    {
+      "at": "05C2B8",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Sequential color trigger.",
+      "notes": {
+        "05C2BC": "Read exactly one comparison word. The word at offset 40 is 4046, above the initial deadline. Normal progress stops there after 20 matches.",
+        "05C2D1": "112 colors, starting at X=$20. The final word starts at $FE before the byte index wraps.",
+        "05C2D6": "Approach the saved target by one unit per component. Ignore returned carry.",
+        "05C2DE": "Set bit seven on both sides of the helper.",
+        "05C2E3": "Advance the byte offset by two only after equality."
+      }
+    },
+    {
+      "at": "05C2E8",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Owner display preparation.",
+      "notes": {
+        "05C2F2": "Run program $CA with D=0.",
+        "05C2F6": "Restore actor D before changing the absolute display mirrors.",
+        "05C307": "Record the selected program as a word."
+      }
+    },
+    {
+      "at": "05C30D",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Sequential alarm check.",
+      "notes": {
+        "05C315": "The 25 positive deadlines include 688. Index 50 reads zero at the beginning of the copied target data.",
+        "05C322": "Command $55. The next word after that zero is unequal, so further expired visits do not repeat it.",
+        "05C328": "Advance by two after each match."
+      }
+    },
+    {
+      "at": "05C32D",
+      "m": 8,
+      "x": 8,
+      "count": 38,
+      "role": "One transfer per nonempty entry.",
+      "notes": {
+        "05C336": "Borrow D=0. Keep DBR=$06 to dereference the short list address.",
+        "05C339": "Use the digit times two. The ten verified lists each have one four-byte payload and a zero terminator.",
+        "05C345": "Zero count publishes the new cursor.",
+        "05C351": "Command $81, two destination bytes and a count precede the payload.",
+        "05C35A": "Destination $0890 for units or $088F for tens.",
+        "05C36D": "The byte cursor wraps without a capacity check. A header at $06FC wraps its payload to $0600."
+      }
+    },
+    {
+      "at": "05C374",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Publish the queue.",
+      "notes": {
+        "05C376": "PLD restores the owner or child direct page and sets N/Z. Return M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero owns the clock. One is the tens child.",
+      "refs": [
+        "05C12C",
+        "05C231"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Local interval. Both begin at 60. Tens refills with 600.",
+      "refs": [
+        "05C144",
+        "05C15A",
+        "05C1AD",
+        "05C202"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Displayed digit, independent of upload.",
+      "refs": [
+        "05C14C",
+        "05C16A",
+        "05C1B8",
+        "05C1CF",
+        "05C206"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Stops local decrement, while the transfer and comparison paths remain reachable.",
+      "refs": [
+        "05C19C",
+        "05C1EF",
+        "05C1F5",
+        "05C21C"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Tens role byte offset in the color schedule.",
+      "refs": [
+        "05C164",
+        "05C2B8",
+        "05C2E3"
+      ]
+    },
+    {
+      "base": "Enemy D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Owner byte offset in the command schedule, read before decrement.",
+      "refs": [
+        "05C30F",
+        "05C326",
+        "05C328"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CDA4",
+      "size": 2,
+      "meaning": "Global deadline written by the owner, also compared by the child.",
+      "refs": [
+        "05C13D",
+        "05C1A2",
+        "05C1A7",
+        "05C2BF",
+        "05C318"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C960",
+      "size": 224,
+      "meaning": "Color target for entries 16 through 127.",
+      "refs": [
+        "05C2B1",
+        "05C2D6"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$A5",
+      "size": 1,
+      "meaning": "Unbounded byte cursor for the $0600 command buffer.",
+      "refs": [
+        "05C341",
+        "05C374"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Bit one protects against the terminal damage request.",
+      "refs": [
+        "05C1DD",
+        "05C1E0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FAAF",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC47",
+      "use": "00DD24",
+      "meaning": "Event $40. The placed body has parameter zero."
+    },
+    {
+      "at": "05C10F",
+      "width": 2,
+      "bank": "05",
+      "target": "05C11B",
+      "use": "05C10B",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "05C111",
+      "width": 2,
+      "bank": "05",
+      "target": "05C17F",
+      "use": "05C10B",
+      "meaning": "Active."
+    },
+    {
+      "at": "05C113",
+      "width": 2,
+      "bank": "05",
+      "target": "05C190",
+      "use": "05C10B",
+      "meaning": "Release."
+    },
+    {
+      "at": "05C115",
+      "width": 2,
+      "bank": "05",
+      "target": "05C16D",
+      "use": "05C10B",
+      "meaning": "Resume."
+    },
+    {
+      "at": "05C117",
+      "width": 2,
+      "bank": "05",
+      "target": "05C173",
+      "use": "05C10B",
+      "meaning": "Resume."
+    },
+    {
+      "at": "05C119",
+      "width": 2,
+      "bank": "05",
+      "target": "05C179",
+      "use": "05C10B",
+      "meaning": "Resume."
+    },
+    {
+      "at": "05C134",
+      "width": 2,
+      "bank": "05",
+      "target": "05C138",
+      "use": "05C130",
+      "meaning": "Units and deadline."
+    },
+    {
+      "at": "05C136",
+      "width": 2,
+      "bank": "05",
+      "target": "05C155",
+      "use": "05C130",
+      "meaning": "Tens and tint."
+    },
+    {
+      "at": "05C18C",
+      "width": 2,
+      "bank": "05",
+      "target": "05C199",
+      "use": "05C181",
+      "meaning": "Units."
+    },
+    {
+      "at": "05C18E",
+      "width": 2,
+      "bank": "05",
+      "target": "05C1F2",
+      "use": "05C181",
+      "meaning": "Tens."
+    },
+    {
+      "at": "00FC48",
+      "width": 3,
+      "target": "05C109",
+      "use": "00FC47",
+      "meaning": "Countdown body."
+    },
+    {
+      "at": "05C11C",
+      "width": 3,
+      "target": "02E15C",
+      "use": "05C11B",
+      "meaning": "Common actor setup."
+    },
+    {
+      "at": "05C12A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C2A5",
+      "use": "05C129",
+      "meaning": "Palette target copy."
+    },
+    {
+      "at": "05C14F",
+      "width": 2,
+      "bank": "05",
+      "target": "05C2E8",
+      "use": "05C14E",
+      "meaning": "Prepare display."
+    },
+    {
+      "at": "05C152",
+      "width": 2,
+      "bank": "05",
+      "target": "05C21F",
+      "use": "05C151",
+      "meaning": "Reserve tens."
+    },
+    {
+      "at": "05C189",
+      "width": 2,
+      "bank": "05",
+      "target": "05C247",
+      "use": "05C188",
+      "meaning": "Burst."
+    },
+    {
+      "at": "05C19A",
+      "width": 2,
+      "bank": "05",
+      "target": "05C30D",
+      "use": "05C199",
+      "meaning": "Owner command clock."
+    },
+    {
+      "at": "05C1CA",
+      "width": 2,
+      "bank": "05",
+      "target": "05C32D",
+      "use": "05C1C9",
+      "meaning": "Units."
+    },
+    {
+      "at": "05C1DB",
+      "width": 2,
+      "bank": "05",
+      "target": "05C32D",
+      "use": "05C1DA",
+      "meaning": "Last units change."
+    },
+    {
+      "at": "05C1EA",
+      "width": 3,
+      "target": "04D065",
+      "use": "05C1E9",
+      "meaning": "Timeout damage."
+    },
+    {
+      "at": "05C1F3",
+      "width": 2,
+      "bank": "05",
+      "target": "05C2B8",
+      "use": "05C1F2",
+      "meaning": "Tint."
+    },
+    {
+      "at": "05C217",
+      "width": 2,
+      "bank": "05",
+      "target": "05C32D",
+      "use": "05C216",
+      "meaning": "Tens."
+    },
+    {
+      "at": "05C222",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "05C221",
+      "meaning": "Enemy allocator."
+    },
+    {
+      "at": "05C252",
+      "width": 3,
+      "target": "02D859",
+      "use": "05C251",
+      "meaning": "Small record allocator."
+    },
+    {
+      "at": "05C274",
+      "width": 3,
+      "target": "04BE35",
+      "use": "05C273",
+      "meaning": "X draw."
+    },
+    {
+      "at": "05C285",
+      "width": 3,
+      "target": "04BE35",
+      "use": "05C284",
+      "meaning": "Y draw."
+    },
+    {
+      "at": "05C29D",
+      "width": 3,
+      "target": "04B967",
+      "use": "05C29C",
+      "meaning": "Burst animation."
+    },
+    {
+      "at": "05C2D7",
+      "width": 3,
+      "target": "02E016",
+      "use": "05C2D6",
+      "meaning": "Advance colors."
+    },
+    {
+      "at": "05C2F3",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "05C2F2",
+      "meaning": "Transfer program."
+    },
+    {
+      "at": "05C323",
+      "width": 3,
+      "target": "01802B",
+      "use": "05C322",
+      "meaning": "Alarm command."
+    },
+    {
+      "at": "06C84E",
+      "width": 2,
+      "bank": "06",
+      "target": "06C862",
+      "use": "05C339",
+      "meaning": "Transfer for digit 0."
+    },
+    {
+      "at": "06C850",
+      "width": 2,
+      "bank": "06",
+      "target": "06C86A",
+      "use": "05C339",
+      "meaning": "Transfer for digit 1."
+    },
+    {
+      "at": "06C852",
+      "width": 2,
+      "bank": "06",
+      "target": "06C872",
+      "use": "05C339",
+      "meaning": "Transfer for digit 2."
+    },
+    {
+      "at": "06C854",
+      "width": 2,
+      "bank": "06",
+      "target": "06C87A",
+      "use": "05C339",
+      "meaning": "Transfer for digit 3."
+    },
+    {
+      "at": "06C856",
+      "width": 2,
+      "bank": "06",
+      "target": "06C882",
+      "use": "05C339",
+      "meaning": "Transfer for digit 4."
+    },
+    {
+      "at": "06C858",
+      "width": 2,
+      "bank": "06",
+      "target": "06C88A",
+      "use": "05C339",
+      "meaning": "Transfer for digit 5."
+    },
+    {
+      "at": "06C85A",
+      "width": 2,
+      "bank": "06",
+      "target": "06C892",
+      "use": "05C339",
+      "meaning": "Transfer for digit 6."
+    },
+    {
+      "at": "06C85C",
+      "width": 2,
+      "bank": "06",
+      "target": "06C89A",
+      "use": "05C339",
+      "meaning": "Transfer for digit 7."
+    },
+    {
+      "at": "06C85E",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8A2",
+      "use": "05C339",
+      "meaning": "Transfer for digit 8."
+    },
+    {
+      "at": "06C860",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8AA",
+      "use": "05C339",
+      "meaning": "Transfer for digit 9."
+    }
+  ],
+  "gaps": [
+    "Regression. Run the first two real $00:DCC0 passes and then only the two active handlers in slot order through 3002 visits. Force either allocation order and a failed reservation. Check all 26 command times, the 20 color matches, both digit columns, expiry protection, cursor wrap and the RNG state with zero, one and two free burst slots.",
+    "The native-stage-variants reference, VileCountdown.OnThink and VileCountdownSmoke describe the later child order. For an earlier child, initialization is deferred one scan and colors observe the deadline before the owner tick. All 20 matches then finish a scan one count lower. The tens role skips at 539 and uploads zero at 538. The managed controller updates both digits within the owner and uses 539 for the zero write.",
+    "The earlier free slot is synthetic. Capture allocator order during a normal corridor entry before classifying this as a reachable discrepancy. The probes drain the BG queue between visits and inspect commands without rendering. The burst producer uses effect $10 with immediate animation setup. XSharp uses X3SmallExplosionEffect, so compare first presentation and retirement separately."
+  ],
+  "dataReads": [
+    {
+      "at": "06C76E",
+      "use": "05C2B1",
+      "count": 224,
+      "stride": 1,
+      "meaning": "Saved target colors, ending immediately before the digit directory."
+    },
+    {
+      "at": "06C6FC",
+      "use": "05C2BC",
+      "count": 21,
+      "stride": 2,
+      "meaning": "Twenty accepted deadlines and the first unreachable next deadline in the uninterrupted countdown."
+    },
+    {
+      "at": "06C73C",
+      "use": "05C315",
+      "count": 27,
+      "stride": 2,
+      "meaning": "Positive deadlines, one zero and the next unmatched comparison. The last two reads overlap the color source."
+    }
+  ]
+}

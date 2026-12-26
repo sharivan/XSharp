@@ -18,6 +18,7 @@ For inline and direct screen updates, check the
 [screen transfer directories](../native-screen-transfers/README.md).
 For background changes, see the [dynamic tile lists and checkpoint comparisons](../native-tile-programs/README.md).
 For initial loading, check the [stage job sizes and source offsets](../native-stage-jobs/README.md).
+For title playback, see [attract input counts and reader admission](../native-attract-inputs/README.md).
 For a frame address, see [timed actor scripts](../native-animation-graph/README.md),
 [sprite assembly selectors](../native-sprite-assemblies/README.md)
 and the [pose transfer queues](../native-pose-programs/README.md).

@@ -1,0 +1,543 @@
+{
+  "id": "x2-shared-2af4f3",
+  "title": "Opening actor $43 periodic children and the linked phase-six request",
+  "game": "X2",
+  "summary": "Entry `$2A:F4F3` at file offset `$1574F3` in the unheadered image. The stage-zero role-zero actor reaches $2A:F334 with a 240-visit timer. D points at a small slot, DBR=$06, M8/X8. When the old count equals 64 the parent first requests role one through $2A:F514 (file $157514). The independent periodic call uses the decremented count, even after the phase change at zero. It attempts a slot whenever $09CC is divisible by four. CMP #$78 and BPL choose role two when the wrapped byte difference is nonnegative, hence counts 120 through 247. Other counts select role three. In the normal countdown the actual intervals are 120..239 and 0..119. Both helpers use the first available header word in the 40-slot $1818 pool and return short with M8/X8. Neither retries a missed count.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-pool-f653-44.md",
+    "docs/parity/native-code/x2/x2-shared-03909e.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-placements/x2.md",
+    "docs/parity/native-dispatch/x2.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverAmbientMotion.cs",
+    "tools/parity/test_x2_bank2a_services.py"
+  ],
+  "gaps": [
+    "All four contiguous tick alignments give 30 attempts per periodic role and one linked request on the 177th phase-six visit. With one free slot on a coincident tick, the linked request wins. Full occupancy still spends the parent timer. $2A:F514 records a direct-page pointer without checking parent identity on later reads. Child role one copies only the integer words each active visit. Its ninth dispatch selects script seven, its 18th selects release and its 19th clears the slot.",
+    "With stationary camera, retained fractions $63/$90 and seed $A527, periodic role two lasts 65 dispatches and role three lasts 45. The first dispatch initializes. The second draws twice and sets the integer origin relative to the camera. Subsequent steps move up by four or six pixels. One more movement occurs after the previous visibility byte becomes zero. The fixed subtype $14 movement in CannonDriverAmbientMotion has a different speed and tests a script marker instead.",
+    "The ordinary-pass regression places the parent first, seeds the color bytes for the preceding 31-count transition and advances the logic tick once per pass with phase six starting at tick zero. Resetting low submission counters between passes, 61 allocations succeed, 120 draws advance $09D6 from $A527 to $B501 and the peak child count after a pass is 16. Eleven children remain when phase eight starts. X2StageOpening models the stage-ready sequence and brightness. It has no linked-child or periodic-slot state. Measure the actual camera, first tick alignment, competing slots and scheduler before using these isolated counts as a scene trace."
+  ],
+  "blocks": [
+    {
+      "at": "2AF334",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six in the existing opening review.",
+      "notes": {
+        "2AF336": "Compare the pre-decrement count with 64.",
+        "2AF33A": "Attempt the owner-linked record before any periodic one.",
+        "2AF33D": "Decrease even if allocation failed.",
+        "2AF343": "The zero visit selects phase eight.",
+        "2AF347": "One control request on that transition.",
+        "2AF350": "Change the color arithmetic shadows.",
+        "2AF358": "Only a multiple of four admits the second request.",
+        "2AF35A": "Pass the post-decrement count in the parent record."
+      }
+    },
+    {
+      "at": "2AF4F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic call.",
+      "notes": {
+        "2AF4F3": "Scan for a zero status word. Return with byte A, word indexes and Z indicating success."
+      }
+    },
+    {
+      "at": "2AF4F7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Choose periodic role after successful reservation.",
+      "notes": {
+        "2AF4F7": "Skip setup on exhaustion.",
+        "2AF4F9": "Increment the status byte.",
+        "2AF4FE": "Actor ID $43.",
+        "2AF501": "Word Y starts at two.",
+        "2AF506": "Compute N from the wrapped byte subtraction.",
+        "2AF508": "A clear sign bit chooses role two.",
+        "2AF50A": "Otherwise use role three.",
+        "2AF50E": "Copy the low byte only.",
+        "2AF511": "Truncate X and Y before returning."
+      }
+    },
+    {
+      "at": "2AF514",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unique owner-linked call.",
+      "notes": {
+        "2AF514": "The same pool is used by all three child roles."
+      }
+    },
+    {
+      "at": "2AF518",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Claim an owner-linked record.",
+      "notes": {
+        "2AF518": "Skip initialization if no record was available.",
+        "2AF51A": "Set status one.",
+        "2AF51F": "Actor ID $43.",
+        "2AF524": "Role one.",
+        "2AF527": "Queue selector zero.",
+        "2AF52C": "Transfer the parent direct page into word A.",
+        "2AF52D": "Save the parent pointer."
+      }
+    },
+    {
+      "at": "2AF530",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common return with M8 or M16 on arrival.",
+      "notes": {
+        "2AF530": "Normalize both widths."
+      }
+    },
+    {
+      "at": "2AF298",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Local lifecycle table.",
+      "notes": {
+        "2AF29A": "Use the state byte as an offset in bank $2A."
+      }
+    },
+    {
+      "at": "2AF2A3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local ID $43.",
+      "notes": {
+        "2AF2A5": "Select active state.",
+        "2AF2A9": "Animation group $9D.",
+        "2AF2AB": "Permit the ordinary draw path by default.",
+        "2AF2AF": "Attribute byte by role.",
+        "2AF2B4": "Script selector by role.",
+        "2AF2B7": "Initialize without an active-role update on this visit."
+      }
+    },
+    {
+      "at": "2AF2BB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Active state.",
+      "notes": {
+        "2AF2BD": "Double the role byte.",
+        "2AF2BF": "Call the near handler.",
+        "2AF2C2": "Advance animation after the handler, including release-selection visits.",
+        "2AF2C8": "Nonzero skips the draw.",
+        "2AF2CA": "Otherwise test visibility and submit."
+      }
+    },
+    {
+      "at": "2AF2CE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Suppressed submission.",
+      "notes": {
+        "2AF2CE": "Return directly."
+      }
+    },
+    {
+      "at": "2AF37A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Linked child role one.",
+      "notes": {
+        "2AF37C": "Owner pointer. No validation.",
+        "2AF381": "Copy integer X.",
+        "2AF386": "Copy integer Y.",
+        "2AF38C": "Later substep waits for the second marker.",
+        "2AF390": "Wait for a negative marker.",
+        "2AF392": "Mark the transition.",
+        "2AF396": "Queue the transition request.",
+        "2AF39C": "Select script seven before the common advance."
+      }
+    },
+    {
+      "at": "2AF3A1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Linked child after its first transition.",
+      "notes": {
+        "2AF3A3": "Keep following until another negative marker.",
+        "2AF3A7": "Select release for the following visit."
+      }
+    },
+    {
+      "at": "2AF3AA",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic roles two and three, first active visit.",
+      "notes": {
+        "2AF3AC": "Skip both draws after initialization.",
+        "2AF3B0": "First draw controls priority.",
+        "2AF3B6": "Store zero or two.",
+        "2AF3BD": "Camera top plus 224.",
+        "2AF3C2": "Second draw supplies horizontal position.",
+        "2AF3CA": "Add the low byte to camera left.",
+        "2AF3CF": "Read the role and adjacent byte.",
+        "2AF3D1": "Discard the adjacent byte.",
+        "2AF3D5": "Use doubled role as byte X.",
+        "2AF3D6": "Read the speed from $06:E6AA or $06:E6AC.",
+        "2AF3D9": "Store upward speed $0400 or $0600."
+      }
+    },
+    {
+      "at": "2AF3DE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic movement and release.",
+      "notes": {
+        "2AF3DE": "Read previous visibility.",
+        "2AF3E4": "Zero selects release for next visit.",
+        "2AF3E6": "Still subtract the vertical velocity from the 16.8 position."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Pre-decrement count for the special request. Post-decrement count for the periodic role.",
+      "refs": [
+        "2AF334",
+        "2AF33D",
+        "2AF504"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low two bits gate the periodic request.",
+      "refs": [
+        "2AF353",
+        "2AF356"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Word header. Low status set first, high lifecycle byte set to two then four.",
+      "refs": [
+        "2AF4F3",
+        "2AF4F9",
+        "2AF51A",
+        "2AF2A5",
+        "2AF3A7",
+        "2AF3E4"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substep incremented after the first marker or on periodic setup.",
+      "refs": [
+        "2AF38A",
+        "2AF392",
+        "2AF3AA",
+        "2AF3AE"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from parent or randomized relative to camera.",
+      "refs": [
+        "2AF381",
+        "2AF3CD"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from parent or initialized below camera.",
+      "refs": [
+        "2AF386",
+        "2AF3C0"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Local ID then role.",
+      "refs": [
+        "2AF4FE",
+        "2AF50E",
+        "2AF51F",
+        "2AF524",
+        "2AF2AD",
+        "2AF2BB"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Role-one parent pointer in low WRAM.",
+      "refs": [
+        "2AF52D",
+        "2AF37C"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Visibility and animation marker. The three roles test different bytes.",
+      "refs": [
+        "2AF38E",
+        "2AF3A1",
+        "2AF3DE"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes looked up at initialization.",
+      "refs": [
+        "2AF2B2"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue selector zero or two.",
+      "refs": [
+        "2AF527",
+        "2AF3B6"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $9D.",
+      "refs": [
+        "2AF2A9"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in subpixels per active movement visit.",
+      "refs": [
+        "2AF3D9",
+        "2AF3E6"
+      ]
+    },
+    {
+      "base": "Child X then D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Nonzero suppresses submission after the role update.",
+      "refs": [
+        "2AF2AB",
+        "2AF2C6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AF29D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF2A3",
+      "use": "2AF29A",
+      "meaning": "Lifecycle offset 0."
+    },
+    {
+      "at": "2AF29F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF2BB",
+      "use": "2AF29A",
+      "meaning": "Lifecycle offset 2."
+    },
+    {
+      "at": "2AF2A1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF273",
+      "use": "2AF29A",
+      "meaning": "Lifecycle offset 4."
+    },
+    {
+      "at": "2AF2CF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF2D7",
+      "use": "2AF2BF",
+      "meaning": "Role 0."
+    },
+    {
+      "at": "2AF2D1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF37A",
+      "use": "2AF2BF",
+      "meaning": "Role 1."
+    },
+    {
+      "at": "2AF2D3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF3AA",
+      "use": "2AF2BF",
+      "meaning": "Role 2."
+    },
+    {
+      "at": "2AF2D5",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF3AA",
+      "use": "2AF2BF",
+      "meaning": "Role 3."
+    },
+    {
+      "at": "2AF33B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF514",
+      "use": "2AF33A",
+      "meaning": "Attempt the owner-linked record before any periodic one."
+    },
+    {
+      "at": "2AF348",
+      "width": 3,
+      "target": "008549",
+      "use": "2AF347",
+      "meaning": "One control request on that transition."
+    },
+    {
+      "at": "2AF35B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AF4F3",
+      "use": "2AF35A",
+      "meaning": "Pass the post-decrement count in the parent record."
+    },
+    {
+      "at": "2AF4F4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF4F3",
+      "meaning": "Scan for a zero status word. Return with byte A, word indexes and Z indicating success."
+    },
+    {
+      "at": "2AF515",
+      "width": 3,
+      "target": "00DA97",
+      "use": "2AF514",
+      "meaning": "The same pool is used by all three child roles."
+    },
+    {
+      "at": "2AF2B8",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF2B7",
+      "meaning": "Initialize without an active-role update on this visit."
+    },
+    {
+      "at": "2AF2C3",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AF2C2",
+      "meaning": "Advance animation after the handler, including release-selection visits."
+    },
+    {
+      "at": "2AF2CB",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AF2CA",
+      "meaning": "Otherwise test visibility and submit."
+    },
+    {
+      "at": "2AF397",
+      "width": 3,
+      "target": "008549",
+      "use": "2AF396",
+      "meaning": "Queue the transition request."
+    },
+    {
+      "at": "2AF39D",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AF39C",
+      "meaning": "Select script seven before the common advance."
+    },
+    {
+      "at": "2AF3B1",
+      "width": 3,
+      "target": "08CB42",
+      "use": "2AF3B0",
+      "meaning": "First draw controls priority."
+    },
+    {
+      "at": "2AF3C3",
+      "width": 3,
+      "target": "08CB42",
+      "use": "2AF3C2",
+      "meaning": "Second draw supplies horizontal position."
+    },
+    {
+      "at": "2AF3E7",
+      "width": 3,
+      "target": "00DA02",
+      "use": "2AF3E6",
+      "meaning": "Still subtract the vertical velocity from the 16.8 position."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06E6A2",
+      "use": "2AF2AF",
+      "count": 4,
+      "stride": 1,
+      "meaning": "One attribute byte per role."
+    },
+    {
+      "at": "06E6A6",
+      "use": "2AF2B4",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Initial script selector per role."
+    },
+    {
+      "at": "06E6A6",
+      "use": "2AF3D6",
+      "count": 2,
+      "stride": 2,
+      "firstIndex": 4,
+      "meaning": "Speed words at doubled role indices four and six."
+    }
+  ]
+}

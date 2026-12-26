@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 86 |
-| X2 | 8 | 8 | 0 | 0 | 8 | 0 | 202 |
-| X3 | 38 | 38 | 1 | 8 | 29 | 0 | 184 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 79 |
+| X2 | 0 | 0 | 0 | 0 | 0 | 0 | 201 |
+| X3 | 32 | 32 | 1 | 3 | 28 | 0 | 177 |
 
 ## X1
 
@@ -27,14 +27,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `2A:D8EB` | `1558EB` | unaccounted | 1 | [JSR 2A:D68F](../native-code/x2/x2-shared-2ac082.md) | 8/8 |
-| `2A:D9DF` | `1559DF` | unaccounted | 1 | [JSL 29:CF38](../native-code/x2/x2-actor-fishern.md) | 8/8 |
-| `2A:DCB8` | `155CB8` | unaccounted | 1 | [JSR 2A:D1D9](../native-code/x2/x2-actor-fishern.md) | 8/8 |
-| `2A:DCC7` | `155CC7` | unaccounted | 1 | [JSR 2A:D0D9](../native-code/x2/x2-actor-fishern.md) | 8/8 |
-| `2A:DD14` | `155D14` | unaccounted | 1 | [JSR 2A:DC94](../native-code/x2/x2-actor-fishern.md) | 8/8 |
-| `2A:E5E4` | `1565E4` | unaccounted | 1 | [JSL 2A:E28B](../native-code/x2/x2-pool-fa37-30.md) | 16/8 |
-| `2A:F4F3` | `1574F3` | unaccounted | 1 | [JSR 2A:F35A](../native-code/x2/x2-additional-checkpoints-00.md) | 8/8 |
-| `2A:F514` | `157514` | unaccounted | 1 | [JSR 2A:F33A](../native-code/x2/x2-additional-checkpoints-00.md) | 8/8 |
 
 ## X3
 
@@ -42,12 +34,6 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `05:AA37` | `02AA37` | local only | 1 | [JSR 05:A6B6](../native-code/x3/x3-actor-61.md) | 8/8 |
-| `05:AA52` | `02AA52` | local only | 1 | [JSR 05:A7DB](../native-code/x3/x3-actor-61.md) | 8/8 |
-| `05:AAD1` | `02AAD1` | local only | 1 | [JSR 05:AA06](../native-code/x3/x3-doppler-route.md) | 8/8 |
-| `05:B050` | `02B050` | local only | 1 | [JSR 05:AF56](../native-code/x3/x3-actor-63.md) | 8/8 |
-| `05:B075` | `02B075` | local only | 1 | [JSR 05:AE51](../native-code/x3/x3-actor-63.md) | 8/8 |
-| `05:C2A5` | `02C2A5` | unaccounted | 1 | [JSR 05:C129](../native-code/x3/x3-actor-trapper.md) | 8/8 |
 | `07:829B` | `03829B` | unaccounted | 1 | [JSR 07:80D2](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
 | `07:82DA` | `0382DA` | unaccounted | 1 | [JSR 07:80CF](../native-code/x3/x3-shared-0088a2.md) | 8/8 |
 | `07:8321` | `038321` | unaccounted | 1 | [JSL 00:8997](../native-code/x3/x3-shared-0084ca.md) | 8/8 |

@@ -1,0 +1,197 @@
+{
+  "id": "x3-shared-05aa37",
+  "game": "X3",
+  "title": "Vile pilot bullet companion and pre-movement rush trail",
+  "summary": "$05:AA37 (headerless file offset $02AA37). At the firing marker of the $61 pilot, a projectile attempt and an independent stationary effect precede command $70. During pursuit $05:AA52 (file $02AA52) instead requests a rising effect on each fourth global clock value, using the position before X integration. Both enter the shared factory from the Blizzard Buffalo review with byte widths. D is the pilot slot in $0D18..$1098 at stride $40, DBR=$06 and arithmetic is binary.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-61.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-03cde0.md",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Bosses.X3/VileMkIIShot.cs"
+  ],
+  "blocks": [
+    {
+      "at": "05A6A7",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Firing-marker order.",
+      "notes": {
+        "05A6A9": "Only the first marker admission with this latch clear attempts the pair.",
+        "05A6B1": "Consume before trying either pool.",
+        "05A6B3": "First request, $2B argument four from the $1318 pool. The existing actor review covers this producer.",
+        "05A6B6": "Second request, independent of shot success.",
+        "05A6BB": "Command $70 also runs if both pools are full.",
+        "05A6BF": "Test the end marker even if the firing marker was admitted on this pass.",
+        "05A6C9": "The new selector and latch reset precede the burst countdown."
+      }
+    },
+    {
+      "at": "05A7DB",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Rush order.",
+      "notes": {
+        "05A7DB": "Use the leading coordinates before movement.",
+        "05A7DE": "The four-pixel owner step follows the request.",
+        "05A7EA": "The later wall branch can leave pursuit on the same visit."
+      }
+    },
+    {
+      "at": "05AA37",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Stationary effect.",
+      "notes": {
+        "05AA39": "The factory negates the eight-pixel X displacement when owner bit six is set.",
+        "05AA3F": "World Y minus sixteen in either orientation.",
+        "05AA45": "Zero both speed words.",
+        "05AA4D": "Allocate after publishing scratch. On success, install actor $10, phase one, substate $10, assembly $17, selector zero.",
+        "05AA51": "Caller ignores arithmetic flags. The common factory returns M8/X8 and restores owner D."
+      }
+    },
+    {
+      "at": "05AA52",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Rising effect.",
+      "notes": {
+        "05AA57": "Return directly on residues one through three, with low A equal to that residue, Z/N clear and C/V unchanged.",
+        "05AA5B": "Use X plus 24 when moving left and X minus 24 when moving right.",
+        "05AA61": "Start at Y plus 24.",
+        "05AA6A": "The positive vertical speed subtracts 192 subpixels per admitted update.",
+        "05AA72": "Allocation requires the full two-byte slot header to be zero. Both position fractions survive reuse.",
+        "05AA76": "On refusal A low=1 and X=$18 after truncating $1D18. On success PLD restores D and sets N/Z from the owner address. No register result is consumed."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pilot D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "One-shot latch independent of shot or effect availability.",
+      "refs": [
+        "05A6A7",
+        "05A6B1",
+        "05A6C9"
+      ]
+    },
+    {
+      "base": "Pilot D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit six admits fire and bit seven allows a restart.",
+      "refs": [
+        "05A6AB",
+        "05A6AD",
+        "05A6BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global clock. The rush test masks two low bits.",
+      "refs": [
+        "05AA52",
+        "05AA55"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two signed pixel offsets for the stationary and rising paths.",
+      "refs": [
+        "05AA3C",
+        "05AA42",
+        "05AA5E",
+        "05AA64"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Two signed speed words. Only the second trail word is nonzero.",
+      "refs": [
+        "05AA45",
+        "05AA48",
+        "05AA67",
+        "05AA6D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05A6B4",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA89",
+      "use": "05A6B3",
+      "meaning": "Projectile attempt."
+    },
+    {
+      "at": "05A6B7",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA37",
+      "use": "05A6B6",
+      "meaning": "Stationary companion."
+    },
+    {
+      "at": "05A6BC",
+      "width": 3,
+      "target": "01802B",
+      "use": "05A6BB",
+      "meaning": "Command after requests."
+    },
+    {
+      "at": "05A7DC",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA52",
+      "use": "05A7DB",
+      "meaning": "Rush trail."
+    },
+    {
+      "at": "05A7DF",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "05A7DE",
+      "meaning": "X step."
+    },
+    {
+      "at": "05A7E3",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "05A7E2",
+      "meaning": "Wall check."
+    },
+    {
+      "at": "05AA4E",
+      "width": 3,
+      "target": "02DF8A",
+      "use": "05AA4D",
+      "meaning": "Stationary effect factory."
+    },
+    {
+      "at": "05AA73",
+      "width": 3,
+      "target": "02DF8A",
+      "use": "05AA72",
+      "meaning": "Rising effect factory."
+    }
+  ],
+  "gaps": [
+    "Regression. Cross both pool capacity failures with both facing signs and a repeated firing marker. Check wrapped anchors, retained fractions, clock residues and pre-move sampling. On clean slots both effects integrate for 24 ordinary $00:DB07 passes, then release on pass 25.",
+    "VileMkIIControl.Advance reports the bullet and command and advances Pursue by its velocity. VileMkII forwards the attack to VileMkIIShot.Fire. That path does not expose these additional small-slot requests. VileFlameTrail belongs to the fireball path, so track its capacity separately.",
+    "The 24-pass observation uses visible records with zero initial fractions. The shared factory review covers restricted admission. A pilot encounter recording still needs to establish simultaneous small-pool occupancy."
+  ]
+}

@@ -302,6 +302,8 @@ def coverage(games):
         "tile transfer queues and checkpoint state. See the "
         "[screen transfer inventory](parity/native-screen-transfers/README.md) for "
         "inline words, externally addressed data, aliased suffixes and queue sizes. "
+        "The [title input study](parity/native-attract-inputs/README.md) distinguishes controller "
+        "visits from elapsed scene frames. "
         "The dated audits below this section are historical snapshots.", "",
         "### Verified offsets", "",
         f"Deltas use the {total['baseDocuments']:,} reviews at `{BASE[:12]}`. "

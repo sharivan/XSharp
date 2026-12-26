@@ -836,5 +836,82 @@
       "X2 29:B571": "x2-shared-29b571",
       "X2 29:C740": "x2-shared-29c740"
     }
+  },
+  {
+    "title": "X3 title loader, input counts and scene admission",
+    "tests": "test_native_attract_inputs",
+    "targets": {
+      "X3 00:89F3": "x3-service-0089f3",
+      "X3 00:8A05": "x3-service-0089f3",
+      "X3 00:8A2E": "x3-service-0089f3",
+      "X3 00:8C1A": "x3-service-0089f3",
+      "X3 00:8C5B": "x3-service-0089f3",
+      "X3 00:8D3D": "x3-service-0089f3",
+      "X3 00:8D5A": "x3-service-0089f3",
+      "X3 00:8D7C": "x3-service-0089f3",
+      "X3 00:8D8F": "x3-service-0089f3",
+      "X3 00:8D97": "x3-service-0089f3",
+      "X3 00:8DB7": "x3-service-0089f3",
+      "X3 00:8DE1": "x3-service-0089f3",
+      "X3 05:88B2": "x3-service-0588b2",
+      "X3 05:8997": "x3-service-0588b2",
+      "X3 05:89B0": "x3-service-0588b2",
+      "X3 05:8A20": "x3-service-0588b2",
+      "X3 05:8A2D": "x3-service-0588b2",
+      "X3 05:8A5C": "x3-service-0588b2",
+      "X3 05:8A97": "x3-service-0588b2",
+      "X3 05:8AE7": "x3-service-0588b2"
+    }
+  },
+  {
+    "title": "X1 READY clock, stage intro and text wait gates",
+    "tests": "test_x1_bank80_scenes",
+    "targets": {
+      "X1 80:9604": "x1-shared-809604",
+      "X1 80:9633": "x1-shared-809604",
+      "X1 80:9A07": "x1-shared-809a07",
+      "X1 80:9D0E": "x1-shared-809a07",
+      "X1 80:A676": "x1-shared-80a676",
+      "X1 80:A6BF": "x1-shared-80a676",
+      "X1 80:A89D": "x1-shared-80a676"
+    }
+  },
+  {
+    "title": "X3 Vile countdown, debris fade and escape effects",
+    "tests": "test_x3_bank05",
+    "targets": {
+      "X3 05:AA37": "x3-shared-05aa37",
+      "X3 05:AA52": "x3-shared-05aa37",
+      "X3 05:AAD1": "x3-shared-05aad1",
+      "X3 05:B050": "x3-shared-05b050",
+      "X3 05:B075": "x3-shared-05b050",
+      "X3 05:C2A5": "x3-shared-05c2a5",
+      "X3 05:C109": "x3-shared-05c2a5",
+      "X3 05:C138": "x3-shared-05c2a5",
+      "X3 05:C155": "x3-shared-05c2a5",
+      "X3 05:C17F": "x3-shared-05c2a5",
+      "X3 05:C199": "x3-shared-05c2a5",
+      "X3 05:C1F2": "x3-shared-05c2a5",
+      "X3 05:C21F": "x3-shared-05c2a5",
+      "X3 05:C247": "x3-shared-05c2a5",
+      "X3 05:C2B8": "x3-shared-05c2a5",
+      "X3 05:C2E8": "x3-shared-05c2a5",
+      "X3 05:C30D": "x3-shared-05c2a5",
+      "X3 05:C32D": "x3-shared-05c2a5"
+    }
+  },
+  {
+    "title": "X2 Sigma Virus damage and late boss velocities",
+    "tests": "test_x2_bank2a_services",
+    "targets": {
+      "X2 2A:D8EB": "x2-shared-2ad8eb",
+      "X2 2A:D9DF": "x2-shared-2ad9df",
+      "X2 2A:DCB8": "x2-shared-2adcb8",
+      "X2 2A:DCC7": "x2-shared-2adcb8",
+      "X2 2A:DD14": "x2-shared-2adcb8",
+      "X2 2A:E5E4": "x2-shared-2ae5e4",
+      "X2 2A:F4F3": "x2-shared-2af4f3",
+      "X2 2A:F514": "x2-shared-2af4f3"
+    }
   }
 ]

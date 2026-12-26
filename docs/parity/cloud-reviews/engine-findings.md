@@ -15,6 +15,9 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X1/X2 | [Large map words survive layout expansion](#maps) | Exporter | Separate tool |
 | X2/X3 | [Two background transfers request more bytes than the worker produces](#stage-length) | Editor decompression | Separate tool |
 | X3 | [A failed charged drill still consumes the charge and interrupts an upward dash](#fang-capacity) | Player weapon reservation | Separate tool |
+| X3 | [Wreck transfer waits for both color ranges](#vile-wreck) | Vile Mk-II | Separate tool |
+| X3 | [Escape effects and foreground writes reach the same cells in a different order](#vile-passage) | Vile Mk-II | Separate tool |
+| X3 | [The tens digit can initialize a scan after its owner](#vile-digits) | Vile Mk-II | Separate tool |
 
 ## Run from the XSharp root
 
@@ -400,3 +403,101 @@ Pin the nine native slot words when the charged attack becomes eligible. Compare
 - `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_ineligible_retains_charge_and_does_not_search`
 - `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_allocates_even_last_slot_and_consumes_charge_on_exhaustion`
 - `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_bit_zero_bypasses_cancel_and_whole_energy_ignores_both_flags`
+
+<a id="vile-wreck"></a>
+
+## X3 · Wreck transfer waits for both color ranges
+
+[Native evidence](../native-code/x3/x3-shared-05b050.md)
+
+**Setup**
+
+At $05:AF16 initialize both color ranges to a uniform word. At $05:AF56 advance $09CB and $09CC together from one. Observe the first transfer to $05:AF73.
+
+**Native result**
+
+With $7FFF the transfer occurs on visit 65. Values $4210 and $0000 give visits 185 and 313. Comparison begins on visit 64, then repeats every eight visits. Completion is visible one visit after both ranges compare equal.
+
+**XSharp**
+
+VileMkIIControl enters Wreck with a timer of 256. Expiry moves to Change and raises the pilot flag. The visual brightness in VileMkII also uses the constant 256.
+
+**Scope**
+
+Uniform initial colors and aligned clocks isolate the state predicate. The actual initial words, phase alignment and other writers are open. The test ends before the transfer body.
+
+**Next check**
+
+Capture both input palettes, the two low clocks, the status byte at $1F57 and the exact first visit to $05:AF73. Test a final color step and the following comparison independently.
+
+### Files and tests
+
+- `XSharp.Bosses.X3/Controllers/VileMkIIControl.cs`
+- `XSharp.Bosses.X3/VileMkII.cs`
+- `test_x3_bank05.X3Bank05Tests.test_vile_wreck_transfer_depends_on_incoming_palette_and_clock_alignment`
+- `test_x3_bank05.X3Bank05Tests.test_vile_wreck_clocks_draw_before_allocation_even_when_full`
+
+<a id="vile-passage"></a>
+
+## X3 · Escape effects and foreground writes reach the same cells in a different order
+
+[Native evidence](../native-code/x3/x3-shared-05aad1.md)
+
+**Setup**
+
+At $05:AA06 vary free effect slots from zero to one or three. Move the camera to admit six, three or zero refreshes. Log the command, requests, six map stores and progress bit.
+
+**Native result**
+
+Command $23 comes first, followed by three independent burst requests. The right column receives $13C, $12C, $11C from bottom to top. The left column then receives three zeroes in the same direction. Progress survives missing effects and clipped refreshes.
+
+**XSharp**
+
+OpenEscape interleaves a left write, a right write and an explosion for each row from top to bottom. The command follows all rows. The final map values agree.
+
+**Scope**
+
+Order is verified in the probe and in C# source. Command dispatch is intercepted. The visibility of intermediate states has not been measured.
+
+**Next check**
+
+Check free effects and queue positions at the start of OpenEscape. Record write order independently from final map equality. Include one available slot and an off-camera column.
+
+### Files and tests
+
+- `XSharp.Bosses.X3/VileMkII.cs`
+- `test_x3_bank05.X3Bank05Tests.test_vile_passage_applies_six_changes_independent_of_effects_and_refresh_clip`
+
+<a id="vile-digits"></a>
+
+## X3 · The tens digit can initialize a scan after its owner
+
+[Native evidence](../native-code/x3/x3-shared-05c2a5.md)
+
+**Setup**
+
+Run the first two object scans at $00:DCC0 with the owner at $0D18 then $0D58. Give the tens child the other slot. Continue in ascending slot order while draining the update queue.
+
+**Native result**
+
+A later child initializes on the first scan and skips the tens upload at 540 remaining. An earlier child starts on the next scan, skips at 539 and checks tint before the owner decrements. All 20 tint matches shift by one count relative to the end of the scan. The 26 command values and owner deadline agree.
+
+**XSharp**
+
+VileCountdown.OnThink describes the later child schedule. A single digit update order cannot represent both assignments.
+
+**Scope**
+
+The reversed order is a controlled allocation. A natural encounter with an earlier vacancy remains unconfirmed. After two complete scans only the two actions run.
+
+**Next check**
+
+Determine the two actual slot addresses when the deadline begins. Record the first upload order and compare the queue at 541, 540 and 539 remaining before changing the default.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/HUD/VileCountdown.cs`
+- `XSharp/Engine/NativeVileCountdown.cs`
+- `test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order`
+- `test_x3_bank05.X3Bank05Tests.test_timer_initialization_copies_target_words_twice_if_later_free`
+- `test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent`

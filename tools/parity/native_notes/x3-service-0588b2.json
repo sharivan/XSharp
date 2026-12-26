@@ -1,0 +1,443 @@
+{
+  "id": "x3-service-0588b2",
+  "game": "X3",
+  "title": "Attract input state machine, progress restore and packed button transitions",
+  "summary": "$05:88B2 (headerless file $0288B2) is a JSL target in X3. Entry requires M8/X8, D zero, and a low WRAM mirror in DBR, here $06. The wrapper copies the old input, then borrows DBR $7F for the playback header. Dispatch consumes an even byte offset, with no range check. Each branch returns to PLP then PLD then PLB and RTL. Thus D, DBR, stack depth, M/X and C/V survive, but final N/Z reflect the restored DBR. A, its hidden high byte and X are scratch. Y survives the reviewed byte-width entry. The entry at $05:88C1 is not reached by the preceding unconditional jump. Compare X2 $00:E28B and X1 $80:E2D2, which return through RTS.",
+  "sources": [
+    "tools/parity/native_notes/x3-service-0089f3.json",
+    "docs/parity/native-code/x3/x3-shared-0086f5.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-shared-00e4d5.md",
+    "docs/parity/native-code/x2/x2-shared-008fdb.md",
+    "docs/parity/native-code/x1/x1-shared-80e3df.md",
+    "tools/parity/test_native_attract_inputs.py",
+    "docs/parity/native-attract-inputs/x3.md",
+    "XSharp/Engine/Demos/DemoController.cs",
+    "XSharp/Engine/BaseEngine.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0588B2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Save a complete previous word even though the reader enters in byte mode.",
+      "notes": {
+        "0588B2": "Read current low from the caller bank.",
+        "0588B5": "Publish previous low.",
+        "0588B8": "Read current high.",
+        "0588BB": "Publish previous high.",
+        "0588BE": "Tail into the wrapper with the original long return address."
+      }
+    },
+    {
+      "at": "058997",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Use a near call through the table in program bank $05.",
+      "notes": {
+        "058997": "Save the caller bank.",
+        "058998": "Save D without changing it.",
+        "058999": "Save P after the second input byte load.",
+        "05899A": "Use byte registers for header and slot offset.",
+        "05899C": "Select WRAM bank $7F.",
+        "05899E": "Stage the bank byte on the stack.",
+        "05899F": "Establish DBR. Direct operands still use bank zero.",
+        "0589A0": "Load offset 0, 2 or 4 directly, without doubling.",
+        "0589A3": "JSR to the word in bank $05. Each selected body ends in RTS.",
+        "0589A6": "Undo REP changes in the selected body."
+      }
+    },
+    {
+      "at": "0589A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "After PLP the supported caller is back in byte mode.",
+      "notes": {
+        "0589A7": "Restore D. Its N/Z are temporary.",
+        "0589A8": "Restore DBR and set final N/Z.",
+        "0589A9": "Return to $00:8D63."
+      }
+    },
+    {
+      "at": "0589B0",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "State zero installs the header. The final three stores replace both earlier button stores.",
+      "notes": {
+        "0589B0": "Reset the phase flag.",
+        "0589B2": "This is a bank-zero address even while DBR is $7F.",
+        "0589B6": "Prepare state two.",
+        "0589B8": "The next admitted call will count down.",
+        "0589BB": "Restore progression and two bank-local clear bytes.",
+        "0589BE": "Read header +4.",
+        "0589C1": "Install the low scene clock.",
+        "0589C5": "Read header +5.",
+        "0589C8": "Replace the stage selected by the loader.",
+        "0589CC": "Read header +6.",
+        "0589CF": "Set the checkpoint without a bounds test.",
+        "0589D3": "Read the second byte in the first pair.",
+        "0589D6": "Only bits 0 through 5 supply duration.",
+        "0589D8": "Install a byte count, possibly zero.",
+        "0589DB": "Read the first byte in the pair.",
+        "0589DE": "Keep bits 7,6,3..0 for the high button byte.",
+        "0589E0": "Save them at direct offset zero.",
+        "0589E2": "Reload packed duration and two button flags.",
+        "0589E5": "Shift packed bit 6 towards bit 4.",
+        "0589E6": "Complete the two shifts.",
+        "0589E7": "Isolate that flag.",
+        "0589E9": "Combine the high button bits.",
+        "0589EB": "Transient high input. A later word store overwrites it.",
+        "0589EF": "Read the first byte again.",
+        "0589F2": "Keep bits 5 and 4 for the low byte.",
+        "0589F4": "Replace direct scratch.",
+        "0589F6": "Read packed flag 7.",
+        "0589F9": "Keep its original bit position.",
+        "0589FB": "Merge both sources.",
+        "0589FD": "Transient low input. The later word store always clears it.",
+        "058A01": "Only A becomes wide.",
+        "058A03": "Read the current seed, previously initialized at $00:8C5B on the scene path.",
+        "058A07": "Save it for the terminal transition. Unlike X1, this body does not load a new seed here.",
+        "058A0A": "Reset the byte cursor to the first pair.",
+        "058A0D": "The unaligned load spans the byte before the pairs and pair byte zero.",
+        "058A10": "Keep the raw first byte in the high half. Discard the byte at $843F.",
+        "058A13": "Overwrite current input.",
+        "058A17": "Set previous equal to current.",
+        "058A1B": "Set edge equal to current as well, including the nonzero first word on this revision.",
+        "058A1F": "Return M16/X8 for restoration by the wrapper."
+      }
+    },
+    {
+      "at": "058A20",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "State two tests the next duration before both stopping conditions.",
+      "notes": {
+        "058A20": "Use 16-bit X and Y but retain M8.",
+        "058A22": "Fetch the remaining count.",
+        "058A25": "Decrement modulo 256. An input of zero becomes $FF.",
+        "058A26": "A one expires on this call.",
+        "058A28": "The current pair remains active.",
+        "058A2B": "Decode at the existing cursor."
+      }
+    },
+    {
+      "at": "058A2D",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "The expired pair advances before checking the terminal cursor.",
+      "notes": {
+        "058A2D": "Read the byte offset.",
+        "058A30": "Advance one byte.",
+        "058A31": "Finish advancing one pair.",
+        "058A32": "Publish even on the terminal visit.",
+        "058A35": "Read the potential next duration before either comparison.",
+        "058A38": "Remove packed buttons.",
+        "058A3A": "Publish the next count even when the pair is outside the declared extent.",
+        "058A3D": "Compare the full 16-bit offset for equality with $1BFE.",
+        "058A40": "Stop on exact equality, not a general upper bound.",
+        "058A42": "Compare against the unaligned length at header +7.",
+        "058A45": "Only a strict unsigned smaller offset admits another pair.",
+        "058A47": "Choose the stopped state.",
+        "058A49": "Publish it before restoring the seed.",
+        "058A4C": "Read the old low byte.",
+        "058A4F": "Restore random low.",
+        "058A53": "Read the saved high byte.",
+        "058A56": "Restore random high.",
+        "058A5A": "Fall into the common input clear by branch."
+      }
+    },
+    {
+      "at": "058A5C",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "In-range pair. The only edge calculation is current AND complement of previous.",
+      "notes": {
+        "058A5C": "Reload the published byte cursor.",
+        "058A5F": "Read pair byte zero.",
+        "058A62": "Keep high group bits 7,6,3..0.",
+        "058A64": "Save in direct scratch.",
+        "058A66": "Read byte one.",
+        "058A69": "Shift flag 6 down once.",
+        "058A6A": "Shift again to bit 4.",
+        "058A6B": "Select bit 4 only.",
+        "058A6D": "Merge with the high group.",
+        "058A6F": "Store current high.",
+        "058A73": "Reload byte zero.",
+        "058A76": "Select low group bits 5 and 4.",
+        "058A78": "Overwrite scratch.",
+        "058A7A": "Read byte one.",
+        "058A7D": "Select its top bit only.",
+        "058A7F": "Merge with the low group.",
+        "058A81": "Store current low.",
+        "058A85": "Widen A. X and Y stay wide.",
+        "058A87": "Read both previous bytes.",
+        "058A8B": "Complement the word.",
+        "058A8E": "Keep newly set bits only.",
+        "058A92": "Write the edge word.",
+        "058A96": "RTS with M16/X16 to the restoring wrapper."
+      }
+    },
+    {
+      "at": "058A97",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "State four and the terminal tail. The tail may enter with wide indexes, which are unused.",
+      "notes": {
+        "058A97": "Use a word for all clears.",
+        "058A99": "Produce a zero word.",
+        "058A9C": "Clear current.",
+        "058AA0": "Clear previous.",
+        "058AA4": "Clear edge.",
+        "058AA8": "Do not restore the seed again on a subsequent state-four call."
+      }
+    },
+    {
+      "at": "058AE7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Progression restore called in state zero, with M8/X8 and DBR $7F.",
+      "notes": {
+        "058AE7": "Read header +$0A.",
+        "058AEA": "Write the first of four consecutive progression bytes.",
+        "058AEE": "Read header +$0B.",
+        "058AF1": "Write the second.",
+        "058AF5": "Read header +$0C.",
+        "058AF8": "Write the third.",
+        "058AFC": "Read header +$0D.",
+        "058AFF": "Write the fourth.",
+        "058B03": "Read header +$0E.",
+        "058B06": "The destination is one byte above the next destination.",
+        "058B0A": "Read header +$0F.",
+        "058B0D": "Complete the reversed pair.",
+        "058B11": "Read header +$26.",
+        "058B14": "Write the extra progression byte.",
+        "058B18": "Read +$27. No store uses this value in X3.",
+        "058B1B": "Start at index 21 for 22 byte copies.",
+        "058B1D": "Read a byte from $842B down to $8416.",
+        "058B20": "Copy to bank zero $1FD0 down to $1FBB.",
+        "058B24": "Decrement the byte index.",
+        "058B25": "Repeat through index zero. The last decrement gives $FF.",
+        "058B27": "Absolute STZ still uses bank $7F. It leaves bank-zero $1FAF alone.",
+        "058B2A": "This clear also targets bank $7F.",
+        "058B2D": "Return with the last copied byte in A, X=$FF, N set and Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$8400",
+      "size": 1,
+      "meaning": "Even state and byte offset in the dispatch table.",
+      "refs": [
+        "0589A0",
+        "0589B8",
+        "058A49"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8401",
+      "size": 1,
+      "meaning": "Count modulo 256. The first count includes the setup visit.",
+      "refs": [
+        "0589D8",
+        "058A22",
+        "058A28",
+        "058A3A"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8402",
+      "size": 2,
+      "meaning": "Seed saved only on initialization.",
+      "refs": [
+        "058A07",
+        "058A4C",
+        "058A53"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8408",
+      "size": 2,
+      "meaning": "Even byte offset relative to $8440.",
+      "refs": [
+        "058A0A",
+        "058A2D",
+        "058A32",
+        "058A5C"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$840A",
+      "size": 3,
+      "meaning": "Clock, stage and checkpoint.",
+      "refs": [
+        "0589BE",
+        "0589C5",
+        "0589CC"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$840D",
+      "size": 2,
+      "meaning": "Exclusive byte limit. The final read is two bytes beyond the last valid pair start plus one.",
+      "refs": [
+        "058A42"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8440 + X",
+      "size": 2,
+      "meaning": "Interleaved input flags and duration. A terminal read touches only byte one.",
+      "refs": [
+        "058A35",
+        "058A5F",
+        "058A66",
+        "058A73",
+        "058A7A"
+      ]
+    },
+    {
+      "base": "Direct page",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Temporary high or low button group. Last written on a normal decode.",
+      "refs": [
+        "0589E0",
+        "058A64",
+        "058A78"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 6,
+      "meaning": "Current, previous and rising word. All three are equal on setup and zero on stop.",
+      "refs": [
+        "0588B2",
+        "0588B5",
+        "058A13",
+        "058A17",
+        "058A1B",
+        "058A92",
+        "058A9C",
+        "058AA0",
+        "058AA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random seed. The terminal state restores the value saved in state zero.",
+      "refs": [
+        "058A03",
+        "058A4F",
+        "058A56"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8410",
+      "size": 30,
+      "meaning": "Six scalar reads, 22 contiguous bytes and two extra reads. The final one has no matching store.",
+      "refs": [
+        "058AE7",
+        "058B03",
+        "058B0A",
+        "058B11",
+        "058B18",
+        "058B1D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FBB",
+      "size": 22,
+      "meaning": "Progression range between the scalar destinations.",
+      "refs": [
+        "058B20"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Clear in the selected bank, three bytes below the second clear.",
+      "refs": [
+        "058B27",
+        "058B2A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0588BF",
+      "width": 2,
+      "bank": "05",
+      "target": "058997",
+      "use": "0588BE",
+      "meaning": "Same-bank tail."
+    },
+    {
+      "at": "0589A4",
+      "width": 2,
+      "bank": "05",
+      "target": "0589AA",
+      "use": "0589A3",
+      "meaning": "Base of the unscaled near-word table."
+    },
+    {
+      "at": "0589AA",
+      "width": 2,
+      "bank": "05",
+      "target": "0589B0",
+      "use": "0589A3",
+      "meaning": "Offset 0. Initialize."
+    },
+    {
+      "at": "0589AC",
+      "width": 2,
+      "bank": "05",
+      "target": "058A20",
+      "use": "0589A3",
+      "meaning": "Offset 2. Count and advance."
+    },
+    {
+      "at": "0589AE",
+      "width": 2,
+      "bank": "05",
+      "target": "058A97",
+      "use": "0589A3",
+      "meaning": "Offset 4. Clear only."
+    },
+    {
+      "at": "0589BC",
+      "width": 2,
+      "bank": "05",
+      "target": "058AE7",
+      "use": "0589BB",
+      "meaning": "Progression restore with the header bank still selected."
+    }
+  ],
+  "gaps": [
+    "Compare the three words immediately after setup, then test a zero duration, expiry, a cursor crossing the declared length and a repeated call after state four. The reports measure admitted calls only.",
+    "XSharp DemoController plays a user recording through BaseEngine. This does not establish title playback from these packed headers or the same rule for the first edge word. A matched title trace is still needed.",
+    "The two final STZ instructions address bank $7F even though the neighboring progression stores name bank zero. Their intended effect and the meaning of the unused byte read at $842D remain open."
+  ]
+}

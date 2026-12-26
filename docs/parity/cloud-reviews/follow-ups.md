@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 853 additional test methods exercise the 604 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 907 additional test methods exercise the 657 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -802,5 +802,78 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`29:AE6D`](../native-code/x2/x2-shared-29ae6d.md) | `29:AE6D` | `14AE6D` | 8/8 | 3 | — | Violen receiver row and the rotating stage-nine recipe sequence |
 | X2 | [`29:B571`](../native-code/x2/x2-shared-29b571.md) | `29:B571` | `14B571` | 8/8 | 3 | — | Capsule portrait allocation, slot order and mouth changes |
 | X2 | [`29:C740`](../native-code/x2/x2-shared-29c740.md) | `29:C740` | `14C740` | 8/8 | 4 | — | Zero scene post-action trail and its 24 upward steps |
+
+## X3 title loader, input counts and scene admission
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:89F3`](../native-code/x3/x3-service-0089f3.md) | `00:89F3` | `0009F3` | 16/16 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8A05`](../native-code/x3/x3-service-0089f3.md) | `00:8A05` | `000A05` | 16/16 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8A2E`](../native-code/x3/x3-service-0089f3.md) | `00:8A2E` | `000A2E` | 8/8 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8C1A`](../native-code/x3/x3-service-0089f3.md) | `00:8C1A` | `000C1A` | 8/8 | 1 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8C5B`](../native-code/x3/x3-service-0089f3.md) | `00:8C5B` | `000C5B` | 16/8 | 1 | 00:8C65 | Title selector, reader admission and last active visit |
+| X3 | [`00:8D3D`](../native-code/x3/x3-service-0089f3.md) | `00:8D3D` | `000D3D` | 8/8 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8D5A`](../native-code/x3/x3-service-0089f3.md) | `00:8D5A` | `000D5A` | 8/8 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8D7C`](../native-code/x3/x3-service-0089f3.md) | `00:8D7C` | `000D7C` | 8/8 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8D8F`](../native-code/x3/x3-service-0089f3.md) | `00:8D8F` | `000D8F` | 8/8 | 1 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8D97`](../native-code/x3/x3-service-0089f3.md) | `00:8D97` | `000D97` | 8/8 | 2 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8DB7`](../native-code/x3/x3-service-0089f3.md) | `00:8DB7` | `000DB7` | 8/8 | 1 | — | Title selector, reader admission and last active visit |
+| X3 | [`00:8DE1`](../native-code/x3/x3-service-0089f3.md) | `00:8DE1` | `000DE1` | 8/8 | 1 | — | Title selector, reader admission and last active visit |
+| X3 | [`05:88B2`](../native-code/x3/x3-service-0588b2.md) | `05:88B2` | `0288B2` | 8/8 | 4 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8997`](../native-code/x3/x3-service-0588b2.md) | `05:8997` | `028997` | 8/8 | 4 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:89B0`](../native-code/x3/x3-service-0588b2.md) | `05:89B0` | `0289B0` | 8/8 | 2 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8A20`](../native-code/x3/x3-service-0588b2.md) | `05:8A20` | `028A20` | 8/8 | 3 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8A2D`](../native-code/x3/x3-service-0588b2.md) | `05:8A2D` | `028A2D` | 8/16 | 3 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8A5C`](../native-code/x3/x3-service-0588b2.md) | `05:8A5C` | `028A5C` | 8/16 | 2 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8A97`](../native-code/x3/x3-service-0588b2.md) | `05:8A97` | `028A97` | 8/8 | 3 | — | Attract input state machine, progress restore and packed button transitions |
+| X3 | [`05:8AE7`](../native-code/x3/x3-service-0588b2.md) | `05:8AE7` | `028AE7` | 8/8 | 2 | — | Attract input state machine, progress restore and packed button transitions |
+
+## X1 READY clock, stage intro and text wait gates
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:9604`](../native-code/x1/x1-shared-809604.md) | `80:9604` | `001604` | 8/8 | 2 | — | First-visit stage introduction, counter-driven holds and converging cameras |
+| X1 | [`80:9633`](../native-code/x1/x1-shared-809604.md) | `80:9633` | `001633` | 8/8 | 2 | — | First-visit stage introduction, counter-driven holds and converging cameras |
+| X1 | [`80:9A07`](../native-code/x1/x1-shared-809a07.md) | `80:9A07` | `001A07` | 8/8 | 3 | — | Checkpoint handoff, READY lifetime and the separate victory transition |
+| X1 | [`80:9D0E`](../native-code/x1/x1-shared-809a07.md) | `80:9D0E` | `001D0E` | 8/8 | 1 | — | Checkpoint handoff, READY lifetime and the separate victory transition |
+| X1 | [`80:A676`](../native-code/x1/x1-shared-80a676.md) | `80:A676` | `002676` | 8/8 | 1 | — | Opening scene, two text workers and progress-gated camera changes |
+| X1 | [`80:A6BF`](../native-code/x1/x1-shared-80a676.md) | `80:A6BF` | `0026BF` | 8/8 | 1 | — | Opening scene, two text workers and progress-gated camera changes |
+| X1 | [`80:A89D`](../native-code/x1/x1-shared-80a676.md) | `80:A89D` | `00289D` | 8/8 | 1 | — | Opening scene, two text workers and progress-gated camera changes |
+
+## X3 Vile countdown, debris fade and escape effects
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`05:AA37`](../native-code/x3/x3-shared-05aa37.md) | `05:AA37` | `02AA37` | 8/8 | 2 | — | Vile pilot bullet companion and pre-movement rush trail |
+| X3 | [`05:AA52`](../native-code/x3/x3-shared-05aa37.md) | `05:AA52` | `02AA52` | 8/8 | 2 | — | Vile pilot bullet companion and pre-movement rush trail |
+| X3 | [`05:AAD1`](../native-code/x3/x3-shared-05aad1.md) | `05:AAD1` | `02AAD1` | 8/8 | 1 | — | Vile exit passage orders three bursts and six foreground writes |
+| X3 | [`05:B050`](../native-code/x3/x3-shared-05b050.md) | `05:B050` | `02B050` | 8/8 | 2 | — | Vile Mk-II wreck bursts, palette-dependent exit and shield clock |
+| X3 | [`05:B075`](../native-code/x3/x3-shared-05b050.md) | `05:B075` | `02B075` | 8/8 | 1 | — | Vile Mk-II wreck bursts, palette-dependent exit and shield clock |
+| X3 | [`05:C2A5`](../native-code/x3/x3-shared-05c2a5.md) | `05:C2A5` | `02C2A5` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C109`](../native-code/x3/x3-shared-05c2a5.md) | `05:C109` | `02C109` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C138`](../native-code/x3/x3-shared-05c2a5.md) | `05:C138` | `02C138` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C155`](../native-code/x3/x3-shared-05c2a5.md) | `05:C155` | `02C155` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C17F`](../native-code/x3/x3-shared-05c2a5.md) | `05:C17F` | `02C17F` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C199`](../native-code/x3/x3-shared-05c2a5.md) | `05:C199` | `02C199` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C1F2`](../native-code/x3/x3-shared-05c2a5.md) | `05:C1F2` | `02C1F2` | 8/8 | 2 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C21F`](../native-code/x3/x3-shared-05c2a5.md) | `05:C21F` | `02C21F` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C247`](../native-code/x3/x3-shared-05c2a5.md) | `05:C247` | `02C247` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C2B8`](../native-code/x3/x3-shared-05c2a5.md) | `05:C2B8` | `02C2B8` | 8/8 | 2 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C2E8`](../native-code/x3/x3-shared-05c2a5.md) | `05:C2E8` | `02C2E8` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C30D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C30D` | `02C30D` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C32D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C32D` | `02C32D` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+
+## X2 Sigma Virus damage and late boss velocities
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`2A:D8EB`](../native-code/x2/x2-shared-2ad8eb.md) | `2A:D8EB` | `1558EB` | 8/8 | 2 | — | Two alternating effect regions at Sigma Virus defeat |
+| X2 | [`2A:D9DF`](../native-code/x2/x2-shared-2ad9df.md) | `2A:D9DF` | `1559DF` | 8/8 | 4 | — | Long movement bridge for projectile $2C and conversion timing |
+| X2 | [`2A:DCB8`](../native-code/x2/x2-shared-2adcb8.md) | `2A:DCB8` | `155CB8` | 8/8 | 3 | — | Sigma Virus hit response, temporary damage row and mosaic clock |
+| X2 | [`2A:DCC7`](../native-code/x2/x2-shared-2adcb8.md) | `2A:DCC7` | `155CC7` | 8/8 | 2 | — | Sigma Virus hit response, temporary damage row and mosaic clock |
+| X2 | [`2A:DD14`](../native-code/x2/x2-shared-2adcb8.md) | `2A:DD14` | `155D14` | 8/8 | 5 | — | Sigma Virus hit response, temporary damage row and mosaic clock |
+| X2 | [`2A:E5E4`](../native-code/x2/x2-shared-2ae5e4.md) | `2A:E5E4` | `1565E4` | 16/8 | 3 | — | Neo Sigma approach limits the stored rightward speed after moving |
+| X2 | [`2A:F4F3`](../native-code/x2/x2-shared-2af4f3.md) | `2A:F4F3` | `1574F3` | 8/8 | 5 | — | Opening actor $43 periodic children and the linked phase-six request |
+| X2 | [`2A:F514`](../native-code/x2/x2-shared-2af4f3.md) | `2A:F514` | `157514` | 8/8 | 5 | — | Opening actor $43 periodic children and the linked phase-six request |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.
