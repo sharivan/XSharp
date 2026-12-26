@@ -1,0 +1,449 @@
+{
+  "id": "x2-shared-00b3a9",
+  "title": "Eight-pixel refresh gates and wrapped strip selection for both layers",
+  "game": "X2",
+  "summary": "Entry `$00:B3A9` at file offset `$0033A9` in the unheadered image. The foreground and background entries at $00:B3A9 and $00:B3B7 (file $0033B7) share the same axis comparison and strip selection. Their callers have D=$1E58 and D=$1E98 respectively, DBR=$06, M16/X8 and binary arithmetic. An enabled call switches to D=0 and M16/X16, snapshots both positions and processes horizontal motion first. Each axis compares previous and current after masking with $FFF8. Equality skips that strip. N from the 16-bit previous-minus-current comparison selects the advancing side, even across wrap. Horizontal advance adds 256 to current X. Vertical advance adds 232 to current Y. The opposite side uses the current origin unchanged. Both scroll words are published even when the enable byte is zero.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-camera-scroll.md",
+    "docs/parity/native-code/x2/x2-event-0c.md",
+    "docs/parity/native-code/x2/x2-event-0f.md",
+    "docs/parity/native-code/x2/x2-service-01de92.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "XSharp/Engine/Levels/CameraEventScanner.cs",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "CameraEventScanner.Step groups event columns by 32 pixels and checks a different vertical range with an entering lower band at Y+240. This display queue instead tests eight-pixel boundaries on both axes and selects Y+232. Reusing the event scanner as the refresh predicate would omit visits. BackgroundFollow.Advance computes camera position without producing these queue records.",
+    "The ROM tests compare both layer gates, diagonal movement, sub-eight-pixel differences, $FFFF wrap and differences of exactly $8000. A half-range difference sets N in either subtraction order. The code selects at most one strip per axis even for an artificial large jump. Each active call restores D, DBR and P but need not retain A, X or Y.",
+    "The synthetic layout uses separate page selectors for the two layers and mirrored definition data. Check the resulting row and column order and byte counts against x2-shared-00b441. Real camera maxima, missed visits and intervening uploads require separate evidence. The apparent JSR at $00:ECAA is the immediate byte of REP at $ECA9 followed by LDA, so it supplies no independent caller."
+  ],
+  "blocks": [
+    {
+      "at": "00DE00",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Foreground caller after the camera limits update.",
+      "notes": {
+        "00DE00": "Read the enable byte at $1E58 using X8.",
+        "00DE02": "Zero bypasses the strip test only.",
+        "00DE04": "Refresh foreground strips before publishing the new scroll.",
+        "00DE09": "Write the current integer X even when disabled.",
+        "00DE0E": "Write the current integer Y."
+      }
+    },
+    {
+      "at": "00DEF5",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Background caller after the mode routine.",
+      "notes": {
+        "00DEF5": "Read the enable byte at $1E98.",
+        "00DEF7": "Zero bypasses only queue generation.",
+        "00DEF9": "Refresh background strips.",
+        "00DEFE": "Publish background X.",
+        "00DF03": "Publish background Y."
+      }
+    },
+    {
+      "at": "00B3A9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Foreground selection.",
+      "notes": {
+        "00B3A9": "Save P before D and DBR so PLP is last.",
+        "00B3B1": "Install D=0.",
+        "00B3B2": "Stage foreground coordinates and bases via the existing $B7CC helper.",
+        "00B3B5": "Join the common body."
+      }
+    },
+    {
+      "at": "00B3B7",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Background selection.",
+      "notes": {
+        "00B3B7": "Save P, D and DBR before switching widths.",
+        "00B3BF": "Use system scratch.",
+        "00B3C0": "Stage background coordinates and bases."
+      }
+    },
+    {
+      "at": "00B3C3",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Compare and enqueue X before Y.",
+      "notes": {
+        "00B3C3": "Compare aligned horizontal positions.",
+        "00B3C6": "Equality skips only the column.",
+        "00B3C8": "Read N directly from the comparison.",
+        "00B3CB": "Compare aligned vertical positions after any column work.",
+        "00B3CE": "Equality skips the row.",
+        "00B3D0": "Select the appropriate row using N.",
+        "00B3D3": "Restore the original DBR and D before PLP.",
+        "00B3D5": "Restore the caller flags and widths, including N and Z."
+      }
+    },
+    {
+      "at": "00B3D6",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return in the normal caller widths.",
+      "notes": {
+        "00B3D6": "The caller reloads its own current integer scroll words."
+      }
+    },
+    {
+      "at": "00B3D7",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Compare horizontal positions.",
+      "notes": {
+        "00B3D7": "Load the current word.",
+        "00B3DA": "Drop the low three bits before comparing.",
+        "00B3DD": "Save the aligned current position.",
+        "00B3DF": "Load the previous word.",
+        "00B3E5": "Set Z and N from aligned previous minus aligned current. No overflow correction."
+      }
+    },
+    {
+      "at": "00B3E8",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Compare vertical positions.",
+      "notes": {
+        "00B3E8": "Load the current word.",
+        "00B3EB": "Drop the low three bits before comparing.",
+        "00B3EE": "Save the aligned current position.",
+        "00B3F0": "Load the previous word.",
+        "00B3F6": "Set Z and N from aligned previous minus aligned current. No overflow correction."
+      }
+    },
+    {
+      "at": "00B3F9",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Column on the current side.",
+      "notes": {
+        "00B3F9": "A negative difference selects the opposite edge.",
+        "00B3FE": "Use raw current X, including its three low bits.",
+        "00B403": "Use current Y.",
+        "00B405": "Tail-call the column writer."
+      }
+    },
+    {
+      "at": "00B408",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Column on the advancing side.",
+      "notes": {
+        "00B40C": "Use current X plus 256 modulo 65536.",
+        "00B414": "Pass current Y unchanged.",
+        "00B416": "Tail-call the column writer."
+      }
+    },
+    {
+      "at": "00B419",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Row on the current side.",
+      "notes": {
+        "00B419": "Branch on the vertical comparison sign.",
+        "00B41E": "Use current Y unchanged.",
+        "00B423": "Reload current X from the snapshot.",
+        "00B425": "Tail-call the row writer."
+      }
+    },
+    {
+      "at": "00B428",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Row on the advancing side.",
+      "notes": {
+        "00B42C": "Add 232 to current Y modulo 65536.",
+        "00B434": "Pass raw current X.",
+        "00B436": "Tail-call the row writer."
+      }
+    },
+    {
+      "at": "00B803",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Background snapshot. The existing checkpoint review covers the first coordinates. The remaining words identify the source layers.",
+      "notes": {
+        "00B806": "Select VRAM word $5800 for the background.",
+        "00B80C": "Current background X from $1E9D.",
+        "00B812": "Current background Y from $1EA0.",
+        "00B818": "Previous background X from $1EBA.",
+        "00B81E": "Previous background Y from $1EBC.",
+        "00B824": "Use layout $7E:EC00.",
+        "00B82A": "Use the cell table beginning at $7E:A600.",
+        "00B830": "Install the low word of the definition base.",
+        "00B836": "Overlapping word store copies the middle and bank bytes from $09C9 and $09CA."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FDE",
+      "size": 2,
+      "meaning": "Layer VRAM word base $5000 or $5800.",
+      "refs": [
+        "00B3B2",
+        "00B806"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Current X retained across both axes.",
+      "refs": [
+        "00B80C",
+        "00B3D7",
+        "00B3FB",
+        "00B408",
+        "00B420",
+        "00B431"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Current Y retained across both axes.",
+      "refs": [
+        "00B812",
+        "00B3E8",
+        "00B400",
+        "00B411",
+        "00B41B",
+        "00B428"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE4",
+      "size": 2,
+      "meaning": "Previous X.",
+      "refs": [
+        "00B818",
+        "00B3DF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE6",
+      "size": 2,
+      "meaning": "Previous Y.",
+      "refs": [
+        "00B81E",
+        "00B3F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE8",
+      "size": 2,
+      "meaning": "Cell table base in bank $7E, foreground $2800 or background $A600.",
+      "refs": [
+        "00B3B2",
+        "00B82A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FEA",
+      "size": 3,
+      "meaning": "Long definition pointer from $09C5 or $09C8.",
+      "refs": [
+        "00B3B2",
+        "00B82D",
+        "00B830",
+        "00B833",
+        "00B836"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FED",
+      "size": 2,
+      "meaning": "32 by 32 layout in bank $7E, foreground $E800 or background $EC00.",
+      "refs": [
+        "00B3B2",
+        "00B824"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Aligned comparison operand, then selected X.",
+      "refs": [
+        "00B3DD",
+        "00B3E5",
+        "00B3EE",
+        "00B3F6",
+        "00B3FE",
+        "00B40F",
+        "00B423",
+        "00B434"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Selected Y.",
+      "refs": [
+        "00B403",
+        "00B414",
+        "00B41E",
+        "00B42F"
+      ]
+    },
+    {
+      "base": "Layer direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Enable byte, separate from the adjacent mode byte.",
+      "refs": [
+        "00DE00",
+        "00DEF5"
+      ]
+    },
+    {
+      "base": "Layer direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Published current X.",
+      "refs": [
+        "00DE07",
+        "00DEFC"
+      ]
+    },
+    {
+      "base": "Layer direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Published current Y.",
+      "refs": [
+        "00DE0C",
+        "00DF01"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DE05",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3A9",
+      "use": "00DE04",
+      "meaning": "Refresh foreground strips before publishing the new scroll."
+    },
+    {
+      "at": "00DEFA",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3B7",
+      "use": "00DEF9",
+      "meaning": "Refresh background strips."
+    },
+    {
+      "at": "00B3B3",
+      "width": 2,
+      "bank": "00",
+      "target": "00B7CC",
+      "use": "00B3B2",
+      "meaning": "Stage foreground coordinates and bases via the existing $B7CC helper."
+    },
+    {
+      "at": "00B3C1",
+      "width": 2,
+      "bank": "00",
+      "target": "00B803",
+      "use": "00B3C0",
+      "meaning": "Stage background coordinates and bases."
+    },
+    {
+      "at": "00B3C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3D7",
+      "use": "00B3C3",
+      "meaning": "Compare aligned horizontal positions."
+    },
+    {
+      "at": "00B3C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3F9",
+      "use": "00B3C8",
+      "meaning": "Read N directly from the comparison."
+    },
+    {
+      "at": "00B3CC",
+      "width": 2,
+      "bank": "00",
+      "target": "00B3E8",
+      "use": "00B3CB",
+      "meaning": "Compare aligned vertical positions after any column work."
+    },
+    {
+      "at": "00B3D1",
+      "width": 2,
+      "bank": "00",
+      "target": "00B419",
+      "use": "00B3D0",
+      "meaning": "Select the appropriate row using N."
+    },
+    {
+      "at": "00B406",
+      "width": 2,
+      "bank": "00",
+      "target": "00B439",
+      "use": "00B405",
+      "meaning": "Tail-call the column writer."
+    },
+    {
+      "at": "00B417",
+      "width": 2,
+      "bank": "00",
+      "target": "00B439",
+      "use": "00B416",
+      "meaning": "Tail-call the column writer."
+    },
+    {
+      "at": "00B426",
+      "width": 2,
+      "bank": "00",
+      "target": "00B441",
+      "use": "00B425",
+      "meaning": "Tail-call the row writer."
+    },
+    {
+      "at": "00B437",
+      "width": 2,
+      "bank": "00",
+      "target": "00B441",
+      "use": "00B436",
+      "meaning": "Tail-call the row writer."
+    }
+  ]
+}

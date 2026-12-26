@@ -1,6 +1,9 @@
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,6 +38,9 @@ class NativeLookup(unittest.TestCase):
     def test_short_and_long_pointers_share_the_target_but_keep_their_storage(self):
         result = self.find(bus=0x008020)
         self.assertEqual([p["encoded"] for p in result["pointers"]], ["20 80 80", "20 80"])
+        self.assertEqual([p["fileOffset"] for p in result["pointers"]], ["000007", "000010"])
+        self.assertEqual([(r["fileOffset"], r["length"]) for r in result["instructions"]],
+                         [("000006", 4), ("00000A", 3), ("000020", 1)])
         self.assertEqual([r["source"] for r in result["instructions"]], ["80:8006", "80:800A", "80:8020"])
         self.assertEqual(result["instructions"][0]["match"], ["control transfer", "pointer target"])
         self.assertEqual(result["instructions"][1]["match"], ["pointer target"])
@@ -43,6 +49,32 @@ class NativeLookup(unittest.TestCase):
         self.assertEqual(len(self.find(bus=0x808011)["pointers"]), 1)
         self.assertEqual(len(self.find(bus=0x80800A)["pointers"]), 2)
         self.assertEqual(self.find(bus=0x808009)["instructions"][0]["match"], ["operand", "pointer storage"])
+
+    def test_file_offsets_use_the_headerless_high_mirror(self):
+        for pos in ("20", "0x0020", "000020"):
+            bus = lookup.file_bus(self.image, pos)
+            self.assertEqual(bus, 0x808020)
+            self.assertEqual(self.find(bus=bus), self.find(bus=0x008020))
+        self.assertEqual(lookup.file_bus(self.image * 2, "8000"), 0x818000)
+        for token in ("8000", "0x8000", "-1", "", "1_2", " 0", "808000", "0000000", "80:00"):
+            with self.assertRaises(ValueError):
+                lookup.file_bus(self.image, token)
+
+    def test_evidence_is_half_open_revision_specific_and_byte_checked(self):
+        digest = sha256(self.image[16:20]).hexdigest()
+        row = {"address": "$00:8010", "length": 4, "sha256": digest}
+        other = {**row, "romSha1": asm.REVISIONS["X2"], "sha256": "0" * 64}
+        with TemporaryDirectory() as root:
+            path = Path(root) / "case.json"
+            path.write_text(json.dumps({"romSha1": asm.REVISIONS["X1"], "spans": [row, row, other]}))
+            query = lambda i: lookup.matching_spans("X1", self.image, i, [path])
+            self.assertEqual(query(15), [])
+            self.assertEqual(query(20), [])
+            self.assertEqual(query(19), [{"path": "case.json", "ranges": [
+                dict(address="00:8010", fileOffset="000010", length=4, index=3, sha256=digest)]}])
+            self.image[19] ^= 1
+            with self.assertRaisesRegex(ValueError, "different bytes"):
+                query(16)
 
     def test_direct_page_filters_indexed_and_indirect_instructions(self):
         record = self.find(dp=5)

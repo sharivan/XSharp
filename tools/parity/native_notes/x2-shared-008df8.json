@@ -1,0 +1,210 @@
+{
+  "id": "x2-shared-008df8",
+  "title": "Opening scroll shadows and their six ordered register pairs",
+  "game": "X2",
+  "summary": "Entry `$00:8DF8` at file offset `$000DF8` in the unheadered image. The near entry and the far wrapper at $00:8DF4 (file $000DF4) copy the middle two bytes of each of six four-byte accumulators into twelve contiguous low WRAM bytes. Each horizontal word precedes its vertical companion. The normal callers have D=0, DBR=$06 and M8/X8. All body operands are absolute and use a bank with the low RAM mirror. There is no rounding, range check or PPU access. The return forces M8 and leaves the index size, both indexes, D, DBR, C and V alone. B:A, N and Z retain the sixth word and its 16-bit load flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-008c80.md",
+    "docs/parity/native-code/x2/x2-shared-00885b.md",
+    "docs/parity/native-code/x2/x2-actor-6c.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-service-07d081.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp/Engine/Entities/Logical/BackgroundFollow.cs",
+    "tools/parity/test_x2_scene_services.py",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "BackgroundFollow.Advance tracks one vector under checkpoint and hold policies. This opening service publishes three independent pairs as one sequence of stores. The gameplay player layout at $09D8 does not apply in this scene.",
+    "The ROM regression uses both call sites, distinct guard bytes in each source record, a nonzero direct page and 16-bit index preservation. After the reset copy, entering $7E:2043 and $7E:251E separately writes the same twelve values to $210D through $2112 in low then high order.",
+    "Interrupt publication is conditional. Measure which consumer runs and whether any work intervenes before each display change. CPU store order alone does not establish scanline timing or the final scroll latches. Other cartridge revisions need independent caller evidence."
+  ],
+  "blocks": [
+    {
+      "at": "008BE5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Near call after updating both opening records.",
+      "notes": {
+        "008BE5": "Publish the integer words before the Start guard and yield."
+      }
+    },
+    {
+      "at": "0780EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Far call after the transform update at $07:80EB.",
+      "notes": {
+        "0780EE": "Enter the same copy with a long return address."
+      }
+    },
+    {
+      "at": "008DF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far adapter with no status save.",
+      "notes": {
+        "008DF4": "Push a near return to $8DF7.",
+        "008DF7": "Consume the original long return address."
+      }
+    },
+    {
+      "at": "008DF8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer the three pairs, independent of the current direct page.",
+      "notes": {
+        "008DF8": "Force 16-bit A. X and Y are unused.",
+        "008DFA": "Skip the fractional byte at $09D8 and the fourth byte at $09DB.",
+        "008DFD": "First horizontal register pair, consumed through $210D.",
+        "008E03": "First vertical pair for $210E.",
+        "008E09": "Second horizontal pair for $210F.",
+        "008E0F": "Second vertical pair for $2110.",
+        "008E15": "Third horizontal pair for $2111.",
+        "008E18": "Set N and Z from the entire final vertical word.",
+        "008E1B": "Third vertical pair for $2112.",
+        "008E1E": "Switch to byte A without testing its low byte.",
+        "008E20": "Return to the local caller or to the wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Opening accumulators",
+      "offset": "$09D9",
+      "size": 2,
+      "meaning": "Layer 1 horizontal integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008DFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B5",
+      "size": 2,
+      "meaning": "Layer 1 horizontal shadow for both writes to $210D.",
+      "refs": [
+        "008DFD"
+      ]
+    },
+    {
+      "base": "Opening accumulators",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Layer 1 vertical integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008E00"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B7",
+      "size": 2,
+      "meaning": "Layer 1 vertical shadow for both writes to $210E.",
+      "refs": [
+        "008E03"
+      ]
+    },
+    {
+      "base": "Opening accumulators",
+      "offset": "$09E1",
+      "size": 2,
+      "meaning": "Layer 2 horizontal integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008E06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B9",
+      "size": 2,
+      "meaning": "Layer 2 horizontal shadow for both writes to $210F.",
+      "refs": [
+        "008E09"
+      ]
+    },
+    {
+      "base": "Opening accumulators",
+      "offset": "$09E5",
+      "size": 2,
+      "meaning": "Layer 2 vertical integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008E0C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BB",
+      "size": 2,
+      "meaning": "Layer 2 vertical shadow for both writes to $2110.",
+      "refs": [
+        "008E0F"
+      ]
+    },
+    {
+      "base": "Opening accumulators",
+      "offset": "$09E9",
+      "size": 2,
+      "meaning": "Layer 3 horizontal integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008E12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "Layer 3 horizontal shadow for both writes to $2111.",
+      "refs": [
+        "008E15"
+      ]
+    },
+    {
+      "base": "Opening accumulators",
+      "offset": "$09ED",
+      "size": 2,
+      "meaning": "Layer 3 vertical integer part. The adjacent outer bytes are ignored.",
+      "refs": [
+        "008E18"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "Layer 3 vertical shadow for both writes to $2112.",
+      "refs": [
+        "008E1B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008BE6",
+      "width": 2,
+      "bank": "00",
+      "target": "008DF8",
+      "use": "008BE5",
+      "meaning": "Publish the integer words before the Start guard and yield."
+    },
+    {
+      "at": "0780EF",
+      "width": 3,
+      "target": "008DF4",
+      "use": "0780EE",
+      "meaning": "Enter the same copy with a long return address."
+    },
+    {
+      "at": "008DF5",
+      "width": 2,
+      "bank": "00",
+      "target": "008DF8",
+      "use": "008DF4",
+      "meaning": "Push a near return to $8DF7."
+    }
+  ]
+}

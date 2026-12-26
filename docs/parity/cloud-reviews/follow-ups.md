@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 222 additional test methods exercise the 107 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 266 additional test methods exercise the 152 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -170,5 +170,60 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`03:B97C`](../native-code/x3/x3-shared-0095dc.md) | `03:B97C` | `01B97C` | 16/8 | 3 | — | Window edge normalization, HDMA run lengths and four-boundary completion |
 | X3 | [`03:B984`](../native-code/x3/x3-shared-0095dc.md) | `03:B984` | `01B984` | 16/8 | 6 | — | Window edge normalization, HDMA run lengths and four-boundary completion |
 | X3 | [`00:A370`](../native-code/x3/x3-shared-00a370.md) | `00:A370` | `002370` | 8/8 | 4 | — | Pause snapshot, two restore gates and stale list entries |
+
+## Materials, spotlight and floor handler selection
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:90B3`](../native-code/x1/x1-terrain-slopes.md) | `84:90B3` | `0210B3` | 8/16 | 1 | — | Floor sampling, slope resolution and center resampling |
+| X1 | [`84:95D3`](../native-code/x1/x1-terrain-slopes.md) | `84:95D3` | `0215D3` | 8/16 | 1 | — | Floor sampling, slope resolution and center resampling |
+| X2 | [`08:CB60`](../native-code/x2/x2-service-08cb60.md) | `08:CB60` | `044B60` | 8/16 | 2 | — | Terrain material probes and the two-pass scene loader |
+| X2 | [`08:D15D`](../native-code/x2/x2-terrain-slopes.md) | `08:D15D` | `04515D` | 8/16 | 2 | — | X2 floor sampling, twelve ramp profiles and material-driven horizontal motion |
+| X3 | [`04:BE53`](../native-code/x3/x3-shared-3cb069.md) | `04:BE53` | `023E53` | 8/8 | 1 | — | Ganseki Carrier forward material probe and branch priority |
+| X3 | [`04:C506`](../native-code/x3/x3-terrain-motion.md) | `04:C506` | `024506` | 8/16 | 2 | — | Player ice carry and half-pixel floor conveyors |
+| X2 | [`29:99CB`](../native-code/x2/x2-actor-blecker-spotlight.md) | `29:99CB` | `1499CB` | 8/8 | 1 | — | Blecker spotlight sweep, alarm retention and slot order |
+| X2 | [`08:D22A`](../native-code/x2/x2-actor-disk-boy08.md) | `08:D22A` | `04522A` | 8/16 | 1 | — | Disk Boy 08, shield handoff and the remaining flight budget |
+| X3 | [`04:C716`](../native-code/x3/x3-service-04c0f7.md) | `04:C716` | `024716` | 8/16 | 1 | — | Terrain probes, position restoration and contact bits |
+
+## X2 scene and bank-zero services
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:8DF4`](../native-code/x2/x2-shared-008df8.md) | `00:8DF4` | `000DF4` | 8/8 | 2 | — | Opening scroll shadows and their six ordered register pairs |
+| X2 | [`00:8DF8`](../native-code/x2/x2-shared-008df8.md) | `00:8DF8` | `000DF8` | 8/8 | 2 | — | Opening scroll shadows and their six ordered register pairs |
+| X2 | [`00:8F75`](../native-code/x2/x2-shared-008fdb.md) | `00:8F75` | `000F75` | 8/8 | 5 | 00:8FEE | Playback admission, packed controller words and the shared return |
+| X2 | [`00:8FDB`](../native-code/x2/x2-shared-008fdb.md) | `00:8FDB` | `000FDB` | 8/8 | 4 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:9015`](../native-code/x2/x2-shared-008fdb.md) | `00:9015` | `001015` | 8/8 | 2 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:E28B`](../native-code/x2/x2-shared-008fdb.md) | `00:E28B` | `00628B` | 8/8 | 3 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:E370`](../native-code/x2/x2-shared-008fdb.md) | `00:E370` | `006370` | 8/8 | 3 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:E3F9`](../native-code/x2/x2-shared-008fdb.md) | `00:E3F9` | `0063F9` | 8/8 | 3 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:E470`](../native-code/x2/x2-shared-008fdb.md) | `00:E470` | `006470` | 8/8 | 1 | — | Playback admission, packed controller words and the shared return |
+| X2 | [`00:A151`](../native-code/x2/x2-shared-00a151.md) | `00:A151` | `002151` | 8/8 | 3 | — | Reverse word fill and a twelve-by-twelve numbered region in WRAM |
+| X2 | [`00:A155`](../native-code/x2/x2-shared-00a151.md) | `00:A155` | `002155` | 8/8 | 3 | — | Reverse word fill and a twelve-by-twelve numbered region in WRAM |
+| X2 | [`00:A6ED`](../native-code/x2/x2-shared-00a6ed.md) | `00:A6ED` | `0026ED` | 8/8 | 4 | — | Preparing two indirect HDMA pages and waiting for role zero |
+| X2 | [`15:F92C`](../native-code/x2/x2-shared-00a6ed.md) | `15:F92C` | `0AF92C` | 8/8 | 3 | — | Preparing two indirect HDMA pages and waiting for role zero |
+| X2 | [`2F:F887`](../native-code/x2/x2-shared-00a6ed.md) | `2F:F887` | `17F887` | 8/8 | 1 | — | Preparing two indirect HDMA pages and waiting for role zero |
+| X2 | [`2F:F89A`](../native-code/x2/x2-shared-00a6ed.md) | `2F:F89A` | `17F89A` | 8/8 | 1 | — | Preparing two indirect HDMA pages and waiting for role zero |
+| X2 | [`2F:F907`](../native-code/x2/x2-shared-00a6ed.md) | `2F:F907` | `17F907` | 8/8 | 1 | 2F:F91B, 2F:F925 | Preparing two indirect HDMA pages and waiting for role zero |
+| X2 | [`00:A250`](../native-code/x2/x2-shared-00a702.md) | `00:A250` | `002250` | 8/8 | 5 | — | An expanding and contracting pair of indirect window pages |
+| X2 | [`00:A2A7`](../native-code/x2/x2-shared-00a702.md) | `00:A2A7` | `0022A7` | 8/8 | 4 | — | An expanding and contracting pair of indirect window pages |
+| X2 | [`00:A702`](../native-code/x2/x2-shared-00a702.md) | `00:A702` | `002702` | 8/8 | 2 | — | An expanding and contracting pair of indirect window pages |
+| X2 | [`00:A74A`](../native-code/x2/x2-shared-00a702.md) | `00:A74A` | `00274A` | 8/8 | 2 | — | An expanding and contracting pair of indirect window pages |
+| X2 | [`00:ABCC`](../native-code/x2/x2-shared-00abcc.md) | `00:ABCC` | `002BCC` | 8/8 | 2 | — | One scheduler suspension inside the optional intermediate sequence |
+| X2 | [`00:AA8C`](../native-code/x2/x2-shared-00acff.md) | `00:AA8C` | `002A8C` | 8/8 | 5 | — | Optional weapon sequence, stage substitution and two attempts |
+| X2 | [`00:AC63`](../native-code/x2/x2-shared-00acff.md) | `00:AC63` | `002C63` | 8/8 | 5 | — | Optional weapon sequence, stage substitution and two attempts |
+| X2 | [`00:ACFF`](../native-code/x2/x2-shared-00acff.md) | `00:ACFF` | `002CFF` | 8/8 | 5 | — | Optional weapon sequence, stage substitution and two attempts |
+| X2 | [`00:B347`](../native-code/x2/x2-shared-00b347.md) | `00:B347` | `003347` | 8/8 | 2 | — | Foreground fill, shared row pairs and the first combined background batch |
+| X2 | [`00:B350`](../native-code/x2/x2-shared-00b347.md) | `00:B350` | `003350` | 8/8 | 2 | — | Foreground fill, shared row pairs and the first combined background batch |
+| X2 | [`00:B36E`](../native-code/x2/x2-shared-00b347.md) | `00:B36E` | `00336E` | 16/16 | 2 | — | Foreground fill, shared row pairs and the first combined background batch |
+| X2 | [`00:B3A9`](../native-code/x2/x2-shared-00b3a9.md) | `00:B3A9` | `0033A9` | 16/8 | 3 | — | Eight-pixel refresh gates and wrapped strip selection for both layers |
+| X2 | [`00:B3B7`](../native-code/x2/x2-shared-00b3a9.md) | `00:B3B7` | `0033B7` | 16/8 | 2 | — | Eight-pixel refresh gates and wrapped strip selection for both layers |
+| X2 | [`00:B803`](../native-code/x2/x2-shared-00b3a9.md) | `00:B803` | `003803` | 16/16 | 6 | — | Eight-pixel refresh gates and wrapped strip selection for both layers |
+| X2 | [`00:B383`](../native-code/x2/x2-shared-00b441.md) | `00:B383` | `003383` | 16/8 | 2 | — | Building row and column transfers for the large inline queue |
+| X2 | [`00:B396`](../native-code/x2/x2-shared-00b441.md) | `00:B396` | `003396` | 16/8 | 1 | — | Building row and column transfers for the large inline queue |
+| X2 | [`00:B439`](../native-code/x2/x2-shared-00b441.md) | `00:B439` | `003439` | 16/16 | 5 | — | Building row and column transfers for the large inline queue |
+| X2 | [`00:B441`](../native-code/x2/x2-shared-00b441.md) | `00:B441` | `003441` | 16/16 | 8 | — | Building row and column transfers for the large inline queue |
+| X2 | [`00:B449`](../native-code/x2/x2-shared-00b441.md) | `00:B449` | `003449` | 16/16 | 5 | — | Building row and column transfers for the large inline queue |
+| X2 | [`00:B560`](../native-code/x2/x2-shared-00b441.md) | `00:B560` | `003560` | 16/16 | 8 | — | Building row and column transfers for the large inline queue |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

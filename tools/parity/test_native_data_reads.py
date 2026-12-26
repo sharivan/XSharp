@@ -24,6 +24,37 @@ def fixture():
 
 
 class ResearchTables(unittest.TestCase):
+    def test_two_word_readers_cover_every_record_and_lookup_selects_the_field(self):
+        image, note = fixture()
+        image = bytes.fromhex("B9 10 80 B9 12 80 60") + image[7:]
+        note["blocks"][0]["count"] = 3
+        note["dataReads"] = [dict(at="008010", count=8, stride=4,
+                                  uses=["008000", "008003"], meaning="Both words.")]
+        doc, spans, _ = asm.render_note(note, image, "synthetic")
+        self.assertIn("`00:8000`, `00:8003` | 8 | 4 | 2 + 2 | 32", doc)
+        self.assertEqual(spans[-1]["length"], 32)
+        for i in range(32):
+            found = lookup.listing("X1", image, note, bus=0x808010 + i)
+            self.assertEqual(found["dataReads"][0]["widths"], [2, 2])
+            self.assertEqual([op["source"] for op in found["instructions"]],
+                             ["00:8000" if i % 4 < 2 else "00:8003"])
+        self.assertIsNone(lookup.listing("X1", image, note, bus=0x808030))
+
+    def test_group_rejects_gaps_duplicate_readers_mixed_indices_and_wrong_order(self):
+        image = bytes.fromhex("B9 20 80 B9 21 80 B9 22 80 BD 21 80") + bytes(400)
+        row = dict(at="008020", count=2, stride=2, uses=["008000", "008003"])
+        ops = {i.bus: i for i in asm.walk(image, 0x8000, 4, 8, 8, {})}
+        self.assertEqual(asm.table_footprint(image, row, ops)[2]["length"], 4)
+        for updates in [dict(uses=[]), dict(uses=["008000"]), dict(uses=["008000", "008000"]),
+                        dict(uses=["008003", "008000"]), dict(uses=["008000", "008006"]),
+                        dict(uses=["008000", "008009"]), dict(uses=["008000", "00800A"]),
+                        dict(use="008000"), dict(count=True), dict(count=129), dict(stride=3)]:
+            with self.subTest(change=updates), self.assertRaises(ValueError):
+                asm.table_footprint(image, dict(row, **updates), ops)
+        ops[0x8003] = ops[0x8003]._replace(x=16)
+        with self.assertRaisesRegex(ValueError, "index register"):
+            asm.table_footprint(image, row, ops)
+
     def test_last_index_includes_the_high_byte_and_overlaps_are_counted_once(self):
         image, note = fixture()
         note["dataReads"].append(dict(note["dataReads"][0], count=16, stride=2))

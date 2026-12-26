@@ -200,6 +200,18 @@ def pointer(image, row):
     return source, raw, target
 
 
+def indexed_width(op, start, count, step):
+    mode = OPCODES[op.raw[0]][1]
+    if mode not in ("wx", "wy", "lx") or op.mnemonic not in (
+            "LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT", "CMP"):
+        raise ValueError(f"Unsupported table reader at {label(op.bus)}")
+    mask = 0xFFFFFF if mode == "lx" else 0xFFFF
+    if (int.from_bytes(op.raw[1:], "little") != start & mask
+            or (count - 1) * step >= (1 << op.x)):
+        raise ValueError(f"Wrong table operand or index range at {label(op.bus)}")
+    return (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
+
+
 def data_read(image, row, instructions):
     """Verify a contiguous table footprint, including any overlapping word loads.
 
@@ -212,7 +224,6 @@ def data_read(image, row, instructions):
     if any(type(v) is not int or v < 1 for v in (count, step)) or use not in instructions:
         raise ValueError("Expected a data read with a reviewed use, positive count and byte stride")
     op = instructions[use]
-    mode = OPCODES[op.raw[0]][1]
     if op.mnemonic == "MVN":
         init = [instructions.get(use - k) for k in (9, 6, 3)]
         if (any(i is None or len(i.raw) != 3 or i.m != 16 or i.x != 16 for i in init)
@@ -225,20 +236,44 @@ def data_read(image, row, instructions):
                 or dest + count > 0x10000):
             raise ValueError(f"Wrong move source, count or destination at {label(use)}")
         width = 1
-    elif mode in ("wx", "wy", "lx") and op.mnemonic in (
-            "LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT", "CMP"):
-        width = (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
-        mask = 0xFFFFFF if mode == "lx" else 0xFFFF
-        if (int.from_bytes(op.raw[1:], "little") != start & mask
-                or (count - 1) * step >= (1 << op.x)):
-            raise ValueError(f"Wrong table operand or index range at {label(use)}")
     else:
-        raise ValueError(f"Unsupported table reader at {label(use)}")
+        width = indexed_width(op, start, count, step)
     if step > width:
         raise ValueError("A data read cannot claim gaps between elements")
     size = (count - 1) * step + width
     span = receipt(image, start, size)
     return start, use, width, span
+
+
+def table_footprint(image, row, instructions):
+    """Resolve a single reader or ordered fields covering exactly one full stride.
+
+    For a group, use the same index register and width for every operand.
+    The review and its tests establish which indices reach the listed sites.
+    """
+    if "uses" not in row:
+        start, use, width, span = data_read(image, row, instructions)
+        return start, [(use, width)], span
+    start, count, step = address(row["at"]), row["count"], row["stride"]
+    uses = [address(pc) for pc in nonempty(row["uses"])]
+    if ("use" in row or len(set(uses)) != len(uses) or len(uses) < 2
+            or any(type(v) is not int or v < 1 for v in (count, step))):
+        raise ValueError("Expected distinct table readers with a positive count and stride")
+    readers, index, size = [], None, 0
+    for use in uses:
+        op = instructions.get(use)
+        if op is None:
+            raise ValueError(f"Missing table reader at {label(use)}")
+        width = indexed_width(op, start + size, count, step)
+        actual = OPCODES[op.raw[0]][1][-1], op.x
+        if index is not None and index != actual:
+            raise ValueError("Inconsistent index register or width in a table record")
+        readers.append((use, width))
+        size += width
+        index = actual
+    if size != step:
+        raise ValueError("Grouped reads must cover exactly one stride")
+    return start, readers, receipt(image, start, count * step)
 
 
 def destination(game, item):
@@ -457,9 +492,11 @@ def render_note(note, image, revision, review=None):
                 "| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |",
                 "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
         for row in nonempty(note["dataReads"]):
-            start, use, width, span = data_read(image, row, instructions)
-            data.append(f"| `{label(start)}` | `{offset(start):06X}` | `{label(use)}` | "
-                        f"{row['count']} | {row['stride']} | {width} | {span['length']} | {cell(row['meaning'])} |")
+            start, readers, span = table_footprint(image, row, instructions)
+            sites = ", ".join(f"`{label(use)}`" for use, _ in readers)
+            widths = " + ".join(str(width) for _, width in readers)
+            data.append(f"| `{label(start)}` | `{offset(start):06X}` | {sites} | "
+                        f"{row['count']} | {row['stride']} | {widths} | {span['length']} | {cell(row['meaning'])} |")
             ranges.append(span)
         data.append("")
     if review is not None:
@@ -541,12 +578,26 @@ def compile_notes(paths, images, *, reviews=None):
         "Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each "
         "revision's bank-zero stubs, copied handlers and first scheduler boundary. "
         "The [layout and scene comparison](../native-layouts/README.md) follows both layers from "
-        "their ROM directories to WRAM and the level packages.", "",
+        "their ROM directories to WRAM and the level packages. The "
+        "[material audit](../native-materials/README.md) follows the foreground IDs to terrain "
+        "samples and indexed floor calls.", "",
+        "Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the "
+        "verified source spans covering a headerless hexadecimal file offset. The query uses the "
+        "high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching "
+        "hashes from tracked documentation and includes the byte index within each span. "
+        "Use `python -B tools/parity/native_lookup.py X2 --bus 7E:2680` to follow a copied "
+        "service to its cartridge source. Ordinary WRAM has no file offset.", "",
         "Each review links the control flow to fields and pointers used by that code. "
         "The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. "
         "The instruction listings retain the CPU address and the width of both register groups.", "",
         "The local ROM verifies the instructions and pointer values. Field names and branch meanings are "
         "reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.", "",
+        "For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and "
+        "`meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record "
+        "read in several pieces, list `uses` in field order. Their indexed operands must cover one "
+        "complete stride without gaps or overlaps, using the same index register and index width. "
+        "Document the data bank and index bounds separately. The operand checks alone cannot prove "
+        "all iterations run.", "",
         "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "
         "`XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` paths set. "
         "To refresh the documentation after editing `tools/parity/native_notes`, add `--write`. "

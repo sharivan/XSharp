@@ -3629,19 +3629,19 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 187292,
-        "otherDocumented": 287236,
+        "instructions": 189245,
+        "otherDocumented": 287252,
         "localOnly": 15338,
-        "unaccounted": 1082998
+        "unaccounted": 1081029
       },
       "banks": [
         {
           "bank": "80",
           "fileOffset": "000000",
-          "instructions": 20380,
-          "otherDocumented": 1888,
+          "instructions": 22180,
+          "otherDocumented": 1843,
           "localOnly": 0,
-          "unaccounted": 10500,
+          "unaccounted": 8745,
           "unaccountedFileRanges": [
             "0001DF..0001EC",
             "0001FE..00020D",
@@ -3659,13 +3659,12 @@
             "000B58..000B91",
             "000BB0..000BCB",
             "000C5C..000C6D",
-            "000DF4..000E20",
             "000E68..000E74",
             "000E86..000EA4",
-            "000EE8..000F79",
-            "000FDB..000FEF",
+            "000EE8..000F74",
+            "000FDE..000FEF",
             "001003..00100A",
-            "001012..001020",
+            "001012..001014",
             "001080..001121",
             "001248..00126B",
             "001274..0012E2",
@@ -3675,28 +3674,24 @@
             "0018B7..0018D5",
             "001A1C..001A1D",
             "001D98..001DCB",
-            "001DF6..001E1F",
+            "001DF6..001E11",
             "001EEE..001F02",
             "001F10..001F29",
             "0020A8..002105",
-            "00212C..002194",
-            "0022B2..0022BB",
-            "0022BE..00232D",
+            "00212C..002150",
             "0023DC..0024B5",
             "00255D..002560",
             "00258E..00263B",
             "002651..0026B4",
-            "0026ED..0027AB",
-            "002825..002881",
+            "002765..0027AB",
+            "002825..002853",
+            "00285F..002881",
             "002896..0028CC",
             "0028E8..002959",
             "002985..0029E8",
-            "002A16..002AD7",
-            "002AE3..002B71",
-            "002B99..002BA5",
-            "002BCC..002C15",
-            "002C63..002C94",
-            "002CBC..002D17",
+            "002A16..002A50",
+            "002A5C..002A8B",
+            "002BD6..002C15",
             "002DD3..002E16",
             "002EFF..002FB5",
             "002FDE..003035",
@@ -3704,8 +3699,7 @@
             "003110..0031A7",
             "0031B9..0031DE",
             "00323B..00323E",
-            "00326B..00334F",
-            "003383..003699",
+            "00326B..003346",
             "003C9C..003D1F",
             "003D62..003DDD",
             "003DE3..003DE4",
@@ -3731,11 +3725,11 @@
             "005F11..005F14",
             "005F17..005F22",
             "005FB5..005FDA",
-            "006037..00607A",
+            "006037..00604E",
+            "00605F..00607A",
             "00629A..00636F",
-            "006380..006382",
-            "006385..006388",
-            "0063AC..00652D",
+            "0063AC..0063F8",
+            "006482..00652D",
             "00656B..0065E1",
             "006A50..006AAF",
             "006AC0..006B53",
@@ -4010,9 +4004,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 8820,
+          "otherDocumented": 8863,
           "localOnly": 1185,
-          "unaccounted": 22751,
+          "unaccounted": 22708,
           "unaccountedFileRanges": [
             "030087..0301B9",
             "0301BC..030279",
@@ -4054,7 +4048,8 @@
             "03177F..031787",
             "0317A5..03180C",
             "031823..0318D6",
-            "0318E7..031B9B",
+            "0318E7..031975",
+            "03197F..031B9B",
             "031D6A..031E99",
             "031E9C..03211E",
             "032121..032127",
@@ -4127,7 +4122,9 @@
             "035AA0..035BA1",
             "035BAC..035BCC",
             "035BED..035C0A",
-            "035C13..035DEB",
+            "035C13..035D0E",
+            "035D1D..035D31",
+            "035D46..035DEB",
             "035E05..035E1D",
             "035E4E..035E5B",
             "035E64..035E81",
@@ -4403,14 +4400,14 @@
         {
           "bank": "95",
           "fileOffset": "0A8000",
-          "instructions": 2345,
+          "instructions": 2391,
           "otherDocumented": 26488,
           "localOnly": 0,
-          "unaccounted": 3935,
+          "unaccounted": 3889,
           "unaccountedFileRanges": [
             "0ABE80..0ABFFF",
             "0AE890..0AEFFF",
-            "0AF92C..0AFA1E",
+            "0AF95A..0AFA1E",
             "0AFA84..0AFFFF"
           ]
         },
@@ -5106,10 +5103,10 @@
         {
           "bank": "AF",
           "fileOffset": "178000",
-          "instructions": 625,
-          "otherDocumented": 842,
+          "instructions": 732,
+          "otherDocumented": 860,
           "localOnly": 0,
-          "unaccounted": 31301,
+          "unaccounted": 31176,
           "unaccountedFileRanges": [
             "178000..179FFF",
             "17A003..17A017",
@@ -5160,205 +5157,16 @@
             "17EF0A..17F34F",
             "17F358..17F647",
             "17F88E..17F88F",
-            "17F892..17F98C",
+            "17F892..17F899",
+            "17F8A3..17F8A4",
+            "17F8CF..17F8D0",
+            "17F91B..17F98C",
             "17F991..17F9FC",
             "17FA40..17FFFF"
           ]
         }
       ],
       "directGaps": [
-        {
-          "target": "00:8DF4",
-          "fileOffset": "000DF4",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "07:80EE",
-              "site": "07:80EE",
-              "fileOffset": "0380EE",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-shared-00885b"
-            }
-          ]
-        },
-        {
-          "target": "00:8DF8",
-          "fileOffset": "000DF8",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:8BE5",
-              "site": "00:8BE5",
-              "fileOffset": "000BE5",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-actor-6c"
-            }
-          ]
-        },
-        {
-          "target": "00:8FDB",
-          "fileOffset": "000FDB",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:8F8F",
-              "site": "00:8F8F",
-              "fileOffset": "000F8F",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x2-pool-f90d-10"
-            }
-          ]
-        },
-        {
-          "target": "00:A151",
-          "fileOffset": "002151",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:8A33",
-              "site": "00:8A33",
-              "fileOffset": "000A33",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-00"
-            }
-          ]
-        },
-        {
-          "target": "00:A6ED",
-          "fileOffset": "0026ED",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A294",
-              "site": "00:A294",
-              "fileOffset": "002294",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-05"
-            }
-          ]
-        },
-        {
-          "target": "00:A702",
-          "fileOffset": "002702",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A330",
-              "site": "00:A330",
-              "fileOffset": "002330",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-03"
-            }
-          ]
-        },
-        {
-          "target": "00:ABCC",
-          "fileOffset": "002BCC",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A7E9",
-              "site": "00:A7E9",
-              "fileOffset": "0027E9",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-boss-victory"
-            }
-          ]
-        },
-        {
-          "target": "00:ACFF",
-          "fileOffset": "002CFF",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:AB96",
-              "site": "00:AB96",
-              "fileOffset": "002B96",
-              "operation": "JMP",
-              "m": 8,
-              "x": 8,
-              "review": "x2-shared-00ea07"
-            }
-          ]
-        },
-        {
-          "target": "00:B347",
-          "fileOffset": "003347",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:9E85",
-              "site": "00:9E85",
-              "fileOffset": "001E85",
-              "operation": "JSR",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-00"
-            }
-          ]
-        },
-        {
-          "target": "00:B3A9",
-          "fileOffset": "0033A9",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:DE04",
-              "site": "00:DE04",
-              "fileOffset": "005E04",
-              "operation": "JSR",
-              "m": 16,
-              "x": 8,
-              "review": "x2-camera-scroll"
-            }
-          ]
-        },
-        {
-          "target": "00:B3B7",
-          "fileOffset": "0033B7",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:DEF9",
-              "site": "00:DEF9",
-              "fileOffset": "005EF9",
-              "operation": "JSR",
-              "m": 16,
-              "x": 8,
-              "review": "x2-event-0c"
-            }
-          ]
-        },
-        {
-          "target": "00:B441",
-          "fileOffset": "003441",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:B37A",
-              "site": "00:B37A",
-              "fileOffset": "00337A",
-              "operation": "JSR",
-              "m": 16,
-              "x": 16,
-              "review": "x2-additional-checkpoints-07"
-            }
-          ]
-        },
         {
           "target": "00:C46E",
           "fileOffset": "00446E",
@@ -6608,22 +6416,6 @@
           ]
         },
         {
-          "target": "15:F92C",
-          "fileOffset": "0AF92C",
-          "evidence": "unaccounted",
-          "callers": [
-            {
-              "source": "00:A297",
-              "site": "00:A297",
-              "fileOffset": "002297",
-              "operation": "JSL",
-              "m": 8,
-              "x": 8,
-              "review": "x2-additional-checkpoints-05"
-            }
-          ]
-        },
-        {
           "target": "15:F95A",
           "fileOffset": "0AF95A",
           "evidence": "unaccounted",
@@ -7022,21 +6814,11 @@
           }
         },
         {
-          "target": "00:8F92",
-          "fileOffset": "000F92",
+          "target": "00:8FEE",
+          "fileOffset": "000FEE",
           "edges": {
             "branch": [
-              "00:8F7D",
-              "00:8F8D"
-            ]
-          }
-        },
-        {
-          "target": "00:8FDB",
-          "fileOffset": "000FDB",
-          "edges": {
-            "branch": [
-              "00:902C"
+              "00:8F9D"
             ]
           }
         },
@@ -7169,6 +6951,15 @@
           }
         },
         {
+          "target": "00:A85F",
+          "fileOffset": "00285F",
+          "edges": {
+            "fallthrough": [
+              "00:A85C"
+            ]
+          }
+        },
+        {
           "target": "00:A896",
           "fileOffset": "002896",
           "edges": {
@@ -7183,15 +6974,6 @@
           "edges": {
             "fallthrough": [
               "00:A983"
-            ]
-          }
-        },
-        {
-          "target": "00:ACBC",
-          "fileOffset": "002CBC",
-          "edges": {
-            "fallthrough": [
-              "00:ACBA"
             ]
           }
         },
@@ -7228,6 +7010,15 @@
           "edges": {
             "branch": [
               "00:BDFA"
+            ]
+          }
+        },
+        {
+          "target": "00:C48A",
+          "fileOffset": "00448A",
+          "edges": {
+            "return site": [
+              "00:C487"
             ]
           }
         },
@@ -7277,11 +7068,11 @@
           }
         },
         {
-          "target": "00:E380",
-          "fileOffset": "006380",
+          "target": "00:E05F",
+          "fileOffset": "00605F",
           "edges": {
-            "restored P": [
-              "00:E37F"
+            "return site": [
+              "00:E05C"
             ]
           }
         },
@@ -8951,6 +8742,24 @@
               "2A:F2C8"
             ]
           }
+        },
+        {
+          "target": "2F:F91B",
+          "fileOffset": "17F91B",
+          "edges": {
+            "fallthrough": [
+              "2F:F919"
+            ]
+          }
+        },
+        {
+          "target": "2F:F925",
+          "fileOffset": "17F925",
+          "edges": {
+            "branch": [
+              "2F:F919"
+            ]
+          }
         }
       ]
     },
@@ -8959,9 +8768,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 192647,
-        "otherDocumented": 432182,
+        "otherDocumented": 432294,
         "localOnly": 3047,
-        "unaccounted": 1469276
+        "unaccounted": 1469164
       },
       "banks": [
         {
@@ -9296,9 +9105,9 @@
           "bank": "84",
           "fileOffset": "020000",
           "instructions": 23807,
-          "otherDocumented": 1784,
+          "otherDocumented": 1896,
           "localOnly": 93,
-          "unaccounted": 7084,
+          "unaccounted": 6972,
           "unaccountedFileRanges": [
             "020086..020087",
             "0200AC..0200BE",
@@ -9369,12 +9178,6 @@
             "024469..024480",
             "024496..0244B3",
             "0244BB..0244F6",
-            "024557..02456A",
-            "02456D..024574",
-            "024577..024578",
-            "02457B..0245C0",
-            "0245C5..0245C8",
-            "0245CB..0245D2",
             "024627..024715",
             "024719..024929",
             "024BC4..024C0D",
@@ -14473,7 +14276,7 @@
       ]
     }
   },
-  "probeTests": 222,
+  "probeTests": 266,
   "followUps": [
     {
       "game": "X2",
@@ -16910,6 +16713,1097 @@
         "RTS 00:A38E"
       ],
       "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:90B3",
+      "source": "84:90B3",
+      "fileOffset": "0210B3",
+      "m": 8,
+      "x": 16,
+      "review": "x1-terrain-slopes",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Floor sampling, slope resolution and center resampling",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x1_omitted_words_address_two_different_bus_regions"
+      ],
+      "localInstructions": 50,
+      "missing": [],
+      "exits": [
+        "RTS 84:9110"
+      ],
+      "calls": [
+        "JSR 84:916A"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:95D3",
+      "source": "84:95D3",
+      "fileOffset": "0215D3",
+      "m": 8,
+      "x": 16,
+      "review": "x1-terrain-slopes",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Floor sampling, slope resolution and center resampling",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_all_status_variants_select_the_same_floor_slots_while_retaining_raw_material"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 84:9615",
+        "RTS 84:961B"
+      ],
+      "calls": [
+        "JSR ($961C,X)",
+        "JSR 84:9308",
+        "JSR 84:994C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:CB60",
+      "source": "08:CB60",
+      "fileOffset": "044B60",
+      "m": 8,
+      "x": 16,
+      "review": "x2-service-08cb60",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Terrain material probes and the two-pass scene loader",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x2_large_indices_read_low_wram_and_discard_the_neighbour_byte",
+        "test_native_material_cpu.MaterialProbes.test_x2_manual_spotlight_reads_the_player_point_and_keeps_the_local_alarm_clear"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 08:CBCC"
+      ],
+      "calls": [
+        "JSR 08:CC3C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D15D",
+      "source": "08:D15D",
+      "fileOffset": "04515D",
+      "m": 8,
+      "x": 16,
+      "review": "x2-terrain-slopes",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "X2 floor sampling, twelve ramp profiles and material-driven horizontal motion",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_all_status_variants_select_the_same_floor_slots_while_retaining_raw_material",
+        "test_native_material_cpu.MaterialProbes.test_x2_floor_zero_and_fifteen_share_the_conditional_state_writer"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 08:D1A3",
+        "RTS 08:D1A9"
+      ],
+      "calls": [
+        "JSR ($D1AA,X)",
+        "JSR 08:CEA8",
+        "JSR 08:D5A9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:BE53",
+      "source": "04:BE53",
+      "fileOffset": "023E53",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-3cb069",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Ganseki Carrier forward material probe and branch priority",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x3_dam_codes_survive_the_sampler_and_share_a_zero_floor_result"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 04:BEBF"
+      ],
+      "calls": [
+        "JSR 04:BF2F"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C506",
+      "source": "04:C506",
+      "fileOffset": "024506",
+      "m": 8,
+      "x": 16,
+      "review": "x3-terrain-motion",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Player ice carry and half-pixel floor conveyors",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_all_status_variants_select_the_same_floor_slots_while_retaining_raw_material",
+        "test_native_material_cpu.MaterialProbes.test_x3_dam_codes_survive_the_sampler_and_share_a_zero_floor_result"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 04:C54C",
+        "RTS 04:C552"
+      ],
+      "calls": [
+        "JSR ($C553,X)",
+        "JSR 04:C241",
+        "JSR 04:C97C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "29:99CB",
+      "source": "29:99CB",
+      "fileOffset": "1499CB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-actor-blecker-spotlight",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Blecker spotlight sweep, alarm retention and slot order",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x2_manual_spotlight_reads_the_player_point_and_keeps_the_local_alarm_clear"
+      ],
+      "localInstructions": 71,
+      "missing": [],
+      "exits": [
+        "RTS 29:9A5F",
+        "RTS 29:9A6B"
+      ],
+      "calls": [
+        "JSL 00:D859",
+        "JSL 00:DB4B",
+        "JSL 08:C673",
+        "JSL 08:CB5C",
+        "JSR 29:9ABA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "08:D22A",
+      "source": "08:D22A",
+      "fileOffset": "04522A",
+      "m": 8,
+      "x": 16,
+      "review": "x2-actor-disk-boy08",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Disk Boy 08, shield handoff and the remaining flight budget",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x2_floor_zero_and_fifteen_share_the_conditional_state_writer"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 08:D241"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:C716",
+      "source": "04:C716",
+      "fileOffset": "024716",
+      "m": 8,
+      "x": 16,
+      "review": "x3-service-04c0f7",
+      "group": "Materials, spotlight and floor handler selection",
+      "title": "Terrain probes, position restoration and contact bits",
+      "tests": [
+        "test_native_material_cpu.MaterialProbes.test_x3_dam_codes_survive_the_sampler_and_share_a_zero_floor_result"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:8DF4",
+      "source": "00:8DF4",
+      "fileOffset": "000DF4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008df8",
+      "group": "X2 scene and bank-zero services",
+      "title": "Opening scroll shadows and their six ordered register pairs",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8df8_normal_and_alternate_interrupt_read_identical_scroll_pairs",
+        "test_x2_bank00_services.X2Bank00Services.test_8df8_six_middle_words_ignoring_high_and_fractional_bytes"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 00:8DF7"
+      ],
+      "calls": [
+        "JSR 00:8DF8"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:8DF8",
+      "source": "00:8DF8",
+      "fileOffset": "000DF8",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008df8",
+      "group": "X2 scene and bank-zero services",
+      "title": "Opening scroll shadows and their six ordered register pairs",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8df8_normal_and_alternate_interrupt_read_identical_scroll_pairs",
+        "test_x2_bank00_services.X2Bank00Services.test_8df8_six_middle_words_ignoring_high_and_fractional_bytes"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 00:8E20"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:8F75",
+      "source": "00:8F75",
+      "fileOffset": "000F75",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_demo_counter_decodes_mask_before_emitting_new_edges",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_input_end_restores_saved_seed_and_clears_three_words",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_normal_visit_priority_and_distinct_low_byte_clears",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_sign_gate_precedes_demo_input_and_clock"
+      ],
+      "localInstructions": 38,
+      "missing": [
+        "00:8FEE"
+      ],
+      "exits": [
+        "JMP 00:8FDB",
+        "JMP 00:902E",
+        "RTS 00:8FDB"
+      ],
+      "calls": [
+        "JSL 08:CB42",
+        "JSR 00:9F3E",
+        "JSR 00:CE73",
+        "JSR 00:D25A",
+        "JSR 00:DC50",
+        "JSR 00:E28B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:8FDB",
+      "source": "00:8FDB",
+      "fileOffset": "000FDB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_normal_visit_priority_and_distinct_low_byte_clears",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_phase_six_checks_completion_after_the_work_calls",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_sign_gate_precedes_demo_input_and_clock"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 00:8FDB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:9015",
+      "source": "00:9015",
+      "fileOffset": "001015",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_phase_six_checks_completion_after_the_work_calls"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "JMP 00:8619",
+        "RTS 00:8FDB"
+      ],
+      "calls": [
+        "JSR 00:81B6",
+        "JSR 00:CE73",
+        "JSR 00:D25A",
+        "JSR 00:DC50"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:E28B",
+      "source": "00:E28B",
+      "fileOffset": "00628B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_demo_counter_decodes_mask_before_emitting_new_edges",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_input_end_restores_saved_seed_and_clears_three_words"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP 00:E370"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:E370",
+      "source": "00:E370",
+      "fileOffset": "006370",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_demo_counter_decodes_mask_before_emitting_new_edges",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_input_end_restores_saved_seed_and_clears_three_words"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 00:E382"
+      ],
+      "calls": [
+        "JSR ($E383,X)"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:E3F9",
+      "source": "00:E3F9",
+      "fileOffset": "0063F9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_demo_counter_decodes_mask_before_emitting_new_edges",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_empty_scene_clock_and_rng_reach_c4_only_when_admitted",
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_input_end_restores_saved_seed_and_clears_three_words"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "RTS 00:E46F",
+        "RTS 00:E481"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:E470",
+      "source": "00:E470",
+      "fileOffset": "006470",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-008fdb",
+      "group": "X2 scene and bank-zero services",
+      "title": "Playback admission, packed controller words and the shared return",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_8fdb_input_end_restores_saved_seed_and_clears_three_words"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 00:E481"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:A151",
+      "source": "00:A151",
+      "fileOffset": "002151",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a151",
+      "group": "X2 scene and bank-zero services",
+      "title": "Reverse word fill and a twelve-by-twelve numbered region in WRAM",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a151_pattern_uses_word_stride_and_leaves_both_guards",
+        "test_x2_bank00_services.X2Bank00Services.test_a151_request_selectors_distinguish_queued_sources_from_staging",
+        "test_x2_bank00_services.X2Bank00Services.test_a151_stage_five_near_call_and_stage_zero_opening_far_call"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 00:A154"
+      ],
+      "calls": [
+        "JSR 00:A155"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:A155",
+      "source": "00:A155",
+      "fileOffset": "002155",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a151",
+      "group": "X2 scene and bank-zero services",
+      "title": "Reverse word fill and a twelve-by-twelve numbered region in WRAM",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a151_pattern_uses_word_stride_and_leaves_both_guards",
+        "test_x2_bank00_services.X2Bank00Services.test_a151_request_selectors_distinguish_queued_sources_from_staging",
+        "test_x2_bank00_services.X2Bank00Services.test_a151_stage_five_near_call_and_stage_zero_opening_far_call"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 00:A194"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:A6ED",
+      "source": "00:A6ED",
+      "fileOffset": "0026ED",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a6ed",
+      "group": "X2 scene and bank-zero services",
+      "title": "Preparing two indirect HDMA pages and waiting for role zero",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_descending_pairs_fill_every_row_independent_of_d",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_failed_first_allocation_does_not_cancel_the_setup",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_stage_two_descriptors_then_relocate_their_pointer_lists"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 00:A701"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "15:F92C",
+      "source": "15:F92C",
+      "fileOffset": "0AF92C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a6ed",
+      "group": "X2 scene and bank-zero services",
+      "title": "Preparing two indirect HDMA pages and waiting for role zero",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_failed_first_allocation_does_not_cancel_the_setup",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_stage_two_descriptors_then_relocate_their_pointer_lists"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTL 15:F959"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2F:F887",
+      "source": "2F:F887",
+      "fileOffset": "17F887",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a6ed",
+      "group": "X2 scene and bank-zero services",
+      "title": "Preparing two indirect HDMA pages and waiting for role zero",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($F88C,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2F:F89A",
+      "source": "2F:F89A",
+      "fileOffset": "17F89A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a6ed",
+      "group": "X2 scene and bank-zero services",
+      "title": "Preparing two indirect HDMA pages and waiting for role zero",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($F89F,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2F:F907",
+      "source": "2F:F907",
+      "fileOffset": "17F907",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a6ed",
+      "group": "X2 scene and bank-zero services",
+      "title": "Preparing two indirect HDMA pages and waiting for role zero",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read"
+      ],
+      "localInstructions": 10,
+      "missing": [
+        "2F:F91B",
+        "2F:F925"
+      ],
+      "exits": [
+        "RTS 2F:F916"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:A250",
+      "source": "00:A250",
+      "fileOffset": "002250",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a702",
+      "group": "X2 scene and bank-zero services",
+      "title": "An expanding and contracting pair of indirect window pages",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_failed_first_allocation_does_not_cancel_the_setup",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_stage_two_descriptors_then_relocate_their_pointer_lists",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_invalid_zero_timers_wrap_at_the_current_operand_width",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_phase_widths_durations_and_last_handoff"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($A255,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:A2A7",
+      "source": "00:A2A7",
+      "fileOffset": "0022A7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a702",
+      "group": "X2 scene and bank-zero services",
+      "title": "An expanding and contracting pair of indirect window pages",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_failed_first_allocation_does_not_cancel_the_setup",
+        "test_x2_bank00_services.X2Bank00Services.test_a6ed_first_actor_publishes_on_visit_38_before_next_gate_read",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_invalid_zero_timers_wrap_at_the_current_operand_width",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_phase_widths_durations_and_last_handoff"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP 00:D25A"
+      ],
+      "calls": [
+        "JSR ($A2B2,X)",
+        "JSR 00:CE73"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:A702",
+      "source": "00:A702",
+      "fileOffset": "002702",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a702",
+      "group": "X2 scene and bank-zero services",
+      "title": "An expanding and contracting pair of indirect window pages",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a702_overlap_and_tail_on_every_in_range_height",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_phase_widths_durations_and_last_handoff"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "RTS 00:A764"
+      ],
+      "calls": [
+        "JSR 00:A74A"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:A74A",
+      "source": "00:A74A",
+      "fileOffset": "00274A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00a702",
+      "group": "X2 scene and bank-zero services",
+      "title": "An expanding and contracting pair of indirect window pages",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_a702_overlap_and_tail_on_every_in_range_height",
+        "test_x2_bank00_services.X2Bank00Services.test_a702_phase_widths_durations_and_last_handoff"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 00:A764"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:ABCC",
+      "source": "00:ABCC",
+      "fileOffset": "002BCC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00abcc",
+      "group": "X2 scene and bank-zero services",
+      "title": "One scheduler suspension inside the optional intermediate sequence",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_abcc_intermediate_actor_completion_bypasses_packing_and_suspension",
+        "test_x2_bank00_services.X2Bank00Services.test_abcc_one_scheduler_visit_restores_d_and_both_index_widths"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 00:ABD5"
+      ],
+      "calls": [
+        "JSR 00:815F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:AA8C",
+      "source": "00:AA8C",
+      "fileOffset": "002A8C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00acff",
+      "group": "X2 scene and bank-zero services",
+      "title": "Optional weapon sequence, stage substitution and two attempts",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_abcc_intermediate_actor_completion_bypasses_packing_and_suspension",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_preparatory_ramp_uses_all_values_then_starts_the_player",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_real_player_crosses_y_after_equality_visit",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_two_attempts_input_mask_timeout_and_final_countdown",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_unsigned_y_threshold_and_width_normalization_at_admission"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($AA91,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:AC63",
+      "source": "00:AC63",
+      "fileOffset": "002C63",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00acff",
+      "group": "X2 scene and bank-zero services",
+      "title": "Optional weapon sequence, stage substitution and two attempts",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_abcc_intermediate_actor_completion_bypasses_packing_and_suspension",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_preparatory_ramp_uses_all_values_then_starts_the_player",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_real_player_crosses_y_after_equality_visit",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_setup_maps_eight_stages_to_the_same_slots_as_the_pause_gate",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_stage_zero_and_slot_zero_are_separate_synthetic_table_boundaries"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "RTS 00:ACFE"
+      ],
+      "calls": [
+        "JSL 00:8707",
+        "JSL 01:8000",
+        "JSL 01:8011",
+        "JSL 08:9428"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:ACFF",
+      "source": "00:ACFF",
+      "fileOffset": "002CFF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00acff",
+      "group": "X2 scene and bank-zero services",
+      "title": "Optional weapon sequence, stage substitution and two attempts",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_abcc_intermediate_actor_completion_bypasses_packing_and_suspension",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_real_player_crosses_y_after_equality_visit",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_stage_and_checkpoint_are_overwritten_even_with_other_caller_values",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_two_attempts_input_mask_timeout_and_final_countdown",
+        "test_x2_bank00_services.X2Bank00Services.test_acff_unsigned_y_threshold_and_width_normalization_at_admission"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 00:AD17"
+      ],
+      "calls": [
+        "JSL 08:9428"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B347",
+      "source": "00:B347",
+      "fileOffset": "003347",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00b347",
+      "group": "X2 scene and bank-zero services",
+      "title": "Foreground fill, shared row pairs and the first combined background batch",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 00:B36D"
+      ],
+      "calls": [
+        "JSR 00:815F",
+        "JSR 00:B36E",
+        "JSR 00:B7CC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B350",
+      "source": "00:B350",
+      "fileOffset": "003350",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-00b347",
+      "group": "X2 scene and bank-zero services",
+      "title": "Foreground fill, shared row pairs and the first combined background batch",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 00:B36D"
+      ],
+      "calls": [
+        "JSR 00:815F",
+        "JSR 00:B36E",
+        "JSR 00:B803"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B36E",
+      "source": "00:B36E",
+      "fileOffset": "00336E",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b347",
+      "group": "X2 scene and bank-zero services",
+      "title": "Foreground fill, shared row pairs and the first combined background batch",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 00:B382"
+      ],
+      "calls": [
+        "JSR 00:B441"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B3A9",
+      "source": "00:B3A9",
+      "fileOffset": "0033A9",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-00b3a9",
+      "group": "X2 scene and bank-zero services",
+      "title": "Eight-pixel refresh gates and wrapped strip selection for both layers",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_nmi_receives_exact_counts_destinations_and_source_offsets"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 00:B3D6"
+      ],
+      "calls": [
+        "JSR 00:B3D7",
+        "JSR 00:B3E8",
+        "JSR 00:B3F9",
+        "JSR 00:B419",
+        "JSR 00:B7CC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B3B7",
+      "source": "00:B3B7",
+      "fileOffset": "0033B7",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-00b3a9",
+      "group": "X2 scene and bank-zero services",
+      "title": "Eight-pixel refresh gates and wrapped strip selection for both layers",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 00:B3D6"
+      ],
+      "calls": [
+        "JSR 00:B3D7",
+        "JSR 00:B3E8",
+        "JSR 00:B3F9",
+        "JSR 00:B419",
+        "JSR 00:B803"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B803",
+      "source": "00:B803",
+      "fileOffset": "003803",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b3a9",
+      "group": "X2 scene and bank-zero services",
+      "title": "Eight-pixel refresh gates and wrapped strip selection for both layers",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_unchecked_end_reaches_the_consumer_guard_on_equality"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 00:B839"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "00:B383",
+      "source": "00:B383",
+      "fileOffset": "003383",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_unchecked_end_reaches_the_consumer_guard_on_equality"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 00:B395"
+      ],
+      "calls": [
+        "JSR 00:B441",
+        "JSR 00:B803"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B396",
+      "source": "00:B396",
+      "fileOffset": "003396",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 00:B3A8"
+      ],
+      "calls": [
+        "JSR 00:B439",
+        "JSR 00:B803"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B439",
+      "source": "00:B439",
+      "fileOffset": "003439",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b439_column_rotates_two_32_word_payloads_at_the_layout_edge",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_nmi_receives_exact_counts_destinations_and_source_offsets"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 00:B440"
+      ],
+      "calls": [
+        "JSR 00:B449"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B441",
+      "source": "00:B441",
+      "fileOffset": "003441",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_nmi_receives_exact_counts_destinations_and_source_offsets",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_row_crosses_one_or_two_pages_and_rotates_the_vram_page",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_unchecked_end_reaches_the_consumer_guard_on_equality"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 00:B448"
+      ],
+      "calls": [
+        "JSR 00:B560"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B449",
+      "source": "00:B449",
+      "fileOffset": "003449",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b439_column_rotates_two_32_word_payloads_at_the_layout_edge",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_nmi_receives_exact_counts_destinations_and_source_offsets"
+      ],
+      "localInstructions": 139,
+      "missing": [],
+      "exits": [
+        "JMP 00:B4A2",
+        "RTS 00:B55F"
+      ],
+      "calls": [
+        "JSR 00:B78E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:B560",
+      "source": "00:B560",
+      "fileOffset": "003560",
+      "m": 16,
+      "x": 16,
+      "review": "x2-shared-00b441",
+      "group": "X2 scene and bank-zero services",
+      "title": "Building row and column transfers for the large inline queue",
+      "tests": [
+        "test_x2_bank00_services.X2Bank00Services.test_b347_first_background_pair_appends_to_last_foreground_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b347_two_rows_per_yield_and_no_yield_after_the_last_pair",
+        "test_x2_bank00_services.X2Bank00Services.test_b383_background_row_from_absolute_scratch_and_column_companion",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_admission_by_eight_pixel_boundaries_and_wrapped_direction",
+        "test_x2_bank00_services.X2Bank00Services.test_b3a9_b3b7_gate_only_controls_queue_not_scroll_publication",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_nmi_receives_exact_counts_destinations_and_source_offsets",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_row_crosses_one_or_two_pages_and_rotates_the_vram_page",
+        "test_x2_bank00_services.X2Bank00Services.test_b441_unchecked_end_reaches_the_consumer_guard_on_equality"
+      ],
+      "localInstructions": 169,
+      "missing": [],
+      "exits": [
+        "JMP 00:B59C",
+        "RTS 00:B699"
+      ],
+      "calls": [
+        "JSR 00:B78E"
+      ]
     }
   ]
 }

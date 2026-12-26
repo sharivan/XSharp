@@ -1,0 +1,641 @@
+{
+  "id": "x2-shared-008fdb",
+  "title": "Playback admission, packed controller words and the shared return",
+  "game": "X2",
+  "summary": "Entry `$00:8FDB` at file offset `$000FDB` in the unheadered image. The jump target is an RTS shared by playback phases $04 and $06, selected via $00:8E59 with D=0, DBR=$06, M8/X8 and decimal mode clear. Phase $04 posts $1E18 before testing a signed gate. If active, the gate increments modulo 256, forces bit seven on and skips the rest whenever the updated byte intersects $1F33. The accepted path conditionally advances the input stream, checks $1F37 before the ordinary work calls and gives stream completion priority over a signed outcome and raw health. Phase $06 omits the input reader and explicit RNG step. Its own increment and $CE8C together advance $09CC twice per admitted call in the empty-scene regression. This entry has no common result in A or P. Each caller reaches it with distinct flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-10.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-06.md",
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/NativeCrystalHunter.cs",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterTimeControl.cs",
+    "XSharp.Tests/X2CrystalHunterTests.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "X2CrystalHunterTimeControl.Admit matches the mask-one alternation for 482 visits from $80, including the wrap. The CPU reads a separate mask and can produce other patterns. BaseEngine also gates its call around freeze states. Establish live mask values and freeze interaction before extending that comparison. Ordinary victory routing in x2-boss-victory uses different priorities from this playback loop.",
+    "A full bounded empty-scene run starts $09CC at $FF and the RNG word at $634B. A rejection leaves both intact. An admitted phase $04 ends at $00 and $2974. Phase $06 ends at $01 and $634B. The ROM loader installs the real $7E:2680 service. Device reads assume $7F5E and $6620 both zero, with no hardware progress inferred. Independent call interceptions test route priority even when the services would modify shared fields.",
+    "A separate regression feeds synthetic packed pairs to the real reader, including a zero counter, a length already passed and the exact $1BFE cap. Initial header setup remains in x2-additional-checkpoints-06. Capture live input durations, simultaneous signals and the fade handoff before equating admitted calls with displayed frames. The tested paths do not establish a caller for $8FAE or $8FDE."
+  ],
+  "blocks": [
+    {
+      "at": "008E57",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing phase dispatch. The selected handlers tail-return through $8FDB or change route.",
+      "notes": {
+        "008E57": "X is an even byte offset at D=0.",
+        "008E59": "Use the program-bank table. Only the last two words are followed here."
+      }
+    },
+    {
+      "at": "008F75",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04. Admission precedes input, RNG and the other calls.",
+      "notes": {
+        "008F77": "Store one even on the rejection path.",
+        "008F7D": "Nonnegative $1F32 bypasses the mask with no increment.",
+        "008F7F": "Increment in byte mode, including $FF to $00.",
+        "008F84": "Force the sign bit on again. TSB Z is superseded by LDA.",
+        "008F8A": "Use all eight mask bits.",
+        "008F8D": "A zero intersection admits this visit.",
+        "008F8F": "Reject through the shared RTS. A holds the nonzero intersection, C and V are unchanged."
+      }
+    },
+    {
+      "at": "008F92",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Admitted visit. Nonzero $1F37 leaves the path before the work calls.",
+      "notes": {
+        "008F95": "Skip the reader if the player inhibit byte is nonzero.",
+        "008F97": "Save the previous controller and dispatch by stream state.",
+        "008F9D": "Any nonzero value selects the separate $8FEE route. Its first BPL consumes this load.",
+        "008F9F": "Advance the RNG before the scene calls.",
+        "008FA3": "Run the object pass. Its $CE8C instruction increments $09CC.",
+        "008FA6": "Process camera-dependent work.",
+        "008FA9": "Run the pause admission checks, including masked health.",
+        "008FAC": "Proceed straight to display packing, skipping $8FAE."
+      }
+    },
+    {
+      "at": "008FB3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check completion before the signed outcome.",
+      "notes": {
+        "008FB3": "Pack the display queues and submit to the C4 path.",
+        "008FBC": "End of input wins even if $1F36 is negative.",
+        "008FC1": "Zero and positive outcomes proceed to raw health.",
+        "008FC3": "Negative outcome goes directly to the reset path."
+      }
+    },
+    {
+      "at": "008FC6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the latch only on the health path. Select phase six or return unchanged.",
+      "notes": {
+        "008FC6": "Clear before testing the player byte.",
+        "008FC9": "Read all eight bits. In particular $80 survives.",
+        "008FCC": "The branch stub returns with N and Z from the raw byte.",
+        "008FD0": "Advance the playback phase to six.",
+        "008FD2": "Clear only the low byte of each of the three controller words.",
+        "008FD8": "High bytes survive if the reader has not already cleared them.",
+        "008FDB": "This single RTS consumes the original short return address. No status restoration."
+      }
+    },
+    {
+      "at": "008FDC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero health branch stub.",
+      "notes": {
+        "008FDC": "Jump back to the shared return without changing P."
+      }
+    },
+    {
+      "at": "009015",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six increments once here and once in $CE73, then checks the end conditions.",
+      "notes": {
+        "009015": "Add one modulo 256 before running the pass.",
+        "009018": "Run object work including a second increment at $CE8C.",
+        "00901B": "Run the camera pass.",
+        "00901E": "Submit display work before testing either exit condition.",
+        "009027": "Stream state four resets unconditionally.",
+        "00902C": "A zero signal takes the shared RTS with Z set.",
+        "00902E": "Clear four consecutive phase bytes.",
+        "009038": "Clear the task word at $60 using X=$30.",
+        "00903D": "Clear the task word at $70 using X=$40.",
+        "009040": "Transfer to the fade path, retaining the original return address."
+      }
+    },
+    {
+      "at": "00E28B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing reader prefix in the normal data bank.",
+      "notes": {
+        "00E28E": "Save the old held low byte.",
+        "00E294": "Save the high byte alongside it.",
+        "00E297": "Tail-enter the header dispatcher."
+      }
+    },
+    {
+      "at": "00E370",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The program-bank dispatch table and the data bank differ.",
+      "notes": {
+        "00E370": "Save DBR, D and P in that order.",
+        "00E378": "DBR is now $7F. D stays zero.",
+        "00E379": "Read the byte offset in $7F:8400.",
+        "00E37C": "JSR uses bank $00. Zero selects the previously reviewed initialization, two the decoder and four the clear."
+      }
+    },
+    {
+      "at": "00E37F",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore byte widths and the caller environment. M16/X16 on the decoder return.",
+      "notes": {
+        "00E37F": "PLP restores M8/X8. The state-four entry also reaches this instruction with X8."
+      }
+    },
+    {
+      "at": "00E380",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish restoring the environment.",
+      "notes": {
+        "00E380": "Restore the direct page.",
+        "00E381": "Restoring DBR=$06 leaves N and Z clear.",
+        "00E382": "Return directly to $8F9A."
+      }
+    },
+    {
+      "at": "00E3F9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "State two. The countdown is eight bits while the stream cursor is sixteen.",
+      "notes": {
+        "00E3F9": "Widen both indexes without widening A.",
+        "00E3FE": "A zero input underflows to $FF instead of advancing.",
+        "00E3FF": "Advance only when the decrement yields zero.",
+        "00E401": "Keep the decremented count and decode the same pair.",
+        "00E404": "Skip the cursor and boundary checks."
+      }
+    },
+    {
+      "at": "00E406",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Advance one pair. The new duration is loaded before either end check.",
+      "notes": {
+        "00E406": "Read the old byte offset.",
+        "00E40B": "Publish the cursor plus two before reading the next record.",
+        "00E40E": "The upper two bits of the second byte belong to controller data.",
+        "00E413": "Even a terminating visit replaces the duration.",
+        "00E419": "Stop on exact equality, without an unsigned greater-than test here.",
+        "00E41E": "Otherwise only a cursor strictly below the length can continue.",
+        "00E422": "Publish completed state four.",
+        "00E428": "Restore the low RNG byte saved at initialization.",
+        "00E42F": "Restore its companion byte.",
+        "00E433": "Join the word clear with X16. Dispatching directly to that clear uses X8."
+      }
+    },
+    {
+      "at": "00E435",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Decode packed bytes a and b into a held word and rising edges.",
+      "notes": {
+        "00E438": "Read a from the current pair.",
+        "00E43D": "Retain a AND $CF in direct scratch.",
+        "00E444": "Move b bit six to high-controller bit four.",
+        "00E448": "Write the combined high byte.",
+        "00E44F": "Use a bits four and five for the low controller byte.",
+        "00E456": "Bring in bit seven of b.",
+        "00E45A": "Other low-byte bits remain clear.",
+        "00E460": "Read the previous held word as a whole.",
+        "00E467": "New edges equal current AND complement of previous.",
+        "00E46B": "Write the rising-edge word.",
+        "00E46F": "Return to PLP with M16/X16."
+      }
+    },
+    {
+      "at": "00E470",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "State four or the transition to it. No index operand depends on the incoming index width.",
+      "notes": {
+        "00E470": "Force word A.",
+        "00E475": "Clear all sixteen bits of held input.",
+        "00E479": "Clear the previous word.",
+        "00E47D": "Clear all edge bits.",
+        "00E481": "The dispatcher restores P, D and DBR."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1E18",
+      "size": 1,
+      "meaning": "Set to one even on a rejected visit.",
+      "refs": [
+        "008F77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F32",
+      "size": 1,
+      "meaning": "Bit seven enables the wrapping admission phase.",
+      "refs": [
+        "008F7A",
+        "008F7F",
+        "008F84",
+        "008F87"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F33",
+      "size": 1,
+      "meaning": "Reject if any masked phase bit is one.",
+      "refs": [
+        "008F8A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Nonzero inhibits the stream reader.",
+      "refs": [
+        "008F92"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Separate route selected before the explicit RNG and scene calls.",
+      "refs": [
+        "008F9A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Signed outcome. Only negative values force the early reset here.",
+      "refs": [
+        "008FBE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F71",
+      "size": 1,
+      "meaning": "Cleared only if stream completion and the signed outcome both fall through.",
+      "refs": [
+        "008FC6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Unmasked player health byte.",
+      "refs": [
+        "008FC9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Counter incremented explicitly in phase six as well as inside the object pass.",
+      "refs": [
+        "009015",
+        "009018"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1C",
+      "size": 1,
+      "meaning": "Nonzero ends phase six even before the header reaches four.",
+      "refs": [
+        "009029"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "RNG word restored on stream termination, subject to later advancement.",
+      "refs": [
+        "00E428",
+        "00E42F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0E",
+      "size": 2,
+      "meaning": "Held controller. The phase-six selector clears the low byte, the state-four reader clears both.",
+      "refs": [
+        "008FD2",
+        "00E28B",
+        "00E291",
+        "00E448",
+        "00E45A",
+        "00E467",
+        "00E475"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A10",
+      "size": 2,
+      "meaning": "Previous held word.",
+      "refs": [
+        "008FD5",
+        "00E28E",
+        "00E294",
+        "00E460",
+        "00E479"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Rising edges.",
+      "refs": [
+        "008FD8",
+        "00E46B",
+        "00E47D"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$39",
+      "size": 4,
+      "meaning": "Four phase bytes reset together. The third indexes this table.",
+      "refs": [
+        "008E57",
+        "008FD0",
+        "00902E",
+        "009030",
+        "009032",
+        "009034"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$00",
+      "size": 1,
+      "meaning": "Temporary masked component for each half of the held word.",
+      "refs": [
+        "00E43D",
+        "00E446",
+        "00E451",
+        "00E458"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8400",
+      "size": 1,
+      "meaning": "Even state offset. Zero initializes, two decodes, four clears.",
+      "refs": [
+        "008FB6",
+        "009021",
+        "00E379",
+        "00E422"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8401",
+      "size": 1,
+      "meaning": "Duration decremented with wrap. Reload uses the low six bits of byte b.",
+      "refs": [
+        "00E3FB",
+        "00E401",
+        "00E413"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8402",
+      "size": 2,
+      "meaning": "Saved RNG value.",
+      "refs": [
+        "00E425",
+        "00E42C"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8408",
+      "size": 2,
+      "meaning": "Byte cursor from $8440, advanced in steps of two.",
+      "refs": [
+        "00E406",
+        "00E40B",
+        "00E435"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$840D",
+      "size": 2,
+      "meaning": "Exclusive length checked only after advancing.",
+      "refs": [
+        "00E41B"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8440 + cursor",
+      "size": 2,
+      "meaning": "Packed controller a and controller-duration byte b.",
+      "refs": [
+        "00E40E",
+        "00E438",
+        "00E43F",
+        "00E44C",
+        "00E453"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008E60",
+      "width": 2,
+      "bank": "00",
+      "target": "008F75",
+      "use": "008E59",
+      "meaning": "Phase $04. Test admission and conditionally advance playback."
+    },
+    {
+      "at": "008E62",
+      "width": 2,
+      "bank": "00",
+      "target": "009015",
+      "use": "008E59",
+      "meaning": "Phase $06. Run the completion loop."
+    },
+    {
+      "at": "00E383",
+      "width": 2,
+      "bank": "00",
+      "target": "00E389",
+      "use": "00E37C",
+      "meaning": "Header initialization, covered in x2-additional-checkpoints-06."
+    },
+    {
+      "at": "00E385",
+      "width": 2,
+      "bank": "00",
+      "target": "00E3F9",
+      "use": "00E37C",
+      "meaning": "Advance packed input on subsequent calls."
+    },
+    {
+      "at": "00E387",
+      "width": 2,
+      "bank": "00",
+      "target": "00E470",
+      "use": "00E37C",
+      "meaning": "Clear the three controller words on every completed visit."
+    },
+    {
+      "at": "008F90",
+      "width": 2,
+      "bank": "00",
+      "target": "008FDB",
+      "use": "008F8F",
+      "meaning": "Reject through the shared RTS. A holds the nonzero intersection, C and V are unchanged."
+    },
+    {
+      "at": "008F98",
+      "width": 2,
+      "bank": "00",
+      "target": "00E28B",
+      "use": "008F97",
+      "meaning": "Save the previous controller and dispatch by stream state."
+    },
+    {
+      "at": "008FA0",
+      "width": 3,
+      "target": "08CB42",
+      "use": "008F9F",
+      "meaning": "Advance the RNG before the scene calls."
+    },
+    {
+      "at": "008FA4",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "008FA3",
+      "meaning": "Run the object pass. Its $CE8C instruction increments $09CC."
+    },
+    {
+      "at": "008FA7",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "008FA6",
+      "meaning": "Process camera-dependent work."
+    },
+    {
+      "at": "008FAA",
+      "width": 2,
+      "bank": "00",
+      "target": "009F3E",
+      "use": "008FA9",
+      "meaning": "Run the pause admission checks, including masked health."
+    },
+    {
+      "at": "008FB4",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "008FB3",
+      "meaning": "Pack the display queues and submit to the C4 path."
+    },
+    {
+      "at": "008FC4",
+      "width": 2,
+      "bank": "00",
+      "target": "00902E",
+      "use": "008FC3",
+      "meaning": "Negative outcome goes directly to the reset path."
+    },
+    {
+      "at": "009019",
+      "width": 2,
+      "bank": "00",
+      "target": "00CE73",
+      "use": "009018",
+      "meaning": "Run object work including a second increment at $CE8C."
+    },
+    {
+      "at": "00901C",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC50",
+      "use": "00901B",
+      "meaning": "Run the camera pass."
+    },
+    {
+      "at": "00901F",
+      "width": 2,
+      "bank": "00",
+      "target": "00D25A",
+      "use": "00901E",
+      "meaning": "Submit display work before testing either exit condition."
+    },
+    {
+      "at": "009039",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "009038",
+      "meaning": "Clear the task word at $60 using X=$30."
+    },
+    {
+      "at": "00903E",
+      "width": 2,
+      "bank": "00",
+      "target": "0081B6",
+      "use": "00903D",
+      "meaning": "Clear the task word at $70 using X=$40."
+    },
+    {
+      "at": "009041",
+      "width": 2,
+      "bank": "00",
+      "target": "008619",
+      "use": "009040",
+      "meaning": "Transfer to the fade path, retaining the original return address."
+    },
+    {
+      "at": "00E298",
+      "width": 2,
+      "bank": "00",
+      "target": "00E370",
+      "use": "00E297",
+      "meaning": "Tail-enter the header dispatcher."
+    }
+  ]
+}

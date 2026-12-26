@@ -1,0 +1,686 @@
+{
+  "id": "x2-shared-00acff",
+  "title": "Optional weapon sequence, stage substitution and two attempts",
+  "game": "X2",
+  "summary": "Entry `$00:ACFF` at file offset `$002CFF` in the unheadered image. The optional $0D18 record handler at $00:AA8C uses this player adapter once per visit in substates four through ten. The adapter saves D, writes stage one and checkpoint zero, calls the regular player service, forces $09E9 to $72, forces stage $0E and restores D. It never reloads the original stage or checkpoint. The usual entry has M8/X8, DBR=$06, D=$0D18 and decimal clear. The player temporarily selects D=$09D8. The adapter returns A=$0E, N and Z from PLD and the caller stack balanced. The initialization path derives the same eight weapon slots as the separate pause gate. Subsequent input and waits are controlled by this record, with up to 150 visits in each active attempt.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-shared-0081bd.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "For saved stages one through eight the selector divided by two is 3,6,2,8,7,1,5,4. This matches NativeStageExitRules.RequiredWeaponSlot for X2. X1 uses the stage number directly and X3 uses 2,7,6,1,3,4,8,5 in that host helper. HasNativeStageExitWeapon tests ownership. Those checks do not implement this temporary player context, forced inputs or display sequence.",
+    "Each stage regression executes the real initialization, then runs the separate $C622 pause test with the resulting flag and variant zero. For stage three a synthetic blank start reaches Y=160 on call 21 and is clamped on call 22. On equality the substate returns with M16. The next $D859 call normalizes M8 before +$33 is read. Test both sides of the unsigned comparison independently with player motion intercepted.",
+    "The table at $06:9976 has a different byte at displacement zero from the pause table. Synthetic index-zero probes stop before using its odd selector or explicitly force player selector zero. Neither is claimed as a live stage. The timeout tests intercept the player to hold $0A0D steady. Verify actual drain, exit input, resource timing and other actors before treating those bounds as presentation durations."
+  ],
+  "blocks": [
+    {
+      "at": "00A854",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Earlier initialization retains the original stage in the record.",
+      "notes": {
+        "00A857": "Save stage as $0D18+$36 before switching.",
+        "00A85C": "The intermediate context uses stage $0E."
+      }
+    },
+    {
+      "at": "00AA51",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The preceding handler enters outer offset $0C.",
+      "notes": {
+        "00AA51": "Decrement the preceding byte timer.",
+        "00AA57": "Select offset $0C when it expires.",
+        "00AA59": "Restart the inner selector at zero."
+      }
+    },
+    {
+      "at": "00A7C6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The existing optional loop dispatches a slot handler, then runs admission.",
+      "notes": {
+        "00A7C6": "D=$0D18 after the initial phase and optional input check.",
+        "00A7C8": "Call through the outer table at $A7F3.",
+        "00A7CB": "The camera service forces word A on entry and returns byte A even after the $AAEE branch."
+      }
+    },
+    {
+      "at": "00AA8C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Six local substates.",
+      "notes": {
+        "00AA8E": "Tail-dispatch using the even byte offset at slot +$02."
+      }
+    },
+    {
+      "at": "00AA9D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the display shadows and the descending byte ramp.",
+      "notes": {
+        "00AA9F": "Use 31 as both countdown and first value.",
+        "00AAA1": "Start three consecutive shadows at 31.",
+        "00AAAA": "Clear $C9.",
+        "00AAAF": "Set $CA to $81.",
+        "00AAB4": "Select $15 in $C1.",
+        "00AAB9": "Advance to the ramp."
+      }
+    },
+    {
+      "at": "00AABC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Write values 31 through zero on 32 successive visits.",
+      "notes": {
+        "00AABE": "The following visit sees $FF and leaves this path.",
+        "00AAC0": "Replicate the current value in three shadow bytes.",
+        "00AAC9": "Decrement after writing, including zero to $FF."
+      }
+    },
+    {
+      "at": "00AACD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First negative value initializes the player.",
+      "notes": {
+        "00AACD": "Disable the prior $CA setting.",
+        "00AAD0": "Establish player state, weapon and resource selectors.",
+        "00AAD5": "Override player +$11 after initialization.",
+        "00AADA": "Register selector $C2 through the task helper in x2-shared-00ea07.",
+        "00AAE0": "Begin the Y threshold wait on the next visit."
+      }
+    },
+    {
+      "at": "00AAE3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four. Its branch to RTS skips SEP.",
+      "notes": {
+        "00AAE3": "Run the adapter as a near subroutine, then compare the resulting player Y.",
+        "00AAEB": "Compare 160 against the unsigned 16-bit Y.",
+        "00AAEE": "Y at or below 160 returns with M16 and C set. Equality also sets Z.",
+        "00AAF0": "Clamp only if Y is greater.",
+        "00AAF6": "Retain the current player X in the previous-position field.",
+        "00AAFB": "After SEP write four into player +$2B.",
+        "00AB02": "Initial countdown of sixty visits.",
+        "00AB06": "Two completions are required.",
+        "00AB0A": "Select substate six.",
+        "00AB0C": "Return to $A7CB with M8 on the clamped path or M16 on the waiting path."
+      }
+    },
+    {
+      "at": "00AB0D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Substate six. Request the edge on timer expiry.",
+      "notes": {
+        "00AB0F": "A nonzero result skips the input update but still calls the player.",
+        "00AB13": "Write $40 to the high edge byte.",
+        "00AB1B": "Only selector two adds the extra held bit here.",
+        "00AB1F": "Set bit three in held and previous high bytes without clearing other bits.",
+        "00AB27": "Load the 150-visit ceiling.",
+        "00AB2B": "Enter the active attempt.",
+        "00AB2D": "Tail-call the player adapter."
+      }
+    },
+    {
+      "at": "00AB30",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Substate eight. Hold input while both the activity byte and countdown permit it.",
+      "notes": {
+        "00AB35": "Selector $0C follows the same overwrite as $04.",
+        "00AB3D": "Overwrite both high held bytes with $40.",
+        "00AB43": "Clear the high edge every time.",
+        "00AB4D": "Selector $02 preserves other held bits when setting bit three.",
+        "00AB58": "A zero activity byte completes immediately, without decrementing the timer.",
+        "00AB5C": "If active and time remains, jump to the adapter.",
+        "00AB5E": "Clear both held high bytes on either completion path.",
+        "00AB64": "Consume one of the two attempts.",
+        "00AB66": "One remaining requests another preparation.",
+        "00AB6A": "The second completion installs a 120-visit final countdown.",
+        "00AB6E": "Select the final phase.",
+        "00AB70": "Even the transition visit runs the adapter."
+      }
+    },
+    {
+      "at": "00AB72",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "One retry. Select a new task and countdown.",
+      "notes": {
+        "00AB75": "Add the saved stage to $C2 in byte arithmetic.",
+        "00AB7A": "Use the system direct page for registration.",
+        "00AB7B": "Post the stage-specific task selector.",
+        "00AB82": "Reinstall D=$0D18 before touching the record.",
+        "00AB88": "Only player selector $04 doubles the delay.",
+        "00AB8C": "All others use sixty."
+      }
+    },
+    {
+      "at": "00AB8E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return to substate six after the first attempt.",
+      "notes": {
+        "00AB8E": "Use 120 for selector four.",
+        "00AB90": "Save the selected delay.",
+        "00AB94": "Return to offset six.",
+        "00AB96": "Run the player on every active-attempt route."
+      }
+    },
+    {
+      "at": "00AB99",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Substate ten. The final player call occurs even after terminal selection.",
+      "notes": {
+        "00AB9B": "Keep calling the adapter until the countdown reaches zero.",
+        "00AB9F": "Select terminal outer offset $0E for the next dispatch.",
+        "00ABA1": "Clear the inner state.",
+        "00ABA3": "Tail-call the same adapter."
+      }
+    },
+    {
+      "at": "00AC63",
+      "count": 74,
+      "m": 8,
+      "x": 8,
+      "role": "One-time initialization. Absolute slot fields and player-relative operands alternate.",
+      "notes": {
+        "00AC67": "Copy the saved stage from $0D4E to $0D57.",
+        "00AC6B": "Present stage one and checkpoint zero to the ordinary player.",
+        "00AC74": "Install D=$09D8.",
+        "00AC75": "Clear three player phase bytes.",
+        "00AC7D": "Set bit four of player +$7E.",
+        "00AC7F": "Run the normal player initialization under the substituted stage.",
+        "00AC89": "Set player +$69 to $40.",
+        "00AC8B": "Clear player +$2F.",
+        "00AC8F": "Set player +$64 to one.",
+        "00AC93": "Initialize the raw health byte to sixteen.",
+        "00AC95": "Index the stage table using the saved stage, independent of the active stage.",
+        "00AC98": "Read the offset byte at $06:9976 + stage.",
+        "00AC9D": "Store that byte plus two as the player weapon selector.",
+        "00ACA2": "Write $FF at $1FB9 + selector, equivalent to $1FBB + the original offset.",
+        "00ACA8": "Build transfer selector $3E + weapon selector.",
+        "00ACAB": "Append the selected transfer list.",
+        "00ACB5": "Halve the selector to obtain the one-based slot on the eight ordinary stages.",
+        "00ACB7": "Read the slot parameter from $06:AF56.",
+        "00ACBA": "Publish it at player +$67.",
+        "00ACC4": "Use X=$30 and Y=$40 + the player selector for this resource service.",
+        "00ACCC": "Widen both registers and clear carry before extracting the selector.",
+        "00ACD7": "Call the second service with word Y=$0100 + the player selector.",
+        "00ACE2": "Place player X at 64.",
+        "00ACE7": "Set player Y to zero.",
+        "00ACE9": "Clear the three input words.",
+        "00ACF3": "Set player +$7C to one.",
+        "00ACF8": "Reinstall the intermediate record direct page.",
+        "00ACFB": "Force stage $0E. Checkpoint remains zero."
+      }
+    },
+    {
+      "at": "00ACFF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Per-visit player adapter.",
+      "notes": {
+        "00ACFF": "Save the entire caller direct page.",
+        "00AD02": "Force stage one.",
+        "00AD05": "Force checkpoint zero.",
+        "00AD08": "The ordinary player service saves D and installs $09D8 for its own work.",
+        "00AD0E": "Force player +$11 to $72 even if the player wrote something else.",
+        "00AD13": "Install stage $0E unconditionally. The previous stage was never saved here.",
+        "00AD16": "Restore D and derive N and Z from its word value.",
+        "00AD17": "Return with A=$0E. C and V depend on the player call. No index save in this adapter."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Record $0D18",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer offset $0C, changing to $0E on completion.",
+      "refs": [
+        "00AA57",
+        "00A7C6",
+        "00AB9F"
+      ]
+    },
+    {
+      "base": "Record $0D18",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Substate offset from zero through ten.",
+      "refs": [
+        "00AA59",
+        "00AA8C",
+        "00AAB9",
+        "00AAE0",
+        "00AB0A",
+        "00AB2B",
+        "00AB6E",
+        "00AB94",
+        "00ABA1"
+      ]
+    },
+    {
+      "base": "Record $0D18",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Ramp, setup delay, activity ceiling or final countdown.",
+      "refs": [
+        "00AA9F",
+        "00AABC",
+        "00AACA",
+        "00AB02",
+        "00AB0D",
+        "00AB27",
+        "00AB5A",
+        "00AB6A",
+        "00AB90",
+        "00AB99"
+      ]
+    },
+    {
+      "base": "Record $0D18",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining attempts, initialized to two.",
+      "refs": [
+        "00AB06",
+        "00AB64"
+      ]
+    },
+    {
+      "base": "Record $0D18",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Original stage before substitution.",
+      "refs": [
+        "00A857",
+        "00AB72",
+        "00AC65"
+      ]
+    },
+    {
+      "base": "Record $0D18",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Local stage copy for the weapon lookup.",
+      "refs": [
+        "00AC67",
+        "00AC95"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X initialized to 64.",
+      "refs": [
+        "00AAF3",
+        "00ACE2"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y clamped only above 160.",
+      "refs": [
+        "00AAEB",
+        "00AAF0",
+        "00ACE7"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Forced post-update value $72.",
+      "refs": [
+        "00AAD5",
+        "00AD0E"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$22",
+      "size": 2,
+      "meaning": "Previous X updated on the clamp.",
+      "refs": [
+        "00AAF6"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw health byte initialized to sixteen.",
+      "refs": [
+        "00AC93"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Set to four on the clamp.",
+      "refs": [
+        "00AAFD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selector, twice the ordinary one-based slot.",
+      "refs": [
+        "00AC9D",
+        "00ACB3",
+        "00AB16",
+        "00AB30",
+        "00AB46",
+        "00AB83"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Activity gate checked before consuming the timeout.",
+      "refs": [
+        "00AB55"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Held word. The sequence varies its upper byte.",
+      "refs": [
+        "00ACE9",
+        "00AB1F",
+        "00AB3D",
+        "00AB4F",
+        "00AB5E"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Previous word. High bits are forced with the held word.",
+      "refs": [
+        "00ACEB",
+        "00AB22",
+        "00AB40",
+        "00AB52",
+        "00AB61"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Edge word. High byte rises to $40 then clears.",
+      "refs": [
+        "00ACED",
+        "00AB13",
+        "00AB43"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Per-slot parameter value.",
+      "refs": [
+        "00ACBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Original stage saved once. Each adapter call brackets the player with one and $0E.",
+      "refs": [
+        "00A854",
+        "00A85C",
+        "00AC6B",
+        "00ACFB",
+        "00AD02",
+        "00AD13"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB4",
+      "size": 1,
+      "meaning": "Checkpoint set to zero, never restored by this adapter.",
+      "refs": [
+        "00AC6E",
+        "00AD05"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB9 + selector",
+      "size": 1,
+      "meaning": "Set all bits including acquisition bit six checked by the pause gate.",
+      "refs": [
+        "00ACA2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB..00CD",
+      "size": 3,
+      "meaning": "Three equal display shadows receiving the ramp.",
+      "refs": [
+        "00AAA1",
+        "00AAA4",
+        "00AAA7",
+        "00AAC0",
+        "00AAC3",
+        "00AAC6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A7FF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA8C",
+      "use": "00A7C8",
+      "meaning": "Outer entry $0C. The following offset $0E is the terminal handler in x2-boss-victory."
+    },
+    {
+      "at": "00AA91",
+      "width": 2,
+      "bank": "00",
+      "target": "00AA9D",
+      "use": "00AA8E",
+      "meaning": "Set up the ramp."
+    },
+    {
+      "at": "00AA93",
+      "width": 2,
+      "bank": "00",
+      "target": "00AABC",
+      "use": "00AA8E",
+      "meaning": "Run the ramp and initialize the player."
+    },
+    {
+      "at": "00AA95",
+      "width": 2,
+      "bank": "00",
+      "target": "00AAE3",
+      "use": "00AA8E",
+      "meaning": "Wait for unsigned Y above 160."
+    },
+    {
+      "at": "00AA97",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB0D",
+      "use": "00AA8E",
+      "meaning": "Countdown to an input edge."
+    },
+    {
+      "at": "00AA99",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB30",
+      "use": "00AA8E",
+      "meaning": "Hold or complete an attempt."
+    },
+    {
+      "at": "00AA9B",
+      "width": 2,
+      "bank": "00",
+      "target": "00AB99",
+      "use": "00AA8E",
+      "meaning": "Final countdown."
+    },
+    {
+      "at": "00A7CC",
+      "width": 3,
+      "target": "00D859",
+      "use": "00A7CB",
+      "meaning": "The camera service forces word A on entry and returns byte A even after the $AAEE branch."
+    },
+    {
+      "at": "00AAD1",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC63",
+      "use": "00AAD0",
+      "meaning": "Establish player state, weapon and resource selectors."
+    },
+    {
+      "at": "00AADB",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00AADA",
+      "meaning": "Register selector $C2 through the task helper in x2-shared-00ea07."
+    },
+    {
+      "at": "00AAE4",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACFF",
+      "use": "00AAE3",
+      "meaning": "Run the adapter as a near subroutine, then compare the resulting player Y."
+    },
+    {
+      "at": "00AB2E",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACFF",
+      "use": "00AB2D",
+      "meaning": "Tail-call the player adapter."
+    },
+    {
+      "at": "00AB7C",
+      "width": 3,
+      "target": "00EA07",
+      "use": "00AB7B",
+      "meaning": "Post the stage-specific task selector."
+    },
+    {
+      "at": "00AB97",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACFF",
+      "use": "00AB96",
+      "meaning": "Run the player on every active-attempt route."
+    },
+    {
+      "at": "00ABA4",
+      "width": 2,
+      "bank": "00",
+      "target": "00ACFF",
+      "use": "00ABA3",
+      "meaning": "Tail-call the same adapter."
+    },
+    {
+      "at": "00AC80",
+      "width": 3,
+      "target": "089428",
+      "use": "00AC7F",
+      "meaning": "Run the normal player initialization under the substituted stage."
+    },
+    {
+      "at": "00ACAC",
+      "width": 3,
+      "target": "008707",
+      "use": "00ACAB",
+      "meaning": "Append the selected transfer list."
+    },
+    {
+      "at": "00ACC5",
+      "width": 3,
+      "target": "018000",
+      "use": "00ACC4",
+      "meaning": "Use X=$30 and Y=$40 + the player selector for this resource service."
+    },
+    {
+      "at": "00ACD8",
+      "width": 3,
+      "target": "018011",
+      "use": "00ACD7",
+      "meaning": "Call the second service with word Y=$0100 + the player selector."
+    },
+    {
+      "at": "00AD09",
+      "width": 3,
+      "target": "089428",
+      "use": "00AD08",
+      "meaning": "The ordinary player service saves D and installs $09D8 for its own work."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "069976",
+      "use": "00AC98",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Byte offsets indexed by saved stage. The ordinary eight stages use displacements one through eight. Displacement zero is exercised only up to selector formation."
+    },
+    {
+      "at": "06AF56",
+      "use": "00ACB7",
+      "count": 9,
+      "stride": 1,
+      "meaning": "Slot parameter indexed by half the player selector. Displacement zero is an independent synthetic boundary probe."
+    }
+  ]
+}

@@ -293,9 +293,9 @@ def package(root, game, stage, layers):
         return dict(package=f"{game}/{path.name}", layers=result, checkedVariantRows=checked)
 
 
-def run_layer(image, spec, layer, back):
+def run_layer(image, spec, layer, back, *, probe_factory=Probe):
     """Probe the reviewed subroutine directly, with the three arguments installed by its caller."""
-    cpu = Probe(image, db=spec.directory >> 16)
+    cpu = probe_factory(image, db=spec.directory >> 16)
     for bus, value in zip((0x10, 0x18, 0x20), layer.pointers[:3]):
         cpu.put(bus, value, 3)
     cpu.put(spec.layer_dp, 2 * int(back), 2)

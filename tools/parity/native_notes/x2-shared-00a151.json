@@ -1,0 +1,159 @@
+{
+  "id": "x2-shared-00a151",
+  "title": "Reverse word fill and a twelve-by-twelve numbered region in WRAM",
+  "game": "X2",
+  "summary": "Entry `$00:A151` at file offset `$002151` in the unheadered image. The long adapter at $00:A151 calls the short body at $00:A155 (file $002155). Initialization fills the 4096-byte span starting at $7F:D000 with word $0200 in descending address order. A second pass places $2000 through $208F in ascending order, twelve words per row on a 64-byte pitch. The last of those words starts at $7F:D2D6. The remaining words retain $0200. The common context has M8/X8, binary arithmetic and DBR=$06. Only the scratch words require the low RAM mirror. No operation depends on D.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-shared-008a5d.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "XSharp.Gameplay.X2/X2ObjectGraphicsTransferTask.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "X2ObjectGraphicsTransferTask.Resume models the separate $00:AE17 upload script. Here the CPU writes a numbered region to WRAM without using an upload budget or posting a transfer. A host implementation of the script alone cannot establish this preparation step.",
+    "Check all 2048 final words, both external guard bytes, write order, working registers and return flags. The near route at $9E12 selects stage $05 alone. The distant opening call and that route give identical output with different $C1 preconditions.",
+    "The nearby $8A44 selector $0E queues $0900 bytes from $2B:C1A0. The separately exercised $02:D4E7 selector $A6 can instead request $0800 bytes from $7F:D000 to VRAM word $3000. Confirm which consumer observes this particular buffer and when. A matching address alone cannot establish its lifetime or final display."
+  ],
+  "blocks": [
+    {
+      "at": "008A33",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Opening route described in x2-shared-008a5d.",
+      "notes": {
+        "008A33": "The long entry preserves the same calling convention as cross-bank callers."
+      }
+    },
+    {
+      "at": "009E12",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A second route calls the body directly.",
+      "notes": {
+        "009E12": "Read the current stage with DBR=$06 and D=0.",
+        "009E17": "All values except five skip the two preparatory actions.",
+        "009E1B": "Publish $13 in the display shadow before preparing WRAM.",
+        "009E1D": "Enter at the near address and resume at $9E20."
+      }
+    },
+    {
+      "at": "00A151",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry.",
+      "notes": {
+        "00A151": "Call the body with a local return.",
+        "00A154": "Return using the original bank byte."
+      }
+    },
+    {
+      "at": "00A155",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and overlay words. No device accesses.",
+      "notes": {
+        "00A155": "Force 16-bit accumulator and indexes.",
+        "00A15A": "The last aligned word begins two bytes below $7F:E000.",
+        "00A15D": "Store both bytes before moving back by two.",
+        "00A163": "The final DEX underflows to $FFFE after writing $7F:D000.",
+        "00A165": "Zero the byte offset in absolute WRAM, independent of D.",
+        "00A16B": "Twelve rows remain.",
+        "00A16E": "First overlay word. It continues across row boundaries.",
+        "00A171": "Reload the twelve-word column count.",
+        "00A174": "Load the start of this row.",
+        "00A177": "Overwrite one aligned word in the filled region.",
+        "00A17B": "One step in the sequence costs two bytes of output.",
+        "00A17F": "Repeat until Y reaches zero.",
+        "00A181": "Save the next ordinal.",
+        "00A186": "Move the row base forward by 32 words. Twenty words per row stay at the fill value.",
+        "00A18C": "Recover the next ordinal, ending at $2090.",
+        "00A18D": "The final decrement sets Z and clears N. The preceding row addition cleared C and V.",
+        "00A192": "Force byte widths, truncating the last X=$02D8 to $D8.",
+        "00A194": "Return with B:A=$2090, X=$D8, Y=0 and scratch words $0300,0."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Stage gate on the near call only.",
+      "refs": [
+        "009E12"
+      ]
+    },
+    {
+      "base": "Direct page $0000",
+      "offset": "$C1",
+      "size": 1,
+      "meaning": "Display shadow set before the stage-five call.",
+      "refs": [
+        "009E1B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Current row start in bytes, incremented by $40 twelve times.",
+      "refs": [
+        "00A165",
+        "00A174",
+        "00A183",
+        "00A189"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Row countdown from twelve to zero.",
+      "refs": [
+        "00A16B",
+        "00A18D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$D000",
+      "size": 4096,
+      "meaning": "2048 words initialized to $0200, 144 then overwritten on a 32-word pitch.",
+      "refs": [
+        "00A15D",
+        "00A177"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "008A34",
+      "width": 3,
+      "target": "00A151",
+      "use": "008A33",
+      "meaning": "The long entry preserves the same calling convention as cross-bank callers."
+    },
+    {
+      "at": "009E1E",
+      "width": 2,
+      "bank": "00",
+      "target": "00A155",
+      "use": "009E1D",
+      "meaning": "Enter at the near address and resume at $9E20."
+    },
+    {
+      "at": "00A152",
+      "width": 2,
+      "bank": "00",
+      "target": "00A155",
+      "use": "00A151",
+      "meaning": "Call the body with a local return."
+    }
+  ]
+}

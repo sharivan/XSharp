@@ -177,5 +177,62 @@
       "X3 03:B984": "x3-shared-0095dc",
       "X3 00:A370": "x3-shared-00a370"
     }
+  },
+  {
+    "title": "Materials, spotlight and floor handler selection",
+    "tests": "test_native_material_cpu",
+    "targets": {
+      "X1 84:90B3": "x1-terrain-slopes",
+      "X1 84:95D3": "x1-terrain-slopes",
+      "X2 08:CB60": "x2-service-08cb60",
+      "X2 08:D15D": "x2-terrain-slopes",
+      "X3 04:BE53": "x3-shared-3cb069",
+      "X3 04:C506": "x3-terrain-motion",
+      "X2 29:99CB": "x2-actor-blecker-spotlight",
+      "X2 08:D22A": "x2-actor-disk-boy08",
+      "X3 04:C716": "x3-service-04c0f7"
+    }
+  },
+  {
+    "title": "X2 scene and bank-zero services",
+    "tests": "test_x2_bank00_services",
+    "targets": {
+      "X2 00:8DF4": "x2-shared-008df8",
+      "X2 00:8DF8": "x2-shared-008df8",
+      "X2 00:8F75": "x2-shared-008fdb",
+      "X2 00:8FDB": "x2-shared-008fdb",
+      "X2 00:9015": "x2-shared-008fdb",
+      "X2 00:E28B": "x2-shared-008fdb",
+      "X2 00:E370": "x2-shared-008fdb",
+      "X2 00:E3F9": "x2-shared-008fdb",
+      "X2 00:E470": "x2-shared-008fdb",
+      "X2 00:A151": "x2-shared-00a151",
+      "X2 00:A155": "x2-shared-00a151",
+      "X2 00:A6ED": "x2-shared-00a6ed",
+      "X2 15:F92C": "x2-shared-00a6ed",
+      "X2 2F:F887": "x2-shared-00a6ed",
+      "X2 2F:F89A": "x2-shared-00a6ed",
+      "X2 2F:F907": "x2-shared-00a6ed",
+      "X2 00:A250": "x2-shared-00a702",
+      "X2 00:A2A7": "x2-shared-00a702",
+      "X2 00:A702": "x2-shared-00a702",
+      "X2 00:A74A": "x2-shared-00a702",
+      "X2 00:ABCC": "x2-shared-00abcc",
+      "X2 00:AA8C": "x2-shared-00acff",
+      "X2 00:AC63": "x2-shared-00acff",
+      "X2 00:ACFF": "x2-shared-00acff",
+      "X2 00:B347": "x2-shared-00b347",
+      "X2 00:B350": "x2-shared-00b347",
+      "X2 00:B36E": "x2-shared-00b347",
+      "X2 00:B3A9": "x2-shared-00b3a9",
+      "X2 00:B3B7": "x2-shared-00b3a9",
+      "X2 00:B803": "x2-shared-00b3a9",
+      "X2 00:B383": "x2-shared-00b441",
+      "X2 00:B396": "x2-shared-00b441",
+      "X2 00:B439": "x2-shared-00b441",
+      "X2 00:B441": "x2-shared-00b441",
+      "X2 00:B449": "x2-shared-00b441",
+      "X2 00:B560": "x2-shared-00b441"
+    }
   }
 ]

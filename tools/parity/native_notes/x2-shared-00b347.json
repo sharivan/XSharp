@@ -1,0 +1,261 @@
+{
+  "id": "x2-shared-00b347",
+  "title": "Foreground fill, shared row pairs and the first combined background batch",
+  "game": "X2",
+  "summary": "Entry `$00:B347` at file offset `$003347` in the unheadered image. This is the foreground counterpart to the previously reviewed $00:B350 background entry. Both supply D=0, a data bank with the low WRAM mirror and binary arithmetic. The camera initialization and the second $C487 caller are exercised with M8/X8. The service widens both registers and visits sixteen rows at offsets 240 down to zero in steps of sixteen. It calls the scheduler after each pair except the last. On the consecutive $9E85 and $9E88 path there is no suspension between layers. The last two foreground rows and the first two background rows can occupy the same queue before the next yield. The row builder is covered in x2-shared-00b441.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-07.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-00.md",
+    "docs/parity/native-code/x2/x2-service-01de92.md",
+    "docs/parity/native-code/x2/x2-service-7e219d.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp.Gameplay.X2/X2NormalNmiWorkPlanner.cs",
+    "XSharp.Tests/X2NormalNmiWorkPlannerTests.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "X2NormalNmiWorkPlanner.Run accepts one byte count per inline transfer and adds four header bytes to each. At an aligned X the two 18-cell rows require eight transfers and 320 total bytes. The combined pair of pairs at the layer boundary requires sixteen transfers and 640 bytes. The planner needs the caller to supply these splits. A single generic byte count per row would change transfer overhead.",
+    "The synthetic layout regression checks every row, a wrapped camera Y, both direct callers and the background counterpart. At X=$1FF4 each row splits three ways and a pair requires 336 bytes. A hook drains the queue only at $815F, preserving the distinction between the final pair and a completed NMI.",
+    "The yield tests assume coherent camera and definition sources. Confirm whether the NMI consumes each pending pair in normal scheduling and whether another writer appends data. Seven calls to $815F describe synchronization points inside each layer. Actual frame timing is unmeasured."
+  ],
+  "blocks": [
+    {
+      "at": "009E85",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Consecutive calls after checkpoint camera setup.",
+      "notes": {
+        "009E85": "Fill the foreground from the newly installed camera.",
+        "009E88": "Begin the background without an intervening $815F.",
+        "009E8B": "An explicit outer wait follows the last background pair."
+      }
+    },
+    {
+      "at": "00C487",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second caller after a display-off interval and a prior wait.",
+      "notes": {
+        "00C487": "Begin the same foreground pass with the system direct page."
+      }
+    },
+    {
+      "at": "00B347",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Foreground entry.",
+      "notes": {
+        "00B347": "Preserve DBR and then P. The definition reader changes DBR.",
+        "00B349": "Use word accumulator and indexes.",
+        "00B34B": "Stage foreground VRAM base $5000, camera coordinates, layout $E800, page cells $2800 and the pointer at $09C5.",
+        "00B34E": "Skip the second prologue and background setup."
+      }
+    },
+    {
+      "at": "00B350",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing $B350 counterpart for the shared loop.",
+      "notes": {
+        "00B350": "Save the same two values as on the foreground path.",
+        "00B354": "Stage background VRAM base $5800, camera coordinates, layout $EC00, page cells $A600 and the pointer at $09C8."
+      }
+    },
+    {
+      "at": "00B357",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Common descending offset.",
+      "notes": {
+        "00B357": "Begin at Y displacement 240, giving sixteen nonnegative positions.",
+        "00B35A": "Append a row and subtract sixteen.",
+        "00B35D": "A negative result could stop here. With the constant start only the second BMI exits.",
+        "00B35F": "Append the second row of the pair.",
+        "00B362": "Exit when zero minus sixteen yields $FFF0.",
+        "00B364": "Push the next row offset around the wait.",
+        "00B365": "Suspend once after a nonfinal pair.",
+        "00B368": "Discard the returned B:A by reloading the saved offset.",
+        "00B369": "Repeat without recalculating the layer snapshot."
+      }
+    },
+    {
+      "at": "00B36B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore entry widths and arithmetic flags.",
+      "notes": {
+        "00B36B": "The row offset is still $FFF0 in B:A."
+      }
+    },
+    {
+      "at": "00B36C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Byte caller return.",
+      "notes": {
+        "00B36C": "PLB overwrites N and Z using the saved DBR. Bank $06 clears both.",
+        "00B36D": "The last two rows remain pending. C and V are restored, X and Y are working registers."
+      }
+    },
+    {
+      "at": "00B36E",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Single row under D=0.",
+      "notes": {
+        "00B36E": "Retain the original displacement on the task stack.",
+        "00B370": "Add the staged camera Y modulo 65536.",
+        "00B373": "Pass the full Y word through $02.",
+        "00B378": "Pass the staged X word through $00.",
+        "00B37A": "Append the row, leaving DBR on the definition bank. The next absolute reads require a low WRAM mirror.",
+        "00B37D": "Recover the displacement independent of queue work.",
+        "00B37F": "Subtract sixteen and return its sign for the two BMI instructions."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE0",
+      "size": 2,
+      "meaning": "Staged X repeated for all sixteen rows.",
+      "refs": [
+        "00B34B",
+        "00B354",
+        "00B375"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FE2",
+      "size": 2,
+      "meaning": "Staged Y to which each descending offset is added.",
+      "refs": [
+        "00B34B",
+        "00B354",
+        "00B370"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Unadjusted X for the row builder. Reloaded because the builder advances it.",
+      "refs": [
+        "00B378",
+        "00B37A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Current absolute row Y.",
+      "refs": [
+        "00B373",
+        "00B37A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A6",
+      "size": 2,
+      "meaning": "Exclusive byte offset of the inline queue. No reset between the two calls here.",
+      "refs": [
+        "009E85",
+        "009E88",
+        "00B37A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "009E86",
+      "width": 2,
+      "bank": "00",
+      "target": "00B347",
+      "use": "009E85",
+      "meaning": "Fill the foreground from the newly installed camera."
+    },
+    {
+      "at": "009E89",
+      "width": 2,
+      "bank": "00",
+      "target": "00B350",
+      "use": "009E88",
+      "meaning": "Begin the background without an intervening $815F."
+    },
+    {
+      "at": "009E8C",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "009E8B",
+      "meaning": "An explicit outer wait follows the last background pair."
+    },
+    {
+      "at": "00C488",
+      "width": 2,
+      "bank": "00",
+      "target": "00B347",
+      "use": "00C487",
+      "meaning": "Begin the same foreground pass with the system direct page."
+    },
+    {
+      "at": "00B34C",
+      "width": 2,
+      "bank": "00",
+      "target": "00B7CC",
+      "use": "00B34B",
+      "meaning": "Stage foreground VRAM base $5000, camera coordinates, layout $E800, page cells $2800 and the pointer at $09C5."
+    },
+    {
+      "at": "00B355",
+      "width": 2,
+      "bank": "00",
+      "target": "00B803",
+      "use": "00B354",
+      "meaning": "Stage background VRAM base $5800, camera coordinates, layout $EC00, page cells $A600 and the pointer at $09C8."
+    },
+    {
+      "at": "00B35B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B36E",
+      "use": "00B35A",
+      "meaning": "Append a row and subtract sixteen."
+    },
+    {
+      "at": "00B360",
+      "width": 2,
+      "bank": "00",
+      "target": "00B36E",
+      "use": "00B35F",
+      "meaning": "Append the second row of the pair."
+    },
+    {
+      "at": "00B366",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00B365",
+      "meaning": "Suspend once after a nonfinal pair."
+    },
+    {
+      "at": "00B37B",
+      "width": 2,
+      "bank": "00",
+      "target": "00B441",
+      "use": "00B37A",
+      "meaning": "Append the row, leaving DBR on the definition bank. The next absolute reads require a low WRAM mirror."
+    }
+  ]
+}

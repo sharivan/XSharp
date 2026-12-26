@@ -1,0 +1,3759 @@
+{
+  "schemaVersion": 1,
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "stages": [
+    {
+      "selector": "00",
+      "materialBase": "14:D000",
+      "fileOffset": "0A5000",
+      "distinctIds": 524,
+      "positions": 57344,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 372,
+          "positions": 52045,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:D000",
+          "fileOffset": "0A5000"
+        },
+        {
+          "code": "01",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "00CF",
+          "examplePixel": [
+            4816,
+            1680
+          ],
+          "address": "14:D0CF",
+          "fileOffset": "0A50CF"
+        },
+        {
+          "code": "02",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "00D0",
+          "examplePixel": [
+            4832,
+            1680
+          ],
+          "address": "14:D0D0",
+          "fileOffset": "0A50D0"
+        },
+        {
+          "code": "03",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "00DC",
+          "examplePixel": [
+            4960,
+            1680
+          ],
+          "address": "14:D0DC",
+          "fileOffset": "0A50DC"
+        },
+        {
+          "code": "04",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "00DB",
+          "examplePixel": [
+            4944,
+            1680
+          ],
+          "address": "14:D0DB",
+          "fileOffset": "0A50DB"
+        },
+        {
+          "code": "12",
+          "mapCount": 3,
+          "positions": 23,
+          "exampleMap": "0075",
+          "examplePixel": [
+            3488,
+            1200
+          ],
+          "address": "14:D075",
+          "fileOffset": "0A5075"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "0071",
+          "examplePixel": [
+            3488,
+            1184
+          ],
+          "address": "14:D071",
+          "fileOffset": "0A5071"
+        },
+        {
+          "code": "39",
+          "mapCount": 5,
+          "positions": 8,
+          "exampleMap": "00D2",
+          "examplePixel": [
+            4816,
+            1696
+          ],
+          "address": "14:D0D2",
+          "fileOffset": "0A50D2"
+        },
+        {
+          "code": "3A",
+          "mapCount": 5,
+          "positions": 8,
+          "exampleMap": "00DD",
+          "examplePixel": [
+            4944,
+            1696
+          ],
+          "address": "14:D0DD",
+          "fileOffset": "0A50DD"
+        },
+        {
+          "code": "3B",
+          "mapCount": 131,
+          "positions": 5223,
+          "exampleMap": "0006",
+          "examplePixel": [
+            6624,
+            256
+          ],
+          "address": "14:D006",
+          "fileOffset": "0A5006"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 18,
+          "exampleMap": "0001",
+          "examplePixel": [
+            6640,
+            352
+          ],
+          "address": "14:D001",
+          "fileOffset": "0A5001"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "01",
+      "materialBase": "14:D400",
+      "fileOffset": "0A5400",
+      "distinctIds": 726,
+      "positions": 73728,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 340,
+          "positions": 63838,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:D400",
+          "fileOffset": "0A5400"
+        },
+        {
+          "code": "01",
+          "mapCount": 2,
+          "positions": 6,
+          "exampleMap": "0263",
+          "examplePixel": [
+            3376,
+            1184
+          ],
+          "address": "14:D663",
+          "fileOffset": "0A5663"
+        },
+        {
+          "code": "02",
+          "mapCount": 3,
+          "positions": 9,
+          "exampleMap": "0264",
+          "examplePixel": [
+            3392,
+            1184
+          ],
+          "address": "14:D664",
+          "fileOffset": "0A5664"
+        },
+        {
+          "code": "03",
+          "mapCount": 2,
+          "positions": 6,
+          "exampleMap": "026C",
+          "examplePixel": [
+            3552,
+            1184
+          ],
+          "address": "14:D66C",
+          "fileOffset": "0A566C"
+        },
+        {
+          "code": "04",
+          "mapCount": 3,
+          "positions": 9,
+          "exampleMap": "026B",
+          "examplePixel": [
+            3536,
+            1184
+          ],
+          "address": "14:D66B",
+          "fileOffset": "0A566B"
+        },
+        {
+          "code": "05",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018C",
+          "examplePixel": [
+            6816,
+            2224
+          ],
+          "address": "14:D58C",
+          "fileOffset": "0A558C"
+        },
+        {
+          "code": "06",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018D",
+          "examplePixel": [
+            6832,
+            2224
+          ],
+          "address": "14:D58D",
+          "fileOffset": "0A558D"
+        },
+        {
+          "code": "07",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018E",
+          "examplePixel": [
+            6848,
+            2224
+          ],
+          "address": "14:D58E",
+          "fileOffset": "0A558E"
+        },
+        {
+          "code": "08",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018F",
+          "examplePixel": [
+            6864,
+            2224
+          ],
+          "address": "14:D58F",
+          "fileOffset": "0A558F"
+        },
+        {
+          "code": "09",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018B",
+          "examplePixel": [
+            6752,
+            2224
+          ],
+          "address": "14:D58B",
+          "fileOffset": "0A558B"
+        },
+        {
+          "code": "0A",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "018A",
+          "examplePixel": [
+            6736,
+            2224
+          ],
+          "address": "14:D58A",
+          "fileOffset": "0A558A"
+        },
+        {
+          "code": "0B",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "0189",
+          "examplePixel": [
+            6720,
+            2224
+          ],
+          "address": "14:D589",
+          "fileOffset": "0A5589"
+        },
+        {
+          "code": "0C",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "0188",
+          "examplePixel": [
+            6704,
+            2224
+          ],
+          "address": "14:D588",
+          "fileOffset": "0A5588"
+        },
+        {
+          "code": "37",
+          "mapCount": 4,
+          "positions": 62,
+          "exampleMap": "01A4",
+          "examplePixel": [
+            6336,
+            1824
+          ],
+          "address": "14:D5A4",
+          "fileOffset": "0A55A4"
+        },
+        {
+          "code": "38",
+          "mapCount": 4,
+          "positions": 38,
+          "exampleMap": "01A5",
+          "examplePixel": [
+            6192,
+            1728
+          ],
+          "address": "14:D5A5",
+          "fileOffset": "0A55A5"
+        },
+        {
+          "code": "39",
+          "mapCount": 9,
+          "positions": 26,
+          "exampleMap": "019C",
+          "examplePixel": [
+            7024,
+            2240
+          ],
+          "address": "14:D59C",
+          "fileOffset": "0A559C"
+        },
+        {
+          "code": "3A",
+          "mapCount": 9,
+          "positions": 26,
+          "exampleMap": "0198",
+          "examplePixel": [
+            6704,
+            2240
+          ],
+          "address": "14:D598",
+          "fileOffset": "0A5598"
+        },
+        {
+          "code": "3B",
+          "mapCount": 334,
+          "positions": 9634,
+          "exampleMap": "0006",
+          "examplePixel": [
+            1344,
+            352
+          ],
+          "address": "14:D406",
+          "fileOffset": "0A5406"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 36,
+          "exampleMap": "000E",
+          "examplePixel": [
+            7664,
+            2176
+          ],
+          "address": "14:D40E",
+          "fileOffset": "0A540E"
+        },
+        {
+          "code": "3F",
+          "mapCount": 2,
+          "positions": 14,
+          "exampleMap": "0005",
+          "examplePixel": [
+            2256,
+            688
+          ],
+          "address": "14:D405",
+          "fileOffset": "0A5405"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "02",
+      "materialBase": "14:D800",
+      "fileOffset": "0A5800",
+      "distinctIds": 581,
+      "positions": 51200,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 251,
+          "positions": 43778,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:D800",
+          "fileOffset": "0A5800"
+        },
+        {
+          "code": "05",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018B",
+          "examplePixel": [
+            3248,
+            1376
+          ],
+          "address": "14:D98B",
+          "fileOffset": "0A598B"
+        },
+        {
+          "code": "06",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018C",
+          "examplePixel": [
+            3264,
+            1376
+          ],
+          "address": "14:D98C",
+          "fileOffset": "0A598C"
+        },
+        {
+          "code": "07",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018D",
+          "examplePixel": [
+            3280,
+            1376
+          ],
+          "address": "14:D98D",
+          "fileOffset": "0A598D"
+        },
+        {
+          "code": "08",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018E",
+          "examplePixel": [
+            3296,
+            1376
+          ],
+          "address": "14:D98E",
+          "fileOffset": "0A598E"
+        },
+        {
+          "code": "12",
+          "mapCount": 1,
+          "positions": 41,
+          "exampleMap": "000C",
+          "examplePixel": [
+            1472,
+            720
+          ],
+          "address": "14:D80C",
+          "fileOffset": "0A580C"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0009",
+          "examplePixel": [
+            1472,
+            704
+          ],
+          "address": "14:D809",
+          "fileOffset": "0A5809"
+        },
+        {
+          "code": "39",
+          "mapCount": 3,
+          "positions": 6,
+          "exampleMap": "018F",
+          "examplePixel": [
+            3248,
+            1392
+          ],
+          "address": "14:D98F",
+          "fileOffset": "0A598F"
+        },
+        {
+          "code": "3B",
+          "mapCount": 246,
+          "positions": 6614,
+          "exampleMap": "0008",
+          "examplePixel": [
+            1456,
+            704
+          ],
+          "address": "14:D808",
+          "fileOffset": "0A5808"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 24,
+          "exampleMap": "0001",
+          "examplePixel": [
+            5616,
+            896
+          ],
+          "address": "14:D801",
+          "fileOffset": "0A5801"
+        },
+        {
+          "code": "3F",
+          "mapCount": 4,
+          "positions": 18,
+          "exampleMap": "00AB",
+          "examplePixel": [
+            640,
+            720
+          ],
+          "address": "14:D8AB",
+          "fileOffset": "0A58AB"
+        },
+        {
+          "code": "85",
+          "mapCount": 3,
+          "positions": 7,
+          "exampleMap": "012B",
+          "examplePixel": [
+            1760,
+            928
+          ],
+          "address": "14:D92B",
+          "fileOffset": "0A592B"
+        },
+        {
+          "code": "86",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "012C",
+          "examplePixel": [
+            1776,
+            928
+          ],
+          "address": "14:D92C",
+          "fileOffset": "0A592C"
+        },
+        {
+          "code": "87",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0130",
+          "examplePixel": [
+            1792,
+            928
+          ],
+          "address": "14:D930",
+          "fileOffset": "0A5930"
+        },
+        {
+          "code": "88",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0131",
+          "examplePixel": [
+            1808,
+            928
+          ],
+          "address": "14:D931",
+          "fileOffset": "0A5931"
+        },
+        {
+          "code": "89",
+          "mapCount": 2,
+          "positions": 12,
+          "exampleMap": "00B7",
+          "examplePixel": [
+            880,
+            672
+          ],
+          "address": "14:D8B7",
+          "fileOffset": "0A58B7"
+        },
+        {
+          "code": "8A",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B6",
+          "examplePixel": [
+            864,
+            672
+          ],
+          "address": "14:D8B6",
+          "fileOffset": "0A58B6"
+        },
+        {
+          "code": "8B",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B5",
+          "examplePixel": [
+            848,
+            672
+          ],
+          "address": "14:D8B5",
+          "fileOffset": "0A58B5"
+        },
+        {
+          "code": "8C",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B4",
+          "examplePixel": [
+            832,
+            672
+          ],
+          "address": "14:D8B4",
+          "fileOffset": "0A58B4"
+        },
+        {
+          "code": "B9",
+          "mapCount": 7,
+          "positions": 27,
+          "exampleMap": "0134",
+          "examplePixel": [
+            1792,
+            944
+          ],
+          "address": "14:D934",
+          "fileOffset": "0A5934"
+        },
+        {
+          "code": "BA",
+          "mapCount": 6,
+          "positions": 50,
+          "exampleMap": "00B9",
+          "examplePixel": [
+            816,
+            688
+          ],
+          "address": "14:D8B9",
+          "fileOffset": "0A58B9"
+        },
+        {
+          "code": "BB",
+          "mapCount": 41,
+          "positions": 555,
+          "exampleMap": "0011",
+          "examplePixel": [
+            1600,
+            704
+          ],
+          "address": "14:D811",
+          "fileOffset": "0A5811"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "03",
+      "materialBase": "14:DAF9",
+      "fileOffset": "0A5AF9",
+      "distinctIds": 615,
+      "positions": 96768,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 342,
+          "positions": 87616,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:DAF9",
+          "fileOffset": "0A5AF9"
+        },
+        {
+          "code": "01",
+          "mapCount": 1,
+          "positions": 9,
+          "exampleMap": "0001",
+          "examplePixel": [
+            3312,
+            2176
+          ],
+          "address": "14:DAFA",
+          "fileOffset": "0A5AFA"
+        },
+        {
+          "code": "02",
+          "mapCount": 1,
+          "positions": 9,
+          "exampleMap": "0002",
+          "examplePixel": [
+            3296,
+            2192
+          ],
+          "address": "14:DAFB",
+          "fileOffset": "0A5AFB"
+        },
+        {
+          "code": "03",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "003E",
+          "examplePixel": [
+            3824,
+            2144
+          ],
+          "address": "14:DB37",
+          "fileOffset": "0A5B37"
+        },
+        {
+          "code": "04",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "003D",
+          "examplePixel": [
+            3808,
+            2144
+          ],
+          "address": "14:DB36",
+          "fileOffset": "0A5B36"
+        },
+        {
+          "code": "12",
+          "mapCount": 2,
+          "positions": 38,
+          "exampleMap": "0052",
+          "examplePixel": [
+            3936,
+            2192
+          ],
+          "address": "14:DB4B",
+          "fileOffset": "0A5B4B"
+        },
+        {
+          "code": "13",
+          "mapCount": 2,
+          "positions": 4,
+          "exampleMap": "004C",
+          "examplePixel": [
+            3936,
+            2176
+          ],
+          "address": "14:DB45",
+          "fileOffset": "0A5B45"
+        },
+        {
+          "code": "39",
+          "mapCount": 8,
+          "positions": 39,
+          "exampleMap": "0003",
+          "examplePixel": [
+            3312,
+            2192
+          ],
+          "address": "14:DAFC",
+          "fileOffset": "0A5AFC"
+        },
+        {
+          "code": "3A",
+          "mapCount": 6,
+          "positions": 6,
+          "exampleMap": "003F",
+          "examplePixel": [
+            3792,
+            2160
+          ],
+          "address": "14:DB38",
+          "fileOffset": "0A5B38"
+        },
+        {
+          "code": "3B",
+          "mapCount": 244,
+          "positions": 9001,
+          "exampleMap": "0004",
+          "examplePixel": [
+            3232,
+            2208
+          ],
+          "address": "14:DAFD",
+          "fileOffset": "0A5AFD"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 30,
+          "exampleMap": "00B4",
+          "examplePixel": [
+            4592,
+            1424
+          ],
+          "address": "14:DBAD",
+          "fileOffset": "0A5BAD"
+        },
+        {
+          "code": "3F",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "015C",
+          "examplePixel": [
+            6496,
+            1232
+          ],
+          "address": "14:DC55",
+          "fileOffset": "0A5C55"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "04",
+      "materialBase": "14:DE44",
+      "fileOffset": "0A5E44",
+      "distinctIds": 580,
+      "positions": 57600,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 113,
+          "positions": 47085,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:DE44",
+          "fileOffset": "0A5E44"
+        },
+        {
+          "code": "01",
+          "mapCount": 2,
+          "positions": 7,
+          "exampleMap": "00DF",
+          "examplePixel": [
+            4032,
+            928
+          ],
+          "address": "14:DF23",
+          "fileOffset": "0A5F23"
+        },
+        {
+          "code": "02",
+          "mapCount": 2,
+          "positions": 12,
+          "exampleMap": "00E0",
+          "examplePixel": [
+            4048,
+            928
+          ],
+          "address": "14:DF24",
+          "fileOffset": "0A5F24"
+        },
+        {
+          "code": "03",
+          "mapCount": 2,
+          "positions": 5,
+          "exampleMap": "0124",
+          "examplePixel": [
+            3920,
+            1216
+          ],
+          "address": "14:DF68",
+          "fileOffset": "0A5F68"
+        },
+        {
+          "code": "04",
+          "mapCount": 3,
+          "positions": 11,
+          "exampleMap": "0107",
+          "examplePixel": [
+            3440,
+            1248
+          ],
+          "address": "14:DF4B",
+          "fileOffset": "0A5F4B"
+        },
+        {
+          "code": "0D",
+          "mapCount": 43,
+          "positions": 2556,
+          "exampleMap": "0016",
+          "examplePixel": [
+            4048,
+            1360
+          ],
+          "address": "14:DE5A",
+          "fileOffset": "0A5E5A"
+        },
+        {
+          "code": "0E",
+          "mapCount": 3,
+          "positions": 80,
+          "exampleMap": "00D6",
+          "examplePixel": [
+            2592,
+            960
+          ],
+          "address": "14:DF1A",
+          "fileOffset": "0A5F1A"
+        },
+        {
+          "code": "12",
+          "mapCount": 4,
+          "positions": 36,
+          "exampleMap": "00F2",
+          "examplePixel": [
+            4656,
+            656
+          ],
+          "address": "14:DF36",
+          "fileOffset": "0A5F36"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "00EE",
+          "examplePixel": [
+            4656,
+            640
+          ],
+          "address": "14:DF32",
+          "fileOffset": "0A5F32"
+        },
+        {
+          "code": "30",
+          "mapCount": 24,
+          "positions": 56,
+          "exampleMap": "00B9",
+          "examplePixel": [
+            1600,
+            848
+          ],
+          "address": "14:DEFD",
+          "fileOffset": "0A5EFD"
+        },
+        {
+          "code": "31",
+          "mapCount": 10,
+          "positions": 279,
+          "exampleMap": "0045",
+          "examplePixel": [
+            1584,
+            320
+          ],
+          "address": "14:DE89",
+          "fileOffset": "0A5E89"
+        },
+        {
+          "code": "37",
+          "mapCount": 9,
+          "positions": 24,
+          "exampleMap": "00C1",
+          "examplePixel": [
+            1600,
+            864
+          ],
+          "address": "14:DF05",
+          "fileOffset": "0A5F05"
+        },
+        {
+          "code": "38",
+          "mapCount": 8,
+          "positions": 27,
+          "exampleMap": "00C5",
+          "examplePixel": [
+            1664,
+            864
+          ],
+          "address": "14:DF09",
+          "fileOffset": "0A5F09"
+        },
+        {
+          "code": "39",
+          "mapCount": 4,
+          "positions": 19,
+          "exampleMap": "00E3",
+          "examplePixel": [
+            4032,
+            944
+          ],
+          "address": "14:DF27",
+          "fileOffset": "0A5F27"
+        },
+        {
+          "code": "3A",
+          "mapCount": 5,
+          "positions": 16,
+          "exampleMap": "010C",
+          "examplePixel": [
+            3440,
+            1264
+          ],
+          "address": "14:DF50",
+          "fileOffset": "0A5F50"
+        },
+        {
+          "code": "3B",
+          "mapCount": 333,
+          "positions": 7301,
+          "exampleMap": "0009",
+          "examplePixel": [
+            4048,
+            1088
+          ],
+          "address": "14:DE4D",
+          "fileOffset": "0A5E4D"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 36,
+          "exampleMap": "0001",
+          "examplePixel": [
+            5872,
+            1168
+          ],
+          "address": "14:DE45",
+          "fileOffset": "0A5E45"
+        },
+        {
+          "code": "3E",
+          "mapCount": 4,
+          "positions": 8,
+          "exampleMap": "0011",
+          "examplePixel": [
+            4032,
+            1088
+          ],
+          "address": "14:DE55",
+          "fileOffset": "0A5E55"
+        },
+        {
+          "code": "3F",
+          "mapCount": 4,
+          "positions": 36,
+          "exampleMap": "0150",
+          "examplePixel": [
+            3264,
+            1360
+          ],
+          "address": "14:DF94",
+          "fileOffset": "0A5F94"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "05",
+      "materialBase": "14:E19E",
+      "fileOffset": "0A619E",
+      "distinctIds": 463,
+      "positions": 43008,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 229,
+          "positions": 33889,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:E19E",
+          "fileOffset": "0A619E"
+        },
+        {
+          "code": "3B",
+          "mapCount": 219,
+          "positions": 8972,
+          "exampleMap": "000B",
+          "examplePixel": [
+            3120,
+            1152
+          ],
+          "address": "14:E1A9",
+          "fileOffset": "0A61A9"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 24,
+          "exampleMap": "0001",
+          "examplePixel": [
+            3056,
+            2944
+          ],
+          "address": "14:E19F",
+          "fileOffset": "0A619F"
+        },
+        {
+          "code": "3F",
+          "mapCount": 9,
+          "positions": 123,
+          "exampleMap": "0050",
+          "examplePixel": [
+            1024,
+            720
+          ],
+          "address": "14:E1EE",
+          "fileOffset": "0A61EE"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "06",
+      "materialBase": "14:E3EC",
+      "fileOffset": "0A63EC",
+      "distinctIds": 749,
+      "positions": 70400,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 275,
+          "positions": 62366,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:E3EC",
+          "fileOffset": "0A63EC"
+        },
+        {
+          "code": "01",
+          "mapCount": 3,
+          "positions": 13,
+          "exampleMap": "0010",
+          "examplePixel": [
+            416,
+            624
+          ],
+          "address": "14:E3FC",
+          "fileOffset": "0A63FC"
+        },
+        {
+          "code": "02",
+          "mapCount": 5,
+          "positions": 14,
+          "exampleMap": "0011",
+          "examplePixel": [
+            432,
+            624
+          ],
+          "address": "14:E3FD",
+          "fileOffset": "0A63FD"
+        },
+        {
+          "code": "03",
+          "mapCount": 3,
+          "positions": 8,
+          "exampleMap": "0019",
+          "examplePixel": [
+            640,
+            672
+          ],
+          "address": "14:E405",
+          "fileOffset": "0A6405"
+        },
+        {
+          "code": "04",
+          "mapCount": 5,
+          "positions": 9,
+          "exampleMap": "0018",
+          "examplePixel": [
+            624,
+            672
+          ],
+          "address": "14:E404",
+          "fileOffset": "0A6404"
+        },
+        {
+          "code": "12",
+          "mapCount": 1,
+          "positions": 17,
+          "exampleMap": "0007",
+          "examplePixel": [
+            3520,
+            1680
+          ],
+          "address": "14:E3F3",
+          "fileOffset": "0A63F3"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0004",
+          "examplePixel": [
+            3520,
+            1664
+          ],
+          "address": "14:E3F0",
+          "fileOffset": "0A63F0"
+        },
+        {
+          "code": "37",
+          "mapCount": 6,
+          "positions": 32,
+          "exampleMap": "0139",
+          "examplePixel": [
+            4768,
+            2480
+          ],
+          "address": "14:E525",
+          "fileOffset": "0A6525"
+        },
+        {
+          "code": "38",
+          "mapCount": 6,
+          "positions": 46,
+          "exampleMap": "0129",
+          "examplePixel": [
+            4928,
+            2416
+          ],
+          "address": "14:E515",
+          "fileOffset": "0A6515"
+        },
+        {
+          "code": "39",
+          "mapCount": 9,
+          "positions": 27,
+          "exampleMap": "0020",
+          "examplePixel": [
+            416,
+            640
+          ],
+          "address": "14:E40C",
+          "fileOffset": "0A640C"
+        },
+        {
+          "code": "3A",
+          "mapCount": 9,
+          "positions": 17,
+          "exampleMap": "0028",
+          "examplePixel": [
+            624,
+            688
+          ],
+          "address": "14:E414",
+          "fileOffset": "0A6414"
+        },
+        {
+          "code": "3B",
+          "mapCount": 415,
+          "positions": 7746,
+          "exampleMap": "0003",
+          "examplePixel": [
+            3504,
+            1664
+          ],
+          "address": "14:E3EF",
+          "fileOffset": "0A63EF"
+        },
+        {
+          "code": "3C",
+          "mapCount": 2,
+          "positions": 54,
+          "exampleMap": "00B7",
+          "examplePixel": [
+            1328,
+            944
+          ],
+          "address": "14:E4A3",
+          "fileOffset": "0A64A3"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 30,
+          "exampleMap": "000E",
+          "examplePixel": [
+            2288,
+            1664
+          ],
+          "address": "14:E3FA",
+          "fileOffset": "0A63FA"
+        },
+        {
+          "code": "3F",
+          "mapCount": 3,
+          "positions": 19,
+          "exampleMap": "0001",
+          "examplePixel": [
+            4608,
+            2752
+          ],
+          "address": "14:E3ED",
+          "fileOffset": "0A63ED"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "07",
+      "materialBase": "14:E7E8",
+      "fileOffset": "0A67E8",
+      "distinctIds": 559,
+      "positions": 55296,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 390,
+          "positions": 46880,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:E7E8",
+          "fileOffset": "0A67E8"
+        },
+        {
+          "code": "05",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0168",
+          "examplePixel": [
+            3968,
+            1024
+          ],
+          "address": "14:E950",
+          "fileOffset": "0A6950"
+        },
+        {
+          "code": "06",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0169",
+          "examplePixel": [
+            3984,
+            1024
+          ],
+          "address": "14:E951",
+          "fileOffset": "0A6951"
+        },
+        {
+          "code": "07",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "016A",
+          "examplePixel": [
+            4000,
+            1024
+          ],
+          "address": "14:E952",
+          "fileOffset": "0A6952"
+        },
+        {
+          "code": "08",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "016B",
+          "examplePixel": [
+            4016,
+            1024
+          ],
+          "address": "14:E953",
+          "fileOffset": "0A6953"
+        },
+        {
+          "code": "09",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "015C",
+          "examplePixel": [
+            5568,
+            432
+          ],
+          "address": "14:E944",
+          "fileOffset": "0A6944"
+        },
+        {
+          "code": "0A",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "015B",
+          "examplePixel": [
+            5552,
+            432
+          ],
+          "address": "14:E943",
+          "fileOffset": "0A6943"
+        },
+        {
+          "code": "0B",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "015A",
+          "examplePixel": [
+            5536,
+            432
+          ],
+          "address": "14:E942",
+          "fileOffset": "0A6942"
+        },
+        {
+          "code": "0C",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0159",
+          "examplePixel": [
+            5520,
+            432
+          ],
+          "address": "14:E941",
+          "fileOffset": "0A6941"
+        },
+        {
+          "code": "12",
+          "mapCount": 1,
+          "positions": 29,
+          "exampleMap": "0008",
+          "examplePixel": [
+            5424,
+            448
+          ],
+          "address": "14:E7F0",
+          "fileOffset": "0A67F0"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "000B",
+          "examplePixel": [
+            5424,
+            432
+          ],
+          "address": "14:E7F3",
+          "fileOffset": "0A67F3"
+        },
+        {
+          "code": "37",
+          "mapCount": 3,
+          "positions": 12,
+          "exampleMap": "0020",
+          "examplePixel": [
+            1952,
+            1168
+          ],
+          "address": "14:E808",
+          "fileOffset": "0A6808"
+        },
+        {
+          "code": "38",
+          "mapCount": 3,
+          "positions": 38,
+          "exampleMap": "0023",
+          "examplePixel": [
+            1696,
+            1216
+          ],
+          "address": "14:E80B",
+          "fileOffset": "0A680B"
+        },
+        {
+          "code": "39",
+          "mapCount": 4,
+          "positions": 8,
+          "exampleMap": "016C",
+          "examplePixel": [
+            3968,
+            1040
+          ],
+          "address": "14:E954",
+          "fileOffset": "0A6954"
+        },
+        {
+          "code": "3A",
+          "mapCount": 4,
+          "positions": 8,
+          "exampleMap": "015D",
+          "examplePixel": [
+            5520,
+            448
+          ],
+          "address": "14:E945",
+          "fileOffset": "0A6945"
+        },
+        {
+          "code": "3B",
+          "mapCount": 133,
+          "positions": 8238,
+          "exampleMap": "000A",
+          "examplePixel": [
+            5408,
+            432
+          ],
+          "address": "14:E7F2",
+          "fileOffset": "0A67F2"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 30,
+          "exampleMap": "0001",
+          "examplePixel": [
+            4080,
+            1424
+          ],
+          "address": "14:E7E9",
+          "fileOffset": "0A67E9"
+        },
+        {
+          "code": "3F",
+          "mapCount": 6,
+          "positions": 33,
+          "exampleMap": "00BD",
+          "examplePixel": [
+            3440,
+            976
+          ],
+          "address": "14:E8A5",
+          "fileOffset": "0A68A5"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "08",
+      "materialBase": "14:EBA8",
+      "fileOffset": "0A6BA8",
+      "distinctIds": 588,
+      "positions": 46080,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 396,
+          "positions": 39538,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:EBA8",
+          "fileOffset": "0A6BA8"
+        },
+        {
+          "code": "01",
+          "mapCount": 2,
+          "positions": 12,
+          "exampleMap": "0159",
+          "examplePixel": [
+            4336,
+            672
+          ],
+          "address": "14:ED01",
+          "fileOffset": "0A6D01"
+        },
+        {
+          "code": "02",
+          "mapCount": 2,
+          "positions": 12,
+          "exampleMap": "015A",
+          "examplePixel": [
+            4448,
+            656
+          ],
+          "address": "14:ED02",
+          "fileOffset": "0A6D02"
+        },
+        {
+          "code": "03",
+          "mapCount": 2,
+          "positions": 24,
+          "exampleMap": "00E1",
+          "examplePixel": [
+            3408,
+            640
+          ],
+          "address": "14:EC89",
+          "fileOffset": "0A6C89"
+        },
+        {
+          "code": "04",
+          "mapCount": 2,
+          "positions": 24,
+          "exampleMap": "00E0",
+          "examplePixel": [
+            3392,
+            640
+          ],
+          "address": "14:EC88",
+          "fileOffset": "0A6C88"
+        },
+        {
+          "code": "12",
+          "mapCount": 3,
+          "positions": 69,
+          "exampleMap": "004B",
+          "examplePixel": [
+            1360,
+            400
+          ],
+          "address": "14:EBF3",
+          "fileOffset": "0A6BF3"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "0046",
+          "examplePixel": [
+            1360,
+            384
+          ],
+          "address": "14:EBEE",
+          "fileOffset": "0A6BEE"
+        },
+        {
+          "code": "39",
+          "mapCount": 3,
+          "positions": 24,
+          "exampleMap": "015B",
+          "examplePixel": [
+            4336,
+            688
+          ],
+          "address": "14:ED03",
+          "fileOffset": "0A6D03"
+        },
+        {
+          "code": "3A",
+          "mapCount": 3,
+          "positions": 48,
+          "exampleMap": "00E6",
+          "examplePixel": [
+            3392,
+            656
+          ],
+          "address": "14:EC8E",
+          "fileOffset": "0A6C8E"
+        },
+        {
+          "code": "3B",
+          "mapCount": 163,
+          "positions": 6243,
+          "exampleMap": "000A",
+          "examplePixel": [
+            2544,
+            384
+          ],
+          "address": "14:EBB2",
+          "fileOffset": "0A6BB2"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 36,
+          "exampleMap": "0001",
+          "examplePixel": [
+            7152,
+            1424
+          ],
+          "address": "14:EBA9",
+          "fileOffset": "0A6BA9"
+        },
+        {
+          "code": "3E",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "0017",
+          "examplePixel": [
+            5664,
+            1200
+          ],
+          "address": "14:EBBF",
+          "fileOffset": "0A6BBF"
+        },
+        {
+          "code": "3F",
+          "mapCount": 4,
+          "positions": 42,
+          "exampleMap": "006F",
+          "examplePixel": [
+            3744,
+            720
+          ],
+          "address": "14:EC17",
+          "fileOffset": "0A6C17"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "09",
+      "materialBase": "14:EEDB",
+      "fileOffset": "0A6EDB",
+      "distinctIds": 323,
+      "positions": 35840,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 164,
+          "positions": 30882,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:EEDB",
+          "fileOffset": "0A6EDB"
+        },
+        {
+          "code": "05",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0015",
+          "examplePixel": [
+            704,
+            1408
+          ],
+          "address": "14:EEF0",
+          "fileOffset": "0A6EF0"
+        },
+        {
+          "code": "06",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0016",
+          "examplePixel": [
+            720,
+            1408
+          ],
+          "address": "14:EEF1",
+          "fileOffset": "0A6EF1"
+        },
+        {
+          "code": "07",
+          "mapCount": 2,
+          "positions": 2,
+          "exampleMap": "0017",
+          "examplePixel": [
+            672,
+            1424
+          ],
+          "address": "14:EEF2",
+          "fileOffset": "0A6EF2"
+        },
+        {
+          "code": "08",
+          "mapCount": 2,
+          "positions": 2,
+          "exampleMap": "0038",
+          "examplePixel": [
+            752,
+            1408
+          ],
+          "address": "14:EF13",
+          "fileOffset": "0A6F13"
+        },
+        {
+          "code": "12",
+          "mapCount": 2,
+          "positions": 14,
+          "exampleMap": "0002",
+          "examplePixel": [
+            1648,
+            688
+          ],
+          "address": "14:EEDD",
+          "fileOffset": "0A6EDD"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 1,
+          "exampleMap": "000C",
+          "examplePixel": [
+            1648,
+            672
+          ],
+          "address": "14:EEE7",
+          "fileOffset": "0A6EE7"
+        },
+        {
+          "code": "39",
+          "mapCount": 8,
+          "positions": 8,
+          "exampleMap": "0006",
+          "examplePixel": [
+            752,
+            1424
+          ],
+          "address": "14:EEE1",
+          "fileOffset": "0A6EE1"
+        },
+        {
+          "code": "3B",
+          "mapCount": 138,
+          "positions": 4905,
+          "exampleMap": "0005",
+          "examplePixel": [
+            1360,
+            960
+          ],
+          "address": "14:EEE0",
+          "fileOffset": "0A6EE0"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 18,
+          "exampleMap": "000D",
+          "examplePixel": [
+            1776,
+            624
+          ],
+          "address": "14:EEE8",
+          "fileOffset": "0A6EE8"
+        },
+        {
+          "code": "3F",
+          "mapCount": 1,
+          "positions": 4,
+          "exampleMap": "0004",
+          "examplePixel": [
+            1360,
+            944
+          ],
+          "address": "14:EEDF",
+          "fileOffset": "0A6EDF"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0A",
+      "materialBase": "14:F12B",
+      "fileOffset": "0A712B",
+      "distinctIds": 591,
+      "positions": 52992,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 276,
+          "positions": 46507,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:F12B",
+          "fileOffset": "0A712B"
+        },
+        {
+          "code": "05",
+          "mapCount": 2,
+          "positions": 6,
+          "exampleMap": "00E8",
+          "examplePixel": [
+            3968,
+            1440
+          ],
+          "address": "14:F213",
+          "fileOffset": "0A7213"
+        },
+        {
+          "code": "06",
+          "mapCount": 2,
+          "positions": 6,
+          "exampleMap": "00E9",
+          "examplePixel": [
+            3984,
+            1440
+          ],
+          "address": "14:F214",
+          "fileOffset": "0A7214"
+        },
+        {
+          "code": "07",
+          "mapCount": 2,
+          "positions": 16,
+          "exampleMap": "00EA",
+          "examplePixel": [
+            4000,
+            1440
+          ],
+          "address": "14:F215",
+          "fileOffset": "0A7215"
+        },
+        {
+          "code": "08",
+          "mapCount": 2,
+          "positions": 16,
+          "exampleMap": "00EB",
+          "examplePixel": [
+            4016,
+            1440
+          ],
+          "address": "14:F216",
+          "fileOffset": "0A7216"
+        },
+        {
+          "code": "09",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "00EF",
+          "examplePixel": [
+            4496,
+            1440
+          ],
+          "address": "14:F21A",
+          "fileOffset": "0A721A"
+        },
+        {
+          "code": "0A",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "00EE",
+          "examplePixel": [
+            4480,
+            1440
+          ],
+          "address": "14:F219",
+          "fileOffset": "0A7219"
+        },
+        {
+          "code": "0B",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "00ED",
+          "examplePixel": [
+            4464,
+            1440
+          ],
+          "address": "14:F218",
+          "fileOffset": "0A7218"
+        },
+        {
+          "code": "0C",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "00EC",
+          "examplePixel": [
+            4448,
+            1440
+          ],
+          "address": "14:F217",
+          "fileOffset": "0A7217"
+        },
+        {
+          "code": "12",
+          "mapCount": 2,
+          "positions": 19,
+          "exampleMap": "0004",
+          "examplePixel": [
+            2432,
+            1056
+          ],
+          "address": "14:F12F",
+          "fileOffset": "0A712F"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 3,
+          "exampleMap": "0008",
+          "examplePixel": [
+            2432,
+            912
+          ],
+          "address": "14:F133",
+          "fileOffset": "0A7133"
+        },
+        {
+          "code": "39",
+          "mapCount": 8,
+          "positions": 48,
+          "exampleMap": "00F9",
+          "examplePixel": [
+            3984,
+            1456
+          ],
+          "address": "14:F224",
+          "fileOffset": "0A7224"
+        },
+        {
+          "code": "3A",
+          "mapCount": 5,
+          "positions": 8,
+          "exampleMap": "00FC",
+          "examplePixel": [
+            4448,
+            1456
+          ],
+          "address": "14:F227",
+          "fileOffset": "0A7227"
+        },
+        {
+          "code": "3B",
+          "mapCount": 282,
+          "positions": 6238,
+          "exampleMap": "0001",
+          "examplePixel": [
+            5648,
+            1376
+          ],
+          "address": "14:F12C",
+          "fileOffset": "0A712C"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 33,
+          "exampleMap": "000D",
+          "examplePixel": [
+            3056,
+            656
+          ],
+          "address": "14:F138",
+          "fileOffset": "0A7138"
+        },
+        {
+          "code": "3F",
+          "mapCount": 2,
+          "positions": 84,
+          "exampleMap": "0038",
+          "examplePixel": [
+            1088,
+            1808
+          ],
+          "address": "14:F163",
+          "fileOffset": "0A7163"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0B",
+      "materialBase": "14:F40F",
+      "fileOffset": "0A740F",
+      "distinctIds": 238,
+      "positions": 53760,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 98,
+          "positions": 47345,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:F40F",
+          "fileOffset": "0A740F"
+        },
+        {
+          "code": "0D",
+          "mapCount": 36,
+          "positions": 1873,
+          "exampleMap": "00FD",
+          "examplePixel": [
+            4368,
+            624
+          ],
+          "address": "14:F50C",
+          "fileOffset": "0A750C"
+        },
+        {
+          "code": "0E",
+          "mapCount": 10,
+          "positions": 80,
+          "exampleMap": "00FA",
+          "examplePixel": [
+            1568,
+            2096
+          ],
+          "address": "14:F509",
+          "fileOffset": "0A7509"
+        },
+        {
+          "code": "3B",
+          "mapCount": 89,
+          "positions": 4316,
+          "exampleMap": "0008",
+          "examplePixel": [
+            2576,
+            1968
+          ],
+          "address": "14:F417",
+          "fileOffset": "0A7417"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 27,
+          "exampleMap": "0001",
+          "examplePixel": [
+            4080,
+            336
+          ],
+          "address": "14:F410",
+          "fileOffset": "0A7410"
+        },
+        {
+          "code": "3F",
+          "mapCount": 2,
+          "positions": 119,
+          "exampleMap": "0060",
+          "examplePixel": [
+            3872,
+            272
+          ],
+          "address": "14:F46F",
+          "fileOffset": "0A746F"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0C",
+      "materialBase": "14:F6A2",
+      "fileOffset": "0A76A2",
+      "distinctIds": 479,
+      "positions": 24576,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 281,
+          "positions": 21085,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:F6A2",
+          "fileOffset": "0A76A2"
+        },
+        {
+          "code": "3B",
+          "mapCount": 195,
+          "positions": 3473,
+          "exampleMap": "000B",
+          "examplePixel": [
+            4080,
+            832
+          ],
+          "address": "14:F6AD",
+          "fileOffset": "0A76AD"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 18,
+          "exampleMap": "000D",
+          "examplePixel": [
+            496,
+            1088
+          ],
+          "address": "14:F6AF",
+          "fileOffset": "0A76AF"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0D",
+      "materialBase": "14:F89C",
+      "fileOffset": "0A789C",
+      "distinctIds": 268,
+      "positions": 42240,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 133,
+          "positions": 39325,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:F89C",
+          "fileOffset": "0A789C"
+        },
+        {
+          "code": "12",
+          "mapCount": 1,
+          "positions": 13,
+          "exampleMap": "0008",
+          "examplePixel": [
+            1584,
+            3472
+          ],
+          "address": "14:F8A4",
+          "fileOffset": "0A78A4"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "0005",
+          "examplePixel": [
+            1584,
+            3456
+          ],
+          "address": "14:F8A1",
+          "fileOffset": "0A78A1"
+        },
+        {
+          "code": "3B",
+          "mapCount": 133,
+          "positions": 2900,
+          "exampleMap": "0004",
+          "examplePixel": [
+            1568,
+            3456
+          ],
+          "address": "14:F8A0",
+          "fileOffset": "0A78A0"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0E",
+      "materialBase": "14:D800",
+      "fileOffset": "0A5800",
+      "distinctIds": 581,
+      "positions": 51200,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 251,
+          "positions": 43778,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:D800",
+          "fileOffset": "0A5800"
+        },
+        {
+          "code": "05",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018B",
+          "examplePixel": [
+            3248,
+            1376
+          ],
+          "address": "14:D98B",
+          "fileOffset": "0A598B"
+        },
+        {
+          "code": "06",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018C",
+          "examplePixel": [
+            3264,
+            1376
+          ],
+          "address": "14:D98C",
+          "fileOffset": "0A598C"
+        },
+        {
+          "code": "07",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018D",
+          "examplePixel": [
+            3280,
+            1376
+          ],
+          "address": "14:D98D",
+          "fileOffset": "0A598D"
+        },
+        {
+          "code": "08",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "018E",
+          "examplePixel": [
+            3296,
+            1376
+          ],
+          "address": "14:D98E",
+          "fileOffset": "0A598E"
+        },
+        {
+          "code": "12",
+          "mapCount": 1,
+          "positions": 41,
+          "exampleMap": "000C",
+          "examplePixel": [
+            1472,
+            720
+          ],
+          "address": "14:D80C",
+          "fileOffset": "0A580C"
+        },
+        {
+          "code": "13",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0009",
+          "examplePixel": [
+            1472,
+            704
+          ],
+          "address": "14:D809",
+          "fileOffset": "0A5809"
+        },
+        {
+          "code": "39",
+          "mapCount": 3,
+          "positions": 6,
+          "exampleMap": "018F",
+          "examplePixel": [
+            3248,
+            1392
+          ],
+          "address": "14:D98F",
+          "fileOffset": "0A598F"
+        },
+        {
+          "code": "3B",
+          "mapCount": 246,
+          "positions": 6671,
+          "exampleMap": "0008",
+          "examplePixel": [
+            1456,
+            704
+          ],
+          "address": "14:D808",
+          "fileOffset": "0A5808"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 24,
+          "exampleMap": "0001",
+          "examplePixel": [
+            5616,
+            896
+          ],
+          "address": "14:D801",
+          "fileOffset": "0A5801"
+        },
+        {
+          "code": "3F",
+          "mapCount": 4,
+          "positions": 18,
+          "exampleMap": "00AB",
+          "examplePixel": [
+            640,
+            720
+          ],
+          "address": "14:D8AB",
+          "fileOffset": "0A58AB"
+        },
+        {
+          "code": "85",
+          "mapCount": 3,
+          "positions": 7,
+          "exampleMap": "012B",
+          "examplePixel": [
+            1760,
+            928
+          ],
+          "address": "14:D92B",
+          "fileOffset": "0A592B"
+        },
+        {
+          "code": "86",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "012C",
+          "examplePixel": [
+            1776,
+            928
+          ],
+          "address": "14:D92C",
+          "fileOffset": "0A592C"
+        },
+        {
+          "code": "87",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0130",
+          "examplePixel": [
+            1792,
+            928
+          ],
+          "address": "14:D930",
+          "fileOffset": "0A5930"
+        },
+        {
+          "code": "88",
+          "mapCount": 1,
+          "positions": 6,
+          "exampleMap": "0131",
+          "examplePixel": [
+            1808,
+            928
+          ],
+          "address": "14:D931",
+          "fileOffset": "0A5931"
+        },
+        {
+          "code": "89",
+          "mapCount": 2,
+          "positions": 12,
+          "exampleMap": "00B7",
+          "examplePixel": [
+            880,
+            672
+          ],
+          "address": "14:D8B7",
+          "fileOffset": "0A58B7"
+        },
+        {
+          "code": "8A",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B6",
+          "examplePixel": [
+            864,
+            672
+          ],
+          "address": "14:D8B6",
+          "fileOffset": "0A58B6"
+        },
+        {
+          "code": "8B",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B5",
+          "examplePixel": [
+            848,
+            672
+          ],
+          "address": "14:D8B5",
+          "fileOffset": "0A58B5"
+        },
+        {
+          "code": "8C",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "00B4",
+          "examplePixel": [
+            832,
+            672
+          ],
+          "address": "14:D8B4",
+          "fileOffset": "0A58B4"
+        },
+        {
+          "code": "B9",
+          "mapCount": 7,
+          "positions": 27,
+          "exampleMap": "0134",
+          "examplePixel": [
+            1792,
+            944
+          ],
+          "address": "14:D934",
+          "fileOffset": "0A5934"
+        },
+        {
+          "code": "BA",
+          "mapCount": 6,
+          "positions": 50,
+          "exampleMap": "00B9",
+          "examplePixel": [
+            816,
+            688
+          ],
+          "address": "14:D8B9",
+          "fileOffset": "0A58B9"
+        },
+        {
+          "code": "BB",
+          "mapCount": 41,
+          "positions": 498,
+          "exampleMap": "0011",
+          "examplePixel": [
+            1600,
+            704
+          ],
+          "address": "14:D811",
+          "fileOffset": "0A5811"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "0F",
+      "materialBase": "14:DAF9",
+      "fileOffset": "0A5AF9",
+      "distinctIds": 615,
+      "positions": 96768,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 342,
+          "positions": 87733,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:DAF9",
+          "fileOffset": "0A5AF9"
+        },
+        {
+          "code": "01",
+          "mapCount": 1,
+          "positions": 9,
+          "exampleMap": "0001",
+          "examplePixel": [
+            3312,
+            2176
+          ],
+          "address": "14:DAFA",
+          "fileOffset": "0A5AFA"
+        },
+        {
+          "code": "02",
+          "mapCount": 1,
+          "positions": 9,
+          "exampleMap": "0002",
+          "examplePixel": [
+            3296,
+            2192
+          ],
+          "address": "14:DAFB",
+          "fileOffset": "0A5AFB"
+        },
+        {
+          "code": "03",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "003E",
+          "examplePixel": [
+            3824,
+            2144
+          ],
+          "address": "14:DB37",
+          "fileOffset": "0A5B37"
+        },
+        {
+          "code": "04",
+          "mapCount": 1,
+          "positions": 2,
+          "exampleMap": "003D",
+          "examplePixel": [
+            3808,
+            2144
+          ],
+          "address": "14:DB36",
+          "fileOffset": "0A5B36"
+        },
+        {
+          "code": "12",
+          "mapCount": 2,
+          "positions": 38,
+          "exampleMap": "0052",
+          "examplePixel": [
+            3936,
+            2192
+          ],
+          "address": "14:DB4B",
+          "fileOffset": "0A5B4B"
+        },
+        {
+          "code": "13",
+          "mapCount": 2,
+          "positions": 4,
+          "exampleMap": "004C",
+          "examplePixel": [
+            3936,
+            2176
+          ],
+          "address": "14:DB45",
+          "fileOffset": "0A5B45"
+        },
+        {
+          "code": "39",
+          "mapCount": 8,
+          "positions": 39,
+          "exampleMap": "0003",
+          "examplePixel": [
+            3312,
+            2192
+          ],
+          "address": "14:DAFC",
+          "fileOffset": "0A5AFC"
+        },
+        {
+          "code": "3A",
+          "mapCount": 6,
+          "positions": 6,
+          "exampleMap": "003F",
+          "examplePixel": [
+            3792,
+            2160
+          ],
+          "address": "14:DB38",
+          "fileOffset": "0A5B38"
+        },
+        {
+          "code": "3B",
+          "mapCount": 244,
+          "positions": 8884,
+          "exampleMap": "0004",
+          "examplePixel": [
+            3232,
+            2208
+          ],
+          "address": "14:DAFD",
+          "fileOffset": "0A5AFD"
+        },
+        {
+          "code": "3D",
+          "mapCount": 6,
+          "positions": 30,
+          "exampleMap": "00B4",
+          "examplePixel": [
+            4592,
+            1424
+          ],
+          "address": "14:DBAD",
+          "fileOffset": "0A5BAD"
+        },
+        {
+          "code": "3F",
+          "mapCount": 1,
+          "positions": 12,
+          "exampleMap": "015C",
+          "examplePixel": [
+            6496,
+            1232
+          ],
+          "address": "14:DC55",
+          "fileOffset": "0A5C55"
+        }
+      ],
+      "exceptional": []
+    },
+    {
+      "selector": "10",
+      "materialBase": "14:F40F",
+      "fileOffset": "0A740F",
+      "distinctIds": 332,
+      "positions": 53760,
+      "materials": [
+        {
+          "code": "00",
+          "mapCount": 163,
+          "positions": 49298,
+          "exampleMap": "0000",
+          "examplePixel": [
+            0,
+            0
+          ],
+          "address": "14:F40F",
+          "fileOffset": "0A740F"
+        },
+        {
+          "code": "3B",
+          "mapCount": 164,
+          "positions": 4313,
+          "exampleMap": "0008",
+          "examplePixel": [
+            2576,
+            1968
+          ],
+          "address": "14:F417",
+          "fileOffset": "0A7417"
+        },
+        {
+          "code": "3D",
+          "mapCount": 3,
+          "positions": 30,
+          "exampleMap": "0001",
+          "examplePixel": [
+            4080,
+            336
+          ],
+          "address": "14:F410",
+          "fileOffset": "0A7410"
+        },
+        {
+          "code": "3F",
+          "mapCount": 2,
+          "positions": 119,
+          "exampleMap": "0060",
+          "examplePixel": [
+            3872,
+            272
+          ],
+          "address": "14:F46F",
+          "fileOffset": "0A746F"
+        }
+      ],
+      "exceptional": []
+    }
+  ],
+  "floor": [
+    {
+      "slot": "00",
+      "source": "04:C553",
+      "fileOffset": "024553",
+      "handler": "04:C5D3",
+      "handlerOffset": "0245D3",
+      "values": [
+        {
+          "code": "00",
+          "managedName": "NONE",
+          "selectors": [
+            "00",
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0B",
+            "0C",
+            "0D",
+            "0E",
+            "0F",
+            "10"
+          ],
+          "positions": 842988
+        }
+      ]
+    },
+    {
+      "slot": "01",
+      "source": "04:C555",
+      "fileOffset": "024555",
+      "handler": "04:C627",
+      "handlerOffset": "024627",
+      "values": [
+        {
+          "code": "01",
+          "managedName": "SLOPE_16_8",
+          "selectors": [
+            "00",
+            "01",
+            "03",
+            "04",
+            "06",
+            "08",
+            "0F"
+          ],
+          "positions": 60
+        }
+      ]
+    },
+    {
+      "slot": "02",
+      "source": "04:C557",
+      "fileOffset": "024557",
+      "handler": "04:C63F",
+      "handlerOffset": "02463F",
+      "values": [
+        {
+          "code": "02",
+          "managedName": "SLOPE_8_0",
+          "selectors": [
+            "00",
+            "01",
+            "03",
+            "04",
+            "06",
+            "08",
+            "0F"
+          ],
+          "positions": 69
+        }
+      ]
+    },
+    {
+      "slot": "03",
+      "source": "04:C559",
+      "fileOffset": "024559",
+      "handler": "04:C6AB",
+      "handlerOffset": "0246AB",
+      "values": [
+        {
+          "code": "03",
+          "managedName": "SLOPE_8_16",
+          "selectors": [
+            "00",
+            "01",
+            "03",
+            "04",
+            "06",
+            "08",
+            "0F"
+          ],
+          "positions": 51
+        }
+      ]
+    },
+    {
+      "slot": "04",
+      "source": "04:C55B",
+      "fileOffset": "02455B",
+      "handler": "04:C6BD",
+      "handlerOffset": "0246BD",
+      "values": [
+        {
+          "code": "04",
+          "managedName": "SLOPE_0_8",
+          "selectors": [
+            "00",
+            "01",
+            "03",
+            "04",
+            "06",
+            "08",
+            "0F"
+          ],
+          "positions": 61
+        }
+      ]
+    },
+    {
+      "slot": "05",
+      "source": "04:C55D",
+      "fileOffset": "02455D",
+      "handler": "04:C719",
+      "handlerOffset": "024719",
+      "values": [
+        {
+          "code": "05",
+          "managedName": "SLOPE_16_12",
+          "selectors": [
+            "01",
+            "02",
+            "07",
+            "09",
+            "0A",
+            "0E"
+          ],
+          "positions": 17
+        },
+        {
+          "code": "85",
+          "managedName": "SLIPPERY_SLOPE_16_12",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 14
+        }
+      ]
+    },
+    {
+      "slot": "06",
+      "source": "04:C55F",
+      "fileOffset": "02455F",
+      "handler": "04:C71D",
+      "handlerOffset": "02471D",
+      "values": [
+        {
+          "code": "06",
+          "managedName": "SLOPE_12_8",
+          "selectors": [
+            "01",
+            "02",
+            "07",
+            "09",
+            "0A",
+            "0E"
+          ],
+          "positions": 17
+        },
+        {
+          "code": "86",
+          "managedName": "SLIPPERY_SLOPE_12_8",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 12
+        }
+      ]
+    },
+    {
+      "slot": "07",
+      "source": "04:C561",
+      "fileOffset": "024561",
+      "handler": "04:C721",
+      "handlerOffset": "024721",
+      "values": [
+        {
+          "code": "07",
+          "managedName": "SLOPE_8_4",
+          "selectors": [
+            "01",
+            "02",
+            "07",
+            "09",
+            "0A",
+            "0E"
+          ],
+          "positions": 27
+        },
+        {
+          "code": "87",
+          "managedName": "SLIPPERY_SLOPE_8_4",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 12
+        }
+      ]
+    },
+    {
+      "slot": "08",
+      "source": "04:C563",
+      "fileOffset": "024563",
+      "handler": "04:C725",
+      "handlerOffset": "024725",
+      "values": [
+        {
+          "code": "08",
+          "managedName": "SLOPE_4_0",
+          "selectors": [
+            "01",
+            "02",
+            "07",
+            "09",
+            "0A",
+            "0E"
+          ],
+          "positions": 27
+        },
+        {
+          "code": "88",
+          "managedName": "SLIPPERY_SLOPE_4_0",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 12
+        }
+      ]
+    },
+    {
+      "slot": "09",
+      "source": "04:C565",
+      "fileOffset": "024565",
+      "handler": "04:C78D",
+      "handlerOffset": "02478D",
+      "values": [
+        {
+          "code": "09",
+          "managedName": "SLOPE_12_16",
+          "selectors": [
+            "01",
+            "07",
+            "0A"
+          ],
+          "positions": 7
+        },
+        {
+          "code": "89",
+          "managedName": "SLIPPERY_SLOPE_12_16",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 24
+        }
+      ]
+    },
+    {
+      "slot": "0A",
+      "source": "04:C567",
+      "fileOffset": "024567",
+      "handler": "04:C791",
+      "handlerOffset": "024791",
+      "values": [
+        {
+          "code": "0A",
+          "managedName": "SLOPE_8_12",
+          "selectors": [
+            "01",
+            "07",
+            "0A"
+          ],
+          "positions": 7
+        },
+        {
+          "code": "8A",
+          "managedName": "SLIPPERY_SLOPE_8_12",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 24
+        }
+      ]
+    },
+    {
+      "slot": "0B",
+      "source": "04:C569",
+      "fileOffset": "024569",
+      "handler": "04:C795",
+      "handlerOffset": "024795",
+      "values": [
+        {
+          "code": "0B",
+          "managedName": "SLOPE_4_8",
+          "selectors": [
+            "01",
+            "07",
+            "0A"
+          ],
+          "positions": 7
+        },
+        {
+          "code": "8B",
+          "managedName": "SLIPPERY_SLOPE_4_8",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 24
+        }
+      ]
+    },
+    {
+      "slot": "0C",
+      "source": "04:C56B",
+      "fileOffset": "02456B",
+      "handler": "04:C799",
+      "handlerOffset": "024799",
+      "values": [
+        {
+          "code": "0C",
+          "managedName": "SLOPE_0_4",
+          "selectors": [
+            "01",
+            "07",
+            "0A"
+          ],
+          "positions": 7
+        },
+        {
+          "code": "8C",
+          "managedName": "SLIPPERY_SLOPE_0_4",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 24
+        }
+      ]
+    },
+    {
+      "slot": "0D",
+      "source": "04:C56D",
+      "fileOffset": "02456D",
+      "handler": "04:C8BA",
+      "handlerOffset": "0248BA",
+      "values": [
+        {
+          "code": "0D",
+          "managedName": "WATER",
+          "selectors": [
+            "04",
+            "0B"
+          ],
+          "positions": 4429
+        }
+      ]
+    },
+    {
+      "slot": "0E",
+      "source": "04:C56F",
+      "fileOffset": "02456F",
+      "handler": "04:C8BA",
+      "handlerOffset": "0248BA",
+      "values": [
+        {
+          "code": "0E",
+          "managedName": "WATER_SURFACE",
+          "selectors": [
+            "04",
+            "0B"
+          ],
+          "positions": 160
+        }
+      ]
+    },
+    {
+      "slot": "0F",
+      "source": "04:C571",
+      "fileOffset": "024571",
+      "handler": "04:C5D3",
+      "handlerOffset": "0245D3",
+      "values": []
+    },
+    {
+      "slot": "10",
+      "source": "04:C573",
+      "fileOffset": "024573",
+      "handler": "04:C5D3",
+      "handlerOffset": "0245D3",
+      "values": []
+    },
+    {
+      "slot": "11",
+      "source": "04:C575",
+      "fileOffset": "024575",
+      "handler": "04:C95C",
+      "handlerOffset": "02495C",
+      "values": []
+    },
+    {
+      "slot": "12",
+      "source": "04:C577",
+      "fileOffset": "024577",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": [
+        {
+          "code": "12",
+          "managedName": "LADDER",
+          "selectors": [
+            "00",
+            "02",
+            "03",
+            "04",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0D",
+            "0E",
+            "0F"
+          ],
+          "positions": 378
+        }
+      ]
+    },
+    {
+      "slot": "13",
+      "source": "04:C579",
+      "fileOffset": "024579",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": [
+        {
+          "code": "13",
+          "managedName": "TOP_LADDER",
+          "selectors": [
+            "00",
+            "02",
+            "03",
+            "04",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0D",
+            "0E",
+            "0F"
+          ],
+          "positions": 45
+        }
+      ]
+    },
+    {
+      "slot": "14",
+      "source": "04:C57B",
+      "fileOffset": "02457B",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "15",
+      "source": "04:C57D",
+      "fileOffset": "02457D",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "16",
+      "source": "04:C57F",
+      "fileOffset": "02457F",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "17",
+      "source": "04:C581",
+      "fileOffset": "024581",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "18",
+      "source": "04:C583",
+      "fileOffset": "024583",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "19",
+      "source": "04:C585",
+      "fileOffset": "024585",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1A",
+      "source": "04:C587",
+      "fileOffset": "024587",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1B",
+      "source": "04:C589",
+      "fileOffset": "024589",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1C",
+      "source": "04:C58B",
+      "fileOffset": "02458B",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1D",
+      "source": "04:C58D",
+      "fileOffset": "02458D",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1E",
+      "source": "04:C58F",
+      "fileOffset": "02458F",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "1F",
+      "source": "04:C591",
+      "fileOffset": "024591",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "20",
+      "source": "04:C593",
+      "fileOffset": "024593",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "21",
+      "source": "04:C595",
+      "fileOffset": "024595",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "22",
+      "source": "04:C597",
+      "fileOffset": "024597",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "23",
+      "source": "04:C599",
+      "fileOffset": "024599",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "24",
+      "source": "04:C59B",
+      "fileOffset": "02459B",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "25",
+      "source": "04:C59D",
+      "fileOffset": "02459D",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "26",
+      "source": "04:C59F",
+      "fileOffset": "02459F",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "27",
+      "source": "04:C5A1",
+      "fileOffset": "0245A1",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "28",
+      "source": "04:C5A3",
+      "fileOffset": "0245A3",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "29",
+      "source": "04:C5A5",
+      "fileOffset": "0245A5",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2A",
+      "source": "04:C5A7",
+      "fileOffset": "0245A7",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2B",
+      "source": "04:C5A9",
+      "fileOffset": "0245A9",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2C",
+      "source": "04:C5AB",
+      "fileOffset": "0245AB",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2D",
+      "source": "04:C5AD",
+      "fileOffset": "0245AD",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2E",
+      "source": "04:C5AF",
+      "fileOffset": "0245AF",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "2F",
+      "source": "04:C5B1",
+      "fileOffset": "0245B1",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "30",
+      "source": "04:C5B3",
+      "fileOffset": "0245B3",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": [
+        {
+          "code": "30",
+          "managedName": "UNKNOW30",
+          "selectors": [
+            "04"
+          ],
+          "positions": 56
+        }
+      ]
+    },
+    {
+      "slot": "31",
+      "source": "04:C5B5",
+      "fileOffset": "0245B5",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": [
+        {
+          "code": "31",
+          "managedName": "UNKNOW31",
+          "selectors": [
+            "04"
+          ],
+          "positions": 279
+        }
+      ]
+    },
+    {
+      "slot": "32",
+      "source": "04:C5B7",
+      "fileOffset": "0245B7",
+      "handler": "04:C716",
+      "handlerOffset": "024716",
+      "values": []
+    },
+    {
+      "slot": "33",
+      "source": "04:C5B9",
+      "fileOffset": "0245B9",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": []
+    },
+    {
+      "slot": "34",
+      "source": "04:C5BB",
+      "fileOffset": "0245BB",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": []
+    },
+    {
+      "slot": "35",
+      "source": "04:C5BD",
+      "fileOffset": "0245BD",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": []
+    },
+    {
+      "slot": "36",
+      "source": "04:C5BF",
+      "fileOffset": "0245BF",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": []
+    },
+    {
+      "slot": "37",
+      "source": "04:C5C1",
+      "fileOffset": "0245C1",
+      "handler": "04:C938",
+      "handlerOffset": "024938",
+      "values": [
+        {
+          "code": "37",
+          "managedName": "LEFT_CONVEYOR",
+          "selectors": [
+            "01",
+            "04",
+            "06",
+            "07"
+          ],
+          "positions": 130
+        }
+      ]
+    },
+    {
+      "slot": "38",
+      "source": "04:C5C3",
+      "fileOffset": "0245C3",
+      "handler": "04:C92A",
+      "handlerOffset": "02492A",
+      "values": [
+        {
+          "code": "38",
+          "managedName": "RIGHT_CONVEYOR",
+          "selectors": [
+            "01",
+            "04",
+            "06",
+            "07"
+          ],
+          "positions": 149
+        }
+      ]
+    },
+    {
+      "slot": "39",
+      "source": "04:C5C5",
+      "fileOffset": "0245C5",
+      "handler": "04:C7FF",
+      "handlerOffset": "0247FF",
+      "values": [
+        {
+          "code": "39",
+          "managedName": "UP_SLOPE_BASE",
+          "selectors": [
+            "00",
+            "01",
+            "02",
+            "03",
+            "04",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0E",
+            "0F"
+          ],
+          "positions": 258
+        },
+        {
+          "code": "B9",
+          "managedName": "SLIPPERY_UP_SLOPE_BASE",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 54
+        }
+      ]
+    },
+    {
+      "slot": "3A",
+      "source": "04:C5C7",
+      "fileOffset": "0245C7",
+      "handler": "04:C7FF",
+      "handlerOffset": "0247FF",
+      "values": [
+        {
+          "code": "3A",
+          "managedName": "DOWN_SLOPE_BASE",
+          "selectors": [
+            "00",
+            "01",
+            "03",
+            "04",
+            "06",
+            "07",
+            "08",
+            "0A",
+            "0F"
+          ],
+          "positions": 143
+        },
+        {
+          "code": "BA",
+          "managedName": "SLIPPERY_SLOPE_BASE",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 100
+        }
+      ]
+    },
+    {
+      "slot": "3B",
+      "source": "04:C5C9",
+      "fileOffset": "0245C9",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": [
+        {
+          "code": "3B",
+          "managedName": "SOLID",
+          "selectors": [
+            "00",
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0B",
+            "0C",
+            "0D",
+            "0E",
+            "0F",
+            "10"
+          ],
+          "positions": 110672
+        },
+        {
+          "code": "BB",
+          "managedName": "SLIPPERY_BORDER_FLOOR",
+          "selectors": [
+            "02",
+            "0E"
+          ],
+          "positions": 1053
+        }
+      ]
+    },
+    {
+      "slot": "3C",
+      "source": "04:C5CB",
+      "fileOffset": "0245CB",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": [
+        {
+          "code": "3C",
+          "managedName": "BREAKABLE",
+          "selectors": [
+            "06"
+          ],
+          "positions": 54
+        }
+      ]
+    },
+    {
+      "slot": "3D",
+      "source": "04:C5CD",
+      "fileOffset": "0245CD",
+      "handler": "04:C5EB",
+      "handlerOffset": "0245EB",
+      "values": [
+        {
+          "code": "3D",
+          "managedName": "DOOR",
+          "selectors": [
+            "00",
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0B",
+            "0C",
+            "0E",
+            "0F",
+            "10"
+          ],
+          "positions": 444
+        }
+      ]
+    },
+    {
+      "slot": "3E",
+      "source": "04:C5CF",
+      "fileOffset": "0245CF",
+      "handler": "04:C8D8",
+      "handlerOffset": "0248D8",
+      "values": [
+        {
+          "code": "3E",
+          "managedName": "NON_LETHAL_SPIKE",
+          "selectors": [
+            "04",
+            "08"
+          ],
+          "positions": 12
+        }
+      ]
+    },
+    {
+      "slot": "3F",
+      "source": "04:C5D1",
+      "fileOffset": "0245D1",
+      "handler": "04:C8E4",
+      "handlerOffset": "0248E4",
+      "values": [
+        {
+          "code": "3F",
+          "managedName": "LETHAL_SPIKE",
+          "selectors": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "0A",
+            "0B",
+            "0E",
+            "0F",
+            "10"
+          ],
+          "positions": 653
+        }
+      ]
+    }
+  ],
+  "exceptionalPositions": {},
+  "exceptionalRomTargets": 0,
+  "distinctValues": 39,
+  "mapLookups": 8812,
+  "ranges": [
+    {
+      "address": "04:C553",
+      "length": 128,
+      "sha256": "1d19274f16d67b61a1f5da531131d471f4161010860c7c80bc3c8d1df1889f33"
+    }
+  ]
+}

@@ -1,0 +1,655 @@
+{
+  "id": "x2-shared-00a6ed",
+  "title": "Preparing two indirect HDMA pages and waiting for role zero",
+  "game": "X2",
+  "summary": "Entry `$00:A6ED` at file offset `$0026ED` in the unheadered image. In the stage $05 checkpoint-seven continuation, $00:A294 calls this initializer even when the actor request fails. It fills all 256 bytes of each of $7F:E000 and $7F:E100 with $FF. The next long call installs two seven-byte descriptors and two ten-byte indirect lists. The first successful type $6B role zero posts $1F54 on its 38th visit under uninterrupted dispatch. The scene checks that signal before the actor pass, so the first admission is on the following visit. The scene has D=0, DBR=$06, M8/X8. Role zero has D on the allocated slot. The fill itself needs M8, temporarily forces X16 and returns with byte indexes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-additional-checkpoints-05.md",
+    "docs/parity/native-code/x2/x2-additional-checkpoints-03.md",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "docs/parity/native-code/x2/x2-shared-008a8d.md",
+    "docs/parity/native-dispatch/x2.md",
+    "XSharpShared/Graphics/Snes/SnesHdmaTable.cs",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "tools/parity/test_x2_bank00_services.py"
+  ],
+  "gaps": [
+    "SnesHdmaTable.Decode consumes direct data following each line count. Both channel records here set the indirect bit. The next two bytes are a pointer into bank $7F. X2GigaWindowControl.Step uses a separate set of window buffers and configurations. Passing the indirect lists straight to the direct decoder would misinterpret pointer bytes as register values.",
+    "Regression with all 15 header words nonzero still fills the pages and stages the descriptors. Two further visits with a clear signal remain in the wait. There is no local retry. With an empty pool, the first slot runs the three 12-visit intervals after initialization. Its 38th call sets the signal and the next scene visit seeds height two. This test inhibits the player and stops before display packing.",
+    "The NMI probes execute the reset copy, $7E:2156 and $7E:2314 separately. They verify channel and pointer writes with other channels disabled. Visible lines, partial initialization on interruption and full-pool recovery require live evidence. See x2-shared-00a702 for the subsequent page edits and phase durations."
+  ],
+  "blocks": [
+    {
+      "at": "00A266",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Checkpoint-seven continuation from the existing mode-six review.",
+      "notes": {
+        "00A266": "D4 was incremented after loading the initial checkpoint.",
+        "00A268": "Nonzero skips all of that preparation on this visit."
+      }
+    },
+    {
+      "at": "00A28F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The setup continues independently of allocation success.",
+      "notes": {
+        "00A291": "Try to create a type $6B actor with role zero at the camera position.",
+        "00A294": "Fill both indirect pages, whether or not there is a new actor.",
+        "00A297": "Install the two channel records and their pointer lists.",
+        "00A29D": "Set the brightness shadow to fifteen.",
+        "00A2A2": "Select the waiting phase.",
+        "00A2A4": "Reset the substate offset before the next dispatch."
+      }
+    },
+    {
+      "at": "00A6C6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First-free allocation. The same helper receives three further roles later.",
+      "notes": {
+        "00A6C6": "Remember the role across allocation.",
+        "00A6C9": "Search fifteen $40-byte records starting at $0D18. A zero header word returns Z set with X16 and M8."
+      }
+    },
+    {
+      "at": "00A6CD",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "The allocator returns a word index on both paths.",
+      "notes": {
+        "00A6CD": "Failure leaves A=1, Z clear and no slot to initialize.",
+        "00A6CF": "Claim the first free word by incrementing its low byte.",
+        "00A6D4": "Write ID $6B to slot offset $0A.",
+        "00A6DA": "Store the role at D + X + $0B. This access requires D=0.",
+        "00A6E1": "Use the camera integer X as the starting coordinate.",
+        "00A6E7": "Use the camera integer Y as the second coordinate."
+      }
+    },
+    {
+      "at": "00A6EA",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both routes return with byte widths. Only success arrives with M16.",
+      "notes": {
+        "00A6EA": "Force byte A and indexes. The caller ignores the flags.",
+        "00A6EC": "Resume setup."
+      }
+    },
+    {
+      "at": "00A6ED",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Descending paired fill. D and DBR are irrelevant to the two long destinations.",
+      "notes": {
+        "00A6ED": "Widen both indexes while retaining byte A.",
+        "00A6F1": "Start with offset 255.",
+        "00A6F4": "Set the first window byte for this offset.",
+        "00A6F8": "Write the matching second byte before decrementing.",
+        "00A6FD": "Branch on the signed 16-bit result. The final DEX leaves X=$FFFF, N set and Z clear.",
+        "00A6FF": "Truncate X and Y to bytes.",
+        "00A701": "Return A=X=$FF, Y low unchanged, C and V preserved."
+      }
+    },
+    {
+      "at": "15F92C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Indirect HDMA setup after the page fill.",
+      "notes": {
+        "15F92E": "Write main-screen window mask $13 to TMW now.",
+        "15F933": "Set window selection shadow $C5 to $33.",
+        "15F938": "Set window logic shadow $C8 to three.",
+        "15F93D": "Preserve the data bank across both block moves.",
+        "15F947": "Copy 14 bytes from $06:DD0F to $00:08D1. Two mode-zero indirect channels target $2126 and $2127.",
+        "15F953": "Copy 20 bytes from $06:DD32 to $00:0952. The live addresses are $0902 and $090C after NMI publication.",
+        "15F956": "Restore DBR before narrowing the registers.",
+        "15F959": "Return to bank zero. X=$46 and Y=$66 are the low bytes of the post-copy addresses."
+      }
+    },
+    {
+      "at": "2FF887",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role dispatch under the allocated direct page.",
+      "notes": {
+        "2FF887": "The continuation requested role zero.",
+        "2FF889": "Index the program-bank word table by this byte offset."
+      }
+    },
+    {
+      "at": "2FF89A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor phase.",
+      "notes": {
+        "2FF89A": "The allocation leaves the high header byte zero.",
+        "2FF89C": "Offset zero initializes, offset two runs the signal sequence."
+      }
+    },
+    {
+      "at": "2FF8A5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First role-zero visit initializes five shadows.",
+      "notes": {
+        "2FF8A5": "Clear the first global shadow regardless of D.",
+        "2FF8AA": "Start $CA at $A0.",
+        "2FF8AF": "Write $1F to all three following shadows.",
+        "2FF8BA": "Select the active phase and zero both nested offsets.",
+        "2FF8C0": "Return without advancing a pulse yet."
+      }
+    },
+    {
+      "at": "2FF8C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Nested action dispatch.",
+      "notes": {
+        "2FF8C3": "Offsets zero, two and four share the same pulse handler. Six reaches the gate writer.",
+        "2FF8C6": "Return after one substep."
+      }
+    },
+    {
+      "at": "2FF8D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Each pulse has three substeps.",
+      "notes": {
+        "2FF8D3": "Jump indirectly, retaining the short return address."
+      }
+    },
+    {
+      "at": "2FF8DC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One visit begins the pulse.",
+      "notes": {
+        "2FF8DE": "Set the global shadow to $20.",
+        "2FF8E3": "Start a three-visit wait.",
+        "2FF8E7": "Select the first decrement."
+      }
+    },
+    {
+      "at": "2FF8EA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Three visits.",
+      "notes": {
+        "2FF8EC": "Preserve the phase while the byte remains nonzero.",
+        "2FF8F0": "Restore $A0 to the shadow.",
+        "2FF8F5": "Load eight visits for the second countdown.",
+        "2FF8F9": "Select the second decrement."
+      }
+    },
+    {
+      "at": "2FF8FC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Eight visits. The final visit advances the outer selector.",
+      "notes": {
+        "2FF8FE": "Only the final decrement advances.",
+        "2FF900": "Increment twice to move by one word.",
+        "2FF904": "Restart the nested selector at zero."
+      }
+    },
+    {
+      "at": "2FF907",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Following the third pulse, visit 38 signals the scene.",
+      "notes": {
+        "2FF909": "A later visit runs the new countdown.",
+        "2FF90D": "Post one after the current scene gate was already tested.",
+        "2FF912": "Set the subsequent wait to 120.",
+        "2FF914": "Increment the nested byte once, used here as a boolean."
+      }
+    },
+    {
+      "at": "2FF917",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The admission visit also runs the actor again.",
+      "notes": {
+        "2FF917": "Decrement 120 to 119 on the observed handoff.",
+        "2FF919": "The nonzero path returns. Later actor phases are outside this gate review."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Direct page $0000",
+      "offset": "$D3",
+      "size": 2,
+      "meaning": "Group phase and substep set to two and zero after setup.",
+      "refs": [
+        "00A266",
+        "00A2A2",
+        "00A2A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary role selector.",
+      "refs": [
+        "00A6C6",
+        "00A6D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera integer X.",
+      "refs": [
+        "00A6DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera integer Y.",
+      "refs": [
+        "00A6E4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow.",
+      "refs": [
+        "00A29D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 1,
+      "meaning": "Window selection shadow.",
+      "refs": [
+        "15F933"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "Window logic shadow.",
+      "refs": [
+        "15F938"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9..00CD",
+      "size": 5,
+      "meaning": "Role-zero shadows. The $CA byte alternates between $20 and $A0.",
+      "refs": [
+        "2FF8A5",
+        "2FF8AA",
+        "2FF8AF",
+        "2FF8B2",
+        "2FF8B5",
+        "2FF8DE",
+        "2FF8F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08D1",
+      "size": 14,
+      "meaning": "Channel seven and channel six descriptors at a seven-byte stride.",
+      "refs": [
+        "15F941",
+        "15F947"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952",
+      "size": 20,
+      "meaning": "Staging area for two ten-byte lists. NMI publishes them to $0902 and $090C.",
+      "refs": [
+        "15F94D",
+        "15F953"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Set to one by the first role-zero handshake.",
+      "refs": [
+        "2FF90D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000",
+      "size": 256,
+      "meaning": "Indirect bytes for $2126.",
+      "refs": [
+        "00A6F4"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E100",
+      "size": 256,
+      "meaning": "Indirect bytes for $2127.",
+      "refs": [
+        "00A6F8"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Claimed low header byte.",
+      "refs": [
+        "00A6CF"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main actor offset.",
+      "refs": [
+        "2FF89A",
+        "2FF8BA"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pulse number times two, then signal offset six.",
+      "refs": [
+        "2FF8BC",
+        "2FF8C1",
+        "2FF900",
+        "2FF902"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Pulse substep offset, then a boolean for the signal writer.",
+      "refs": [
+        "2FF8BE",
+        "2FF8D1",
+        "2FF8E7",
+        "2FF8F9",
+        "2FF904",
+        "2FF907",
+        "2FF914"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X.",
+      "refs": [
+        "00A6E1"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y.",
+      "refs": [
+        "00A6E7"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor type $6B.",
+      "refs": [
+        "00A6D4"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Role byte.",
+      "refs": [
+        "00A6DA",
+        "2FF887"
+      ]
+    },
+    {
+      "base": "Type 3 slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Shared 3, 8 and 120 countdown byte.",
+      "refs": [
+        "2FF8E3",
+        "2FF8EA",
+        "2FF8F5",
+        "2FF8FC",
+        "2FF912",
+        "2FF917"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "06DD12",
+      "width": 3,
+      "target": "000902",
+      "use": "15F947",
+      "meaning": "Channel 7 live pointer list in low WRAM."
+    },
+    {
+      "at": "06DD33",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE000",
+      "use": "15F953",
+      "meaning": "Channel 7 segment 1. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "06DD36",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE078",
+      "use": "15F953",
+      "meaning": "Channel 7 segment 2. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "06DD39",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE0F0",
+      "use": "15F953",
+      "meaning": "Channel 7 segment 3. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "06DD19",
+      "width": 3,
+      "target": "00090C",
+      "use": "15F947",
+      "meaning": "Channel 6 live pointer list in low WRAM."
+    },
+    {
+      "at": "06DD3D",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE100",
+      "use": "15F953",
+      "meaning": "Channel 6 segment 1. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "06DD40",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE178",
+      "use": "15F953",
+      "meaning": "Channel 6 segment 2. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "06DD43",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FE1F0",
+      "use": "15F953",
+      "meaning": "Channel 6 segment 3. The descriptor supplies indirect bank $7F."
+    },
+    {
+      "at": "2FF88C",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF89A",
+      "use": "2FF889",
+      "meaning": "Role zero enters the controller."
+    },
+    {
+      "at": "2FF89F",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8A5",
+      "use": "2FF89C",
+      "meaning": "Initialize the role."
+    },
+    {
+      "at": "2FF8A1",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8C1",
+      "use": "2FF89C",
+      "meaning": "Dispatch once per actor visit."
+    },
+    {
+      "at": "2FF8C7",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8D1",
+      "use": "2FF8C3",
+      "meaning": "Pulse 1 of three."
+    },
+    {
+      "at": "2FF8C9",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8D1",
+      "use": "2FF8C3",
+      "meaning": "Pulse 2 of three."
+    },
+    {
+      "at": "2FF8CB",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8D1",
+      "use": "2FF8C3",
+      "meaning": "Pulse 3 of three."
+    },
+    {
+      "at": "2FF8CD",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF907",
+      "use": "2FF8C3",
+      "meaning": "Signal writer."
+    },
+    {
+      "at": "2FF8D6",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8DC",
+      "use": "2FF8D3",
+      "meaning": "Begin a pulse."
+    },
+    {
+      "at": "2FF8D8",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8EA",
+      "use": "2FF8D3",
+      "meaning": "First countdown."
+    },
+    {
+      "at": "2FF8DA",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF8FC",
+      "use": "2FF8D3",
+      "meaning": "Second countdown."
+    },
+    {
+      "at": "00A292",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6C6",
+      "use": "00A291",
+      "meaning": "Try to create a type $6B actor with role zero at the camera position."
+    },
+    {
+      "at": "00A295",
+      "width": 2,
+      "bank": "00",
+      "target": "00A6ED",
+      "use": "00A294",
+      "meaning": "Fill both indirect pages, whether or not there is a new actor."
+    },
+    {
+      "at": "00A298",
+      "width": 3,
+      "target": "15F92C",
+      "use": "00A297",
+      "meaning": "Install the two channel records and their pointer lists."
+    },
+    {
+      "at": "00A6CA",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "00A6C9",
+      "meaning": "Search fifteen $40-byte records starting at $0D18. A zero header word returns Z set with X16 and M8."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06DD0F",
+      "use": "15F947",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Two records with enable one, DMAP $40, BBAD $26 and $27, lists in bank zero and indirect bank $7F."
+    },
+    {
+      "at": "06DD32",
+      "use": "15F953",
+      "count": 20,
+      "stride": 1,
+      "meaning": "Two terminated lists. Counts $F8,$F8,$90 request 120,120,16 single-byte indirect transfers at page offsets $00,$78,$F0."
+    }
+  ]
+}

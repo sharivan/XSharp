@@ -2,11 +2,15 @@
 
 See [checkpoint tables and relative pointers](../native-checkpoints/README.md) and [type 2 event dispatch and placements](../native-events/README.md). The [stage event tables](../native-placements/README.md) include each original record. The [object dispatch tables](../native-dispatch/README.md) link selectors to code. Use each game's call index to find the callers of a routine and the unreviewed destinations.
 
-Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary. The [layout and scene comparison](../native-layouts/README.md) follows both layers from their ROM directories to WRAM and the level packages.
+Start at the [cartridge header and reset vectors](../native-cartridge/README.md) for each revision's bank-zero stubs, copied handlers and first scheduler boundary. The [layout and scene comparison](../native-layouts/README.md) follows both layers from their ROM directories to WRAM and the level packages. The [material audit](../native-materials/README.md) follows the foreground IDs to terrain samples and indexed floor calls.
+
+Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the verified source spans covering a headerless hexadecimal file offset. The query uses the high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching hashes from tracked documentation and includes the byte index within each span. Use `python -B tools/parity/native_lookup.py X2 --bus 7E:2680` to follow a copied service to its cartridge source. Ordinary WRAM has no file offset.
 
 Each review links the control flow to fields and pointers used by that code. The tables identify the instruction that reads or consumes each pointer and the bank assumed for a short address. The instruction listings retain the CPU address and the width of both register groups.
 
 The local ROM verifies the instructions and pointer values. Field names and branch meanings are reviewed interpretations. See the open questions in each entry before using it as a behavioral reference.
+
+For a `dataReads` row, specify the six-digit source `at`, element `count`, byte `stride` and `meaning`. A single `use` names a reviewed indexed read or a checked MVN. For a record read in several pieces, list `uses` in field order. Their indexed operands must cover one complete stride without gaps or overlaps, using the same index register and index width. Document the data bank and index bounds separately. The operand checks alone cannot prove all iterations run.
 
 Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` paths set. To refresh the documentation after editing `tools/parity/native_notes`, add `--write`. The [source ranges](ranges.json) include hashes of the reviewed blocks and pointer storage. The [coverage audit](../../reverse-engineering-coverage.md) counts each file offset once per revision.
 
@@ -366,7 +370,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 82,320 distinct instruction addresses covering 187,292 bytes, 10,494 pointer locations and 9,226 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 83,237 distinct instruction addresses covering 189,245 bytes, 10,591 pointer locations and 9,365 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -383,6 +387,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Air dash admission, release and the grounded recovery fork](x2/x2-air-dash.md) | 457 | 37 | 38 |
 | [Alarm and proximity paths for falling floor blocks](x2/x2-actor-54.md) | 277 | 29 | 35 |
 | [Alternating weather rows, attenuation, weapon input and HDMA publication](x2/x2-service-07fe93.md) | 133 | 16 | 16 |
+| [An expanding and contracting pair of indirect window pages](x2/x2-shared-00a702.md) | 128 | 14 | 19 |
 | [Animation selection, countdown and relative loops](x2/x2-service-08c690.md) | 130 | 18 | 18 |
 | [Arm upgrade, independent Buster stocks and release routing](x2/x2-buster-storage.md) | 410 | 36 | 67 |
 | [Auxiliary pool $09 Shoryuken trail emission and retirement](x2/x2-pool-f9ea-09.md) | 404 | 29 | 56 |
@@ -402,6 +407,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Bubble Crab shield edge runs and BG2 transfer](x2/x2-service-07cff4.md) | 234 | 21 | 9 |
 | [Bubble Crab summons, individual shields and the transition from ascent to pursuit](x2/x2-actor-25.md) | 384 | 38 | 70 |
 | [Bubble Splash orbit, visibility and receiver contacts](x2/x2-bubble-splash-orbit.md) | 120 | 17 | 20 |
+| [Building row and column transfers for the large inline queue](x2/x2-shared-00b441.md) | 349 | 19 | 11 |
 | [Camera admission, event indexing and retirement](x2/x2-proximity.md) | 498 | 32 | 32 |
 | [Camera admission, six slot queues and restored-list displacement](x2/x2-service-00d834.md) | 296 | 24 | 17 |
 | [Camera follow, edge clamps and delayed lock changes](x2/x2-camera-scroll.md) | 301 | 29 | 11 |
@@ -449,6 +455,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Direct Cx4 upload lists for seven caller sites](x2/x2-shared-08ca5c.md) | 133 | 15 | 59 |
 | [Discrete launch solver at $04:81C1 and three velocity consumers](x2/x2-shared-0481c1.md) | 595 | 29 | 37 |
 | [Disk Boy 08, shield handoff and the remaining flight budget](x2/x2-actor-disk-boy08.md) | 1287 | 51 | 146 |
+| [Eight-pixel refresh gates and wrapped strip selection for both layers](x2/x2-shared-00b3a9.md) | 98 | 13 | 12 |
 | [Enemy-clear gate and timed map replacement](x2/x2-event-02.md) | 145 | 19 | 18 |
 | [Family 0 $0C falling record, grip gate and ten-fragment retirement](x2/x2-pool-f59a-0c.md) | 377 | 24 | 25 |
 | [Family 1 ID $3D and the three Hunter position flags](x2/x2-pool-f653-3d.md) | 444 | 24 | 47 |
@@ -460,6 +467,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Flame Stag combat dispatch, forced choices and recoil](x2/x2-flame-stag.md) | 299 | 31 | 26 |
 | [Flame Stag followers and the two projectile trajectories](x2/x2-pool-fa37-1a.md) | 855 | 26 | 61 |
 | [Flame Stag trail companion and shared volley gate](x2/x2-pool-f653-26.md) | 262 | 16 | 22 |
+| [Foreground fill, shared row pairs and the first combined background batch](x2/x2-shared-00b347.md) | 36 | 5 | 10 |
 | [Four moving supports summoned by the stage $0A controller](x2/x2-pool-f59a-17.md) | 474 | 32 | 29 |
 | [Four synchronized stage presentation actors](x2/x2-actor-69.md) | 320 | 25 | 31 |
 | [Four-word component packing before the $19 controller updates its working bytes](x2/x2-shared-07fda2.md) | 671 | 25 | 43 |
@@ -523,15 +531,18 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [NMI frame handshake and two-port joypad latches](x2/x2-interrupts.md) | 207 | 21 | 17 |
 | [NMI object and palette DMA with seven HDMA descriptors](x2/x2-service-7e2043.md) | 195 | 22 | 4 |
 | [Normal Bubble Splash shot lifecycle and slot mask](x2/x2-pool-f90d-08.md) | 833 | 36 | 83 |
+| [One scheduler suspension inside the optional intermediate sequence](x2/x2-shared-00abcc.md) | 44 | 5 | 7 |
 | [One-shot map commands and display boundaries](x2/x2-event-1b.md) | 570 | 29 | 25 |
 | [One-time eligibility check and camera lock past the event X](x2/x2-event-13.md) | 93 | 17 | 6 |
 | [Opening actor $6C and its completion signal](x2/x2-actor-6c.md) | 379 | 22 | 38 |
 | [Opening marker admission and deferred controller allocation](x2/x2-event-07.md) | 243 | 25 | 13 |
 | [Opening point five clears 32 VRAM words and defers display release](x2/x2-shared-008a5d.md) | 35 | 9 | 10 |
 | [Opening scroll pair, staggered starts and four palette passes](x2/x2-shared-008c80.md) | 277 | 18 | 26 |
+| [Opening scroll shadows and their six ordered register pairs](x2/x2-shared-008df8.md) | 19 | 12 | 3 |
 | [Opening sequence checkpoint selection and event handoff](x2/x2-additional-checkpoints-00.md) | 787 | 19 | 78 |
 | [Opening-stage controller batch and slot retry](x2/x2-event-05.md) | 114 | 18 | 8 |
 | [Opening-stage repeat spawner and linked moving actor](x2/x2-event-03.md) | 320 | 26 | 22 |
+| [Optional weapon sequence, stage substitution and two attempts](x2/x2-shared-00acff.md) | 215 | 22 | 20 |
 | [Ordered sprite packing, C4 submission and conditional OAM staging](x2/x2-service-00d25a.md) | 332 | 32 | 39 |
 | [Ordinary Silk Shot, material-dependent dispatch and fragment lifetimes](x2/x2-pool-f90d-09.md) | 630 | 37 | 88 |
 | [Ordinary Sonic Slicer history followers, pool $0B48 ID $02](x2/x2-pool-f9ea-02.md) | 475 | 29 | 29 |
@@ -556,6 +567,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Pause workspace, recovered parts and armor mask order](x2/x2-shared-00c4ec.md) | 432 | 26 | 51 |
 | [Pickup contact boxes before and after Strike Chain attachment](x2/x2-shared-01d3ed.md) | 568 | 16 | 38 |
 | [Placed and dropped extra lives](x2/x2-pool-f59a-04.md) | 226 | 20 | 26 |
+| [Playback admission, packed controller words and the shared return](x2/x2-shared-008fdb.md) | 129 | 22 | 20 |
 | [Player contact damage, body armor and Giga Crush charge](x2/x2-body-giga-crush.md) | 103 | 18 | 7 |
 | [Player dispatch, walk startup and ground speed selection](x2/x2-player-states.md) | 373 | 24 | 61 |
 | [Player effect $04 from the action-four weapon branch](x2/x2-pool-f9ea-04.md) | 430 | 33 | 34 |
@@ -566,6 +578,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Player-state bursts into type 1 $0E with increasing turn intervals](x2/x2-pool-f653-0e.md) | 356 | 27 | 35 |
 | [Pool $F9EA ID $06, free motion and paired followers of weapon $0E](x2/x2-pool-f9ea-06.md) | 355 | 26 | 30 |
 | [Pose upload requests and the eight-byte VRAM queue](x2/x2-service-08c9b8.md) | 99 | 20 | 8 |
+| [Preparing two indirect HDMA pages and waiting for role zero](x2/x2-shared-00a6ed.md) | 108 | 22 | 22 |
 | [Projectile $0F from the stage 04 paired actor chain](x2/x2-pool-fa37-0f.md) | 592 | 29 | 84 |
 | [Projectile $2E, five selector paths and the type 3 $68 replacement](x2/x2-pool-fa37-2e.md) | 807 | 35 | 86 |
 | [Projectile $2F from stage 05 actor $67, paired spawners and completion signals](x2/x2-pool-fa37-2f.md) | 539 | 34 | 127 |
@@ -579,6 +592,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Request selection, transfer cursor and port acknowledgement](x2/x2-service-008457.md) | 156 | 14 | 10 |
 | [Reset, interrupt relocation and task startup](x2/x2-boot-scheduler.md) | 270 | 24 | 24 |
 | [Restoring the default IRQ target after two opening phases or a skip](x2/x2-shared-00885b.md) | 143 | 15 | 21 |
+| [Reverse word fill and a twelve-by-twelve numbered region in WRAM](x2/x2-shared-00a151.md) | 38 | 5 | 3 |
 | [Rideroid G armor arbitration and mounted recoil](x2/x2-actor-rideroid-g.md) | 450 | 28 | 22 |
 | [Rideroid G pilot projectile $21, release, visibility and player contact](x2/x2-pool-fa37-21.md) | 383 | 27 | 44 |
 | [Rightod attachment and lightning selection](x2/x2-actor-rightod.md) | 623 | 41 | 50 |

@@ -9,7 +9,7 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 47 | 47 | 16 | 6 | 25 | 0 | 143 |
-| X2 | 109 | 109 | 24 | 12 | 73 | 0 | 216 |
+| X2 | 96 | 96 | 24 | 12 | 60 | 0 | 218 |
 | X3 | 116 | 116 | 12 | 10 | 94 | 0 | 191 |
 
 ## X1
@@ -72,18 +72,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `00:8DF4` | `000DF4` | unaccounted | 1 | [JSL 07:80EE](../native-code/x2/x2-shared-00885b.md) | 8/8 |
-| `00:8DF8` | `000DF8` | unaccounted | 1 | [JSR 00:8BE5](../native-code/x2/x2-actor-6c.md) | 8/8 |
-| `00:8FDB` | `000FDB` | unaccounted | 1 | [JMP 00:8F8F](../native-code/x2/x2-pool-f90d-10.md) | 8/8 |
-| `00:A151` | `002151` | unaccounted | 1 | [JSL 00:8A33](../native-code/x2/x2-additional-checkpoints-00.md) | 8/8 |
-| `00:A6ED` | `0026ED` | unaccounted | 1 | [JSR 00:A294](../native-code/x2/x2-additional-checkpoints-05.md) | 8/8 |
-| `00:A702` | `002702` | unaccounted | 1 | [JSR 00:A330](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
-| `00:ABCC` | `002BCC` | unaccounted | 1 | [JSR 00:A7E9](../native-code/x2/x2-boss-victory.md) | 8/8 |
-| `00:ACFF` | `002CFF` | unaccounted | 1 | [JMP 00:AB96](../native-code/x2/x2-shared-00ea07.md) | 8/8 |
-| `00:B347` | `003347` | unaccounted | 1 | [JSR 00:9E85](../native-code/x2/x2-additional-checkpoints-00.md) | 8/8 |
-| `00:B3A9` | `0033A9` | unaccounted | 1 | [JSR 00:DE04](../native-code/x2/x2-camera-scroll.md) | 16/8 |
-| `00:B3B7` | `0033B7` | unaccounted | 1 | [JSR 00:DEF9](../native-code/x2/x2-event-0c.md) | 16/8 |
-| `00:B441` | `003441` | unaccounted | 1 | [JSR 00:B37A](../native-code/x2/x2-additional-checkpoints-07.md) | 16/16 |
 | `00:C46E` | `00446E` | documented byte | 1 | [JSR 00:C38F](../native-code/x2/x2-pause-return.md) | 8/8 |
 | `00:C838` | `004838` | documented byte | 1 | [JSR 00:C446](../native-code/x2/x2-pause-open.md) | 8/8 |
 | `00:C8C8` | `0048C8` | documented byte | 1 | [JSR 00:C449](../native-code/x2/x2-pause-open.md) | 8/8 |
@@ -162,7 +150,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 | `08:DD15` | `045D15` | documented byte | 1 | [JSL 29:962F](../native-code/x2/x2-actor-4d.md) | 8/8 |
 | `08:E07F` | `04607F` | documented byte | 1 | [JMP 08:E032](../native-code/x2/x2-actor-chop-register.md) | 8/8 |
 | `08:E191` | `046191` | unaccounted | 1 | [JSL 08:DB5D](../native-code/x2/x2-actor-42.md) | 8/16 |
-| `15:F92C` | `0AF92C` | unaccounted | 1 | [JSL 00:A297](../native-code/x2/x2-additional-checkpoints-05.md) | 8/8 |
 | `15:F95A` | `0AF95A` | unaccounted | 1 | [JSL 00:A3A1](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
 | `15:F979` | `0AF979` | unaccounted | 1 | [JSL 00:A513](../native-code/x2/x2-additional-checkpoints-07.md) | 8/8 |
 | `15:F9A0` | `0AF9A0` | unaccounted | 1 | [JSL 00:A3A9](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
