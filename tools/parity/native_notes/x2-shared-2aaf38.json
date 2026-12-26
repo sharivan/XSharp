@@ -1,0 +1,964 @@
+{
+  "id": "x2-shared-2aaf38",
+  "title": "Stage Select preview motion, cursor changes and three-part projection",
+  "game": "X2",
+  "summary": "Entry `$2A:AF38` at file offset `$152F38` in the unheadered image. Both long calls follow the map update, with D=$1E58, DBR $06 and byte registers. This controller saves D and uses the fixed $0D98 record. Map motion forces phase two and skips rendering. Otherwise all four handlers lead to a projection, including waits, rejected selectors and cursor changes. The input pass updates +$33 only after the active call. Eight ordinary marker positions choose script and palette indices, six stationary visits precede travel, and a strict two-axis test snaps the integer position. Three 512-byte copies build six separate 256-byte transfer requests.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-pool-f653-25.md",
+    "docs/parity/native-code/x2/x2-shared-00ea07.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-item-tracer.md",
+    "docs/parity/native-code/x2/x2-actor-disk-boy08.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x2/x2-service-07bdc6.md",
+    "tools/parity/native_notes/x2-shared-08ca5c.json",
+    "tools/parity/native_notes/x2-shared-03b364.json",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Players/X2/X2ItemTracerControl.cs",
+    "docs/native-pause-menus.md",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "With command $0D outputs supplied as six times the signed displacement in the two input axes and fractions initially zero, the CPU tests reach the gate after 42 movement steps at offsets $00,$09,$36,$48,$51 and 43 at $1B,$24,$2D. At offset $24, initial Y fraction $A0 gives 41 instead of 43. The command $15 result is supplied separately to check the multiplication. None of these results measures Cx4 rounding or elapsed display frames.",
+    "The three-slice test intercepts both Cx4 bridges, supplies synthetic output bytes and executes the actual MVN and queue loops. An independent run of the loader at $00:CE41 executes the copied code with ready status and verifies the order $7E:2683 twice, $7E:2689, $7E:2680 and four restore writes to $4200. A map pause after slice zero preserves +$3E=1. Phase two resumes with that slice. A changed ordinary offset during motion instead resets the index, and the outgoing pose can still produce slice zero before a new script loads. Verify the cursor, source pose and scale at each command and when the queue drains before assigning visual meaning.",
+    "CampaignGameManager.StageSelectionLevelId loads an authored destination. That path has no corresponding $0D98 state or projection. X2ItemTracerControl is an example of integer command normalization, but its fixed length 1024 and distance threshold 12 differ from the sixfold length and independent strict gates here. Avoid a shared radial arrival rule.",
+    "The post-arrival negative-offset branch checks the sign of the cursor displacement itself. All ten normal displacements are nonnegative, including the two whose record selector is negative. The nearby routine at $2A:B143 is outside the four-word table and no direct call was found. No return flight has been assigned to it."
+  ],
+  "blocks": [
+    {
+      "at": "00BF11",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Active Stage Select phase $0A, detailed in x2-stage-select.",
+      "notes": {
+        "00BF13": "Update the grid cursor.",
+        "00BF17": "Update the secondary marker.",
+        "00BF1B": "Run the map transition before checking its motion byte.",
+        "00BF1F": "Run this preview controller with the preceding cursor offset.",
+        "00BF23": "Use the separate $0DD8 record.",
+        "00BF27": "Update $0E18.",
+        "00BF2B": "Read input after all of these calls."
+      }
+    },
+    {
+      "at": "00BF67",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the accepted offset after input.",
+      "notes": {
+        "00BF69": "Update the previous offset.",
+        "00BF6B": "Write preview +$33.",
+        "00BF6E": "The other consumer gets the same byte at +$35."
+      }
+    },
+    {
+      "at": "00BFEC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Exit phase $0C retains the map and preview calls.",
+      "notes": {
+        "00BFEC": "Map update.",
+        "00BFF0": "Same long preview entry.",
+        "00BFF4": "Continue to the $0E18 component."
+      }
+    },
+    {
+      "at": "2AAF38",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Long entry. Map motion has priority over initialization, selection and projection.",
+      "notes": {
+        "2AAF38": "Force both widths to eight bits. A wide caller would lose the high halves of X and Y.",
+        "2AAF3A": "Save the surrounding selector direct page.",
+        "2AAF3B": "Install the fixed large-record address.",
+        "2AAF42": "Zero permits all four handlers.",
+        "2AAF46": "Otherwise force phase two without clearing the local timer or slice.",
+        "2AAF48": "Restore D and return before projection."
+      }
+    },
+    {
+      "at": "2AAF4A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "No map motion.",
+      "notes": {
+        "2AAF4C": "Use the phase byte as a program-bank displacement.",
+        "2AAF4F": "Project after any local return, even one that did no work.",
+        "2AAF52": "Restore D. Its word sets N and Z, normally both clear.",
+        "2AAF53": "Byte widths and DBR $06 on these paths. No general A, X, Y, C or V preservation."
+      }
+    },
+    {
+      "at": "2AAF5C",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero, without a script selection or a clear of the fractional coordinates.",
+      "notes": {
+        "2AAF5C": "Reset the graphics key.",
+        "2AAF60": "Set attributes $3B.",
+        "2AAF62": "Use the first submission category.",
+        "2AAF68": "Give $08:CA5C its bank $05 relative directory.",
+        "2AAF70": "Initialize the projection scale.",
+        "2AAF76": "Sheet $57.",
+        "2AAF78": "The immediate projection will use slice zero.",
+        "2AAF7C": "Initial wait value two.",
+        "2AAF80": "Copy the current offset as the comparison value.",
+        "2AAF84": "Enter phase two."
+      }
+    },
+    {
+      "at": "2AAF87",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two top gate.",
+      "notes": {
+        "2AAF87": "The upper middle toggle freezes this handler only.",
+        "2AAF8C": "The outer projection still runs."
+      }
+    },
+    {
+      "at": "2AAF8D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait while the cursor is unchanged.",
+      "notes": {
+        "2AAF91": "An offset change bypasses the timer.",
+        "2AAF97": "A byte already at least 16 proceeds now.",
+        "2AAF9A": "Starting at two, fourteen increments complete before the next visit tests 16."
+      }
+    },
+    {
+      "at": "2AAF9D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the grid selector.",
+      "notes": {
+        "2AAF9F": "Restart the wait before checking the record.",
+        "2AAFA3": "Read byte eight of a nine-byte entry under DBR $06.",
+        "2AAFA6": "Only ordinary selectors one through eight take this branch.",
+        "2AAFA8": "Selectors $80 and $FF do not replace the cached offset."
+      }
+    },
+    {
+      "at": "2AAFA9",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary selector. Palette and script use the same mapped index.",
+      "notes": {
+        "2AAFA9": "Remember the cursor byte offset.",
+        "2AAFAB": "Convert the one-based selector to zero-based.",
+        "2AAFAD": "Translate stage IDs 1..8 to indices 2,0,1,7,6,4,3,5.",
+        "2AAFB0": "Save the index outside the script reader scratch at $0C..0F.",
+        "2AAFB3": "Install sheet $57 script and its pending pose.",
+        "2AAFBF": "Remove the neighboring byte before multiplying by 32.",
+        "2AAFC8": "Start at the final word in the selected palette.",
+        "2AAFCF": "Long source bank $05.",
+        "2AAFD3": "Write sixteen words into $04A0..BF in descending address order.",
+        "2AAFDE": "Increment the pending palette byte once."
+      }
+    },
+    {
+      "at": "08C6A5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Sheet lookup in x2-service-08c690.",
+      "notes": {
+        "08C6A5": "Three times $57 gives directory offset $0105. The bank byte follows the low word."
+      }
+    },
+    {
+      "at": "2AAFE1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve start and target X.",
+      "notes": {
+        "2AAFE6": "Default destination X=48.",
+        "2AAFEA": "Second marker Y, record offset six.",
+        "2AAFF0": "Second marker X, record offset four.",
+        "2AAFF9": "X at least 128 keeps destination 48.",
+        "2AAFFE": "Lower X chooses destination 208."
+      }
+    },
+    {
+      "at": "2AB000",
+      "count": 38,
+      "m": 16,
+      "x": 8,
+      "role": "Build two distinct Cx4 requests. Each high parameter byte is cleared explicitly.",
+      "notes": {
+        "2AB003": "Target Y=112.",
+        "2AB009": "First Y displacement is target minus source.",
+        "2AB012": "X displacement is target minus source for both requests.",
+        "2AB021": "Request command $15 via the program-two bridge.",
+        "2AB027": "Read its low result word.",
+        "2AB02B": "Save twice that word.",
+        "2AB033": "Store four times plus twice, modulo 65536, as the new magnitude.",
+        "2AB043": "Reverse only Y to source minus target.",
+        "2AB050": "Clear the high magnitude byte as well.",
+        "2AB057": "Request command $0D through the same bridge."
+      }
+    },
+    {
+      "at": "2AB05B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Enter phase four without resetting the slice or fractional position.",
+      "notes": {
+        "2AB060": "Store horizontal result for addition.",
+        "2AB065": "Store vertical result for subtraction.",
+        "2AB06A": "Replace integer X only.",
+        "2AB06F": "Replace integer Y only.",
+        "2AB074": "Install the scale decrement $0740.",
+        "2AB079": "Reset scale to $7FFF.",
+        "2AB083": "Hold motion for six visits.",
+        "2AB087": "Set phase four."
+      }
+    },
+    {
+      "at": "2AB08A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four, pre-movement hold.",
+      "notes": {
+        "2AB08C": "Move only on an already zero byte.",
+        "2AB091": "All six decrements still reach the cursor, scale and arrival checks."
+      }
+    },
+    {
+      "at": "2AB093",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Motion precedes a possible cancellation.",
+      "notes": {
+        "2AB093": "Add signed horizontal and subtract signed vertical velocity with eight fractional bits.",
+        "2AB097": "Submit the current position before any snap or cancellation.",
+        "2AB09F": "An unchanged cursor goes to the scale gate.",
+        "2AB0A3": "A change writes $1002 in two byte stores.",
+        "2AB0A9": "Reset the slice immediately. Projection still runs with the outgoing pose.",
+        "2AB0AD": "Return to the lookup phase."
+      }
+    },
+    {
+      "at": "2AB0B0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Unchanged cursor, scale update.",
+      "notes": {
+        "2AB0B2": "Only slice zero subtracts the scale step.",
+        "2AB0B9": "Subtract the configured word.",
+        "2AB0BE": "Unsigned result at least $1002 survives.",
+        "2AB0C0": "Otherwise clamp to $1002."
+      }
+    },
+    {
+      "at": "2AB0C5",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Both arrivals normalize A here. The nonzero slice branch already has byte A.",
+      "notes": {
+        "2AB0C7": "Advance the script even during the six stationary visits.",
+        "2AB0CB": "Clear both tolerance high bytes.",
+        "2AB0D1": "Require absolute integer X error below four.",
+        "2AB0D5": "Require exact integer Y.",
+        "2AB0D7": "Check the wrapped absolute differences.",
+        "2AB0DA": "The helper synthesizes Z=1 for success."
+      }
+    },
+    {
+      "at": "2AB0DD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival affects the subsequent projection. Sprite submission already ran if motion occurred.",
+      "notes": {
+        "2AB0E1": "Snap integer X.",
+        "2AB0E5": "Snap integer Y.",
+        "2AB0EA": "Use the minimum scale regardless of slice.",
+        "2AB0F0": "Reload six.",
+        "2AB0F4": "Enter the stationary phase."
+      }
+    },
+    {
+      "at": "2AB0F7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six, with no script advance.",
+      "notes": {
+        "2AB0FB": "Decrement a positive timer. Submission does not wait for it.",
+        "2AB102": "No cursor change always submits.",
+        "2AB106": "Only a changed negative cursor offset skips submission.",
+        "2AB110": "A new ordinary offset resets the slice.",
+        "2AB114": "Return to phase two before the last submission.",
+        "2AB116": "Submit the held preview."
+      }
+    },
+    {
+      "at": "2AB11B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Word distance gate.",
+      "notes": {
+        "2AB120": "Subtract target X.",
+        "2AB124": "Form the absolute difference on the negative branch.",
+        "2AB12A": "Equal X tolerance already fails and skips Y.",
+        "2AB12F": "Subtract target Y.",
+        "2AB139": "Only a strictly smaller difference succeeds.",
+        "2AB13D": "Clear Z explicitly on either failure."
+      }
+    },
+    {
+      "at": "2AB140",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Successful gate.",
+      "notes": {
+        "2AB140": "Set M and Z. C is clear from the final compare."
+      }
+    },
+    {
+      "at": "2AB170",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Projection after every handler return. The call can reuse an older pose and an incomplete slice group.",
+      "notes": {
+        "2AB170": "Upload from the relative directory even if the pose pending bit was clear.",
+        "2AB176": "Clear upper bytes of the five scalar arguments.",
+        "2AB187": "Clear the two high scale bytes and the final high byte.",
+        "2AB190": "Scalar zero.",
+        "2AB195": "Horizontal center 32.",
+        "2AB19A": "Vertical center 24.",
+        "2AB19F": "Width 64.",
+        "2AB1A4": "Height 48.",
+        "2AB1A9": "Use the same scale word in both slots.",
+        "2AB1B9": "Each slice spans sixteen rows.",
+        "2AB1BE": "Read row offsets 0,16,32.",
+        "2AB1CA": "Request program three with X=1 and Y=0.",
+        "2AB1D3": "Copy selector $0C, $0D or $0E with the common MVN service.",
+        "2AB1DC": "Append transfers only on the third slice.",
+        "2AB1DE": "Reset to slice zero.",
+        "2AB1E2": "Template $28 emits six records and adds 48 to both the cursor and pending tile count."
+      }
+    },
+    {
+      "at": "2AB1E7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Intermediate slice.",
+      "notes": {
+        "2AB1E7": "Remember the next index without queuing any transfer."
+      }
+    },
+    {
+      "at": "08E3A5",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Copy metadata under DBR $06 in x2-service-07bdc6.",
+      "notes": {
+        "08E3A5": "Selectors $0C..0E read bank-zero source words $6000,$6200,$6400.",
+        "08E3A9": "Destination words $C040,$C240,$C440 in bank $7F.",
+        "08E3AC": "Each length field is $01FF.",
+        "08E3B0": "Copy 512 bytes per slice."
+      }
+    },
+    {
+      "at": "08E31C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue metadata for X=$28.",
+      "notes": {
+        "08E31C": "The template starts with count six.",
+        "08E322": "The following three bytes give the first source address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offset 0,2,4,6. Map motion overwrites it with two.",
+      "refs": [
+        "2AAF46",
+        "2AAF4A",
+        "2AAF84",
+        "2AB087",
+        "2AB0F4",
+        "2AB114"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction then integer word. Start and snap replace only the latter.",
+      "refs": [
+        "2AB06A",
+        "2AB093",
+        "2AB0E1"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction then integer word, with the same retention.",
+      "refs": [
+        "2AB06F",
+        "2AB093",
+        "2AB0E5"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$13",
+      "size": 5,
+      "meaning": "Duration, script cursor, sheet $57 and pose. Phase four advances a one-record script of duration 16 with a relative loop of minus three.",
+      "refs": [
+        "2AAF76",
+        "2AAFB3",
+        "2AB0C7",
+        "2AB170"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed 8.8 components supplied by command $0D. The movement service subtracts the second.",
+      "refs": [
+        "2AB060",
+        "2AB065",
+        "2AB093"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$27",
+      "size": 4,
+      "meaning": "Two strict unsigned word tolerances of four and one.",
+      "refs": [
+        "2AB0D1",
+        "2AB0D5",
+        "2AB128",
+        "2AB137"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Relative directory word under temporary DBR $05.",
+      "refs": [
+        "2AAF6B",
+        "2AB170"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Input cursor displacement and cached displacement. The two special entries do not replace the cache on lookup.",
+      "refs": [
+        "00BF6B",
+        "2AAF7E",
+        "2AAF80",
+        "2AAFA9",
+        "2AB09D",
+        "2AB100"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$35",
+      "size": 4,
+      "meaning": "Target X=48 or 208, Y=112.",
+      "refs": [
+        "2AAFE6",
+        "2AAFFE",
+        "2AB003",
+        "2AB120",
+        "2AB12F"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$39",
+      "size": 4,
+      "meaning": "Current scale and step $0740. The step runs on slice zero of phase four.",
+      "refs": [
+        "2AB074",
+        "2AB079",
+        "2AB0B9",
+        "2AB0C3",
+        "2AB1A7"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Wait counter. Counts up in phase two and down in phases four and six.",
+      "refs": [
+        "2AAF7C",
+        "2AAF9A",
+        "2AB08F",
+        "2AB0FC"
+      ]
+    },
+    {
+      "base": "Preview D=$0D98",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Projection slice before the current call. Reset at initialization, ordinary cancellation or completion of slice two.",
+      "refs": [
+        "2AAF78",
+        "2AB0A9",
+        "2AB110",
+        "2AB1BC",
+        "2AB1DE",
+        "2AB1E7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EC1",
+      "size": 1,
+      "meaning": "Map motion gate before all handlers.",
+      "refs": [
+        "00BF1B",
+        "2AAF3F",
+        "2AAF42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E83",
+      "size": 1,
+      "meaning": "Upper middle toggle. Freezes only the selection wait.",
+      "refs": [
+        "2AAF87",
+        "2AAF8A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$04A0",
+      "size": 32,
+      "meaning": "Palette mirror for the selected script index.",
+      "refs": [
+        "2AAFD3",
+        "2AAFDE"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$990D",
+      "size": 90,
+      "meaning": "Ten rows, grid X/Y then marker X/Y as words and final selector. Offsets $12 and $3F hold selectors $80 and $FF.",
+      "refs": [
+        "2AAFA3",
+        "2AAFEA",
+        "2AAFF0"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$996F",
+      "size": 8,
+      "meaning": "Map of ordinary selector minus one to script and palette index. In grid order the eight mapped values are 0,2,7,6,3,1,5,4.",
+      "refs": [
+        "2AAFAD",
+        "2AAFB3",
+        "2AAFCF"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$D42B",
+      "size": 16,
+      "meaning": "Eight relative script offsets $10 through $33 in steps of five. The first rows begin at $D43B through $D45E.",
+      "refs": [
+        "08C6A5",
+        "2AAFB3",
+        "2AB0C7"
+      ]
+    },
+    {
+      "base": "Cx4",
+      "offset": "$7F80",
+      "size": 24,
+      "meaning": "Shared commands $15, $0D and projection inputs. The first two use opposing Y conventions.",
+      "refs": [
+        "2AB009",
+        "2AB012",
+        "2AB027",
+        "2AB033",
+        "2AB045",
+        "2AB057",
+        "2AB1CA"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B200",
+      "size": 24,
+      "meaning": "Three eight-byte move records, two words of addresses and one word of length minus one used per row.",
+      "refs": [
+        "2AB1D3",
+        "08E3A5",
+        "08E3A9",
+        "08E3AC"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$B178",
+      "size": 8,
+      "meaning": "Count six, source $7F:C040, length and stride $0100. VRAM word targets $7000..7500 in increments of $0100.",
+      "refs": [
+        "2AB1E2",
+        "08E31C",
+        "08E322"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AAF54",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAF5C",
+      "use": "2AAF4C",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "2AAF56",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AAF87",
+      "use": "2AAF4C",
+      "meaning": "Wait and resolve a marker."
+    },
+    {
+      "at": "2AAF58",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB08A",
+      "use": "2AAF4C",
+      "meaning": "Travel or cancel."
+    },
+    {
+      "at": "2AAF5A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB0F7",
+      "use": "2AAF4C",
+      "meaning": "Hold the final position."
+    },
+    {
+      "at": "2AAF69",
+      "width": 2,
+      "bank": "05",
+      "target": "05A6D9",
+      "use": "2AAF68",
+      "meaning": "Eight relative pose entries in bank $05, enumerated in x2-shared-08ca5c."
+    },
+    {
+      "at": "2AAFA4",
+      "width": 2,
+      "bank": "06",
+      "target": "069915",
+      "use": "2AAFA3",
+      "meaning": "Last byte in each nine-byte grid record."
+    },
+    {
+      "at": "2AAFAE",
+      "width": 2,
+      "bank": "06",
+      "target": "06996F",
+      "use": "2AAFAD",
+      "meaning": "Index map beginning with stage ID one."
+    },
+    {
+      "at": "2AAFD0",
+      "width": 3,
+      "target": "05BE00",
+      "use": "2AAFCF",
+      "meaning": "Base of eight palette rows selected by the script index."
+    },
+    {
+      "at": "2FA105",
+      "width": 3,
+      "target": "2FD42B",
+      "use": "08C6A5",
+      "meaning": "Eight relative script words for sheet $57."
+    },
+    {
+      "at": "2AAFEB",
+      "width": 2,
+      "bank": "06",
+      "target": "069913",
+      "use": "2AAFEA",
+      "meaning": "Y coordinate of the secondary marker."
+    },
+    {
+      "at": "2AAFF1",
+      "width": 2,
+      "bank": "06",
+      "target": "069911",
+      "use": "2AAFF0",
+      "meaning": "X coordinate of the secondary marker."
+    },
+    {
+      "at": "2AB1BF",
+      "width": 2,
+      "bank": "06",
+      "target": "06997F",
+      "use": "2AB1BE",
+      "meaning": "Three start rows in the normal data bank."
+    },
+    {
+      "at": "06B200",
+      "width": 2,
+      "bank": "00",
+      "target": "006000",
+      "use": "08E3A5",
+      "meaning": "Slice 0 output port base in bank zero."
+    },
+    {
+      "at": "06B202",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC040",
+      "use": "08E3A9",
+      "meaning": "Slice 0 WRAM destination."
+    },
+    {
+      "at": "06B208",
+      "width": 2,
+      "bank": "00",
+      "target": "006200",
+      "use": "08E3A5",
+      "meaning": "Slice 1 output port base in bank zero."
+    },
+    {
+      "at": "06B20A",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC240",
+      "use": "08E3A9",
+      "meaning": "Slice 1 WRAM destination."
+    },
+    {
+      "at": "06B210",
+      "width": 2,
+      "bank": "00",
+      "target": "006400",
+      "use": "08E3A5",
+      "meaning": "Slice 2 output port base in bank zero."
+    },
+    {
+      "at": "06B212",
+      "width": 2,
+      "bank": "7F",
+      "target": "7FC440",
+      "use": "08E3A9",
+      "meaning": "Slice 2 WRAM destination."
+    },
+    {
+      "at": "06B179",
+      "width": 3,
+      "target": "7FC040",
+      "use": "08E322",
+      "meaning": "Initial source of six successive $0100-byte transfers."
+    },
+    {
+      "at": "00BF14",
+      "width": 3,
+      "target": "2AAD62",
+      "use": "00BF13",
+      "meaning": "Update the grid cursor."
+    },
+    {
+      "at": "00BF18",
+      "width": 3,
+      "target": "2AADA5",
+      "use": "00BF17",
+      "meaning": "Update the secondary marker."
+    },
+    {
+      "at": "00BF1C",
+      "width": 3,
+      "target": "2AADF2",
+      "use": "00BF1B",
+      "meaning": "Run the map transition before checking its motion byte."
+    },
+    {
+      "at": "00BF20",
+      "width": 3,
+      "target": "2AAF38",
+      "use": "00BF1F",
+      "meaning": "Run this preview controller with the preceding cursor offset."
+    },
+    {
+      "at": "00BF24",
+      "width": 3,
+      "target": "2AB1EA",
+      "use": "00BF23",
+      "meaning": "Use the separate $0DD8 record."
+    },
+    {
+      "at": "00BF28",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BF27",
+      "meaning": "Update $0E18."
+    },
+    {
+      "at": "00BF2C",
+      "width": 3,
+      "target": "2AAB3F",
+      "use": "00BF2B",
+      "meaning": "Read input after all of these calls."
+    },
+    {
+      "at": "00BFED",
+      "width": 3,
+      "target": "2AADF2",
+      "use": "00BFEC",
+      "meaning": "Map update."
+    },
+    {
+      "at": "00BFF1",
+      "width": 3,
+      "target": "2AAF38",
+      "use": "00BFF0",
+      "meaning": "Same long preview entry."
+    },
+    {
+      "at": "00BFF5",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BFF4",
+      "meaning": "Continue to the $0E18 component."
+    },
+    {
+      "at": "2AAF50",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB170",
+      "use": "2AAF4F",
+      "meaning": "Project after any local return, even one that did no work."
+    },
+    {
+      "at": "2AAFB4",
+      "width": 3,
+      "target": "08C690",
+      "use": "2AAFB3",
+      "meaning": "Install sheet $57 script and its pending pose."
+    },
+    {
+      "at": "2AB022",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AB021",
+      "meaning": "Request command $15 via the program-two bridge."
+    },
+    {
+      "at": "2AB058",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AB057",
+      "meaning": "Request command $0D through the same bridge."
+    },
+    {
+      "at": "2AB094",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "2AB093",
+      "meaning": "Add signed horizontal and subtract signed vertical velocity with eight fractional bits."
+    },
+    {
+      "at": "2AB098",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AB097",
+      "meaning": "Submit the current position before any snap or cancellation."
+    },
+    {
+      "at": "2AB0C8",
+      "width": 3,
+      "target": "08C673",
+      "use": "2AB0C7",
+      "meaning": "Advance the script even during the six stationary visits."
+    },
+    {
+      "at": "2AB0D8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AB11B",
+      "use": "2AB0D7",
+      "meaning": "Check the wrapped absolute differences."
+    },
+    {
+      "at": "2AB117",
+      "width": 3,
+      "target": "00D859",
+      "use": "2AB116",
+      "meaning": "Submit the held preview."
+    },
+    {
+      "at": "2AB171",
+      "width": 3,
+      "target": "08CA5C",
+      "use": "2AB170",
+      "meaning": "Upload from the relative directory even if the pose pending bit was clear."
+    },
+    {
+      "at": "2AB1CB",
+      "width": 3,
+      "target": "7E2680",
+      "use": "2AB1CA",
+      "meaning": "Request program three with X=1 and Y=0."
+    },
+    {
+      "at": "2AB1D4",
+      "width": 3,
+      "target": "08E39B",
+      "use": "2AB1D3",
+      "meaning": "Copy selector $0C, $0D or $0E with the common MVN service."
+    },
+    {
+      "at": "2AB1E3",
+      "width": 3,
+      "target": "08E303",
+      "use": "2AB1E2",
+      "meaning": "Template $28 emits six records and adds 48 to both the cursor and pending tile count."
+    }
+  ]
+}

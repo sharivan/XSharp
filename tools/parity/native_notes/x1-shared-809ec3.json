@@ -1,0 +1,473 @@
+{
+  "id": "x1-shared-809ec3",
+  "game": "X1",
+  "title": "Pause snapshot of the six presentation queues and the weapon-change pass",
+  "summary": "X1 USA v1.0, $80:9EC3 at headerless file offset $001EC3. Admission saves 10 control bytes and 384 pointer bytes at $7F:B400 before the display driver consumes them. The adjacent $80:9EE2 restores both spans. The two negative pause-return paths can then call $80:9F25. It moves selected pointers' integer X to camera X plus 384, scanning all 32 entries in each of two restored lists regardless of their live counts. This writes through pointers to the original records. The snapshot contains neither the records themselves nor the OAM image.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pause-open.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-0e.md",
+    "docs/parity/native-code/x2/x2-service-00d834.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/PlayerWeaponPolicy.cs",
+    "XSharp.Tests/X1PauseMenuTests.cs",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "809E7E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Admission under D zero, DBR $86, M8/X8.",
+      "notes": {
+        "809E81": "Suppression bypasses all requests.",
+        "809E88": "No HP in the low seven bits also bypasses the snapshot.",
+        "809E8F": "Require Start in mapped presses.",
+        "809E98": "Mark the pause active before saving anything.",
+        "809E9B": "Save counts and lists with their pre-consumption values.",
+        "809E9E": "Only now build presentation output."
+      }
+    },
+    {
+      "at": "809EC3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot. Both MVN instructions use explicit banks independent of D and incoming DBR. No incoming flag or other register value selects a path.",
+      "notes": {
+        "809EC3": "Save DBR because each block move changes it.",
+        "809EC4": "Select full indices and a 16-bit counter.",
+        "809ECC": "MVN copies counter plus one bytes.",
+        "809ECF": "Copy $00:00E3..$00:00EC to $7F:B400..$7F:B409.",
+        "809ED5": "Start exactly after the ten control bytes.",
+        "809EDB": "Copy $00:0920..$00:0A9F to $7F:B40A..$7F:B589, in ascending order. Destination bank becomes DBR.",
+        "809EDE": "Truncate the postincremented indices. X = $A0 and Y = $8A.",
+        "809EE0": "Restore DBR. It supplies N/Z, so normal $86 sets N and clears Z.",
+        "809EE1": "Return M8/X8 with B:A = $FFFF, D unchanged and C/V preserved."
+      }
+    },
+    {
+      "at": "80D5E2",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "End of the previously reviewed display driver. This is why the copy precedes the call at $80:9E9E.",
+      "notes": {
+        "80D5E4": "Current OAM count becomes the previous count.",
+        "80D5EA": "Clear the partial packing byte and the first queue count.",
+        "80D5F0": "Final overlapping word clear ends at $EC. Queue pointer words remain in place.",
+        "80D5F3": "Restore saved caller status."
+      }
+    },
+    {
+      "at": "80C564",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Menu close under D = $1EC8.",
+      "notes": {
+        "80C566": "Publish the return bit alongside the pending exit choice.",
+        "80C568": "Bit zero can later divert the gameplay caller.",
+        "80C575": "A changed eligible weapon can add bit six before control returns."
+      }
+    },
+    {
+      "at": "80CE7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon change in x1-pause-open.",
+      "notes": {
+        "80CE80": "OR bit 6 with the existing return flags."
+      }
+    },
+    {
+      "at": "80910D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First outer route.",
+      "notes": {
+        "809110": "Carry the sign of $1F24 to the pause-return branch.",
+        "80911C": "Only a zero pause byte reaches normal admission here."
+      }
+    },
+    {
+      "at": "80915A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First return path. Positive pause state still belongs to the menu.",
+      "notes": {
+        "80915A": "Any negative value admits restore on this path. There is no bit-zero test.",
+        "80915C": "Recover the snapshot.",
+        "809162": "Only bit 6 admits the extra pointer pass.",
+        "809166": "Set player activity before moving any targets.",
+        "80916C": "Rebuild after restoring the original pointers.",
+        "80916F": "Mark gameplay active again.",
+        "809176": "Tail-call the transition with X = 1, Y = 2."
+      }
+    },
+    {
+      "at": "809179",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Menu continues.",
+      "notes": {
+        "809179": "No restore yet."
+      }
+    },
+    {
+      "at": "809A91",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Gameplay route before the independent death and victory checks.",
+      "notes": {
+        "809A94": "Nonzero pause state keeps A and N valid until $9B05.",
+        "809AA0": "Admission for the ordinary gameplay update."
+      }
+    },
+    {
+      "at": "809B05",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Gameplay return additionally tests bit zero.",
+      "notes": {
+        "809B05": "Positive continues the menu.",
+        "809B08": "Negative even values restore. Negative odd values select departure without this restore.",
+        "809B10": "Mark the departure shortcut."
+      }
+    },
+    {
+      "at": "809B14",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Gameplay restore.",
+      "notes": {
+        "809B14": "First restore both spans.",
+        "809B1A": "Only weapon change requests the extra pass.",
+        "809B21": "Use the restored list contents before rebuilding output.",
+        "809B24": "Consume the live counts.",
+        "809B27": "Clear pause flags.",
+        "809B2C": "Also reinstate the saved display selector on this path."
+      }
+    },
+    {
+      "at": "809B36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Gameplay route while pause remains positive.",
+      "notes": {
+        "809B36": "The menu retains control."
+      }
+    },
+    {
+      "at": "809EE2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Inverse block moves at file offset $001EE2.",
+      "notes": {
+        "809EE2": "Save DBR.",
+        "809EEE": "Restore the ten control bytes first. DBR temporarily becomes zero.",
+        "809EFA": "Copy all six lists back, including the unused portions.",
+        "809EFD": "X = $8A, Y = $A0 after truncation. B:A = $FFFF.",
+        "809EFF": "Return N/Z from original DBR, C/V unchanged, D preserved."
+      }
+    },
+    {
+      "at": "809F25",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon-change pass at file offset $001F25, with D zero and binary arithmetic.",
+      "notes": {
+        "809F25": "Use word registers and clear carry.",
+        "809F2A": "Compute (camera X + 384) modulo 65536.",
+        "809F2F": "Begin at the last of 32 words, even when the count is zero.",
+        "809F32": "First list base $0960.",
+        "809F38": "Pointers below $1228 need a separate range test.",
+        "809F3D": "The weapon pool upper bound is exclusive.",
+        "809F3F": "Accept $1228 through $1427 without testing alignment."
+      }
+    },
+    {
+      "at": "809F41",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "The other eligible range and transition to the second list.",
+      "notes": {
+        "809F44": "Reject values below $0C98.",
+        "809F49": "Exclude $0E18, the fixed Ride Armor.",
+        "809F4E": "Overwrite only integer X at the accepted pointer plus five.",
+        "809F53": "No occupancy, deduplication or live-count check.",
+        "809F58": "Repeat with $09A0, again descending from the last word.",
+        "809F65": "Accept the same weapon address interval."
+      }
+    },
+    {
+      "at": "809F67",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Last range test and exit.",
+      "notes": {
+        "809F6F": "Second pool interval is again $0C98..$0E17 inclusive.",
+        "809F74": "No change to fraction, visibility byte or slot status here.",
+        "809F79": "Stop after index zero.",
+        "809F7B": "Truncate X to $FE and Y to the low byte of the last accepted address if any.",
+        "809F7D": "M8/X8, N set, Z clear. V from the camera sum, C from the final pointer comparison. The callers do not test them."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00E3",
+      "size": 4,
+      "meaning": "Previous count, current count, packed-byte index and partial packed bits.",
+      "refs": [
+        "809EC6",
+        "809ECF",
+        "80D5E4",
+        "80D5E8",
+        "80D5EA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00E7",
+      "size": 6,
+      "meaning": "Counts for the six presentation lists. Snapshot and restore preserve all bytes.",
+      "refs": [
+        "809ECF",
+        "809EEE",
+        "80D5EA",
+        "80D5EC",
+        "80D5EE",
+        "80D5F0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0920",
+      "size": 384,
+      "meaning": "Six lists of 32 little-endian actor pointers at stride $40.",
+      "refs": [
+        "809ED2",
+        "809EDB",
+        "809EF4",
+        "809EFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "First list visited on weapon change, live count at $E8.",
+      "refs": [
+        "809F32",
+        "809F4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09A0",
+      "size": 64,
+      "meaning": "Second list visited on weapon change, live count at $E9.",
+      "refs": [
+        "809F58",
+        "809F74"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Pause state. Bit 7 requests return, bit 6 indicates a changed weapon and bit zero can signal exit.",
+      "refs": [
+        "809E98",
+        "80C568",
+        "80CE80",
+        "80915F",
+        "809B07",
+        "809B17"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB6",
+      "size": 1,
+      "meaning": "Player activity set to one before the extra pass.",
+      "refs": [
+        "809166",
+        "809B1E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Integer camera X. Its offset sum is held at D+$00.",
+      "refs": [
+        "809F27",
+        "809F2D"
+      ]
+    },
+    {
+      "base": "Snapshot",
+      "offset": "$7F:B400",
+      "size": 10,
+      "meaning": "Control bytes, including six counts.",
+      "refs": [
+        "809EC9",
+        "809ECF",
+        "809EE5",
+        "809EEE"
+      ]
+    },
+    {
+      "base": "Snapshot",
+      "offset": "$7F:B40A",
+      "size": 384,
+      "meaning": "Pointer storage. The last copied byte is $7F:B589.",
+      "refs": [
+        "809ED5",
+        "809EDB",
+        "809EF1",
+        "809EFA"
+      ]
+    },
+    {
+      "base": "Accepted record",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Stale or repeated pointers also receive this write.",
+      "refs": [
+        "809F4E",
+        "809F74"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80911D",
+      "width": 2,
+      "bank": "80",
+      "target": "809E7E",
+      "use": "80911C",
+      "meaning": "First admission."
+    },
+    {
+      "at": "809AA1",
+      "width": 2,
+      "bank": "80",
+      "target": "809E7E",
+      "use": "809AA0",
+      "meaning": "Gameplay admission."
+    },
+    {
+      "at": "809E9C",
+      "width": 2,
+      "bank": "80",
+      "target": "809EC3",
+      "use": "809E9B",
+      "meaning": "Save presentation context."
+    },
+    {
+      "at": "809E9F",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809E9E",
+      "meaning": "Display after backup."
+    },
+    {
+      "at": "80C576",
+      "width": 2,
+      "bank": "80",
+      "target": "80CE3E",
+      "use": "80C575",
+      "meaning": "Apply final menu choice."
+    },
+    {
+      "at": "80915D",
+      "width": 2,
+      "bank": "80",
+      "target": "809EE2",
+      "use": "80915C",
+      "meaning": "First restore."
+    },
+    {
+      "at": "809B15",
+      "width": 2,
+      "bank": "80",
+      "target": "809EE2",
+      "use": "809B14",
+      "meaning": "Gameplay restore."
+    },
+    {
+      "at": "80916A",
+      "width": 2,
+      "bank": "80",
+      "target": "809F25",
+      "use": "809169",
+      "meaning": "First extra pass."
+    },
+    {
+      "at": "809B22",
+      "width": 2,
+      "bank": "80",
+      "target": "809F25",
+      "use": "809B21",
+      "meaning": "Gameplay extra pass."
+    },
+    {
+      "at": "80916D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80916C",
+      "meaning": "First display after restore."
+    },
+    {
+      "at": "809B25",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809B24",
+      "meaning": "Gameplay display after restore."
+    },
+    {
+      "at": "80917A",
+      "width": 2,
+      "bank": "80",
+      "target": "80C43A",
+      "use": "809179",
+      "meaning": "Continue menu."
+    },
+    {
+      "at": "809B37",
+      "width": 2,
+      "bank": "80",
+      "target": "80C43A",
+      "use": "809B36",
+      "meaning": "Continue menu."
+    }
+  ],
+  "gaps": [
+    "Regression case. Guard both ends of the two snapshot spans and restore after clobbering live RAM. Seed a zero live count with a valid pointer at the final word of each scanned list. Only negative return states with bit 6 reach the extra writes. On the gameplay route bit zero must also be clear.",
+    "NativePauseMenu invokes TrySelectWeapon on close. Unless simultaneous families are allowed, PlayerWeaponPolicy.RemovePreviousPlayerShots hides and kills active shots on selection change. The native pass here writes X through two lists and does not kill records. Compare the final pre-resume display, duplicate pointers and the next update alongside the independent cleanup at $80:CE97.",
+    "The X2 and X3 counterparts use 12 control bytes beginning at $00E2 and pointer lists beginning at $0700. X1 uses 10 and $0920. The execution of these CPU copies does not establish display timing, which stale addresses occur in play or when the repositioned objects retire."
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "id": "x3-shared-3cb082",
+  "game": "X3",
+  "title": "Ganseki Carrier patrol velocity, deployment failures and the separate dive copy",
+  "summary": "$3C:B082 (headerless file offset $1E3082). The three short calls enter with D on carrier $35, DBR=$06 and byte registers. The 21 bytes here match the previously reviewed dive helper at $3C:B097 exactly, but the callers and placement gates differ. Bit six of +$11 chooses horizontal speed +128 or −128 in signed 8.8 units. The helper alone changes neither the vertical speed nor the empty-patrol countdown. A failed cargo allocation selects the empty route without canceling this speed assignment.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-18.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CB082",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Choose horizontal velocity by the flag copied from the facing service.",
+      "notes": {
+        "3CB082": "Read the live attribute byte.",
+        "3CB084": "Immediate BIT changes Z only.",
+        "3CB086": "REP widens A without changing Z.",
+        "3CB088": "Clear bit six takes the negative arm.",
+        "3CB08A": "Set bit six gives half a pixel to the right."
+      }
+    },
+    {
+      "at": "3CB08F",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Negative arm and common store.",
+      "notes": {
+        "3CB08F": "Half a pixel to the left.",
+        "3CB092": "Replace the entire horizontal speed word.",
+        "3CB094": "Keep N/Z from the word load. Low A is $80 on both paths.",
+        "3CB096": "B is zero or $FF, N reflects direction, Z=0. C, V, X, Y, D and DBR are unchanged."
+      }
+    },
+    {
+      "at": "3CAB55",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Deployment dispatcher in the existing carrier review.",
+      "notes": {
+        "3CAB55": "Shared initialization clears both speed words.",
+        "3CAB63": "Face the player before choosing a deployment.",
+        "3CAB69": "Cache the resulting flags.",
+        "3CAB75": "Use twice the deployment as the directory displacement.",
+        "3CAB7E": "The dive bypasses normal anchor installation.",
+        "3CAB82": "Other deployments clear both acceleration bytes.",
+        "3CAB88": "Save the carrier’s integer X for the 128-pixel turn gate."
+      }
+    },
+    {
+      "at": "02E173",
+      "m": 16,
+      "x": 16,
+      "count": 4,
+      "role": "Inside the common initializer.",
+      "notes": {
+        "02E173": "Clear horizontal speed.",
+        "02E175": "Clear vertical speed. The later half-speed helper only supplies X."
+      }
+    },
+    {
+      "at": "02E13F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Facing source before placement dispatch.",
+      "notes": {
+        "02E146": "Subtract carrier integer X from player X modulo 65536.",
+        "02E14A": "Use the word sign, including equality in the nonnegative arm.",
+        "02E14E": "Clear bit six for a negative result."
+      }
+    },
+    {
+      "at": "02E152",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Player at or to the right within ordinary distances.",
+      "notes": {
+        "02E154": "Set bit six on nonnegative wrapped differences."
+      }
+    },
+    {
+      "at": "02E157",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Facing return.",
+      "notes": {
+        "02E157": "Restore the caller’s status before the outer attribute read."
+      }
+    },
+    {
+      "at": "3CAB9E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Mine patrol, deployment zero.",
+      "notes": {
+        "3CABA3": "Mine failure skips the mount and uses the empty route.",
+        "3CABA5": "With a mine try exhaust, then the mount.",
+        "3CABAD": "Neither later failure prevents the half-speed assignment.",
+        "3CABB6": "Enter loaded patrol."
+      }
+    },
+    {
+      "at": "3CABB9",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Rock patrol, deployment one.",
+      "notes": {
+        "3CABBC": "Rock failure takes the same empty route.",
+        "3CABC6": "After both attempts, set half speed.",
+        "3CABCF": "Enter loaded patrol after selector one."
+      }
+    },
+    {
+      "at": "3CABD2",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Stationary deployment two.",
+      "notes": {
+        "3CABE1": "Unlike the patrol paths this initializes +$34 to one.",
+        "3CABE5": "Enter state four without calling either speed helper."
+      }
+    },
+    {
+      "at": "3CABE8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Empty patrol, deployment three or cargo failure.",
+      "notes": {
+        "3CABE8": "Set half speed before requesting exhaust.",
+        "3CABF0": "Selector four.",
+        "3CABF6": "State two. No write to +$34 on this path."
+      }
+    },
+    {
+      "at": "3CAC32",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Dive deployment four.",
+      "notes": {
+        "3CAC32": "Uses the separate identical routine that follows this one."
+      }
+    },
+    {
+      "at": "3CAD81",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Later empty-patrol countdown.",
+      "notes": {
+        "3CAD81": "Only when the earlier turn and firing gates declined. An initial zero becomes $FF.",
+        "3CAD87": "A decrement to zero selects state six."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Deployment. The five demonstrated offsets have different initialization routes.",
+      "refs": [
+        "3CAB73",
+        "3CAB75",
+        "3CAB77"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Cached and live attributes. Only the live byte supplies this direction.",
+      "refs": [
+        "3CAB67",
+        "3CAB69",
+        "3CB082"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Set bit six gives $0080 and clear gives $FF80.",
+      "refs": [
+        "3CB08A",
+        "3CB08F",
+        "3CB092"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed cleared by the shared initializer, not by this call.",
+      "refs": [
+        "02E175"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Later countdown in empty patrol. No explicit seed on the three patrol routes shown.",
+      "refs": [
+        "3CABE1",
+        "3CAD81"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Original integer X on the non-dive path.",
+      "refs": [
+        "3CAB88"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CAB94",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAB9E",
+      "use": "3CAB77",
+      "meaning": "Mine."
+    },
+    {
+      "at": "3CAB96",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABB9",
+      "use": "3CAB77",
+      "meaning": "Rock."
+    },
+    {
+      "at": "3CAB98",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABD2",
+      "use": "3CAB77",
+      "meaning": "Stationary."
+    },
+    {
+      "at": "3CAB9A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABE8",
+      "use": "3CAB77",
+      "meaning": "Empty."
+    },
+    {
+      "at": "3CAB9C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CABF9",
+      "use": "3CAB77",
+      "meaning": "Dive."
+    },
+    {
+      "at": "3CAB56",
+      "width": 3,
+      "target": "02E15C",
+      "use": "3CAB55",
+      "meaning": "Statistics and clearing."
+    },
+    {
+      "at": "3CAB64",
+      "width": 3,
+      "target": "02E13F",
+      "use": "3CAB63",
+      "meaning": "Facing."
+    },
+    {
+      "at": "3CABA1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF75",
+      "use": "3CABA0",
+      "meaning": "Mine allocation."
+    },
+    {
+      "at": "3CABBA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF1B",
+      "use": "3CABB9",
+      "meaning": "Rock allocation."
+    },
+    {
+      "at": "3CABAE",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB082",
+      "use": "3CABAD",
+      "meaning": "Loaded mine patrol."
+    },
+    {
+      "at": "3CABC7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB082",
+      "use": "3CABC6",
+      "meaning": "Loaded rock patrol."
+    },
+    {
+      "at": "3CABE9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB082",
+      "use": "3CABE8",
+      "meaning": "Empty patrol."
+    },
+    {
+      "at": "3CAC33",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB097",
+      "use": "3CAC32",
+      "meaning": "Dive’s distinct half-speed routine."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare the two 21-byte helper intervals in this revision. For each of the five deployments run initialization with equal integer X and with the player one pixel left. Exhaust the carrier’s actor pool separately from the effect and projectile pools. A cargo failure still enters half-speed state two.",
+    "GansekiCarrier.HalfSpeed and the equality choice in OnSpawn agree with these ordinary cases. BeginPatrol always seeds timer=256. The reviewed native initialization preserves a preexisting +$34 on the empty path. Determine whether the slot allocator or earlier cleanup guarantees zero in actual play before claiming a shorter native wait."
+  ]
+}

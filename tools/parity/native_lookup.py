@@ -75,6 +75,14 @@ def listing(game, image, note, bus=None, dp=None):
             dest = asm.destination(game, op)
             if dest is not None and location(game, image, dest) == wanted:
                 reasons[site].append("control transfer")
+    reads = []
+    for row in note.get("dataReads", []):
+        start, use, width, span = asm.data_read(image, row, instructions)
+        if (bus is not None and wanted[0] == "rom" and
+                asm.offset(start) <= wanted[1] < asm.offset(start) + span["length"]):
+            reasons[use].append("table read")
+        if use in reasons:
+            reads.append({**row, "width": width, "length": span["length"]})
     selected_ops = set(reasons)
     for field in note["pointers"]:
         use = asm.address(field["use"])
@@ -105,6 +113,7 @@ def listing(game, image, note, bus=None, dp=None):
         "review": f"docs/parity/native-code/{game.lower()}/{note['id']}.md",
         "instructions": rows, "fields": fields,
         "pointers": pointers,
+        **({"dataReads": reads} if reads else {}),
     }
 
 

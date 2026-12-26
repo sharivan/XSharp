@@ -1,0 +1,436 @@
+{
+  "id": "x1-shared-80935d",
+  "game": "X1",
+  "title": "Two palette programs, three transfer requests and the final task suspension",
+  "summary": "X1 USA v1.0, $80:935D at headerless file offset $00135D. The two callers share the palette and transfer sequence. The routine submits one staged transfer, one direct ROM transfer and another staged transfer in that order. It requests three one-count waits, including a final tail jump. Each staged transfer adds at least one internal wait at $80:B322. Only the $80:8D26 caller then requests a clear at VRAM word $5800, waits again and edits the words left by the last worker.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-shared-80b301.md",
+    "docs/parity/native-code/x1/x1-service-828011.md",
+    "docs/parity/native-code/x1/x1-pool-f336-12.md",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "docs/physics-graphics-scheduler.md",
+    "tools/parity/test_x1_shared_services.py"
+  ],
+  "blocks": [
+    {
+      "at": "808D23",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First caller in the bank-$80 task, D zero, DBR $86 and M8/X8.",
+      "notes": {
+        "808D23": "Separate suspension preceding the common sequence.",
+        "808D26": "Return address on the stack is $8D28.",
+        "808D29": "Request map clear bit one after resumption.",
+        "808D2C": "Additional wait belongs to this caller.",
+        "808D2F": "Modify the last staged map before queueing it again."
+      }
+    },
+    {
+      "at": "80924D",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Second caller after player, camera and display preparation.",
+      "notes": {
+        "80924D": "Back to M8 before the calls.",
+        "809259": "Build display output first.",
+        "809266": "Return address on the stack is $9268.",
+        "809269": "This path proceeds to the transition without invoking $9390 here.",
+        "80926E": "Set the task's next state byte to $FF."
+      }
+    },
+    {
+      "at": "80935D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "No incoming register argument. Byte indexes are required by the immediate selectors. D zero, DBR $86, binary arithmetic and an active scheduler record are required by the callees.",
+      "notes": {
+        "80935D": "Palette program at $86:836A. Fill indices $00..$1F.",
+        "80935F": "Use the standard loader with zero displacement.",
+        "809363": "Second program at $86:83A7. Its two rows fill $40..$5F then $20..$3F.",
+        "809365": "The rows cover 96 shadow words together with the first program.",
+        "809369": "Transfer list $86:F655. Resource $13 occupies $3200 bytes.",
+        "80936B": "Stage from offset zero, wait on the worker, then queue VRAM word $1100.",
+        "80936E": "Suspend after publication. A queue drain can occur before the next append.",
+        "809371": "Selector $12 now belongs to the separate direct transfer directory.",
+        "809373": "Queue $0F80 bytes to VRAM word $5800. Source $AC:CCA0 does not cross its bank.",
+        "809376": "Second explicit suspension.",
+        "809379": "List $86:F65B. Resource $14 stages $0800 bytes at the same starting offset.",
+        "80937B": "Queue to VRAM word $5000. The staged words remain accessible at $7F:0000.",
+        "80937E": "Tail suspension. The scheduler returns to the original caller. The status it saves has C set from the sentinel compare."
+      }
+    },
+    {
+      "at": "828021",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Program pointer read in x1-service-828011.",
+      "notes": {
+        "828021": "Read the low byte via the inherited data bank.",
+        "828026": "Read the high byte from the following address.",
+        "82802D": "Set the explicit source bank."
+      }
+    },
+    {
+      "at": "82803C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Palette row after the nonzero word count.",
+      "notes": {
+        "82803E": "Read the source word from row offset one.",
+        "828040": "Combine with bank $85."
+      }
+    },
+    {
+      "at": "80B301",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Each call begins a new staged list. The full loop and worker are in x1-shared-80b301.",
+      "notes": {
+        "80B303": "Reset the staging offset independently of queue length.",
+        "80B305": "Use Y as a byte displacement.",
+        "80B30C": "Resume appending at the existing byte cursor.",
+        "80B314": "End the list only when the next resource ID is $FF."
+      }
+    },
+    {
+      "at": "80B31F",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "One or more internal waits per selected list.",
+      "notes": {
+        "80B31F": "Install worker slot $60.",
+        "80B322": "Wait at least once even when the first wake sees completion.",
+        "80B325": "Word check. A nonzero neighbor at $F5 would also keep this loop pending."
+      }
+    },
+    {
+      "at": "80B381",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "List end.",
+      "notes": {
+        "80B381": "Return to byte A.",
+        "80B383": "Commit the exclusive cursor. X holds it. Y = 6 after either one-resource, one-pair list."
+      }
+    },
+    {
+      "at": "808A87",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Direct transfer admission. The existing x1-pool-f336-12 listing covers the record assembly.",
+      "notes": {
+        "808A89": "Read the word at $86:98D7 for Y = $12.",
+        "808A96": "Odd count terminates the list.",
+        "808A9B": "Read count, destination and long source. Split only on a nonzero bank overrun."
+      }
+    },
+    {
+      "at": "8080E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Resuming the sleeping task after the final JMP. The ordinary path in x1-shared-808a45 explains the stack switch.",
+      "notes": {
+        "8080F1": "Load the saved stack pointer, replacing A.",
+        "8080F4": "Restore byte widths and C from the final staged call."
+      }
+    },
+    {
+      "at": "8080F5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Last saved values on resumption.",
+      "notes": {
+        "8080F5": "Y = 6.",
+        "8080F6": "Restore the previously published cursor. N and Z follow X, even if the live queue has since been drained.",
+        "8080F7": "RTS to $80:8D29 or $80:9269. B:A contains the saved stack pointer and V has no result contract."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0030",
+      "size": 6,
+      "meaning": "For a task at byte offset $A0, +0 is state, +1 delay, +2 entry and +4 the saved S. Final suspension writes state two and delay one.",
+      "refs": [
+        "80937E",
+        "8080ED",
+        "8080F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette transfer set by either program.",
+      "refs": [
+        "80935F",
+        "809365"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Pending map fills. Bit one belongs to the first caller's continuation.",
+      "refs": [
+        "808D29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A3",
+      "size": 1,
+      "meaning": "Queue end in bytes. Each selected list adds eight from the value it observes on entry.",
+      "refs": [
+        "80B30C",
+        "80B383",
+        "808A90"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F4",
+      "size": 2,
+      "meaning": "Worker pending byte followed by the zero low byte of its source base.",
+      "refs": [
+        "80B325"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F8",
+      "size": 2,
+      "meaning": "Staging offset reset on each call, then reset to the resource start when constructing the request.",
+      "refs": [
+        "80B303",
+        "80936B",
+        "80937B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 192,
+      "meaning": "Shadow color indices $00 through $5F written in three consecutive program rows, in order $00, $40, $20.",
+      "refs": [
+        "80935F",
+        "809365"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0500",
+      "size": 8,
+      "meaning": "At the sampled cursor, control byte $80, VRAM word address, byte length and long source. No guaranteed lifetime across yields.",
+      "refs": [
+        "80936B",
+        "809373",
+        "80937B"
+      ]
+    },
+    {
+      "base": "Worker staging",
+      "offset": "$7F:0000",
+      "size": 2048,
+      "meaning": "The final request and the first caller's subsequent map edit share this range.",
+      "refs": [
+        "80937B",
+        "808D2F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "808D27",
+      "width": 2,
+      "bank": "80",
+      "target": "80935D",
+      "use": "808D26",
+      "meaning": "First caller."
+    },
+    {
+      "at": "809267",
+      "width": 2,
+      "bank": "80",
+      "target": "80935D",
+      "use": "809266",
+      "meaning": "Second caller."
+    },
+    {
+      "at": "809360",
+      "width": 3,
+      "target": "828011",
+      "use": "80935F",
+      "meaning": "Standard palette loader."
+    },
+    {
+      "at": "809366",
+      "width": 3,
+      "target": "828011",
+      "use": "809365",
+      "meaning": "Second palette program."
+    },
+    {
+      "at": "80936C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80936B",
+      "meaning": "First worker-backed list."
+    },
+    {
+      "at": "80936F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80936E",
+      "meaning": "Wait after publication."
+    },
+    {
+      "at": "809374",
+      "width": 2,
+      "bank": "80",
+      "target": "808A87",
+      "use": "809373",
+      "meaning": "Direct list without a worker."
+    },
+    {
+      "at": "809377",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "809376",
+      "meaning": "Wait after direct list."
+    },
+    {
+      "at": "80937C",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80937B",
+      "meaning": "Final worker-backed list."
+    },
+    {
+      "at": "80937F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80937E",
+      "meaning": "Tail wait."
+    },
+    {
+      "at": "80B320",
+      "width": 2,
+      "bank": "80",
+      "target": "80B252",
+      "use": "80B31F",
+      "meaning": "Install staging task."
+    },
+    {
+      "at": "80B323",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80B322",
+      "meaning": "Internal wait."
+    },
+    {
+      "at": "808A9C",
+      "width": 2,
+      "bank": "80",
+      "target": "808AEA",
+      "use": "808A9B",
+      "meaning": "Read a direct row."
+    },
+    {
+      "at": "868145",
+      "width": 2,
+      "bank": "86",
+      "target": "86836A",
+      "use": "828021",
+      "meaning": "Initial 32 words."
+    },
+    {
+      "at": "868161",
+      "width": 2,
+      "bank": "86",
+      "target": "8683A7",
+      "use": "828021",
+      "meaning": "Two rows of 32 words."
+    },
+    {
+      "at": "86836B",
+      "width": 2,
+      "bank": "85",
+      "target": "85D140",
+      "use": "82803E",
+      "meaning": "Source for 32 words at index $00."
+    },
+    {
+      "at": "8683A8",
+      "width": 2,
+      "bank": "85",
+      "target": "85D4C0",
+      "use": "82803E",
+      "meaning": "Source for 32 words at index $40."
+    },
+    {
+      "at": "8683AC",
+      "width": 2,
+      "bank": "85",
+      "target": "85D480",
+      "use": "82803E",
+      "meaning": "Source for 32 words at index $20."
+    },
+    {
+      "at": "86F595",
+      "width": 2,
+      "bank": "86",
+      "target": "86F655",
+      "use": "80B305",
+      "meaning": "Single resource $13."
+    },
+    {
+      "at": "86F597",
+      "width": 2,
+      "bank": "86",
+      "target": "86F65B",
+      "use": "80B305",
+      "meaning": "Single resource $14."
+    },
+    {
+      "at": "8698D7",
+      "width": 2,
+      "bank": "86",
+      "target": "86999F",
+      "use": "808A89",
+      "meaning": "Direct list at offset $12."
+    },
+    {
+      "at": "8699A3",
+      "width": 3,
+      "target": "ACCCA0",
+      "use": "808A9B",
+      "meaning": "Source for the direct request."
+    }
+  ],
+  "gaps": [
+    "Regression case. Admit both callers with an empty queue. Model completion while intercepting only short scheduler calls, with no intervening drains. The three VRAM destinations must be $1100, $5800 and $5000. Verify cursor $18, Y = 6, a final task save and the two distinct stack continuations. Repeat with the first worker still pending at one wake.",
+    "MMXCore.LoadGFXs resolves a level-derived selector and decodes into a VRAM cache. That path cannot alone express this fixed pair of staged selectors, the interleaved direct list or reuse of a pending source range. GameManager.InitialLevel selects a managed level. Verify entry into each native presentation route separately from the level importer.",
+    "Five scheduler handoffs are a lower bound for a completed call, including two worker waits. Determine the actual queue drains and display timing in a task trace. No fixed frame count or X2/X3 selector equivalence follows from these instructions."
+  ]
+}

@@ -199,6 +199,9 @@ class OriginalCopies(unittest.TestCase):
         x2 = self.boot("X2")
         irq = x2.word(0xFFEE)
         self.assertEqual(irq, 0x1FF3)
+        x2.run(irq, stop={0x7E23C1})
+        self.assertEqual(x2.trace, [irq, 0x7E23C0])
+        self.assertEqual(x2.writes, [])
         with self.assertRaisesRegex(ValueError, "Instruction limit"):
             x2.run(irq, limit=7)
         self.assertEqual(x2.trace, [irq, 0x7E23C0] + [0x7E23C1] * 5)

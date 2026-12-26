@@ -1,0 +1,470 @@
+{
+  "id": "x3-shared-13c520",
+  "game": "X3",
+  "title": "Capsule beam palette clock, stage classification and paired destinations",
+  "summary": "$13:C520 (headerless file offset $09C520). The capsule parent passes D on the actor, DBR=$06, M8 and X8. X zero selects charge and X one selects recession. This fills the gap between the overlay wait in the actor $4E review and the shared $01:805B transfer analysis. Reload precedes changing the period, so the first four palette calls are eight eligible updates apart. The stage table chooses one of two four-phase directories. Phases one and three share pointers within each directory. The final beam request on loss of the child is a separate, unclocked base selection.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-4e.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-service-04b6d0.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "docs/parity/armor-capsules.md",
+    "docs/parity/x1-capsule-acquisition.md",
+    "docs/parity/x2-capsule-world.md",
+    "XSharp/Engine/Players/ArmorCapsulePulseClock.cs",
+    "XSharp/Engine/Players/X3ArmorCapsulePulseControl.cs",
+    "XSharp/Engine/Players/X3ArmorCapsuleAcquisitionControl.cs",
+    "XSharp.Tests/X3ArmorCapsulePulseTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "13C520",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Test this visit and choose the direction of a period change.",
+      "notes": {
+        "13C520": "Subtract with byte wrap. An initial zero becomes 255.",
+        "13C522": "If still running, return with N/Z from DEC, C/V unchanged and all registers preserved.",
+        "13C526": "Latch the old period before updating the divider.",
+        "13C52A": "Only every third pulse can adjust the period.",
+        "13C52E": "Reload the divider even at a period bound.",
+        "13C531": "Zero chooses the charging path. Any nonzero X chooses recession.",
+        "13C533": "Lengthen the next interval."
+      }
+    },
+    {
+      "at": "13C538",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Charge adjustment and common resource selection.",
+      "notes": {
+        "13C538": "Shorten the next interval.",
+        "13C53D": "Advance before choosing. The first resource uses phase one.",
+        "13C540": "The stored frame is always zero through three.",
+        "13C542": "Form a zero-extended phase in shared scratch.",
+        "13C548": "A byte stage index replaces direction in X. There is no range guard here.",
+        "13C54B": "Read the reviewed reward row in data bank $06.",
+        "13C550": "Discard B. Even $FF becomes a positive word.",
+        "13C556": "For zero-extended bytes the sign of value minus four separates ordinary IDs zero through three.",
+        "13C558": "Select the enhanced directory for chips, Hyper Chip and any $FF entry reaching this service."
+      }
+    },
+    {
+      "at": "13C55D",
+      "m": 16,
+      "x": 16,
+      "count": 11,
+      "role": "Ordinary directory and common transfer.",
+      "notes": {
+        "13C55D": "Ordinary part base.",
+        "13C560": "Store only the base in $0002. The loader will erase it.",
+        "13C569": "Double the phase for a word directory.",
+        "13C56E": "Y contains the byte offset into $06:8180.",
+        "13C56F": "Each selected program has two records before its terminator. Here both widths are 16 on entry and on return.",
+        "13C573": "Restore byte widths after loading.",
+        "13C575": "Pulse return has A low one, B from the last source word high, X=$40 and Y zero. PLP preserved N/Z clear from TAY and C/V clear from the sum. D and DBR survive."
+      }
+    },
+    {
+      "at": "13C576",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Shorten only if the byte differs from one.",
+      "notes": {
+        "13C57A": "Equality guard only. Invalid zero would underflow."
+      }
+    },
+    {
+      "at": "13C57F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Lengthen only if the byte differs from eight.",
+      "notes": {
+        "13C583": "Values greater than eight would still advance."
+      }
+    },
+    {
+      "at": "13C313",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Warmup exit.",
+      "notes": {
+        "13C315": "255 charge visits.",
+        "13C31B": "Initial period and countdown are eight.",
+        "13C31F": "Three transfers before the first adjustment.",
+        "13C321": "Initial phase zero."
+      }
+    },
+    {
+      "at": "13C335",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Charge after the particle service.",
+      "notes": {
+        "13C337": "254 nonterminal visits can reach the clock.",
+        "13C33B": "The transition to phase six skips the palette clock."
+      }
+    },
+    {
+      "at": "13C342",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Still charging.",
+      "notes": {
+        "13C34A": "One incoming request at 20 remaining.",
+        "13C34D": "The pulse follows the request regardless of allocation outcome."
+      }
+    },
+    {
+      "at": "13C357",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Recession after the particle service.",
+      "notes": {
+        "13C359": "The retained overlay slot address is a word.",
+        "13C363": "An empty status ends recession.",
+        "13C36A": "Only a live slot in mode two reaches the clock.",
+        "13C372": "The other path begins a 30-visit wait.",
+        "13C380": "Recompute the same classification with a masked word.",
+        "13C388": "No phase offset on beam exit."
+      }
+    },
+    {
+      "at": "13C38D",
+      "m": 16,
+      "x": 16,
+      "count": 5,
+      "role": "Finish recession.",
+      "notes": {
+        "13C390": "Apply the base immediately without touching the four timing bytes.",
+        "13C394": "Then restore the player palette."
+      }
+    },
+    {
+      "at": "13C39B",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Still receding.",
+      "notes": {
+        "13C39D": "One selects the increasing period."
+      }
+    },
+    {
+      "at": "01805B",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Unbiased loader entry from the existing transfer review.",
+      "notes": {
+        "01805B": "Save status at the call site.",
+        "018061": "Clear the low byte of the caller’s base.",
+        "018064": "Clear its high byte as well.",
+        "01806A": "D becomes zero for the transfer.",
+        "01806B": "These eight offsets select six distinct two-record programs.",
+        "018077": "Long source bank $0C."
+      }
+    },
+    {
+      "at": "0180A2",
+      "m": 16,
+      "x": 16,
+      "count": 9,
+      "role": "Relevant word stores.",
+      "notes": {
+        "0180A4": "The first span starts at $04E0. The second starts at $0420.",
+        "0180AB": "Each count starts at sixteen.",
+        "0180AF": "Read another header. The third header is zero."
+      }
+    },
+    {
+      "at": "0180B1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "End of both records.",
+      "notes": {
+        "0180B3": "Mark the palette buffer pending once per program.",
+        "0180B5": "Recover the actor direct page.",
+        "0180B6": "Recover word widths and status."
+      }
+    },
+    {
+      "at": "0180B7",
+      "m": 16,
+      "x": 16,
+      "count": 1,
+      "role": "Return to the caller.",
+      "notes": {
+        "0180B7": "The caller narrows both widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Charge countdown distinct from the palette countdown.",
+      "refs": [
+        "13C315",
+        "13C335",
+        "13C33F"
+      ]
+    },
+    {
+      "base": "Capsule at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Eligible visits to next pulse. Reloaded from the old period.",
+      "refs": [
+        "13C31B",
+        "13C520",
+        "13C526"
+      ]
+    },
+    {
+      "base": "Capsule at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Period from one to eight for normal initialization.",
+      "refs": [
+        "13C319",
+        "13C524",
+        "13C57C",
+        "13C585"
+      ]
+    },
+    {
+      "base": "Capsule at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Phase modulo four. The pointer for phase three aliases phase one.",
+      "refs": [
+        "13C321",
+        "13C53B",
+        "13C540"
+      ]
+    },
+    {
+      "base": "Capsule at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pulses to the next period adjustment, reloaded to three.",
+      "refs": [
+        "13C31F",
+        "13C528",
+        "13C52E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage. Stages 2, 5, 7 and 8 choose the ordinary base.",
+      "refs": [
+        "13C376",
+        "13C548"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$CCFA",
+      "size": 15,
+      "meaning": "The capsule review identifies IDs 4, 3, 5, 7, 2, 6, 0, 1 at stages 1 through 8 and 8 at stage 10. Other entries through stage 14 are $FF.",
+      "refs": [
+        "13C37D",
+        "13C54B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Phase and base, overwritten by the loader’s count and zero displacement.",
+      "refs": [
+        "13C542",
+        "13C560",
+        "018061",
+        "018064",
+        "0180AB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$04E0",
+      "size": 32,
+      "meaning": "First sixteen words, beam row at palette index $F0.",
+      "refs": [
+        "0180A4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0420",
+      "size": 32,
+      "meaning": "Next sixteen words, player row at palette index $90.",
+      "refs": [
+        "0180A4"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending transfer set to one after both spans.",
+      "refs": [
+        "0180B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "13C350",
+      "width": 2,
+      "bank": "13",
+      "target": "13C520",
+      "use": "13C34F",
+      "meaning": "Charge tail."
+    },
+    {
+      "at": "13C3A0",
+      "width": 2,
+      "bank": "13",
+      "target": "13C520",
+      "use": "13C39F",
+      "meaning": "Recession tail."
+    },
+    {
+      "at": "13C534",
+      "width": 2,
+      "bank": "13",
+      "target": "13C57F",
+      "use": "13C533",
+      "meaning": "Increase period."
+    },
+    {
+      "at": "13C539",
+      "width": 2,
+      "bank": "13",
+      "target": "13C576",
+      "use": "13C538",
+      "meaning": "Decrease period."
+    },
+    {
+      "at": "13C570",
+      "width": 3,
+      "target": "01805B",
+      "use": "13C56F",
+      "meaning": "Load selected phase."
+    },
+    {
+      "at": "13C391",
+      "width": 3,
+      "target": "01805B",
+      "use": "13C390",
+      "meaning": "Unclocked base request."
+    },
+    {
+      "at": "13C395",
+      "width": 3,
+      "target": "04B6D0",
+      "use": "13C394",
+      "meaning": "Restore player row."
+    },
+    {
+      "at": "068256",
+      "width": 2,
+      "bank": "06",
+      "target": "0686B3",
+      "use": "01806B",
+      "meaning": "Enhanced phase 0."
+    },
+    {
+      "at": "068258",
+      "width": 2,
+      "bank": "06",
+      "target": "0686BC",
+      "use": "01806B",
+      "meaning": "Enhanced phase 1."
+    },
+    {
+      "at": "06825A",
+      "width": 2,
+      "bank": "06",
+      "target": "0686C5",
+      "use": "01806B",
+      "meaning": "Enhanced phase 2."
+    },
+    {
+      "at": "06825C",
+      "width": 2,
+      "bank": "06",
+      "target": "0686BC",
+      "use": "01806B",
+      "meaning": "Enhanced phase 3. Alias of phase one."
+    },
+    {
+      "at": "0682E2",
+      "width": 2,
+      "bank": "06",
+      "target": "068693",
+      "use": "01806B",
+      "meaning": "Ordinary phase 0."
+    },
+    {
+      "at": "0682E4",
+      "width": 2,
+      "bank": "06",
+      "target": "06869C",
+      "use": "01806B",
+      "meaning": "Ordinary phase 1."
+    },
+    {
+      "at": "0682E6",
+      "width": 2,
+      "bank": "06",
+      "target": "0686A5",
+      "use": "01806B",
+      "meaning": "Ordinary phase 2."
+    },
+    {
+      "at": "0682E8",
+      "width": 2,
+      "bank": "06",
+      "target": "06869C",
+      "use": "01806B",
+      "meaning": "Ordinary phase 3. Alias of phase one."
+    }
+  ],
+  "gaps": [
+    "Regression. Compare the first seven transfer visits with X3ArmorCapsulePulseTests. Sweep all 15 stage entries, four phases, both normal direction values and the two period limits. Distinguish the terminal charge skip from the unclocked base request at beam exit.",
+    "ArmorCapsulePulseClock.Palette preserves the native order for initialized states. X3ArmorCapsuleAcquisitionControl receives Enhanced separately from Stage. The host must supply a consistent pair. Restore rejects invalid counters that the CPU would wrap. X1 uses base $0160 and X2 uses $0162 with a different beam row.",
+    "The stage sweep directly invokes the helper. It does not establish accessibility of capsules on $FF rows. Check ownership of the two rows at the actual display transfer if another effect updates the player palette later in the frame."
+  ],
+  "dataReads": [
+    {
+      "at": "06CCFA",
+      "use": "13C54B",
+      "count": 15,
+      "stride": 1,
+      "meaning": "One reward ID for each reviewed stage. The helper does not check the stage bound."
+    },
+    {
+      "at": "06CCFA",
+      "use": "13C37D",
+      "count": 15,
+      "stride": 1,
+      "meaning": "The exit path fetches an extra byte with its final word load and masks that high byte away."
+    }
+  ]
+}

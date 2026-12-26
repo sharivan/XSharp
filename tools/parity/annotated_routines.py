@@ -196,6 +196,47 @@ def pointer(image, row):
     return source, raw, target
 
 
+def data_read(image, row, instructions):
+    """Verify a contiguous table footprint, including any overlapping word loads.
+
+    For indexed loads the caller supplies the bank of a short operand and a
+    reviewed index range. For a block move require an immediately preceding
+    LDX/LDY/LDA setup with word immediates. Neither form guesses a table end.
+    """
+    start, use = address(row["at"]), address(row["use"])
+    count, step = row["count"], row["stride"]
+    if any(type(v) is not int or v < 1 for v in (count, step)) or use not in instructions:
+        raise ValueError("Expected a data read with a reviewed use, positive count and byte stride")
+    op = instructions[use]
+    mode = OPCODES[op.raw[0]][1]
+    if op.mnemonic == "MVN":
+        init = [instructions.get(use - k) for k in (9, 6, 3)]
+        if (any(i is None or len(i.raw) != 3 or i.m != 16 or i.x != 16 for i in init)
+                or [i.mnemonic for i in init] != ["LDX", "LDY", "LDA"]
+                or [OPCODES[i.raw[0]][1] for i in init] != ["x", "x", "m"]
+                or op.m != 16 or op.x != 16):
+            raise ValueError(f"Missing word move setup at {label(use)}")
+        source, dest, last = (int.from_bytes(i.raw[1:], "little") for i in init)
+        if (start != (op.raw[2] << 16 | source) or count != last + 1
+                or dest + count > 0x10000):
+            raise ValueError(f"Wrong move source, count or destination at {label(use)}")
+        width = 1
+    elif mode in ("wx", "wy", "lx") and op.mnemonic in (
+            "LDA", "LDX", "LDY", "ADC", "SBC", "AND", "EOR", "ORA", "BIT", "CMP"):
+        width = (op.x if op.mnemonic in ("LDX", "LDY") else op.m) // 8
+        mask = 0xFFFFFF if mode == "lx" else 0xFFFF
+        if (int.from_bytes(op.raw[1:], "little") != start & mask
+                or (count - 1) * step >= (1 << op.x)):
+            raise ValueError(f"Wrong table operand or index range at {label(use)}")
+    else:
+        raise ValueError(f"Unsupported table reader at {label(use)}")
+    if step > width:
+        raise ValueError("A data read cannot claim gaps between elements")
+    size = (count - 1) * step + width
+    span = receipt(image, start, size)
+    return start, use, width, span
+
+
 def destination(game, item):
     """Resolve only statically encoded control transfers, preserving the runtime bank."""
     mode = OPCODES[item.raw[0]][1]
@@ -403,6 +444,20 @@ def render_note(note, image, revision, review=None):
             if any(at in occupied for at in range(start + 1, start + len(raw))):
                 raise ValueError(f"Pointer crosses into code at {label(start)}")
             ranges.append(receipt(image, start, len(raw)))
+    data = []
+    if "dataReads" in note:
+        data = ["## Verified table reads", "",
+                "The source is a SNES address. The file offset is hexadecimal in the headerless image. "
+                "The count and stride describe the reviewed source indices. A word load can read past the "
+                "last selected byte. Short operands assume the data bank established in the review.", "",
+                "| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |",
+                "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
+        for row in nonempty(note["dataReads"]):
+            start, use, width, span = data_read(image, row, instructions)
+            data.append(f"| `{label(start)}` | `{offset(start):06X}` | `{label(use)}` | "
+                        f"{row['count']} | {row['stride']} | {width} | {span['length']} | {cell(row['meaning'])} |")
+            ranges.append(span)
+        data.append("")
     if review is not None:
         review.add(note, instructions)
 
@@ -413,7 +468,7 @@ def render_note(note, image, revision, review=None):
         f"USA revision with SHA-1 `{revision}`. [Review index](../README.md).", "",
         "## Structures and working memory", "", *fields, "",
         "## Pointers", "", *pointers, "",
-        "## Annotated 65C816 instructions", "",
+        *data, "## Annotated 65C816 instructions", "",
         "M and X give the accumulator and index widths in bits before each instruction. "
         "Each block starts with the indicated widths.", "",
         *assembly, "## Sources", "", *sources, "", "## Open questions", "", *gaps, ""

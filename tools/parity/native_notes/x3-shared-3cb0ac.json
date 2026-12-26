@@ -1,0 +1,237 @@
+{
+  "id": "x3-shared-3cb0ac",
+  "game": "X3",
+  "title": "Ganseki Carrier turn, patrol bounds and preserved empty countdown",
+  "summary": "$3C:B0AC (headerless file offset $1E30AC). The loaded and empty patrols call this short routine in bank $3C with byte registers, D on the carrier and DBR=$06. Terrain has priority over the separate 128-pixel limit. Both decisions occur after integrating motion. Turn toggles bit six of the live flags, overwrites the cached byte with the entire new value and negates the existing speed modulo 65536. There is no correction of the position or restart of the firing or unloading timers.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f8d8-18.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CB0AC",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Short turn service.",
+      "notes": {
+        "3CB0AC": "Read the current attribute byte, ignoring the previous cache.",
+        "3CB0AE": "Toggle only bit six.",
+        "3CB0B2": "Replace every cached bit with the new attributes.",
+        "3CB0B6": "Read the complete horizontal speed.",
+        "3CB0BB": "Complement plus one. Zero and $8000 are their own negations.",
+        "3CB0BC": "Keep the original magnitude when representable.",
+        "3CB0BE": "N and Z still describe the negated word.",
+        "3CB0C0": "Return with B:A equal to the negated word. C, V, X, Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "3CAB80",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Non-dive anchor initialization.",
+      "notes": {
+        "3CAB88": "Save the original integer X, excluding the fractional byte."
+      }
+    },
+    {
+      "at": "3CB0C1",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Distance check after clear terrain.",
+      "notes": {
+        "3CB0C6": "Subtract the saved anchor modulo 65536.",
+        "3CB0CD": "Negate when the wrapped difference is negative.",
+        "3CB0CE": "Magnitude is now in 0..32768. Subtract 128 for the comparison.",
+        "3CB0D3": "Use word N through SEP. Equality at 128 takes the turn path.",
+        "3CB0D5": "Smaller magnitudes return low A zero and Z set."
+      }
+    },
+    {
+      "at": "3CB0D8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Limit reached.",
+      "notes": {
+        "3CB0D8": "Low A one and Z clear cause BNE at the caller."
+      }
+    },
+    {
+      "at": "3CAD26",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Loaded patrol.",
+      "notes": {
+        "3CAD29": "A blocked cell bypasses the anchor compare.",
+        "3CAD2E": "Reach the same turn at either signed boundary.",
+        "3CAD34": "Only the clear, in-range path can test rock proximity.",
+        "3CAD39": "The vertical firing test follows those decisions."
+      }
+    },
+    {
+      "at": "3CAD3F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Loaded turn.",
+      "notes": {
+        "3CAD3F": "Return immediately after turning. Neither shot nor range-based release is attempted."
+      }
+    },
+    {
+      "at": "3CAD6E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Empty patrol.",
+      "notes": {
+        "3CAD6E": "Keep the already integrated position on reversal.",
+        "3CAD75": "Terrain takes precedence.",
+        "3CAD7A": "Then test patrol distance.",
+        "3CAD81": "Decrement only when neither turning nor firing.",
+        "3CAD87": "Select unloading after expiration."
+      }
+    },
+    {
+      "at": "3CAD8A",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Empty turn.",
+      "notes": {
+        "3CAD8A": "The turn service itself never writes the timer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Post-integration integer X. The range helper ignores +$04.",
+      "refs": [
+        "3CB0C3"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Cached copy fully replaced from the live byte.",
+      "refs": [
+        "3CB0B2"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live flags. Only bit six changes here.",
+      "refs": [
+        "3CB0AC",
+        "3CB0AE",
+        "3CB0B0"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Current signed speed, negated as a word.",
+      "refs": [
+        "3CB0B6",
+        "3CB0BB",
+        "3CB0BC"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Empty-patrol countdown. Turn bypasses the decrement.",
+      "refs": [
+        "3CAD7A",
+        "3CAD81"
+      ]
+    },
+    {
+      "base": "Carrier at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Anchor X, unchanged when turning.",
+      "refs": [
+        "3CAB88",
+        "3CB0C6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CAD27",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB069",
+      "use": "3CAD26",
+      "meaning": "Loaded terrain."
+    },
+    {
+      "at": "3CAD2C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0C1",
+      "use": "3CAD2B",
+      "meaning": "Loaded range."
+    },
+    {
+      "at": "3CAD40",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0AC",
+      "use": "3CAD3F",
+      "meaning": "Loaded turn."
+    },
+    {
+      "at": "3CAD6F",
+      "width": 3,
+      "target": "02D78E",
+      "use": "3CAD6E",
+      "meaning": "Empty integration."
+    },
+    {
+      "at": "3CAD73",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB069",
+      "use": "3CAD72",
+      "meaning": "Empty terrain."
+    },
+    {
+      "at": "3CAD78",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0C1",
+      "use": "3CAD77",
+      "meaning": "Empty range."
+    },
+    {
+      "at": "3CAD8B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0AC",
+      "use": "3CAD8A",
+      "meaning": "Empty turn."
+    }
+  ],
+  "gaps": [
+    "Regression. Exercise integer displacements ±127 and ±128 with an independent fractional byte and a wrapped anchor. Compare two successive turns with deliberately stale cached flags, zero speed and $8000. With empty timer one, a turn must leave it at one.",
+    "GansekiCarrier.Patrol returns before firing and decrementing on the same ordinary boundaries. It reconstructs HalfSpeed from Direction and sets vertical velocity to zero. Native turns preserve vertical speed and negate even a nonstandard horizontal magnitude. Determine which interrupted paths, if any, can reach the turn with such speeds."
+  ]
+}

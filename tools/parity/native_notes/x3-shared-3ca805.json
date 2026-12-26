@@ -1,0 +1,412 @@
+{
+  "id": "x3-shared-3ca805",
+  "game": "X3",
+  "title": "Hell Crusher body link, attached X follow and signal ordering",
+  "summary": "$3C:A805 (headerless file offset $1E2805). Both child steps enter with D on the child, DBR=$06 and byte registers. Y is a byte offset into a pair table. Arm offset zero follows integer body X minus two and separately follows body Y. Attached tracks use offset four to copy integer X only. Signal three bypasses the arm follow but starts the track delay after the track X copy. Neither follow overwrites position fractions. This extends the previous initialization and ownership review through the live coordinate reads.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherPart.cs",
+    "XSharp.Tests/X3HellCrusherTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CA805",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Horizontal follow.",
+      "notes": {
+        "3CA805": "Widen both register groups.",
+        "3CA808": "Zero-extend Y low. It is already a byte displacement, with no local bound check.",
+        "3CA80C": "Read the body slot pointer from the child.",
+        "3CA80E": "Load body integer X through the low WRAM mirror.",
+        "3CA811": "Ignore incoming carry.",
+        "3CA812": "Add signed offset −2 for the arm, zero for the tracks, modulo 65536.",
+        "3CA815": "Store only integer X, preserving the child fraction.",
+        "3CA817": "Return to byte widths without changing N/Z/C/V from the word addition.",
+        "3CA819": "B:A holds the result. Low X is the owner address low byte. Low Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "3CA81A",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Vertical counterpart reached by the arm.",
+      "notes": {
+        "3CA821": "Reload the owner pointer after the previous truncation of X.",
+        "3CA827": "The adjacent word at offset zero is zero.",
+        "3CA82A": "Replace integer Y only. The attached track caller does not call this helper."
+      }
+    },
+    {
+      "at": "3CA68B",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Link installation in the existing body allocator.",
+      "notes": {
+        "3CA68D": "Body D, not child X.",
+        "3CA68E": "Store the complete owner address."
+      }
+    },
+    {
+      "at": "3CA40B",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Active arm following its owner-lifetime checks.",
+      "notes": {
+        "3CA410": "Update attributes from owner flags OR $30.",
+        "3CA416": "Arm step zero indexes the follow and trigger decision."
+      }
+    },
+    {
+      "at": "3CA41E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Arm before the drill.",
+      "notes": {
+        "3CA424": "Signal one bypasses both coordinate writes.",
+        "3CA428": "Signal three also bypasses both.",
+        "3CA42C": "Use the first horizontal offset.",
+        "3CA431": "Independently copy integer Y.",
+        "3CA434": "Update the owner-dependent timing selection before advancing it."
+      }
+    },
+    {
+      "at": "3CA43C",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Arm trigger.",
+      "notes": {
+        "3CA43E": "Select script six immediately.",
+        "3CA44A": "Enter step two with the previous coordinates."
+      }
+    },
+    {
+      "at": "3CA82F",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Timing update following both coordinate writes.",
+      "notes": {
+        "3CA836": "Nonzero owner +$3B bypasses this selection.",
+        "3CA83B": "An owner in mode zero also skips.",
+        "3CA842": "Owner steps two and four take the other timing path.",
+        "3CA84A": "Unchanged cached steps skip reselection.",
+        "3CA84C": "Otherwise request script five."
+      }
+    },
+    {
+      "at": "3CA850",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Special owner steps and script change.",
+      "notes": {
+        "3CA852": "Write 180 even when the cached step still matches.",
+        "3CA85B": "Select script nine on change.",
+        "3CA861": "Cache the new step before installing its script."
+      }
+    },
+    {
+      "at": "3CA86A",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Timing exit.",
+      "notes": {
+        "3CA86A": "Normalize X after the changed and unchanged paths."
+      }
+    },
+    {
+      "at": "3CA4D7",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Attached platform order in the track caller.",
+      "notes": {
+        "3CA4DD": "Resolve support at the old position.",
+        "3CA4E3": "Then dispatch the track step.",
+        "3CA4E6": "Subtract integer displacement from a shared word.",
+        "3CA4EF": "Carry only when the support bit was set."
+      }
+    },
+    {
+      "at": "3CA52E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Attached track step.",
+      "notes": {
+        "3CA530": "Read the second pair’s horizontal offset, zero.",
+        "3CA533": "Read the shared signal only after following X.",
+        "3CA53D": "Three selects step two.",
+        "3CA541": "Seed 96. No decrement on this visit."
+      }
+    },
+    {
+      "at": "3CA545",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Attached acknowledgment.",
+      "notes": {
+        "3CA54B": "Change signal two to five. All other non-three values leave the signal unchanged."
+      }
+    },
+    {
+      "at": "3CA550",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Track step two.",
+      "notes": {
+        "3CA550": "Count subsequent track visits.",
+        "3CA559": "On expiry set speed $FD00, three pixels left per integration.",
+        "3CA55F": "Enter the outbound step."
+      }
+    },
+    {
+      "at": "3CA86D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Track displacement accumulator.",
+      "notes": {
+        "3CA872": "Subtract the word at +$22 from current integer X.",
+        "3CA87E": "Subtract that displacement from $1EA2 modulo 65536."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Body slot address, checked by the outer handler. The coordinate service itself does not validate identity or activity.",
+      "refs": [
+        "3CA68E",
+        "3CA80C",
+        "3CA821"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, independent of child +$04 and owner +$04.",
+      "refs": [
+        "3CA80E",
+        "3CA815"
+      ]
+    },
+    {
+      "base": "Child at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, updated on the ordinary arm path only.",
+      "refs": [
+        "3CA823",
+        "3CA82A"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C4BC",
+      "size": 8,
+      "meaning": "Two pairs of signed words in order (−2,0) and (0,32). The second vertical word is not used at $3C:A530.",
+      "refs": [
+        "3CA812",
+        "3CA827",
+        "3CA52E"
+      ]
+    },
+    {
+      "base": "Arm at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Cached owner step for script selection.",
+      "refs": [
+        "3CA848",
+        "3CA857",
+        "3CA861"
+      ]
+    },
+    {
+      "base": "Tracks at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Windup visit counter loaded with $60 after signal three.",
+      "refs": [
+        "3CA541",
+        "3CA550"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Signals one and three skip arm follow. Two is acknowledged by the attached track.",
+      "refs": [
+        "3CA41E",
+        "3CA533",
+        "3CA54B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1EA2",
+      "size": 2,
+      "meaning": "Shared word adjusted by the track X difference.",
+      "refs": [
+        "3CA877",
+        "3CA87E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CA42D",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA805",
+      "use": "3CA42C",
+      "meaning": "Arm X."
+    },
+    {
+      "at": "3CA432",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA81A",
+      "use": "3CA431",
+      "meaning": "Arm Y."
+    },
+    {
+      "at": "3CA435",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA82F",
+      "use": "3CA434",
+      "meaning": "Cached timing selector."
+    },
+    {
+      "at": "3CA438",
+      "width": 3,
+      "target": "04B94A",
+      "use": "3CA437",
+      "meaning": "Clock after follow."
+    },
+    {
+      "at": "3CA43F",
+      "width": 3,
+      "target": "04B967",
+      "use": "3CA43E",
+      "meaning": "Trigger timing."
+    },
+    {
+      "at": "3CA4DE",
+      "width": 3,
+      "target": "04BFAE",
+      "use": "3CA4DD",
+      "meaning": "Support resolution."
+    },
+    {
+      "at": "3CA4E7",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA86D",
+      "use": "3CA4E6",
+      "meaning": "Displacement adjustment."
+    },
+    {
+      "at": "3CA4F0",
+      "width": 3,
+      "target": "04C07F",
+      "use": "3CA4EF",
+      "meaning": "Rider motion."
+    },
+    {
+      "at": "3CA531",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA805",
+      "use": "3CA530",
+      "meaning": "Track X."
+    },
+    {
+      "at": "3CA41A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA41E",
+      "use": "3CA416",
+      "meaning": "Arm attached."
+    },
+    {
+      "at": "3CA41C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA44D",
+      "use": "3CA416",
+      "meaning": "Drill cycle."
+    },
+    {
+      "at": "3CA522",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA52E",
+      "use": "3CA4E3",
+      "meaning": "Track attached."
+    },
+    {
+      "at": "3CA524",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA550",
+      "use": "3CA4E3",
+      "meaning": "Windup."
+    },
+    {
+      "at": "3CA526",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA562",
+      "use": "3CA4E3",
+      "meaning": "Outbound."
+    },
+    {
+      "at": "3CA528",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA57F",
+      "use": "3CA4E3",
+      "meaning": "Hold."
+    },
+    {
+      "at": "3CA52A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA594",
+      "use": "3CA4E3",
+      "meaning": "Return."
+    },
+    {
+      "at": "3CA52C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA5AB",
+      "use": "3CA4E3",
+      "meaning": "Alignment."
+    }
+  ],
+  "gaps": [
+    "Regression. Give the body and both children different position fractions. Test arm body X=1 and 2, then signal three for both children. Only the tracks follow X on that visit. Repeat signal two for the track acknowledgment, then 96 windup visits.",
+    "HellCrusher.AdvanceTracks preserves BasePosition.Y while attached, matching the missing vertical call. HellCrusherPart.OnThink assigns body.PixelOrigin minus (2,0) to the arm. Trace whether the managed arm updates on the same visit that the native signal bypasses follow and whether child fractions can remain nonzero during ordinary play."
+  ]
+}

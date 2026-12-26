@@ -1,0 +1,2410 @@
+{
+  "id": "x2-shared-29c7a7",
+  "title": "Zero encounter and alternate scene use different animation and projectile clocks",
+  "game": "X2",
+  "summary": "Entry `$29:C7A7` at file offset `$14C7A7` in the unheadered image. The near wrapper turns a long call to $08:C673 into an RTS. Thirty direct JSR sites in bank $29 belong to the stage 05 replacement controller, including two scene synchronizers. D points at type 3 $68 and DBR is normally $06. Flags are tested before advancement. Combat selects and advances script three on its first visit. The complete-parts scene selects it without advancing until the next visit. This shifts all three projectile requests by one visit relative to the start of the respective actions. The scene leaves immediately after the third request, while combat waits for a negative flag.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-fa37-2e.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3f.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/bosses/X2.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/X2PauseMenuRaster.cs",
+    "XSharp.Tests/GameManagerTests.cs",
+    "XSharpShared/Engine/Players/X2/NativeAnimation.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "Counting the script selection visit as one, the tests observe combat action two requesting subtype zero on visit 13 and leaving on 42. Action four requests 2,2,4 on visits 13,40,60 and leaves on 94. Mode six action $0C uses visits 14,41,61, assuming the dialogue has already cleared. With all eight projectile slots occupied, the requests fail and all these transitions still occur. The probes verify the local clocks, without other actors or hit interruptions.",
+    "All eight part masks are checked at both reads, including a forced change between them. With eight qualifying floor visits and no intervening flight visits, the first seven contacts and their resets give fourteen advances. The eighth bypasses the wrapper. The second part test follows dialogue request $31. The source and lifetime of variant four and the natural sequence of floor contacts still require capture.",
+    "CampaignContext.ZeroParts can represent the three inventory bits. X2PauseMenuRaster.Complete hides an incomplete set under an independent weapon gate, so its projected mask cannot reconstruct this encounter state. The native controller checks the full part bytes twice and takes the sign of their intersection. NativeAnimation.Advance models the byte countdown but its current Script switch and BusterAnimationData fallback have no sheet $3A binding. A generic tick per update would also advance on some visits that skip the wrapper.",
+    "No complete fight, route or story outcome is asserted. The tests exercise all thirty JSR instructions and selected paths into them. Dialogue control bytes are supplied directly for the edge cases. The later use of the shared scene bytes by other actors depends on scheduling."
+  ],
+  "blocks": [
+    {
+      "at": "29C7A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Entry with byte registers on the illustrated paths. The wrapper saves nothing itself.",
+      "notes": {
+        "29C7A7": "Decrement the live duration, possibly resolving the next record.",
+        "29C7AB": "Return near. The long service has already restored P, DBR and D. No drawing or projectile request here."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown service in x2-service-08c690.",
+      "notes": {
+        "08C673": "Save the caller flags before narrowing both widths.",
+        "08C677": "Zero wraps to 255, delaying a new record.",
+        "08C679": "A positive remaining count bypasses the record load. A, X and Y survive on the byte path.",
+        "08C67B": "Select the script data bank on expiry.",
+        "08C683": "Move the word cursor forward three bytes.",
+        "08C686": "The live flag byte controls redirection.",
+        "08C68C": "Add the signed displacement from its own location for terminal rows."
+      }
+    },
+    {
+      "at": "08C6A5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Selection in the same service.",
+      "notes": {
+        "08C6A5": "Sheet $3A indexes a long pointer with displacement $AE."
+      }
+    },
+    {
+      "at": "08C6BD",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Record load and status restore. On expiry the join at $C6C1 still has byte indices, which does not change its operand.",
+      "notes": {
+        "08C6BD": "Read the relative word at twice the selector.",
+        "08C6C1": "Store the cursor for the selected or advanced record.",
+        "08C6C7": "Reload duration.",
+        "08C6CD": "Publish the live flags.",
+        "08C6D6": "Set the pending bit on the pose. A low is $80, Y=2 and byte X is unchanged by advancement.",
+        "08C6D9": "Restore all status bits. An immediately following branch cannot infer expiry from Z."
+      }
+    },
+    {
+      "at": "298000",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Route gate in x2-pool-fa37-2e. Stage 05 row 47 starts as type 3 $08.",
+      "notes": {
+        "298003": "Only variant four takes the rewrite.",
+        "298009": "Change the ID in place and return. Do not run the new controller on this call."
+      }
+    },
+    {
+      "at": "29BA44",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Replacement actor. The known placement has parameter zero.",
+      "notes": {
+        "29BA46": "Mask the high parameter bit.",
+        "29BA49": "Use byte displacement zero on this route."
+      }
+    },
+    {
+      "at": "29BA4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Top-level mode table.",
+      "notes": {
+        "29BA51": "Index with the even byte at +$01."
+      }
+    },
+    {
+      "at": "29BA5E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction actions.",
+      "notes": {
+        "29BA60": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BB21",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Entry setup.",
+      "notes": {
+        "29BB21": "Inherited ID $68 selects sheet $3A and key $39.",
+        "29BB25": "Keep mode zero while entering action eight.",
+        "29BB2B": "Start at substep zero."
+      }
+    },
+    {
+      "at": "00DA2A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Actor defaults.",
+      "notes": {
+        "00DA2D": "Offset $CE for ID $68.",
+        "00DA2F": "DBR $06 supplies $3A at $A41B.",
+        "00DA32": "Record the sheet."
+      }
+    },
+    {
+      "at": "29BB69",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Setup falls through to the action-eight subtable.",
+      "notes": {
+        "29BB6B": "Select zero once.",
+        "29BB71": "Initial 20 is replaced immediately on the normal path.",
+        "29BB7A": "Run the introduction step.",
+        "29BB7D": "Submission is separate from advancement."
+      }
+    },
+    {
+      "at": "29BB92",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First visit.",
+      "notes": {
+        "29BB97": "Request projectile subtype eight before the part tests.",
+        "29BBA1": "Wait 200 later visits without advancing script zero."
+      }
+    },
+    {
+      "at": "29BBA4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown expiry and first part test.",
+      "notes": {
+        "29BBA6": "Stay here until post-decrement zero.",
+        "29BBAE": "Seven nonnegative decrements precede the negative one.",
+        "29BBB5": "Initialize both velocity words to $FA00.",
+        "29BBBB": "Combine the three inventory bytes.",
+        "29BBC4": "All three high bits must be set to affect the presentation.",
+        "29BBC6": "Set the scene indication by incrementing.",
+        "29BBCC": "Add two to the current attribute byte."
+      }
+    },
+    {
+      "at": "29BBD1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Flight and qualifying contact.",
+      "notes": {
+        "29BBD1": "Apply the vertical motion.",
+        "29BBDE": "A negative Y comparison skips terrain but still advances.",
+        "29BBE0": "Sample terrain before examining bit two.",
+        "29BBE8": "No floor also advances.",
+        "29BBEA": "Count qualifying contacts only.",
+        "29BBF0": "Negative enters the dialogue request without a final tick."
+      }
+    },
+    {
+      "at": "29BBF3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "First seven qualifying contacts.",
+      "notes": {
+        "29BBF5": "Select the reset step.",
+        "29BBF9": "Load 20.",
+        "29BBFB": "Advance once on all joined paths."
+      }
+    },
+    {
+      "at": "29BBFF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The reset path normally runs only once per intermediate contact.",
+      "notes": {
+        "29BC01": "Only a post-decrement zero skips the reset. A freshly loaded 20 becomes 19.",
+        "29BC08": "Replace integer Y with $00E0.",
+        "29BC0D": "Subtract $0180 from the X word used as a speed accumulator.",
+        "29BC12": "Use the same result for vertical speed.",
+        "29BC18": "Restore flight on this visit.",
+        "29BC1A": "Advance on both paths."
+      }
+    },
+    {
+      "at": "29BC1E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck parts after the request, independently of the first decision.",
+      "notes": {
+        "29BC20": "Request dialogue $31 and a small companion as detailed by x2-shared-02e7b4.",
+        "29BC23": "Read all three bytes again.",
+        "29BC2C": "A missing high bit stays in the introduction.",
+        "29BC3E": "All three enter mode six directly.",
+        "29BC40": "Reset action. The local substep byte remains eight here."
+      }
+    },
+    {
+      "at": "29BC43",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Incomplete parts.",
+      "notes": {
+        "29BC45": "Select the dialogue wait."
+      }
+    },
+    {
+      "at": "29BC48",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Introduction wait.",
+      "notes": {
+        "29BC4B": "Bit seven keeps waiting.",
+        "29BC53": "On clear, start 100.",
+        "29BC55": "Advance while waiting and on the release visit."
+      }
+    },
+    {
+      "at": "29BC59",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown before the resource phase.",
+      "notes": {
+        "29BC5B": "A nonzero countdown skips the shadow reset.",
+        "29BC76": "At zero enter step $0E.",
+        "29BC78": "Advance even at expiry."
+      }
+    },
+    {
+      "at": "29BCCF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Completion of HP fill with the incomplete set.",
+      "notes": {
+        "29BCD1": "Enter combat.",
+        "29BCD7": "Release the preceding gate.",
+        "29BCDD": "Select nine without a wrapper call.",
+        "29BCE1": "Submit the current pose."
+      }
+    },
+    {
+      "at": "29BCEE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Combat dispatcher.",
+      "notes": {
+        "29BCF0": "Run an action before the contact passes.",
+        "29BCF3": "Test player contact afterward."
+      }
+    },
+    {
+      "at": "29BD3A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero weapon result without V.",
+      "notes": {
+        "29BD3C": "Mark a hit before testing HP.",
+        "29BD44": "After masking, only zero or one takes the low-HP path."
+      }
+    },
+    {
+      "at": "29BD5B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Low-HP scene transition.",
+      "notes": {
+        "29BD5D": "Set HP to one.",
+        "29BD62": "Clear the shared capture state.",
+        "29BD6E": "Enter mode eight at action zero.",
+        "29BD76": "Select script $0C without advancing.",
+        "29BD7A": "Submit once."
+      }
+    },
+    {
+      "at": "29BD8B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat choice.",
+      "notes": {
+        "29BD8D": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BE17",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End of combat choice.",
+      "notes": {
+        "29BE1C": "Zero masked player HP cancels the chosen offsets.",
+        "29BE24": "Advance even after cancellation."
+      }
+    },
+    {
+      "at": "29BE28",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single request.",
+      "notes": {
+        "29BE2A": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BE33",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Action two setup joins its first marker test immediately.",
+      "notes": {
+        "29BE39": "Install script two, starting with 12.",
+        "29BE3D": "Check facing before the marker.",
+        "29BE4B": "Bit six clear skips the request.",
+        "29BE4D": "Subtype zero.",
+        "29BE65": "Request the projectile before advancing.",
+        "29BE6B": "Enter the terminal wait regardless of pool result.",
+        "29BE6D": "An advance on visit 12 publishes the flag for visit 13."
+      }
+    },
+    {
+      "at": "29BE71",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action two terminal test.",
+      "notes": {
+        "29BE73": "Nonnegative keeps advancing at the previous join.",
+        "29BE79": "At the terminal flag reset both action bytes and advance once more."
+      }
+    },
+    {
+      "at": "29BE7D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat triple request.",
+      "notes": {
+        "29BE7F": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BE8C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Action four setup.",
+      "notes": {
+        "29BE92": "Select script three with an initial count of six.",
+        "29BE96": "Check facing and continue directly into the first marker gate."
+      }
+    },
+    {
+      "at": "29BEA2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First combat request on visit 13, subtype two.",
+      "notes": {
+        "29BEA2": "Read bit six before advancing.",
+        "29BEA6": "Attempt the subtype through the same producer on both routes.",
+        "29BEAD": "Advance on both the waiting and requesting visits."
+      }
+    },
+    {
+      "at": "29BEB1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second combat request on visit 40, subtype two.",
+      "notes": {
+        "29BEB1": "Read bit six before advancing.",
+        "29BEB5": "Attempt the subtype through the same producer on both routes.",
+        "29BEBC": "Advance on both the waiting and requesting visits."
+      }
+    },
+    {
+      "at": "29BEC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Third combat request on visit 60, subtype four.",
+      "notes": {
+        "29BEC0": "Read bit six before advancing.",
+        "29BEC4": "Attempt the subtype through the same producer on both routes.",
+        "29BECB": "Advance on both the waiting and requesting visits."
+      }
+    },
+    {
+      "at": "29C26B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First scene request on visit 14, subtype two.",
+      "notes": {
+        "29C26B": "Read bit six before advancing.",
+        "29C26F": "Attempt the subtype through the same producer on both routes.",
+        "29C276": "Advance on both the waiting and requesting visits."
+      }
+    },
+    {
+      "at": "29C27A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second scene request on visit 41, subtype two.",
+      "notes": {
+        "29C27A": "Read bit six before advancing.",
+        "29C27E": "Attempt the subtype through the same producer on both routes.",
+        "29C285": "Advance on both the waiting and requesting visits."
+      }
+    },
+    {
+      "at": "29C289",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Third scene request on visit 61, subtype four.",
+      "notes": {
+        "29C289": "Read bit six before advancing.",
+        "29C28D": "Attempt the subtype through the same producer on both routes.",
+        "29C29E": "Advance on both the waiting and requesting visits.",
+        "29C296": "Set a 60-visit countdown.",
+        "29C29A": "Enter the next action immediately.",
+        "29C29C": "Overwrite the just-written step eight with zero."
+      }
+    },
+    {
+      "at": "29BECF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Combat only.",
+      "notes": {
+        "29BED1": "Keep stepping until the live flags turn negative.",
+        "29BED7": "Advance even after returning to action zero."
+      }
+    },
+    {
+      "at": "29BEDB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action six.",
+      "notes": {
+        "29BEDD": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BFA8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action eight.",
+      "notes": {
+        "29BFAA": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29BEE6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared entry.",
+      "notes": {
+        "29BEEC": "Select script four before entering the common gate."
+      }
+    },
+    {
+      "at": "29BF1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Two flag tests, bit six first.",
+      "notes": {
+        "29BF1E": "Issue follower requests on bit six.",
+        "29BF20": "A nonnegative flag without bit six only advances.",
+        "29BF31": "A negative flag switches to script five.",
+        "29BF35": "Advance even on the selection visit."
+      }
+    },
+    {
+      "at": "29BF39",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Follower branch.",
+      "notes": {
+        "29BF39": "Build two small linked records, then return to the advance."
+      }
+    },
+    {
+      "at": "29BFA0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action six after terrain.",
+      "notes": {
+        "29BFA4": "The no-contact branch skips the two clears and still advances."
+      }
+    },
+    {
+      "at": "29BFDE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight after proximity or terrain.",
+      "notes": {
+        "29BFE4": "Select script eight on transition to step six.",
+        "29BFE8": "Advance at that transition and on ordinary motion."
+      }
+    },
+    {
+      "at": "29BFEC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step six.",
+      "notes": {
+        "29BFEE": "No bit six jumps directly to the tick.",
+        "29BFF2": "Prime a one-visit timer for the sequence in x2-pool-fa37-2e."
+      }
+    },
+    {
+      "at": "29C030",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Final join of step six.",
+      "notes": {
+        "29C030": "Request the small companion on the first eligible pass.",
+        "29C034": "Advance independently of allocation."
+      }
+    },
+    {
+      "at": "29C089",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fourth pair count and common tick.",
+      "notes": {
+        "29C08F": "Initialize a delay of 30.",
+        "29C091": "Advance on all pair and delay branches."
+      }
+    },
+    {
+      "at": "29C095",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Remaining delay.",
+      "notes": {
+        "29C097": "Skip the clears until zero.",
+        "29C09D": "Tick even at expiry."
+      }
+    },
+    {
+      "at": "29C0A1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Combat action $0A.",
+      "notes": {
+        "29C0A3": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29C0AA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hit-sensitive wait.",
+      "notes": {
+        "29C0B0": "Select script $0C.",
+        "29C0BC": "Initialize 32 before the first decrement.",
+        "29C0C0": "A hit bypasses the timer and resets the action.",
+        "29C0CA": "Advance in either case."
+      }
+    },
+    {
+      "at": "29C0CF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six scene.",
+      "notes": {
+        "29C0D6": "Run the selected action.",
+        "29C0D9": "Submit independently of whether it advanced."
+      }
+    },
+    {
+      "at": "29C3E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight scene.",
+      "notes": {
+        "29C3E7": "A remains $7F through the dispatch, including on entry to $C4D0.",
+        "29C3EE": "The upper six destinations repeat at different offsets from the mode-six table.",
+        "29C3F7": "Later actions can request a small effect.",
+        "29C3FA": "Submit independently of advancement."
+      }
+    },
+    {
+      "at": "29C0FC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six setup.",
+      "notes": {
+        "29C0FF": "While dialogue is busy go directly to the tick.",
+        "29C107": "After release install script $0C."
+      }
+    },
+    {
+      "at": "29C143",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six setup tail.",
+      "notes": {
+        "29C145": "Start a 20-visit delay on release.",
+        "29C147": "Shared tick on waiting and release paths."
+      }
+    },
+    {
+      "at": "29C249",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six triple request.",
+      "notes": {
+        "29C24B": "Index by the action or substep byte, without doubling."
+      }
+    },
+    {
+      "at": "29C256",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six action $0C entry.",
+      "notes": {
+        "29C259": "Busy dialogue advances a different script through the synchronizer.",
+        "29C261": "When clear, select script three.",
+        "29C265": "Skip the tick this time. This shifts all three requests by one visit."
+      }
+    },
+    {
+      "at": "29C267",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dialogue wait.",
+      "notes": {
+        "29C267": "Use the first edge-sensitive synchronizer."
+      }
+    },
+    {
+      "at": "29C2A2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six action $0E.",
+      "notes": {
+        "29C2A4": "Keep advancing for 60 countdown visits.",
+        "29C2B9": "Request dialogue $33 on the last.",
+        "29C2BC": "Tick even on the request visit."
+      }
+    },
+    {
+      "at": "29C321",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Scene action $16 or $18 depending on mode.",
+      "notes": {
+        "29C323": "Wait for bit six and still advance."
+      }
+    },
+    {
+      "at": "29C34C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Scene marker consumed.",
+      "notes": {
+        "29C352": "Start 60 before advancing.",
+        "29C354": "Shared tick."
+      }
+    },
+    {
+      "at": "29C358",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Next action.",
+      "notes": {
+        "29C35A": "Zero still waits. The negative result on visit 61 releases."
+      }
+    },
+    {
+      "at": "29C39C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common tail after that signed test.",
+      "notes": {
+        "29C39C": "Submit the effect request.",
+        "29C3A0": "Then advance."
+      }
+    },
+    {
+      "at": "29C440",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight action four.",
+      "notes": {
+        "29C445": "A missing player contact bit still ticks."
+      }
+    },
+    {
+      "at": "29C476",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Mode eight action four, stationary choice.",
+      "notes": {
+        "29C482": "Select script nine.",
+        "29C488": "Initialize 30.",
+        "29C48A": "Advance on wait and both transition branches."
+      }
+    },
+    {
+      "at": "29C4B8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight action eight.",
+      "notes": {
+        "29C4BC": "Restore one after expiry so a mismatch retries each visit.",
+        "29C4C1": "Require player byte eight.",
+        "29C4CB": "Select script four without advancing."
+      }
+    },
+    {
+      "at": "29C4D0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight action $0A, no wrapper call.",
+      "notes": {
+        "29C4D0": "A=$7F from the dispatcher. The following branch uses Z, ignoring flag bit seven.",
+        "29C4D2": "Any low bit set holds the action without an advance.",
+        "29C4DA": "Ordinary initial flags zero replace the unadvanced script four with six.",
+        "29C4EB": "Set up followers without waiting for the script-four marker."
+      }
+    },
+    {
+      "at": "29C519",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight action $0E.",
+      "notes": {
+        "29C51B": "Wait until the flag byte is negative. Test before advancing.",
+        "29C523": "A negative result initializes 40.",
+        "29C52B": "Tick even on transition."
+      }
+    },
+    {
+      "at": "29C52F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Action $10.",
+      "notes": {
+        "29C531": "Wait for post-decrement zero.",
+        "29C539": "Submit command $5B.",
+        "29C53F": "Request dialogue $34.",
+        "29C542": "Tick on both paths."
+      }
+    },
+    {
+      "at": "29C56D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Busy branch of the following action.",
+      "notes": {
+        "29C56D": "Use the second synchronizer."
+      }
+    },
+    {
+      "at": "29C6D6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six synchronization.",
+      "notes": {
+        "29C6D9": "Zero permits the primary comparison.",
+        "29C6DD": "On the rising nonzero edge clear the primary before selecting zero."
+      }
+    },
+    {
+      "at": "29C6E1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six synchronization.",
+      "notes": {
+        "29C6E6": "An unchanged primary advances without selection.",
+        "29C6EE": "A change to one selects one."
+      }
+    },
+    {
+      "at": "29C6F4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six synchronization.",
+      "notes": {
+        "29C6F4": "Only the secondary edge clears the global primary here.",
+        "29C6F9": "Otherwise select zero for a changed value other than one.",
+        "29C6FD": "Always advance before caching the two bytes.",
+        "29C708": "Save the secondary for the next edge test."
+      }
+    },
+    {
+      "at": "29C70B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight synchronization.",
+      "notes": {
+        "29C710": "A nonzero secondary consults the saved one.",
+        "29C712": "Its rising edge selects $0A."
+      }
+    },
+    {
+      "at": "29C716",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight synchronization.",
+      "notes": {
+        "29C71B": "Unchanged skips selection.",
+        "29C723": "A change to one selects $0B."
+      }
+    },
+    {
+      "at": "29C729",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight synchronization.",
+      "notes": {
+        "29C72B": "Other changes or a secondary rising edge select $0A.",
+        "29C72F": "Here either case clears the global primary.",
+        "29C732": "Advance even when the secondary remains nonzero.",
+        "29C738": "Cache the possibly cleared primary.",
+        "29C73D": "Also cache the secondary."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Mode, action and local step. Mode six and eight share six tail destinations at different action offsets.",
+      "refs": [
+        "29BA4F",
+        "29BA5E",
+        "29BB78",
+        "29BCEE",
+        "29C0D4",
+        "29C3EC"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current flags, bit six for a projectile or follower marker and bit seven for terminal test and redirection.",
+      "refs": [
+        "29BE49",
+        "29BE71",
+        "29BEA2",
+        "29C26B",
+        "29C4D0",
+        "08C686"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Advances remaining in a record. The wrapper may run immediately after selection.",
+      "refs": [
+        "08C677",
+        "08C6C7",
+        "29C7A7"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current record word in bank $2F for the next advance.",
+      "refs": [
+        "08C681",
+        "08C68A",
+        "08C6C1"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$16",
+      "size": 2,
+      "meaning": "Sheet $3A and marked image byte.",
+      "refs": [
+        "00DA32",
+        "08C6A5",
+        "08C6D6"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Reused for waits and signed contact counts. Zero can release, or a negative result can be required.",
+      "refs": [
+        "29BBA1",
+        "29BBAE",
+        "29BBEA",
+        "29C296",
+        "29C358"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Intermediate contact reset. With the observed write of 20, one decrement returns to flight.",
+      "refs": [
+        "29BBF9",
+        "29BBFF",
+        "29BC01",
+        "29BC18"
+      ]
+    },
+    {
+      "base": "Type 3 $68 D",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Previous primary and secondary scene bytes, refreshed after the tick.",
+      "refs": [
+        "29C6DB",
+        "29C6E4",
+        "29C703",
+        "29C708",
+        "29C738",
+        "29C73D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 3,
+      "meaning": "Three part records. Both tests require all three high bits.",
+      "refs": [
+        "29BBBB",
+        "29BBBE",
+        "29BBC1",
+        "29BC23",
+        "29BC26",
+        "29BC29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Busy bit seven. The complete-parts triple request waits for it to clear.",
+      "refs": [
+        "29BC48",
+        "29C0FC",
+        "29C256"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 2,
+      "meaning": "Primary selector and secondary override. Projectile $2E instead pauses advancement on a nonzero secondary in $2A:EA34.",
+      "refs": [
+        "29C6D6",
+        "29C6E1",
+        "29C6F4",
+        "29C70B",
+        "29C716",
+        "29C72F"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E489",
+      "size": 52,
+      "meaning": "Sheet $3A starts with 26 relative words. The first script begins at $E4BD.",
+      "refs": [
+        "08C6A5",
+        "08C6BD",
+        "29BB6B"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E4CD",
+      "size": 26,
+      "meaning": "Script two. Advance 12 exposes bit six, 41 exposes bit seven. Terminal redirects to itself.",
+      "refs": [
+        "29BE39",
+        "29BE49",
+        "29BE71",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E4E7",
+      "size": 65,
+      "meaning": "Script three. Advances 12,39,59 expose bit six for one advance each. Advance 93 exposes bit seven. Terminal redirects to itself.",
+      "refs": [
+        "29BE92",
+        "29C261",
+        "29C265",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E528",
+      "size": 23,
+      "meaning": "Script four. Three initial counts, bit six at advance 23 and bit seven at 24. Mode eight can replace it before the first decrement.",
+      "refs": [
+        "29BEEC",
+        "29C4CB",
+        "29C4D0",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E55A",
+      "size": 29,
+      "meaning": "Script eight. Bit six at advance 11, terminal at 34.",
+      "refs": [
+        "29BFE4",
+        "29BFEC",
+        "08C6BD"
+      ]
+    },
+    {
+      "base": "Bank $2F",
+      "offset": "$E57C",
+      "size": 16,
+      "meaning": "Scripts $0A and $0B have durations 144+5 and 5+7, matching zero and one with different pose indices.",
+      "refs": [
+        "29C723",
+        "29C72B",
+        "08C6BD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2FA0AE",
+      "width": 3,
+      "target": "2FE489",
+      "use": "08C6A5",
+      "meaning": "Sheet $3A relative selector directory."
+    },
+    {
+      "at": "29BA4D",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA4F",
+      "use": "29BA49",
+      "meaning": "Retained parameter zero."
+    },
+    {
+      "at": "29BA54",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA5E",
+      "use": "29BA51",
+      "meaning": "Introduction."
+    },
+    {
+      "at": "29BA56",
+      "width": 2,
+      "bank": "29",
+      "target": "29BCE6",
+      "use": "29BA51",
+      "meaning": "Combat."
+    },
+    {
+      "at": "29BA58",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0CE",
+      "use": "29BA51",
+      "meaning": "Immediate RTS."
+    },
+    {
+      "at": "29BA5A",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0CF",
+      "use": "29BA51",
+      "meaning": "Complete-parts scene."
+    },
+    {
+      "at": "29BA5C",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3E7",
+      "use": "29BA51",
+      "meaning": "Low-HP scene."
+    },
+    {
+      "at": "29BA63",
+      "width": 2,
+      "bank": "29",
+      "target": "29BA6F",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $00."
+    },
+    {
+      "at": "29BA65",
+      "width": 2,
+      "bank": "29",
+      "target": "29BAD6",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $02."
+    },
+    {
+      "at": "29BA67",
+      "width": 2,
+      "bank": "29",
+      "target": "29BB08",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $04."
+    },
+    {
+      "at": "29BA69",
+      "width": 2,
+      "bank": "29",
+      "target": "29BB21",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $06."
+    },
+    {
+      "at": "29BA6B",
+      "width": 2,
+      "bank": "29",
+      "target": "29BB73",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $08."
+    },
+    {
+      "at": "29BA6D",
+      "width": 2,
+      "bank": "29",
+      "target": "29BCB2",
+      "use": "29BA60",
+      "meaning": "Introduction actions. Offset $0A."
+    },
+    {
+      "at": "00DA30",
+      "width": 2,
+      "bank": "06",
+      "target": "06A34D",
+      "use": "00DA2F",
+      "meaning": "Two-byte type 3 defaults, indexed from ID one."
+    },
+    {
+      "at": "29BB82",
+      "width": 2,
+      "bank": "29",
+      "target": "29BB92",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $00."
+    },
+    {
+      "at": "29BB84",
+      "width": 2,
+      "bank": "29",
+      "target": "29BBA4",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $02."
+    },
+    {
+      "at": "29BB86",
+      "width": 2,
+      "bank": "29",
+      "target": "29BBD1",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $04."
+    },
+    {
+      "at": "29BB88",
+      "width": 2,
+      "bank": "29",
+      "target": "29BBFF",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $06."
+    },
+    {
+      "at": "29BB8A",
+      "width": 2,
+      "bank": "29",
+      "target": "29BC1E",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $08."
+    },
+    {
+      "at": "29BB8C",
+      "width": 2,
+      "bank": "29",
+      "target": "29BC48",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $0A."
+    },
+    {
+      "at": "29BB8E",
+      "width": 2,
+      "bank": "29",
+      "target": "29BC59",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $0C."
+    },
+    {
+      "at": "29BB90",
+      "width": 2,
+      "bank": "29",
+      "target": "29BC7C",
+      "use": "29BB7A",
+      "meaning": "Introduction action eight step $0E."
+    },
+    {
+      "at": "29BD7F",
+      "width": 2,
+      "bank": "29",
+      "target": "29BD8B",
+      "use": "29BCF0",
+      "meaning": "Combat action $00."
+    },
+    {
+      "at": "29BD81",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE28",
+      "use": "29BCF0",
+      "meaning": "Combat action $02."
+    },
+    {
+      "at": "29BD83",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE7D",
+      "use": "29BCF0",
+      "meaning": "Combat action $04."
+    },
+    {
+      "at": "29BD85",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEDB",
+      "use": "29BCF0",
+      "meaning": "Combat action $06."
+    },
+    {
+      "at": "29BD87",
+      "width": 2,
+      "bank": "29",
+      "target": "29BFA8",
+      "use": "29BCF0",
+      "meaning": "Combat action $08."
+    },
+    {
+      "at": "29BD89",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0A1",
+      "use": "29BCF0",
+      "meaning": "Combat action $0A."
+    },
+    {
+      "at": "29BD90",
+      "width": 2,
+      "bank": "29",
+      "target": "29BD94",
+      "use": "29BD8D",
+      "meaning": "Combat choice. Offset $00."
+    },
+    {
+      "at": "29BD92",
+      "width": 2,
+      "bank": "29",
+      "target": "29BDA8",
+      "use": "29BD8D",
+      "meaning": "Combat choice. Offset $02."
+    },
+    {
+      "at": "29BE2D",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE33",
+      "use": "29BE2A",
+      "meaning": "Single request. Offset $00."
+    },
+    {
+      "at": "29BE2F",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE49",
+      "use": "29BE2A",
+      "meaning": "Single request. Offset $02."
+    },
+    {
+      "at": "29BE31",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE71",
+      "use": "29BE2A",
+      "meaning": "Single request. Offset $04."
+    },
+    {
+      "at": "29BE82",
+      "width": 2,
+      "bank": "29",
+      "target": "29BE8C",
+      "use": "29BE7F",
+      "meaning": "Combat triple request. Offset $00."
+    },
+    {
+      "at": "29BE84",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEA2",
+      "use": "29BE7F",
+      "meaning": "Combat triple request. Offset $02."
+    },
+    {
+      "at": "29BE86",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEB1",
+      "use": "29BE7F",
+      "meaning": "Combat triple request. Offset $04."
+    },
+    {
+      "at": "29BE88",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEC0",
+      "use": "29BE7F",
+      "meaning": "Combat triple request. Offset $06."
+    },
+    {
+      "at": "29BE8A",
+      "width": 2,
+      "bank": "29",
+      "target": "29BECF",
+      "use": "29BE7F",
+      "meaning": "Combat triple request. Offset $08."
+    },
+    {
+      "at": "29BEE0",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEE6",
+      "use": "29BEDD",
+      "meaning": "Combat action six. Offset $00."
+    },
+    {
+      "at": "29BEE2",
+      "width": 2,
+      "bank": "29",
+      "target": "29BF1C",
+      "use": "29BEDD",
+      "meaning": "Combat action six. Offset $02."
+    },
+    {
+      "at": "29BEE4",
+      "width": 2,
+      "bank": "29",
+      "target": "29BF3E",
+      "use": "29BEDD",
+      "meaning": "Combat action six. Offset $04."
+    },
+    {
+      "at": "29BFAD",
+      "width": 2,
+      "bank": "29",
+      "target": "29BEE6",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $00."
+    },
+    {
+      "at": "29BFAF",
+      "width": 2,
+      "bank": "29",
+      "target": "29BF1C",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $02."
+    },
+    {
+      "at": "29BFB1",
+      "width": 2,
+      "bank": "29",
+      "target": "29BFB9",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $04."
+    },
+    {
+      "at": "29BFB3",
+      "width": 2,
+      "bank": "29",
+      "target": "29BFEC",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $06."
+    },
+    {
+      "at": "29BFB5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C038",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $08."
+    },
+    {
+      "at": "29BFB7",
+      "width": 2,
+      "bank": "29",
+      "target": "29C095",
+      "use": "29BFAA",
+      "meaning": "Combat action eight. Offset $0A."
+    },
+    {
+      "at": "29C0A6",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0AA",
+      "use": "29C0A3",
+      "meaning": "Combat action $0A. Offset $00."
+    },
+    {
+      "at": "29C0A8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0BE",
+      "use": "29C0A3",
+      "meaning": "Combat action $0A. Offset $02."
+    },
+    {
+      "at": "29C0DE",
+      "width": 2,
+      "bank": "29",
+      "target": "29C0FC",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $00."
+    },
+    {
+      "at": "29C0E0",
+      "width": 2,
+      "bank": "29",
+      "target": "29C14B",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $02."
+    },
+    {
+      "at": "29C0E2",
+      "width": 2,
+      "bank": "29",
+      "target": "29C174",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $04."
+    },
+    {
+      "at": "29C0E4",
+      "width": 2,
+      "bank": "29",
+      "target": "29C19D",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $06."
+    },
+    {
+      "at": "29C0E6",
+      "width": 2,
+      "bank": "29",
+      "target": "29C1F6",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $08."
+    },
+    {
+      "at": "29C0E8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C224",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $0A."
+    },
+    {
+      "at": "29C0EA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C249",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $0C."
+    },
+    {
+      "at": "29C0EC",
+      "width": 2,
+      "bank": "29",
+      "target": "29C2A2",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $0E."
+    },
+    {
+      "at": "29C0EE",
+      "width": 2,
+      "bank": "29",
+      "target": "29C2C0",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $10."
+    },
+    {
+      "at": "29C0F0",
+      "width": 2,
+      "bank": "29",
+      "target": "29C2E4",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $12."
+    },
+    {
+      "at": "29C0F2",
+      "width": 2,
+      "bank": "29",
+      "target": "29C30C",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $14."
+    },
+    {
+      "at": "29C0F4",
+      "width": 2,
+      "bank": "29",
+      "target": "29C321",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $16."
+    },
+    {
+      "at": "29C0F6",
+      "width": 2,
+      "bank": "29",
+      "target": "29C358",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $18."
+    },
+    {
+      "at": "29C0F8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3A4",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $1A."
+    },
+    {
+      "at": "29C0FA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3C8",
+      "use": "29C0D6",
+      "meaning": "Scene mode 6, action $1C."
+    },
+    {
+      "at": "29C3FF",
+      "width": 2,
+      "bank": "29",
+      "target": "29C41F",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $00."
+    },
+    {
+      "at": "29C401",
+      "width": 2,
+      "bank": "29",
+      "target": "29C42B",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $02."
+    },
+    {
+      "at": "29C403",
+      "width": 2,
+      "bank": "29",
+      "target": "29C440",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $04."
+    },
+    {
+      "at": "29C405",
+      "width": 2,
+      "bank": "29",
+      "target": "29C48E",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $06."
+    },
+    {
+      "at": "29C407",
+      "width": 2,
+      "bank": "29",
+      "target": "29C4B8",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $08."
+    },
+    {
+      "at": "29C409",
+      "width": 2,
+      "bank": "29",
+      "target": "29C4D0",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $0A."
+    },
+    {
+      "at": "29C40B",
+      "width": 2,
+      "bank": "29",
+      "target": "29C4F5",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $0C."
+    },
+    {
+      "at": "29C40D",
+      "width": 2,
+      "bank": "29",
+      "target": "29C519",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $0E."
+    },
+    {
+      "at": "29C40F",
+      "width": 2,
+      "bank": "29",
+      "target": "29C52F",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $10."
+    },
+    {
+      "at": "29C411",
+      "width": 2,
+      "bank": "29",
+      "target": "29C546",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $12."
+    },
+    {
+      "at": "29C413",
+      "width": 2,
+      "bank": "29",
+      "target": "29C2E4",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $14."
+    },
+    {
+      "at": "29C415",
+      "width": 2,
+      "bank": "29",
+      "target": "29C30C",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $16."
+    },
+    {
+      "at": "29C417",
+      "width": 2,
+      "bank": "29",
+      "target": "29C321",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $18."
+    },
+    {
+      "at": "29C419",
+      "width": 2,
+      "bank": "29",
+      "target": "29C358",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $1A."
+    },
+    {
+      "at": "29C41B",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3A4",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $1C."
+    },
+    {
+      "at": "29C41D",
+      "width": 2,
+      "bank": "29",
+      "target": "29C3C8",
+      "use": "29C3EE",
+      "meaning": "Scene mode 8, action $1E."
+    },
+    {
+      "at": "29C24E",
+      "width": 2,
+      "bank": "29",
+      "target": "29C256",
+      "use": "29C24B",
+      "meaning": "Mode six triple request. Offset $00."
+    },
+    {
+      "at": "29C250",
+      "width": 2,
+      "bank": "29",
+      "target": "29C26B",
+      "use": "29C24B",
+      "meaning": "Mode six triple request. Offset $02."
+    },
+    {
+      "at": "29C252",
+      "width": 2,
+      "bank": "29",
+      "target": "29C27A",
+      "use": "29C24B",
+      "meaning": "Mode six triple request. Offset $04."
+    },
+    {
+      "at": "29C254",
+      "width": 2,
+      "bank": "29",
+      "target": "29C289",
+      "use": "29C24B",
+      "meaning": "Mode six triple request. Offset $06."
+    },
+    {
+      "at": "29C7A8",
+      "width": 3,
+      "target": "08C673",
+      "use": "29C7A7",
+      "meaning": "Decrement the live duration, possibly resolving the next record."
+    },
+    {
+      "at": "29BB22",
+      "width": 3,
+      "target": "00DA22",
+      "use": "29BB21",
+      "meaning": "Inherited ID $68 selects sheet $3A and key $39."
+    },
+    {
+      "at": "29BB6C",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BB6B",
+      "meaning": "Select zero once."
+    },
+    {
+      "at": "29BB7E",
+      "width": 3,
+      "target": "00D859",
+      "use": "29BB7D",
+      "meaning": "Submission is separate from advancement."
+    },
+    {
+      "at": "29BB98",
+      "width": 3,
+      "target": "29C5C9",
+      "use": "29BB97",
+      "meaning": "Request projectile subtype eight before the part tests."
+    },
+    {
+      "at": "29BBD2",
+      "width": 3,
+      "target": "00DA02",
+      "use": "29BBD1",
+      "meaning": "Apply the vertical motion."
+    },
+    {
+      "at": "29BBE1",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "29BBE0",
+      "meaning": "Sample terrain before examining bit two."
+    },
+    {
+      "at": "29BBFC",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BBFB",
+      "meaning": "Advance once on all joined paths."
+    },
+    {
+      "at": "29BC1B",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BC1A",
+      "meaning": "Advance on both paths."
+    },
+    {
+      "at": "29BC21",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29BC20",
+      "meaning": "Request dialogue $31 and a small companion as detailed by x2-shared-02e7b4."
+    },
+    {
+      "at": "29BC56",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BC55",
+      "meaning": "Advance while waiting and on the release visit."
+    },
+    {
+      "at": "29BC79",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BC78",
+      "meaning": "Advance even at expiry."
+    },
+    {
+      "at": "29BCD8",
+      "width": 3,
+      "target": "08DD02",
+      "use": "29BCD7",
+      "meaning": "Release the preceding gate."
+    },
+    {
+      "at": "29BCDE",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BCDD",
+      "meaning": "Select nine without a wrapper call."
+    },
+    {
+      "at": "29BCE2",
+      "width": 3,
+      "target": "00D859",
+      "use": "29BCE1",
+      "meaning": "Submit the current pose."
+    },
+    {
+      "at": "29BCF4",
+      "width": 3,
+      "target": "08D752",
+      "use": "29BCF3",
+      "meaning": "Test player contact afterward."
+    },
+    {
+      "at": "29BD63",
+      "width": 3,
+      "target": "08DC3C",
+      "use": "29BD62",
+      "meaning": "Clear the shared capture state."
+    },
+    {
+      "at": "29BD77",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BD76",
+      "meaning": "Select script $0C without advancing."
+    },
+    {
+      "at": "29BD7B",
+      "width": 3,
+      "target": "00D859",
+      "use": "29BD7A",
+      "meaning": "Submit once."
+    },
+    {
+      "at": "29BE25",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BE24",
+      "meaning": "Advance even after cancellation."
+    },
+    {
+      "at": "29BE3A",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BE39",
+      "meaning": "Install script two, starting with 12."
+    },
+    {
+      "at": "29BE3E",
+      "width": 3,
+      "target": "08F625",
+      "use": "29BE3D",
+      "meaning": "Check facing before the marker."
+    },
+    {
+      "at": "29BE66",
+      "width": 3,
+      "target": "29C5C9",
+      "use": "29BE65",
+      "meaning": "Request the projectile before advancing."
+    },
+    {
+      "at": "29BE6E",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BE6D",
+      "meaning": "An advance on visit 12 publishes the flag for visit 13."
+    },
+    {
+      "at": "29BE7A",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BE79",
+      "meaning": "At the terminal flag reset both action bytes and advance once more."
+    },
+    {
+      "at": "29BE93",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BE92",
+      "meaning": "Select script three with an initial count of six."
+    },
+    {
+      "at": "29BE97",
+      "width": 3,
+      "target": "08F625",
+      "use": "29BE96",
+      "meaning": "Check facing and continue directly into the first marker gate."
+    },
+    {
+      "at": "29BEA7",
+      "width": 2,
+      "bank": "29",
+      "target": "29C673",
+      "use": "29BEA6",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29BEAE",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BEAD",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29BEB6",
+      "width": 2,
+      "bank": "29",
+      "target": "29C693",
+      "use": "29BEB5",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29BEBD",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BEBC",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29BEC5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C6B6",
+      "use": "29BEC4",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29BECC",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BECB",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29C270",
+      "width": 2,
+      "bank": "29",
+      "target": "29C673",
+      "use": "29C26F",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29C277",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C276",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29C27F",
+      "width": 2,
+      "bank": "29",
+      "target": "29C693",
+      "use": "29C27E",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29C286",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C285",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29C28E",
+      "width": 2,
+      "bank": "29",
+      "target": "29C6B6",
+      "use": "29C28D",
+      "meaning": "Attempt the subtype through the same producer on both routes."
+    },
+    {
+      "at": "29C29F",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C29E",
+      "meaning": "Advance on both the waiting and requesting visits."
+    },
+    {
+      "at": "29BED8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BED7",
+      "meaning": "Advance even after returning to action zero."
+    },
+    {
+      "at": "29BEED",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BEEC",
+      "meaning": "Select script four before entering the common gate."
+    },
+    {
+      "at": "29BF32",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BF31",
+      "meaning": "A negative flag switches to script five."
+    },
+    {
+      "at": "29BF36",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BF35",
+      "meaning": "Advance even on the selection visit."
+    },
+    {
+      "at": "29BF3A",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29BF39",
+      "meaning": "Build two small linked records, then return to the advance."
+    },
+    {
+      "at": "29BFA5",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BFA4",
+      "meaning": "The no-contact branch skips the two clears and still advances."
+    },
+    {
+      "at": "29BFE5",
+      "width": 3,
+      "target": "08C690",
+      "use": "29BFE4",
+      "meaning": "Select script eight on transition to step six."
+    },
+    {
+      "at": "29BFE9",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29BFE8",
+      "meaning": "Advance at that transition and on ordinary motion."
+    },
+    {
+      "at": "29C031",
+      "width": 3,
+      "target": "29C60D",
+      "use": "29C030",
+      "meaning": "Request the small companion on the first eligible pass."
+    },
+    {
+      "at": "29C035",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C034",
+      "meaning": "Advance independently of allocation."
+    },
+    {
+      "at": "29C092",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C091",
+      "meaning": "Advance on all pair and delay branches."
+    },
+    {
+      "at": "29C09E",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C09D",
+      "meaning": "Tick even at expiry."
+    },
+    {
+      "at": "29C0B1",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C0B0",
+      "meaning": "Select script $0C."
+    },
+    {
+      "at": "29C0CB",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C0CA",
+      "meaning": "Advance in either case."
+    },
+    {
+      "at": "29C0DA",
+      "width": 3,
+      "target": "00D859",
+      "use": "29C0D9",
+      "meaning": "Submit independently of whether it advanced."
+    },
+    {
+      "at": "29C3F8",
+      "width": 2,
+      "bank": "29",
+      "target": "29C740",
+      "use": "29C3F7",
+      "meaning": "Later actions can request a small effect."
+    },
+    {
+      "at": "29C3FB",
+      "width": 3,
+      "target": "00D859",
+      "use": "29C3FA",
+      "meaning": "Submit independently of advancement."
+    },
+    {
+      "at": "29C108",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C107",
+      "meaning": "After release install script $0C."
+    },
+    {
+      "at": "29C148",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C147",
+      "meaning": "Shared tick on waiting and release paths."
+    },
+    {
+      "at": "29C262",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C261",
+      "meaning": "When clear, select script three."
+    },
+    {
+      "at": "29C268",
+      "width": 2,
+      "bank": "29",
+      "target": "29C6D6",
+      "use": "29C267",
+      "meaning": "Use the first edge-sensitive synchronizer."
+    },
+    {
+      "at": "29C2BA",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C2B9",
+      "meaning": "Request dialogue $33 on the last."
+    },
+    {
+      "at": "29C2BD",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C2BC",
+      "meaning": "Tick even on the request visit."
+    },
+    {
+      "at": "29C355",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C354",
+      "meaning": "Shared tick."
+    },
+    {
+      "at": "29C39D",
+      "width": 3,
+      "target": "08E10B",
+      "use": "29C39C",
+      "meaning": "Submit the effect request."
+    },
+    {
+      "at": "29C3A1",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C3A0",
+      "meaning": "Then advance."
+    },
+    {
+      "at": "29C483",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C482",
+      "meaning": "Select script nine."
+    },
+    {
+      "at": "29C48B",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C48A",
+      "meaning": "Advance on wait and both transition branches."
+    },
+    {
+      "at": "29C4CC",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C4CB",
+      "meaning": "Select script four without advancing."
+    },
+    {
+      "at": "29C4DB",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C4DA",
+      "meaning": "Ordinary initial flags zero replace the unadvanced script four with six."
+    },
+    {
+      "at": "29C4EC",
+      "width": 2,
+      "bank": "29",
+      "target": "29C631",
+      "use": "29C4EB",
+      "meaning": "Set up followers without waiting for the script-four marker."
+    },
+    {
+      "at": "29C52C",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C52B",
+      "meaning": "Tick even on transition."
+    },
+    {
+      "at": "29C53A",
+      "width": 3,
+      "target": "00851E",
+      "use": "29C539",
+      "meaning": "Submit command $5B."
+    },
+    {
+      "at": "29C540",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7AC",
+      "use": "29C53F",
+      "meaning": "Request dialogue $34."
+    },
+    {
+      "at": "29C543",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C542",
+      "meaning": "Tick on both paths."
+    },
+    {
+      "at": "29C56E",
+      "width": 2,
+      "bank": "29",
+      "target": "29C70B",
+      "use": "29C56D",
+      "meaning": "Use the second synchronizer."
+    },
+    {
+      "at": "29C6EF",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C6EE",
+      "meaning": "A change to one selects one."
+    },
+    {
+      "at": "29C6FA",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C6F9",
+      "meaning": "Otherwise select zero for a changed value other than one."
+    },
+    {
+      "at": "29C6FE",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C6FD",
+      "meaning": "Always advance before caching the two bytes."
+    },
+    {
+      "at": "29C724",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C723",
+      "meaning": "A change to one selects $0B."
+    },
+    {
+      "at": "29C72C",
+      "width": 3,
+      "target": "08C690",
+      "use": "29C72B",
+      "meaning": "Other changes or a secondary rising edge select $0A."
+    },
+    {
+      "at": "29C733",
+      "width": 2,
+      "bank": "29",
+      "target": "29C7A7",
+      "use": "29C732",
+      "meaning": "Advance even when the secondary remains nonzero."
+    }
+  ]
+}

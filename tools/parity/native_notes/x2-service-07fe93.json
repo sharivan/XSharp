@@ -1,0 +1,539 @@
+{
+  "id": "x2-service-07fe93",
+  "game": "X2",
+  "title": "Alternating weather rows, attenuation, weapon input and HDMA publication",
+  "summary": "Family one $19 in X2 stage $02 calls $07:FE93 (headerless file $03FE93) at $07:F930 for selector $02, the path that clears $1F53. D addresses a $20-byte record from $1818, DBR=$06, M16/X16 and binary arithmetic are required. The writer uses both camera words, a shared 32-position phase and an attenuation count. It fills 33 word positions per stream and clears the next word first. The 33rd position repeats the first sample. The paired descriptors at $08DF and $08E6 assign channels five and four to $210D and $210F. Selector $0A uses the already reviewed $07:FE46 instead and installs a single descriptor for $2111 at $08DF. The two callers share $07:FDDC for row headers. The write addresses differ from the published table addresses by exactly $50. The isolated checks execute both the copied descriptor programmer and the later publication path, up to the hardware boundary.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-19.md",
+    "docs/parity/native-code/x2/x2-shared-07fda2.md",
+    "docs/parity/native-code/x2/x2-shared-0087fc.md",
+    "docs/parity/native-code/x2/x2-shared-00c96c.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "XSharp.Gameplay.X2/WeatherSelectionController.cs",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "tools/parity/test_x2_weather_rows.py",
+    "tools/parity/test_native_rechecks.py"
+  ],
+  "blocks": [
+    {
+      "at": "04992C",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $20 after the weapon response. The caller has already obtained Z from $08:D79A.",
+      "notes": {
+        "04992C": "Z set bypasses the request.",
+        "049931": "CPX then BPL tests N. Limit the interpretation to the normal indices 0..34.",
+        "049935": "The 35-byte table maps 7 and 16 to $0A, 8 and 17 to $08, 12 and 21 to zero, 14 and 23 to $02.",
+        "049938": "Negative rows skip admission.",
+        "04993D": "The queue helper at $07:FD27 can reject or insert an intermediate code. It always reloads the 600-update budget."
+      }
+    },
+    {
+      "at": "07F7F9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a newly admitted head through the same slot used by normal weather selection.",
+      "notes": {
+        "07F7F9": "Head must already be a four-bit index.",
+        "07F802": "Install the action.",
+        "07F804": "Reset nested step to zero.",
+        "07F808": "Publish the raw selector before the handler can change it.",
+        "07F80D": "Use the even offset, not the applied mode number."
+      }
+    },
+    {
+      "at": "07F8B3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Selector two. Part of the previously reviewed setup at $07:F87E. Channel templates are seven bytes each.",
+      "notes": {
+        "07F8B5": "Reset the word phase.",
+        "07F8BA": "The first period is three, shorter than the subsequent five.",
+        "07F8BC": "Preserve caller DBR across both moves.",
+        "07F8C6": "Count minus one is six. The first source supplies channel five at $08DF.",
+        "07F8D2": "The second source supplies channel four at $08E6. Both use indirect bank $7F.",
+        "07F8D5": "Restore the table bank before the next JSR."
+      }
+    },
+    {
+      "at": "07F927",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Common selector-two tail, also reached directly for the temporary player override.",
+      "notes": {
+        "07F927": "Both index registers and A must be words for the next two helpers.",
+        "07F92C": "Advance the slot accumulator even when the transition code was skipped. $FE93 does not use this accumulator.",
+        "07F930": "Build both word arrays using the current phase.",
+        "07F933": "Reuse the same page for the seven headers in each list.",
+        "07F93B": "Only bit zero changes. The high neighbor +$10 retains its region value.",
+        "07F93D": "Narrow back to the caller widths. A retains the full toggled word in B:A."
+      }
+    },
+    {
+      "at": "07FE93",
+      "count": 30,
+      "m": 16,
+      "x": 16,
+      "role": "Select the page, then emit the horizontal sample and attenuate the vertical one.",
+      "notes": {
+        "07FE96": "A word load also fetches the region. Only bit zero of the first byte reaches carry.",
+        "07FE99": "Clear selects displacements zero in both arrays.",
+        "07FE9B": "The alternate page starts 34 words later.",
+        "07FEA1": "Clear the first sentinel before emitting any samples.",
+        "07FEA8": "Clear the matching sentinel in the second stream.",
+        "07FEAF": "Initialize the signed loop budget to 32. Decrement and BPL include zero.",
+        "07FEB4": "Y is a byte offset, not a doubled word index.",
+        "07FEB8": "Read a word, including one neighboring byte.",
+        "07FEBB": "Only the low nibble contributes. The selected values are zero or one.",
+        "07FEBF": "Unsigned modulo-65536 addition to the horizontal base.",
+        "07FEC2": "Write a full 16-bit sum. There is no final byte mask.",
+        "07FEC6": "The second table supplies values zero through two.",
+        "07FECC": "Keep the unshifted sample for this row.",
+        "07FED1": "Ignore the high nibble and the adjacent +$1F hold.",
+        "07FEDA": "Pre-decrement makes zero skip shifting entirely.",
+        "07FEDD": "An underflow to $FFFF exits the shift loop.",
+        "07FEDF": "Execute exactly (+$1E AND 15) shifts, even when the sample has reached zero.",
+        "07FEE0": "The next decrement tests the residual count."
+      }
+    },
+    {
+      "at": "07FEE2",
+      "count": 17,
+      "m": 16,
+      "x": 16,
+      "role": "Second word and the two independent clocks.",
+      "notes": {
+        "07FEE2": "Discard shift carry before adding the vertical base.",
+        "07FEE3": "The final iteration sets the returned C and V.",
+        "07FEE6": "Store the full vertical sum. Offset from the horizontal sample is $88.",
+        "07FEEC": "Modulo 32 after every emitted pair. After 33 pairs A and Y contain initial phase plus one, masked.",
+        "07FEF0": "X advances by two. At exit X is $0042 or $0086.",
+        "07FEF5": "A negative count ends the 33rd pair.",
+        "07FEF7": "Word decrement of a different timer. Initial zero becomes $FFFF and does not expire.",
+        "07FEF9": "Nonzero returns A equal to Y, N/Z from the decrement.",
+        "07FEFE": "Reload five. A now holds five.",
+        "07FF00": "Advance the entire word phase. N/Z reflect the increment, including wrap to zero.",
+        "07FF02": "RTS with M16/X16. D and DBR survive."
+      }
+    },
+    {
+      "at": "07FC50",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Selector ten. Setup after the common clear of the component bytes.",
+      "notes": {
+        "07FC58": "Advance the position by $0020 per admitted visit.",
+        "07FC5A": "Reset the 32-position phase source.",
+        "07FC5F": "Initial period three. The helper reloads three as well.",
+        "07FC6B": "Only one seven-byte descriptor is moved. This setup does not clear $08E6.",
+        "07FC6E": "DBR returns to six."
+      }
+    },
+    {
+      "at": "07FCC3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Selector ten counterpart. See x2-shared-07fda2 for the complete $FE46 and $FDDC listings.",
+      "notes": {
+        "07FCC8": "Advance the word first. +$05 is its high byte.",
+        "07FCCC": "Build only the first stream and clear both sentinel words.",
+        "07FCCF": "Header generation still writes both lists.",
+        "07FCD7": "Change the page only after both helpers return."
+      }
+    },
+    {
+      "at": "07FE68",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Indexed read inside selector ten. The actual word overlaps the next entry.",
+      "notes": {
+        "07FE68": "Read the horizontal camera base.",
+        "07FE6B": "Unsigned half.",
+        "07FE6D": "The high byte of this table word cannot affect the eventual low byte.",
+        "07FE71": "The low operand byte is the high byte of the updated phase position.",
+        "07FE73": "Keep eight bits before the word store, unlike $FE93."
+      }
+    },
+    {
+      "at": "088314",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Interrupt publication after the separate channel setup at $7E:2156. D zero. DBR in an I/O mirror.",
+      "notes": {
+        "088316": "Publish $C4 to HDMAEN before the block move.",
+        "088319": "If no channel is active, skip the 80-byte move.",
+        "08831D": "The shadow base is $0952. The weather lists begin at displacements $14 and $34.",
+        "088320": "The live base is $0902. The same displacements give $0916 and $0936.",
+        "088326": "Move $50 bytes. DBR becomes zero.",
+        "088329": "Restore byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weather slot at D",
+      "offset": "+$02..03",
+      "size": 2,
+      "meaning": "Even action selector and nested step. The head change resets the step.",
+      "refs": [
+        "07F802",
+        "07F804",
+        "07F806"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$04..06",
+      "size": 3,
+      "meaning": "The position word begins at +$04. The unaligned $FE46 read begins at +$05. Its high byte is discarded by the final mask.",
+      "refs": [
+        "07F92C",
+        "07FCC8",
+        "07FE71",
+        "07FE73"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Word phase. Only its low five bits seed the per-row index. Increment happens after both streams are complete.",
+      "refs": [
+        "07F8B5",
+        "07FEB4",
+        "07FF00",
+        "07FC5A"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$0F..10",
+      "size": 2,
+      "meaning": "Page toggle and region. The code reads and writes both bytes but changes only the first bit.",
+      "refs": [
+        "07FE96",
+        "07F93B",
+        "07FCD7"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Admitted updates until phase advance. Independent of the four-update transition cadence.",
+      "refs": [
+        "07F8BA",
+        "07FEF7",
+        "07FEFE",
+        "07FC5F"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Position increment, $0020 for selector ten.",
+      "refs": [
+        "07F929",
+        "07FC58"
+      ]
+    },
+    {
+      "base": "Weather slot at D",
+      "offset": "+$1E..1F",
+      "size": 2,
+      "meaning": "Transition count and hold. The first low nibble controls attenuation. The hold is not an additional shift count.",
+      "refs": [
+        "07FECF",
+        "07FED1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000..0005",
+      "size": 6,
+      "meaning": "Word budget, shift count, original vertical sample. Both counters end at $FFFF. $FDDC then reuses $0000 for the page offset.",
+      "refs": [
+        "07FEAF",
+        "07FECC",
+        "07FED4",
+        "07FEDA",
+        "07FEF2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Horizontal camera base. Selector ten halves it, selector two uses the full word.",
+      "refs": [
+        "07FEBF",
+        "07FE68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E9D",
+      "size": 2,
+      "meaning": "Vertical camera base, present in selector two.",
+      "refs": [
+        "07FEE3"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D044..D0CB",
+      "size": 136,
+      "meaning": "Horizontal pages zero and one, each with 33 words and a zero word.",
+      "refs": [
+        "07FEC2",
+        "07FEA1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$D0CC..D153",
+      "size": 136,
+      "meaning": "Second pair of pages, with the same shape. Selector ten leaves all 33 data words unchanged.",
+      "refs": [
+        "07FEE6",
+        "07FEA8",
+        "07FCCC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08DF..08EC",
+      "size": 14,
+      "meaning": "Seven-byte channel-five and channel-four descriptors. The two initial headers are active for selector two. Selector ten writes only the first.",
+      "refs": [
+        "07F8C6",
+        "07F8D2",
+        "07FC6B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0952..09A1",
+      "size": 80,
+      "meaning": "Staged table data. $FDDC inserts seven $A0 rows and a two-byte terminator at each of offsets $14 and $34.",
+      "refs": [
+        "07F933",
+        "07FCCF",
+        "08831D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0902..0951",
+      "size": 80,
+      "meaning": "Published block. Weather table pointers now resolve to $0916 and $0936.",
+      "refs": [
+        "088320",
+        "088326"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C4",
+      "size": 1,
+      "meaning": "Active channel mask. The isolated zeroed setup gives $30 or $20 depending on the selector.",
+      "refs": [
+        "088314",
+        "088316"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "049936",
+      "width": 2,
+      "bank": "06",
+      "target": "06C8CB",
+      "use": "049935",
+      "meaning": "Hit response selector with DBR $06."
+    },
+    {
+      "at": "04993E",
+      "width": 3,
+      "target": "07FD27",
+      "use": "04993D",
+      "meaning": "Queue admission."
+    },
+    {
+      "at": "07F812",
+      "width": 2,
+      "bank": "07",
+      "target": "07F86F",
+      "use": "07F80D",
+      "meaning": "Selector two nested dispatch."
+    },
+    {
+      "at": "07F81A",
+      "width": 2,
+      "bank": "07",
+      "target": "07FC0D",
+      "use": "07F80D",
+      "meaning": "Selector ten nested dispatch."
+    },
+    {
+      "at": "07F8BE",
+      "width": 2,
+      "bank": "06",
+      "target": "06E95B",
+      "use": "07F8BD",
+      "meaning": "Source bank from MVN."
+    },
+    {
+      "at": "07F8CA",
+      "width": 2,
+      "bank": "06",
+      "target": "06E962",
+      "use": "07F8C9",
+      "meaning": "Second MVN template."
+    },
+    {
+      "at": "07FC63",
+      "width": 2,
+      "bank": "06",
+      "target": "06E954",
+      "use": "07FC62",
+      "meaning": "One MVN template in selector ten."
+    },
+    {
+      "at": "07F931",
+      "width": 2,
+      "bank": "07",
+      "target": "07FE93",
+      "use": "07F930",
+      "meaning": "Two-stream builder."
+    },
+    {
+      "at": "07F934",
+      "width": 2,
+      "bank": "07",
+      "target": "07FDDC",
+      "use": "07F933",
+      "meaning": "Header publication in selector two."
+    },
+    {
+      "at": "07FCCD",
+      "width": 2,
+      "bank": "07",
+      "target": "07FE46",
+      "use": "07FCCC",
+      "meaning": "Single-stream builder."
+    },
+    {
+      "at": "07FCD0",
+      "width": 2,
+      "bank": "07",
+      "target": "07FDDC",
+      "use": "07FCCF",
+      "meaning": "Same header builder in selector ten."
+    },
+    {
+      "at": "07FE6E",
+      "width": 2,
+      "bank": "06",
+      "target": "06E969",
+      "use": "07FE6D",
+      "meaning": "Overlapping word with final byte mask."
+    },
+    {
+      "at": "07FEB9",
+      "width": 2,
+      "bank": "06",
+      "target": "06E9A9",
+      "use": "07FEB8",
+      "meaning": "Horizontal variation."
+    },
+    {
+      "at": "07FEC7",
+      "width": 2,
+      "bank": "06",
+      "target": "06E989",
+      "use": "07FEC6",
+      "meaning": "Vertical variation."
+    },
+    {
+      "at": "07FEC3",
+      "width": 3,
+      "target": "7FD044",
+      "use": "07FEC2",
+      "meaning": "First output base."
+    },
+    {
+      "at": "07FEE7",
+      "width": 3,
+      "target": "7FD0CC",
+      "use": "07FEE6",
+      "meaning": "Second output base."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C8CB",
+      "use": "049935",
+      "count": 35,
+      "stride": 1,
+      "meaning": "Legal indices below $23. Negative codes decline the request."
+    },
+    {
+      "at": "06E954",
+      "use": "07FC6B",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel five. Indirect mode $42, register $2111, table $00:0916 and indirect bank $7F."
+    },
+    {
+      "at": "06E95B",
+      "use": "07F8C6",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel five. Mode $42, register $210D, table $00:0916, indirect bank $7F."
+    },
+    {
+      "at": "06E962",
+      "use": "07F8D2",
+      "count": 7,
+      "stride": 1,
+      "meaning": "Channel four. Mode $42, register $210F, table $00:0936, indirect bank $7F."
+    },
+    {
+      "at": "06E969",
+      "use": "07FE6D",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Low byte ranges from zero to twenty. The final high byte is the first vertical sample."
+    },
+    {
+      "at": "06E989",
+      "use": "07FEC6",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Low nibble ranges from zero to two. The final high byte is the first horizontal sample."
+    },
+    {
+      "at": "06E9A9",
+      "use": "07FEB8",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Low nibble alternates in pairs of ones and zeros. The final high byte at $06:E9C9 is discarded."
+    }
+  ],
+  "gaps": [
+    "For consecutive visits starting at $09CC modulo four equal to zero, setup counts as visit one. The transition count reaches zero on visit 45 and the lock clears on 46. The phase advances on visit three and every five thereafter. The override at $07:F927 can keep the phase running without advancing the transition.",
+    "Weapon codes 7 and 16 supply $0A even though the normal candidate range lacks it. The test starts with a successful weapon response and an empty successor list, checks insertion of $04 and $0A, then tests admission of the latter separately. It does not assume an immediate switch or establish a particular input frame.",
+    "X2WeatherSelection and WeatherSelectionController expose candidate and region. The managed controller explicitly leaves the queue and weather effects separate. Compare both arrays, the two alternating lists and transfer ordering before changing the engine. The probes test CPU requests, without claiming HDMA scanline timing or visible scroll.",
+    "The channel slot order is specific to this X2 setup. Do not apply these stage or camera offsets to X1 or X3 without independent call and table evidence."
+  ]
+}

@@ -1,0 +1,681 @@
+{
+  "id": "x2-shared-2add04",
+  "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+  "game": "X2",
+  "summary": "Entry `$2A:DD04` at file offset `$155D04` in the unheadered image. Actor $67 allocates type 3 $5E without a stage record. Both calls from this second controller use D at the large actor, DBR $06 and byte registers. They follow the fixed Cx4 row writes even when +$3B is zero. Zero forces TM=$13. All other values enter the long wrapper over the existing Chop Register test. An actor within the inclusive range -95..352 relative to the camera on each axis gets new BG3 scroll words and TM=$17. Both failure paths leave the old scroll untouched. Each STA replaces all eight bits of the mask.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-fa37-2d.md",
+    "docs/parity/native-code/x2/x2-shared-2ac082.md",
+    "docs/parity/native-code/x2/x2-shared-2ada71.md",
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-pool-f653-20.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "tools/parity/native_notes/x2-shared-04cb8e.json",
+    "docs/bosses/X2.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
+    "XSharp.Bosses.X2/Module.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ChopRegister.cs",
+    "tools/parity/test_x2_shared_services.py"
+  ],
+  "gaps": [
+    "The tests start at camera $FFF0, wrap the actor position through zero and check each boundary on each axis, including latch $80. Compare $00BD..C1 before and after a rejected frame. With latch zero and $089D=$089E=1, +$3D=$20 and idle phase counters, mode two publishes $20 in both rows while mode four publishes $21. The rows are still counted with BG3 hidden.",
+    "Mode two restores the latch on the 63rd countdown visit. Mode four restores it on the 60th. Both copy only low integer bytes. Tests seed different high bytes in the player and actor and observe that the latter survive. The alternative random pair and the precise scheduler intervals between visits require a live trace.",
+    "SigmaVirus.cs is an empty subclass. XSharp.Bosses.X2 does not register this controller. ChopRegister.Sync uses a nonzero scale for visibility, which alone would miss both the latch and the camera condition here. The related $04:CBE8 computes the same acceptance window but writes different shadows. Compare TM and both scroll ports at NMI, including any later writer in the same frame, before inferring final visibility."
+  ],
+  "blocks": [
+    {
+      "at": "2AE589",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Successful allocation by actor $67. The allocator and retirement path are covered by x2-pool-fa37-2d.",
+      "notes": {
+        "2AE589": "Install the new type 3 selector.",
+        "2AE590": "Initialize integer X at $0E80.",
+        "2AE596": "Initialize integer Y at $0D80."
+      }
+    },
+    {
+      "at": "2AD0D4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Second controller.",
+      "notes": {
+        "2AD0D6": "Use the mode byte directly as a displacement into the program bank."
+      }
+    },
+    {
+      "at": "2AD186",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization.",
+      "notes": {
+        "2AD188": "Set the initial mask with BG3 hidden.",
+        "2AD18B": "Clear all three local phase bytes.",
+        "2AD195": "Enable the camera test for the next phase."
+      }
+    },
+    {
+      "at": "2AD1C5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two runs an action before updating the rows and mask. See x2-shared-2ada71 for the phase planner.",
+      "notes": {
+        "2AD1C7": "Action six indexes a further table with +$03.",
+        "2AD1CA": "Advance all running phase counters.",
+        "2AD1CD": "Write rows using the previous auxiliary index.",
+        "2AD1D0": "Then advance the index if enabled.",
+        "2AD1D3": "Update TM after those writes."
+      }
+    },
+    {
+      "at": "2AD302",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six.",
+      "notes": {
+        "2AD304": "Select the next step by an even offset."
+      }
+    },
+    {
+      "at": "2AD31F",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two shrink step.",
+      "notes": {
+        "2AD323": "Subtract six.",
+        "2AD325": "A borrow takes the same path as a zero result.",
+        "2AD32D": "Next step lasts 63 visits.",
+        "2AD331": "Disable the camera test on this very dispatch.",
+        "2AD333": "Saturate the scale at one, which is still published."
+      }
+    },
+    {
+      "at": "2AD339",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown gate and player-relative choice.",
+      "notes": {
+        "2AD33B": "Each nonfinal decrement keeps the latch zero.",
+        "2AD33D": "Read a random byte only at expiry.",
+        "2AD343": "Two clear low bits choose a second draw.",
+        "2AD345": "The other three outcomes copy only player X and Y low bytes."
+      }
+    },
+    {
+      "at": "2AD351",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternative location and common re-enable step.",
+      "notes": {
+        "2AD351": "A new low three-bit index selects one of eight pairs.",
+        "2AD359": "Get the low X byte under DBR $06.",
+        "2AD35E": "Copy the adjacent Y byte without replacing its high byte.",
+        "2AD363": "Rearm before the phase reset and the next mask test."
+      }
+    },
+    {
+      "at": "2AD679",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four reverses the publication and index updates.",
+      "notes": {
+        "2AD67B": "Run the action first, including any terminal mask write.",
+        "2AD681": "A nonzero bypass skips all four calls.",
+        "2AD683": "Advance active phase counters.",
+        "2AD686": "Increment the auxiliary index if enabled.",
+        "2AD689": "Publish using that updated index.",
+        "2AD68C": "Update TM independently of row publication."
+      }
+    },
+    {
+      "at": "2AD7A4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four action eight after movement.",
+      "notes": {
+        "2AD7A6": "Only a byte already at zero admits the shrink.",
+        "2AD7A8": "If this reaches zero, defer one more visit."
+      }
+    },
+    {
+      "at": "2AD7AB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four shrink step.",
+      "notes": {
+        "2AD7AF": "Subtract two per eligible visit.",
+        "2AD7B1": "Zero or borrow starts the hidden interval.",
+        "2AD7B5": "Hide now.",
+        "2AD7B7": "Set 60 visits at offset $0A.",
+        "2AD7BF": "Again leave a scale of one."
+      }
+    },
+    {
+      "at": "2AD7C5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four countdown and release.",
+      "notes": {
+        "2AD7C7": "Wait for post-decrement zero.",
+        "2AD7C9": "Use two saved low bytes this time.",
+        "2AD7D3": "Zero all three phase bytes.",
+        "2AD7D9": "Rearm before the camera check.",
+        "2AD7DB": "Enable the auxiliary advance and move to offset $0C."
+      }
+    },
+    {
+      "at": "2AD872",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four offset $18 takes priority over the mask setter.",
+      "notes": {
+        "2AD875": "Continue normal publication until this decrement reaches zero.",
+        "2AD879": "Force TM=$13 directly.",
+        "2AD87C": "Suppress publication and the camera check in the caller on this visit too.",
+        "2AD881": "Initialize the following countdown to 240."
+      }
+    },
+    {
+      "at": "2AD943",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "One field of the first row. The same value is written again at $2A:D981.",
+      "notes": {
+        "2AD946": "Use the previous or new index divided by two.",
+        "2AD94B": "Add a signed bias from zero up to eight, down to minus eight and back toward zero.",
+        "2AD94E": "This addition does not alter the stored phase at +$3D."
+      }
+    },
+    {
+      "at": "2AD9A6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "End of fixed-row publication.",
+      "notes": {
+        "2AD9AA": "Count another sixteen bytes regardless of +$3B, with byte wrap."
+      }
+    },
+    {
+      "at": "2ADB72",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary index advance.",
+      "notes": {
+        "2ADB75": "Zero freezes the index.",
+        "2ADB7D": "Retain six bits on advance."
+      }
+    },
+    {
+      "at": "2ADD04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared mask setter.",
+      "notes": {
+        "2ADD04": "Check the entire latch byte.",
+        "2ADD06": "Any nonzero value enables both axis tests.",
+        "2ADD0A": "Store the complete mask. Keep both previous scroll words.",
+        "2ADD0D": "No coordinate reads on this path. C and V survive."
+      }
+    },
+    {
+      "at": "2ADD0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enabled path and common exit.",
+      "notes": {
+        "2ADD0F": "Use the long wrapper over the near helper used by Chop Register.",
+        "2ADD13": "Return A low equal to the chosen mask, N=Z=0, byte widths. X, Y, D and DBR survive."
+      }
+    },
+    {
+      "at": "2985ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge for callers outside bank $29.",
+      "notes": {
+        "2985ED": "The existing helper returns near.",
+        "2985F0": "Pass the result unchanged across banks."
+      }
+    },
+    {
+      "at": "2985F1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Acceptance criterion in x2-actor-chop-register, applied here to the $5E actor.",
+      "notes": {
+        "2985F1": "Widen A and clear carry.",
+        "2985FA": "Subtract integer actor X from camera X plus 128.",
+        "298600": "Accept (352 - relativeX) modulo 65536 below 448.",
+        "298603": "On X rejection do not read Y.",
+        "298608": "X success left carry clear for this addition.",
+        "298615": "Apply exactly the same test to Y."
+      }
+    },
+    {
+      "at": "298617",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted on both axes.",
+      "notes": {
+        "29861D": "Negate relative X.",
+        "298625": "Write 48 minus relative X.",
+        "298633": "C and V on return come from this last addition.",
+        "298636": "Write 48 minus relative Y.",
+        "29863D": "Select the mask that includes BG3."
+      }
+    },
+    {
+      "at": "298641",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Either axis rejected.",
+      "notes": {
+        "298641": "Narrow without disturbing C=1 from the comparison.",
+        "298645": "Leave scroll unchanged and disable BG3."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Mode, action and local offset. Tables take unscaled byte displacements.",
+      "refs": [
+        "2AD0D4",
+        "2AD1C5",
+        "2AD302",
+        "2AD679",
+        "2AD7BB"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Full X used by the scroll check. Relocation replaces only the low byte.",
+      "refs": [
+        "2985FA",
+        "2AD348",
+        "2AD35C",
+        "2AD7CC"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Full Y, with the same low-byte relocation.",
+      "refs": [
+        "29860C",
+        "2AD34D",
+        "2AD361",
+        "2AD7D1"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Countdown initialized to 63 or 60 on the two hidden paths.",
+      "refs": [
+        "2AD32F",
+        "2AD339",
+        "2AD7B9",
+        "2AD7C5"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Nonzero permits a camera test. The rows are produced even at zero.",
+      "refs": [
+        "2AD195",
+        "2AD331",
+        "2AD363",
+        "2AD7B5",
+        "2AD7D9",
+        "2ADD04"
+      ]
+    },
+    {
+      "base": "Sigma Virus D",
+      "offset": "+$3C",
+      "size": 3,
+      "meaning": "Local phase bytes. The middle value receives an additional bias during publication.",
+      "refs": [
+        "2AD18B",
+        "2AD7D3",
+        "2AD949"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BD",
+      "size": 2,
+      "meaning": "BG3 horizontal scroll. The NMI service at source $08:80E6 uses D=0 and writes both bytes to $2111.",
+      "refs": [
+        "298625"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BF",
+      "size": 2,
+      "meaning": "BG3 vertical scroll sent to $2112 by the same service.",
+      "refs": [
+        "298636"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "Main-screen mask read by copied code from $08:8334 and sent to $212C.",
+      "refs": [
+        "2AD188",
+        "2ADD0A",
+        "29863D",
+        "298645",
+        "2AD879"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0883",
+      "size": 1,
+      "meaning": "First-row scale. Both hidden intervals begin with this still equal to one.",
+      "refs": [
+        "2AD320",
+        "2AD335",
+        "2AD7AC",
+        "2AD7C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$089D",
+      "size": 2,
+      "meaning": "Six-bit bias index and nonzero advance enable.",
+      "refs": [
+        "2AD943",
+        "2ADB72",
+        "2ADB7D",
+        "2AD7DB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A2",
+      "size": 2,
+      "meaning": "X and Y low bytes consumed by mode four.",
+      "refs": [
+        "2AD7C9",
+        "2AD7CE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08A4",
+      "size": 1,
+      "meaning": "Mode four post-action bypass. Suppresses all four calls when set.",
+      "refs": [
+        "2AD67E",
+        "2AD681",
+        "2AD87C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X.",
+      "refs": [
+        "2985F3",
+        "29861A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y.",
+      "refs": [
+        "298605",
+        "29862B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F69",
+      "size": 1,
+      "meaning": "Pending row bytes. Mask failure does not undo this addition.",
+      "refs": [
+        "2AD9A7",
+        "2AD9AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "2AD0DD",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD0E3",
+      "use": "2AD0D6",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "2AD0DF",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD1C1",
+      "use": "2AD0D6",
+      "meaning": "Mode two."
+    },
+    {
+      "at": "2AD0E1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD674",
+      "use": "2AD0D6",
+      "meaning": "Mode four."
+    },
+    {
+      "at": "2AD1E3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD302",
+      "use": "2AD1C7",
+      "meaning": "Mode two action six."
+    },
+    {
+      "at": "2AD307",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD30F",
+      "use": "2AD304",
+      "meaning": "Entry."
+    },
+    {
+      "at": "2AD309",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD31F",
+      "use": "2AD304",
+      "meaning": "Reduce first-row scale."
+    },
+    {
+      "at": "2AD30B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD339",
+      "use": "2AD304",
+      "meaning": "Wait and change low coordinate bytes."
+    },
+    {
+      "at": "2AD30D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD379",
+      "use": "2AD304",
+      "meaning": "Return from relocation."
+    },
+    {
+      "at": "2AD35A",
+      "width": 2,
+      "bank": "06",
+      "target": "06DAB4",
+      "use": "2AD359",
+      "meaning": "Eight low-coordinate pairs for the alternate draw."
+    },
+    {
+      "at": "2AD6B0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD751",
+      "use": "2AD67B",
+      "meaning": "Reduce scale after a local delay."
+    },
+    {
+      "at": "2AD6B2",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD7C5",
+      "use": "2AD67B",
+      "meaning": "Wait for relocation."
+    },
+    {
+      "at": "2AD6C0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD872",
+      "use": "2AD67B",
+      "meaning": "Terminal reduction and bypass."
+    },
+    {
+      "at": "2AD94C",
+      "width": 2,
+      "bank": "06",
+      "target": "06DB27",
+      "use": "2AD94B",
+      "meaning": "32 signed row offsets in DBR $06."
+    },
+    {
+      "at": "2AD1CB",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA18",
+      "use": "2AD1CA",
+      "meaning": "Advance all running phase counters."
+    },
+    {
+      "at": "2AD1CE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD939",
+      "use": "2AD1CD",
+      "meaning": "Write rows using the previous auxiliary index."
+    },
+    {
+      "at": "2AD1D1",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADB72",
+      "use": "2AD1D0",
+      "meaning": "Then advance the index if enabled."
+    },
+    {
+      "at": "2AD1D4",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD04",
+      "use": "2AD1D3",
+      "meaning": "Update TM after those writes."
+    },
+    {
+      "at": "2AD33E",
+      "width": 3,
+      "target": "08CB42",
+      "use": "2AD33D",
+      "meaning": "Read a random byte only at expiry."
+    },
+    {
+      "at": "2AD352",
+      "width": 3,
+      "target": "08CB42",
+      "use": "2AD351",
+      "meaning": "A new low three-bit index selects one of eight pairs."
+    },
+    {
+      "at": "2AD684",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADA18",
+      "use": "2AD683",
+      "meaning": "Advance active phase counters."
+    },
+    {
+      "at": "2AD687",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADB72",
+      "use": "2AD686",
+      "meaning": "Increment the auxiliary index if enabled."
+    },
+    {
+      "at": "2AD68A",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD939",
+      "use": "2AD689",
+      "meaning": "Publish using that updated index."
+    },
+    {
+      "at": "2AD68D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD04",
+      "use": "2AD68C",
+      "meaning": "Update TM independently of row publication."
+    },
+    {
+      "at": "2ADD10",
+      "width": 3,
+      "target": "2985ED",
+      "use": "2ADD0F",
+      "meaning": "Use the long wrapper over the near helper used by Chop Register."
+    },
+    {
+      "at": "2985EE",
+      "width": 2,
+      "bank": "29",
+      "target": "2985F1",
+      "use": "2985ED",
+      "meaning": "The existing helper returns near."
+    }
+  ]
+}
