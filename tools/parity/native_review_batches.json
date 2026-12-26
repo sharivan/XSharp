@@ -1384,7 +1384,8 @@
       "X2 00:EF11": "x2-shared-00ee81",
       "X2 00:EF38": "x2-shared-00ee81",
       "X2 00:F542": "x2-shared-00ee81",
-      "X2 00:F4F5": "x2-shared-00f4f5"
+      "X2 00:F4F5": "x2-shared-00f4f5",
+      "X2 01:8256": "x2-shared-018256"
     }
   },
   {
@@ -1431,6 +1432,107 @@
       "X3 39:B524": "x3-shared-39b4d5",
       "X3 39:B53F": "x3-shared-39b4d5",
       "X3 39:B59D": "x3-shared-39b4d5"
+    }
+  },
+  {
+    "title": "Armadillo entry, volleys and roll decisions",
+    "tests": "test_x1_armadillo",
+    "targets": {
+      "X1 83:B151": "x1-shared-83b2a4",
+      "X1 83:B2A4": "x1-shared-83b2a4",
+      "X1 83:B441": "x1-shared-83b4cd",
+      "X1 83:B468": "x1-shared-83b4cd",
+      "X1 83:B493": "x1-shared-83b4cd",
+      "X1 83:B4CD": "x1-shared-83b4cd",
+      "X1 83:B4FE": "x1-shared-83b4cd",
+      "X1 83:B5BE": "x1-shared-83b4cd",
+      "X1 83:B628": "x1-shared-83b628",
+      "X1 83:B69C": "x1-shared-83b628",
+      "X1 83:B6D2": "x1-shared-83b6d2",
+      "X1 83:B7B0": "x1-shared-83b7b0",
+      "X1 83:B816": "x1-shared-83b7b0"
+    }
+  },
+  {
+    "title": "Mole Borer movement and contact",
+    "tests": "test_x1_mole_borer",
+    "targets": {
+      "X1 83:BFBA": "x1-shared-83bfba",
+      "X1 83:C047": "x1-shared-83bfba"
+    }
+  },
+  {
+    "title": "Buster markers, impact and camera retirement",
+    "tests": "test_x2_bank01_buster",
+    "targets": {
+      "X2 01:8623": "x2-shared-018623",
+      "X2 01:862C": "x2-shared-018623",
+      "X2 01:864A": "x2-shared-018623",
+      "X2 01:865D": "x2-shared-01865d",
+      "X2 01:8698": "x2-shared-01865d",
+      "X2 01:86B2": "x2-shared-01865d",
+      "X2 01:86F6": "x2-shared-01865d",
+      "X2 01:8714": "x2-shared-01865d",
+      "X2 01:874D": "x2-shared-01865d",
+      "X2 01:8B09": "x2-shared-018b09",
+      "X2 01:8B45": "x2-shared-018b09",
+      "X2 01:8B6D": "x2-shared-018b09",
+      "X2 01:8BB9": "x2-shared-018b09",
+      "X2 01:8BF6": "x2-shared-018b09"
+    }
+  },
+  {
+    "title": "Strike Chain launch, reflection and lethal contact",
+    "tests": "test_x2_bank01_special",
+    "targets": {
+      "X2 01:8DBC": "x2-shared-018dbc",
+      "X2 01:9858": "x2-shared-019858",
+      "X2 01:988D": "x2-shared-019858",
+      "X2 01:98A9": "x2-shared-019858",
+      "X2 01:A6DE": "x2-shared-01a6de",
+      "X2 01:A70F": "x2-shared-01a6de",
+      "X2 01:A721": "x2-shared-01a6de",
+      "X2 01:A874": "x2-shared-01a874"
+    }
+  },
+  {
+    "title": "Kangaroo timing, ride armor display and energy counters",
+    "tests": "test_x3_bank01_03_hud",
+    "targets": {
+      "X3 03:92BF": "x3-shared-0392bf",
+      "X3 03:92E2": "x3-shared-0392bf",
+      "X3 03:9322": "x3-shared-0392bf",
+      "X3 03:932D": "x3-shared-0392bf",
+      "X3 03:939E": "x3-shared-0392bf",
+      "X3 03:93C1": "x3-shared-0392bf",
+      "X3 03:93D9": "x3-shared-0392bf",
+      "X3 03:9F1D": "x3-shared-039f1d",
+      "X3 03:9479": "x3-shared-039f1d",
+      "X3 03:9E86": "x3-shared-039f1d",
+      "X3 03:9EDD": "x3-shared-039f1d",
+      "X3 03:9F02": "x3-shared-039f1d",
+      "X3 03:9F47": "x3-shared-039f1d",
+      "X3 03:A78E": "x3-shared-039f1d",
+      "X3 03:A7AB": "x3-shared-039f1d",
+      "X3 03:9683": "x3-shared-039683",
+      "X3 03:941B": "x3-shared-039683",
+      "X3 03:96E9": "x3-shared-039683",
+      "X3 03:A134": "x3-shared-039683",
+      "X3 03:A143": "x3-shared-039683",
+      "X3 03:A277": "x3-shared-039683",
+      "X3 03:A289": "x3-shared-039683",
+      "X3 03:A338": "x3-shared-039683",
+      "X3 01:C7A0": "x3-shared-01c7a0",
+      "X3 01:D942": "x3-shared-01d942",
+      "X3 01:D94C": "x3-shared-01d942",
+      "X3 01:D989": "x3-shared-01d942",
+      "X3 01:D9E7": "x3-shared-01d942",
+      "X3 01:DA46": "x3-shared-01d942",
+      "X3 01:DAE1": "x3-shared-01dae1",
+      "X3 01:DAFD": "x3-shared-01dae1",
+      "X3 01:DB3B": "x3-shared-01dae1",
+      "X3 01:DB83": "x3-shared-01dae1",
+      "X3 01:DBD5": "x3-shared-01dae1"
     }
   }
 ]

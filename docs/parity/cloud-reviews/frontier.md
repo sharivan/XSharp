@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 35 |
-| X2 | 2 | 2 | 0 | 0 | 2 | 0 | 163 |
-| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 170 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 26 |
+| X2 | 1 | 1 | 0 | 0 | 1 | 0 | 150 |
+| X3 | 0 | 0 | 0 | 0 | 0 | 0 | 159 |
 
 ## X1
 
@@ -28,7 +28,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
 | `00:F30B` | `00730B` | unaccounted | 1 | [JSR 00:EDD8](../native-code/x2/x2-shared-00edd8.md) | 8/8 |
-| `01:8256` | `008256` | unaccounted | 1 | [JSL 00:EDDF](../native-code/x2/x2-shared-00edd8.md) | 8/8 |
 
 ## X3
 

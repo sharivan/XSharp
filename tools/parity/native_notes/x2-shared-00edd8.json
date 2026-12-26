@@ -2,7 +2,7 @@
   "id": "x2-shared-00edd8",
   "title": "Title grid dispatch separates active presentation from the last yield",
   "game": "X2",
-  "summary": "Entry `$00:EDD8` at file offset `$006DD8` in the unheadered image. The local call at $00:922C enters $EDCB from title choice one. It saves status and D once, narrows both widths and repeatedly selects a handler through the six words at $00:EE07. The byte index is at D+$01 with D=$1E58 and DBR=$06. The return site $EDD8 calls a separate data service before the active-byte test at $EDDB. Active passes run the palette update, sixteen grid records, one feedback record and the fixed control pair before resetting D to zero. Inactive passes skip that group. Both paths run the display finalizer and yield with D=0. The inactive path then restores the original page and flags.",
+  "summary": "Entry `$00:EDD8` at file offset `$006DD8` in the unheadered image. The local call at $00:922C enters $EDCB from title choice one. It saves status and D once, narrows both widths and repeatedly selects a handler through the six words at $00:EE07. The byte index is at D+$01 with D=$1E58 and DBR=$06. The return site $EDD8 calls a separate data service before the active-byte test at $EDDB. Active passes update the grid cursor, sixteen grid records, one feedback record and the fixed control pair before resetting D to zero. Inactive passes skip that group. Both paths run the display finalizer and yield with D=0. The inactive path then restores the original page and flags.",
   "sources": [
     "docs/parity/native-code/x2/x2-shared-0084ef.md",
     "docs/parity/native-code/x2/x2-shared-00859d.md",
@@ -20,7 +20,7 @@
     "tools/parity/test_x2_bank00_route.py"
   ],
   "gaps": [
-    "For phase zero the regression starts with word registers and nonzero D, sees both HUD selectors set to four, three waits after list requests $7C, $4A and $56, two palette requests and both fixed controls. The phase-zero test ends at the data-service entry. The independent active-pass test starts at the flag read, observes 17 priority requests and reaches the back edge. The phase-eight test starts with a live page and sees $DA55 clear the active flag. The following inactive pass returns with matching D, P and stack depth.",
+    "For phase zero the regression starts with word registers and nonzero D, sees both HUD selectors set to four, three waits after list requests $7C, $4A and $56, two palette requests and both fixed controls. The phase-zero test ends at the data-service entry. The independent active-pass test starts at the flag read, observes 18 priority requests including the cursor at $0D18 and reaches the back edge. The phase-eight test starts with a live page and sees $DA55 clear the active flag. The following inactive pass returns with matching D, P and stack depth.",
     "X1IntroPassword.CanShowIntroPassword restricts the existing host sequence to the first game and stage zero. X1PasswordScreen.Count is twelve. This title path has a different launch point, a grid of sixteen and a separate feedback record. Keep those commitments distinct when measuring scheduler or draw cost.",
     "The $F30B call is an explicit boundary. No result is synthesized and there is no continuous execution claim across it. The probe isolates command dispatch, list execution, palette requests, the scheduler and final display work. Palette effects, visible output and duration in video fields remain open."
   ],
@@ -48,7 +48,7 @@
         "00EDD8": "External data dependency. The setup probe stops on entry to this service.",
         "00EDDB": "Separate continuation probe reads the active byte.",
         "00EDDD": "Zero skips the entire presentation group.",
-        "00EDDF": "Run the palette update.",
+        "00EDDF": "Visit the cursor at $0D18 before the sixteen grid records.",
         "00EDE3": "Run sixteen record updates.",
         "00EDE7": "Update the separate feedback record after all sixteen.",
         "00EDEB": "Run the two fixed control records.",
@@ -269,7 +269,7 @@
       "width": 3,
       "target": "018256",
       "use": "00EDDF",
-      "meaning": "Run the palette update."
+      "meaning": "Visit the cursor at $0D18 before the sixteen grid records."
     },
     {
       "at": "00EDE4",

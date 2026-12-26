@@ -6,9 +6,9 @@ The [machine-readable inventory](frontier.json) stores every interval under `gap
 
 | Game | Unknown bytes | Uniform runs | Bytes in runs | Runs with targets | Other intervals | Other bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 107,234 | 51 | 70,508 | 0 | 786 | 36,726 |
-| X2 | 119,399 | 81 | 65,572 | 0 | 837 | 53,827 |
-| X3 | 195,385 | 118 | 122,989 | 0 | 1,117 | 72,396 |
+| X1 | 107,170 | 51 | 70,508 | 0 | 786 | 36,662 |
+| X2 | 118,895 | 81 | 65,572 | 0 | 820 | 53,323 |
+| X3 | 194,274 | 118 | 122,989 | 0 | 1,104 | 71,285 |
 
 ## X1
 

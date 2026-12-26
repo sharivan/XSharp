@@ -1,6 +1,6 @@
 {
   "id": "x2-shared-00f4f5",
-  "title": "A seventeenth title-grid record changes pose and position on feedback",
+  "title": "The title-grid feedback record changes pose and position",
   "game": "X2",
   "summary": "Entry `$00:F4F5` at file offset `$0074F5` in the unheadered image. The active return at $00:EDE7 calls this long entry after $00:F418. The wrapper stacks P and D, selects D=$1A18 and byte registers, then restores both on the way out. DBR=$06. The first visit initializes Y=195 and group $55. Every visit restores X=78 and selects pose $0A unless $1E99 is nonzero and $1E98 differs from eight. That combination chooses X=128 and pose $0C. The routine restarts the selected pose, writes +$11=$3E and submits the record to the ordinary display culler. It never decrements the timer.",
   "sources": [
@@ -19,7 +19,7 @@
   ],
   "gaps": [
     "With a clean record and camera, group $55 resolves through $2F:A0FF to $2F:D0E3. The two measured pose pointers are $2F:D133 and $2F:D13D, both with count sixteen. A changed Y survives later visits while the fractional X byte is cleared every time. Timer zero wins over selector nine. A forced selector zero with nonzero timer also takes the alternate pose, confirming the inequality test.",
-    "With fifteen earlier entries in the zero-priority queue the new record fills the last word at $077E. With sixteen earlier entries that word already holds $19F8, and the marker cannot append. The culler still writes +$0E=$81. The two traces both call the pose and culling services seventeen times. No pixels, other priority queues or device transfer timing were measured.",
+    "With fourteen earlier entries in the zero-priority queue, the cursor and sixteen grid records leave the last word at $077E for the feedback record. With fifteen earlier entries that word already holds $19F8, and the marker cannot append. The culler still writes +$0E=$81. The two traces both call the pose and culling services eighteen times. No pixels, other priority queues or device transfer timing were measured.",
     "The host X1PasswordScreen stores twelve figure clocks and X1PasswordHUD renders a prompt directly. Those operations omit this separate record, repeated pose restart and queue-capacity dependency. The full-queue cases are injected boundaries, with no claim that the title normally begins with those occupancies."
   ],
   "blocks": [

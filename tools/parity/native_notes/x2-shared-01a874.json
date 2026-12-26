@@ -1,0 +1,244 @@
+{
+  "id": "x2-shared-01a874",
+  "title": "Strike Chain restores the phase after dispatch and only offset six requests a drop",
+  "game": "X2",
+  "summary": "Entry `$01:A874` at file offset `$00A874` in the unheadered image. The charged contact paths converge at $01:A86C. D is the weapon record, DBR=$06, M8/X8, decimal clear. Routine offsets four and eight jump directly here. Offset six first calls the item service at $08:DFF5 with row seven. The common path restores +$02 from +$3F, clears +$30, subtracts a discounted sixteen-unit amount and immediately rejoins $A733. The ordinary debit uses 128 units and exits through its guard without a second phase update. Both paths mask energy to fourteen bits, floor an underflow at zero and set the two high flags.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-019abf.md",
+    "docs/parity/native-code/x2/x2-service-019bcf.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "docs/parity/x2-strike-chain/README.md",
+    "XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharp/Engine/NativeStrikeChain.cs",
+    "XSharp.Tests/X2StrikeChainTests.cs",
+    "docs/parity/native-code/x2/x2-shared-08e07f.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-09.md",
+    "docs/parity/native-code/x2/x2-service-00851e.md",
+    "tools/parity/test_x2_bank08_objects.py",
+    "tools/parity/test_x2_bank01_special.py"
+  ],
+  "gaps": [
+    "Phase evidence. With pose two, player (100,100), right facing and an empty terrain fixture, the charged launch marker changes the nested state from zero to two on step twelve after initialization. $01:A746 commits two. Introducing receiver ID $64 at (142,94) before step thirteen makes its earlier pass enter $08:DB7D, which selects routine four and clears the nested state. The late weapon pass restores two, clears suppression and moves the hook to (131,94) with timer 17. Energy falls from 1024 to 1008. A receiver one pixel farther gives the same motion with no debit.",
+    "The name reflection on the $A866 prefix in the earlier Strike Chain note and the sound-seven interpretation in the weapon README need revision. Receiver row $19 returns $80 for both chains at $06:F733 and $06:F73C. This goes through $08:DB7D, including spatial command $2A, and does not visit $A866. A synthetic numeric row-three receiver with one HP does select routine six via $08:DB2F. It runs $08:DFF5 with row seven, drawing once and allocating an item in the empty pool. Seeds zero and 128 produce first-slot ID/parameter pairs (2,2) and (1,1). Two HP selects routine eight with no such draw. These fixtures distinguish contact outcomes from command IDs.",
+    "X2StrikeChainControl.Step saves the incoming phase before its switch. Its Hit(true) selects six and its charged handling sets SoundRequested to seven. The native $A746 store follows the handler. A contact immediately after the transition therefore tests a different saved value. The existing ChargedImpactDebitsOneSixteenthAndResumesTheSavedPhase inserts another extension step before the contact. A focused comparison should issue Hit(true) directly after step twelve. The ordinary $80 response also selects routine four, which leads to cleanup after payment. The host maps that call to six and resumes.",
+    "The energy matrix covers both discount states and balances immediately below, equal to and above each debit. The discount requires armor bits zero and two. These tests measure producer order, contact, energy and allocation. A scene replay still needs to establish simultaneous object scheduling, collision placement frequency and the effect of host adapters."
+  ],
+  "blocks": [
+    {
+      "at": "01A73F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the existing phase store that controls the next contact.",
+      "notes": {
+        "01A73F": "Read the phase entering the active handler.",
+        "01A741": "Dispatch a nested routine.",
+        "01A744": "Read the resulting phase after that call.",
+        "01A746": "Save the post-dispatch value for contact recovery."
+      }
+    },
+    {
+      "at": "01A866",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the charged contact path between the existing prefix and active tail.",
+      "notes": {
+        "01A866": "Routine six alone selects item row seven.",
+        "01A868": "Run the drop service before the common recovery.",
+        "01A86C": "Routines four and eight enter here directly.",
+        "01A870": "Load the last post-dispatch phase.",
+        "01A872": "Restore that phase before payment.",
+        "01A874": "Clear the receiver gate.",
+        "01A878": "The basic charged debit is sixteen.",
+        "01A87E": "Use the armor-adjusted scratch amount.",
+        "01A885": "Discard both old flag bits.",
+        "01A889": "Subtract with carry set.",
+        "01A88C": "A nonnegative difference survives.",
+        "01A88E": "Clamp the negative difference to zero.",
+        "01A891": "Set both high flags.",
+        "01A894": "Commit the result before the new active visit.",
+        "01A899": "Tail-call the owner guard and nested handler."
+      }
+    },
+    {
+      "at": "0199F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary offset six.",
+      "notes": {
+        "0199F9": "Select routine two for a later dispatch.",
+        "0199FD": "Join the ordinary payment path."
+      }
+    },
+    {
+      "at": "0199FF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary offsets four and eight request cleanup before payment.",
+      "notes": {
+        "0199FF": "Select routine ten.",
+        "019A03": "Use word A for the common payment.",
+        "019A05": "The ordinary cost is 128.",
+        "019A0B": "Apply the same armor discount to the scratch word.",
+        "019A12": "Keep the low fourteen bits.",
+        "019A16": "Subtract the actual debit.",
+        "019A19": "Leave a nonnegative balance intact.",
+        "019A1B": "Clamp a shortfall.",
+        "019A1E": "Set both high flags.",
+        "019A24": "Restore byte A before the existing owner guard."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine restored for the charged path or chosen by the ordinary contact outcome.",
+      "refs": [
+        "01A86E",
+        "0199FB",
+        "019A01"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nested phase read again after dispatch and restored before the next one.",
+      "refs": [
+        "01A73F",
+        "01A744",
+        "01A872"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver suppression, cleared during charged recovery.",
+      "refs": [
+        "01A874",
+        "01A899"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Phase saved after the preceding handler.",
+      "refs": [
+        "01A746",
+        "01A870"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Raw and discounted amount.",
+      "refs": [
+        "019A08",
+        "019A0B",
+        "019A16",
+        "01A87B",
+        "01A87E",
+        "01A889"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC4",
+      "size": 2,
+      "meaning": "Fourteen-bit available energy and the two high flags.",
+      "refs": [
+        "019A0F",
+        "019A21",
+        "01A882",
+        "01A894"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01A75B",
+      "width": 2,
+      "bank": "01",
+      "target": "01A765",
+      "use": "01A741",
+      "meaning": "Launch."
+    },
+    {
+      "at": "01A75D",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7A2",
+      "use": "01A741",
+      "meaning": "Extension."
+    },
+    {
+      "at": "01A75F",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7E5",
+      "use": "01A741",
+      "meaning": "Return."
+    },
+    {
+      "at": "01A761",
+      "width": 2,
+      "bank": "01",
+      "target": "01A7FD",
+      "use": "01A741",
+      "meaning": "Pull."
+    },
+    {
+      "at": "01A763",
+      "width": 2,
+      "bank": "01",
+      "target": "01A848",
+      "use": "01A741",
+      "meaning": "Carry."
+    },
+    {
+      "at": "01A869",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "01A868",
+      "meaning": "Run the drop service before the common recovery."
+    },
+    {
+      "at": "01A87F",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "01A87E",
+      "meaning": "Use the armor-adjusted scratch amount."
+    },
+    {
+      "at": "01A89A",
+      "width": 2,
+      "bank": "01",
+      "target": "01A733",
+      "use": "01A899",
+      "meaning": "Tail-call the owner guard and nested handler."
+    },
+    {
+      "at": "019A0C",
+      "width": 3,
+      "target": "08E2BA",
+      "use": "019A0B",
+      "meaning": "Apply the same armor discount to the scratch word."
+    }
+  ]
+}

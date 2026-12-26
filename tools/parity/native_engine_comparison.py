@@ -15,6 +15,7 @@ ROUTE = "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs"
 SHARED = "XSharpShared/"
 X2 = SHARED+"Engine/Players/X2/"
 SOURCES = [
+    X2+"X2BusterControl.cs", X2+"X2StrikeChainControl.cs",
     "XSharp.Bosses.X3/Controllers/PressDisposerControl.cs",
     "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
     "XSharp.Bosses.X3/Controllers/BlastHornetGravityControl.cs",
@@ -242,6 +243,85 @@ for(int visit = 1; visit <= 674; ++visit) {
     if (change == X3RoomDefeat.Step.Done) {done = visit; break;}
 }
 Console.WriteLine(JsonSerializer.Serialize(new {id="room", bursts, hideTick, done}));
+
+{
+    Vector initialShotPosition = (XSharp.Math.Fixed.FixedSingle.FromSubpixels(32128),
+                     XSharp.Math.Fixed.FixedSingle.FromSubpixels(24128));
+    var shot = new X2BusterControl();
+    shot.Initialize(1,2,true,initialShotPosition);
+    var markers = new List<int[]>();
+    var centers = new[] {new[]{159,94}, new[]{160,94}, new[]{161,94}, new[]{162,94},
+                         new[]{125,112}, new[]{125,113}};
+    var hits = new List<int>();
+    for(int step=1; step<=10; ++step){
+        shot.Step((100,100),0,0);
+        if(step<8) continue;
+        var s = shot.OriginalState;
+        var stepBounds = shot.Hitbox;
+        markers.Add([step,(int)(shot.Origin.X.DoubleValue*256),(int)(shot.Origin.Y.DoubleValue*256),
+                     s.State,s.Substate,s.AnimationFlags,s.AnimationRemaining,
+                     stepBounds.Center.X.Floor(),stepBounds.Center.Y.Floor(),stepBounds.Width.Floor()/2,stepBounds.Height.Floor()/2]);
+        if(step==9) foreach(var point in centers){
+            var target = new Box((point[0],point[1]), (-9,-9), (9,9));
+            hits.Add(X2BusterControl.Intersects(shot.Origin + stepBounds, target)?1:0);
+        }
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new {id="semi-box", markers, centers, hits}));
+    var launch = new List<int[]>();
+    foreach(int edge in new[]{157,158}) {
+        shot = new X2BusterControl();
+        shot.Initialize(3,2,true,initialShotPosition);
+        for(int step=1;step<=7;++step) {
+            shot.Step((100,100),step>=6?edge:0,0);
+            if(step<5) continue;
+            var s = shot.OriginalState;
+            launch.Add([edge,step,shot.Alive?1:0,(int)(shot.Origin.X.DoubleValue*256),
+                        (int)(shot.Origin.Y.DoubleValue*256),shot.Alive?s.Routine:0,shot.Alive?s.State:0,
+                        shot.Alive?s.Substate:0,shot.CanDamage?1:0]);
+        }
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new {id="charged-bounds", launch}));
+}
+
+
+{
+    var chainLaunch = new List<int[]>();
+    var chainCollision = new List<int[]>();
+    foreach (var chargedShot in new[]{false,true})
+    foreach (int delta in new[]{14,15,17,18}) {
+        var chain = new X2StrikeChainControl();
+        var scene = new EmptyChainWorld();
+        chain.Begin((125,94),true,chargedShot);
+        int age = chargedShot ? 12 : 3;
+        int energy = 1024;
+        for(int step=1;step<=age;++step) chain.Step(scene);
+        int[] snap(int t) {
+            var stateNow = chain.Snapshot;
+            return [chargedShot?1:0,delta,t,stateNow.Routine,stateNow.Phase,stateNow.SavedPhase,
+                    stateNow.Timer,chain.Origin.X.Floor(),chain.Origin.Y.Floor(),energy];
+        }
+        chainLaunch.Add(snap(age));
+        // Supply the observed receiver outcome independently of the C# five-pixel box.
+        bool reflected = delta <= (chargedShot?17:14);
+        if(reflected) chain.Hit(true);
+        chainCollision.Add([chargedShot?1:0,delta,reflected?1:0,chain.Snapshot.Routine]);
+        chain.Step(scene);
+        energy -= chain.EnergyDebit;
+        chainLaunch.Add(snap(age+1));
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new {id="chain-reflect", chainLaunch, chainCollision}));
+}
+
+class EmptyChainWorld : IX2StrikeChainWorld {
+    public X2StrikeChainPlayer Player {get;} = new(new(100,100),100,new(25,-6),true,true);
+    public X2StrikeChainContact Probe(Vector origin, Vector velocity) =>
+        new(origin,0,0,origin.X.Floor(),origin.Y.Floor());
+    public bool TryGrab(Vector origin) => false;
+    public void Carry(Vector origin) => throw new InvalidOperationException();
+    public void Release() {}
+    public void PullPlayer(Vector position) => throw new InvalidOperationException();
+    public void StopPlayerFall() => throw new InvalidOperationException();
+}
 
 class Warning {
     public int warningInterval, warningTicks;

@@ -1,0 +1,331 @@
+{
+  "id": "x3-shared-0392bf",
+  "game": "X3",
+  "title": "The boss meter keeps 24 reserved entries for its final hide and release pass",
+  "summary": "$03:92BF (headerless file offset $0192BF). This is the third meter called by $03:8DA0 after player and weapon. D zero, DBR=$06, M8/X16 and binary arithmetic. A nonzero owner word at $1F1F overrides the reservation even if the selector immediately hides, holds or releases the meter. Owner +$27 supplies seven value bits and a refresh bit. Selector zero repeats initialization on subsequent calls, unlike X1. The cartridge writes CX4 window records. No device readback or final object priority is inferred.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00dd55.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-039005.md",
+    "docs/parity/native-code/x3/x3-actor-47.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-shared-00cc88.md",
+    "XSharp/Engine/Entities/Enemies/Bosses/BossHealthHUD.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Boss.cs",
+    "tools/parity/test_x1_bank80_returns.py",
+    "tools/parity/test_x2_bank00_high.py"
+  ],
+  "blocks": [
+    {
+      "at": "038DA5",
+      "m": 8,
+      "x": 16,
+      "count": 20,
+      "role": "Ordering before the object queues.",
+      "notes": {
+        "038DAB": "The third meter can replace $E4/$E6 even if it emits no new records.",
+        "038DBC": "Reservation count.",
+        "038DCA": "Byte offset equals four times the reservation.",
+        "038DD1": "Group count follows in a separate byte."
+      }
+    },
+    {
+      "at": "0392BE",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Null owner and selector eight.",
+      "notes": {
+        "0392BE": "Common return. No owner means no reservation override."
+      }
+    },
+    {
+      "at": "0392BF",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Owner gate and raw offset dispatch.",
+      "notes": {
+        "0392BF": "Test both pointer bytes. Even a low byte of zero can select a valid address.",
+        "0392C6": "Reserve 24 entries, or six groups of four.",
+        "0392D0": "Clear B so TAX zero-extends the selector.",
+        "0392D5": "Five even offsets are defined. No local bounds or alignment check."
+      }
+    },
+    {
+      "at": "0392E2",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Initialize eight records and request a refresh.",
+      "notes": {
+        "0392E4": "Write $AA to three bytes in the upper window.",
+        "0392F2": "Each record starts with X=232, Y=224, code $80, attributes $34.",
+        "039308": "Stop at byte offset 32.",
+        "03930F": "Replace the first Y and code with $50/$AA.",
+        "03931F": "Set the owner refresh bit and fall through. There is no selector increment."
+      }
+    },
+    {
+      "at": "039322",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Refresh admission.",
+      "notes": {
+        "039328": "Negative means redraw. Otherwise X stays at selector 2 and A holds clean HP."
+      }
+    },
+    {
+      "at": "03932D",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Full filled records.",
+      "notes": {
+        "03932F": "Unclamped low seven bits.",
+        "039333": "Initial boundary Y=64.",
+        "039335": "Preserve the first record. The first filled entry starts at byte offset 4.",
+        "03933A": "Zero remaining bypasses the partial filled case.",
+        "039341": "A negative remainder means fewer than eight points were left.",
+        "03934B": "Eight points consume sixteen vertical units."
+      }
+    },
+    {
+      "at": "039358",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Partial filled record.",
+      "notes": {
+        "039358": "Double the negative remainder modulo 256.",
+        "03935D": "Subtract it to place the overlap precisely at the remaining value."
+      }
+    },
+    {
+      "at": "039370",
+      "m": 8,
+      "x": 16,
+      "count": 24,
+      "role": "Acknowledge owner and append empty records.",
+      "notes": {
+        "039375": "Clear the marker directly in the health byte.",
+        "03937B": "Capacity is the literal 32. Over-capacity input wraps this byte.",
+        "039383": "Unlike the filled loop, attempt one more subtraction even at exact zero.",
+        "039395": "Use code $82 for the empty segment."
+      }
+    },
+    {
+      "at": "03939E",
+      "m": 8,
+      "x": 16,
+      "count": 19,
+      "role": "Required terminal pair.",
+      "notes": {
+        "0393A5": "For HP 0..32, this Y is always 16, including exact multiples of eight.",
+        "0393B8": "Final Y zero.",
+        "0393BD": "A=$0084, X=$0018 for legal HP, Y=owner, N and C set, Z and V clear."
+      }
+    },
+    {
+      "at": "0393C1",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Hide then release.",
+      "notes": {
+        "0393C6": "Write Y=$E0 in descending offsets 24 to 0 by four. The eighth initialized record is outside the loop.",
+        "0393CF": "Reset the selector and clear the owner with two STZ instructions. X=$FFFC, A=$E0, N set."
+      }
+    },
+    {
+      "at": "0393D9",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Hide but retain the owner.",
+      "notes": {
+        "0393DE": "Same seven Y writes.",
+        "0393E9": "Move to offset eight. A=8, X=$FFFC, N/Z clear."
+      }
+    },
+    {
+      "at": "00C63E",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Pause entry.",
+      "notes": {
+        "00C63E": "Hide both earlier displays and supply selector six for the boss."
+      }
+    },
+    {
+      "at": "00CB1D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Pause return.",
+      "notes": {
+        "00CB1D": "Force the next non-null owner back to selector zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Owner address published by boss logic. Zero suppresses this entire meter.",
+      "refs": [
+        "0392BF",
+        "039317",
+        "039322",
+        "0393D2",
+        "0393D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F21",
+      "size": 1,
+      "meaning": "Byte offset in the five-word table.",
+      "refs": [
+        "0392D1",
+        "0393CF",
+        "0393E9",
+        "00C648",
+        "00CB25"
+      ]
+    },
+    {
+      "base": "Owner Y",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Bit 7 requests refresh. Initialization sets it and the refresh clears it.",
+      "refs": [
+        "03931A",
+        "03931F",
+        "039325",
+        "039375"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$00",
+      "size": 2,
+      "meaning": "Remaining points and current Y, both byte arithmetic.",
+      "refs": [
+        "03932F",
+        "039333",
+        "03933F",
+        "03934B",
+        "039380"
+      ]
+    },
+    {
+      "base": "D zero",
+      "offset": "$E4",
+      "size": 3,
+      "meaning": "Reservation word and group byte forwarded to the CX4 command.",
+      "refs": [
+        "0392C6",
+        "0392C8",
+        "0392CC",
+        "038DCA",
+        "038DD1"
+      ]
+    },
+    {
+      "base": "CX4 window",
+      "offset": "$6040",
+      "size": 32,
+      "meaning": "Eight initialized four-byte records. Only the first seven are used for normal values.",
+      "refs": [
+        "0392F2",
+        "0392F7",
+        "0392FC",
+        "039301",
+        "0393BD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0392D8",
+      "width": 2,
+      "bank": "03",
+      "target": "0392E2",
+      "use": "0392D5",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "0392DA",
+      "width": 2,
+      "bank": "03",
+      "target": "039322",
+      "use": "0392D5",
+      "meaning": "Refresh only."
+    },
+    {
+      "at": "0392DC",
+      "width": 2,
+      "bank": "03",
+      "target": "0393C1",
+      "use": "0392D5",
+      "meaning": "Release."
+    },
+    {
+      "at": "0392DE",
+      "width": 2,
+      "bank": "03",
+      "target": "0393D9",
+      "use": "0392D5",
+      "meaning": "Pause hide."
+    },
+    {
+      "at": "0392E0",
+      "width": 2,
+      "bank": "03",
+      "target": "0392BE",
+      "use": "0392D5",
+      "meaning": "Hold."
+    },
+    {
+      "at": "038DA6",
+      "width": 2,
+      "bank": "03",
+      "target": "038FED",
+      "use": "038DA5",
+      "meaning": "Player meter."
+    },
+    {
+      "at": "038DA9",
+      "width": 2,
+      "bank": "03",
+      "target": "03919F",
+      "use": "038DA8",
+      "meaning": "Weapon meter."
+    },
+    {
+      "at": "038DAC",
+      "width": 2,
+      "bank": "03",
+      "target": "0392BF",
+      "use": "038DAB",
+      "meaning": "Boss meter."
+    },
+    {
+      "at": "03932B",
+      "width": 2,
+      "bank": "03",
+      "target": "0393C0",
+      "use": "03932A",
+      "meaning": "Clean refresh return."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py exercises all 128 low-seven-bit values through initialization, repeat, clean and marked paths. Legal HP always gives six Y/code pairs after the first record. HP=33 moves the cap into the eighth record, 41 writes past the initialized range, and 127 ends at offsets $49/$4A. These values do not establish that a live boss can exceed 32 HP.",
+    "A high-byte-only owner $0D00 and selectors 6,8,4,0 produce reservation counts 24,24,24,16. Release clears the owner before the CX4 header is written, yet the smaller reservation only returns on the following call.",
+    "Comparison. test_x1_bank80_returns.py demonstrates X1 $80:DA24 advancing the initial selector to 2. X2 $00:D6E5 and X3 retain zero. Selector 2 is tested explicitly here without assuming a normal producer. BossHealthHUD.OnPostThink uses Boss.MaxHealth and Boss.Health, so CPU refresh and slot reservation have no direct equivalent. Compare nonstandard capacities separately."
+  ]
+}

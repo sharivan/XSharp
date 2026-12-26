@@ -1,0 +1,151 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "inputs": {
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs": "87913d87459f03cc2e5839547c771d408ce64f31dbe64f437b28e1d0510b91d4",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs": "271af206037ddf841c1ea02094373955fd765fb1e4e1b06857ee56ad135d9d89",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs": "9376e9e7e353af7a88655d16dc2e14f6fd2b00f4e41858182a3427061c7a8807",
+    "XSharp/Engine/Entities/Weapons/X3KangarooDrill.cs": "0739e5d91389fe7c68d49e5f68a3cf944bab900815d423477400a3212f05f9e9",
+    "XSharp/Engine/NativeRideArmor.cs": "385eccea6cfd13c10a4621e80455135847c9110b8733a389a2e3ecc18160529a",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/X3RideArmorSlotTests.cs": "bacbf03b26a3da8eaf3c046441e47d6a364813c9cee7927bd667b343ee81cf2b",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x3_bank01_03_hud.py": "71905ac4ce5105174ef4fbcecdefebde26207442f91fc7ef83c4cfd8a46b8872",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_kangaroo_release.py": "2628afab6bfe5a572ca7dde72d49e45878bc5cb88443df56226f819e028c505b"
+  },
+  "cases": [
+    {
+      "after": 0,
+      "native": [
+        75,
+        115,
+        132
+      ],
+      "managed": [
+        75,
+        115,
+        132
+      ],
+      "changed": [],
+      "traceSha256": "4ccccabe1f682ffae95863a68570812db216d198ee42771a5067b4c0ee571b99"
+    },
+    {
+      "after": 69,
+      "native": [
+        75,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "345ed2efcf9609072a980f7dedf0b24ea2f9283db858d97b4b3a501ccd79cfb9"
+    },
+    {
+      "after": 70,
+      "native": [
+        null,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "e0e60d030edee676e31c6e108329563c75ce7c291495a94daf12bfa55443e882"
+    },
+    {
+      "after": 71,
+      "native": [
+        null,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "0542b81f5447e7af570d22fc536c7633d3f3c7266a3ac68121bb8f382a3276b2"
+    },
+    {
+      "after": 72,
+      "native": [
+        null,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "1ae8d1782f9e48ccecf81b115cdbd8f177fe1731479c4ba787e318d7e7596d99"
+    },
+    {
+      "after": 73,
+      "native": [
+        null,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "6493699c3e38a8ecb8978dd7b4ef79121ddc2ed7f46cbc71d35ff74365cf3d7e"
+    },
+    {
+      "after": 74,
+      "native": [
+        null,
+        120,
+        137
+      ],
+      "managed": [
+        80,
+        120,
+        137
+      ],
+      "changed": [
+        "launch"
+      ],
+      "traceSha256": "e746dac58f09392bbfc75e065a318b936be01b4e9155307fa96035c721e6f846"
+    },
+    {
+      "after": 75,
+      "native": [
+        75,
+        120,
+        137
+      ],
+      "managed": [
+        75,
+        120,
+        137
+      ],
+      "changed": [],
+      "traceSha256": "bdb10d0be1f1c13aae2c822061ad2092c0b06355df2d11eb885b175c65a83c5c"
+    }
+  ]
+}

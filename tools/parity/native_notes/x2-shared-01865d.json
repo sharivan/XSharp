@@ -1,0 +1,580 @@
+{
+  "id": "x2-shared-01865d",
+  "title": "Semi-charged Buster retains its preparation hitbox for the transition update",
+  "game": "X2",
+  "summary": "Entry `$01:865D` at file offset `$00865D` in the unheadered image. ID one dispatches through $00:F95E and $01:8658. D identifies the current 64-byte weapon, DBR=$06, M8/X8 and decimal clear at entry. The return at $865D runs the tile service after every main state, including cleanup. The active handler culls after preparation or flight. A zero result schedules routine eight, state four, with the receiver gate set to four. The marker at +$0F can advance state before the active handler has finished refreshing the preparation hitbox. Flight alone installs the fixed $06:B5EE descriptor and moves six pixels on its first visit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-00d25a.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-shared-01d3ed.md",
+    "docs/parity/native-code/x2/x2-actor-64.md",
+    "XSharp.Gameplay.X2/NativeBuster.cs",
+    "XSharp.Gameplay.X2/PlayerWeaponController.cs",
+    "XSharpShared/Engine/Players/X2/X2BusterControl.cs",
+    "XSharpShared/Engine/Players/X2/BusterAnimationData.cs",
+    "XSharp.Tests/X2BusterControlTests.cs",
+    "tools/parity/test_x2_bank01_buster.py"
+  ],
+  "gaps": [
+    "Initialization is step zero. With firing pose two, player (100,100), right facing and initial slot fractions (128,64), steps eight and nine both use $06:B5EA. Step nine already reports state two, substate zero and flags $8C. Center offset after orientation is (+6,0) with half extents (19,9). Step ten moves from (125.5,94.25) to (131.5,94.25) and switches to $06:B5EE, offset (+5,0), half extents (22,12). The mirrored test exercises the opposite orientation.",
+    "This matters before another frame. With $1F35, $1F25 and $1F27 clear the CPU test runs the ordinary scheduler from $00:CEAB. Weapon $10D8 publishes its descriptor at $01:86F1. The enemy pass then initializes an ID $64 receiver at $0D18 and checks that shot through $08:D79A and $08:D865. The receiver uses $06:DC0B with half extents (9,9). At Y=94 the rightward case accepts receiver X=159 and rejects 160, 161 and 162. At X=125 the vertical edge accepts Y=112 and rejects 113. The scan stops before consuming the returned carry. These coordinates are synthetic.",
+    "X2BusterControl.Hitbox selects index 16 whenever state is nonzero. That already selects the flight box at step nine, permitting centers through X=161 in the same rightward example. Compare the externally callable hitbox at steps eight, nine and ten. The state and animation counters in NativeFlightMatchesIndependentOriginalMovieStates do not test that property. Entity collision ordering in a running stage remains to be measured.",
+    "Independent injected contact states retain the slot fractions. The reflected selector-three sequence retires on visit 15 counted from one, while selector two retires on visit 11. Reflection skips the animation tick at its marker. Impact still advances it. An intentionally rearmed +$17 before retirement produces a 16-byte queue increment even after $00:DB67 clears the header. Normal pending-transfer frequency at release remains open."
+  ],
+  "blocks": [
+    {
+      "at": "018658",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the existing outer dispatch.",
+      "notes": {
+        "018658": "The main routine selects one of five words.",
+        "01865A": "Call the selected state.",
+        "01865D": "Run the tile service even after the release state.",
+        "018661": "Return to the weapon pass."
+      }
+    },
+    {
+      "at": "018680",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Continue the shared initializer after the explicit Y write.",
+      "notes": {
+        "018680": "Use the first preparation descriptor.",
+        "018685": "Set the tile-program directory word in bank five.",
+        "01868D": "Word BIT takes facing from bit six of +$11.",
+        "01868F": "Keep the positive six-pixel speed when facing right.",
+        "018696": "Clear vertical speed as a word.",
+        "018698": "Restore byte A after initialization.",
+        "01869A": "Submit at the muzzle before assigning the first pose.",
+        "0186A0": "Use group fourteen.",
+        "0186A4": "Start selector zero."
+      }
+    },
+    {
+      "at": "0186A9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resume or enter the active path and check the culling result.",
+      "notes": {
+        "0186A9": "Offset six resumes routine two without resetting the nested phase.",
+        "0186AD": "Reuse the existing preparation dispatch.",
+        "0186AF": "Call preparation or flight.",
+        "0186B2": "Submit after the nested update.",
+        "0186B8": "Visible records keep their current phase.",
+        "0186BC": "Schedule routine eight.",
+        "0186C0": "State four points directly to cleanup.",
+        "0186C2": "Suppress receiver contacts immediately."
+      }
+    },
+    {
+      "at": "0186D5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the marker and descriptor writes that determine the transition box.",
+      "notes": {
+        "0186D7": "Read the marker before ticking.",
+        "0186DB": "Switch to state two while still executing preparation.",
+        "0186DD": "Clear the launch latch for the next visit.",
+        "0186DF": "Tick even on the marker visit.",
+        "0186E3": "Refresh X only for this weapon ID.",
+        "0186EA": "Convert the updated animation flags to a byte offset.",
+        "0186EE": "Add the preparation descriptor base even when state is now two.",
+        "0186F1": "The receiver pass can consume this pointer immediately."
+      }
+    },
+    {
+      "at": "0186F6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Flight performs its first integration immediately.",
+      "notes": {
+        "0186F8": "A nonzero latch skips setup only.",
+        "0186FE": "Use the fixed flight box one visit after the transition.",
+        "018707": "Select flight animation one.",
+        "01870B": "Move six pixels on the same visit.",
+        "01870F": "Advance animation after movement."
+      }
+    },
+    {
+      "at": "018714",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reflected burst dispatch.",
+      "notes": {
+        "018716": "Visit the contact initializer or the marker wait.",
+        "018719": "Submit after the handler, before the common tile update."
+      }
+    },
+    {
+      "at": "018722",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reflected pose at the contact point.",
+      "notes": {
+        "018722": "Word A and indexes. The contact writes leave both fractional bytes intact.",
+        "01872E": "Select the wait.",
+        "018732": "Increment the receiver gate.",
+        "018736": "Start selector three."
+      }
+    },
+    {
+      "at": "01873B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "A reflected marker exits without ticking.",
+      "notes": {
+        "01873D": "Positive flags keep the animation running.",
+        "018741": "Select routine eight.",
+        "018745": "Skip its pose setup by selecting state four."
+      }
+    },
+    {
+      "at": "018748",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the reflected marker.",
+      "notes": {
+        "018748": "Tick only on an unmarked record."
+      }
+    },
+    {
+      "at": "01874D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Impact dispatch.",
+      "notes": {
+        "01874F": "Three short tails for setup, wait and release."
+      }
+    },
+    {
+      "at": "018758",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Impact setup.",
+      "notes": {
+        "018758": "Copy integer contact coordinates.",
+        "018764": "Suppress receiver scans.",
+        "01876A": "Submit before selector assignment.",
+        "018770": "Start selector two."
+      }
+    },
+    {
+      "at": "018775",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Impact advances even when scheduling cleanup.",
+      "notes": {
+        "018777": "A negative marker selects the release phase.",
+        "01877D": "Submit the record.",
+        "018781": "Tick before the common tile call."
+      }
+    },
+    {
+      "at": "018786",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the semi-charged slot.",
+      "notes": {
+        "018786": "Decrement the total.",
+        "018789": "Decrement the charged count.",
+        "01878C": "Clear the slot header. The outer return still calls $08:C9B8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Outer routine, nested state and setup latch.",
+      "refs": [
+        "018658",
+        "0186AB",
+        "0186AD",
+        "0186BC",
+        "0186C0",
+        "0186DB",
+        "0186DD",
+        "0186FA"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result from the display culler.",
+      "refs": [
+        "0186B2",
+        "0186B6"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker in bit seven, low seven bits give the preparation descriptor offset.",
+      "refs": [
+        "0186D5",
+        "0186E8",
+        "0186EA",
+        "01873B",
+        "018775"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Pending transfer flag and pose index consumed on return.",
+      "refs": [
+        "01865D",
+        "018707"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward speeds.",
+      "refs": [
+        "018694",
+        "018696",
+        "01870B"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative box pointer selected after the preparation tick or on first flight.",
+      "refs": [
+        "018683",
+        "0186F1",
+        "018701"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver gate, immediately set to four on cull.",
+      "refs": [
+        "0186C2",
+        "018732",
+        "018764"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Tile directory at $05:9BFC.",
+      "refs": [
+        "018685",
+        "018688"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Integer X then Y at impact.",
+      "refs": [
+        "018724",
+        "018728",
+        "01875A",
+        "01875E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0D",
+      "size": 1,
+      "meaning": "Total shot count.",
+      "refs": [
+        "018786",
+        "01878C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Shared charged-shot count.",
+      "refs": [
+        "018789",
+        "01878C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "018662",
+      "width": 2,
+      "bank": "01",
+      "target": "01866C",
+      "use": "01865A",
+      "meaning": "Setup."
+    },
+    {
+      "at": "018664",
+      "width": 2,
+      "bank": "01",
+      "target": "0186AD",
+      "use": "01865A",
+      "meaning": "Active."
+    },
+    {
+      "at": "018666",
+      "width": 2,
+      "bank": "01",
+      "target": "018714",
+      "use": "01865A",
+      "meaning": "Reflection."
+    },
+    {
+      "at": "018668",
+      "width": 2,
+      "bank": "01",
+      "target": "0186A9",
+      "use": "01865A",
+      "meaning": "Resume after lethal contact."
+    },
+    {
+      "at": "01866A",
+      "width": 2,
+      "bank": "01",
+      "target": "01874D",
+      "use": "01865A",
+      "meaning": "Impact or release."
+    },
+    {
+      "at": "0186C5",
+      "width": 2,
+      "bank": "01",
+      "target": "0186C9",
+      "use": "0186AF",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "0186C7",
+      "width": 2,
+      "bank": "01",
+      "target": "0186F6",
+      "use": "0186AF",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "01871E",
+      "width": 2,
+      "bank": "01",
+      "target": "018722",
+      "use": "018716",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "018720",
+      "width": 2,
+      "bank": "01",
+      "target": "01873B",
+      "use": "018716",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "018752",
+      "width": 2,
+      "bank": "01",
+      "target": "018758",
+      "use": "01874F",
+      "meaning": "First nested phase."
+    },
+    {
+      "at": "018754",
+      "width": 2,
+      "bank": "01",
+      "target": "018775",
+      "use": "01874F",
+      "meaning": "Following nested phase."
+    },
+    {
+      "at": "018756",
+      "width": 2,
+      "bank": "01",
+      "target": "018786",
+      "use": "01874F",
+      "meaning": "Release."
+    },
+    {
+      "at": "018681",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5DE",
+      "use": "018680",
+      "meaning": "Use the first preparation descriptor."
+    },
+    {
+      "at": "018686",
+      "width": 2,
+      "bank": "05",
+      "target": "059BFC",
+      "use": "018685",
+      "meaning": "Set the tile-program directory word in bank five."
+    },
+    {
+      "at": "0186EF",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5DE",
+      "use": "0186EE",
+      "meaning": "Add the preparation descriptor base even when state is now two."
+    },
+    {
+      "at": "0186FF",
+      "width": 2,
+      "bank": "06",
+      "target": "06B5EE",
+      "use": "0186FE",
+      "meaning": "Use the fixed flight box one visit after the transition."
+    },
+    {
+      "at": "01865E",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "01865D",
+      "meaning": "Run the tile service even after the release state."
+    },
+    {
+      "at": "01869B",
+      "width": 3,
+      "target": "00D859",
+      "use": "01869A",
+      "meaning": "Submit at the muzzle before assigning the first pose."
+    },
+    {
+      "at": "0186A5",
+      "width": 3,
+      "target": "08C690",
+      "use": "0186A4",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "0186B3",
+      "width": 3,
+      "target": "00D859",
+      "use": "0186B2",
+      "meaning": "Submit after the nested update."
+    },
+    {
+      "at": "0186E0",
+      "width": 3,
+      "target": "08C673",
+      "use": "0186DF",
+      "meaning": "Tick even on the marker visit."
+    },
+    {
+      "at": "0186E4",
+      "width": 2,
+      "bank": "01",
+      "target": "0188ED",
+      "use": "0186E3",
+      "meaning": "Refresh X only for this weapon ID."
+    },
+    {
+      "at": "018708",
+      "width": 3,
+      "target": "08C690",
+      "use": "018707",
+      "meaning": "Select flight animation one."
+    },
+    {
+      "at": "01870C",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "01870B",
+      "meaning": "Move six pixels on the same visit."
+    },
+    {
+      "at": "018710",
+      "width": 3,
+      "target": "08C673",
+      "use": "01870F",
+      "meaning": "Advance animation after movement."
+    },
+    {
+      "at": "01871A",
+      "width": 3,
+      "target": "00D859",
+      "use": "018719",
+      "meaning": "Submit after the handler, before the common tile update."
+    },
+    {
+      "at": "018737",
+      "width": 3,
+      "target": "08C690",
+      "use": "018736",
+      "meaning": "Start selector three."
+    },
+    {
+      "at": "018749",
+      "width": 3,
+      "target": "08C673",
+      "use": "018748",
+      "meaning": "Tick only on an unmarked record."
+    },
+    {
+      "at": "01876B",
+      "width": 3,
+      "target": "00D859",
+      "use": "01876A",
+      "meaning": "Submit before selector assignment."
+    },
+    {
+      "at": "018771",
+      "width": 3,
+      "target": "08C690",
+      "use": "018770",
+      "meaning": "Start selector two."
+    },
+    {
+      "at": "01877E",
+      "width": 3,
+      "target": "00D859",
+      "use": "01877D",
+      "meaning": "Submit the record."
+    },
+    {
+      "at": "018782",
+      "width": 3,
+      "target": "08C673",
+      "use": "018781",
+      "meaning": "Tick before the common tile call."
+    },
+    {
+      "at": "01878D",
+      "width": 3,
+      "target": "00DB67",
+      "use": "01878C",
+      "meaning": "Clear the slot header. The outer return still calls $08:C9B8."
+    }
+  ]
+}

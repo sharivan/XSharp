@@ -34,6 +34,11 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X1 | [Charged cutter history uses the previous trail marker](#cutter-trail) | Child position | Separate tool |
 | X1 | [The ice sled stops reapplying acceleration at the ground speed cap](#ice-sled) | Signed displacement | Separate tool |
 | X3 | [A full effects pool can abort the vertical drill before the lift](#drill-links) | Projectile and child admission | Separate tool |
+| X2 | [Semi-charge contact expands one visit before flight](#semi-box) | Projectile contact | markers, hits |
+| X2 | [The first full-charge flight visit still checks the camera](#charged-bounds) | Projectile retirement | launch |
+| X2 | [Strike Chain reflection changes the response and the next movement](#chain-reflect) | Actor 64 on extension | chainLaunch, chainCollision |
+| X1 | [A wall impact before opening omits horizontal shake](#armadillo-impact) | Roll decision | Separate tool |
+| X3 | [Damage on the release marker can cancel a Kangaroo drill](#kangaroo) | Mounted attack | Separate tool |
 
 ## Run from the XSharp root
 
@@ -47,7 +52,7 @@ python -B tools/parity/native_engine_comparison.py
 
 The managed comparison prints the current differences from the native targets and flags changed measurements for review. The Python suite checks the historical handoff independently, so a local fix does not need to preserve the old result. To publish a revised comparison, review the two sides, update `tools/parity/native_engine_findings.json` and regenerate with `python -B tools/parity/native_engine_findings.py --write`.
 
-The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, highway slabs, room defeat, Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
+The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, highway slabs, room defeat, Press Disposer, capsule facing, the window controller, the X2 buster and Strike Chain controllers and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
 
 <a id="pursuit"></a>
 
@@ -1074,3 +1079,171 @@ Distinguish a refused projectile from a refused link. Check the tick after the f
 - `test_x3_hell_crusher.X3HellCrusherTests.test_attack_cycles_with_live_links_and_blocked_effect_pool`
 - `test_x3_hell_crusher.X3HellCrusherTests.test_horizontal_stop_depends_on_effect_pressure_and_the_retained_fraction`
 - `test_x3_hell_crusher.X3HellCrusherTests.test_attack_priority_and_failed_projectile_request`
+
+<a id="semi-box"></a>
+
+## X2 · Semi-charge contact expands one visit before flight
+
+[Native evidence](../native-code/x2/x2-shared-01865d.md)
+
+**Setup**
+
+Initialize weapon 01 facing right, pose 2, center (125.5,94.25). Hold player at (100,100) and camera at (0,0). On visit 9 compare actor 64 with half extents (9,9) at the six listed centers. Marker rows give visit, subpixel X/Y, state, substate, flags, remaining time, oriented offset and half extents.
+
+**Native result**
+
+The marker changes state to 2 on visit 9 with $06:B5EA still installed. The receiver reads offset (+6,0) and half extents (19,9) in the same sweep. It accepts X=159 or Y=112 and rejects X=160 or Y=113 on the respective axes. The flight descriptor $06:B5EE appears on visit 10.
+
+**XSharp**
+
+X2BusterControl.Hitbox selects the flight entry as soon as state becomes 2. Center offset (+5,0) and half extents (22,12) make X=160, X=161 and Y=113 pass the existing inclusive Intersects check one visit earlier.
+
+**Scope**
+
+The C# test passes a box directly to the predicate. The CPU test runs the actor and weapon in scheduler order and stops before processing the overlap result. Neither checks resulting damage.
+
+**Next check**
+
+Check both orientations, the marker visit, the first motion visit and a receiver updated after the weapon in the same pass.
+
+### Files and tests
+
+- `XSharpShared/Engine/Players/X2/X2BusterControl.cs`
+- `XSharpShared/Engine/Players/X2/BusterAnimationData.cs`
+- `test_x2_bank01_buster.X2Bank01Buster.test_865d_semi_marker_keeps_preparation_box_until_flight`
+- `test_x2_bank01_buster.X2Bank01Buster.test_865d_receiver_64_reads_the_newly_published_box_in_the_same_pass`
+
+<a id="charged-bounds"></a>
+
+## X2 · The first full-charge flight visit still checks the camera
+
+[Native evidence](../native-code/x2/x2-shared-018b09.md)
+
+**Setup**
+
+Use weapon 03 facing right, pose 2 at (125.5,94.25), player at (100,100). Move the camera from (0,0) to (157,0) or (158,0) on visit 6. Each row is camera edge, visit, alive, subpixel center, routine, state, substate and contact eligibility. Dead state bytes are normalized to zero.
+
+**Native result**
+
+At camera X=157 the projectile stays active and reaches X=133.5 on visit 7. At X=158 the integer center is 33 pixels behind the camera. On visit 6 routine 8, state 4, substate 1 and gate bit 4 mark retirement. The next visit clears the slot.
+
+**XSharp**
+
+The first full-charge flight path in Step initializes its animation and returns before InBounds. With camera X=158 it remains able to hit and moves back into range on visit 7.
+
+**Scope**
+
+The managed Alive flag and the native slot occupancy are compared at dispatch boundaries. No entity removal queue or camera controller is running.
+
+**Next check**
+
+Repeat at the two left edges and check the other three edges independently. Keep the initial no-movement visit.
+
+### Files and tests
+
+- `XSharpShared/Engine/Players/X2/X2BusterControl.cs`
+- `test_x2_bank01_buster.X2Bank01Buster.test_8b09_full_launch_still_checks_camera`
+
+<a id="chain-reflect"></a>
+
+## X2 · Strike Chain reflection changes the response and the next movement
+
+[Native evidence](../native-code/x2/x2-shared-01a874.md)
+
+**Setup**
+
+Use a stationary gun at (125,94), facing right, no terrain, player (100,100) holding fire. Start with 1024 energy units. After the launch marker introduce actor 64 at horizontal offsets 14, 15, 17 or 18. Row fields are charged, offset, visit, routine, phase, saved phase byte, timer, X, Y and energy. Collision rows give charged, offset, reflection and the immediate routine.
+
+**Native result**
+
+The ordinary tip reaches offset 14, the charged tip reaches 17. The $08:DB7D response sets routine 4. The next dispatch retires the ordinary chain via routine 10. A charged chain resumes phase 2, moves six pixels to X=131 and decrements 18 to 17. The charged selector 6 prefix dispatches an item row on the lethal path.
+
+**XSharp**
+
+The entity uses a five-pixel box on both tips. Supplying the native reflection decision to Hit(true) sets routine 6. The ordinary controller remains on routine 2 after Step. The charged controller restores saved phase 0 and remains at X=125 with timer 18. Both sides debit 128 for ordinary or 16 for charged reflections.
+
+**Scope**
+
+The managed test feeds the measured contact to the controller to isolate its response. It bypasses the entity collision box. The saved-phase comparison is meaningful for the charged form. The ordinary native scratch byte is included for context.
+
+**Next check**
+
+Test reflection and lethal contact as distinct selectors. Check charged extension state immediately after launch, charged contact radius and the distinction between an item request and an audio event.
+
+### Files and tests
+
+- `XSharpShared/Engine/Players/X2/X2StrikeChainControl.cs`
+- `XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs`
+- `XSharp.Tests/X2StrikeChainTests.cs`
+- `test_x2_bank01_special.X2Bank01Special.test_9858_and_a6de_launch_and_reflect_with_real_receiver_64`
+- `test_x2_bank01_special.X2Bank01Special.test_a874_lethal_prefix_dispatches_item_row_seven`
+- `test_x2_bank01_special.X2Bank01Special.test_988d_and_a70f_different_descriptors_but_shared_tiles_and_retained_fractions`
+
+<a id="armadillo-impact"></a>
+
+## X1 · A wall impact before opening omits horizontal shake
+
+[Native evidence](../native-code/x1/x1-shared-83b4cd.md)
+
+**Setup**
+
+Use stage 03 and 0B event 14 hex placements, player 56 pixels to the left, odd first tick and initial RNG words 0 and 9. Keep allocated debris slots occupied. Replay the same contacts and decision nibbles in the controller.
+
+**Native result**
+
+On visit 360 the left wall contact requests debris 16 pixels to the left. With initial word 0 the decision at $83:B4CD opens the shell without calling $84:A311. With word 9 the same contact requests eight horizontal shake visits and starts a ricochet.
+
+**XSharp**
+
+In ArmoredArmadilloControl.Roll, Impact runs before Uncurl. The entity's gate still sees Roll and requests eight horizontal shake visits in both cases. The [1,920 controller visits](../native-armadillo-visits/README.md) agree on the sampled states and movement.
+
+**Scope**
+
+The fixture compiles the impact gate after debris creation and both entry shake calls. It feeds native terrain and decision inputs and cannot verify camera output or RNG consumption by the engine.
+
+**Next check**
+
+Preserve debris before the decision at the first wall. On a ricochet floor, check the opposite ordering. Test both initial words and a partially occupied pool.
+
+### Files and tests
+
+- `XSharp.Bosses.X1/Armadillo.cs`
+- `XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs`
+- `XSharp.Tests/X1ArmoredArmadilloControlTests.cs`
+- `test_x1_armadillo.ArmadilloVisits.test_both_placements_agree_through_the_first_volley`
+- `test_x1_armadillo.ArmadilloVisits.test_rock_pool_pressure_changes_roll_decision_before_ricochet`
+- `test_x1_armadillo.ArmadilloVisits.test_ricochet_axes_and_floor_draw_before_rock_effects`
+
+<a id="kangaroo"></a>
+
+## X3 · Damage on the release marker can cancel a Kangaroo drill
+
+[Native evidence](../native-code/x3/x3-shared-039f1d.md)
+
+**Setup**
+
+From stage 07, hold fire on visits 1 through 66 and release. Test a control and one point of damage after each visit from 69 through 75 inclusive.
+
+**Native result**
+
+The control launches on 75, enters recovery on 115 and idles on 132. Contact after any of 70 through 74 loses the launch. A hit after 69 or 75 retains the original launch. All damaged cases recover on 120 and idle on 137.
+
+**XSharp**
+
+With the original OnThink and post-damage methods and available projectile slots, contact after visits 69 through 74 yields a head on 80. Damage after 75 and no damage leave the first head at 75. Recovery and idle match in [all eight cases](../native-kangaroo-release/README.md).
+
+**Scope**
+
+The native attacker is supplied at the controlled boundary. The managed fixture starts in DrillRelease after the setup states and injects the post-damage callback. Neither fixture verifies that an attacker naturally reaches this position.
+
+**Next check**
+
+Separate advancement of the script marker from the recovery timer during recoil. Retain both boundary cases and test projectile exhaustion separately.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs`
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs`
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs`
+- `XSharp.Tests/X3RideArmorSlotTests.cs`
+- `test_x3_bank01_03_hud.X3HUDAndControllerTests.test_drill_release_marker_crossed_during_actual_contact_response`

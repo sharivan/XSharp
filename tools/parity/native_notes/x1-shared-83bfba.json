@@ -1,0 +1,396 @@
+{
+  "id": "x1-shared-83bfba",
+  "game": "X1",
+  "title": "Mole Borer, walking cue and the idle drill-only lethal transition",
+  "summary": "X1 USA v1.0, $83:BFBA at headerless file offset $01BFBA. The stage 03 actor can issue a walking command at $83:C047 before moving, then a distinct one-shot breakup command at $83:BFBA after both receivers. A lethal body strike wakes an idle actor before adding four to its phase. A lethal drill-only strike can leave it idle until that addition, selecting ordinary falling with an armed but unspent breakup timer. The effect is reproducible with an artificial cart placement. The reachability of this alignment in the stage remains open.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-mole-borer.md",
+    "docs/parity/native-code/x1/x1-pool-f6a5-1b.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorer.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorerTerrain.cs",
+    "XSharp.Tests/MoleBorerSoundTests.cs",
+    "XSharp.Tests/X1MoleBorerReviewTests.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_mole_borer.py"
+  ],
+  "blocks": [
+    {
+      "at": "83BF44",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The stage 03 records at $85:8A32 and $85:8B7D use selector $2C. $80:D546 snapshots position before entering via $80:F94B and $80:FAA3. D selects the actor, M8/X8 and DBR $86, binary arithmetic.",
+      "notes": {
+        "83BF44": "Use attributes for resource $48.",
+        "83BF4A": "Read the even state.",
+        "83BF4C": "Return to the body receiver at $83:BF4F, even after a phase transition."
+      }
+    },
+    {
+      "at": "83C02E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Walking path through the missing cue, between animation advance and horizontal motion.",
+      "notes": {
+        "83C02E": "Advance once.",
+        "83C032": "Submit using the pre-move position.",
+        "83C038": "No fresh image skips cutting and the command.",
+        "83C03A": "Strip the pending bit.",
+        "83C03E": "Apply the six-cell cut, shake decision and edge updates from x1-actor-mole-borer.",
+        "83C043": "Only image three.",
+        "83C045": "A different image goes straight to motion.",
+        "83C049": "Queue lateral command $42 before position changes.",
+        "83C04D": "Integrate only X, even with a nonzero stored vertical rate.",
+        "83C051": "Refresh terrain before selecting falling."
+      }
+    },
+    {
+      "at": "83C0DA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Reused cut-index calculation. The control nibble in the tested poses can differ from the image-entry flag.",
+      "notes": {
+        "83C0DC": "Strip the script sign bit.",
+        "83C0DE": "Index pairs by twice the pose.",
+        "83C0E0": "Horizontal cut base.",
+        "83C0E5": "Vertical cut base.",
+        "83C0EA": "Run the six core tests. Shake once if any succeed."
+      }
+    },
+    {
+      "at": "83BF6F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Body-only wake path from x1-actor-mole-borer. The drill scan comes later at $83:BFA0.",
+      "notes": {
+        "83BF71": "Load six after an accepted body hit.",
+        "83BF75": "Only idle is promoted.",
+        "83BF79": "Change idle zero to walking two.",
+        "83BF7B": "Clear the initial latch.",
+        "83BF81": "Spend the first immunity tick immediately."
+      }
+    },
+    {
+      "at": "83BF9A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Drill receiver and common exit after saving the contact damage byte on the stack.",
+      "notes": {
+        "83BF9A": "Use protected response row zero.",
+        "83BF9C": "Run contact with the rotating drill descriptor.",
+        "83BFA0": "Scan player weapons again using the drill.",
+        "83BFA4": "Recover original contact damage.",
+        "83BFA9": "Already armed skips transition, command and timer reset.",
+        "83BFAD": "Test low seven HP bits.",
+        "83BFB1": "Set the irreversible latch for this actor lifetime.",
+        "83BFB6": "Add four to the current phase, including zero.",
+        "83BFB8": "Publish the result before the command.",
+        "83BFBC": "Queue lateral command $21.",
+        "83BFC2": "Seed the breakup count at 180.",
+        "83BFC6": "Restore the normal body descriptor in DBR $86.",
+        "83BFCB": "Return M16/X8 to the short bridge."
+      }
+    },
+    {
+      "at": "80F768",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate $1B weapon used in the conditional collision fixture.",
+      "notes": {
+        "80F768": "Use the real cart-linked mirror handler in x1-pool-f6a5-1b, with D at $1228."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary phase.",
+      "refs": [
+        "83BF4A",
+        "83BF73",
+        "83BF79",
+        "83BFB3",
+        "83BFB8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Waiting initialization latch.",
+      "refs": [
+        "83BF7B"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script control.",
+      "refs": [
+        "83C0DA"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes.",
+      "refs": [
+        "83BF48"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image number with high marker bit.",
+      "refs": [
+        "83C036",
+        "83C03C",
+        "83C041"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor.",
+      "refs": [
+        "83BFC9"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Restored contact damage.",
+      "refs": [
+        "83BFA5"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP and high pending bit.",
+      "refs": [
+        "83BFAB"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row.",
+      "refs": [
+        "83BF9A"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Body recovery.",
+      "refs": [
+        "83BF71",
+        "83BF7D",
+        "83BF81"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Breakup countdown.",
+      "refs": [
+        "83BFC2"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Signed cut X base.",
+      "refs": [
+        "83C0E3"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Signed cut Y base.",
+      "refs": [
+        "83C0E8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Breakup already armed.",
+      "refs": [
+        "83BFA7",
+        "83BFB1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83C02F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83C02E",
+      "meaning": "Advance once."
+    },
+    {
+      "at": "83C033",
+      "width": 3,
+      "target": "82808F",
+      "use": "83C032",
+      "meaning": "Submit using the pre-move position."
+    },
+    {
+      "at": "83C03F",
+      "width": 2,
+      "bank": "83",
+      "target": "83C0D7",
+      "use": "83C03E",
+      "meaning": "Apply the six-cell cut, shake decision and edge updates from x1-actor-mole-borer."
+    },
+    {
+      "at": "83C04A",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83C049",
+      "meaning": "Queue lateral command $42 before position changes."
+    },
+    {
+      "at": "83C04E",
+      "width": 3,
+      "target": "82823E",
+      "use": "83C04D",
+      "meaning": "Integrate only X, even with a nonzero stored vertical rate."
+    },
+    {
+      "at": "83C052",
+      "width": 3,
+      "target": "8491BE",
+      "use": "83C051",
+      "meaning": "Refresh terrain before selecting falling."
+    },
+    {
+      "at": "83C0EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83C132",
+      "use": "83C0EA",
+      "meaning": "Run the six core tests. Shake once if any succeed."
+    },
+    {
+      "at": "83BF9D",
+      "width": 3,
+      "target": "849B03",
+      "use": "83BF9C",
+      "meaning": "Run contact with the rotating drill descriptor."
+    },
+    {
+      "at": "83BFA1",
+      "width": 3,
+      "target": "849B43",
+      "use": "83BFA0",
+      "meaning": "Scan player weapons again using the drill."
+    },
+    {
+      "at": "83BFBD",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83BFBC",
+      "meaning": "Queue lateral command $21."
+    },
+    {
+      "at": "80F769",
+      "width": 3,
+      "target": "81A751",
+      "use": "80F768",
+      "meaning": "Use the real cart-linked mirror handler in x1-pool-f6a5-1b, with D at $1228."
+    },
+    {
+      "at": "83BFCC",
+      "width": 2,
+      "bank": "83",
+      "target": "83BFD6",
+      "use": "83BF4C",
+      "meaning": "Offset $00. Waiting."
+    },
+    {
+      "at": "83BFCE",
+      "width": 2,
+      "bank": "83",
+      "target": "83C02E",
+      "use": "83BF4C",
+      "meaning": "Offset $02. Walking."
+    },
+    {
+      "at": "83BFD0",
+      "width": 2,
+      "bank": "83",
+      "target": "83C06A",
+      "use": "83BF4C",
+      "meaning": "Offset $04. Falling."
+    },
+    {
+      "at": "83BFD2",
+      "width": 2,
+      "bank": "83",
+      "target": "83C0A4",
+      "use": "83BF4C",
+      "meaning": "Offset $06. Breaking."
+    },
+    {
+      "at": "83BFD4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C092",
+      "use": "83BF4C",
+      "meaning": "Offset $08. Breaking in air."
+    },
+    {
+      "at": "83BFC7",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE79",
+      "use": "83BFC6",
+      "meaning": "Body descriptor restored on every exit."
+    }
+  ],
+  "gaps": [
+    "Regression case. A player 32 pixels below the first placement leaves it idle. A synthetic live cart owner at (+56,+12) supplies weapon $1B and descriptor $C036 through $80:D439. Only the drill receives lethal contact. Phase zero becomes four, HP reads $80, and the count is 180. On the next visit the original floor selects walking with HP zero. After five visits the count is still 180. Center the cart on the body instead and the wake path selects two before the lethal addition, yielding six and retirement on visit 181.",
+    "MoleBorer.OnBreak maps all live phases except Falling to Breaking. Recheck idle drill-only contacts before applying the native phase addition globally. No original cart route, player position or effect update order is implied. Repeated synthetic body hits with column one reduce HP on visits one and seven. The first exit exposes five remaining recovery ticks. The managed clock is decremented at the beginning of ThinkOriginalControl, so compare the host weapon schedule as well.",
+    "With matching player Y, the two placements request $42 on visits 16 and 46 versus 22 and 52. The second pauses animation through six falling updates and lands at Y 876.25. Its cuts on visits 17, 22, 27 and 32 break 3, 4, 1 and 2 core cells, write 6, 7, 3 and 4 foreground words and issue one vertical shake each, including with all effect slots occupied. MoleBorer.CutTerrain has no corresponding shake request at this call site.",
+    "The ground breakup with a full pool still issues 45 burst requests and spends three random draws per request. The free-pool airborne case stops before the device access at $84:A46D. The full-pool airborne case lands on visit eight with 174 ticks remaining. These tests inspect CPU state and queue metadata only."
+  ],
+  "dataReads": [
+    {
+      "at": "86CE93",
+      "uses": [
+        "83C0E0",
+        "83C0E5"
+      ],
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four signed cut-base pairs indexed by the walking pose. The walk fixture reaches all four."
+    }
+  ]
+}

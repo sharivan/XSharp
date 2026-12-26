@@ -1,6 +1,6 @@
 # X2 — Title grid dispatch separates active presentation from the last yield
 
-Entry `$00:EDD8` at file offset `$006DD8` in the unheadered image. The local call at $00:922C enters $EDCB from title choice one. It saves status and D once, narrows both widths and repeatedly selects a handler through the six words at $00:EE07. The byte index is at D+$01 with D=$1E58 and DBR=$06. The return site $EDD8 calls a separate data service before the active-byte test at $EDDB. Active passes run the palette update, sixteen grid records, one feedback record and the fixed control pair before resetting D to zero. Inactive passes skip that group. Both paths run the display finalizer and yield with D=0. The inactive path then restores the original page and flags.
+Entry `$00:EDD8` at file offset `$006DD8` in the unheadered image. The local call at $00:922C enters $EDCB from title choice one. It saves status and D once, narrows both widths and repeatedly selects a handler through the six words at $00:EE07. The byte index is at D+$01 with D=$1E58 and DBR=$06. The return site $EDD8 calls a separate data service before the active-byte test at $EDDB. Active passes update the grid cursor, sixteen grid records, one feedback record and the fixed control pair before resetting D to zero. Inactive passes skip that group. Both paths run the display finalizer and yield with D=0. The inactive path then restores the original page and flags.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -27,7 +27,7 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `00:EE0F` | `1E EF` | `00` | `00:EF1E` | `00:EDD5` | Fade and clear. |
 | `00:EE11` | `38 EF` | `00` | `00:EF38` | `00:EDD5` | Count down to the cursor phase. |
 | `00:EDD9` | `0B F3` | `00` | `00:F30B` | `00:EDD8` | External data dependency. The setup probe stops on entry to this service. |
-| `00:EDE0` | `56 82 01` | encoded | `01:8256` | `00:EDDF` | Run the palette update. |
+| `00:EDE0` | `56 82 01` | encoded | `01:8256` | `00:EDDF` | Visit the cursor at $0D18 before the sixteen grid records. |
 | `00:EDE4` | `18 F4 00` | encoded | `00:F418` | `00:EDE3` | Run sixteen record updates. |
 | `00:EDE8` | `F5 F4 00` | encoded | `00:F4F5` | `00:EDE7` | Update the separate feedback record after all sixteen. |
 | `00:EDEC` | `DA F4` | `00` | `00:F4DA` | `00:EDEB` | Run the two fixed control records. |
@@ -75,7 +75,7 @@ Common return and active continuation.
 00:EDD8   8   8   JSR $F30B         ; External data dependency. The setup probe stops on entry to this service.
 00:EDDB   8   8   LDA $00           ; Separate continuation probe reads the active byte.
 00:EDDD   8   8   BEQ $00:EDFA      ; Zero skips the entire presentation group.
-00:EDDF   8   8   JSL $018256       ; Run the palette update.
+00:EDDF   8   8   JSL $018256       ; Visit the cursor at $0D18 before the sixteen grid records.
 00:EDE3   8   8   JSL $00F418       ; Run sixteen record updates.
 00:EDE7   8   8   JSL $00F4F5       ; Update the separate feedback record after all sixteen.
 00:EDEB   8   8   JSR $F4DA         ; Run the two fixed control records.
@@ -192,6 +192,6 @@ Prepare the visible grid and fixed controls.
 
 ## Open questions
 
-- For phase zero the regression starts with word registers and nonzero D, sees both HUD selectors set to four, three waits after list requests $7C, $4A and $56, two palette requests and both fixed controls. The phase-zero test ends at the data-service entry. The independent active-pass test starts at the flag read, observes 17 priority requests and reaches the back edge. The phase-eight test starts with a live page and sees $DA55 clear the active flag. The following inactive pass returns with matching D, P and stack depth.
+- For phase zero the regression starts with word registers and nonzero D, sees both HUD selectors set to four, three waits after list requests $7C, $4A and $56, two palette requests and both fixed controls. The phase-zero test ends at the data-service entry. The independent active-pass test starts at the flag read, observes 18 priority requests including the cursor at $0D18 and reaches the back edge. The phase-eight test starts with a live page and sees $DA55 clear the active flag. The following inactive pass returns with matching D, P and stack depth.
 - X1IntroPassword.CanShowIntroPassword restricts the existing host sequence to the first game and stage zero. X1PasswordScreen.Count is twelve. This title path has a different launch point, a grid of sixteen and a separate feedback record. Keep those commitments distinct when measuring scheduler or draw cost.
 - The $F30B call is an explicit boundary. No result is synthesized and there is no continuous execution claim across it. The probe isolates command dispatch, list execution, palette requests, the scheduler and final display work. Palette effects, visible output and duration in video fields remain open.

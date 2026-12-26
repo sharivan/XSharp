@@ -49,12 +49,12 @@ class X2Bank00Route(unittest.TestCase):
         p = self.probe(0x1E58)
         p.put(p.d, 1)
         calls = []
-        p.run(0xEDDB, stop={0xEDCF}, hooks=dict.fromkeys((0x018256, 0xF4DA, 0xD25A, 0x815F),
+        p.run(0xEDDB, stop={0xEDCF}, hooks=dict.fromkeys((0xF4DA, 0xD25A, 0x815F),
                                                         lambda c: calls.append((c.trace[-1], c.d))), limit=4000)
-        self.assertEqual(calls, [(0xEDDF, 0x1E58), (0xEDEB, 0x1E58), (0xEDF2, 0), (0xEDF5, 0)])
-        self.assertEqual((p.byte(0xE9), p.trace.count(0xD859)), (17, 17))
-        self.assertEqual([p.word(0x740 + 2 * i) for i in range(17)], list(range(0x1818, 0x1A38, 32)))
-        self.assertTrue(p.trace.index(0xEDE3) < p.trace.index(0xEDE7) < p.trace.index(0xEDEB))
+        self.assertEqual(calls, [(0xEDEB, 0x1E58), (0xEDF2, 0), (0xEDF5, 0)])
+        self.assertEqual((p.byte(0xE9), p.trace.count(0xD859)), (18, 18))
+        self.assertEqual([p.word(0x740 + 2 * i) for i in range(18)], [0xD18, *range(0x1818, 0x1A38, 32)])
+        self.assertTrue(p.trace.index(0x018256) < p.trace.index(0xEDE3) < p.trace.index(0xEDE7) < p.trace.index(0xEDEB))
 
     def test_eddb_inactive_yields_once_after_exit_and_restores_nonzero_page(self):
         p = self.probe(0x120, p=C | V)
@@ -128,16 +128,55 @@ class X2Bank00Route(unittest.TestCase):
             self.assertEqual(p.word(0x1E98), selector + 256 * count)
 
     def test_f4f5_feedback_can_be_dropped_after_the_last_grid_slot(self):
-        for used in (15, 16):
+        for used in (14, 15):
             p = self.probe(0x1E58)
             p.put(p.d, 1)
             p.put(0xE9, used)
             p.put(0x780, 0xFACE, 2)
-            p.run(0xEDDB, stop={0xEDEB}, hooks={0x018256: lambda c: None}, limit=4000)
-            self.assertEqual((p.byte(0xE9), p.word(0x77E), p.word(0x780)), (32, 0x1A18 if used == 15 else 0x19F8, 0xFACE))
+            p.run(0xEDDB, stop={0xEDEB}, limit=4000)
+            self.assertEqual((p.byte(0xE9), p.word(0x77E), p.word(0x780)), (32, 0x1A18 if used == 14 else 0x19F8, 0xFACE))
             self.assertEqual((p.trace.count(0x08C690), p.trace.count(0xD859), p.trace.count(0xD8BC)),
-                             (17, 17, 32 - used))
+                             (18, 18, 32 - used))
             self.assertEqual(p.byte(0x1A26), 0x81)
+
+    def test_8256_cursor_coordinates_and_cached_pose_transitions(self):
+        d = 0x0D18
+        p = self.probe(0x1E58)
+        for row in (0, 1, 2, 3, 4, 2):
+            for col in range(4):
+                cold = not p.byte(d + 1)
+                previous = p.byte(d + 7)
+                p.put(0x1E5F, row)
+                p.put(0x1E5C, col)
+                p.put(0xE9, 0)
+                p.run(0x018256)
+                self.assertEqual((p.d, p.db, p.m, p.ix), (0x1E58, 6, 8, 8))
+                expected = (56 + 48 * col, 35 + 40 * row) if row < 4 else (48, 194)
+                self.assertEqual((p.word(d + 5), p.word(d + 8)), expected)
+                self.assertEqual((p.byte(d + 11), p.byte(d + 17), p.byte(d + 22)), (14 if row < 4 else 13, 46, 85))
+                self.assertEqual((p.byte(d + 4), p.byte(d + 7)), (col if row < 4 else 3, row))
+                reloaded = cold or (row < 4) != (previous < 4)
+                self.assertEqual((p.trace.count(0x08C690), p.trace.count(0x08C673)), (int(reloaded), 1))
+                if reloaded:
+                    self.assertEqual((p.word(d + 20), p.byte(d + 19)), (0xD156 if row < 4 else 0xD142, 5))
+                self.assertEqual((p.word(0x740), p.byte(0xE9)), (d, 1))
+
+    def test_8256_feedback_eight_writes_the_next_row_after_the_current_draw_position(self):
+        p = self.probe(0x1E58)
+        d = 0x0D18
+        p.put(p.d, 1)
+        p.put(0x1E5C, 2)
+        p.put(0x1E5F, 3)
+        for code, timer, first, count, position in ((9, 60, 0x1818, 17, (152, 155)), (9, 0, d, 18, (152, 155)),
+                                                   (8, 60, d, 18, (152, 155)), (8, 59, d, 18, (48, 194))):
+            p.put(0xE9, 0)
+            p.put(0x1E98, code + 256 * timer, 2)
+            p.run(0xEDDB, stop={0xEDEB}, limit=4000)
+            self.assertEqual((p.word(0x740), p.byte(0xE9)), (first, count))
+            self.assertEqual((p.word(d + 5), p.word(d + 8)), position)
+            self.assertEqual(p.byte(0x1E5F), 4 if code == 8 else 3)
+            self.assertEqual(p.trace.count(0x08C673), 1)
+            self.assertEqual(p.word(0x1E98), code + 256 * timer)
 
 
 if __name__ == "__main__":

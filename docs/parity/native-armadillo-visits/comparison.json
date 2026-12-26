@@ -1,0 +1,577 @@
+{
+  "game": "X1",
+  "romSha1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
+  "inputs": {
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs": "505e237ecba3a5697a4806577e804a7d96ae35200a5928eabf30e152948b1171",
+    "XSharpShared/Serialization/SerializableAttribute.cs": "26809be8e22b06f432e6245bb161822456e26f13a2547549244eee1658e3a3b9",
+    "XSharp.Bosses.X1/Armadillo.cs": "658e8b02e0ac9eb947e645fd59e2196e0a34a1728fd6549f6a53034352f6e27f",
+    "tools/parity/test_x1_armadillo.py": "d64b2ffead924dc6ae3906acbbf3693c380ad75ea302f0e05e66fb5f5fe0db86",
+    "tools/parity/native_armadillo_visits.py": "47d32dd6969f6b3dc6935e4c16589e2205c4fe11bd4fe8c7032c8ef6a6223a08"
+  },
+  "scenarios": [
+    {
+      "stage": 3,
+      "seed": 0,
+      "nativeDigest": "8a039e4dca019fbcc0dc443ef40ccd2a5bda8db2582d9ec4f58c6750ada09c2f",
+      "inputDigest": "b76666a1c64310e5ab354e61abac4354d93eda3da2bb581594dcf752229e0f41",
+      "managedDigest": "ebfe6770297060e179ad34d284ad24688fc8bb23ba1c3d602c5f9e208f3783b7",
+      "visits": 480,
+      "states": [
+        {
+          "visit": 1,
+          "state": "Delay"
+        },
+        {
+          "visit": 60,
+          "state": "Drop"
+        },
+        {
+          "visit": 95,
+          "state": "Rebound"
+        },
+        {
+          "visit": 127,
+          "state": "Settle"
+        },
+        {
+          "visit": 152,
+          "state": "Fill"
+        },
+        {
+          "visit": 275,
+          "state": "Ready"
+        },
+        {
+          "visit": 285,
+          "state": "Jump"
+        },
+        {
+          "visit": 286,
+          "state": "Curl"
+        },
+        {
+          "visit": 328,
+          "state": "BallDrop"
+        },
+        {
+          "visit": 329,
+          "state": "BallRebound"
+        },
+        {
+          "visit": 330,
+          "state": "Roll"
+        },
+        {
+          "visit": 360,
+          "state": "Open"
+        },
+        {
+          "visit": 399,
+          "state": "Land"
+        },
+        {
+          "visit": 424,
+          "state": "WaitStart"
+        },
+        {
+          "visit": 425,
+          "state": "Wait"
+        },
+        {
+          "visit": 455,
+          "state": "VolleyStart"
+        },
+        {
+          "visit": 456,
+          "state": "Volley"
+        }
+      ],
+      "impacts": [
+        {
+          "visit": 360,
+          "state": "Open",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 10,
+          "decision": 0,
+          "order": "ID",
+          "request": [
+            0,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "visit": 360,
+          "field": "shakeX",
+          "native": 0,
+          "managed": 8
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "seed": 9,
+      "nativeDigest": "fb30b733ef7c6855c8018ac15975760c6de57f91689f683b8fc9826e25eba063",
+      "inputDigest": "0d775e90fac0d02a7d7a6e788e9457517ca5c3bdfe90e72d0235cea6a8c3ffbb",
+      "managedDigest": "43994d994ca73db29e60d5cfa52683f9d736924b2000841e0cbb89138bac5e5a",
+      "visits": 480,
+      "states": [
+        {
+          "visit": 1,
+          "state": "Delay"
+        },
+        {
+          "visit": 60,
+          "state": "Drop"
+        },
+        {
+          "visit": 95,
+          "state": "Rebound"
+        },
+        {
+          "visit": 127,
+          "state": "Settle"
+        },
+        {
+          "visit": 152,
+          "state": "Fill"
+        },
+        {
+          "visit": 275,
+          "state": "Ready"
+        },
+        {
+          "visit": 285,
+          "state": "Jump"
+        },
+        {
+          "visit": 286,
+          "state": "Curl"
+        },
+        {
+          "visit": 328,
+          "state": "BallDrop"
+        },
+        {
+          "visit": 329,
+          "state": "BallRebound"
+        },
+        {
+          "visit": 330,
+          "state": "Roll"
+        },
+        {
+          "visit": 360,
+          "state": "Ricochet"
+        }
+      ],
+      "impacts": [
+        {
+          "visit": 360,
+          "state": "Ricochet",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 10,
+          "decision": 9,
+          "order": "ID",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 391,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            -16
+          ],
+          "nativeDraws": 9,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        },
+        {
+          "visit": 406,
+          "state": "Ricochet",
+          "offset": [
+            16,
+            0
+          ],
+          "nativeDraws": 3,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 422,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            16
+          ],
+          "nativeDraws": 2,
+          "decision": 9,
+          "order": "DI",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        },
+        {
+          "visit": 452,
+          "state": "Ricochet",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 1,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 454,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            -16
+          ],
+          "nativeDraws": 1,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        }
+      ],
+      "changes": []
+    },
+    {
+      "stage": 11,
+      "seed": 0,
+      "nativeDigest": "af68eb73ef950e9f925e77be406a7f24dedf09275b03bee3670b7e766d837968",
+      "inputDigest": "40ac3fef909ab7197da9e1f2a89fe058293a74cb88d61a320a19a5629fbaca00",
+      "managedDigest": "ebfe6770297060e179ad34d284ad24688fc8bb23ba1c3d602c5f9e208f3783b7",
+      "visits": 480,
+      "states": [
+        {
+          "visit": 1,
+          "state": "Delay"
+        },
+        {
+          "visit": 60,
+          "state": "Drop"
+        },
+        {
+          "visit": 95,
+          "state": "Rebound"
+        },
+        {
+          "visit": 127,
+          "state": "Settle"
+        },
+        {
+          "visit": 152,
+          "state": "Fill"
+        },
+        {
+          "visit": 275,
+          "state": "Ready"
+        },
+        {
+          "visit": 285,
+          "state": "Jump"
+        },
+        {
+          "visit": 286,
+          "state": "Curl"
+        },
+        {
+          "visit": 328,
+          "state": "BallDrop"
+        },
+        {
+          "visit": 329,
+          "state": "BallRebound"
+        },
+        {
+          "visit": 330,
+          "state": "Roll"
+        },
+        {
+          "visit": 360,
+          "state": "Open"
+        },
+        {
+          "visit": 399,
+          "state": "Land"
+        },
+        {
+          "visit": 424,
+          "state": "WaitStart"
+        },
+        {
+          "visit": 425,
+          "state": "Wait"
+        },
+        {
+          "visit": 455,
+          "state": "VolleyStart"
+        },
+        {
+          "visit": 456,
+          "state": "Volley"
+        }
+      ],
+      "impacts": [
+        {
+          "visit": 360,
+          "state": "Open",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 10,
+          "decision": 0,
+          "order": "ID",
+          "request": [
+            0,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "visit": 360,
+          "field": "shakeX",
+          "native": 0,
+          "managed": 8
+        }
+      ]
+    },
+    {
+      "stage": 11,
+      "seed": 9,
+      "nativeDigest": "fa5e7a2261a69ee6e0e18e14dc4666b8b1f0cf4ec6e77ebfe91f4a270dbd8f76",
+      "inputDigest": "d3ae114a0fc823baa66eaf04e20365ead688ea9a3e4e5d01ba518be886897b5f",
+      "managedDigest": "43994d994ca73db29e60d5cfa52683f9d736924b2000841e0cbb89138bac5e5a",
+      "visits": 480,
+      "states": [
+        {
+          "visit": 1,
+          "state": "Delay"
+        },
+        {
+          "visit": 60,
+          "state": "Drop"
+        },
+        {
+          "visit": 95,
+          "state": "Rebound"
+        },
+        {
+          "visit": 127,
+          "state": "Settle"
+        },
+        {
+          "visit": 152,
+          "state": "Fill"
+        },
+        {
+          "visit": 275,
+          "state": "Ready"
+        },
+        {
+          "visit": 285,
+          "state": "Jump"
+        },
+        {
+          "visit": 286,
+          "state": "Curl"
+        },
+        {
+          "visit": 328,
+          "state": "BallDrop"
+        },
+        {
+          "visit": 329,
+          "state": "BallRebound"
+        },
+        {
+          "visit": 330,
+          "state": "Roll"
+        },
+        {
+          "visit": 360,
+          "state": "Ricochet"
+        }
+      ],
+      "impacts": [
+        {
+          "visit": 360,
+          "state": "Ricochet",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 10,
+          "decision": 9,
+          "order": "ID",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 391,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            -16
+          ],
+          "nativeDraws": 9,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        },
+        {
+          "visit": 406,
+          "state": "Ricochet",
+          "offset": [
+            16,
+            0
+          ],
+          "nativeDraws": 3,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 422,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            16
+          ],
+          "nativeDraws": 2,
+          "decision": 9,
+          "order": "DI",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        },
+        {
+          "visit": 452,
+          "state": "Ricochet",
+          "offset": [
+            -16,
+            0
+          ],
+          "nativeDraws": 1,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            8,
+            0
+          ],
+          "managed": [
+            8,
+            0
+          ]
+        },
+        {
+          "visit": 454,
+          "state": "Ricochet",
+          "offset": [
+            0,
+            -16
+          ],
+          "nativeDraws": 1,
+          "decision": 0,
+          "order": "I",
+          "request": [
+            0,
+            8
+          ],
+          "managed": [
+            0,
+            8
+          ]
+        }
+      ],
+      "changes": []
+    }
+  ]
+}

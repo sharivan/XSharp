@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1145 additional test methods exercise the 1038 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1194 additional test methods exercise the 1110 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1317,7 +1317,7 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
 | X2 | [`00:EDD8`](../native-code/x2/x2-shared-00edd8.md) | `00:EDD8` | `006DD8` | 8/8 | 1 | — | Title grid dispatch separates active presentation from the last yield |
-| X2 | [`00:EDDB`](../native-code/x2/x2-shared-00edd8.md) | `00:EDDB` | `006DDB` | 8/8 | 3 | — | Title grid dispatch separates active presentation from the last yield |
+| X2 | [`00:EDDB`](../native-code/x2/x2-shared-00edd8.md) | `00:EDDB` | `006DDB` | 8/8 | 4 | — | Title grid dispatch separates active presentation from the last yield |
 | X2 | [`00:EE13`](../native-code/x2/x2-shared-00edd8.md) | `00:EE13` | `006E13` | 8/8 | 1 | — | Title grid dispatch separates active presentation from the last yield |
 | X2 | [`00:EE81`](../native-code/x2/x2-shared-00ee81.md) | `00:EE81` | `006E81` | 8/8 | 1 | 00:EE9A | Grid navigation tests the unwrapped row before allowing a horizontal step |
 | X2 | [`00:EEE7`](../native-code/x2/x2-shared-00ee81.md) | `00:EEE7` | `006EE7` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
@@ -1325,7 +1325,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`00:EF11`](../native-code/x2/x2-shared-00ee81.md) | `00:EF11` | `006F11` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
 | X2 | [`00:EF38`](../native-code/x2/x2-shared-00ee81.md) | `00:EF38` | `006F38` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
 | X2 | [`00:F542`](../native-code/x2/x2-shared-00ee81.md) | `00:F542` | `007542` | 8/8 | 1 | — | Grid navigation tests the unwrapped row before allowing a horizontal step |
-| X2 | [`00:F4F5`](../native-code/x2/x2-shared-00f4f5.md) | `00:F4F5` | `0074F5` | 8/8 | 3 | — | A seventeenth title-grid record changes pose and position on feedback |
+| X2 | [`00:F4F5`](../native-code/x2/x2-shared-00f4f5.md) | `00:F4F5` | `0074F5` | 8/8 | 4 | — | The title-grid feedback record changes pose and position |
+| X2 | [`01:8256`](../native-code/x2/x2-shared-018256.md) | `01:8256` | `008256` | 8/8 | 4 | — | The title-grid cursor advances even when feedback hides its submission |
 
 ## Hell Crusher room admission, links and attack phases
 
@@ -1371,5 +1372,101 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`39:B524`](../native-code/x3/x3-shared-39b4d5.md) | `39:B524` | `1CB524` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
 | X3 | [`39:B53F`](../native-code/x3/x3-shared-39b4d5.md) | `39:B53F` | `1CB53F` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
 | X3 | [`39:B59D`](../native-code/x3/x3-shared-39b4d5.md) | `39:B59D` | `1CB59D` | 8/8 | 1 | — | Vertical drill links can abort the lift before Hell Crusher reaches the ceiling |
+
+## Armadillo entry, volleys and roll decisions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:B151`](../native-code/x1/x1-shared-83b2a4.md) | `83:B151` | `01B151` | 8/8 | 3 | — | Armored Armadillo, admission, map request and odd-tick HP fill |
+| X1 | [`83:B2A4`](../native-code/x1/x1-shared-83b2a4.md) | `83:B2A4` | `01B2A4` | 8/8 | 2 | — | Armored Armadillo, admission, map request and odd-tick HP fill |
+| X1 | [`83:B441`](../native-code/x1/x1-shared-83b4cd.md) | `83:B441` | `01B441` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B468`](../native-code/x1/x1-shared-83b4cd.md) | `83:B468` | `01B468` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B493`](../native-code/x1/x1-shared-83b4cd.md) | `83:B493` | `01B493` | 8/8 | 3 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B4CD`](../native-code/x1/x1-shared-83b4cd.md) | `83:B4CD` | `01B4CD` | 8/8 | 3 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B4FE`](../native-code/x1/x1-shared-83b4cd.md) | `83:B4FE` | `01B4FE` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B5BE`](../native-code/x1/x1-shared-83b4cd.md) | `83:B5BE` | `01B5BE` | 8/8 | 2 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B628`](../native-code/x1/x1-shared-83b628.md) | `83:B628` | `01B628` | 8/8 | 4 | — | Armored Armadillo, wait decisions, forced alternation and guard expiry |
+| X1 | [`83:B69C`](../native-code/x1/x1-shared-83b628.md) | `83:B69C` | `01B69C` | 8/8 | 1 | — | Armored Armadillo, wait decisions, forced alternation and guard expiry |
+| X1 | [`83:B6D2`](../native-code/x1/x1-shared-83b6d2.md) | `83:B6D2` | `01B6D2` | 8/8 | 4 | — | Armored Armadillo, volley admission, muzzle effect and failed shot cost |
+| X1 | [`83:B7B0`](../native-code/x1/x1-shared-83b7b0.md) | `83:B7B0` | `01B7B0` | 8/8 | 2 | — | Armored Armadillo, counter requests, radial fan and recovery |
+| X1 | [`83:B816`](../native-code/x1/x1-shared-83b7b0.md) | `83:B816` | `01B816` | 8/8 | 1 | — | Armored Armadillo, counter requests, radial fan and recovery |
+
+## Mole Borer movement and contact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`83:BFBA`](../native-code/x1/x1-shared-83bfba.md) | `83:BFBA` | `01BFBA` | 8/8 | 3 | — | Mole Borer, walking cue and the idle drill-only lethal transition |
+| X1 | [`83:C047`](../native-code/x1/x1-shared-83bfba.md) | `83:C047` | `01C047` | 8/8 | 2 | — | Mole Borer, walking cue and the idle drill-only lethal transition |
+
+## Buster markers, impact and camera retirement
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:8623`](../native-code/x2/x2-shared-018623.md) | `01:8623` | `008623` | 8/8 | 2 | — | Ordinary Buster separates visibility retirement from two contact exits |
+| X2 | [`01:862C`](../native-code/x2/x2-shared-018623.md) | `01:862C` | `00862C` | 8/8 | 1 | — | Ordinary Buster separates visibility retirement from two contact exits |
+| X2 | [`01:864A`](../native-code/x2/x2-shared-018623.md) | `01:864A` | `00864A` | 8/8 | 1 | — | Ordinary Buster separates visibility retirement from two contact exits |
+| X2 | [`01:865D`](../native-code/x2/x2-shared-01865d.md) | `01:865D` | `00865D` | 8/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8698`](../native-code/x2/x2-shared-01865d.md) | `01:8698` | `008698` | 16/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:86B2`](../native-code/x2/x2-shared-01865d.md) | `01:86B2` | `0086B2` | 8/8 | 6 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:86F6`](../native-code/x2/x2-shared-01865d.md) | `01:86F6` | `0086F6` | 8/8 | 2 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8714`](../native-code/x2/x2-shared-01865d.md) | `01:8714` | `008714` | 8/8 | 1 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:874D`](../native-code/x2/x2-shared-01865d.md) | `01:874D` | `00874D` | 8/8 | 3 | — | Semi-charged Buster retains its preparation hitbox for the transition update |
+| X2 | [`01:8B09`](../native-code/x2/x2-shared-018b09.md) | `01:8B09` | `008B09` | 16/8 | 5 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8B45`](../native-code/x2/x2-shared-018b09.md) | `01:8B45` | `008B45` | 8/8 | 2 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8B6D`](../native-code/x2/x2-shared-018b09.md) | `01:8B6D` | `008B6D` | 8/8 | 4 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8BB9`](../native-code/x2/x2-shared-018b09.md) | `01:8BB9` | `008BB9` | 8/8 | 1 | — | Full-charge launch still runs the camera test before the first movement |
+| X2 | [`01:8BF6`](../native-code/x2/x2-shared-018b09.md) | `01:8BF6` | `008BF6` | 8/8 | 5 | — | Full-charge launch still runs the camera test before the first movement |
+
+## Strike Chain launch, reflection and lethal contact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:8DBC`](../native-code/x2/x2-shared-018dbc.md) | `01:8DBC` | `008DBC` | 8/8 | 2 | — | Crystal Hunter applies gravity before limiting only the velocity high byte |
+| X2 | [`01:9858`](../native-code/x2/x2-shared-019858.md) | `01:9858` | `009858` | 8/8 | 4 | — | Ordinary Strike Chain creates a five-pixel hook and changes the scheduler gate |
+| X2 | [`01:988D`](../native-code/x2/x2-shared-019858.md) | `01:988D` | `00988D` | 16/8 | 4 | — | Ordinary Strike Chain creates a five-pixel hook and changes the scheduler gate |
+| X2 | [`01:98A9`](../native-code/x2/x2-shared-019858.md) | `01:98A9` | `0098A9` | 8/8 | 4 | — | Ordinary Strike Chain creates a five-pixel hook and changes the scheduler gate |
+| X2 | [`01:A6DE`](../native-code/x2/x2-shared-01a6de.md) | `01:A6DE` | `00A6DE` | 8/8 | 5 | — | Charged Strike Chain initializes an eight-pixel hook and a distinct refund path |
+| X2 | [`01:A70F`](../native-code/x2/x2-shared-01a6de.md) | `01:A70F` | `00A70F` | 16/8 | 5 | — | Charged Strike Chain initializes an eight-pixel hook and a distinct refund path |
+| X2 | [`01:A721`](../native-code/x2/x2-shared-01a6de.md) | `01:A721` | `00A721` | 8/8 | 5 | — | Charged Strike Chain initializes an eight-pixel hook and a distinct refund path |
+| X2 | [`01:A874`](../native-code/x2/x2-shared-01a874.md) | `01:A874` | `00A874` | 8/8 | 3 | — | Strike Chain restores the phase after dispatch and only offset six requests a drop |
+
+## Kangaroo timing, ride armor display and energy counters
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:92BF`](../native-code/x3/x3-shared-0392bf.md) | `03:92BF` | `0192BF` | 8/16 | 2 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:92E2`](../native-code/x3/x3-shared-0392bf.md) | `03:92E2` | `0192E2` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:9322`](../native-code/x3/x3-shared-0392bf.md) | `03:9322` | `019322` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:932D`](../native-code/x3/x3-shared-0392bf.md) | `03:932D` | `01932D` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:939E`](../native-code/x3/x3-shared-0392bf.md) | `03:939E` | `01939E` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:93C1`](../native-code/x3/x3-shared-0392bf.md) | `03:93C1` | `0193C1` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:93D9`](../native-code/x3/x3-shared-0392bf.md) | `03:93D9` | `0193D9` | 8/16 | 1 | — | The boss meter keeps 24 reserved entries for its final hide and release pass |
+| X3 | [`03:9F1D`](../native-code/x3/x3-shared-039f1d.md) | `03:9F1D` | `019F1D` | 8/8 | 1 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9479`](../native-code/x3/x3-shared-039f1d.md) | `03:9479` | `019479` | 8/8 | 2 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9E86`](../native-code/x3/x3-shared-039f1d.md) | `03:9E86` | `019E86` | 8/8 | 1 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9EDD`](../native-code/x3/x3-shared-039f1d.md) | `03:9EDD` | `019EDD` | 8/8 | 1 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9F02`](../native-code/x3/x3-shared-039f1d.md) | `03:9F02` | `019F02` | 8/8 | 1 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9F47`](../native-code/x3/x3-shared-039f1d.md) | `03:9F47` | `019F47` | 8/8 | 1 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:A78E`](../native-code/x3/x3-shared-039f1d.md) | `03:A78E` | `01A78E` | 8/8 | 2 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:A7AB`](../native-code/x3/x3-shared-039f1d.md) | `03:A7AB` | `01A7AB` | 8/8 | 2 | — | Kangaroo can lose the drill request while the release animation advances through recoil |
+| X3 | [`03:9683`](../native-code/x3/x3-shared-039683.md) | `03:9683` | `019683` | 8/8 | 3 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:941B`](../native-code/x3/x3-shared-039683.md) | `03:941B` | `01941B` | 8/8 | 2 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:96E9`](../native-code/x3/x3-shared-039683.md) | `03:96E9` | `0196E9` | 8/8 | 2 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:A134`](../native-code/x3/x3-shared-039683.md) | `03:A134` | `01A134` | 8/8 | 1 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:A143`](../native-code/x3/x3-shared-039683.md) | `03:A143` | `01A143` | 8/8 | 1 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:A277`](../native-code/x3/x3-shared-039683.md) | `03:A277` | `01A277` | 8/8 | 1 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:A289`](../native-code/x3/x3-shared-039683.md) | `03:A289` | `01A289` | 8/8 | 1 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`03:A338`](../native-code/x3/x3-shared-039683.md) | `03:A338` | `01A338` | 8/8 | 1 | — | Idle, walking and stationary Ride Armor actions retain an asymmetric turn test |
+| X3 | [`01:C7A0`](../native-code/x3/x3-shared-01c7a0.md) | `01:C7A0` | `00C7A0` | 8/16 | 3 | — | Kangaroo drill follower allocation can wrap a retained subtype into a second head |
+| X3 | [`01:D942`](../native-code/x3/x3-shared-01d942.md) | `01:D942` | `00D942` | 8/8 | 2 | — | Placed extra lives use a negative parameter to remove launch speed and expiry |
+| X3 | [`01:D94C`](../native-code/x3/x3-shared-01d942.md) | `01:D94C` | `00D94C` | 8/8 | 2 | — | Placed extra lives use a negative parameter to remove launch speed and expiry |
+| X3 | [`01:D989`](../native-code/x3/x3-shared-01d942.md) | `01:D989` | `00D989` | 8/8 | 2 | — | Placed extra lives use a negative parameter to remove launch speed and expiry |
+| X3 | [`01:D9E7`](../native-code/x3/x3-shared-01d942.md) | `01:D9E7` | `00D9E7` | 8/8 | 1 | — | Placed extra lives use a negative parameter to remove launch speed and expiry |
+| X3 | [`01:DA46`](../native-code/x3/x3-shared-01d942.md) | `01:DA46` | `00DA46` | 8/8 | 2 | — | Placed extra lives use a negative parameter to remove launch speed and expiry |
+| X3 | [`01:DAE1`](../native-code/x3/x3-shared-01dae1.md) | `01:DAE1` | `00DAE1` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
+| X3 | [`01:DAFD`](../native-code/x3/x3-shared-01dae1.md) | `01:DAFD` | `00DAFD` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
+| X3 | [`01:DB3B`](../native-code/x3/x3-shared-01dae1.md) | `01:DB3B` | `00DB3B` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
+| X3 | [`01:DB83`](../native-code/x3/x3-shared-01dae1.md) | `01:DB83` | `00DB83` | 8/8 | 1 | — | Sub Tank placement identities, first support and the restricted item pass |
+| X3 | [`01:DBD5`](../native-code/x3/x3-shared-01dae1.md) | `01:DBD5` | `00DBD5` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

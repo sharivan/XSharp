@@ -1,0 +1,474 @@
+{
+  "id": "x1-shared-83b7b0",
+  "game": "X1",
+  "title": "Armored Armadillo, counter requests, radial fan and recovery",
+  "summary": "X1 USA v1.0, $83:B7B0 at headerless file offset $01B7B0. The active counter consumes fresh markers even with no live player HP. Only the palette request is skipped by that test. On the final marker the boss attempts radial directions eight down to one in free-slot order. Both full admission and first failure clear protection and start the same 30-visit recovery. The projectile initialization in x1-service-83b9c8 supplies the first motion step.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-83b3c7.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/test_x1_armadillo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B2E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $14 active dispatch in x1-armored-armadillo. D at the boss, DBR $86, binary mode and M8/X8. The selected action returns to the weapon response pass.",
+      "notes": {
+        "83B2E8": "Even byte offset.",
+        "83B2EA": "Action 6."
+      }
+    },
+    {
+      "at": "83B784",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Counter dispatcher.",
+      "notes": {
+        "83B784": "Select setup, active or recovery.",
+        "83B786": "Tail dispatch returns to the weapon response pass."
+      }
+    },
+    {
+      "at": "83B7A5",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Active counter following setup in x1-armored-armadillo.",
+      "notes": {
+        "83B7A5": "Consume one pending push.",
+        "83B7A8": "Advance pose.",
+        "83B7AE": "No fresh image returns immediately at $83:B815.",
+        "83B7B0": "Clear only the pending bit.",
+        "83B7B6": "Mask the control byte to a nibble.",
+        "83B7B9": "Add base $90.",
+        "83B7BD": "Remove the hidden accumulator byte.",
+        "83B7C0": "Double for a byte offset into a word directory.",
+        "83B7C2": "Destination displacement argument $50.",
+        "83B7C8": "Ignore pending HP flag and adjacent byte.",
+        "83B7CB": "Zero HP skips this request, then still checks the full marker.",
+        "83B7CD": "Issue the palette request with M16/X16.",
+        "83B7D5": "Nonnegative control returns.",
+        "83B7D9": "Start with direction eight.",
+        "83B7DB": "First-fit hostile projectile allocation. X8 first, X16 on repeat. Returns M8/X16.",
+        "83B7DF": "Z clear enters recovery immediately."
+      }
+    },
+    {
+      "at": "83B7E1",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Populate one radial projectile, M8/X16.",
+      "notes": {
+        "83B7E1": "Activate this slot.",
+        "83B7E6": "Hostile selector four.",
+        "83B7EB": "Direction parameter eight through one.",
+        "83B7EE": "Clear inherited direction attributes.",
+        "83B7F5": "Copy integer center X.",
+        "83B7FA": "Copy integer center Y.",
+        "83B7FF": "Count only successful requests.",
+        "83B801": "The next attempt searches from the start of the pool."
+      }
+    },
+    {
+      "at": "83B803",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Common exit from x1-armored-armadillo. The branch to $83:B815 can also enter in M8/X8.",
+      "notes": {
+        "83B803": "Narrow the projectile index.",
+        "83B807": "Enter recovery.",
+        "83B80B": "Arm 30 visits.",
+        "83B80D": "Clear protection even after a failed first allocation.",
+        "83B811": "Queue command $02 independent of capacity."
+      }
+    },
+    {
+      "at": "83B816",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery.",
+      "notes": {
+        "83B816": "Pre-decrement.",
+        "83B818": "Nonzero returns without another request.",
+        "83B81C": "Select waiting.",
+        "83B81E": "Its initializer runs next visit.",
+        "83B822": "Request idle immediately."
+      }
+    },
+    {
+      "at": "83B955",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Reused part of the hostile projectile setup from x1-service-83b9c8. D now selects the admitted projectile. Verify only the sparse vector pairs read by the radial path.",
+      "notes": {
+        "83B957": "Zero would choose the straight variant.",
+        "83B959": "Convert to a zero-based direction.",
+        "83B95D": "Multiply by 16 bytes, selecting every fourth vector.",
+        "83B961": "Read signed rightward component.",
+        "83B966": "Store four times that value.",
+        "83B968": "Read signed upward component.",
+        "83B96D": "Store four times that value."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action.",
+      "refs": [
+        "83B2E8",
+        "83B81C"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Counter substate.",
+      "refs": [
+        "83B784",
+        "83B807",
+        "83B81E"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer center X.",
+      "refs": [
+        "83B7F3"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer center Y.",
+      "refs": [
+        "83B7F8"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low nibble for the request, sign bit for the burst.",
+      "refs": [
+        "83B7B4",
+        "83B7D3"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Fresh image flag.",
+      "refs": [
+        "83B7AC",
+        "83B7B2"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Recovery timer.",
+      "refs": [
+        "83B80B",
+        "83B816"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Protection flags.",
+      "refs": [
+        "83B80D"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Remaining direction count.",
+      "refs": [
+        "83B7D9",
+        "83B7E9",
+        "83B7FF"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy.",
+      "refs": [
+        "83B7E1"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B7F5"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "83B7FA"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Selector four.",
+      "refs": [
+        "83B7E6"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction one to eight.",
+      "refs": [
+        "83B7EB",
+        "83B955"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attributes.",
+      "refs": [
+        "83B7EE"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed rightward rate.",
+      "refs": [
+        "83B966"
+      ]
+    },
+    {
+      "base": "Projectile at X during allocation, D during initialization",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate.",
+      "refs": [
+        "83B96D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven player HP bits in a masked word read.",
+      "refs": [
+        "83B7C5",
+        "83B7C8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B3E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83B784",
+      "use": "83B2EA",
+      "meaning": "Combat action 6."
+    },
+    {
+      "at": "83B7A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83BAAA",
+      "use": "83B7A5",
+      "meaning": "Consume one pending push."
+    },
+    {
+      "at": "83B7A9",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83B7A8",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "83B7CE",
+      "width": 3,
+      "target": "828000",
+      "use": "83B7CD",
+      "meaning": "Issue the palette request with M16/X16."
+    },
+    {
+      "at": "83B7DC",
+      "width": 3,
+      "target": "828358",
+      "use": "83B7DB",
+      "meaning": "First-fit hostile projectile allocation. X8 first, X16 on repeat. Returns M8/X16."
+    },
+    {
+      "at": "83B812",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83B811",
+      "meaning": "Queue command $02 independent of capacity."
+    },
+    {
+      "at": "83B823",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B822",
+      "meaning": "Request idle immediately."
+    },
+    {
+      "at": "83B789",
+      "width": 2,
+      "bank": "83",
+      "target": "83B78F",
+      "use": "83B786",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "83B78B",
+      "width": 2,
+      "bank": "83",
+      "target": "83B7A5",
+      "use": "83B786",
+      "meaning": "Offset $02. Counter."
+    },
+    {
+      "at": "83B78D",
+      "width": 2,
+      "bank": "83",
+      "target": "83B816",
+      "use": "83B786",
+      "meaning": "Offset $04. Recovery."
+    }
+  ],
+  "gaps": [
+    "Regression case. With player HP $81, the initial request occurs on active visit one, then every fourth visit through 88 and finally on 108. HP $80 suppresses all of these requests, yet both paths fire on visit 108 and end recovery at 138. The test enters the counter handler directly to isolate the HP branch from outside scheduling.",
+    "All nine capacities from zero to eight retain a prefix of directions 8 through 1. The first shot moves (-1444,+1444) in right/up velocity units and the last (0,+2048). Each projectile has descriptor $C959, damage six and a first motion step on its own initialization visit. With no free slots the boss retains +$3D = 8, clears protection and queues the same command.",
+    "ArmoredArmadilloResult.Shot has the same descending order and component magnitudes. Armadillo.OnThink checks player lifetime before running the controller. Real dead-player scheduling, mixed projectile populations, presentation of the palette changes and an intervening attack during recovery remain outside the fixture."
+  ],
+  "dataReads": [
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 0,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 1. Two signed components at heading 0."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 16,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 2. Two signed components at heading 4."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 32,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 3. Two signed components at heading 8."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 48,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 4. Two signed components at heading 12."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 64,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 5. Two signed components at heading 16."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 80,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 6. Two signed components at heading 20."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 96,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 7. Two signed components at heading 24."
+    },
+    {
+      "at": "86EE37",
+      "uses": [
+        "83B961",
+        "83B968"
+      ],
+      "firstIndex": 112,
+      "count": 1,
+      "stride": 4,
+      "meaning": "Direction 8. Two signed components at heading 28."
+    }
+  ]
+}

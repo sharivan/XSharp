@@ -1,0 +1,188 @@
+{
+  "id": "x3-shared-01c7a0",
+  "game": "X3",
+  "title": "Kangaroo drill follower allocation can wrap a retained subtype into a second head",
+  "summary": "$01:C7A0 (headerless file offset $00C7A0). The existing ID $22 review establishes how +$0B selects the head or shaft. This follows its lifetime across actual frees and another ascending sweep. M8 X8, DBR=$06, binary arithmetic. D moves from $0CC8 at production through nine weapon records starting at $10D8. The internal increment itself requires M8 X16 and a successful allocator return.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-22.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "XSharp/Engine/Entities/Weapons/X3KangarooDrill.cs",
+    "XSharp.Tests/X3RideArmorSlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A5D4",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Vehicle producer.",
+      "notes": {
+        "03A5D4": "Save byte ID $22 in low WRAM while searching for the first clear status word."
+      }
+    },
+    {
+      "at": "03A5DB",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Head claim.",
+      "notes": {
+        "03A5DB": "The allocator returned Z set on success and left 16-bit X at the record.",
+        "03A5E6": "An explicit clear guarantees a head even after reuse.",
+        "03A5E9": "Restore byte indexes on both outcomes."
+      }
+    },
+    {
+      "at": "02D8C4",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Shared first-fit search.",
+      "notes": {
+        "02D8C9": "Both status bytes must be clear.",
+        "02D8D4": "Stop before $1318.",
+        "02D8DB": "On exhaustion return A low one and Z clear, X=$1318."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Claimable record.",
+      "notes": {
+        "02D8C1": "Set M and Z. X remains a full pointer into low memory."
+      }
+    },
+    {
+      "at": "00DB9F",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Ordinary sweep.",
+      "notes": {
+        "00DBA4": "Use each record as direct page.",
+        "00DBAB": "Dispatch any record with a nonzero status byte, including a new later record.",
+        "00DBB1": "The test keeps $1F25 zero.",
+        "00DBB6": "Advance the record address by 64 bytes."
+      }
+    },
+    {
+      "at": "01C772",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "ID $22 initialization.",
+      "notes": {
+        "01C784": "Read all eight subtype bits.",
+        "01C786": "Any nonzero value skips the nested claim.",
+        "01C790": "Head starts with +$30 cleared.",
+        "01C792": "Ask for a shaft before returning to the sweep."
+      }
+    },
+    {
+      "at": "01C796",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Companion claim.",
+      "notes": {
+        "01C796": "No available slot still rejoins head processing.",
+        "01C79D": "Reuse the current ID.",
+        "01C7A0": "INC changes only the stale byte at +$0B, leaving $FF as zero. No carry is consumed or generated. Z from the wrap does not redirect this head."
+      }
+    },
+    {
+      "at": "01C7A7",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Nonzero subtype.",
+      "notes": {
+        "01C7A7": "Select shaft action six directly. This record issues no additional claim."
+      }
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Weapon retirement.",
+      "notes": {
+        "02D935": "Clear status and mode together.",
+        "02D93B": "Only four words are cleared. Neither ID nor subtype belongs to them."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Active byte and mode. A free candidate has both bytes zero.",
+      "refs": [
+        "02D8C9",
+        "03A5DD",
+        "01C798",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects a head. Other values select a shaft.",
+      "refs": [
+        "03A5E6",
+        "01C784",
+        "01C7A0"
+      ]
+    },
+    {
+      "base": "Weapon",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Retained descriptor selector. The shaft increments this separate byte.",
+      "refs": [
+        "01C790",
+        "01C7AB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A5D8",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "03A5D7",
+      "meaning": "Head allocation."
+    },
+    {
+      "at": "00DBAC",
+      "width": 2,
+      "bank": "00",
+      "target": "00DBEF",
+      "use": "00DBAB",
+      "meaning": "Weapon dispatch."
+    },
+    {
+      "at": "01C78B",
+      "width": 3,
+      "target": "04B967",
+      "use": "01C78A",
+      "meaning": "Head script."
+    },
+    {
+      "at": "01C793",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "01C792",
+      "meaning": "Shaft allocation."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py places a right-facing vehicle at (128,96) and seeds only the second free record subtype with $FE once. Three requests via $03:A5D4 and 44 ordinary sweeps per request produce subtypes [0,255], [0,0,1], then [0,1]. Every head starts at (180,101) and the shaft at (236,102). The shaft retires on visit 43 and the heads on 44. A separate stress case seeds all eight potential followers with $FF and produces nine heads in one pass.",
+    "XSharp. X3KangarooDrill.Launch has a head and optional companion. Its retained descriptor handling covers +$30 separately. A reused subtype wrapping into another allocating head would require additional pool history. The first stale byte is a test input. Establish whether ordinary play can build that history before inferring a visible mismatch."
+  ]
+}

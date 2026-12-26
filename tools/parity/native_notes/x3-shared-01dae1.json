@@ -1,0 +1,601 @@
+{
+  "id": "x3-shared-01dae1",
+  "game": "X3",
+  "title": "Sub Tank placement identities, first support and the restricted item pass",
+  "summary": "$01:DAE1 (headerless file offset $00DAE1). This follows the four kind-zero ID five placements through script selection and terrain, then one instance through the existing acquisition sequence. DBR=$06 and D=$1518+$30*i for sixteen records, M8 X8, binary arithmetic. Selection uses the marker mask. Award storage separately uses the first unowned inventory byte. The restricted loop still advances the acquiring item because the high status bit is set.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-01dabd.md",
+    "docs/parity/native-code/x3/x3-life-cycle.md",
+    "XSharp/Engine/Entities/Items/Item.cs",
+    "XSharp/Engine/Entities/Items/SubTankItem.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/native_layouts.py"
+  ],
+  "blocks": [
+    {
+      "at": "00D9BE",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Item lane choice.",
+      "notes": {
+        "00D9C1": "Zero enters the ordinary sweep.",
+        "00D9C3": "A nonzero gate selects restricted dispatch."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary pass.",
+      "notes": {
+        "00D9C8": "The ordinary walker also rechecks $1F28 after each item."
+      }
+    },
+    {
+      "at": "00DAA0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Ordinary item steps.",
+      "notes": {
+        "00DAAC": "Snapshot integer coordinates, then dispatch.",
+        "00DAB2": "Switch lanes immediately if the item set the gate.",
+        "00DAB7": "Stride 48 through the last record at $17E8."
+      }
+    },
+    {
+      "at": "00DAC2",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Restricted item steps.",
+      "notes": {
+        "00DACE": "Only an active negative status enters dispatch here.",
+        "00DAD0": "Skip the coordinate snapshot for the held item."
+      }
+    },
+    {
+      "at": "00DAD5",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Other restricted slots and continuation.",
+      "notes": {
+        "00DAD7": "Positive active records only have a conditional submission.",
+        "00DAE0": "If the held item just cleared the gate, return to the ordinary increment."
+      }
+    },
+    {
+      "at": "00DB00",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "ID selection.",
+      "notes": {
+        "00DB00": "Double the ID and index a table in bank zero."
+      }
+    },
+    {
+      "at": "00F4E1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "ID five.",
+      "notes": {
+        "00F4E1": "Call the tank routine."
+      }
+    },
+    {
+      "at": "01DAD2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Tank dispatcher.",
+      "notes": {
+        "01DAD4": "Raw mode offset.",
+        "01DAD7": "Refresh the descriptor on exit, normally $D50B."
+      }
+    },
+    {
+      "at": "01DAE1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Already collected.",
+      "notes": {
+        "01DAE1": "An intersecting ownership bit releases the record before script selection."
+      }
+    },
+    {
+      "at": "01DAED",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Fresh tank.",
+      "notes": {
+        "01DAF5": "No attachment.",
+        "01DAF9": "Initialize lifetime and marker to $FF.",
+        "01DAFD": "Copy the current long-addressed byte independently of the mask.",
+        "01DB08": "Player bits four and five plus four.",
+        "01DB12": "Include only bit zero from $7F:838C.",
+        "01DB1E": "Script family $96, selector zero."
+      }
+    },
+    {
+      "at": "01DB23",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Visibility gate.",
+      "notes": {
+        "01DB23": "Outside the active region call the persistent release service."
+      }
+    },
+    {
+      "at": "01DB2E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Actions.",
+      "notes": {
+        "01DB2E": "Offsets zero, two, four and six."
+      }
+    },
+    {
+      "at": "01DB3B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start motion.",
+      "notes": {
+        "01DB45": "Zero vertical speed regardless of parameter, unlike a tossed life.",
+        "01DB4B": "Gravity 55 subpixels. No integration yet."
+      }
+    },
+    {
+      "at": "01DB50",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Detect descent.",
+      "notes": {
+        "01DB56": "With no ceiling, integrate first.",
+        "01DB60": "A negative velocity enters falling on visit three.",
+        "01DB66": "Clear both speed bytes."
+      }
+    },
+    {
+      "at": "01DB6B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Ascent overlap.",
+      "notes": {
+        "01DB6B": "Terrain before overlap. Z clear selects action six, resets step and sets $1F4F."
+      }
+    },
+    {
+      "at": "01DB83",
+      "m": 8,
+      "x": 8,
+      "count": 35,
+      "role": "Falling through support transition.",
+      "notes": {
+        "01DB87": "The previous contact flags select rest.",
+        "01DB95": "Replace the negative lifetime with 240.",
+        "01DB99": "Integrate even on the transition.",
+        "01DBA1": "Enforce the usual falling limit of five pixels on the new velocity within expected bounds.",
+        "01DBB7": "Alternate submissions below sixty remaining.",
+        "01DBBD": "Resolve terrain before overlap.",
+        "01DBCD": "Signal acquisition if contact was accepted."
+      }
+    },
+    {
+      "at": "01DBD5",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Standing support check.",
+      "notes": {
+        "01DBD5": "Refresh terrain. An unsupported record returns to falling at zero initial speed."
+      }
+    },
+    {
+      "at": "01DBE8",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Expiry gate.",
+      "notes": {
+        "01DBEA": "Attached records bypass the countdown.",
+        "01DBEE": "Any nonzero mask also bypasses it. Every native placement uses a nonzero mask.",
+        "01DBFE": "Otherwise select end mode after expiry."
+      }
+    },
+    {
+      "at": "01DC01",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Standing contact.",
+      "notes": {
+        "01DC05": "Blink skips submission only.",
+        "01DC0B": "Check for the living player and both suppression gates.",
+        "01DC13": "Store action six now. Inventory writes occur on the next visit.",
+        "01DC17": "Set global signal six."
+      }
+    },
+    {
+      "at": "01D699",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Contact predicate.",
+      "notes": {
+        "01D6A5": "Unlike extra lives, a nonzero $1F1D prevents overlap.",
+        "01D6AF": "Test with X=$09D8 and 16-bit indexes.",
+        "01D6B7": "Restore byte indexes and return A low one, Z clear on intersection."
+      }
+    },
+    {
+      "at": "01D6BA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Rejected.",
+      "notes": {
+        "01D6BA": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "01DC1F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Acquisition steps.",
+      "notes": {
+        "01DC1F": "The adjacent inventory code is covered by the Sub Tank review."
+      }
+    },
+    {
+      "at": "01DC5D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Hold activation.",
+      "notes": {
+        "01DC5D": "The item gate changes during ordinary dispatch.",
+        "01DC6E": "Set status bit seven before the next restricted pass.",
+        "01DC76": "Load the 80-visit countdown."
+      }
+    },
+    {
+      "at": "01DC7F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Hold countdown.",
+      "notes": {
+        "01DC7F": "Decrement to zero then select step four. Release runs on the next visit."
+      }
+    },
+    {
+      "at": "01DC88",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Release visit.",
+      "notes": {
+        "01DC91": "Return the item gate to ordinary operation.",
+        "01DC9F": "Schedule disposal at mode four.",
+        "01DCA5": "The helper clears $1F4F at $04:D164."
+      }
+    },
+    {
+      "at": "04D161",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Signal cleanup.",
+      "notes": {
+        "04D161": "Clear $1F4F and restore status before RTL."
+      }
+    },
+    {
+      "at": "01DCAA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Ordinary disposal.",
+      "notes": {
+        "01DCAA": "Clear the signal again and free the record."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Item",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active status, with sign bit allowing restricted updates.",
+      "refs": [
+        "00DACA",
+        "01DC6E",
+        "01DCA3"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement identity mask and persistence gate.",
+      "refs": [
+        "01DAE4",
+        "01DBEC"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bits from the player and $7F:838C.",
+      "refs": [
+        "01DB0A",
+        "01DB12"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Blink phase repurposed as acquisition timer.",
+      "refs": [
+        "01DB97",
+        "01DBF6",
+        "01DC76",
+        "01DC7F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F28",
+      "size": 1,
+      "meaning": "Item lane gate, read at entry and between slots.",
+      "refs": [
+        "00D9BE",
+        "00DAAF",
+        "00DADD",
+        "01DC5D",
+        "01DC91"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Acquisition signal set before inventory changes.",
+      "refs": [
+        "01DC17",
+        "04D164",
+        "01DCAA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F4A5",
+      "width": 2,
+      "bank": "00",
+      "target": "00F4E1",
+      "use": "00DB04",
+      "meaning": "Tank ID five."
+    },
+    {
+      "at": "01DADB",
+      "width": 2,
+      "bank": "01",
+      "target": "01DAE1",
+      "use": "01DAD4",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "01DADD",
+      "width": 2,
+      "bank": "01",
+      "target": "01DB23",
+      "use": "01DAD4",
+      "meaning": "Update."
+    },
+    {
+      "at": "01DADF",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCAA",
+      "use": "01DAD4",
+      "meaning": "End."
+    },
+    {
+      "at": "01DB33",
+      "width": 2,
+      "bank": "01",
+      "target": "01DB3B",
+      "use": "01DB30",
+      "meaning": "Initial motion."
+    },
+    {
+      "at": "01DB35",
+      "width": 2,
+      "bank": "01",
+      "target": "01DB83",
+      "use": "01DB30",
+      "meaning": "Fall."
+    },
+    {
+      "at": "01DB37",
+      "width": 2,
+      "bank": "01",
+      "target": "01DBD5",
+      "use": "01DB30",
+      "meaning": "Rest."
+    },
+    {
+      "at": "01DB39",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC1F",
+      "use": "01DB30",
+      "meaning": "Acquire."
+    },
+    {
+      "at": "01DC24",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC2A",
+      "use": "01DC21",
+      "meaning": "Try award."
+    },
+    {
+      "at": "01DC26",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC7F",
+      "use": "01DC21",
+      "meaning": "Countdown."
+    },
+    {
+      "at": "01DC28",
+      "width": 2,
+      "bank": "01",
+      "target": "01DC88",
+      "use": "01DC21",
+      "meaning": "Release."
+    },
+    {
+      "at": "00D9C4",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAC2",
+      "use": "00D9C3",
+      "meaning": "Restricted sweep."
+    },
+    {
+      "at": "00D9C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAA0",
+      "use": "00D9C8",
+      "meaning": "Ordinary sweep."
+    },
+    {
+      "at": "00DAAD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAF0",
+      "use": "00DAAC",
+      "meaning": "Full dispatch."
+    },
+    {
+      "at": "00DAD1",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAFA",
+      "use": "00DAD0",
+      "meaning": "Dispatch without snapshot."
+    },
+    {
+      "at": "00F4E2",
+      "width": 3,
+      "target": "01DAD2",
+      "use": "00F4E1",
+      "meaning": "Tank entry."
+    },
+    {
+      "at": "01DAD8",
+      "width": 2,
+      "bank": "01",
+      "target": "01DCB2",
+      "use": "01DAD7",
+      "meaning": "Descriptor."
+    },
+    {
+      "at": "01DAE9",
+      "width": 3,
+      "target": "02D928",
+      "use": "01DAE8",
+      "meaning": "Free duplicate."
+    },
+    {
+      "at": "01DB1F",
+      "width": 3,
+      "target": "04B967",
+      "use": "01DB1E",
+      "meaning": "Script selection."
+    },
+    {
+      "at": "01DB24",
+      "width": 3,
+      "target": "02D58A",
+      "use": "01DB23",
+      "meaning": "Visibility."
+    },
+    {
+      "at": "01DB57",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01DB56",
+      "meaning": "Motion."
+    },
+    {
+      "at": "01DB9A",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "01DB99",
+      "meaning": "Motion."
+    },
+    {
+      "at": "01DBD6",
+      "width": 3,
+      "target": "01D614",
+      "use": "01DBD5",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "01DC0C",
+      "width": 3,
+      "target": "01D699",
+      "use": "01DC0B",
+      "meaning": "Standing overlap."
+    },
+    {
+      "at": "01D6B0",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "01D6AF",
+      "meaning": "Player test."
+    },
+    {
+      "at": "01DCA6",
+      "width": 3,
+      "target": "04D130",
+      "use": "01DCA5",
+      "meaning": "Release hold."
+    },
+    {
+      "at": "01DCAE",
+      "width": 3,
+      "target": "02D928",
+      "use": "01DCAD",
+      "meaning": "Free slot."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_bank01_03_hud.py enumerates the four markers and uses the expanded stage layouts. Stage 2 event 61 ($3C:D6DC, mask $10) first rests at Y=775+8/256 on visit 13. Stage 5 event 110 ($3C:E394, $20) reaches 1911+220/256 on visit 5. Stage 7 event 48 ($3C:E9EE, $40) reaches 1079+220/256 on visit 5. Stage 8 event 29 ($3C:ED6C, $80) reaches 583+112/256 on visit 8.",
+    "For stage 7, supply a living player at the marker after 17 visits and start with equipment byte one. Counting contact as one, visit two writes $80 to $1FB7 and $41 to $1FD1. Visits three through 83 use the restricted sweep. At 82 the timer reaches zero, at 83 the gates clear and at 84 ordinary disposal runs. Reintroducing the same identity frees it immediately.",
+    "XSharp. BaseEngine.StartSubTankAcquiring requests Freeze(84, SubTankAcquiringStep). Compare its start, player release and item destruction separately against the 80 countdown visits and 81 restricted dispatches. Equal disposal counts alone cannot establish parity. Camera, player state, initial slot and uninterrupted scheduler inputs are supplied."
+  ]
+}

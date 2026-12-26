@@ -21,6 +21,12 @@ class Findings(unittest.TestCase):
         for path in sources | {managed.CHIMERA, managed.ENUMS, managed.ADMISSION}:
             handoff.check_path(path, handoff.asm.ROOT, ".cs")
         delta = handoff.differences(self.data, self.data["measurements"])
+        self.assertEqual(delta["semi-box"]["hits"],
+                         dict(native=[1, 0, 0, 0, 1, 0], managed=[1, 1, 1, 0, 1, 1]))
+        self.assertEqual(delta["charged-bounds"]["launch"]["native"][-1][2:4], [0, 32128])
+        self.assertEqual(delta["charged-bounds"]["launch"]["managed"][-1][2:4], [1, 34176])
+        self.assertEqual(delta["chain-reflect"]["chainLaunch"]["native"][9][4:8], [2, 2, 17, 131])
+        self.assertEqual(delta["chain-reflect"]["chainLaunch"]["managed"][9][4:8], [0, 0, 18, 125])
         self.assertEqual(set(delta["road"]), {"released"})
         for side, expected in (("native", [0, 0]), ("managed", [1, 4])):
             self.assertEqual([r[1:3] for r in delta["road"]["released"][side]], [expected] * 5)

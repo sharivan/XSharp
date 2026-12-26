@@ -1,0 +1,352 @@
+{
+  "id": "x1-shared-83b628",
+  "game": "X1",
+  "title": "Armored Armadillo, wait decisions, forced alternation and guard expiry",
+  "summary": "X1 USA v1.0, $83:B628 at headerless file offset $01B628. Waiting gives the threat scan first refusal. On failure, zero delay or a decrement to zero chooses the next action. A second consecutive selection forces the opposite next time, without a draw. Three 16-byte rows otherwise select a movement or a volley. The pending guard exit at $83:B69C belongs to this same wait state.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-armored-armadillo.md",
+    "docs/parity/native-code/x1/x1-service-83b9c8.md",
+    "docs/parity/native-code/x1/x1-shared-83b3c7.md",
+    "XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs",
+    "XSharp.Bosses.X1/Armadillo.cs",
+    "XSharp.Bosses.X1/ArmadilloShot.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "tools/parity/test_x1_armadillo.py"
+  ],
+  "blocks": [
+    {
+      "at": "83B2E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $14 active dispatch in x1-armored-armadillo. D at the boss, DBR $86, binary mode and M8/X8. The selected action returns to the weapon response pass.",
+      "notes": {
+        "83B2E8": "Even byte offset.",
+        "83B2EA": "Action 4."
+      }
+    },
+    {
+      "at": "83B5F5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait dispatcher. The initial handler loads 30 and requests idle.",
+      "notes": {
+        "83B5F5": "Read wait substate.",
+        "83B5F7": "Wait offsets 0, 2 or 4."
+      }
+    },
+    {
+      "at": "83B60E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Threat path from x1-armored-armadillo.",
+      "notes": {
+        "83B60E": "Face the player.",
+        "83B612": "Claim the first eligible slot before evaluating the guard roll.",
+        "83B615": "A zero result enters the ordinary wait path."
+      }
+    },
+    {
+      "at": "83B628",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Delay and forced alternation.",
+      "notes": {
+        "83B62A": "An exhausted timer goes directly to choice.",
+        "83B62C": "Spend one ordinary waiting tick.",
+        "83B62E": "Delay remains.",
+        "83B630": "Next action starts at substate zero.",
+        "83B634": "Compare the current run length with two.",
+        "83B636": "Below two draws a random byte.",
+        "83B638": "Two becomes one.",
+        "83B63C": "Toggle movement zero and volley two.",
+        "83B63E": "Save the forced selection.",
+        "83B640": "Publish it."
+      }
+    },
+    {
+      "at": "83B643",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "One draw indexes all three distance bands. Compute the full word magnitude before comparing with 128.",
+      "notes": {
+        "83B643": "Draw once.",
+        "83B647": "Keep the low nibble.",
+        "83B64C": "Integer boss X.",
+        "83B64F": "Subtract player X.",
+        "83B652": "Carry set already gives the unsigned distance.",
+        "83B657": "Complete the two's complement.",
+        "83B658": "Compare before narrowing A.",
+        "83B65B": "SEP preserves the carry result.",
+        "83B65D": "Distances at least 128 use the far table.",
+        "83B661": "80 through 127 use the middle table.",
+        "83B663": "Near table. Roll five alone selects movement.",
+        "83B666": "Commit."
+      }
+    },
+    {
+      "at": "83B668",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Middle distance.",
+      "notes": {
+        "83B668": "Movement on 1, 4, 11 or 14.",
+        "83B66B": "Commit."
+      }
+    },
+    {
+      "at": "83B66D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Far row and common commit.",
+      "notes": {
+        "83B66D": "Movement on 1, 2, 6, 8, 11 or 12.",
+        "83B672": "Repeat the previous choice.",
+        "83B674": "Update the prior choice.",
+        "83B676": "Publish the new action.",
+        "83B67A": "New run length one."
+      }
+    },
+    {
+      "at": "83B67D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated choice.",
+      "notes": {
+        "83B67D": "Repeat path publishes the same action.",
+        "83B67F": "Reach the forced-alternation threshold."
+      }
+    },
+    {
+      "at": "83B682",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Guarded wait in x1-armored-armadillo, including the consumer of the pending return.",
+      "notes": {
+        "83B682": "Consume a pending push.",
+        "83B687": "A zero wait delay stays zero.",
+        "83B689": "Spend one delay tick in parallel with guard.",
+        "83B68B": "Spend one guard tick.",
+        "83B68D": "Nonzero returns immediately.",
+        "83B691": "Expiration restores ordinary waiting.",
+        "83B695": "Clear only the guard bit.",
+        "83B699": "Tail-call the idle request."
+      }
+    },
+    {
+      "at": "83B69C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pending guard return.",
+      "notes": {
+        "83B69C": "RTS to the active response pass, still guarded."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Combat action.",
+      "refs": [
+        "83B2E8",
+        "83B640",
+        "83B676",
+        "83B67D"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Wait substate.",
+      "refs": [
+        "83B5F5",
+        "83B630",
+        "83B691"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "83B64C"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Previous decision, initially zero for the first roll.",
+      "refs": [
+        "83B63A",
+        "83B63E",
+        "83B670",
+        "83B674"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Run length, initially one.",
+      "refs": [
+        "83B632",
+        "83B638",
+        "83B67A",
+        "83B67F"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Waiting delay.",
+      "refs": [
+        "83B628",
+        "83B62C",
+        "83B685",
+        "83B689"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Protection flags.",
+      "refs": [
+        "83B695"
+      ]
+    },
+    {
+      "base": "D = regular actor, $0E68 in the probe",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Guard duration.",
+      "refs": [
+        "83B68B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "83B64F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83B3DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B5F5",
+      "use": "83B2EA",
+      "meaning": "Combat action 4."
+    },
+    {
+      "at": "83B60F",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "83B60E",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "83B613",
+      "width": 2,
+      "bank": "83",
+      "target": "83BA20",
+      "use": "83B612",
+      "meaning": "Claim the first eligible slot before evaluating the guard roll."
+    },
+    {
+      "at": "83B644",
+      "width": 3,
+      "target": "849086",
+      "use": "83B643",
+      "meaning": "Draw once."
+    },
+    {
+      "at": "83B683",
+      "width": 2,
+      "bank": "83",
+      "target": "83BAAA",
+      "use": "83B682",
+      "meaning": "Consume a pending push."
+    },
+    {
+      "at": "83B69A",
+      "width": 2,
+      "bank": "83",
+      "target": "83B9C8",
+      "use": "83B699",
+      "meaning": "Tail-call the idle request."
+    },
+    {
+      "at": "83B5FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83B600",
+      "use": "83B5F7",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "83B5FC",
+      "width": 2,
+      "bank": "83",
+      "target": "83B60E",
+      "use": "83B5F7",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "83B5FE",
+      "width": 2,
+      "bank": "83",
+      "target": "83B682",
+      "use": "83B5F7",
+      "meaning": "Offset $04. Guard."
+    }
+  ],
+  "gaps": [
+    "Regression case. All 16 draws in both directions at distances 79, 80, 127, 128 and 256 reproduce the three rows. A repeated movement makes the next choice a volley without a draw. A guard with one delay tick left enters at 30, reaches delay zero on its first guarded update and returns to ordinary wait after 30 guards. Choice occurs one update later.",
+    "An explicit two-weapon case closes the earlier x1-armored-armadillo question. Slot $1228 at horizontal distance 75 receives +$2C = 1 and slot $1268 at distance zero supplies the actual Buster contact recorded in $1F1E. Draw three leaves HP $9F and schedules hurt. Draw four preserves HP 32, loads two push ticks and schedules counter. Setup replaces protection bit zero with bit seven on the next update.",
+    "ArmoredArmadilloControl.Decide has the same band sets and repeat cap. Armadillo.Threat enumerates managed entities and checks its claimed references. Equal selection order with fixed SNES slots needs a host trace, especially when allocation order differs. The isolated delay and guard cases exclude concurrent projectile movement and player contact."
+  ],
+  "dataReads": [
+    {
+      "at": "86C980",
+      "use": "83B663",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Distance below 80. Each byte is zero or two."
+    },
+    {
+      "at": "86C990",
+      "use": "83B668",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Distance 80 through 127. Each byte is zero or two."
+    },
+    {
+      "at": "86C9A0",
+      "use": "83B66D",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Distance at least 128. Each byte is zero or two."
+    }
+  ]
+}

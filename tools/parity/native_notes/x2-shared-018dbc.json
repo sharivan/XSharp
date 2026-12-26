@@ -1,0 +1,326 @@
+{
+  "id": "x2-shared-018dbc",
+  "title": "Crystal Hunter applies gravity before limiting only the velocity high byte",
+  "game": "X2",
+  "summary": "Entry `$01:8DBC` at file offset `$008DBC` in the unheadered image. ID seven enters $01:8D1C via $00:F97C. D is the current weapon, DBR=$06, byte A and indexes, decimal clear. Setup selects one of two velocity pairs by bit three of $0A0F and reflects only the horizontal component using +$11 bit six. It submits selector one in group $10 at the muzzle. The existing flight gate at $8DA2 decrements a nonzero receiver delay and checks the previous visibility byte. A surviving shot reaches $8DBC, integrates both axes and then compares only the high byte of the new upward velocity. The animation, tile service and visibility check run in that order.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-service-01892b.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08c9b8.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "docs/parity/native-code/x2/x2-crystal-hunter.md",
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/x2-crystal-hunter/README.md",
+    "XSharpShared/Engine/Players/X2/X2CrystalHunterControl.cs",
+    "XSharp.Tests/X2CrystalHunterTests.cs",
+    "tools/parity/test_x2_bank01_special.py"
+  ],
+  "gaps": [
+    "The orientation and Up matrix confirms initial speeds (±832,0) and (±768,320) in 1/256-pixel units. A forced reflected state negates X speed, stores 30 at +$30 and immediately enters flight, leaving 29 after this dispatch. The thirtieth reflected visit reads back zero. The clock counts weapon dispatches. The separate receiver scan determines when a released gate first permits contact.",
+    "A forced upward velocity $FB00 becomes $FAF0 before integration. Screen Y advances from 94 to 99+16/256 before the stored velocity is changed to $FBF0. The next update reaches 103+48/256 and stores $FBE0. An offscreen pass leaves the record active until the next flight update, which releases both player counters without further movement.",
+    "X2CrystalHunterControl.Step calls Move before CapFallHighByte and uses its retained Visible flag to defer removal. Both agree on the measured range. The native comparison branches on N from eight-bit CMP without correcting overflow. The tests cover ordinary flight and the falling boundary. Arbitrary injected positive extremes and the full capture protocol are separate cases."
+  ],
+  "blocks": [
+    {
+      "at": "018D1C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing main-state table.",
+      "notes": {
+        "018D1C": "Read the byte offset.",
+        "018D1E": "Index the program-bank directory."
+      }
+    },
+    {
+      "at": "018D2D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the flight controls.",
+      "notes": {
+        "018D2F": "Select flight.",
+        "018D35": "Clear the transfer bias, suppression and priority.",
+        "018D3B": "Increment the separate Crystal Hunter count.",
+        "018D43": "Retain player orientation bits.",
+        "018D47": "Place the slot at the gun using the retained pose."
+      }
+    },
+    {
+      "at": "018D4B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of two signed-velocity pairs.",
+      "notes": {
+        "018D4F": "Read the player controls as a word.",
+        "018D55": "Clear bit three uses offset zero.",
+        "018D57": "Up selects the next four-byte pair.",
+        "018D59": "Read the X magnitude in 8.8.",
+        "018D5C": "The word BIT sets V from +$11 bit six.",
+        "018D63": "Finish negation for a leftward shot.",
+        "018D66": "Upward speed is independent of facing.",
+        "018D6E": "Set vertical acceleration 16 and horizontal acceleration zero.",
+        "018D70": "Centered contact box with both half extents eight.",
+        "018D75": "Tile-program directory in bank five."
+      }
+    },
+    {
+      "at": "018D7A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Assign, enqueue and cull.",
+      "notes": {
+        "018D7E": "Use group sixteen.",
+        "018D82": "Start selector one.",
+        "018D86": "Process its tile request before the first draw.",
+        "018D8A": "Tail-call the culler."
+      }
+    },
+    {
+      "at": "018D9A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the reflection delay and visibility test for the new continuation.",
+      "notes": {
+        "018D9C": "Resume flight after velocity reversal.",
+        "018DA0": "Seed thirty.",
+        "018DA4": "Zero leaves the gate open.",
+        "018DA6": "The reflected visit already decrements the timer.",
+        "018DAA": "A previous zero result exits via the reviewed retirement path.",
+        "018DAC": "Take the surviving-flight continuation."
+      }
+    },
+    {
+      "at": "018DBC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance first, then restrict only the high byte.",
+      "notes": {
+        "018DBC": "Subtract acceleration and integrate positions.",
+        "018DC2": "Compare $FB against the new integer velocity byte.",
+        "018DC4": "Skip the high-byte replacement when N is set.",
+        "018DC6": "Keep the low byte unchanged.",
+        "018DC8": "Advance the pose.",
+        "018DCC": "Process any pending tiles.",
+        "018DD0": "Set visibility for the next flight test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Weapon D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State offset, two for normal flight.",
+      "refs": [
+        "018D1C",
+        "018D2F",
+        "018D9C"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility result read before moving.",
+      "refs": [
+        "018DA8",
+        "018DD0"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed speeds, X then upward Y.",
+      "refs": [
+        "018D64",
+        "018D69",
+        "018DC2",
+        "018DC6"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration magnitudes, first Y then X.",
+      "refs": [
+        "018D6E",
+        "018DBC"
+      ]
+    },
+    {
+      "base": "Weapon D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver delay counts down on admitted visits.",
+      "refs": [
+        "018D37",
+        "018DA0",
+        "018DA2",
+        "018DA6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0F",
+      "size": 2,
+      "meaning": "Held controls, Up bit three.",
+      "refs": [
+        "018D4F",
+        "018D52"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A82",
+      "size": 1,
+      "meaning": "Separate active Crystal Hunter count.",
+      "refs": [
+        "018D3B",
+        "018D47"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "018D21",
+      "width": 2,
+      "bank": "01",
+      "target": "018D2D",
+      "use": "018D1E",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "018D23",
+      "width": 2,
+      "bank": "01",
+      "target": "018DA2",
+      "use": "018D1E",
+      "meaning": "Flight."
+    },
+    {
+      "at": "018D25",
+      "width": 2,
+      "bank": "01",
+      "target": "018D8E",
+      "use": "018D1E",
+      "meaning": "Reflect."
+    },
+    {
+      "at": "018D27",
+      "width": 2,
+      "bank": "01",
+      "target": "018DAE",
+      "use": "018D1E",
+      "meaning": "Impact."
+    },
+    {
+      "at": "018D29",
+      "width": 2,
+      "bank": "01",
+      "target": "018DD4",
+      "use": "018D1E",
+      "meaning": "Capture."
+    },
+    {
+      "at": "018D2B",
+      "width": 2,
+      "bank": "01",
+      "target": "018F6D",
+      "use": "018D1E",
+      "meaning": "Shatter."
+    },
+    {
+      "at": "018D71",
+      "width": 2,
+      "bank": "06",
+      "target": "06B694",
+      "use": "018D70",
+      "meaning": "Centered contact box with both half extents eight."
+    },
+    {
+      "at": "018D76",
+      "width": 2,
+      "bank": "05",
+      "target": "059D28",
+      "use": "018D75",
+      "meaning": "Tile-program directory in bank five."
+    },
+    {
+      "at": "018D48",
+      "width": 3,
+      "target": "01892B",
+      "use": "018D47",
+      "meaning": "Place the slot at the gun using the retained pose."
+    },
+    {
+      "at": "018D83",
+      "width": 3,
+      "target": "08C690",
+      "use": "018D82",
+      "meaning": "Start selector one."
+    },
+    {
+      "at": "018D87",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018D86",
+      "meaning": "Process its tile request before the first draw."
+    },
+    {
+      "at": "018D8B",
+      "width": 3,
+      "target": "00D859",
+      "use": "018D8A",
+      "meaning": "Tail-call the culler."
+    },
+    {
+      "at": "018DBD",
+      "width": 3,
+      "target": "00D919",
+      "use": "018DBC",
+      "meaning": "Subtract acceleration and integrate positions."
+    },
+    {
+      "at": "018DC9",
+      "width": 3,
+      "target": "08C673",
+      "use": "018DC8",
+      "meaning": "Advance the pose."
+    },
+    {
+      "at": "018DCD",
+      "width": 3,
+      "target": "08C9B8",
+      "use": "018DCC",
+      "meaning": "Process any pending tiles."
+    },
+    {
+      "at": "018DD1",
+      "width": 3,
+      "target": "00D859",
+      "use": "018DD0",
+      "meaning": "Set visibility for the next flight test."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06B6A6",
+      "uses": [
+        "018D59",
+        "018D66"
+      ],
+      "stride": 4,
+      "count": 2,
+      "meaning": "Two pairs of word X magnitude and upward velocity. Offset four is the Up case."
+    }
+  ]
+}
