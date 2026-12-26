@@ -18,10 +18,16 @@ public sealed class X3HornetCheckpointRenderTests
     // The CPU supplies the tile and palette references. The samples below
     // independently check the submitted XSharp stage before window scaling.
     [HostTheory]
-    [InlineData("dx9")]
-    [InlineData("direct3d11")]
-    [InlineData("opengl")]
-    public void HornetExitChangesVisibleColorsBeforeRecordingTheRespawn(string driver) =>
+    [InlineData("dx9", 10)]
+    [InlineData("direct3d11", 10)]
+    [InlineData("opengl", 10)]
+    [InlineData("dx9", 12)]
+    [InlineData("direct3d11", 12)]
+    [InlineData("opengl", 12)]
+    [InlineData("dx9", 5)]
+    [InlineData("direct3d11", 5)]
+    [InlineData("opengl", 5)]
+    public void HornetExitSeparatesPaletteSelectionDisplayAndRespawn(string driver, int remaining) =>
         CheckStage(driver, "X3", "01", PlayerProfile.X3, (engine, probe) =>
         {
             var entrance = engine.Entities.OfType<PaletteAnimation>()
@@ -39,19 +45,38 @@ public sealed class X3HornetCheckpointRenderTests
             Step(2816, 2920, 24);
             var next = WaitingProgram();
 
-            // Reproduce the phase of the controlled CP0 route without writing
-            // colors or injecting program state. Program 04 loops in 128 ticks.
-            for (int i = 0; i < 128 && (entrance[1].AnimationFrame, entrance[1].Remaining) != (6, 11); i++)
+            // f6f97931, linux-x3-checkpoint.json. The two controller routes
+            // freeze the same programs at different phases. Keep the original
+            // controlled CPU sample (10) as a third independent set of inputs.
+            bool walk = remaining == 12;
+            int phase = walk ? 7 : 6;
+            int[] before = walk ? [0x0088, 0x0554, 0x0088, 0x092D] : [0x04CA, 0x0D2D, 0x04CA, 0x0D90];
+            int[] after = [0x0D90, 0x4630, 0x3E10, 0x1D08];
+            for (int i = 0; i < 128 && (entrance[1].AnimationFrame, entrance[1].Remaining) != (phase, remaining + 1); i++)
                 Step(2816, 2920);
 
-            Passage(2942 + 14 / 256d, 1, 0);  // t1603, last admitted update
-            Passage(2943 + 134 / 256d, 1, 0); // t1604, frozen programs 03–05
-            Passage(2944 + 254 / 256d, 2, 0); // t1605, event 46 ($39:C05A)
-            Passage(2946 + 118 / 256d, 2, 1); // t1606, event 49 ($3D:FF59)
+            double first = remaining switch
+            {
+                12 => 2942 + 54 / 256d,   // walk 6652
+                5 => 2941 + 246 / 256d,   // dash 6643
+                _ => 2942 + 14 / 256d     // CPU 1603
+            };
+            const double step = 376 / 256d;
+            Passage(first, 1, 0, before);
+            Passage(first + step, 1, 0, before);
+            Passage(first + 2 * step, 2, walk ? 1 : 0, before);
+            var pending = ReadPlanes();
+            Passage(first + 3 * step, 2, 1, after);
+            var committed = ReadPlanes();
+            Assert.Equal(48, Changed(pending.Front, committed.Front));
+            Assert.Equal(55168, Changed(pending.Back, committed.Back));
 
             Step(2816, 2943);
             Assert.Equal((1, 1), (engine.Palette, engine.CurrentCheckpoint.Point));
-            Passage(2944, 2, 1);
+            int front = Bgr555(unchecked((int)engine.ForegroundPalette.GetColor(28).ToBgra()));
+            int back = Bgr555(unchecked((int)engine.BackgroundPalette.GetColor(65).ToBgra()));
+            Passage(2944, 2, 1, [front, back]);
+            Passage(2944, 2, 1, after);
             Step(2944, 3071);
             Assert.Equal(0, next.Remaining);
             Step(2944, 3072);
@@ -65,7 +90,7 @@ public sealed class X3HornetCheckpointRenderTests
             Assert.Equal(2880, engine.Player.Origin.X.Floor());
             Assert.DoesNotContain(engine.Entities.OfType<PaletteAnimation>(), p => p.Alive && p.Origin.X == 384);
             _ = WaitingProgram();
-            CheckScene(2, 1);
+            CheckScene(2, 1, after);
 
             engine.NoCameraConstraints = true;
             engine.Camera.FocusOn = null!;
@@ -78,7 +103,7 @@ public sealed class X3HornetCheckpointRenderTests
             Assert.Equal(0, requests);
             Step(2816, 2944 + 56 / 256d); // t86, list 2 requested again
             Assert.Equal(1, requests);
-            CheckScene(2, 1);
+            CheckScene(2, 1, after);
 
             void Step(int left, double x, int count = 1)
             {
@@ -97,16 +122,16 @@ public sealed class X3HornetCheckpointRenderTests
                 return program;
             }
 
-            void Passage(double x, int palette, int checkpoint)
+            void Passage(double x, int palette, int checkpoint, int[] visible)
             {
                 Step(2816, x);
-                Assert.Equal(new[] { 2, 6, 2 }, entrance.Select(p => p.AnimationFrame));
-                Assert.All(entrance, p => Assert.True(p.Alive && p.Remaining == 10));
+                Assert.Equal(new[] { phase % 4, phase, phase % 4 }, entrance.Select(p => p.AnimationFrame));
+                Assert.All(entrance, p => Assert.True(p.Alive && p.Remaining == remaining));
                 Assert.Equal(0, next.Remaining);
-                CheckScene(palette, checkpoint);
+                CheckScene(palette, checkpoint, visible);
             }
 
-            void CheckScene(int palette, int checkpoint)
+            void CheckScene(int palette, int checkpoint, int[] visible)
             {
                 Assert.Equal((5, 0, palette), (engine.ObjectTile, engine.BackgroundTile, engine.Palette));
                 Assert.Equal(checkpoint, engine.CurrentCheckpoint.Point);
@@ -124,11 +149,12 @@ public sealed class X3HornetCheckpointRenderTests
                 CheckTile(engine.World.BackgroundLayout.GetMapFrom(bg), 984, 644,
                     engine.ResolveLevelMap("BackgroundTilemap", 0x3A5, true).ID, 0x1365, 0x41);
 
-                int[] expected = palette == 1 ? [0x04CA, 0x0D2D, 0x04CA, 0x0D90] : [0x0D90, 0x4630, 0x3E10, 0x1D08];
+                int[] expected = palette == 1 ? before : after;
                 foreach (var bank in new[] { engine.ForegroundPalette, engine.BackgroundPalette })
                 {
                     int Word(int i) => Bgr555(unchecked((int)bank.GetColor(i).ToBgra()));
                     Assert.Equal(expected, new[] { 28, 65, 108, 110 }.Select(Word));
+                    if (palette == 1 && walk) continue;
 
                     // Fixture fingerprints for (5,0,1) at phase 2/6/2 and (5,0,2).
                     // Zero transparent slots before hashing. Raw WRAM includes
@@ -146,8 +172,9 @@ public sealed class X3HornetCheckpointRenderTests
                 // BG1 $269D, color $1C, projects to (95,123). The following
                 // scanline uses $17, a useful control unchanged by event 46.
                 var pixels = probe.ReadStage();
-                Assert.Equal(expected[0], Sample(pixels, fg - engine.WorldCameraLeftTop));
+                Assert.Equal(visible[0], Sample(pixels, fg - engine.WorldCameraLeftTop));
                 Assert.Equal(0x6338, Sample(pixels, new Vector(95, 124)));
+                Assert.Equal(0x4AB5, Sample(pixels, new Vector(88, 35)));
                 var gameplay = engine.Stage.Gameplay!;
                 var origin = engine.Camera.Origin;
                 long tick = engine.FrameCounter;
@@ -159,14 +186,14 @@ public sealed class X3HornetCheckpointRenderTests
                     // the same grid origin on both sides of the projection.
                     engine.Camera.SetOrigin(origin + Consts.WORLD_OFFSET, false);
                     BaseEngine.RunSingleFrame();
-                    Assert.Equal(expected[0], Sample(probe.ReadStage(), new Vector(95, 124)));
+                    Assert.Equal(visible[0], Sample(probe.ReadStage(), new Vector(95, 124)));
 
                     // Restore the camera and isolate BG2 $1365, color $41.
                     engine.Camera.SetOrigin(origin, false);
                     foreground.Visible = false;
                     BaseEngine.RunSingleFrame();
                     Assert.Equal(tick, engine.FrameCounter);
-                    Assert.Equal(expected[1], Sample(probe.ReadStage(), bg - follow.BackgroundCameraPosition));
+                    Assert.Equal(visible[1], Sample(probe.ReadStage(), bg - follow.BackgroundCameraPosition));
                 }
                 finally
                 {
@@ -175,6 +202,44 @@ public sealed class X3HornetCheckpointRenderTests
                     gameplay.UpdatesEnabled = true;
                 }
             }
+
+            // Both snapshots have the same scroll and map. Remove object and
+            // HUD coverage without advancing the logical palette or its upload.
+            (int[] Front, int[] Back) ReadPlanes()
+            {
+                var game = engine.Stage.Gameplay!;
+                var actors = game.Layers.Single(l => l.Name == "actors");
+                var hud = game.Layers.Single(l => l.Name == "hud");
+                var world = engine.World;
+                long tick = engine.FrameCounter;
+                try
+                {
+                    game.UpdatesEnabled = actors.Visible = hud.Visible = false;
+                    world.BackgroundLayout.Visible = false;
+                    BaseEngine.RunSingleFrame();
+                    int[] front = ReadNative();
+                    world.BackgroundLayout.Visible = true;
+                    world.ForegroundLayout.Visible = false;
+                    BaseEngine.RunSingleFrame();
+                    Assert.Equal(tick, engine.FrameCounter);
+                    return (front, ReadNative());
+                }
+                finally
+                {
+                    world.ForegroundLayout.Visible = world.BackgroundLayout.Visible = true;
+                    game.UpdatesEnabled = actors.Visible = hud.Visible = true;
+                }
+            }
+
+            int[] ReadNative()
+            {
+                int[] pixels = probe.ReadStage(), colors = new int[256 * 224];
+                for (int i = 0; i < colors.Length; i++)
+                    colors[i] = Sample(pixels, new Vector(i % 256, i / 256));
+                return colors;
+            }
+
+            static int Changed(int[] a, int[] b) => a.Zip(b).Count(pair => pair.First != pair.Second);
 
             int Sample(int[] pixels, Vector point)
             {

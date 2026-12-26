@@ -160,11 +160,31 @@ miniboss encounter or full-scene parity against an original movie.
 ## Checking a stage pixel
 
 `X3HornetCheckpointRenderTests` holds the main scroll at (2816,1280)
-and the background at (896,608). It lets programs $03–05 reach frames
-2/6/2 with ten ticks remaining at the last eligible update. This is the
-phase of the controlled CPU passage in `test_x3_stage01_checkpoint.py`
-at `0a765fea`. The two BGR555 samples change while the saved point is
-still zero, then match a fresh checkpoint 1 load.
+and the background at (896,608). The controlled CPU passage from
+`test_x3_stage01_checkpoint.py` at `0a765fea` reaches frames 2/6/2
+with ten ticks remaining. The two additional approaches use the
+[X3 USA checkpoint observations](../parity/cloud-reviews/linux-x3-checkpoint.md)
+from `f6f97931`. The player gates the three entrance programs at integer
+X 2943. The list selector accepts 2944, and the checkpoint requires 2945.
+
+| Route | Advance | X in pixels | Ticks left | Saved point | WRAM $0338 | Display index $1C |
+| --- | ---: | --- | ---: | ---: | --- | --- |
+| Walk | 6654 | 2945 + 38/256 | 12 | 1 | `$0D90` | `$0088` |
+| Walk | 6655 | 2946 + 158/256 | 12 | 1 | `$0D90` | `$0D90` |
+| Dash approach | 6645 | 2944 + 230/256 | 5 | 0 | `$0D90` | `$04CA` |
+| Dash approach | 6646 | 2946 + 94/256 | 5 | 1 | `$0D90` | `$0D90` |
+
+The write at `$00:B67A` changes the logical palette immediately. The
+display still uses the previous colors for that update. XSharp retains
+both planes across redraws until simulation advances. A direct start or
+restart binds the loaded snapshot immediately. The table below shows the
+controlled and dash phases. In the walk phase the old BG2 sample is
+`$0554`. The composited pixel at (88,35) stays `$4AB5` behind opaque BG1.
+With actor and HUD layers hidden, the two adjacent presentations differ
+at 48 of 57,344 BG1 pixels and 55,168 BG2 pixels. All nine combinations
+of the three phases and DX9, D3D11 and OpenGL reproduced these counts.
+The render tests control positions and scroll. The separate CP0 input
+test above checks playability without setting either coordinate.
 
 | Plane | Tile grid | Descriptor | Color index | Stage pixel | Before | After |
 | --- | --- | --- | ---: | --- | --- | --- |

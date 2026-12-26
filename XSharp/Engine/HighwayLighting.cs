@@ -16,6 +16,8 @@ public abstract partial class BaseEngine
     // or asset packages. Keep the foreground separate from the four OBJ banks.
     private VileCountdown countdown;
     private HighwayPalette escapeForeground, escapeBackground;
+    private Palette displayedFront, displayedBack;
+    private long paletteWriteFrame = -1;
     private HighwayPalette[] flashPalettes;
     private int flashSteps;
     private HighwayPalette[] x2DefeatPalettes;
@@ -34,6 +36,12 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
+        if (SupportsSnesColorComposition && CurrentGame == XSharp.Engine.Content.OriginalGame.X3 &&
+            customLevel?.NativePaletteWrites == true)
+        {
+            displayedFront = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Displayed foreground", 256);
+            displayedBack = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Displayed background", 256);
+        }
         if (Entities.OfType<Boss>().Any(boss => boss.UsesX2Defeat || boss.UsesX3Defeat))
         {
             // Tile planes, four OBJ banks and the boss's combined atlas.
@@ -82,6 +90,10 @@ public abstract partial class BaseEngine
 
     private void DisposeHighwayLighting()
     {
+        displayedFront?.Dispose();
+        displayedBack?.Dispose();
+        displayedFront = displayedBack = null;
+        paletteWriteFrame = -1;
         if (x2DefeatPalettes != null)
             foreach (var entry in x2DefeatPalettes) entry?.Target.Dispose();
         x2DefeatPalettes = null;
@@ -110,8 +122,28 @@ public abstract partial class BaseEngine
 
     internal void EndHighwayOpening() => highwayLight?.EndOpening();
 
+    // X3 $00:B67A writes to $0300 after this frame's video upload. Keep
+    // the pre-write colors even if another selector reuses the same bank.
+    // The logical palettes remain writable for scripts and animation clocks.
+    internal void PreserveDisplayedMapColors(Palette front, Palette back)
+    {
+        if (displayedFront == null || paletteWriteFrame == FrameCounter) return;
+        Span<Color> colors = stackalloc Color[256];
+        front.CopyColors(colors);
+        displayedFront.SetColors(0, colors);
+        if (back != front) back.CopyColors(colors);
+        displayedBack.SetColors(0, colors);
+        paletteWriteFrame = FrameCounter;
+    }
+
     private void BeginHighwayLighting()
     {
+        // A redraw of a frozen stage does not advance the video upload.
+        if (paletteWriteFrame == FrameCounter)
+        {
+            RenderForegroundPalette = displayedFront;
+            RenderBackgroundPalette = displayedBack;
+        }
         if (x2DefeatPalettes != null)
             BeginX2DefeatPalette();
         flashSteps = flashPalettes != null && Boss is IStagePaletteFlash flash ? flash.WhiteSteps : 0;

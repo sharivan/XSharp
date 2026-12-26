@@ -657,6 +657,7 @@ internal sealed class JsonLevelLoader
         // Tile changes do not call the palette service. Its input is live WRAM,
         // including colors left by earlier animations and opposite-side crossings.
         if (request != DynamicProperty.PALETTE) rows = 0;
+        if (rows != 0) engine.PreserveDisplayedMapColors(front, back);
         BindGraphics(engine, layers);
         var nextFront = engine.ForegroundPalette;
         var nextBack = engine.BackgroundPalette;
