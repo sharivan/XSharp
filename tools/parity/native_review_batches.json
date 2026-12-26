@@ -362,5 +362,20 @@
       "X1 82:DE86": "x1-shared-82de86",
       "X1 82:DFC0": "x1-shared-82dfc0"
     }
+  },
+  {
+    "title": "Object loading, scatter batches and palette programming",
+    "tests": "test_native_object_cpu",
+    "targets": {
+      "X1 80:B0A7": "x1-service-80b087",
+      "X1 80:B171": "x1-service-80b087",
+      "X2 00:AD38": "x2-service-00da22",
+      "X2 00:AE17": "x2-service-00da22",
+      "X3 00:B1FC": "x3-service-00b1dc",
+      "X3 00:B2DB": "x3-service-00b1dc",
+      "X1 82:8000": "x1-service-828011",
+      "X2 01:8000": "x2-service-018011",
+      "X3 01:804A": "x3-service-00b1dc"
+    }
   }
 ]

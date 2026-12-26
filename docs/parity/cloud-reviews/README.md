@@ -9,6 +9,12 @@ register widths and the outcomes of conditional branches. Use the candidate runs
 in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
+When checking a rendering or editor mismatch, trace the [load set and scatter commands](../native-object-programs/README.md)
+to their [worker input and output sizes](../native-resource-streams/README.md).
+For a frame address, see [sprite assembly selectors](../native-sprite-assemblies/README.md).
+For collision data, start with the [level package comparison](../native-layouts/README.md)
+and [material probes](../native-materials/README.md).
+
 Start with the [coverage report](../../reverse-engineering-coverage.md) and the [call indexes](../native-code/README.md). This is a snapshot of the 41 assignments left in a batch of 100 shared routines. It is not a list of every unresolved target. A listing referenced by a later call can also cover part of a previously assigned routine.
 
 Start from the indicated caller, check the runtime bank, direct page and M/X widths, and follow both return paths where applicable. Check whether a new listing already answers the question before creating another one. Include branch conditions, registers and flags on entry and return, structure offsets, pointer sources, and a minimal regression case. Label hypotheses and any behavior that still needs a live measurement.

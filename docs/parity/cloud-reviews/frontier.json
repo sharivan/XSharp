@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 166712,
-        "otherDocumented": 990411,
+        "otherDocumented": 1009797,
         "localOnly": 6274,
-        "unaccounted": 409467
+        "unaccounted": 390081
       },
       "banks": [
         {
@@ -287,9 +287,9 @@
           "bank": "85",
           "fileOffset": "028000",
           "instructions": 0,
-          "otherDocumented": 9045,
+          "otherDocumented": 22525,
           "localOnly": 0,
-          "unaccounted": 23723,
+          "unaccounted": 10243,
           "unaccountedFileRanges": [
             "028000..028021",
             "028024..028029",
@@ -303,42 +303,36 @@
             "028112..0282C1",
             "02A597..02A8A4",
             "02A8E7..02A962",
-            "02A96D..02B7DF",
-            "02B800..02FFFF"
+            "02A96D..02AFFF",
+            "02B020..02B0FF",
+            "02B160..02B6FF",
+            "02C0E0..02C11F",
+            "02C620..02C63F",
+            "02CB60..02CB7F",
+            "02D600..02D69F",
+            "02D920..02DA1F",
+            "02DD40..02DEDF",
+            "02DFE0..02E1DF",
+            "02E3E0..02E5DF",
+            "02E740..02E89F",
+            "02E940..02EBBF",
+            "02EDC0..02EEBF",
+            "02F000..02F09F",
+            "02F1E0..02F51F",
+            "02F6C0..02F77F",
+            "02FB00..02FDFF",
+            "02FF88..02FFFF"
           ]
         },
         {
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 9490,
+          "otherDocumented": 15396,
           "localOnly": 380,
-          "unaccounted": 22824,
+          "unaccounted": 16918,
           "unaccountedFileRanges": [
-            "030075..030144",
-            "030147..03014C",
-            "03014F..030156",
-            "030159..03015A",
-            "03015F..030160",
-            "030163..030172",
-            "030175..030192",
-            "0301AD..0301D2",
-            "0301D5..0301D8",
-            "0301EB..0301F6",
-            "0301F9..030232",
-            "030235..030292",
-            "03029B..030312",
-            "03031B..03031C",
-            "03031F..030326",
-            "030329..03033C",
-            "030342..030369",
-            "03036F..0303A7",
-            "0303AA..0303AB",
-            "0303AE..0303D8",
-            "0303DB..0305BB",
-            "0305BE..0306B3",
-            "0306B6..0306B7",
-            "0306BA..030874",
+            "030075..030132",
             "030878..0308BF",
             "0308D6..030D1B",
             "031193..0318C4",
@@ -372,7 +366,6 @@
             "03255C..0326DD",
             "0326E0..0326E9",
             "0326F1..03276D",
-            "032CEE..0339B0",
             "0339B6..0339C2",
             "0339C9..0339E0",
             "0339ED..033A0A",
@@ -430,7 +423,8 @@
             "036E20..036E36",
             "037037..03706C",
             "03708B..03715C",
-            "03717B..03756E",
+            "03717B..0371B6",
+            "03752E..03756E",
             "037571..037572",
             "037593..037594",
             "03759B..0375B6",
@@ -3229,9 +3223,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 191457,
-        "otherDocumented": 887023,
+        "otherDocumented": 903788,
         "localOnly": 15338,
-        "unaccounted": 479046
+        "unaccounted": 462281
       },
       "banks": [
         {
@@ -3539,9 +3533,9 @@
           "bank": "85",
           "fileOffset": "028000",
           "instructions": 3868,
-          "otherDocumented": 418,
+          "otherDocumented": 11202,
           "localOnly": 0,
-          "unaccounted": 28482,
+          "unaccounted": 17698,
           "unaccountedFileRanges": [
             "028002..028009",
             "02800E..028011",
@@ -3589,45 +3583,44 @@
             "02A705..02A707",
             "02A70B..02A70D",
             "02A711..02A713",
-            "02A717..02B21F",
-            "02B260..02B2FF",
-            "02B320..02EA65",
-            "02EA78..02FFFF"
+            "02A717..02AFFF",
+            "02B020..02B0FF",
+            "02B6E0..02B6FF",
+            "02B800..02B81F",
+            "02B840..02B8BF",
+            "02BC40..02BC7F",
+            "02BD40..02BD9F",
+            "02BE00..02BEFF",
+            "02BFA0..02BFBF",
+            "02C1C0..02C21F",
+            "02C780..02C87F",
+            "02C8A0..02CC1F",
+            "02D3C0..02D3DF",
+            "02D620..02D73F",
+            "02DA60..02DADF",
+            "02DBE0..02DE1F",
+            "02E080..02E1DF",
+            "02E2E0..02E41F",
+            "02E520..02E751",
+            "02E852..02E8F3",
+            "02E9F4..02EA65",
+            "02EA78..02F4C1",
+            "02F542..02F589",
+            "02F68A..02FB6D",
+            "02FBAE..02FCAD",
+            "02FCCE..02FF37",
+            "02FF98..02FFFF"
           ]
         },
         {
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 9961,
+          "otherDocumented": 11351,
           "localOnly": 1185,
-          "unaccounted": 21610,
+          "unaccounted": 20220,
           "unaccountedFileRanges": [
-            "030087..0301B9",
-            "0301BC..030279",
-            "030290..030295",
-            "030298..0302DB",
-            "0302E4..03037E",
-            "030384..030418",
-            "03041B..03042B",
-            "030431..03059D",
-            "0305A0..0305A2",
-            "0305A5..0305A7",
-            "0305AA..0305AC",
-            "0305AF..0305B0",
-            "0305B6..0305B6",
-            "0305B9..0305BB",
-            "0305BE..0305C0",
-            "0305C3..0305C5",
-            "0305C8..0305CA",
-            "0305CD..0305DD",
-            "0305E3..03068D",
-            "030690..030691",
-            "030694..030696",
-            "030699..03069A",
-            "03069D..03069F",
-            "0306A2..0306A3",
-            "0306A6..03073D",
+            "030087..030179",
             "030742..030744",
             "03074B..030839",
             "03083C..03087F",
@@ -4555,9 +4548,9 @@
           "bank": "AA",
           "fileOffset": "150000",
           "instructions": 15134,
-          "otherDocumented": 682,
+          "otherDocumented": 5273,
           "localOnly": 0,
-          "unaccounted": 16952,
+          "unaccounted": 12361,
           "unaccountedFileRanges": [
             "150000..1527FF",
             "152C7E..152C7F",
@@ -4568,7 +4561,7 @@
             "152DBC..152DD2",
             "152EFA..152F37",
             "153143..15316F",
-            "1532D4..153FCA",
+            "153876..153877",
             "154FDA..154FE0",
             "155000..155000",
             "1550EA..1550EB",
@@ -4613,7 +4606,7 @@
             "1572D1..1572D6",
             "15737A..1573EA",
             "1574F3..157532",
-            "157B02..157FFF"
+            "157FFC..157FFF"
           ]
         },
         {
@@ -8048,9 +8041,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 195196,
-        "otherDocumented": 1179607,
+        "otherDocumented": 1197794,
         "localOnly": 3047,
-        "unaccounted": 719302
+        "unaccounted": 701115
       },
       "banks": [
         {
@@ -8559,30 +8552,12 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 7047,
+          "otherDocumented": 8618,
           "localOnly": 469,
-          "unaccounted": 25240,
+          "unaccounted": 23669,
           "unaccountedFileRanges": [
-            "030081..03018B",
-            "03018E..030191",
-            "030194..0301AD",
-            "0301B0..0301FF",
-            "030202..03024F",
-            "030252..030255",
-            "03025E..03026D",
-            "030270..03027F",
-            "030294..030295",
-            "030298..03029B",
-            "03029E..0302A1",
-            "0302AA..0302B5",
-            "0302BC..0302C3",
-            "0302C6..0302E1",
-            "0302EA..030301",
-            "030304..030337",
-            "03033A..0303BB",
-            "0303BE..0303F0",
-            "0303F3..0305EF",
-            "0305F5..03083A",
+            "030081..03017F",
+            "0307F4..03083A",
             "030856..030934",
             "030952..0309AA",
             "030D9A..0317BA",
@@ -8716,14 +8691,14 @@
           "bank": "88",
           "fileOffset": "040000",
           "instructions": 16660,
-          "otherDocumented": 776,
+          "otherDocumented": 5424,
           "localOnly": 396,
-          "unaccounted": 14936,
+          "unaccounted": 10288,
           "unaccountedFileRanges": [
             "0402CF..0402DF",
             "0404E4..040515",
             "04053A..0405D5",
-            "040622..0411F1",
+            "040622..040622",
             "04172A..04172D",
             "0420DC..0420DD",
             "0420E2..042178",
@@ -8759,9 +8734,7 @@
             "044817..04481E",
             "044860..0448D6",
             "044A80..044A8C",
-            "0457C9..0458F8",
-            "0458FB..045C62",
-            "045C67..045FFF",
+            "045E28..045FFF",
             "046002..046003",
             "046006..047FFF"
           ]
@@ -8805,12 +8778,33 @@
           "bank": "8C",
           "fileOffset": "060000",
           "instructions": 0,
-          "otherDocumented": 32,
+          "otherDocumented": 12000,
           "localOnly": 0,
-          "unaccounted": 32736,
+          "unaccounted": 20768,
           "unaccountedFileRanges": [
-            "060000..06259F",
-            "0625C0..067FFF"
+            "060000..0623FF",
+            "062820..062B3F",
+            "062CC0..062CFF",
+            "0630A0..0630DF",
+            "0631C0..0632BF",
+            "063700..06371F",
+            "063C00..063F3D",
+            "06403E..0644A5",
+            "0645A6..06467F",
+            "064780..064969",
+            "064A6A..064F7B",
+            "06507C..065225",
+            "065326..065565",
+            "065666..0657D7",
+            "0658D8..065A81",
+            "065B82..065BB9",
+            "065CBA..065D91",
+            "065E92..0660D5",
+            "0661D6..06636D",
+            "06646E..066507",
+            "0669E8..066A07",
+            "066EC8..066EE7",
+            "0673E8..067FFF"
           ]
         },
         {
@@ -13294,7 +13288,7 @@
       ]
     }
   },
-  "probeTests": 387,
+  "probeTests": 394,
   "followUps": [
     {
       "game": "X2",
@@ -19095,6 +19089,239 @@
       "missing": [],
       "exits": [
         "JML 82:80B4"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "80:B0A7",
+      "source": "80:B0A7",
+      "fileOffset": "0030A7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-80b087",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Object group staging and queued transfers",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_empty_lists_still_override_fixed_slot_and_retire",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 66,
+      "missing": [],
+      "exits": [
+        "JMP 80:80F8"
+      ],
+      "calls": [
+        "JSL 82:8000",
+        "JSR 80:8100",
+        "JSR 80:B171",
+        "JSR 80:B252"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "80:B171",
+      "source": "80:B171",
+      "fileOffset": "003171",
+      "m": 8,
+      "x": 16,
+      "review": "x1-service-80b087",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Object group staging and queued transfers",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_artificial_last_page_overflow_leaves_a_carry_only_in_x1_cursor_addition",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_marker_can_follow_a_budget_wait_without_new_descriptors",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 114,
+      "missing": [],
+      "exits": [
+        "JMP 80:B1A1",
+        "JMP 80:B233",
+        "RTS 80:B24D"
+      ],
+      "calls": [
+        "JSR 80:8100"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:AD38",
+      "source": "00:AD38",
+      "fileOffset": "002D38",
+      "m": 8,
+      "x": 8,
+      "review": "x2-service-00da22",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Type 3 defaults, resource lookup and slot reuse",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_empty_lists_still_override_fixed_slot_and_retire",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "JMP 00:8157"
+      ],
+      "calls": [
+        "JSL 01:8000",
+        "JSR 00:ADC9",
+        "JSR 00:AE17",
+        "JSR 00:B23F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "00:AE17",
+      "source": "00:AE17",
+      "fileOffset": "002E17",
+      "m": 8,
+      "x": 16,
+      "review": "x2-service-00da22",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Type 3 defaults, resource lookup and slot reuse",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_artificial_last_page_overflow_leaves_a_carry_only_in_x1_cursor_addition",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 119,
+      "missing": [],
+      "exits": [
+        "JMP 00:AE51",
+        "JMP 00:AEE4",
+        "RTS 00:AEFE"
+      ],
+      "calls": [
+        "JSR 00:ADC9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B1FC",
+      "source": "00:B1FC",
+      "fileOffset": "0031FC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-service-00b1dc",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Deferred object loads and scatter transfers at boss transitions",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_empty_lists_still_override_fixed_slot_and_retire",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "JMP 00:815A"
+      ],
+      "calls": [
+        "JSL 01:804A",
+        "JSR 00:B28D",
+        "JSR 00:B2DB",
+        "JSR 00:B711"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "00:B2DB",
+      "source": "00:B2DB",
+      "fileOffset": "0032DB",
+      "m": 8,
+      "x": 16,
+      "review": "x3-service-00b1dc",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Deferred object loads and scatter transfers at boss transitions",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_artificial_last_page_overflow_leaves_a_carry_only_in_x1_cursor_addition",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 119,
+      "missing": [],
+      "exits": [
+        "JMP 00:B315",
+        "JMP 00:B3A8",
+        "RTS 00:B3C2"
+      ],
+      "calls": [
+        "JSR 00:B28D"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "82:8000",
+      "source": "82:8000",
+      "fileOffset": "010000",
+      "m": 8,
+      "x": 8,
+      "review": "x1-service-828011",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Palette program loader, destination displacement and status restoration",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_adjustment_and_empty_program_both_mark_palette_pending",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTL 82:806D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "01:8000",
+      "source": "01:8000",
+      "fileOffset": "008000",
+      "m": 8,
+      "x": 8,
+      "review": "x2-service-018011",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Palette descriptor copying and caller status",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_adjustment_and_empty_program_both_mark_palette_pending",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTL 01:806D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "01:804A",
+      "source": "01:804A",
+      "fileOffset": "00804A",
+      "m": 8,
+      "x": 16,
+      "review": "x3-service-00b1dc",
+      "group": "Object loading, scatter batches and palette programming",
+      "title": "Deferred object loads and scatter transfers at boss transitions",
+      "tests": [
+        "test_native_object_cpu.ObjectTasks.test_adjustment_and_empty_program_both_mark_palette_pending",
+        "test_native_object_cpu.ObjectTasks.test_exact_destination_bypass_and_tile_metadata",
+        "test_native_object_cpu.ObjectTasks.test_selected_overlength_requests_are_visible_before_any_dma",
+        "test_native_object_cpu.ObjectTasks.test_two_additional_busy_visits_per_record_do_not_change_queue_or_color_writes"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTL 01:80B7"
       ],
       "calls": []
     }

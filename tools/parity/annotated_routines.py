@@ -590,7 +590,9 @@ def compile_notes(paths, images, *, reviews=None):
         "samples and indexed floor calls. The [staging workers](../native-resource-streams/README.md) "
         "link the five-byte resource directories to compressed stream bounds and scheduler polls. "
         "The [sprite assembly directory](../native-sprite-assemblies/README.md) follows both "
-        "pointer levels into the X1 OAM writer and the X2/X3 Cx4 command records.", "",
+        "pointer levels into the X1 OAM writer and the X2/X3 Cx4 command records. See "
+        "[object load sets](../native-object-programs/README.md) for transfer commands "
+        "and palette programs selected by stage and set.", "",
         "Use `python -B tools/parity/native_lookup.py X1 --file 0B0018 --evidence` to find the "
         "verified source spans covering a headerless hexadecimal file offset. The query uses the "
         "high LoROM mirror and preserves each listing’s own bank. `--evidence` rechecks matching "

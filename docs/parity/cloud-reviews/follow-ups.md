@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 387 additional test methods exercise the 250 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 394 additional test methods exercise the 259 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -348,5 +348,19 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`82:C533`](../native-code/x1/x1-shared-82c533.md) | `82:C533` | `014533` | 8/8 | 3 | — | Segment contact before delayed motion, curved support and player displacement |
 | X1 | [`82:DE86`](../native-code/x1/x1-shared-82de86.md) | `82:DE86` | `015E86` | 8/8 | 3 | — | Bosspider preparation, script clock and unsnapped return |
 | X1 | [`82:DFC0`](../native-code/x1/x1-shared-82dfc0.md) | `82:DFC0` | `015FC0` | 8/8 | 3 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+
+## Object loading, scatter batches and palette programming
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:B0A7`](../native-code/x1/x1-service-80b087.md) | `80:B0A7` | `0030A7` | 8/8 | 3 | — | Object group staging and queued transfers |
+| X1 | [`80:B171`](../native-code/x1/x1-service-80b087.md) | `80:B171` | `003171` | 8/16 | 5 | — | Object group staging and queued transfers |
+| X2 | [`00:AD38`](../native-code/x2/x2-service-00da22.md) | `00:AD38` | `002D38` | 8/8 | 4 | — | Type 3 defaults, resource lookup and slot reuse |
+| X2 | [`00:AE17`](../native-code/x2/x2-service-00da22.md) | `00:AE17` | `002E17` | 8/16 | 4 | — | Type 3 defaults, resource lookup and slot reuse |
+| X3 | [`00:B1FC`](../native-code/x3/x3-service-00b1dc.md) | `00:B1FC` | `0031FC` | 8/8 | 4 | — | Deferred object loads and scatter transfers at boss transitions |
+| X3 | [`00:B2DB`](../native-code/x3/x3-service-00b1dc.md) | `00:B2DB` | `0032DB` | 8/16 | 4 | — | Deferred object loads and scatter transfers at boss transitions |
+| X1 | [`82:8000`](../native-code/x1/x1-service-828011.md) | `82:8000` | `010000` | 8/8 | 3 | — | Palette program loader, destination displacement and status restoration |
+| X2 | [`01:8000`](../native-code/x2/x2-service-018011.md) | `01:8000` | `008000` | 8/8 | 4 | — | Palette descriptor copying and caller status |
+| X3 | [`01:804A`](../native-code/x3/x3-service-00b1dc.md) | `01:804A` | `00804A` | 8/16 | 4 | — | Deferred object loads and scatter transfers at boss transitions |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.
