@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -111,7 +112,35 @@ internal sealed class PararoidS38Arena : Entity
         if (--defeatRemaining != 0)
             return;
         RestoreBounds(cleared: true);
+        DropDefeatItem(Engine, body.Origin);
         body.Kill();
+    }
+
+    internal static void DropDefeatItem(BaseEngine engine, Vector origin)
+    {
+        // $01:C9D0 calls $08:DFF5 with row one ($06:B09E) before searching $1518.
+        int value = engine.RNG.NextValue() & 0xFF;
+        if (engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        var slots = engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(engine, 0x1518, 48, 16) : null;
+        if (slots is { Pool.HasFree: false } || engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
+        var position = origin.RoundToFloor();
+        Item item = value switch
+        {
+            < 60 => engine.DropSmallHealthRecover(position, Consts.ITEM_DURATION_FRAMES),
+            < 145 => engine.DropBigHealthRecover(position, Consts.ITEM_DURATION_FRAMES),
+            < 195 => engine.DropSmallAmmoRecover(position, Consts.ITEM_DURATION_FRAMES),
+            < 240 => engine.DropBigAmmoRecover(position, Consts.ITEM_DURATION_FRAMES),
+            _ => engine.DropLifeUp(position, Consts.ITEM_DURATION_FRAMES)
+        };
+        if (slots == null)
+            return;
+        if (slots.TryReserveUntilDeath(item, out var slot))
+            item.Origin = slot.ApplyFractions(position);
+        else
+            item.Kill();
     }
 
     internal static (byte Sound, Vector? Flash) DefeatEffect(Vector origin, byte tick, Func<ushort> draw)

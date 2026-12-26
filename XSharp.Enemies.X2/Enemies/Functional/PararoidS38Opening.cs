@@ -17,9 +17,12 @@ internal sealed class PararoidS38Opening(Vector placement)
 {
     private const int FlightSpeed = 0x140;
     private const int Gravity = 0x30;
+    // $06:C325 movement rectangle mirrored by the opening's right-facing flag.
+    private const int Center = 4, Left = Center - 9, Right = Center + 9, HalfHeight = 5;
     private static readonly OriginalAnimationMetadata Scripts = PararoidS38.Data.Art.OriginalAnimation;
     private int upwardSpeed;
     private int settlingUpdates;
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector lastProbe;
 
     internal PararoidS38OpeningPhase Phase
     {
@@ -67,7 +70,7 @@ internal sealed class PararoidS38Opening(Vector placement)
                 break;
             case PararoidS38OpeningPhase.Rising:
                 Move();
-                if (upwardSpeed < 0 || collisionAt(Origin.RoundToFloor() + (0, -5)) == CollisionData.SOLID)
+                if (ResolveFlightContacts(collisionAt) || upwardSpeed < 0)
                 {
                     upwardSpeed = 0;
                     Phase = PararoidS38OpeningPhase.Falling;
@@ -75,8 +78,9 @@ internal sealed class PararoidS38Opening(Vector placement)
                 break;
             case PararoidS38OpeningPhase.Falling:
                 Move();
-                // $08:CB5C probes the integer actor position plus its foot offset.
-                if (collisionAt(Origin.RoundToFloor() + (0, 5)) == CollisionData.SOLID)
+                // $01:C8F5 reuses +$29/+2A. Older saves lack the pair and use the clear apex's last foot.
+                var offset = lastProbe == Vector.NULL_VECTOR ? new Vector(Right, HalfHeight) : lastProbe;
+                if (collisionAt(Origin.RoundToFloor() + offset) == CollisionData.SOLID)
                 {
                     Phase = PararoidS38OpeningPhase.Settling;
                     settlingUpdates = 60;
@@ -97,6 +101,40 @@ internal sealed class PararoidS38Opening(Vector placement)
     {
         upwardSpeed -= Gravity;
         Origin += Velocity;
+    }
+
+    private bool ResolveFlightContacts(Func<Vector, CollisionData> collisionAt)
+    {
+        // $08:CE4C runs first. Flight always advances at least one pixel right.
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        const int insetEdge = HalfHeight - 2;
+        ReadOnlySpan<int> sides = [0, -insetEdge, insetEdge];
+        foreach (int dy in sides)
+        {
+            if (((int) collisionAt((x + Right, y + dy)) & 0x3F) < 0x33)
+                continue;
+            int correction = ((x + Right) & 15) + 1;
+            Origin -= (correction, 0);
+            x -= correction;
+            break;
+        }
+
+        // $08:CD8D also runs on the apex visit, before $01:C8E4 clears speed.
+        bool ceiling = upwardSpeed > 0;
+        int dyProbe = ceiling ? -HalfHeight : HalfHeight;
+        int localY = (y + dyProbe) & 15;
+        ReadOnlySpan<int> offsets = [Center, Left, Right];
+        foreach (int dx in offsets)
+        {
+            lastProbe = (dx, dyProbe);
+            var material = (CollisionData) ((int) collisionAt((x + dx, y + dyProbe)) & 0x3F);
+            if (!material.IsSolidBlock() && (ceiling || material != CollisionData.TOP_LADDER))
+                continue;
+            // Only integer coordinates are corrected. A wall alone does not end ascent.
+            Origin += (0, ceiling ? 16 - localY : -1 - localY);
+            return ceiling;
+        }
+        return false;
     }
 
     private void Set(int selector)
