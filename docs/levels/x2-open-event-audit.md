@@ -1,11 +1,12 @@
 # X2 type 2 event audit
 
-The five selectors listed as open in the [runtime matrix](type2-runtime-coverage.md#x2)
-account for ten camera markers. Two construct other controllers, two switch
-BG2 scrolling and one seeds the falling ice blocks. The
+This audit covers five selectors and ten camera markers. The
+[runtime matrix](type2-runtime-coverage.md#x2) now lists both BG2 scrolling
+controllers as direct. The two constructors and the falling ice initializer
+still need runtime routes. The
 [dispatch inventory](native-event-handlers-source.json) and the local X2 USA
 image (headerless SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`) agree
-on the roots. This is a static review. IDs and addresses use hexadecimal.
+on the roots. IDs and addresses use hexadecimal.
 Stage numbers, native event indices, pixel coordinates and counts use decimal.
 
 | Stage | ID | Trampoline | Entry | Native indices and marker coordinates |
@@ -54,9 +55,13 @@ There is no position-based exit in `0F`.
 The [exporter](../../ROMExporter/MegaEDX/MMXCoreLoader.cs) binds
 [BackgroundTransition](../../XSharp/Engine/Entities/Logical/BackgroundTransition.cs)
 and [BackgroundFollow](../../XSharp/Engine/Entities/Logical/BackgroundFollow.cs)
-for Wire Sponge `0C`. That controller uses X bands, a different Y gate and
-duplicate checks by target. X2/07 has no such markers in the reviewed
-package. Its [overlay palette](../../ROMExporter/LevelWriter.Animations.cs)
+for Wire Sponge `0C` and Overdrive Ostrich `0E` and `0F`. In X2/07 the
+three entrances target one `desert_background` receiver. Two markers
+with the same target and band mode compete for one controller. Different
+axes can coexist. The first two checkpoints use half-speed tracking.
+The third starts with BG2 at the held second page. This initial mode is
+inferred from the exported checkpoint coordinates. The
+[overlay palette](../../ROMExporter/LevelWriter.Animations.cs)
 comes from type 1 `32`. Native row 96 at the same position as row 97
 is another independent type 1 event, `2F`.
 
@@ -91,5 +96,13 @@ receiver details. The following order matters when sharing slots.
 Run `python -B -m unittest discover -s tools/parity -p test_x2_open_event_audit.py`.
 The [tests](../../tools/parity/test_x2_open_event_audit.py) check the recorded
 roots and package rows. Operand checks use `XSHARP_TEST_ROM_X2` or
-`XSharp/Assets/ROMs/BestGame.mmx` when available. Runtime timing, rendering
-and whole-scene parity remain unverified.
+`XSharp/Assets/ROMs/BestGame.mmx` when available.
+
+[Generation tests](../../tools/levels/test_x2_scenery_transition.py) verify
+the placement order, axes and parameters. The [engine tests](../../XSharp.Tests/X2BackgroundTransitionTests.cs)
+load the packaged entrances with bounded camera slots, check the page
+position and visibility on updates 0 through 34, and interrupt a rise on
+both axes. The muted LevelSmoke case `--x2-desert-background` starts at
+each of the three checkpoints, admits a marker through the camera and
+replays the final 25 updates from a mid-rise snapshot. It observes the
+background controller. Pixel matching and whole-scene parity remain open.

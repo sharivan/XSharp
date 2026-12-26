@@ -366,17 +366,30 @@ class RegenerationTests(unittest.TestCase):
                 validate()
             props[field] += 1
 
+    @staticmethod
+    def desert_entrances():
+        # Keep required entrances intact while varying a single unrelated event.
+        package = tool.stage_events(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel")
+        events = [e for e in json.loads(package["events/native.json"]) if e["type"] == 2 and e["id"] in (14, 15)]
+        entities = [e for e in json.loads(package["entities/entities.json"])
+                    if e["ClassName"] in ("env_background_follow", "env_background_transition")]
+        return events, entities
+
     def test_stage07_palette_is_required_in_addition_to_small33_programs(self):
-        entries={"level.json":b'{"game":"X2","stageId":7,"id":"X2/07"}',
-                 "events/native.json":b'[{"type":1,"id":50,"subtype":0,"x":2432,"y":4992}]',
-                 "entities/entities.json":b'[]'}
-        with self.assertRaisesRegex(ValueError,"Palette animation placements"):
-            tool.validate_identity(entries,"X2",7)
-        entries["entities/entities.json"]=b'[{"ClassName":"env_palette_animation","Properties":{"origin":{"x":2432,"y":4992},"Program":"animations/palette-21.json"}}]'
+        events, entities = self.desert_entrances()
+        events.append(dict(type=1, id=50, subtype=0, x=2432, y=4992))
+        entries = {"level.json": b'{"game":"X2","stageId":7,"id":"X2/07"}',
+                   "events/native.json": json.dumps(events).encode(),
+                   "entities/entities.json": json.dumps(entities).encode()}
+        with self.assertRaisesRegex(ValueError, "Palette animation placements"):
+            tool.validate_identity(entries, "X2", 7)
+        entities.append(dict(ClassName="env_palette_animation",
+                             Properties=dict(origin=dict(x=2432, y=4992), Program="animations/palette-21.json")))
+        entries["entities/entities.json"] = json.dumps(entities).encode()
         with self.assertRaisesRegex(ValueError, r"Missing extracted palette animation program: animations/palette-21\.json"):
             tool.validate_identity(entries, "X2", 7)
-        entries["animations/palette-21.json"]=b'{}'
-        tool.validate_identity(entries,"X2",7)
+        entries["animations/palette-21.json"] = b'{}'
+        tool.validate_identity(entries, "X2", 7)
 
     def test_x3_palette_gates_at_selector_boundaries(self):
         with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel") as package:
@@ -547,21 +560,23 @@ class RegenerationTests(unittest.TestCase):
         receipt = json.loads((tool.ROOT / "docs/parity/x2-capsule-world-source.json").read_text())
         for source in receipt["stages"]:
             stage = source["stage"]
+            events, entities = self.desert_entrances() if stage == 7 else ([], [])
+            events.append(dict(type=3, id=77, subtype=0, x=0, y=0))
             entries = {"level.json": json.dumps({"game": "X2", "stageId": stage, "id": f"X2/{stage:02}"}).encode(),
-                       "events/native.json": b'[{"type":3,"id":77,"subtype":0,"x":0,"y":0}]'}
+                       "events/native.json": json.dumps(events).encode()}
             properties = {"Game": "X2", "Part": source["part"],
                           "origin": {"x": source["x"], "y": source["y"]},
                           "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]},
                           "InitialCameraMinimumX": source["initialCameraMinimumX"]}
             def write():
-                entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule", "Properties": properties}]).encode()
+                entries["entities/entities.json"] = json.dumps(entities + [{"ClassName": "func_capsule", "Properties": properties}]).encode()
             write(); tool.validate_identity(entries, "X2", stage)
             properties["InitialCameraMinimumX"] = 0; write()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
             properties["InitialCameraMinimumX"] = source["initialCameraMinimumX"]
             properties["subid"] = 0; write()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
-            entries["entities/entities.json"] = b'[]'
+            entries["entities/entities.json"] = json.dumps(entities).encode()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
 
     def test_semantic_placements_are_accepted(self):

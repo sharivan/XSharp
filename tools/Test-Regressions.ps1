@@ -456,6 +456,10 @@ try {
         # The first checkpoint below the entrance places X beside Sea Canthller.
         $seaArgs = @((Join-Path $sandboxLevels 'X2/03.xlevel'), '1', '--sea-canthller') + $enemyAssets
         $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        $desert = Join-Path $sandboxLevels 'X2/07.xlevel'
+        foreach ($checkpoint in 0..2) {
+            Invoke-PlayerStartupTest "x2-desert-background-$checkpoint" (@($desert, "$checkpoint", '--x2-desert-background', '--original-object-slots') + $enemyAssets) $x2Equipment
+        }
         Invoke-PlayerStartupTest 'x2-sea-canthller' $seaArgs $x2Equipment
         Invoke-PlayerStartupTest 'x2-sea-canthller-slots' ($seaArgs + '--original-object-slots') $x2Equipment
         $sponge = Join-Path $sandboxLevels 'X2/02.xlevel'

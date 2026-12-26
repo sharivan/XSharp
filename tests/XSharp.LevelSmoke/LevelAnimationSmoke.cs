@@ -3296,6 +3296,59 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunDesertBackground(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && engine.CurrentStage == 7,
+            "Expected Overdrive Ostrich.");
+        for (int i = 0; i < 600 && (!engine.Player.Alive || engine.Player.PlayerSpawning); i++) BaseEngine.RunSingleFrame();
+        Require(engine.Player.Alive && !engine.Player.PlayerSpawning, "Player did not finish entering the stage.");
+        BackgroundFollow Follow() => engine.Entities.OfType<BackgroundFollow>().Single();
+        var point = engine.CurrentCheckpoint;
+        var mode = point.Point == 2 ? BackgroundFollowMode.Hold : BackgroundFollowMode.Half;
+        Require(Follow().Alive && Follow().Mode == mode && Follow().BackgroundVisible,
+            $"Background at checkpoint {point.Point} started in {Follow().Mode}.");
+        if (mode == BackgroundFollowMode.Hold)
+            Require(Follow().BackgroundCameraPosition == new Vector(256, 256), "The held page drifted on spawn.");
+
+        // Admit the actual row at the camera's right edge, then stay in its rise band.
+        (int x, int y) = point.Point switch { 0 => (1536, 4784), 1 => (1696, 5312), _ => (6112, 384) };
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Player.Velocity = default;
+        engine.NoCameraConstraints = true;
+        engine.Camera.FocusOn = null!;
+        BackgroundTransition Marker() => engine.Entities.OfType<BackgroundTransition>().Single(m => m.Origin == new Vector(x, y));
+        engine.Camera.SetOrigin((x - 129, y), false);
+        engine.Player.Origin = (x - 129, y);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.SetOrigin((x - 128, y), false);
+        engine.Player.Origin = (System.Math.Max(x, 1600), y);
+        for (int i = 0; i < 8 && Follow().BackgroundVisible; i++) BaseEngine.RunSingleFrame();
+        Require(Marker().Alive && !Follow().BackgroundVisible && Follow().BackgroundCameraPosition == new Vector(0, 256),
+            $"Missing first page from ({x},{y}) camera {engine.Camera.LeftTop}, player {engine.Player.Origin} alive {engine.Player.Alive}, marker active {Marker().Alive}, background {Follow().BackgroundCameraPosition}.");
+        void Advance(int first, int last)
+        {
+            for (int tick = first; tick <= last; tick++)
+            {
+                BaseEngine.RunSingleFrame();
+                int step = tick % 17;
+                var expected = new Vector(tick < 17 ? 0 : 256, step == 0 ? 256 : 512 - 16 * (step - 1));
+                Require(Follow().BackgroundVisible == (tick == 34) && Follow().BackgroundCameraPosition == expected,
+                    $"Desert background at {tick} was {Follow().BackgroundCameraPosition}, expected {expected}.");
+            }
+        }
+        Advance(1, 9);
+        using var snapshot = new MemoryStream();
+        using (var writer = new BinaryWriter(snapshot, Encoding.UTF8, true)) engine.Serialize(writer);
+        Advance(10, 34);
+        snapshot.Position = 0;
+        using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(Marker().BandMode == (x == 6112 ? BackgroundBandMode.Vertical : BackgroundBandMode.Horizontal)
+            && Marker().MinimumY == (x == 6112 ? 256 : 1152), "Lost transition settings on restore.");
+        Advance(10, 34);
+        Console.WriteLine($"PASS: desert entrance ({x},{y}), both rises, 25 restored updates.");
+        return 0;
+    }
+
     internal static int RunFortressPlatforms(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

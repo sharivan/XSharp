@@ -235,6 +235,8 @@ internal static class Program
                 return ArmorAbilityStartupSmoke.Run(engine, abilityCase[startupAbility.Length..]);
             if (args.Contains("--x1-checkpoint-background"))
                 return LevelAnimationSmoke.RunCheckpointBackground(engine);
+            if (args.Contains("--x2-desert-background"))
+                return LevelAnimationSmoke.RunDesertBackground(engine);
             if (args.Contains("--fortress-platforms"))
                 return LevelAnimationSmoke.RunFortressPlatforms(engine);
             if (args.Contains("--airport-platforms"))

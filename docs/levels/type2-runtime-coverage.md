@@ -1,9 +1,9 @@
 # Runtime coverage of native type 2 events
 
 This review follows the [USA dispatch inventory](native-event-handlers-source.json)
-through the XSharp exporter, packaged maps and engine. **38 of 60 placed
+through the XSharp exporter, packaged maps and engine. **40 of 60 placed
 IDs have a direct runtime route** when counted separately by game.
-They account for 1,560 of 1,619 type 2 records. Camera locks alone
+They account for 1,563 of 1,619 type 2 records. Camera locks alone
 contribute 882 rows and resource changes contribute another 476.
 
 ## Dispatch and scope
@@ -37,9 +37,9 @@ in different games separately.
 | Game | Placed | Direct | Shared | Partial | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 26 (417) | 16 (389) | 0 (0) | 0 (0) | 10 (28) |
-| X2 | 17 (529) | 12 (519) | 0 (0) | 0 (0) | 5 (10) |
+| X2 | 17 (529) | 14 (522) | 0 (0) | 0 (0) | 3 (7) |
 | X3 | 17 (673) | 10 (652) | 3 (11) | 2 (6) | 2 (4) |
-| Total | 60 (1619) | 38 (1560) | 3 (11) | 2 (6) | 17 (42) |
+| Total | 60 (1619) | 40 (1563) | 3 (11) | 2 (6) | 15 (39) |
 
 - **Direct** means that a source row produces a marker, a bound crossing
   or an explicit loader action with a corresponding runtime receiver.
@@ -126,8 +126,8 @@ The remaining call entries have no placements in this sample.
 | `07` | `04:DC11` | 2 | Open | Opening-stage constructor for a `06` controller. Its five-actor group and failed-allocation cleanup are pending. |
 | `0B` | `01:FC64` | 32 | Direct | `trigger_checkpoint` uses the native parameter for the checkpoint and crossing direction. |
 | `0C` | `04:DC71` | 2 | Direct | Two `env_background_transition` markers share the Wire Sponge `env_background_follow` receiver. |
-| `0E` | `03:F615` | 2 | Open | Stage 07 has two rows. No placement route identified. |
-| `0F` | `03:F6F5` | 1 | Open | Stage 07 has one row. No placement route identified. |
+| `0E` | `03:F615` | 2 | Direct | Two horizontal `env_background_transition` markers control the [desert background](x2-open-event-audit.md). Both retire above the height limit. |
+| `0F` | `03:F6F5` | 1 | Direct | A vertical `env_background_transition` shares the desert receiver and retains an interrupted rise flag. |
 | `11` | `04:DD70` | 3 | Open | Crystal Snail needs the shared initializer for 18 ice-block states and Y positions. |
 | `12` | `04:DDB0` | 5 | Direct | `env_palette_animation` runs the delayed Wheel Gator sunset program at five placements. |
 | `15` | `01:FD1F` | 64 | Direct | Vertical `trigger_change_dynamic_property` line for object tiles. |

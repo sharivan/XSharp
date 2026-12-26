@@ -414,6 +414,15 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
         const string greenhouse = "greenhouse_background";
         if (Type == 1 && Level == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 0x0C))
             writer.AddEntity("env_background_follow", new { targetname = greenhouse });
+        const string desert = "desert_background";
+        if (Type == 1 && Level == 7 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId is 0x0E or 0x0F))
+        {
+            // Checkpoint 2 starts on the held second page, beyond both lower
+            // entrances. The other checkpoints start at half the camera position.
+            string modes = string.Join(",", checkpointInfoTable.Select(c =>
+                ReadWord(c.bkgX) == ReadWord(c.camX) / 2 && ReadWord(c.bkgY) == ReadWord(c.camY) / 2 ? "Half" : "Hold"));
+            writer.AddEntity("env_background_follow", new { targetname = desert, CheckpointModes = modes });
+        }
         if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
@@ -668,6 +677,32 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 props.HiddenTicks = Byte(0x04DCCA);
                                 props.FirstPage = new Vector(Word(0x04DCFE), pageY);
                                 props.SecondPage = new Vector(Byte(0x04DD1F) | Byte(0x04DD24) << 8, pageY);
+                                props.RisePixels = Word(0x00DFEA);
+                                props.RiseStep = Word(0x00DFF7);
+                                writer.AddEntity("env_background_transition", props);
+                                break;
+                            }
+                            case 0x0E or 0x0F when Type == 1 && Level == 7:
+                            {
+                                // X2 $03:F615 and $03:F6F5. Each controller uses
+                                // its own comparison operands and page requests.
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                int Byte(int address) => rom[(int)Snes2pc(address)];
+                                bool horizontal = info.eventId == 0x0E;
+                                int rise = horizontal ? 0x03F68C : 0x03F759;
+                                int pageY = Word(rise + 13);
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Target = desert;
+                                props.BandMode = horizontal ? "Horizontal" : "Vertical";
+                                props.MinimumY = Word(horizontal ? 0x03F634 : 0x06F17A);
+                                if (horizontal)
+                                {
+                                    props.FirstX = Word(0x06F176);
+                                    props.SecondX = Word(0x06F178);
+                                }
+                                props.HiddenTicks = Byte(horizontal ? 0x03F65A : 0x03F72A);
+                                props.FirstPage = new Vector(Word(rise + 7), pageY);
+                                props.SecondPage = new Vector(Byte(rise + 40) | Byte(rise + 45) << 8, pageY);
                                 props.RisePixels = Word(0x00DFEA);
                                 props.RiseStep = Word(0x00DFF7);
                                 writer.AddEntity("env_background_transition", props);

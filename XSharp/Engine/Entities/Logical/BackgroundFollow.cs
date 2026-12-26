@@ -58,11 +58,13 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
         riseStep = System.Math.Max(1, step);
     }
 
-    public void Change(Vector offset, BackgroundFollowMode mode)
+    public void Change(Vector offset, BackgroundFollowMode mode) => Change(offset, mode, clearPendingRise: false);
+
+    internal void Change(Vector offset, BackgroundFollowMode mode, bool clearPendingRise)
     {
-        // X2 $04:DCC3 changes the tracking mode without clearing $1F3A.
-        // Only a completed rise ($00:E005) releases an interrupted request.
-        interruptedRise |= Rising;
+        // X2 $04:DCC3 and $03:F734 change the tracking mode without clearing
+        // $1F3A. $03:F66A explicitly clears it, even after an interruption.
+        interruptedRise = !clearPendingRise && (interruptedRise || Rising);
         riseRemaining = 0;
         Offset = offset;
         if (mode != BackgroundFollowMode.Unchanged) Mode = mode;

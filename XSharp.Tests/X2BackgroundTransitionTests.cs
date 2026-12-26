@@ -48,24 +48,22 @@ public partial class CommonEnemyIntegrationTests
         return (follow, StepVisible);
     }
 
-    [Theory]
-    [InlineData(640)]
-    [InlineData(896)]
-    public void X2BackgroundTransitionRoundTripsEachEntranceAndReservesAController(int y)
+    private (BackgroundFollow Follow, BackgroundTransition Marker, Action<int> Scan)
+        LoadBackgroundEntrance(int stage, int x, int y)
     {
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
-        var player = Target();
-        using var zip = OpenCameraPackage("02", "X2");
+        _ = Target();
+        using var zip = OpenCameraPackage(stage.ToString("D2"), "X2");
         using var native = zip.GetEntry("events/native.json")!.Open();
         using var events = JsonDocument.Parse(native);
         using var stream = zip.GetEntry("entities/entities.json")!.Open();
         using var entities = JsonDocument.Parse(stream);
         var fixture = LevelPackageTests.Fixture();
         fixture["level.json"]["game"] = "X2";
-        fixture["level.json"]["stageId"] = 2;
+        fixture["level.json"]["stageId"] = stage;
         fixture["events/native.json"] = JsonSerializer.SerializeToNode(events.RootElement.EnumerateArray().Where(row =>
-            row.GetProperty("type").GetInt32() == 2 && row.GetProperty("id").GetInt32() == 12).ToArray())!;
+            row.GetProperty("type").GetInt32() == 2 && row.GetProperty("id").GetInt32() is 12 or 14 or 15).ToArray())!;
         fixture["entities/entities.json"] = JsonSerializer.SerializeToNode(entities.RootElement.EnumerateArray().Where(row =>
             row.GetProperty("ClassName").GetString() is "env_background_follow" or "env_background_transition")
             .OrderBy(row => y == 896 && row.GetProperty("ClassName").GetString() == "env_background_follow").ToArray())!;
@@ -79,11 +77,11 @@ public partial class CommonEnemyIntegrationTests
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         var follow = Assert.Single(engine.Entities.OfType<BackgroundFollow>());
         var placements = engine.Entities.OfType<BackgroundTransition>().ToArray();
-        Assert.Equal(2, placements.Length);
+        Assert.Equal(stage == 2 ? 2 : 3, placements.Length);
         var marker = Assert.Single(placements.Where(e => e.Origin.Y == y));
         Assert.True(marker.SpawnOnNear && marker.SpawnOnCameraColumn && !marker.Respawnable);
-        Assert.Equal(new Vector(1920, y), marker.ProximitySpawnOrigin);
-        Assert.Equal("greenhouse_background", follow.TargetName);
+        Assert.Equal(new Vector(x, y), marker.ProximitySpawnOrigin);
+        Assert.Equal(stage == 2 ? "greenhouse_background" : "desert_background", follow.TargetName);
         Assert.Equal(follow.TargetName, marker.Target);
         engine.CompleteGameplaySpawns();
         Assert.True(follow.ControllerPriority < marker.ControllerPriority);
@@ -93,24 +91,35 @@ public partial class CommonEnemyIntegrationTests
             engine.Camera.SetOrigin(left + 128, y, false);
             scanner.OnCameraUpdated();
         }
-        Scan(1663);
+        Scan(x - 257);
         Assert.False(marker.Spawning);
-        Scan(1664);
+        Scan(x - 256);
         Assert.True(marker.Spawning);
         Assert.Equal(0x1D18, marker.CameraEventSlotAddress);
         Assert.Single(placements.Where(e => e.Spawning));
         engine.CompleteGameplaySpawns();
-        void Advance()
-        {
-            follow.PreThink();
-            marker.PreThink();
-            engine.AdvanceAfterCameraControllers(false);
-        }
+        return (follow, marker, Scan);
+    }
+
+    private void AdvanceBackgroundEntrance(BackgroundFollow follow, BackgroundTransition marker)
+    {
+        follow.PreThink();
+        marker.PreThink();
+        engine.AdvanceAfterCameraControllers(false);
+    }
+
+    [Theory]
+    [InlineData(640)]
+    [InlineData(896)]
+    public void X2BackgroundTransitionRoundTripsEachEntranceAndReservesAController(int y)
+    {
+        var (follow, marker, Scan) = LoadBackgroundEntrance(2, 1920, y);
+        var player = engine.Player;
         player.Origin = (2128, y);
-        Advance();
+        AdvanceBackgroundEntrance(follow, marker);
         Assert.False(follow.BackgroundVisible);
         Assert.Equal(new Vector(0, 1280), follow.BackgroundCameraPosition);
-        Advance();
+        AdvanceBackgroundEntrance(follow, marker);
         Assert.Equal(new Vector(0, 1536), follow.BackgroundCameraPosition);
         player.Origin = (1727, y);
         StepScenery(marker);
@@ -130,6 +139,88 @@ public partial class CommonEnemyIntegrationTests
         Scan(1663);
         Scan(1664);
         Assert.False(marker.Spawning);
+    }
+
+    [Theory]
+    [InlineData(1536, 4784, 1600, 1152)]
+    [InlineData(1696, 5312, 5935, 1152)]
+    [InlineData(6112, 384, 0, 256)]
+    public void X2BackgroundTransitionDesertHoldsSecondPageAfterBothRises(int x, int y, int playerX, int playerY)
+    {
+        var (follow, marker, _) = LoadBackgroundEntrance(7, x, y);
+        engine.Player.Origin = (playerX, playerY);
+        for (int tick = 0; tick <= 34; tick++)
+        {
+            AdvanceBackgroundEntrance(follow, marker);
+            Assert.Equal(BackgroundFollowMode.Hold, follow.Mode);
+            Assert.Equal(tick == 34, follow.BackgroundVisible);
+            int riseTick = tick % 17;
+            int height = riseTick == 0 ? 0 : 256 - (riseTick - 1) * 16;
+            Assert.Equal(new Vector(tick < 17 ? 0 : 256, 256 + height), follow.BackgroundCameraPosition);
+        }
+        Assert.False(marker.MarkedToRemove);
+        if (marker.BandMode == BackgroundBandMode.Horizontal)
+        {
+            engine.Player.Origin = (playerX, 1151);
+            AdvanceBackgroundEntrance(follow, marker);
+            Assert.True(marker.MarkedToRemove && !marker.KilledOnOffscreen);
+            Assert.True(follow.BackgroundVisible);
+            Assert.Equal(BackgroundFollowMode.Hold, follow.Mode);
+            Assert.Equal(new Vector(256, 256), follow.BackgroundCameraPosition);
+        }
+    }
+
+    [Theory]
+    [InlineData(1536, 4784, 1599, 1152, false)]
+    [InlineData(1696, 5312, 5936, 1152, false)]
+    [InlineData(6112, 384, 2000, 255, true)]
+    public void X2BackgroundTransitionDesertInterruptionHandlesPendingRiseByAxis(
+        int x, int y, int outerX, int outerY, bool keepsRise)
+    {
+        var (follow, marker, _) = LoadBackgroundEntrance(7, x, y);
+        engine.Player.Origin = (1600, 1152);
+        AdvanceBackgroundEntrance(follow, marker);
+        Assert.Equal(new Vector(0, 256), follow.BackgroundCameraPosition);
+        engine.Player.Origin = (outerX, outerY);
+        AdvanceBackgroundEntrance(follow, marker);
+        Assert.False(follow.BackgroundVisible);
+        Assert.Equal(BackgroundFollowMode.Half, follow.Mode);
+        var anchor = new Vector(8, 12);
+        follow.ApplyCameraAnchor(anchor);
+        Assert.Equal(keepsRise ? new Vector(0, 512) : engine.Camera.LeftTop.RoundToFloor() + anchor,
+            follow.BackgroundCameraPosition);
+        for (int tick = 1; tick <= 20; tick++)
+        {
+            AdvanceBackgroundEntrance(follow, marker);
+            Assert.Equal(tick == 20, follow.BackgroundVisible);
+        }
+        Assert.False(marker.MarkedToRemove);
+    }
+
+    [Fact]
+    public void X2BackgroundTransitionDesertChecksDuplicatesByAxisBeforeRetiringAboveTheGate()
+    {
+        var (follow, first, _) = LoadBackgroundEntrance(7, 1536, 4784);
+        var vertical = SpawnTestController<BackgroundTransition>();
+        vertical.Target = follow.TargetName;
+        vertical.BandMode = BackgroundBandMode.Vertical;
+        vertical.MinimumY = 256;
+        vertical.FirstPage = new Vector(0, 256);
+        engine.Player.Origin = (1000, 1152);
+        StepScenery(first);
+        StepScenery(vertical);
+        Assert.False(first.MarkedToRemove || vertical.MarkedToRemove);
+        Assert.Equal(BackgroundFollowMode.Hold, follow.Mode);
+        var duplicate = SpawnTestController<BackgroundTransition>();
+        duplicate.Target = follow.TargetName;
+        duplicate.BandMode = BackgroundBandMode.Horizontal;
+        duplicate.MinimumY = 1152;
+        engine.Player.Origin = (1000, 1151);
+        StepScenery(duplicate);
+        Assert.True(duplicate.MarkedToRemove && duplicate.KilledOnOffscreen);
+        StepScenery(first);
+        Assert.True(first.MarkedToRemove && !first.KilledOnOffscreen);
+        Assert.False(vertical.MarkedToRemove);
     }
 
     [Fact]
