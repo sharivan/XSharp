@@ -129,7 +129,7 @@ def documents(data):
               "review the two sides, update `tools/parity/native_engine_findings.json` and regenerate "
               "with `python -B tools/parity/native_engine_findings.py --write`.", "",
               "The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, "
-              "Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts "
+              "highway slabs, room defeat, Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts "
               "two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. "
               "Inputs use public state restoration or fixture-only field access. No engine assembly, "
               "live level, renderer or music system is started.", ""]

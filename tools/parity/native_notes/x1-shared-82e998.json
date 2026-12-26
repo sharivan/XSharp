@@ -1,0 +1,201 @@
+{
+  "id": "x1-shared-82e998",
+  "game": "X1",
+  "title": "Single road slab, byte-indexed release and conditional BRK boundary",
+  "summary": "X1 USA v1.0, $82:E998 at headerless file offset $016998. The release overlap uses the low byte of the last small-effect search result. It does not reload the word player index. Five stage 00 single placements in isolated tests all reach the release with carry clear even while the standing player touches the top edge. A synthetic low-WRAM alias can return carry set. In that case $82:E99B consumes one immediate byte and $82:E99D decodes as BRK. No ordinary release was observed taking that branch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f336-09.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-23.md",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapse.cs",
+    "XSharp.Tests/HighwayCollapseMotionTests.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_bank82_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "82E9E6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Contrast the warning test in x1-pool-f336-09. D is the $30-byte slab, DBR $86, binary mode and byte registers on entry.",
+      "notes": {
+        "82E9E8": "Explicit player base, X16.",
+        "82E9EB": "Read two full descriptor words. This is the setup path.",
+        "82E9EF": "Carry clear rejects.",
+        "82E9F1": "Require floor bit two. A subsequent strict horizontal distance threshold also applies."
+      }
+    },
+    {
+      "at": "82EA7A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Second burst in x1-pool-f3cf-23. Entry M16 and byte indexes. Only the loop head, back edge and epilogue matter to the return contract.",
+      "notes": {
+        "82EA7A": "Seven down through zero.",
+        "82EA7E": "Search 31 compact slots. Successful X is the address of a slot, failed X is $1D08.",
+        "82EA82": "Either failure or the last successful draw eventually reaches $82:EAB8."
+      }
+    },
+    {
+      "at": "82EAB5",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Successful loop tail and both exit cases. D remains the slab.",
+      "notes": {
+        "82EAB5": "The next successful iteration can change X again.",
+        "82EAB6": "Underflow means eight successful writes.",
+        "82EAB8": "Truncate X and Y to bytes, including X from an unsuccessful search.",
+        "82EABA": "STZ does not repopulate X."
+      }
+    },
+    {
+      "at": "82E989",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The presentation service has restored byte widths after the patch program.",
+      "notes": {
+        "82E98B": "Advance from state two to four.",
+        "82E98F": "Allocate up to eight additional pieces.",
+        "82E992": "No REP or LDX between the burst's SEP and this call.",
+        "82E996": "C clear lands on the existing RTL at $82:E9A3. All five normal fixtures do this."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared overlap service decoded here under the actual release call widths.",
+      "notes": {
+        "849C0E": "Push one Y byte.",
+        "849C0F": "Only the slab descriptor low byte $55 is loaded.",
+        "849C14": "An absent local descriptor would also return a miss."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second descriptor.",
+      "notes": {
+        "849C16": "Read one byte at DBR:$0020 + X. X cannot still be the player base.",
+        "849C19": "Nonzero enters overlap with byte indexes.",
+        "849C1C": "All 32 prefix-occupancy cases with the prepared foreground return here."
+      }
+    },
+    {
+      "at": "849D01",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the nonzero-descriptor path.",
+      "notes": {
+        "849D01": "A8 on exit. Index width is unchanged.",
+        "849D05": "Neither restoration changes carry."
+      }
+    },
+    {
+      "at": "82E998",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Carry-set continuation reached by the synthetic alias test. The test stops before the third instruction.",
+      "notes": {
+        "82E998": "Read the player floor flags only now.",
+        "82E99B": "A is eight bits. The immediate is $04, leaving the following $00 as the next opcode.",
+        "82E99D": "BRK with signature $85. Static boundary only. No word AND or store to +$2C is justified by this decoded path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1628 in the slab fixture",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State two until release, then four for falling.",
+      "refs": [
+        "82E989",
+        "82E98B"
+      ]
+    },
+    {
+      "base": "D = $1628 in the slab fixture",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Slab parameter used for the second debris burst.",
+      "refs": [
+        "82E98D"
+      ]
+    },
+    {
+      "base": "D = $1628 in the slab fixture",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Local collision pointer. The release reads only the low byte in Y.",
+      "refs": [
+        "849C0F"
+      ]
+    },
+    {
+      "base": "DBR $86 plus byte X",
+      "offset": "$0020",
+      "size": 1,
+      "meaning": "Low-WRAM alias, one of $28, $48, $68, $88, $A8, $C8, $E8 or $0108.",
+      "refs": [
+        "849C16"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "Floor flags. Also sampled in the warning pass with a real player pointer.",
+      "refs": [
+        "82E9F1",
+        "82E998"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82E9EC",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82E9EB",
+      "meaning": "Read two full descriptor words. This is the setup path."
+    },
+    {
+      "at": "82EA7F",
+      "width": 3,
+      "target": "8282D3",
+      "use": "82EA7E",
+      "meaning": "Search 31 compact slots. Successful X is the address of a slot, failed X is $1D08."
+    },
+    {
+      "at": "82E990",
+      "width": 2,
+      "bank": "82",
+      "target": "82EA55",
+      "use": "82E98F",
+      "meaning": "Allocate up to eight additional pieces."
+    },
+    {
+      "at": "82E993",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82E992",
+      "meaning": "No REP or LDX between the burst's SEP and this call."
+    }
+  ],
+  "gaps": [
+    "Regression case. Initialize the first slab at (3984,386) and the standing player at (3984,345) with $0BD3 = 4. Hold the player still. Visit 2 arms 30, visit 32 changes the foreground and releases without setting +$2C or $0BD4. Visit 33 moves down 48 subpixels and sets them to 1 and 4. Vary initial occupied small slots from zero to 31. Separately, six occupied slots and synthetic coordinates at $00ED and $00F0 with $0108 = $55 admit the byte-mask branch.",
+    "HighwayCollapseMotion.Release sets CarryPlayer and PlayerContact immediately on landed overlap. The probe shows a one-visit flag difference on this fixture. The class comment cites USA 1.1. This evidence uses the pinned USA 1.0 image. A flag difference does not establish a displacement difference.",
+    "The alias fixture deliberately supplies low WRAM geometry. It does not prove a real stage can reach BRK. The probe never executes that exception and does not interpret the following bytes as ordinary control flow. Full scheduler state, joined-section releases and other games need separate measurements."
+  ]
+}

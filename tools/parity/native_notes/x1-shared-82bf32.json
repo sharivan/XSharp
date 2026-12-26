@@ -1,0 +1,355 @@
+{
+  "id": "x1-shared-82bf32",
+  "game": "X1",
+  "title": "Linked head, discarded random side and material-gated rise",
+  "summary": "X1 USA v1.0, $82:BF32 at headerless file offset $013F32. Action eight consumes a random draw but overwrites the signed scratch offset before using it. Horizontal placement is camera X plus 128. The effective camera midpoint determines the sign of the later diagonal, with equality choosing right. Material $0D schedules the second dynamic $12 event and a 60-visit wait, even if all event slots are occupied.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-event-12.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_bank82_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "82BE13",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked head $23, active lifecycle in x1-event-14. D is the regular actor, DBR $86, binary mode, M8 and X8.",
+      "notes": {
+        "82BE13": "Even byte offset, not an ordinal.",
+        "82BE15": "The selected action returns to $82:BE18 before terrain and movement history."
+      }
+    },
+    {
+      "at": "82BF1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight. Step zero begins in x1-event-12.",
+      "notes": {
+        "82BF21": "Four even offsets, two timers and one material gate."
+      }
+    },
+    {
+      "at": "82BF2C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the next visit's probe.",
+      "notes": {
+        "82BF2E": "Step two.",
+        "82BF30": "Both registers become words."
+      }
+    },
+    {
+      "at": "82BF32",
+      "count": 19,
+      "m": 16,
+      "x": 16,
+      "role": "Word accumulator and indexes.",
+      "notes": {
+        "82BF35": "Advance the generator once, preserving widths.",
+        "82BF39": "Bit zero chooses between plus and minus 64.",
+        "82BF3F": "Store a temporary signed word. No load consumes it before $82:BF5C.",
+        "82BF42": "Use the actual camera origin.",
+        "82BF49": "Only integer X changes. The old fraction survives.",
+        "82BF4E": "Upward speed 256 subpixels.",
+        "82BF50": "Add the effective lower and upper X bounds, then 256, with independent carry clears.",
+        "82BF5B": "Logical right shift of the wrapped 16-bit sum.",
+        "82BF5C": "Overwrite the random scratch word."
+      }
+    },
+    {
+      "at": "82BF5F",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "X and Y remain words after SEP #$20.",
+      "notes": {
+        "82BF63": "Default to leftward -354.",
+        "82BF69": "Compare midpoint against new integer X as unsigned words.",
+        "82BF6B": "Strictly smaller leaves the default.",
+        "82BF6D": "Otherwise set orientation bit six and take +354.",
+        "82BF74": "Store the rate for later diagonal use."
+      }
+    },
+    {
+      "at": "82BF85",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Step two. Offsets (0,-32) were set at $82:BF78 by x1-event-12.",
+      "notes": {
+        "82BF85": "Read the foreground material before moving.",
+        "82BF8B": "Any other material repeats the rise.",
+        "82BF8F": "Choose step four before allocation.",
+        "82BF93": "Arm 60.",
+        "82BF97": "Little-endian signed offset -24.",
+        "82BF9F": "Attempt a type-two $12 event relative to current integer Y. Failure leaves the selected phase and timer intact.",
+        "82BFA2": "Move up one pixel even on the transition.",
+        "82BFA6": "Check the shared pulse in x1-shared-82beed."
+      }
+    },
+    {
+      "at": "82BFA9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Step four.",
+      "notes": {
+        "82BFA9": "No movement on any of the sixty visits.",
+        "82BFAF": "Enter step six on expiration.",
+        "82BFB3": "Arm 120 visits.",
+        "82BFB5": "Keep the global-counter check active."
+      }
+    },
+    {
+      "at": "82BFB8",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step six.",
+      "notes": {
+        "82BFBC": "Clear the terrain bypass before the final diagonal move. The outer continuation can re-enter descent on a floor.",
+        "82BFC0": "Request action four.",
+        "82BFC4": "Integrate both coordinates without acceleration, including on expiration.",
+        "82BFC8": "Tail jump. The action's caller then tests +$39."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte.",
+      "refs": [
+        "82BE13",
+        "82BFC0"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep byte.",
+      "refs": [
+        "82BF1F",
+        "82BF2E",
+        "82BF8F",
+        "82BFAF",
+        "82BFC2"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, independent of the fraction.",
+      "refs": [
+        "82BF49",
+        "82BF69"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal rate.",
+      "refs": [
+        "82BF74"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical rate.",
+      "refs": [
+        "82BF4E"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Orientation bit six.",
+      "refs": [
+        "82BF72"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Sequential wait and movement countdown.",
+      "refs": [
+        "82BF93",
+        "82BFA9",
+        "82BFB3",
+        "82BFB8"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Terrain bypass in the parent continuation.",
+      "refs": [
+        "82BFBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed random offset overwritten by the midpoint. Later reused for the signed event displacement.",
+      "refs": [
+        "82BF3F",
+        "82BF5C",
+        "82BF66",
+        "82BF97",
+        "82BF9C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4D",
+      "size": 2,
+      "meaning": "Current camera X.",
+      "refs": [
+        "82BF42"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E56",
+      "size": 2,
+      "meaning": "Effective minimum X.",
+      "refs": [
+        "82BF50"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E58",
+      "size": 2,
+      "meaning": "Effective maximum X.",
+      "refs": [
+        "82BF54"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BEA7",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF1F",
+      "use": "82BE15",
+      "meaning": "Action 8."
+    },
+    {
+      "at": "82BF36",
+      "width": 3,
+      "target": "849086",
+      "use": "82BF35",
+      "meaning": "Advance the generator once, preserving widths."
+    },
+    {
+      "at": "82BF86",
+      "width": 3,
+      "target": "8490A0",
+      "use": "82BF85",
+      "meaning": "Read the foreground material before moving."
+    },
+    {
+      "at": "82BFA0",
+      "width": 2,
+      "bank": "82",
+      "target": "82C35C",
+      "use": "82BF9F",
+      "meaning": "Attempt a type-two $12 event relative to current integer Y. Failure leaves the selected phase and timer intact."
+    },
+    {
+      "at": "82BFA3",
+      "width": 3,
+      "target": "82825D",
+      "use": "82BFA2",
+      "meaning": "Move up one pixel even on the transition."
+    },
+    {
+      "at": "82BFA7",
+      "width": 2,
+      "bank": "82",
+      "target": "82C37E",
+      "use": "82BFA6",
+      "meaning": "Check the shared pulse in x1-shared-82beed."
+    },
+    {
+      "at": "82BFB6",
+      "width": 2,
+      "bank": "82",
+      "target": "82C37E",
+      "use": "82BFB5",
+      "meaning": "Keep the global-counter check active."
+    },
+    {
+      "at": "82BFC5",
+      "width": 3,
+      "target": "82820A",
+      "use": "82BFC4",
+      "meaning": "Integrate both coordinates without acceleration, including on expiration."
+    },
+    {
+      "at": "82BFC9",
+      "width": 2,
+      "bank": "82",
+      "target": "82C37E",
+      "use": "82BFC8",
+      "meaning": "Tail jump. The action's caller then tests +$39."
+    },
+    {
+      "at": "82BF24",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF2C",
+      "use": "82BF21",
+      "meaning": "Offset $00. Position."
+    },
+    {
+      "at": "82BF26",
+      "width": 2,
+      "bank": "82",
+      "target": "82BF85",
+      "use": "82BF21",
+      "meaning": "Offset $02. Rise."
+    },
+    {
+      "at": "82BF28",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFA9",
+      "use": "82BF21",
+      "meaning": "Offset $04. Wait."
+    },
+    {
+      "at": "82BF2A",
+      "width": 2,
+      "bank": "82",
+      "target": "82BFB8",
+      "use": "82BF21",
+      "meaning": "Offset $06. Diagonal."
+    }
+  ],
+  "gaps": [
+    "Regression case. Set effective bounds to 6144 and 6400. Both tested generator seeds select +354 at camera origin 6272 despite different scratch signs. Origin 6273 selects -354. In the original parameter-zero foreground the rise starts after visit 226, the event is created at (6400,695) on 278 and the head ends that visit at Y 718.5. The next sixty visits keep both positions. Visit 458 ends at (6565 + 240/256, 598.5) before the turn.",
+    "No dedicated type-two $14 placement handler was found in the reviewed exporter and loader. An implementation needs the apparently unused draw to preserve the generator stream. Using it to offset or steer the head would diverge. Event-pool exhaustion must not cancel the 60-visit wait.",
+    "The original-foreground fixture holds the camera and does not simulate player or follower motion. The event-pool failure case is synthetic. Other camera trajectories, dynamic foreground changes and possible later-game reuse are unmeasured."
+  ]
+}

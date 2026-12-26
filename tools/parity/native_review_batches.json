@@ -1257,5 +1257,87 @@
       "X3 08:D215": "x3-shared-13d299",
       "X3 08:D42C": "x3-shared-13d299"
     }
+  },
+  {
+    "title": "Highway slab release and event 14 arcs",
+    "tests": "test_x1_bank82_successors",
+    "targets": {
+      "X1 82:BEED": "x1-shared-82beed",
+      "X1 82:BF02": "x1-shared-82beed",
+      "X1 82:BF32": "x1-shared-82bf32",
+      "X1 82:BFA6": "x1-shared-82bf32",
+      "X1 82:BFEC": "x1-shared-82bfec",
+      "X1 82:C004": "x1-shared-82bfec",
+      "X1 82:C092": "x1-shared-82bfec",
+      "X1 82:C125": "x1-shared-82c125",
+      "X1 82:C255": "x1-shared-82c125",
+      "X1 82:E998": "x1-shared-82e998"
+    }
+  },
+  {
+    "title": "Award flow and inventory masks",
+    "tests": "test_x2_bank00_award",
+    "targets": {
+      "X2 00:A825": "x2-shared-00a825",
+      "X2 00:A85F": "x2-shared-00a825",
+      "X2 00:A896": "x2-shared-00a896",
+      "X2 00:ABD6": "x2-shared-00a896",
+      "X2 00:A8E8": "x2-shared-00a8e8",
+      "X2 00:A8F6": "x2-shared-00a8e8",
+      "X2 00:A985": "x2-shared-00a985",
+      "X2 00:AA16": "x2-shared-00aa16",
+      "X2 00:AA1D": "x2-shared-00aa16",
+      "X2 00:AA28": "x2-shared-00aa16",
+      "X2 00:AA3D": "x2-shared-00aa16",
+      "X2 00:AA5C": "x2-shared-00aa16",
+      "X2 03:EC25": "x2-shared-03ec25",
+      "X2 03:EC41": "x2-shared-03ec25"
+    }
+  },
+  {
+    "title": "Room defeat worker and periodic burst timing",
+    "tests": "test_x3_banks3c_3f",
+    "targets": {
+      "X3 00:96F6": "x3-shared-0096f6",
+      "X3 3F:E214": "x3-shared-0096f6",
+      "X3 00:982F": "x3-shared-0096f6",
+      "X3 00:984E": "x3-shared-0096f6",
+      "X3 00:986B": "x3-shared-0096f6",
+      "X3 00:9893": "x3-shared-0096f6",
+      "X3 00:98C8": "x3-shared-0096f6",
+      "X3 00:98F1": "x3-shared-0096f6",
+      "X3 00:9926": "x3-shared-0096f6",
+      "X3 00:9948": "x3-shared-0096f6",
+      "X3 3F:E2FC": "x3-shared-3fe2fc",
+      "X3 3F:E34A": "x3-shared-3fe34a",
+      "X3 3F:E22A": "x3-shared-3fe34a",
+      "X3 07:FE09": "x3-shared-3fe34a",
+      "X3 07:FE19": "x3-shared-3fe34a"
+    }
+  },
+  {
+    "title": "Selection gates, bounded directory and saved camera coordinates",
+    "tests": "test_x2_bank00_select",
+    "targets": {
+      "X2 00:BC9C": "x2-shared-00bc9c",
+      "X2 00:BD62": "x2-shared-00bd62",
+      "X2 00:BD71": "x2-shared-00bd62",
+      "X2 00:BD88": "x2-shared-00bd62",
+      "X2 00:BD98": "x2-shared-00bd62",
+      "X2 00:BDA8": "x2-shared-00bd62",
+      "X2 00:BDBA": "x2-shared-00bd62",
+      "X2 00:BDD5": "x2-shared-00bd62",
+      "X2 00:BDE7": "x2-shared-00bdfd",
+      "X2 00:BDFD": "x2-shared-00bdfd",
+      "X2 00:BE0E": "x2-shared-00bdfd",
+      "X2 2A:AD17": "x2-shared-2aad17",
+      "X2 00:DFB5": "x2-shared-00e05f",
+      "X2 00:DFC8": "x2-shared-00e05f",
+      "X2 00:DFCD": "x2-shared-00e05f",
+      "X2 00:E037": "x2-shared-00e05f",
+      "X2 00:E040": "x2-shared-00e05f",
+      "X2 00:E05F": "x2-shared-00e05f",
+      "X2 00:E078": "x2-shared-00e05f"
+    }
   }
 ]

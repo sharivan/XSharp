@@ -27,6 +27,9 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X1 | [Sub-tank ownership waits until the next slot visit](#tank) | Persistent item | Separate tool |
 | X3 | [The Hyper Chip hologram also mirrors its source facing](#hologram) | Facing at initialization | mirrored |
 | X3 | [Press Disposer checks cargo only on one side of the player boundary](#press) | Waiting to warning | gates, timers |
+| X1 | [Detached highway slabs defer the two contact flags for one visit](#road) | Contact at release | released |
+| X3 | [Hell Crusher requests a larger burst on defeat visit 158](#room) | Defeat effects and timing | bursts |
+| X1/X2/X3 | [Twelve of sixteen armor masks change on the way to the pause view](#armor) | Inventory to view | Separate tool |
 
 ## Run from the XSharp root
 
@@ -40,7 +43,7 @@ python -B tools/parity/native_engine_comparison.py
 
 The managed comparison prints the current differences from the native targets and flags changed measurements for review. The Python suite checks the historical handoff independently, so a local fix does not need to preserve the old result. To publish a revised comparison, review the two sides, update `tools/parity/native_engine_findings.json` and regenerate with `python -B tools/parity/native_engine_findings.py --write`.
 
-The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
+The .NET fixture compiles the controllers for pursuit, exit drops, Blast Hornet and Giga Crush, highway slabs, room defeat, Press Disposer, capsule facing, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry, the admission enum and refusal helper from the X3 capsule policy and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
 
 <a id="pursuit"></a>
 
@@ -823,3 +826,108 @@ Retain X=207/208, Y=127/128 and cargo X=191/192 boundary vectors. Check nozzle d
 - `XSharp.Tests/PressDisposerTests.cs`
 - `test_x3_banks13_3f.X3Banks13To3FTests.test_press_waiting_cargo_only_on_the_x_below_208_path`
 - `test_x3_banks13_3f.X3Banks13To3FTests.test_press_waiting_request_three_cancels_tether_before_latched_warning`
+
+<a id="road"></a>
+
+## X1 · Detached highway slabs defer the two contact flags for one visit
+
+[Native evidence](../native-code/x1/x1-shared-82e998.md)
+
+**Setup**
+
+Use the five stage 00 single slabs in placement order. The stationary player stands at slab Y minus 41 with floor bit 4. Supply a landed 12 × 28 box centered at slab Y minus 42 in the controller. Its first Advance corresponds to native visit 2, when both arm a delay of 30. Compare [mode, carry, player contact, Y × 256, upward velocity].
+
+**Native result**
+
+At visit 32 each slab enters mode 4 with +$2C and $0BD4 clear. The final effect allocation leaves a byte index for $84:9C0E. None of the initial occupancies 0 through 31 satisfies this overlap in the fixture. Visit 33 moves the slab down by 48 subpixels and sets both fields to 1 and 4 respectively.
+
+**XSharp**
+
+HighwayCollapseMotion.Release raises CarryPlayer and PlayerContact on visit 32. Both sides agree on slab position and velocity on both visits. Their flags agree on visit 33.
+
+**Scope**
+
+The class comment names USA 1.1. The native measurement is USA 1.0. Fracture and patch callbacks are empty in this controller check and terrain lookup returns zero. It cannot determine whether a standing player moves differently. A synthetic low-page alias in a separate test does not establish an exception in gameplay.
+
+**Next check**
+
+Compare player displacement, a replay with live low WRAM, the last free effects slot and joined sections before changing release logic.
+
+### Files and tests
+
+- `XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseMotion.cs`
+- `XSharp.Enemies.X1/Enemies/Functional/HighwayCollapse.cs`
+- `XSharp.Tests/HighwayCollapseMotionTests.cs`
+- `test_x1_bank82_successors.Bank82Tests.test_all_five_single_slabs_release_with_byte_indexes`
+- `test_x1_bank82_successors.Bank82Tests.test_last_effect_slot_wraps_low_byte_and_pool_failure_selects_eight`
+- `test_x1_bank82_successors.Bank82Tests.test_synthetic_low_page_match_reaches_byte_mask_and_stops_before_brk`
+
+<a id="room"></a>
+
+## X3 · Hell Crusher requests a larger burst on defeat visit 158
+
+[Native evidence](../native-code/x3/x3-shared-3fe34a.md)
+
+**Setup**
+
+Initialize a Hell Crusher owner at $3C:A217. Run $3C:A5BD per visit. The normal worker is posted on visit 93. Replay the measured $0058 phase transitions from [$00:96F6](../native-code/x3/x3-shared-0096f6.md) in actor-before-worker order. Start X3RoomDefeat.Advance with defeatTick and nextBurst both 1.
+
+**Native result**
+
+There are 43 periodic requests. Their four bands start at visits 94, 158, 256 and 340 with intervals 16, 14, 12 and 10. Hide on 582 and finish on 674. The projected pair is [visit, (mask + 1) / 2].
+
+**XSharp**
+
+The controller makes 42 requests, first differing at visit 158 with radius 8 instead of 16. The first managed radius 16 occurs on visit 190. Hide and completion agree. The controller uses a combined ramp and flash duration to select the radius band.
+
+**Scope**
+
+This measures periodic requests at the mask write. Radius summarizes a bit mask, which need not give a continuous range. Allocation, optional moving effects, RNG and rendered particles are outside this comparison.
+
+**Next check**
+
+Measure the first $0058 change independently from the flash duration. Keep the hide and completion boundaries and check the early-exit task separately.
+
+### Files and tests
+
+- `XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs`
+- `test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_defeat_schedule_matches_posted_worker_phases`
+- `test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_palette_early_exit_posts_three_and_four_on_the_same_admission`
+- `test_x3_banks3c_3f.X3Banks3CAnd3FTests.test_room_phase_two_mask_excludes_the_central_sixteen_offsets`
+
+<a id="armor"></a>
+
+## X1/X2/X3 · Twelve of sixteen armor masks change on the way to the pause view
+
+[Native evidence](../native-pause-armor/README.md)
+
+**Setup**
+
+Pass each captured low nibble through BizHawkStart.DecodeArmor with zero chips, then through both the equipment and legacy inventory setters and BaseEngine.GetNativePauseView for each game.
+
+**Native result**
+
+The inventory bit weights for helmet, arms, body and legs are 1, 2, 4 and 8. The capture recipe assigns each mask directly to WRAM and names the package entry with the same number.
+
+**XSharp**
+
+All named parts decode as expected. Both session paths return the reversed bit order to the menu. Only masks 0, 6, 9 and F keep their original index in each profile. See the [48 measurements](../native-pause-armor/README.md).
+
+**Scope**
+
+This is an index comparison. It does not verify which pixels change or how a later animation masks the parts. Cross-game equipment, chip states and the upper nibble require separate probes.
+
+**Next check**
+
+Compare each singleton and the full set after conversion to the view. Regenerate with python -B tools/parity/native_pause_armor.py --compare-managed and test the raster lookup separately.
+
+### Files and tests
+
+- `XSharp/Engine/Demos/BizHawkStart.cs`
+- `XSharp/Engine/Games/GameManager.cs`
+- `XSharp/Engine/NativePauseMenu.cs`
+- `XSharp/Engine/PlayerArmor.cs`
+- `XSharpShared/Graphics/Snes/SnesMenuPackage.cs`
+- `test_x2_bank00_award.X2Bank00Award.test_a896_all_armor_masks_in_native_order`
+- `test_x1_scene_services.X1SceneServices.test_a1ca_armor_rows_all_sixteen_combinations_and_cursor_wrap`
+- `test_x3_scene_services.X3SceneServicesTests.test_armor_all_ownership_masks_first_and_later_visits`

@@ -1,0 +1,408 @@
+{
+  "id": "x3-shared-3fe34a",
+  "game": "X3",
+  "title": "Periodic defeat requests change radius before the flashes finish",
+  "summary": "$3F:E34A (headerless file offset $1FE34A). In shared worker phase 2 the same actor visit may request a moving effect and then a periodic $02/$05 burst. The periodic counter decrements independently of $09CC. The producer in x3-shared-0096f6 changes the phase before each flash group. Under a declared one-pass schedule this gives 43 periodic requests for Hell Crusher, including a wider fifth request. D is the actor, DBR=$06, M8/X8 with binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hell-crusher.md",
+    "docs/parity/native-code/x3/x3-pool-f527-02.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hotareeca.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE209",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Worker subphase dispatch.",
+      "notes": {
+        "3FE209": "Offsets 0,2 and 4 post the palette worker, process bursts and wait for negative status."
+      }
+    },
+    {
+      "at": "3FE21F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Initialize while posting.",
+      "notes": {
+        "3FE225": "Counter 1 means the first eligible processing visit expires immediately."
+      }
+    },
+    {
+      "at": "3FE22A",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Exact hide signal.",
+      "notes": {
+        "3FE22D": "Status 5 alone selects the hide path here. The ordinary progression is 0..5.",
+        "3FE23D": "Post intermediate completion 1.",
+        "3FE241": "Enter subphase 4 without decrementing the local counter or drawing either effect."
+      }
+    },
+    {
+      "at": "3FE249",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Burst path.",
+      "notes": {
+        "3FE24B": "Phases 3 and 4 allow only the periodic branch.",
+        "3FE252": "Optional request first for phase below 3 with nonzero stage.",
+        "3FE255": "Tail jump retains the long return context."
+      }
+    },
+    {
+      "at": "3FE34A",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Periodic clock and normal stage dimensions.",
+      "notes": {
+        "3FE34A": "An initial zero wraps to $FF. Any nonzero result bypasses all three draws.",
+        "3FE34E": "The first draw selects the CPU command before either coordinate.",
+        "3FE352": "Reread the shared phase after the command. No bounds test for unexpected values above 5.",
+        "3FE358": "Reload delays 16,14,12,10,10 for indices 0..4.",
+        "3FE35B": "Multiply by four in eight bits. Each dimension row has two words.",
+        "3FE365": "Minimum offsets -7,-15,-23,-31,-31 apply on both axes.",
+        "3FE36E": "The mask sequence is $0F,$1F,$2F,$3F,$3F. $2F excludes bit 4, giving disjoint offsets -23..-8 and +9..+24."
+      }
+    },
+    {
+      "at": "3FE379",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Stage zero dimensions.",
+      "notes": {
+        "3FE37B": "All five rows start at -63.",
+        "3FE384": "All five masks are $007F. The delay table is shared."
+      }
+    },
+    {
+      "at": "3FE38D",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Coordinate request and common tail.",
+      "notes": {
+        "3FE38F": "The constructor returns even on exhaustion. Both coordinate draws happen before it.",
+        "3FE396": "A nonzero $1F72 skips both submission routes.",
+        "3FE39D": "With $1EAA nonzero use the special path."
+      }
+    },
+    {
+      "at": "3FE3A1",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Ordinary tail.",
+      "notes": {
+        "3FE3A1": "Dispatch the standard visibility helper."
+      }
+    },
+    {
+      "at": "3FE3A5",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Suppressed submission.",
+      "notes": {
+        "3FE3A5": "Return M8/X8, D and DBR preserved. A low is the nonzero gate. N/Z describe it."
+      }
+    },
+    {
+      "at": "07FE09",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "CPU request selection.",
+      "notes": {
+        "07FE0D": "Use the generator low bit. Odd selects $23 and even selects $26.",
+        "07FE15": "Use the position-aware CPU queue. No audio data is involved."
+      }
+    },
+    {
+      "at": "07FE19",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Periodic coordinates.",
+      "notes": {
+        "07FE1B": "The next two draws return A16. Only the masked low bits matter.",
+        "07FE22": "Replace the horizontal mask with the masked horizontal draw.",
+        "07FE2F": "X integer plus signed minimum plus masked draw, wrapped to 16 bits.",
+        "07FE46": "Same operation on Y with the second draw.",
+        "07FE4C": "Overwrite scratch with selector 8 and subtype 5.",
+        "07FE51": "The allocator now runs, including on a full pool. Its saved status preserves byte widths and the final Y carry and overflow."
+      }
+    },
+    {
+      "at": "04D6AE",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Shared effect constructor.",
+      "notes": {
+        "04D6B3": "One scan of the forty-slot pool. Both bytes of the header have to be zero.",
+        "04D6B7": "Failure still consumed the three preceding draws and reloaded the timer.",
+        "04D6CA": "Copy subtype 5 from scratch high.",
+        "04D6DB": "Copy integer coordinates. The slot fractions remain unchanged."
+      }
+    },
+    {
+      "at": "04D6DF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Long return.",
+      "notes": {
+        "04D6DF": "PLP restores the saved widths. X truncates to the slot low byte or $18 on exhaustion."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Decrement-first delay reloaded by current phase.",
+      "refs": [
+        "3FE225",
+        "3FE34A",
+        "3FE358"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Set to 1 when the hide signal arrives.",
+      "refs": [
+        "3FE23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Phase from the slot $20 palette task.",
+      "refs": [
+        "3FE22A",
+        "3FE352"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage zero disables the optional request and selects a fixed spread.",
+      "refs": [
+        "3FE24D",
+        "3FE35E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Pair of signed minima replaced by final integer X and Y.",
+      "refs": [
+        "3FE368",
+        "3FE36B",
+        "07FE2F",
+        "07FE46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 4,
+      "meaning": "Pair of masks, then masked draws, then selector and subtype in the first word.",
+      "refs": [
+        "3FE371",
+        "3FE374",
+        "07FE22",
+        "07FE39",
+        "07FE4C"
+      ]
+    },
+    {
+      "base": "Effect",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $02, subtype $05.",
+      "refs": [
+        "04D6BE",
+        "04D6CA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE20E",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE214",
+      "use": "3FE20B",
+      "meaning": "Post timer."
+    },
+    {
+      "at": "3FE210",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE22A",
+      "use": "3FE20B",
+      "meaning": "Active bursts."
+    },
+    {
+      "at": "3FE212",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE258",
+      "use": "3FE20B",
+      "meaning": "Wait for negative signal."
+    },
+    {
+      "at": "3FE228",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE393",
+      "use": "3FE227",
+      "meaning": "Transition to common tail."
+    },
+    {
+      "at": "3FE246",
+      "width": 3,
+      "target": "018000",
+      "use": "3FE245",
+      "meaning": "Hide command."
+    },
+    {
+      "at": "3FE253",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE2FC",
+      "use": "3FE252",
+      "meaning": "Optional moving effect."
+    },
+    {
+      "at": "3FE256",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE34A",
+      "use": "3FE255",
+      "meaning": "Periodic update."
+    },
+    {
+      "at": "3FE34F",
+      "width": 3,
+      "target": "07FE09",
+      "use": "3FE34E",
+      "meaning": "Select CPU command."
+    },
+    {
+      "at": "3FE390",
+      "width": 3,
+      "target": "07FE19",
+      "use": "3FE38F",
+      "meaning": "Draw two coordinates."
+    },
+    {
+      "at": "3FE39E",
+      "width": 3,
+      "target": "00E480",
+      "use": "3FE39D",
+      "meaning": "Special submission."
+    },
+    {
+      "at": "3FE3A2",
+      "width": 3,
+      "target": "02D636",
+      "use": "3FE3A1",
+      "meaning": "Ordinary submission."
+    },
+    {
+      "at": "07FE0A",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FE09",
+      "meaning": "Command draw."
+    },
+    {
+      "at": "07FE16",
+      "width": 3,
+      "target": "018000",
+      "use": "07FE15",
+      "meaning": "CPU request queue."
+    },
+    {
+      "at": "07FE1C",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FE1B",
+      "meaning": "X draw."
+    },
+    {
+      "at": "07FE33",
+      "width": 3,
+      "target": "04BE35",
+      "use": "07FE32",
+      "meaning": "Y draw."
+    },
+    {
+      "at": "07FE52",
+      "width": 3,
+      "target": "04D6AE",
+      "use": "07FE51",
+      "meaning": "Commit or drop effect."
+    },
+    {
+      "at": "04D6B4",
+      "width": 3,
+      "target": "02D859",
+      "use": "04D6B3",
+      "meaning": "Pool search."
+    }
+  ],
+  "gaps": [
+    "Regression. test_room_defeat_schedule_matches_posted_worker_phases runs the complete palette task with the scheduler gate supplied, then replays only its status changes into an independent stage 7 actor fixture. Visit 1 enters $3C:A5BD after the defeat branch. One actor visit precedes one scheduler pass. The actor posts the task on visit 93. No other actors or effect consumers run. The test counts requests even after the pool fills. No elapsed-frame or rendered claim follows.",
+    "The measured periodic requests group into four at radius 8 starting on visit 94, seven at 16 starting on 158, seven at 24 starting on 256 and twenty-five at 32 starting on 340. The last is at 580. Hide occurs at 582, and negative completion at 674. The nominal radius r describes a minimum of 1-r and bit mask 2r-1. The optional $09 requests are excluded.",
+    "XSharp. For defeatTick and nextBurst initialized to 1, X3RoomDefeat.Advance groups each initial flash with the earlier phase. The fifth request at visit 158 therefore still uses 8 and the sixth arrives on 174. The CPU requests it on 172. Its schedule gives 42 through visit 578 with the same hide and completion visits. Enemy.EmitX3RoomDestructionBurst agrees on the periodic mask arithmetic and the ordering of the three draws before allocation. Compare independent actor scheduling and total generator consumption including the optional requests."
+  ],
+  "dataReads": [
+    {
+      "at": "06B7C1",
+      "use": "3FE355",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Valid ordinary phases before the exact-5 exit."
+    },
+    {
+      "at": "06B799",
+      "uses": [
+        "3FE365",
+        "3FE36E"
+      ],
+      "count": 5,
+      "stride": 4,
+      "meaning": "Five pairs of signed minimum and unsigned mask."
+    },
+    {
+      "at": "06B7AD",
+      "uses": [
+        "3FE37B",
+        "3FE384"
+      ],
+      "count": 5,
+      "stride": 4,
+      "meaning": "Five pairs of signed minimum and unsigned mask."
+    }
+  ]
+}

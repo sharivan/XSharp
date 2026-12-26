@@ -1,0 +1,277 @@
+{
+  "id": "x1-shared-82beed",
+  "game": "X1",
+  "title": "Stage 01 linked head, descent threshold and 200-visit oscillation",
+  "summary": "X1 USA v1.0, $82:BEED at headerless file offset $013EED. The initial action of selector $23 with parameter zero commits its next step from the old integer Y and still takes the current movement. During the wait it negates the signed vertical rate only on odd global ticks. The last decrement selects action eight and still moves. The pulse at $82:C37E is shared with the later rising and diagonal paths.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-14.md",
+    "docs/parity/native-code/x1/x1-event-12.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x1_bank81_effects.py",
+    "tools/parity/test_x1_bank82_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "82BE13",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked head $23, active lifecycle in x1-event-14. D is the regular actor, DBR $86, binary mode, M8 and X8.",
+      "notes": {
+        "82BE13": "Even byte offset, not an ordinal.",
+        "82BE15": "The selected action returns to $82:BE18 before terrain and movement history."
+      }
+    },
+    {
+      "at": "82BEA9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action six dispatcher from x1-event-14.",
+      "notes": {
+        "82BEAB": "The short return belongs to the action call above."
+      }
+    },
+    {
+      "at": "82BED3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Step two. Setup and the first event allocation are in x1-event-12.",
+      "notes": {
+        "82BED5": "Keep the parameter byte.",
+        "82BEDA": "Double it for word thresholds.",
+        "82BEDE": "Compare unsigned integer Y before movement.",
+        "82BEE3": "SEP did not change carry. Both sides continue to the movement helper.",
+        "82BEE7": "Arm 200. No decrement on this visit.",
+        "82BEEB": "Select oscillation."
+      }
+    },
+    {
+      "at": "82BEED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step two tail.",
+      "notes": {
+        "82BEED": "Subtract the upward rate from the 24-bit Y position. The initial -384 increases Y by one and a half pixels.",
+        "82BEF1": "Advance pose six.",
+        "82BEF5": "Run the common global-counter check."
+      }
+    },
+    {
+      "at": "82BEF8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Step four, including its final visit.",
+      "notes": {
+        "82BEF8": "Byte decrement.",
+        "82BEFE": "Select action eight on zero.",
+        "82BF00": "Clear the substep without skipping the rest of this visit.",
+        "82BF05": "Shift global parity to carry.",
+        "82BF06": "Even ticks use the old speed.",
+        "82BF0C": "Negate the signed word on odd ticks only.",
+        "82BF10": "The changed sign persists."
+      }
+    },
+    {
+      "at": "82BF14",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step four movement.",
+      "notes": {
+        "82BF14": "Vertical integration with the resulting sign.",
+        "82BF18": "Advance the same pose.",
+        "82BF1C": "Tail jump even when the action changed."
+      }
+    },
+    {
+      "at": "82C37E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared by steps two and four here and by action eight.",
+      "notes": {
+        "82C381": "Test low four bits of the global counter, independent of the actor countdown.",
+        "82C383": "Nonzero returns immediately.",
+        "82C387": "Queue a CPU request with position-derived auxiliary byte.",
+        "82C38B": "Return to $82:BE18."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte.",
+      "refs": [
+        "82BE13",
+        "82BEFE"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substep byte.",
+      "refs": [
+        "82BEA9",
+        "82BEEB",
+        "82BF00"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Pre-motion integer Y.",
+      "refs": [
+        "82BEDC"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned parameter.",
+      "refs": [
+        "82BED5"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward rate in subpixels.",
+      "refs": [
+        "82BF0A",
+        "82BF10"
+      ]
+    },
+    {
+      "base": "D = $0E68 in the actor fixture",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Wait countdown.",
+      "refs": [
+        "82BEE7",
+        "82BEF8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global counter. Bit zero controls reversal. The low nibble controls the pulse.",
+      "refs": [
+        "82BF02",
+        "82C37E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "82BEA5",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEA9",
+      "use": "82BE15",
+      "meaning": "Action 6."
+    },
+    {
+      "at": "82BEEE",
+      "width": 3,
+      "target": "82825D",
+      "use": "82BEED",
+      "meaning": "Subtract the upward rate from the 24-bit Y position. The initial -384 increases Y by one and a half pixels."
+    },
+    {
+      "at": "82BEF2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82BEF1",
+      "meaning": "Advance pose six."
+    },
+    {
+      "at": "82BEF6",
+      "width": 2,
+      "bank": "82",
+      "target": "82C37E",
+      "use": "82BEF5",
+      "meaning": "Run the common global-counter check."
+    },
+    {
+      "at": "82BF15",
+      "width": 3,
+      "target": "82825D",
+      "use": "82BF14",
+      "meaning": "Vertical integration with the resulting sign."
+    },
+    {
+      "at": "82BF19",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82BF18",
+      "meaning": "Advance the same pose."
+    },
+    {
+      "at": "82BF1D",
+      "width": 2,
+      "bank": "82",
+      "target": "82C37E",
+      "use": "82BF1C",
+      "meaning": "Tail jump even when the action changed."
+    },
+    {
+      "at": "82C388",
+      "width": 3,
+      "target": "8088A2",
+      "use": "82C387",
+      "meaning": "Queue a CPU request with position-derived auxiliary byte."
+    },
+    {
+      "at": "82BEAE",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEB4",
+      "use": "82BEAB",
+      "meaning": "Offset $00. Setup and first dynamic event."
+    },
+    {
+      "at": "82BEB0",
+      "width": 2,
+      "bank": "82",
+      "target": "82BED3",
+      "use": "82BEAB",
+      "meaning": "Offset $02. Descend."
+    },
+    {
+      "at": "82BEB2",
+      "width": 2,
+      "bank": "82",
+      "target": "82BEF8",
+      "use": "82BEAB",
+      "meaning": "Offset $04. Oscillate."
+    }
+  ],
+  "gaps": [
+    "Regression case. Start both type-two controller visits at the original stage 01 parameter-zero record. Count head visits from one and set $0B9C to the visit number modulo 256. Visit 2 emits $12 at (6400,752). Visit 24 finishes at Y 769. Visit 25 arms 200 and moves to Y 770.5. The four-visit cycle then goes through 772, 770.5, 769 and 770.5. Visit 225 reaches action eight, step zero, still at 770.5.",
+    "The reviewed type-two export and level-loader paths do not expose this linked-head state machine. Preserve the distinction between the conditional type-two allocation, the every-sixteenth-tick CPU request and the later event's eight-tick effect cadence. A timer that alternates direction on every visit would change the path.",
+    "The fixture copies requested bounds to effective limits, keeps the player and camera center at the placement and does not update followers or effect sprites. History and event slots do run. The second threshold is covered with a synthetic action entry. Gameplay cadence and X2 or X3 equivalents remain open."
+  ],
+  "dataReads": [
+    {
+      "at": "86CCBE",
+      "use": "82BEDE",
+      "count": 2,
+      "stride": 2,
+      "meaning": "Integer thresholds 768 and 1312 for parameter zero and one. Only the former is the observed entry from the stage event."
+    }
+  ]
+}

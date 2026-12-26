@@ -1,0 +1,212 @@
+{
+  "id": "x2-shared-00a8e8",
+  "title": "Sixteen brightness writes precede a fixed color from the saved stage",
+  "game": "X2",
+  "summary": "Entry `$00:A8E8` at file offset `$0028E8` in the unheadered image. The second entry in the $00:A7F3 dispatch uses D=$0D18, DBR=$06, M8/X8 and binary arithmetic. For +$35 below sixteen it copies the counter into the brightness shadow, increments and enters the existing $AC16 producer. On the next visit it computes twice (saved stage minus one) in byte arithmetic, then widens A and the indexes. The word from $06:8860 plus twelve indexes the long data source at $05:B100. Low five bits, bits 5..9 and bits 10..14 are unpacked as three individual bytes. The caller then sets the window and color math controls, clears the counter and selects state four.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "docs/parity/native-code/x2/x2-shared-00acff.md",
+    "docs/parity/native-code/x2/x2-shared-00abcc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-interrupts.md",
+    "docs/parity/native-code/x2/x2-service-7e2043.md",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "XSharp/Engine/Entities/Logical/PaletteAnimation.cs",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "For all eight saved stages the regression executes sixteen writes 0 through 15, checks the seventeenth visit against the source word at row offset twelve and verifies state four starts at counter zero. The integrated scene counts initialization as visit one. Its writes occur on visits 2..17 and the stage-three fixed components are (31,28,4) on visit 18.",
+    "The stage number remains distinct from the weapon slot. NativeStageExitRules.RequiredWeaponSlot maps X2 stages one through eight to slots 3,6,2,8,7,1,5,4. The offset table here is indexed directly by saved stage minus one while the global stage is fourteen. A generic palette selection by current weapon or by global stage would use a different index.",
+    "PaletteAnimation.ApplyFrame targets configured color entries. These three bytes feed the separate fixed-color shadows. The isolated $7E:2043 consumer receives these shadow bytes and writes each in RGB order with its selector bit to $2132. Capture the NMI phase and the stage-specific visual composition before claiming host parity. The tested index domain is one through eight. No local check enforces it."
+  ],
+  "blocks": [
+    {
+      "at": "00A7C6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch from the parent. The skip check precedes these two instructions.",
+      "notes": {
+        "00A7C6": "Read the even phase byte.",
+        "00A7C8": "Use a program-bank pointer table."
+      }
+    },
+    {
+      "at": "00A8E8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Write every brightness level once.",
+      "notes": {
+        "00A8E8": "Read the counter before increment.",
+        "00A8EC": "Sixteen or higher starts fixed-color setup.",
+        "00A8EE": "Publish 0..15.",
+        "00A8F4": "Enter the common tail through $A960."
+      }
+    },
+    {
+      "at": "00A8F6",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Read the seventh word in the first selected row.",
+      "notes": {
+        "00A8F6": "The parent retained the stage number before the temporary substitution.",
+        "00A8FA": "X=2*(stage-1) modulo 256.",
+        "00A8FB": "Use word registers.",
+        "00A8FD": "Read the first stage table from DBR $06.",
+        "00A901": "Skip six words.",
+        "00A905": "Read the selected 16-bit word.",
+        "00A90A": "Isolate the red component.",
+        "00A910": "Restore the original value before shifting five times.",
+        "00A917": "Green is now in the low five bits.",
+        "00A91D": "Restore the once-shifted value.",
+        "00A923": "Blue is now in the low five bits. Ignore the original bit fifteen.",
+        "00A929": "Return to byte modes."
+      }
+    },
+    {
+      "at": "00A92B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the three components and initialize the window.",
+      "notes": {
+        "00A92E": "Fixed red.",
+        "00A934": "Fixed green.",
+        "00A93A": "Fixed blue.",
+        "00A93D": "Clear both background window-selection shadows.",
+        "00A945": "Write the three control shadows $30,$10,$30.",
+        "00A952": "Direct hardware request for window-one left edge zero.",
+        "00A957": "Right edge 255.",
+        "00A95A": "Restart counter from zero for state four.",
+        "00A95E": "Next visit starts the inward sweep."
+      }
+    },
+    {
+      "at": "00A960",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared producer from both paths.",
+      "notes": {
+        "00A960": "Add the unsigned speed increment and test effect admission as in x2-pool-f653-42."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Brightness counter, reset for the window sweep.",
+      "refs": [
+        "00A8E8",
+        "00A8F2",
+        "00A95A"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved stage in the reviewed range one through eight.",
+      "refs": [
+        "00A8F6",
+        "00A8FA",
+        "00A8FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow updated before increment.",
+      "refs": [
+        "00A8EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 6,
+      "meaning": "Unpacked red, green and blue as three zero-extended words.",
+      "refs": [
+        "00A90D",
+        "00A91A",
+        "00A926"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Low bytes of the three components.",
+      "refs": [
+        "00A92E",
+        "00A934",
+        "00A93A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "Window selectors sent to $2123 and $2124.",
+      "refs": [
+        "00A93D",
+        "00A940"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 3,
+      "meaning": "Control shadows initialized with $30,$10,$30.",
+      "refs": [
+        "00A945",
+        "00A94A",
+        "00A94F"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2126",
+      "size": 2,
+      "meaning": "Direct window-one boundary writes.",
+      "refs": [
+        "00A952",
+        "00A957"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A7F5",
+      "width": 2,
+      "bank": "00",
+      "target": "00A8E8",
+      "use": "00A7C8",
+      "meaning": "Offset two of the parent dispatch."
+    },
+    {
+      "at": "00A961",
+      "width": 2,
+      "bank": "00",
+      "target": "00AC16",
+      "use": "00A960",
+      "meaning": "Add the unsigned speed increment and test effect admission as in x2-pool-f653-42."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "068860",
+      "use": "00A8FD",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Eight byte offsets relative to $05:B100. This reader adds twelve before the source read."
+    }
+  ]
+}

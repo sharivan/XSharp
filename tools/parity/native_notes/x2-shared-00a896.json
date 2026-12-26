@@ -1,0 +1,244 @@
+{
+  "id": "x2-shared-00a896",
+  "title": "The optional weapon scene emits armor records in native bit order",
+  "game": "X2",
+  "summary": "Entry `$00:A896` at file offset `$002896` in the unheadered image. After resource set $0E/0, $00:A882 establishes D=$0D18 and integer position (128,128). With DBR=$06, M8/X8 and binary arithmetic the parent reads resource $A1 metadata, binds sheet $9D selector zero and visits bits 0 through 3 of $1FD0. In increasing order the bits mean helmet, arms, body and legs. Each set bit invokes $00:ABD6 (file $002BD6) and attempts type $10 with parameter $2E plus the bit index. The helper returns M8/X16. On the tested initialized screen, the draw pass at $A7CB brings the indexes back to eight bits.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-boss-victory.md",
+    "docs/parity/native-code/x2/x2-pool-f653-42.md",
+    "docs/parity/native-code/x2/x2-shared-00acff.md",
+    "docs/parity/native-code/x2/x2-shared-00abcc.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-shared-00c4ec.md",
+    "docs/parity/native-code/x2/x2-capsule.md",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/PlayerArmorGraphics.cs",
+    "XSharp/Engine/Demos/BizHawkStart.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "tools/parity/test_x2_bank00_award.py"
+  ],
+  "gaps": [
+    "test_a896_all_armor_masks_in_native_order runs all sixteen low nibbles with the upper nibble fixed at $F. No record is emitted for a high bit alone. The parent exits with +$34=$10, +$35=0 and +$01=2. With low nibble zero it still has X8. Any successful call leaves X16 through the remaining loop. The encoding of $A8B6..A8E7 is identical in both cases. The prior x2-pool-f653-42 listing gives the X8 case.",
+    "BizHawkStart.DecodeArmor maps the raw nibble by name as 1,2,4,8 in this order. The ArmorParts enum maps the same names to 1,4,2,8. GetNativePauseView uses 8,4,2,1. Translate by part name when constructing the scene byte. The independent pause screen discrepancy is indexed in x2-shared-00c4ec. In this scene the helmet has its own spawned effect in addition to the base. RenderNativePlayerArmor uses a helmet replacement for the base in ordinary player poses. No pixel difference is inferred.",
+    "The allocator tests a word at each of forty addresses. On exhaustion it returns A.low=1 with Z clear and X=$1D18. No branch consumes that result here. The forced full-pool regression observes writes at $1D18..1D30 including a parent pointer at $1D24. A normal reset clears the pool and the integrated 149 visits never reach this path. Reachability in unmodified play remains unproven."
+  ],
+  "blocks": [
+    {
+      "at": "00A896",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Use the two metadata arrays and initialize the bit loop.",
+      "notes": {
+        "00A896": "Read attribute byte for resource $A1. The stage-set probe gives $29.",
+        "00A89C": "Read tile page, zero for this set.",
+        "00A8A4": "Parent draw group six.",
+        "00A8A8": "Sheet $9D resolves via $2F:A1D7 to $2F:D4D6.",
+        "00A8AC": "Set selector zero, first record $2F:D4EC.",
+        "00A8B2": "Start with bit zero.",
+        "00A8B4": "Part ordinal zero means helmet."
+      }
+    },
+    {
+      "at": "00A8B6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First loop iteration enters with byte indexes. Actual subsequent widths depend on calls.",
+      "notes": {
+        "00A8B6": "Reread the ownership byte on every iteration.",
+        "00A8B9": "Z indicates whether the current bit is absent.",
+        "00A8BB": "Skip allocation, still advance both counters.",
+        "00A8BD": "Attempt one armor effect. Returns with word indexes.",
+        "00A8C0": "Advance ordinal independent of the bit value.",
+        "00A8C4": "Shift mask left.",
+        "00A8C9": "Only masks one, two, four and eight reach the top.",
+        "00A8CB": "Reuse the ordinal as the brightness counter."
+      }
+    },
+    {
+      "at": "00A8CD",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The existing type $42 producer defaults on the nonzero-mask path.",
+      "notes": {
+        "00A8CD": "This width variant follows at least one helper call. No immediate index operand occurs here.",
+        "00A8D5": "Initial speed $0800.",
+        "00A8DF": "Clear conversion and child count.",
+        "00A8E5": "Enter state two with M8 and the current index width."
+      }
+    },
+    {
+      "at": "00ABD6",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and configure one parent-following record.",
+      "notes": {
+        "00ABD6": "Force byte A and word indexes.",
+        "00ABDA": "Search for a zero header word in the effect pool.",
+        "00ABDE": "Increment at X even on exhaustion.",
+        "00ABE3": "Effect type $10.",
+        "00ABE9": "Parameter $2E, $2F, $30 or $31.",
+        "00ABF0": "Attribute $3B.",
+        "00ABF5": "Copy parent tile page before type initialization.",
+        "00ABF8": "Clear the initialization byte.",
+        "00ABFD": "Dispatch offset $16 selects the parent-following branch.",
+        "00AC00": "Clear its separate release byte.",
+        "00AC05": "Take the current 16-bit D as the parent address.",
+        "00AC0B": "Copy integer X.",
+        "00AC10": "Copy integer Y.",
+        "00AC13": "Narrow only A. X still holds the destination."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$83A1",
+      "size": 1,
+      "meaning": "Attribute selected by resource $A1 in the temporary stage.",
+      "refs": [
+        "00A896",
+        "00A89A"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$82A1",
+      "size": 1,
+      "meaning": "Tile page byte copied to parent and child.",
+      "refs": [
+        "00A89C",
+        "00A8A0",
+        "00ABF3",
+        "00ABF5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD0",
+      "size": 1,
+      "meaning": "Helmet, arms, body and legs in bits zero through three.",
+      "refs": [
+        "00A8B6",
+        "00A8B9"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "One-hot mask and ordinal, reused for later scene counters.",
+      "refs": [
+        "00A8B2",
+        "00A8B4",
+        "00A8C0",
+        "00A8C5",
+        "00A8CB",
+        "00ABE6"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$11",
+      "size": 2,
+      "meaning": "Resource attribute and draw group six.",
+      "refs": [
+        "00A89A",
+        "00A8A4"
+      ]
+    },
+    {
+      "base": "Parent D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sheet $9D, selector zero.",
+      "refs": [
+        "00A8A8",
+        "00A8AC"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Enable, initialization, dispatch and release bytes.",
+      "refs": [
+        "00ABDE",
+        "00ABF8",
+        "00ABFD",
+        "00AC00"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect ID and armor parameter.",
+      "refs": [
+        "00ABE3",
+        "00ABEB"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent pointer survives type initialization.",
+      "refs": [
+        "00AC05",
+        "00AC06"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X at allocation.",
+      "refs": [
+        "00AC09",
+        "00AC0B"
+      ]
+    },
+    {
+      "base": "Slot X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y at allocation.",
+      "refs": [
+        "00AC0E",
+        "00AC10"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00A8AD",
+      "width": 3,
+      "target": "08C690",
+      "use": "00A8AC",
+      "meaning": "Set selector zero, first record $2F:D4EC."
+    },
+    {
+      "at": "00A8BE",
+      "width": 2,
+      "bank": "00",
+      "target": "00ABD6",
+      "use": "00A8BD",
+      "meaning": "Attempt one armor effect. Returns with word indexes."
+    },
+    {
+      "at": "00ABDB",
+      "width": 3,
+      "target": "00DA97",
+      "use": "00ABDA",
+      "meaning": "Search for a zero header word in the effect pool."
+    }
+  ]
+}

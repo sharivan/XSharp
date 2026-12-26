@@ -1,0 +1,168 @@
+{
+  "id": "x2-shared-00bdfd",
+  "title": "Stage Select raises brightness after the marker call and resets a separate page",
+  "game": "X2",
+  "summary": "Entry `$00:BDFD` at file offset `$003DFD` in the unheadered image. The phase-four caller installs D=$1E58, DBR=$06 and M8/X8. At $00:BDE7 it initializes the next brightness to one and the divider to two. In substate two the fixed parent at $0E18 runs before every decrement. Zero reloads the divider and enters this publication path. It copies the current value to $B4, increments and compares with sixteen. An unsigned result at least sixteen writes $00,$FF at $0DCB..0DCC through D=$0D98, restores the caller page and selects phase six. The parent has thirty opportunities to run between initialization and that transition.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-pool-f653-25.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3d.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "docs/parity/native-code/x2/x2-shared-0085f7.md",
+    "XSharp/Engine/Demos/X2StageOpening.cs",
+    "tools/parity/test_x2_bank00_select.py"
+  ],
+  "gaps": [
+    "The integrated zero-variant case writes 1 on menu visit 9 then 15 on visit 37. Four extra groups shift both by four visits. The first three allocated effects are followed by eight type $25 slots at $1878..$1958 in steps of 32. With a forced full pool and an expiring divider, the helper reports failure and the brightness still changes. A forced zero divider decrements to $FF. A forced next value $FF is published and wraps to zero without completing.",
+    "The increment has the same ordinary spacing as the X2StageOpening rise. Here it runs after the fixed parent, uses a separate two-visit divider and hands off to a Hunter phase on the last write. Reusing only the shared $85F7 brightness routine would lose the per-visit parent calls. Inspect actual scheduler yields and NMI publication to relate these visits to visible frames."
+  ],
+  "blocks": [
+    {
+      "at": "00BDDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Substate dispatch in phase four.",
+      "notes": {
+        "00BDE0": "Two program-bank word targets."
+      }
+    },
+    {
+      "at": "00BDE7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initial counter setup.",
+      "notes": {
+        "00BDE9": "First published value one.",
+        "00BDED": "First change after two later visits.",
+        "00BDF1": "Select the repeated handler."
+      }
+    },
+    {
+      "at": "00BDF4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Existing fixed parent call followed by the gate.",
+      "notes": {
+        "00BDF4": "Try the type $25 parent even on visits without a brightness change.",
+        "00BDF8": "The count is independent of allocation.",
+        "00BDFA": "Zero takes the publication branch."
+      }
+    },
+    {
+      "at": "00BDFD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the old value and test the new value.",
+      "notes": {
+        "00BDFF": "Reload even on the terminal visit.",
+        "00BE03": "Write the shadow, without masking.",
+        "00BE07": "Retain incremented value in the menu record.",
+        "00BE0B": "Unsigned result at least sixteen ends this phase.",
+        "00BE0D": "RTS with carry clear."
+      }
+    },
+    {
+      "at": "00BE0E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary page switch followed by phase change.",
+      "notes": {
+        "00BE12": "D now $0D98.",
+        "00BE13": "Clear $0DCB.",
+        "00BE17": "Set $0DCC to $FF.",
+        "00BE19": "Restore menu D before zeroing the divider.",
+        "00BE1E": "Select offset six.",
+        "00BE24": "RTS with A.low=6, C=1 and N=Z=0."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Divider reloaded to two, then cleared on the terminal visit.",
+      "refs": [
+        "00BDED",
+        "00BDF8",
+        "00BDFF",
+        "00BE1A"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Next brightness byte, left at sixteen after ordinary completion.",
+      "refs": [
+        "00BDE9",
+        "00BE01",
+        "00BE07"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Brightness shadow.",
+      "refs": [
+        "00BE03"
+      ]
+    },
+    {
+      "base": "Temporary D=$0D98",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Two byte writes before the next menu phase.",
+      "refs": [
+        "00BE13",
+        "00BE17"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Phase and nested offsets.",
+      "refs": [
+        "00BDDE",
+        "00BDF1",
+        "00BE1E",
+        "00BE20",
+        "00BE22"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BDE3",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDE7",
+      "use": "00BDE0",
+      "meaning": "Initialize the divider."
+    },
+    {
+      "at": "00BDE5",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDF4",
+      "use": "00BDE0",
+      "meaning": "Repeated parent and divider."
+    },
+    {
+      "at": "00BDF5",
+      "width": 3,
+      "target": "2AB275",
+      "use": "00BDF4",
+      "meaning": "Try the type $25 parent even on visits without a brightness change."
+    }
+  ]
+}

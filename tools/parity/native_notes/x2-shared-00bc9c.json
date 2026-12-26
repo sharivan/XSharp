@@ -1,0 +1,402 @@
+{
+  "id": "x2-shared-00bc9c",
+  "title": "Stage Select prepares eight lists and initializes three Hunter records",
+  "game": "X2",
+  "summary": "Entry `$00:BC9C` at file offset `$003C9C` in the unheadered image. The $00:96F2 tail enters $BC69 and installs D=$1E58. Offset zero at +$01 selects this initialization with M8/X8, DBR=$06 and binary mode. The bulk reset clears the working region, including this direct page. With D temporarily zero the routine submits eight lists separated by eight yields. Three palette calls follow with word indexes, then Cx4 vector two and a direct $7F4C request. The menu installs BGMODE shadow nine and BG1SC $52 before the existing completion and Hunter checks. Three type $3D requests with parameters $80 through $82 precede phase two.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-pool-f653-25.md",
+    "docs/parity/native-code/x2/x2-pool-f653-3d.md",
+    "XSharp/Engine/Games/GameManager.cs",
+    "XSharpShared/Engine/Menus/NativeStageExitRules.cs",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/native-code/x2/x2-service-018011.md",
+    "docs/parity/native-code/x2/x2-service-7e2686.md",
+    "docs/parity/native-code/x2/x2-service-008457.md",
+    "tools/parity/test_x2_bank00_select.py"
+  ],
+  "gaps": [
+    "The regression starts with stored cursor 18. Without the eight qualifying weapons the initial offset remains 18 and the command is $1D. With all eight flags set the offset becomes 63 and the command is $23. Check the order of all eight list selectors, the real palette services, the relocated vector and the direct display request. The two fixtures use empty slots and clear device busy status.",
+    "CampaignGameManager can route a player to an authored StageSelectionLevelId after a native pause exit. Loading that level does not establish the eight intervening yields or the display initialization state. Trace the actual task schedule, external list completion and visible result. List operations, scheduling and the command interface are intercepted here."
+  ],
+  "blocks": [
+    {
+      "at": "00BC69",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing entry retained for the first three phase words.",
+      "notes": {
+        "00BC69": "Preserve D around the selected handler.",
+        "00BC6D": "Install menu D=$1E58.",
+        "00BC70": "Use +$01 as a byte index into the phase table."
+      }
+    },
+    {
+      "at": "00BC9C",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Reset and ordered display requests.",
+      "notes": {
+        "00BC9C": "Clear the working region through $1F75 while retaining the high inventory and cursor bytes.",
+        "00BCA3": "Use D=0 for all list calls and waits.",
+        "00BCA6": "Submit display list $2E.",
+        "00BCA9": "Suspend after list 1.",
+        "00BCAE": "Submit display list $72.",
+        "00BCB1": "Suspend after list 2.",
+        "00BCB6": "Submit display list $40.",
+        "00BCB9": "Suspend after list 3.",
+        "00BCBE": "Submit display list $20.",
+        "00BCC1": "Suspend after list 4.",
+        "00BCC6": "Submit display list $44.",
+        "00BCC9": "Suspend after list 5.",
+        "00BCCE": "Submit display list $42.",
+        "00BCD1": "Suspend after list 6.",
+        "00BCD6": "Submit display list $7A.",
+        "00BCD9": "Suspend after list 7.",
+        "00BCDE": "Submit display list $80.",
+        "00BCE1": "Suspend after list 8."
+      }
+    },
+    {
+      "at": "00BCE4",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Palette and display preparation.",
+      "notes": {
+        "00BCE4": "Restore the menu page.",
+        "00BCE5": "Use word indexes for three palette calls.",
+        "00BCEA": "Program $18 with no added bias.",
+        "00BCF4": "Bias $40, program $F6.",
+        "00BCFE": "Bias $70, program $150.",
+        "00BD02": "Narrow indexes before the device call.",
+        "00BD0D": "Select the relocated Cx4 vector with A=2 and X=0.",
+        "00BD13": "Write one to the command port in the DBR mirror.",
+        "00BD18": "Set BGMODE shadow nine.",
+        "00BD1D": "Request BG1SC=$52 directly."
+      }
+    },
+    {
+      "at": "00BD20",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the flag count, whose result is also read by phase two.",
+      "notes": {
+        "00BD23": "Use the retained cursor for the incomplete route.",
+        "00BD25": "Count bit six of eight alternating bytes and set Z when all eight are present.",
+        "00BD29": "All eight use a different cursor and command.",
+        "00BD2D": "Issue command $1D."
+      }
+    },
+    {
+      "at": "00BD33",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Finish initialization through the existing Hunter constructors.",
+      "notes": {
+        "00BD35": "Overwrite the cursor with 63.",
+        "00BD39": "Issue command $23.",
+        "00BD45": "Clear both marker controls.",
+        "00BD4B": "Run the reviewed Hunter assignment logic.",
+        "00BD51": "Try to reserve a type $3D effect with the current high-bit parameter.",
+        "00BD57": "On the observed success path, stop after $82.",
+        "00BD5B": "Advance to phase two and clear both nested offsets."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Menu D",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Outer phase and two nested control bytes.",
+      "refs": [
+        "00BC6E",
+        "00BD5B",
+        "00BD5D",
+        "00BD5F"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Cursor byte offset, initially from $1FD5 or forced to 63.",
+      "refs": [
+        "00BD20",
+        "00BD23",
+        "00BD35"
+      ]
+    },
+    {
+      "base": "Menu D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Number of qualifying weapon flags.",
+      "refs": [
+        "00BD25",
+        "00BD29"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 2,
+      "meaning": "Two marker controls reset before Hunter assignment.",
+      "refs": [
+        "00BD45",
+        "00BD48",
+        "00BD4B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CF",
+      "size": 1,
+      "meaning": "BGMODE shadow for the menu.",
+      "refs": [
+        "00BD18"
+      ]
+    },
+    {
+      "base": "PPU",
+      "offset": "$2107",
+      "size": 1,
+      "meaning": "BG1 screen register.",
+      "refs": [
+        "00BD1D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00BC8E",
+      "width": 2,
+      "bank": "00",
+      "target": "00BC9C",
+      "use": "00BC70",
+      "meaning": "Initialize the screen."
+    },
+    {
+      "at": "00BC90",
+      "width": 2,
+      "bank": "00",
+      "target": "00BD62",
+      "use": "00BC70",
+      "meaning": "Append conditional transfers."
+    },
+    {
+      "at": "00BC92",
+      "width": 2,
+      "bank": "00",
+      "target": "00BDDE",
+      "use": "00BC70",
+      "meaning": "Run the brightness ramp."
+    },
+    {
+      "at": "00BC9D",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA55",
+      "use": "00BC9C",
+      "meaning": "Clear the working region through $1F75 while retaining the high inventory and cursor bytes."
+    },
+    {
+      "at": "00BCA7",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCA6",
+      "meaning": "Submit display list $2E."
+    },
+    {
+      "at": "00BCAA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCA9",
+      "meaning": "Suspend after list 1."
+    },
+    {
+      "at": "00BCAF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCAE",
+      "meaning": "Submit display list $72."
+    },
+    {
+      "at": "00BCB2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCB1",
+      "meaning": "Suspend after list 2."
+    },
+    {
+      "at": "00BCB7",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCB6",
+      "meaning": "Submit display list $40."
+    },
+    {
+      "at": "00BCBA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCB9",
+      "meaning": "Suspend after list 3."
+    },
+    {
+      "at": "00BCBF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCBE",
+      "meaning": "Submit display list $20."
+    },
+    {
+      "at": "00BCC2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCC1",
+      "meaning": "Suspend after list 4."
+    },
+    {
+      "at": "00BCC7",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCC6",
+      "meaning": "Submit display list $44."
+    },
+    {
+      "at": "00BCCA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCC9",
+      "meaning": "Suspend after list 5."
+    },
+    {
+      "at": "00BCCF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCCE",
+      "meaning": "Submit display list $42."
+    },
+    {
+      "at": "00BCD2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCD1",
+      "meaning": "Suspend after list 6."
+    },
+    {
+      "at": "00BCD7",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCD6",
+      "meaning": "Submit display list $7A."
+    },
+    {
+      "at": "00BCDA",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCD9",
+      "meaning": "Suspend after list 7."
+    },
+    {
+      "at": "00BCDF",
+      "width": 2,
+      "bank": "00",
+      "target": "00AFB6",
+      "use": "00BCDE",
+      "meaning": "Submit display list $80."
+    },
+    {
+      "at": "00BCE2",
+      "width": 2,
+      "bank": "00",
+      "target": "00815F",
+      "use": "00BCE1",
+      "meaning": "Suspend after list 8."
+    },
+    {
+      "at": "00BCEB",
+      "width": 3,
+      "target": "018011",
+      "use": "00BCEA",
+      "meaning": "Program $18 with no added bias."
+    },
+    {
+      "at": "00BCF5",
+      "width": 3,
+      "target": "018000",
+      "use": "00BCF4",
+      "meaning": "Bias $40, program $F6."
+    },
+    {
+      "at": "00BCFF",
+      "width": 3,
+      "target": "018000",
+      "use": "00BCFE",
+      "meaning": "Bias $70, program $150."
+    },
+    {
+      "at": "00BD0E",
+      "width": 3,
+      "target": "7E2686",
+      "use": "00BD0D",
+      "meaning": "Select the relocated Cx4 vector with A=2 and X=0."
+    },
+    {
+      "at": "00BD26",
+      "width": 3,
+      "target": "2AABA2",
+      "use": "00BD25",
+      "meaning": "Count bit six of eight alternating bytes and set Z when all eight are present."
+    },
+    {
+      "at": "00BD2E",
+      "width": 3,
+      "target": "008457",
+      "use": "00BD2D",
+      "meaning": "Issue command $1D."
+    },
+    {
+      "at": "00BD3A",
+      "width": 3,
+      "target": "008457",
+      "use": "00BD39",
+      "meaning": "Issue command $23."
+    },
+    {
+      "at": "00BD4C",
+      "width": 3,
+      "target": "2AABB7",
+      "use": "00BD4B",
+      "meaning": "Run the reviewed Hunter assignment logic."
+    },
+    {
+      "at": "00BD52",
+      "width": 2,
+      "bank": "00",
+      "target": "00BECB",
+      "use": "00BD51",
+      "meaning": "Try to reserve a type $3D effect with the current high-bit parameter."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1074 additional test methods exercise the 911 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1107 additional test methods exercise the 969 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1204,5 +1204,83 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`08:D1FD`](../native-code/x3/x3-shared-13d299.md) | `08:D1FD` | `0451FD` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
 | X3 | [`08:D215`](../native-code/x3/x3-shared-13d299.md) | `08:D215` | `045215` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
 | X3 | [`08:D42C`](../native-code/x3/x3-shared-13d299.md) | `08:D42C` | `04542C` | 8/8 | 1 | — | Press Disposer changes the main screen after the flash countdown and before checking cargo |
+
+## Highway slab release and event 14 arcs
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`82:BEED`](../native-code/x1/x1-shared-82beed.md) | `82:BEED` | `013EED` | 8/8 | 2 | — | Stage 01 linked head, descent threshold and 200-visit oscillation |
+| X1 | [`82:BF02`](../native-code/x1/x1-shared-82beed.md) | `82:BF02` | `013F02` | 8/8 | 2 | — | Stage 01 linked head, descent threshold and 200-visit oscillation |
+| X1 | [`82:BF32`](../native-code/x1/x1-shared-82bf32.md) | `82:BF32` | `013F32` | 16/16 | 2 | — | Linked head, discarded random side and material-gated rise |
+| X1 | [`82:BFA6`](../native-code/x1/x1-shared-82bf32.md) | `82:BFA6` | `013FA6` | 8/8 | 2 | — | Linked head, discarded random side and material-gated rise |
+| X1 | [`82:BFEC`](../native-code/x1/x1-shared-82bfec.md) | `82:BFEC` | `013FEC` | 8/8 | 1 | — | Linked head, horizontal entrance and bounded pursuit |
+| X1 | [`82:C004`](../native-code/x1/x1-shared-82bfec.md) | `82:C004` | `014004` | 8/8 | 4 | — | Linked head, horizontal entrance and bounded pursuit |
+| X1 | [`82:C092`](../native-code/x1/x1-shared-82bfec.md) | `82:C092` | `014092` | 8/8 | 2 | — | Linked head, horizontal entrance and bounded pursuit |
+| X1 | [`82:C125`](../native-code/x1/x1-shared-82c125.md) | `82:C125` | `014125` | 8/8 | 4 | — | Linked head, four eight-tick turning arcs and a signed half-step |
+| X1 | [`82:C255`](../native-code/x1/x1-shared-82c125.md) | `82:C255` | `014255` | 16/8 | 4 | — | Linked head, four eight-tick turning arcs and a signed half-step |
+| X1 | [`82:E998`](../native-code/x1/x1-shared-82e998.md) | `82:E998` | `016998` | 8/8 | 1 | — | Single road slab, byte-indexed release and conditional BRK boundary |
+
+## Award flow and inventory masks
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:A825`](../native-code/x2/x2-shared-00a825.md) | `00:A825` | `002825` | 8/8 | 2 | — | Optional weapon sequence waits for the last stage table and uses resource A1 |
+| X2 | [`00:A85F`](../native-code/x2/x2-shared-00a825.md) | `00:A85F` | `00285F` | 8/8 | 2 | — | Optional weapon sequence waits for the last stage table and uses resource A1 |
+| X2 | [`00:A896`](../native-code/x2/x2-shared-00a896.md) | `00:A896` | `002896` | 8/8 | 3 | — | The optional weapon scene emits armor records in native bit order |
+| X2 | [`00:ABD6`](../native-code/x2/x2-shared-00a896.md) | `00:ABD6` | `002BD6` | 8/8 | 4 | — | The optional weapon scene emits armor records in native bit order |
+| X2 | [`00:A8E8`](../native-code/x2/x2-shared-00a8e8.md) | `00:A8E8` | `0028E8` | 8/8 | 2 | — | Sixteen brightness writes precede a fixed color from the saved stage |
+| X2 | [`00:A8F6`](../native-code/x2/x2-shared-00a8e8.md) | `00:A8F6` | `0028F6` | 8/8 | 2 | — | Sixteen brightness writes precede a fixed color from the saved stage |
+| X2 | [`00:A985`](../native-code/x2/x2-shared-00a985.md) | `00:A985` | `002985` | 8/8 | 3 | — | Last inward window step, two palette rows and fixed-color descent |
+| X2 | [`00:AA16`](../native-code/x2/x2-shared-00aa16.md) | `00:AA16` | `002A16` | 8/8 | 2 | — | Two short-lived effects and a thirty-visit wait before the weapon demonstration |
+| X2 | [`00:AA1D`](../native-code/x2/x2-shared-00aa16.md) | `00:AA1D` | `002A1D` | 8/8 | 2 | — | Two short-lived effects and a thirty-visit wait before the weapon demonstration |
+| X2 | [`00:AA28`](../native-code/x2/x2-shared-00aa16.md) | `00:AA28` | `002A28` | 8/8 | 2 | — | Two short-lived effects and a thirty-visit wait before the weapon demonstration |
+| X2 | [`00:AA3D`](../native-code/x2/x2-shared-00aa16.md) | `00:AA3D` | `002A3D` | 8/8 | 2 | — | Two short-lived effects and a thirty-visit wait before the weapon demonstration |
+| X2 | [`00:AA5C`](../native-code/x2/x2-shared-00aa16.md) | `00:AA5C` | `002A5C` | 8/8 | 3 | — | Two short-lived effects and a thirty-visit wait before the weapon demonstration |
+| X2 | [`03:EC25`](../native-code/x2/x2-shared-03ec25.md) | `03:EC25` | `01EC25` | 8/8 | 2 | — | Type $10 offset $16 follows a record through a stored low-memory pointer |
+| X2 | [`03:EC41`](../native-code/x2/x2-shared-03ec25.md) | `03:EC41` | `01EC41` | 8/8 | 1 | — | Type $10 offset $16 follows a record through a stored low-memory pointer |
+
+## Room defeat worker and periodic burst timing
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`00:96F6`](../native-code/x3/x3-shared-0096f6.md) | `00:96F6` | `0016F6` | 8/8 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`3F:E214`](../native-code/x3/x3-shared-0096f6.md) | `3F:E214` | `1FE214` | 8/8 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:982F`](../native-code/x3/x3-shared-0096f6.md) | `00:982F` | `00182F` | 8/8 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:984E`](../native-code/x3/x3-shared-0096f6.md) | `00:984E` | `00184E` | 8/8 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:986B`](../native-code/x3/x3-shared-0096f6.md) | `00:986B` | `00186B` | 8/8 | 1 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:9893`](../native-code/x3/x3-shared-0096f6.md) | `00:9893` | `001893` | 8/16 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:98C8`](../native-code/x3/x3-shared-0096f6.md) | `00:98C8` | `0018C8` | 16/16 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:98F1`](../native-code/x3/x3-shared-0096f6.md) | `00:98F1` | `0018F1` | 8/16 | 1 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:9926`](../native-code/x3/x3-shared-0096f6.md) | `00:9926` | `001926` | 16/16 | 1 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`00:9948`](../native-code/x3/x3-shared-0096f6.md) | `00:9948` | `001948` | 8/8 | 2 | — | The posted defeat palette task advances $0058 before both three-flash groups |
+| X3 | [`3F:E2FC`](../native-code/x3/x3-shared-3fe2fc.md) | `3F:E2FC` | `1FE2FC` | 8/8 | 4 | — | One free slot lets the moving defeat effect consume two draws before the periodic burst |
+| X3 | [`3F:E34A`](../native-code/x3/x3-shared-3fe34a.md) | `3F:E34A` | `1FE34A` | 8/8 | 4 | — | Periodic defeat requests change radius before the flashes finish |
+| X3 | [`3F:E22A`](../native-code/x3/x3-shared-3fe34a.md) | `3F:E22A` | `1FE22A` | 8/8 | 3 | — | Periodic defeat requests change radius before the flashes finish |
+| X3 | [`07:FE09`](../native-code/x3/x3-shared-3fe34a.md) | `07:FE09` | `03FE09` | 8/8 | 4 | — | Periodic defeat requests change radius before the flashes finish |
+| X3 | [`07:FE19`](../native-code/x3/x3-shared-3fe34a.md) | `07:FE19` | `03FE19` | 8/8 | 4 | — | Periodic defeat requests change radius before the flashes finish |
+
+## Selection gates, bounded directory and saved camera coordinates
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:BC9C`](../native-code/x2/x2-shared-00bc9c.md) | `00:BC9C` | `003C9C` | 8/8 | 1 | — | Stage Select prepares eight lists and initializes three Hunter records |
+| X2 | [`00:BD62`](../native-code/x2/x2-shared-00bd62.md) | `00:BD62` | `003D62` | 8/8 | 3 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BD71`](../native-code/x2/x2-shared-00bd62.md) | `00:BD71` | `003D71` | 8/8 | 2 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BD88`](../native-code/x2/x2-shared-00bd62.md) | `00:BD88` | `003D88` | 8/8 | 2 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BD98`](../native-code/x2/x2-shared-00bd62.md) | `00:BD98` | `003D98` | 8/8 | 2 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BDA8`](../native-code/x2/x2-shared-00bd62.md) | `00:BDA8` | `003DA8` | 8/8 | 2 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BDBA`](../native-code/x2/x2-shared-00bd62.md) | `00:BDBA` | `003DBA` | 8/8 | 3 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BDD5`](../native-code/x2/x2-shared-00bd62.md) | `00:BDD5` | `003DD5` | 8/8 | 3 | — | Stage Select conditionally appends two base and three independent template groups |
+| X2 | [`00:BDE7`](../native-code/x2/x2-shared-00bdfd.md) | `00:BDE7` | `003DE7` | 8/8 | 1 | — | Stage Select raises brightness after the marker call and resets a separate page |
+| X2 | [`00:BDFD`](../native-code/x2/x2-shared-00bdfd.md) | `00:BDFD` | `003DFD` | 8/8 | 2 | — | Stage Select raises brightness after the marker call and resets a separate page |
+| X2 | [`00:BE0E`](../native-code/x2/x2-shared-00bdfd.md) | `00:BE0E` | `003E0E` | 8/8 | 1 | — | Stage Select raises brightness after the marker call and resets a separate page |
+| X2 | [`2A:AD17`](../native-code/x2/x2-shared-2aad17.md) | `2A:AD17` | `152D17` | 8/8 | 3 | — | Stage Select short transfers copy literal bytes using a masked selector |
+| X2 | [`00:DFB5`](../native-code/x2/x2-shared-00e05f.md) | `00:DFB5` | `005FB5` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:DFC8`](../native-code/x2/x2-shared-00e05f.md) | `00:DFC8` | `005FC8` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:DFCD`](../native-code/x2/x2-shared-00e05f.md) | `00:DFCD` | `005FCD` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:E037`](../native-code/x2/x2-shared-00e05f.md) | `00:E037` | `006037` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:E040`](../native-code/x2/x2-shared-00e05f.md) | `00:E040` | `006040` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:E05F`](../native-code/x2/x2-shared-00e05f.md) | `00:E05F` | `00605F` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
+| X2 | [`00:E078`](../native-code/x2/x2-shared-00e05f.md) | `00:E078` | `006078` | 16/8 | 1 | — | Secondary mode eight uploads sixteen saved rows while maintaining a live camera |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

@@ -1,0 +1,645 @@
+{
+  "id": "x3-shared-0096f6",
+  "game": "X3",
+  "title": "The posted defeat palette task advances $0058 before both three-flash groups",
+  "summary": "$00:96F6 (headerless file offset $0016F6). The shared defeat worker at $3F:E214 constructs $96F6 in B:A and posts it at task offset $20. With D=0, DBR=$06 and M8/X8, the scheduler enters this routine on its own stack. In the isolated normal path the task writes $0058 values 0, 1, 2, 3, 4, 5, $FF on scheduler admissions 1, 63, 155, 247, 369, 489 and 521. This identifies the external status producer and locates the transitions inside the known 488 waits. Each admission is one pass through the scheduler gate. These counts do not specify video frames.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/enemies/native/review/X3-Hotareeca.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hotareeca.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE214",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Post a task from the current actor record.",
+      "notes": {
+        "3FE216": "XBA makes $96 the accumulator high byte. LDA in byte mode then produces B:A=$96F6.",
+        "3FE219": "Task offset $20 means the slot beginning at $0050.",
+        "3FE21B": "Select zero D while installing the 16-bit entry address.",
+        "3FE221": "Wait for the status in subphase 2.",
+        "3FE225": "The very next eligible actor countdown can issue a periodic request."
+      }
+    },
+    {
+      "at": "0081AF",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Scheduler installation wrapper.",
+      "notes": {
+        "0081B3": "Switch D from the actor to zero.",
+        "0081B7": "Restore the caller D after writing the task pointer and state."
+      }
+    },
+    {
+      "at": "0081A3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Descriptor writes.",
+      "notes": {
+        "0081A6": "Store $96F6 in $0052..53 with X=$20.",
+        "0081AB": "Initialize status and count to 1. PLP restores the caller widths."
+      }
+    },
+    {
+      "at": "00813C",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Dispatch when slot status equals one.",
+      "notes": {
+        "008140": "Mark running and install the initial stack pointer from $0056..57. The boot template supplies $01BF.",
+        "008148": "Read the bank-zero pointer at $0032+X. Here its value comes from code, not a fixed ROM pointer table."
+      }
+    },
+    {
+      "at": "0096F6",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Admission one and the original snapshots.",
+      "notes": {
+        "0096F6": "Set phase zero before the first snapshot.",
+        "009705": "Save 256 bytes from $0300..03FF to $7F:A400.",
+        "009711": "Save another 128 from $0480..04FF to $7F:A500. The 128-byte middle span is excluded.",
+        "009719": "Each ramp has 31 iterations.",
+        "00971E": "Wait two admissions before each update, including the first."
+      }
+    },
+    {
+      "at": "009721",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "First ramp and status 1.",
+      "notes": {
+        "009726": "Add one to bits 10..14 of each word. Saturate each component separately.",
+        "009735": "An alternate $1F72 skips the upper range here.",
+        "009747": "At admission 63 increment before the first 30-admission flash group.",
+        "00974A": "The helper uses $0059 independently. It restores both bands after each flash."
+      }
+    },
+    {
+      "at": "00974D",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Second ramp and status 2.",
+      "notes": {
+        "00975C": "Only the first range changes. Increment bits 5..9 with saturation.",
+        "00976F": "At admission 155 increment before the second group of three flashes."
+      }
+    },
+    {
+      "at": "009775",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Third ramp and status 3.",
+      "notes": {
+        "009784": "Increment bits 0..4 in $0300..03FF.",
+        "009795": "If $1F72 is zero, subtract one from every component in $0480..04FF.",
+        "0097AB": "Admission 247. The first range is white. The upper range reaches zero on the ordinary path."
+      }
+    },
+    {
+      "at": "0097AE",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Fourth ramp and status 4.",
+      "notes": {
+        "0097B1": "A nonzero gate immediately skips to the second increment, giving both 3 and 4 during admission 247.",
+        "0097B5": "Ordinary path waits 60 more admissions.",
+        "0097C7": "Add one to all three components of the second range every two admissions.",
+        "0097DA": "Admission 369 normally. The earlier nonzero gate can rejoin here.",
+        "0097E2": "If $1F72 is still nonzero, retire without producing 5 or $FF."
+      }
+    },
+    {
+      "at": "0097E5",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Ordinary status 5 followed by the restoration loop.",
+      "notes": {
+        "0097E7": "Hold another 120 admissions.",
+        "0097EA": "Publish 5 at admission 489. The actor observes the hide stage after this write.",
+        "0097F2": "Initial adjustment $7FFF, or +31 per component.",
+        "0097F7": "A one-admission yield precedes each of the 32 restoration steps.",
+        "0097FA": "Reload both original ranges each time. Adjustments do not accumulate across visits.",
+        "00981D": "Subtract $0421 from the adjustment. The last applied value is zero.",
+        "009825": "SEP preserves the negative result. The 32nd subtraction leaves $FBDF.",
+        "009829": "Publish $FF at admission 521. M8/X8, D=0, restored DBR, A low=$FF and N set.",
+        "00982C": "Clear the slot status through $815A. This task never returns to the actor by RTS."
+      }
+    },
+    {
+      "at": "009948",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Flash group.",
+      "notes": {
+        "00994A": "Three repetitions per group.",
+        "00994D": "Save the current partially adjusted words, separately from the original snapshot.",
+        "009952": "Wait eight before forcing white.",
+        "009963": "Add 31 to each channel in the first range and then the second.",
+        "009973": "Wait two before restoring the saved colors.",
+        "00997C": "No status increment here. The new phase was already visible throughout all 30 waits."
+      }
+    },
+    {
+      "at": "00982F",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Save both partial ranges.",
+      "notes": {
+        "00983B": "Save 256 bytes at $7F:A600.",
+        "009847": "Save 128 bytes at $7F:A700."
+      }
+    },
+    {
+      "at": "00984E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Restore the partial ranges.",
+      "notes": {
+        "00985A": "Restore the first band.",
+        "009866": "Restore the second band before joining the status publication."
+      }
+    },
+    {
+      "at": "00986B",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Restore the originals.",
+      "notes": {
+        "009877": "Read from the initial snapshot, separated from the flash copy.",
+        "009883": "The second restore ends at $04FF.",
+        "00988B": "Set the palette update request."
+      }
+    },
+    {
+      "at": "009893",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Component addition over a nonempty half-open interval.",
+      "notes": {
+        "009893": "M8/X16. X and Y are byte offsets from $0300. The end is exclusive.",
+        "00989D": "Read one little-endian word and rebuild it without bit 15.",
+        "0098A9": "Low field, then middle and high fields.",
+        "0098BA": "Advance by two bytes. A mismatched parity could miss the endpoint.",
+        "0098C4": "Restore the input D and request publication. A low=1 and X=Y."
+      }
+    },
+    {
+      "at": "0098C8",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Saturating addition of one positioned field.",
+      "notes": {
+        "0098CE": "Restrict the saved input to the current channel.",
+        "0098D7": "Apply the same mask to the adjustment.",
+        "0098DE": "Use unsigned comparison with the field maximum. This also handles results with bit 15 set.",
+        "0098E6": "Merge the clamped result."
+      }
+    },
+    {
+      "at": "0098F1",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Component subtraction.",
+      "notes": {
+        "0098FB": "Use the same byte ranges and channel masks.",
+        "009916": "Two-byte stride.",
+        "009922": "Always request publication."
+      }
+    },
+    {
+      "at": "009926",
+      "m": 16,
+      "x": 16,
+      "count": 13,
+      "role": "Clamp a channel subtraction at zero.",
+      "notes": {
+        "009939": "Subtract the masked adjustment in position.",
+        "00993C": "A negative result is below the allowed minimum.",
+        "009941": "Merge into the reconstructed word."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Task offset $20",
+      "offset": "$0050",
+      "size": 8,
+      "meaning": "State, wait, bank-zero entry, saved stack and initial stack.",
+      "refs": [
+        "0081A6",
+        "0081AB",
+        "008140",
+        "008142",
+        "008145",
+        "008148"
+      ]
+    },
+    {
+      "base": "Task offset $20",
+      "offset": "$0058",
+      "size": 1,
+      "meaning": "Published progression byte. 5 hides the actor. $FF releases the final actor hold.",
+      "refs": [
+        "0096F6",
+        "009747",
+        "00976F",
+        "0097AB",
+        "0097DA",
+        "0097EA",
+        "009829"
+      ]
+    },
+    {
+      "base": "Task offset $20",
+      "offset": "$0059",
+      "size": 1,
+      "meaning": "Reused for 31 ramp steps and three flash repeats.",
+      "refs": [
+        "009719",
+        "009742",
+        "00994A",
+        "009979"
+      ]
+    },
+    {
+      "base": "Task offset $20",
+      "offset": "$005A",
+      "size": 2,
+      "meaning": "Final adjustment from $7FFF through zero with step -$0421.",
+      "refs": [
+        "0097F2",
+        "0097FF",
+        "00981D",
+        "009820"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Independent decisions affecting both ramps and early task retirement.",
+      "refs": [
+        "009732",
+        "009790",
+        "0097AE",
+        "0097DD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 10,
+      "meaning": "Adjustment, old color, masked intermediate, channel mask and exclusive end.",
+      "refs": [
+        "009893",
+        "0098A0",
+        "0098C8",
+        "0098D1",
+        "0098D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Pending palette update.",
+      "refs": [
+        "00988B",
+        "0098C4",
+        "009922"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$A400",
+      "size": 384,
+      "meaning": "Original snapshots of 128 and 64 words.",
+      "refs": [
+        "009705",
+        "009711",
+        "009877",
+        "009883"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$A600",
+      "size": 384,
+      "meaning": "Intermediate snapshots used by the flash groups.",
+      "refs": [
+        "00983B",
+        "009847",
+        "00985A",
+        "009866"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0081B5",
+      "width": 2,
+      "bank": "00",
+      "target": "0081A3",
+      "use": "0081B4",
+      "meaning": "Install 16-bit entry and initial status."
+    },
+    {
+      "at": "00971F",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00971E",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "009730",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "00972F",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "00973E",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "00973D",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "00974B",
+      "width": 2,
+      "bank": "00",
+      "target": "009948",
+      "use": "00974A",
+      "meaning": "Flash three times."
+    },
+    {
+      "at": "009755",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "009754",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "009766",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "009765",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "009773",
+      "width": 2,
+      "bank": "00",
+      "target": "009948",
+      "use": "009772",
+      "meaning": "Flash three times."
+    },
+    {
+      "at": "00977D",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "00977C",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "00978E",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "00978D",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "0097A2",
+      "width": 2,
+      "bank": "00",
+      "target": "0098F1",
+      "use": "0097A1",
+      "meaning": "Subtract from a range."
+    },
+    {
+      "at": "0097B6",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "0097B5",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "0097C0",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "0097BF",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "0097D1",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "0097D0",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "0097E3",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "0097E2",
+      "meaning": "Retire the task."
+    },
+    {
+      "at": "0097E8",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "0097E7",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "0097F8",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "0097F7",
+      "meaning": "Wait one admission."
+    },
+    {
+      "at": "0097FB",
+      "width": 2,
+      "bank": "00",
+      "target": "00986B",
+      "use": "0097FA",
+      "meaning": "Restore initial colors."
+    },
+    {
+      "at": "00980C",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "00980B",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "009815",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "009814",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "00982D",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00982C",
+      "meaning": "Retire the task."
+    },
+    {
+      "at": "0098AA",
+      "width": 2,
+      "bank": "00",
+      "target": "0098C8",
+      "use": "0098A9",
+      "meaning": "Clamp addition."
+    },
+    {
+      "at": "0098B0",
+      "width": 2,
+      "bank": "00",
+      "target": "0098C8",
+      "use": "0098AF",
+      "meaning": "Clamp addition."
+    },
+    {
+      "at": "0098B6",
+      "width": 2,
+      "bank": "00",
+      "target": "0098C8",
+      "use": "0098B5",
+      "meaning": "Clamp addition."
+    },
+    {
+      "at": "009908",
+      "width": 2,
+      "bank": "00",
+      "target": "009926",
+      "use": "009907",
+      "meaning": "Clamp subtraction."
+    },
+    {
+      "at": "00990E",
+      "width": 2,
+      "bank": "00",
+      "target": "009926",
+      "use": "00990D",
+      "meaning": "Clamp subtraction."
+    },
+    {
+      "at": "009914",
+      "width": 2,
+      "bank": "00",
+      "target": "009926",
+      "use": "009913",
+      "meaning": "Clamp subtraction."
+    },
+    {
+      "at": "00994E",
+      "width": 2,
+      "bank": "00",
+      "target": "00982F",
+      "use": "00994D",
+      "meaning": "Save partial colors."
+    },
+    {
+      "at": "009953",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "009952",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "009964",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "009963",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "00996D",
+      "width": 2,
+      "bank": "00",
+      "target": "009893",
+      "use": "00996C",
+      "meaning": "Add to a range."
+    },
+    {
+      "at": "009974",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "009973",
+      "meaning": "Wait A-low admissions."
+    },
+    {
+      "at": "009977",
+      "width": 2,
+      "bank": "00",
+      "target": "00984E",
+      "use": "009976",
+      "meaning": "Restore partial colors."
+    },
+    {
+      "at": "3FE21C",
+      "width": 3,
+      "target": "0081AF",
+      "use": "3FE21B",
+      "meaning": "Post the task preserving D."
+    },
+    {
+      "at": "3FE228",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE393",
+      "use": "3FE227",
+      "meaning": "Common actor submission."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_banks3c_3f.py executes the posting wrapper, scheduler, stack round trips and palette kernels on synthetic words. The only repeated stimulus is an available gate on the $00:8103 read. Other task slots remain inactive. Both $1F72 choices run to task retirement. A steady nonzero $1F72 path publishes no completion here. Check which code owns this flag in the actual encounter and whether another task replaces the result.",
+    "XSharp. X3RoomDefeat.Advance uses the correct 488 total waits, but assigns each flash to the earlier burst phase. Here status 1 begins after 62 waits and status 2 after 154. The managed thresholds are 92 and 184. The resulting periodic request difference is isolated in the $3F:E34A review. No color data is written to the repository and no rendered comparison is claimed."
+  ]
+}

@@ -19,6 +19,8 @@ SOURCES = [
     "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
     "XSharp.Bosses.X3/Controllers/BlastHornetGravityControl.cs",
     "XSharp/Engine/Players/X3ArmorCapsuleHologramControl.cs", "XSharp/Engine/Players/X3CapsuleHologramData.g.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HighwayCollapseMotion.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
     BOSS, ROUTE, CHARGE, "XSharp/Engine/Players/X3BusterChargeControl.cs",
     "XSharp.Bosses.X1/Controllers/X1BossCombat.cs",
     SHARED+"Engine/Parity/X2Cx4Geometry.cs", SHARED+"Serialization/SerializableAttribute.cs",
@@ -39,6 +41,8 @@ using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X2;
 using XSharp.Engine.Players;
+using XSharp.Enemies.X1;
+using XSharp.Enemies.X3;
 using Hornet = XSharp.Bosses.X3.BlastHornetControl;
 using Boss = XSharp.Bosses.X1.StingChameleonControl;
 
@@ -210,6 +214,34 @@ foreach (var point in inputs) {
     timers.Add(press.Timer);
 }
 Console.WriteLine(JsonSerializer.Serialize(new {id = "press", inputs, gates, timers}));
+
+var slabs = new[] { new[]{3984,386,0}, new[]{4240,386,0}, new[]{4368,354,1},
+                    new[]{4432,354,2}, new[]{4816,386,2} };
+var released = new List<int[]>();
+var falling = new List<int[]>();
+foreach (var row in slabs) {
+    int x = row[0], y = row[1];
+    var road = new HighwayCollapseMotion((x,y), (HighwayCollapseSection)row[2]);
+    var box = new Box(x-6, y-56, 12, 28);
+    if (box.Center != new Vector(x, y-42)) throw new InvalidOperationException("Expected standing center");
+    for(int visit = 2; visit <= 33; ++visit) {
+        road.Advance(box,true,_ => 0,(_,_) => {},(_,_) => {});
+        if (visit == 2 && road.Delay != 30) throw new InvalidOperationException("No initial warning");
+        if (visit >= 32) (visit == 32 ? released : falling).Add(
+            [road.Mode, road.CarryPlayer ? 1 : 0, road.PlayerContact, (int)(road.Origin.Y.DoubleValue*256), road.Upward]);
+    }
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id="road", slabs, released, falling}));
+
+int defeatTick = 1, nextBurst = 1, hideTick = -1, done = -1;
+var bursts = new List<int[]>();
+for(int visit = 1; visit <= 674; ++visit) {
+    var change = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
+    if (radius > 0) bursts.Add([visit,radius]);
+    if (change == X3RoomDefeat.Step.Hide) hideTick = visit;
+    if (change == X3RoomDefeat.Step.Done) {done = visit; break;}
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id="room", bursts, hideTick, done}));
 
 class Warning {
     public int warningInterval, warningTicks;
