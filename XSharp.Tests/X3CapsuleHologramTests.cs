@@ -21,7 +21,7 @@ public sealed class X3CapsuleHologramTests
     [InlineData(3, 0x42, true, false)] [InlineData(4, 0x43, true, false)]
     [InlineData(5, 0x0D, false, false)] [InlineData(6, 0x41, true, true)]
     [InlineData(7, 0x0C, false, false)] [InlineData(8, 0x0E, false, false)]
-    [InlineData(10, 0x46, true, false)]
+    [InlineData(10, 0x46, true, true)]
     public void MaterializationUsesNativeStageMessageFacingAndThreeOnOneOffDrawClock(int stage, byte message, bool followup, bool mirror)
     {
         var control = new Control(stage);

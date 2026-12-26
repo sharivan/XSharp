@@ -40,8 +40,11 @@ def extract(path):
                                 nextAddress=f"{next_pointer:06X}"))
             pointer = next_pointer
         animations.append(dict(selector=selector, entries=entries, loop=visited[pointer]))
+    # $05:C873 compares $1FAE twice before toggling bit 6 of the
+    # child attribute. Fetch both immediate operands from the verified ROM.
+    mirrored = (read(0x05C877, 1)[0], read(0x05C87B, 1)[0])
     messages = [dict(stage=stage, first=read(0x86CEED + stage * 2, 1)[0],
-                     followup=read(0x86CEEE + stage * 2, 1)[0], mirrorSourceFacing=stage == 6)
+                     followup=read(0x86CEEE + stage * 2, 1)[0], mirrorSourceFacing=stage in mirrored)
                 for stage in [*range(1, 9), 10]]
     blink = list(read(0x86CEE9, 2))
     refusals = list(read(0x86CEEB, 2))

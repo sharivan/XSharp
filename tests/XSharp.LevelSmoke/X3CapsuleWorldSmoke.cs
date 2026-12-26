@@ -152,6 +152,13 @@ internal static class X3CapsuleWorldSmoke
                 "Capsule audio replaced/stopped stage music or changed its user volume/loop.");
             foreach (var h in engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Where(h => h.Alive && !h.MarkedToRemove))
             {
+                if (ReferenceEquals(h.CapsuleOwner, capsule) && capsule.WaitState.HasValue)
+                {
+                    bool mirrored = sequence is X3CapsuleSequence.BodyChip or X3CapsuleSequence.HyperChip;
+                    Require(h.Direction == (mirrored ? Direction.RIGHT : Direction.LEFT) &&
+                        player.Direction == (mirrored ? Direction.LEFT : Direction.RIGHT),
+                        "The waiting player and hologram must face each other.");
+                }
                 fadeOutSeen |= h.MusicFadeState is { Direction: 1, Delay: 0 } && !h.ThemeOccupiesMusicVoices && h.StageMusicGain is > 0 and < 1;
                 fadeInSeen |= h.MusicFadeState is { Direction: 255 };
                 if (h.ThemeOccupiesMusicVoices)

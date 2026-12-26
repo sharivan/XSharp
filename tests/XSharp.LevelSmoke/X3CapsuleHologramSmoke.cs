@@ -33,7 +33,7 @@ internal static class X3CapsuleHologramSmoke
         int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds"), cases = 0, frames = 0;
         bool restored = false;
         var cues = new List<NativeSoundRequest>(); engine.NativeSoundRequested += cues.Add;
-        foreach (int stage in Enumerable.Range(1, 8)) Run(stage, ArmorCapsuleAdmission.Available);
+        foreach (int stage in Enumerable.Range(1, 8).Append(10)) Run(stage, ArmorCapsuleAdmission.Available);
         foreach (int stage in new[] { 1, 3, 4, 6 })
             foreach (var refusal in new[] { ArmorCapsuleAdmission.RequiresBasePart, ArmorCapsuleAdmission.AnotherChipInstalled }) Run(stage, refusal);
         Require(restored, "Hologram never passed through full engine state restoration.");
@@ -75,7 +75,9 @@ internal static class X3CapsuleHologramSmoke
                 {
                     frames++;
                     Require(effect.CurrentAnimation.CurrentFrame is >= 0 and <= 10, "Hologram frame escaped its atlas.");
-                    Require(effect.Direction == (stage == 6 ? Direction.LEFT : Direction.RIGHT), "Hologram lost the stage-facing override.");
+                Require(effect.DefaultDirection == Direction.LEFT &&
+                    effect.Direction == (stage is 6 or 10 ? Direction.RIGHT : Direction.LEFT),
+                    "Hologram lost the stage-facing override.");
                     if (!restored && stage == 6 && effect.ControlState?.Phase == Control.Phase.SpeakingFirst)
                     {
                         string before = Observe(); int index = effect.Index, count = requests.Count;
@@ -105,7 +107,7 @@ internal static class X3CapsuleHologramSmoke
             Require(heardVoice, "The prepared native hologram cue never started.");
             Require(steps.Count(s => s.Initialize) == 1 && steps.Count(s => s.RestorePlayerAndCamera) == 1 &&
                 steps.Count(s => s.ReleaseSceneLock) == 1, "Hologram skipped or repeated scene restoration.");
-            int expectedMessages = stage is 1 or 3 or 4 or 6 ? admission == ArmorCapsuleAdmission.Available ? 2 : 3 : 1;
+            int expectedMessages = stage is 1 or 3 or 4 or 6 or 10 ? admission == ArmorCapsuleAdmission.Available ? 2 : 3 : 1;
             Require(steps.Count(s => s.DialogueMessage.HasValue) == expectedMessages, "Hologram routed an incorrect dialogue sequence.");
             Require(!engine.GetSoundChannelByIndex(5).Stream.Playing, "Hologram left its sustained cue playing after retirement.");
             BaseEngine.RunSingleFrame();
