@@ -13,12 +13,14 @@
     "XSharp.Tests/X2WallKickDustTests.cs",
     "XSharp.Tests/Fixtures/X2/wall-kick-dust-gap.json",
     "XSharp/Engine/BaseEngine.cs",
-    "tools/parity/test_x2_bank08_player.py"
+    "tools/parity/test_x2_bank08_player.py",
+    "docs/parity/native-code/x2/x2-actor-crash-roader.md",
+    "tools/parity/test_x3_banks03_04.py"
   ],
   "gaps": [
     "Run $08:D673 and $08:BA47 on all 24 wall-kick fixture sample sets, then enter $08:9AA7 at the current player position. The chosen sample, facing and integer effect coordinates agree. The two retained fractions are verified with independent sentinels. In reserve tests a status word of $0100 blocks allocation, the final free record $1CF8 succeeds, and exhaustion leaves all 40 records intact.",
     "X2WallKickDustControl separates pending side and height from the later integer origin. Its ordinary offsets agree with the captures. The constructor adds as 16-bit words. With X=5 and Y=1 and the left high-wall offsets the native result is $FFF7,$FFF1, while direct managed integer arithmetic gives negative coordinates before any host normalization. Test the resulting culling and slot reuse near the world origin.",
-    "The death constructor shares its store pattern with X1 $81:9E0E and X3 $04:B66B as checked separately. BaseEngine.StartDyingEffect controls the later fade. Whether the initial $FF effect record is rendered, initialized or retired on that same update needs a dispatcher trace."
+    "The death constructor shares its store pattern with X1 $81:9E0E and X3 $04:B66B. In test_x2_effect_10_retires_on_second_dispatch, X and Y are 128 and $1818 is free. Both $00:D008 and $00:D02D first admit status $FF. Initialization via $03:EAC3 reads row $06:E833 and sets +$14=$E7F7, +$16=$32, +$0F=$80, +$13=16 and +$17=$8C. On the second visit $03:EB28 sees the negative marker and $03:EB2C releases via $00:DB5C with duration 16 still intact. Neither visit calls $00:D859. BaseEngine.StartDyingEffect controls the later fade. Verify the actual dispatch order relative to that fade before inferring visible timing."
   ],
   "blocks": [
     {

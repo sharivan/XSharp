@@ -1,0 +1,362 @@
+{
+  "id": "x3-shared-04b209",
+  "game": "X3",
+  "title": "Player terrain $30 entry and $31 edges share the small effect pool",
+  "summary": "$04:B209 (headerless file offset $023209). The pre-input pass samples integer X at Y+8 for code $30. The following service at $04:B264 (file $023264) samples Y−8 for $31 and may perform another read to the right. Both require nonzero raw HP. The first requests a small effect only on entry. The second requests on entry or exit. A failed reservation still commits the history. D=$09D8, DBR=$06, binary M8/X8 on entry and return.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0c.md",
+    "docs/parity/native-code/x3/x3-service-04d06f.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04801D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Pre-input ordering.",
+      "notes": {
+        "048020": "The existing $0E water-marker probe comes first.",
+        "048023": "With one free record, an admitted $30 transition takes priority over $31.",
+        "048029": "Spray countdown follows both probes."
+      }
+    },
+    {
+      "at": "04B206",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Shared early exit.",
+      "notes": {
+        "04B206": "Restore M8/X8. No persistent success status is consumed by the caller."
+      }
+    },
+    {
+      "at": "04B209",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Lower sample.",
+      "notes": {
+        "04B209": "Shift previous current bit into bit one. Higher history also shifts.",
+        "04B211": "Read at (X,Y+8).",
+        "04B21A": "HP is a raw byte. Even $80 passes.",
+        "04B21E": "Commit a match before testing previous history.",
+        "04B224": "Sustained contact returns with no allocation."
+      }
+    },
+    {
+      "at": "04B22C",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Lower request.",
+      "notes": {
+        "04B22C": "No retry on the next sustained visit after exhaustion.",
+        "04B238": "ID $10 argument $12.",
+        "04B23F": "Keep attribute bits four and five.",
+        "04B246": "Integer X copied directly.",
+        "04B254": "Y is the center of the 16-pixel band containing Y+8.",
+        "04B25D": "Request CPU cue $14 only after allocation. At this site A and X are wide.",
+        "04B261": "Failure joins with byte A and word X."
+      }
+    },
+    {
+      "at": "04B264",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Upper sample and exit edge.",
+      "notes": {
+        "04B264": "Separate shift register.",
+        "04B26C": "The signed probe Y offset is minus eight.",
+        "04B277": "No match needs a previous match and nonzero HP to request an exit effect.",
+        "04B27D": "An exit leaves current bit zero."
+      }
+    },
+    {
+      "at": "04B27F",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Upper match.",
+      "notes": {
+        "04B281": "A zero HP sample leaves the shifted history with current bit zero."
+      }
+    },
+    {
+      "at": "04B286",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Upper entry edge.",
+      "notes": {
+        "04B28E": "Only a new match allocates on this branch."
+      }
+    },
+    {
+      "at": "04B293",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reserve for either upper edge.",
+      "notes": {
+        "04B295": "The allocator returns M8/X16."
+      }
+    },
+    {
+      "at": "04B299",
+      "m": 8,
+      "x": 16,
+      "count": 34,
+      "role": "Upper request and second lookup.",
+      "notes": {
+        "04B2A5": "ID $10 argument $14.",
+        "04B2B6": "Start from integer X rounded down to 16.",
+        "04B2BE": "Use Y minus eight, modulo 65536.",
+        "04B2C9": "Additional X sample offset 8 + (X & 7). It can remain in the original cell.",
+        "04B2CD": "Read again at Y minus eight. PHX and PLX protect the reserved slot.",
+        "04B2DA": "A second $31 sample sets attribute bit six on both edges.",
+        "04B2E1": "Both matches keep the original aligned X."
+      }
+    },
+    {
+      "at": "04B2E5",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Boundary adjustment and cue.",
+      "notes": {
+        "04B2E9": "If both current and second samples miss $31 keep the aligned X.",
+        "04B2EE": "Exactly one match selects the next 16-pixel boundary.",
+        "04B2F7": "Propagate the carry to the high byte.",
+        "04B2FE": "Same CPU cue, this time with byte A.",
+        "04B302": "Also reached on refusal. D and DBR restored, other registers and flags scratch."
+      }
+    },
+    {
+      "at": "04B5AD",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Existing terrain service.",
+      "notes": {
+        "04B5B1": "Bit four supplies zero instead of reading the map. This can cause a $31 exit."
+      }
+    },
+    {
+      "at": "04B5B8",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Suppressed read.",
+      "notes": {
+        "04B5B8": "Return zero even on the second probe."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP tested before committing a current bit or requesting an exit.",
+      "refs": [
+        "04B218",
+        "04B279",
+        "04B27F"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe offsets.",
+      "refs": [
+        "04B20B",
+        "04B20F",
+        "04B266",
+        "04B26A",
+        "04B2CB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$AE",
+      "size": 1,
+      "meaning": "History for code $30. New contact has low bits 01.",
+      "refs": [
+        "04B209",
+        "04B21E",
+        "04B222"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$AF",
+      "size": 1,
+      "meaning": "History for code $31. Low bits 01 and 10 request effects. Current bit suppresses wall dust.",
+      "refs": [
+        "04B264",
+        "04B275",
+        "04B288",
+        "04B28C"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Only the second producer uses cell-aligned positions.",
+      "refs": [
+        "04B246",
+        "04B2B6",
+        "04B2F1",
+        "04B2F9"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "04B257",
+        "04B2BE"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type $10, arguments $12 or $14.",
+      "refs": [
+        "04B233",
+        "04B238",
+        "04B2A0",
+        "04B2A5"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Base mask $30, optional bit six for second upper match.",
+      "refs": [
+        "04B23F",
+        "04B2AC",
+        "04B2DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04801E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B162",
+      "use": "04801D",
+      "meaning": "Gravity latch."
+    },
+    {
+      "at": "048021",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1A8",
+      "use": "048020",
+      "meaning": "Earlier marker."
+    },
+    {
+      "at": "048024",
+      "width": 2,
+      "bank": "04",
+      "target": "04B209",
+      "use": "048023",
+      "meaning": "Lower sample."
+    },
+    {
+      "at": "048027",
+      "width": 2,
+      "bank": "04",
+      "target": "04B264",
+      "use": "048026",
+      "meaning": "Upper sample."
+    },
+    {
+      "at": "04802A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B332",
+      "use": "048029",
+      "meaning": "Spray clock."
+    },
+    {
+      "at": "04B212",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B211",
+      "meaning": "Lower probe."
+    },
+    {
+      "at": "04B229",
+      "width": 3,
+      "target": "02D859",
+      "use": "04B228",
+      "meaning": "Allocate."
+    },
+    {
+      "at": "04B25E",
+      "width": 3,
+      "target": "01802B",
+      "use": "04B25D",
+      "meaning": "Cue."
+    },
+    {
+      "at": "04B26D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B26C",
+      "meaning": "Upper probe."
+    },
+    {
+      "at": "04B296",
+      "width": 3,
+      "target": "02D859",
+      "use": "04B295",
+      "meaning": "Allocate."
+    },
+    {
+      "at": "04B2CE",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5AD",
+      "use": "04B2CD",
+      "meaning": "Second upper probe."
+    },
+    {
+      "at": "04B2FF",
+      "width": 3,
+      "target": "01802B",
+      "use": "04B2FE",
+      "meaning": "Cue."
+    },
+    {
+      "at": "04B5B4",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "04B5B3",
+      "meaning": "Map lookup."
+    }
+  ],
+  "gaps": [
+    "Regression. Use a synthetic foreground map with independently controlled left and right cells. Test both upper edges with and without a second match, carry across X=$00FF, raw HP $80, suppressed reads and pool exhaustion. Verify the actual pre-input ordering and both CPU cue widths.",
+    "CollisionData still names these values UNKNOW30 and UNKNOW31. PlayerWaterEffects tracks WATER_SURFACE at Y+8, a moving line and water bubbles. These probes compare two additional literal values and publish $10 records. Identify actual stage cells and roles before assigning a material name or claiming a visible deficiency.",
+    "The synthetic map exercises real foreground address calculations. Cue calls are intercepted at $01:802B. No playback or live-stage occurrence is inferred."
+  ]
+}

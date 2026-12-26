@@ -8,9 +8,9 @@ The [JSON inventory](frontier.json) includes all direct callers and a separate l
 
 | Game | Direct targets | Distinct callers | Already documented | Local only | Unknown | Unmapped or outside | Possible successors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 99 |
-| X2 | 18 | 18 | 1 | 0 | 17 | 0 | 202 |
-| X3 | 70 | 70 | 2 | 10 | 58 | 0 | 186 |
+| X1 | 2 | 2 | 0 | 0 | 2 | 0 | 86 |
+| X2 | 8 | 8 | 0 | 0 | 8 | 0 | 202 |
+| X3 | 38 | 38 | 1 | 8 | 29 | 0 | 184 |
 
 ## X1
 
@@ -27,16 +27,6 @@ The [call index](../native-code/x2-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `15:F95A` | `0AF95A` | unaccounted | 1 | [JSL 00:A3A1](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
-| `15:F979` | `0AF979` | unaccounted | 1 | [JSL 00:A513](../native-code/x2/x2-additional-checkpoints-07.md) | 8/8 |
-| `15:F9A0` | `0AF9A0` | unaccounted | 1 | [JSL 00:A3A9](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
-| `15:F9C7` | `0AF9C7` | unaccounted | 1 | [JSL 00:A3A5](../native-code/x2/x2-additional-checkpoints-03.md) | 8/8 |
-| `15:F9D3` | `0AF9D3` | unaccounted | 1 | [JSL 2A:C12E](../native-code/x2/x2-boss-damage.md) | 8/8 |
-| `15:F9E3` | `0AF9E3` | unaccounted | 1 | [JSL 2A:C154](../native-code/x2/x2-boss-damage.md) | 8/8 |
-| `29:AE23` | `14AE23` | unaccounted | 1 | [JSR 29:A55E](../native-code/x2/x2-pool-fa37-28.md) | 8/8 |
-| `29:AE6D` | `14AE6D` | unaccounted | 1 | [JSR 29:A2DC](../native-code/x2/x2-fortress-boss.md) | 8/8 |
-| `29:B571` | `14B571` | documented byte | 1 | [JMP 29:B4A6](../native-code/x2/x2-shared-02e7b4.md) | 8/8 |
-| `29:C740` | `14C740` | unaccounted | 1 | [JSR 29:C3F7](../native-code/x2/x2-shared-29c7a7.md) | 8/8 |
 | `2A:D8EB` | `1558EB` | unaccounted | 1 | [JSR 2A:D68F](../native-code/x2/x2-shared-2ac082.md) | 8/8 |
 | `2A:D9DF` | `1559DF` | unaccounted | 1 | [JSL 29:CF38](../native-code/x2/x2-actor-fishern.md) | 8/8 |
 | `2A:DCB8` | `155CB8` | unaccounted | 1 | [JSR 2A:D1D9](../native-code/x2/x2-actor-fishern.md) | 8/8 |
@@ -52,38 +42,6 @@ The [call index](../native-code/x3-calls.md) links the remaining sites. Rows are
 
 | Target | File | Evidence | Sites | Example caller | M/X |
 | --- | --- | --- | ---: | --- | --- |
-| `03:A554` | `01A554` | unaccounted | 1 | [JSR 03:94ED](../native-code/x3/x3-pool-f7a8-19.md) | 8/8 |
-| `03:A5EC` | `01A5EC` | unaccounted | 1 | [JSR 03:946F](../native-code/x3/x3-pool-f7a8-19.md) | 8/8 |
-| `03:A74D` | `01A74D` | unaccounted | 1 | [JSR 03:94D9](../native-code/x3/x3-shared-03a25c.md) | 8/8 |
-| `03:A7B2` | `01A7B2` | unaccounted | 1 | [JSR 03:9D2B](../native-code/x3/x3-shared-03a25c.md) | 8/8 |
-| `03:A7BF` | `01A7BF` | unaccounted | 1 | [JSR 03:94E0](../native-code/x3/x3-shared-03a25c.md) | 8/8 |
-| `03:A7D9` | `01A7D9` | unaccounted | 1 | [JSR 03:94E5](../native-code/x3/x3-shared-03a25c.md) | 8/8 |
-| `03:BA9D` | `01BA9D` | unaccounted | 1 | [JSR 03:B3A0](../native-code/x3/x3-shared-03bb11.md) | 8/8 |
-| `03:BB75` | `01BB75` | unaccounted | 1 | [JSR 03:AA9C](../native-code/x3/x3-pool-f8d8-1c.md) | 8/8 |
-| `03:BB84` | `01BB84` | unaccounted | 1 | [JSL 05:A48A](../native-code/x3/x3-actor-61.md) | 8/8 |
-| `03:CFD9` | `01CFD9` | local only | 1 | [JSR 03:C8DD](../native-code/x3/x3-shared-0084bc.md) | 8/8 |
-| `03:DAE7` | `01DAE7` | unaccounted | 1 | [JSR 03:D82C](../native-code/x3/x3-ride-dock.md) | 8/8 |
-| `03:DB3D` | `01DB3D` | unaccounted | 1 | [JSR 03:D82F](../native-code/x3/x3-ride-dock.md) | 8/8 |
-| `04:8E49` | `020E49` | unaccounted | 1 | [JSL 03:AED5](../native-code/x3/x3-shared-0084bc.md) | 8/8 |
-| `04:A79A` | `02279A` | unaccounted | 1 | [JMP 04:A91D](../native-code/x3/x3-vertical-dash.md) | 8/8 |
-| `04:A7D0` | `0227D0` | unaccounted | 1 | [JSR 04:8222](../native-code/x3/x3-actor-01.md) | 8/8 |
-| `04:A81C` | `02281C` | unaccounted | 1 | [JMP 04:9245](../native-code/x3/x3-additional-checkpoints-00.md) | 8/8 |
-| `04:A93F` | `02293F` | documented byte | 1 | [JSR 04:A90B](../native-code/x3/x3-vertical-dash.md) | 8/8 |
-| `04:AFBF` | `022FBF` | unaccounted | 1 | [JSR 04:804B](../native-code/x3/x3-boss-victory.md) | 8/8 |
-| `04:B097` | `023097` | unaccounted | 1 | [JSL 00:D657](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `04:B104` | `023104` | unaccounted | 1 | [JSR 04:8210](../native-code/x3/x3-player-states.md) | 8/8 |
-| `04:B162` | `023162` | unaccounted | 1 | [JSR 04:801D](../native-code/x3/x3-player-states.md) | 8/8 |
-| `04:B209` | `023209` | unaccounted | 1 | [JSR 04:8023](../native-code/x3/x3-player-states.md) | 8/8 |
-| `04:B264` | `023264` | unaccounted | 1 | [JSR 04:8026](../native-code/x3/x3-player-states.md) | 8/8 |
-| `04:B3C4` | `0233C4` | unaccounted | 1 | [JMP 04:8A26](../native-code/x3/x3-service-04b871.md) | 8/8 |
-| `04:B4BC` | `0234BC` | unaccounted | 1 | [JML 03:B978](../native-code/x3/x3-additional-checkpoints-00.md) | 8/8 |
-| `04:B4C0` | `0234C0` | unaccounted | 1 | [JSR 04:9323](../native-code/x3/x3-pool-f527-0e.md) | 8/8 |
-| `04:B6C3` | `0236C3` | unaccounted | 1 | [JSL 00:C7A0](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `04:B7C5` | `0237C5` | unaccounted | 1 | [JSR 04:8051](../native-code/x3/x3-boss-victory.md) | 8/8 |
-| `04:DBC6` | `025BC6` | local only | 1 | [JSL 08:A759](../native-code/x3/x3-pool-f527-23.md) | 8/8 |
-| `04:DCC5` | `025CC5` | unaccounted | 1 | [JSL 00:D64B](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `04:DCD4` | `025CD4` | unaccounted | 1 | [JSL 00:D66A](../native-code/x3/x3-pause-open.md) | 8/8 |
-| `04:DCE1` | `025CE1` | unaccounted | 1 | [JSL 00:D664](../native-code/x3/x3-pause-open.md) | 8/8 |
 | `05:AA37` | `02AA37` | local only | 1 | [JSR 05:A6B6](../native-code/x3/x3-actor-61.md) | 8/8 |
 | `05:AA52` | `02AA52` | local only | 1 | [JSR 05:A7DB](../native-code/x3/x3-actor-61.md) | 8/8 |
 | `05:AAD1` | `02AAD1` | local only | 1 | [JSR 05:AA06](../native-code/x3/x3-doppler-route.md) | 8/8 |

@@ -1,0 +1,1723 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "root": "06:F831",
+  "slots": [
+    "06:F8B3",
+    "06:F8B9",
+    "06:F8BF",
+    "06:F8C5",
+    "06:F8CB",
+    "06:F8D1",
+    "06:F8D7",
+    "06:F8DD",
+    "06:F8E3",
+    "06:F8E9",
+    "06:F8EF",
+    "06:F8F5",
+    "06:F8FB",
+    "06:F901",
+    "06:F907",
+    "06:F90D",
+    "06:F90D",
+    "06:F919",
+    "06:F91F",
+    "06:F91F",
+    "06:F925",
+    "06:F92B",
+    "06:F931",
+    "06:F937",
+    "06:F943",
+    "06:F949",
+    "06:F94F",
+    "06:F955",
+    "06:F95B",
+    "06:F961",
+    "06:F967",
+    "06:F971",
+    "06:F93D",
+    "06:F972",
+    "06:F978",
+    "06:F97E",
+    "06:F984",
+    "06:F984",
+    "06:F98A",
+    "06:F98A",
+    "06:F990",
+    "06:F991",
+    "06:F997",
+    "06:F99D",
+    "06:F9A3",
+    "06:F9A9",
+    "06:F9AF",
+    "06:F9B5",
+    "06:F9BB",
+    "06:F9BB",
+    "06:F9BB",
+    "06:F9BB",
+    "06:F9BB",
+    "06:F9C1",
+    "06:F9C7",
+    "06:F9CD",
+    "06:F9D3",
+    "06:F9D3",
+    "06:F9D9",
+    "06:F9DF",
+    "06:F913",
+    "06:F9E9",
+    "06:F9EF",
+    "06:F9F5",
+    "06:F9FB"
+  ],
+  "lists": {
+    "06:F8B3": {
+      "fileOffset": "0378B3",
+      "selectors": [
+        "00"
+      ],
+      "terminator": "06:F8B8",
+      "transfers": [
+        {
+          "address": "06:F8B4",
+          "bytes": 4096,
+          "destinationWord": "6800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0A",
+      "directoryEntry": "06:FA33",
+      "compressed": "1A:CE80",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8B9": {
+      "fileOffset": "0378B9",
+      "selectors": [
+        "02"
+      ],
+      "terminator": "06:F8BE",
+      "transfers": [
+        {
+          "address": "06:F8BA",
+          "bytes": 32,
+          "destinationWord": "7F00",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0B",
+      "directoryEntry": "06:FA38",
+      "compressed": "1A:DA4E",
+      "outputBytes": 32,
+      "transferBytes": 32,
+      "directExtent": 32,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8BF": {
+      "fileOffset": "0378BF",
+      "selectors": [
+        "04"
+      ],
+      "terminator": "06:F8C4",
+      "transfers": [
+        {
+          "address": "06:F8C0",
+          "bytes": 31872,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "1B",
+      "directoryEntry": "06:FA88",
+      "compressed": "1D:CEED",
+      "outputBytes": 31872,
+      "transferBytes": 31872,
+      "directExtent": 31872,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8C5": {
+      "fileOffset": "0378C5",
+      "selectors": [
+        "06"
+      ],
+      "terminator": "06:F8CA",
+      "transfers": [
+        {
+          "address": "06:F8C6",
+          "bytes": 28160,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0D",
+      "directoryEntry": "06:FA42",
+      "compressed": "1B:A48B",
+      "outputBytes": 28160,
+      "transferBytes": 28160,
+      "directExtent": 28160,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8CB": {
+      "fileOffset": "0378CB",
+      "selectors": [
+        "08"
+      ],
+      "terminator": "06:F8D0",
+      "transfers": [
+        {
+          "address": "06:F8CC",
+          "bytes": 24000,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "27",
+      "directoryEntry": "06:FAC4",
+      "compressed": "1E:DA86",
+      "outputBytes": 24000,
+      "transferBytes": 24000,
+      "directExtent": 24000,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8D1": {
+      "fileOffset": "0378D1",
+      "selectors": [
+        "0A"
+      ],
+      "terminator": "06:F8D6",
+      "transfers": [
+        {
+          "address": "06:F8D2",
+          "bytes": 25600,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0E",
+      "directoryEntry": "06:FA47",
+      "compressed": "1B:F85A",
+      "outputBytes": 25376,
+      "transferBytes": 25600,
+      "directExtent": 25600,
+      "directDelta": 224,
+      "deferredDelta": 224
+    },
+    "06:F8D7": {
+      "fileOffset": "0378D7",
+      "selectors": [
+        "0C"
+      ],
+      "terminator": "06:F8DC",
+      "transfers": [
+        {
+          "address": "06:F8D8",
+          "bytes": 23552,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "10",
+      "directoryEntry": "06:FA51",
+      "compressed": "1C:C7E3",
+      "outputBytes": 23552,
+      "transferBytes": 23552,
+      "directExtent": 23552,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8DD": {
+      "fileOffset": "0378DD",
+      "selectors": [
+        "0E"
+      ],
+      "terminator": "06:F8E2",
+      "transfers": [
+        {
+          "address": "06:F8DE",
+          "bytes": 28160,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0C",
+      "directoryEntry": "06:FA3D",
+      "compressed": "1A:DA5E",
+      "outputBytes": 28160,
+      "transferBytes": 28160,
+      "directExtent": 28160,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8E3": {
+      "fileOffset": "0378E3",
+      "selectors": [
+        "10"
+      ],
+      "terminator": "06:F8E8",
+      "transfers": [
+        {
+          "address": "06:F8E4",
+          "bytes": 21056,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "66",
+      "directoryEntry": "06:FBFF",
+      "compressed": "23:EA7E",
+      "outputBytes": 21056,
+      "transferBytes": 21056,
+      "directExtent": 21056,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8E9": {
+      "fileOffset": "0378E9",
+      "selectors": [
+        "12"
+      ],
+      "terminator": "06:F8EE",
+      "transfers": [
+        {
+          "address": "06:F8EA",
+          "bytes": 29984,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "67",
+      "directoryEntry": "06:FC04",
+      "compressed": "24:AD51",
+      "outputBytes": 29984,
+      "transferBytes": 29984,
+      "directExtent": 29984,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8EF": {
+      "fileOffset": "0378EF",
+      "selectors": [
+        "14"
+      ],
+      "terminator": "06:F8F4",
+      "transfers": [
+        {
+          "address": "06:F8F0",
+          "bytes": 25120,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "68",
+      "directoryEntry": "06:FC09",
+      "compressed": "24:F5BB",
+      "outputBytes": 25120,
+      "transferBytes": 25120,
+      "directExtent": 25120,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8F5": {
+      "fileOffset": "0378F5",
+      "selectors": [
+        "16"
+      ],
+      "terminator": "06:F8FA",
+      "transfers": [
+        {
+          "address": "06:F8F6",
+          "bytes": 9728,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "69",
+      "directoryEntry": "06:FC0E",
+      "compressed": "25:BA42",
+      "outputBytes": 9728,
+      "transferBytes": 9728,
+      "directExtent": 9728,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F8FB": {
+      "fileOffset": "0378FB",
+      "selectors": [
+        "18"
+      ],
+      "terminator": "06:F900",
+      "transfers": [
+        {
+          "address": "06:F8FC",
+          "bytes": 11136,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "6B",
+      "directoryEntry": "06:FC18",
+      "compressed": "25:D77A",
+      "outputBytes": 11136,
+      "transferBytes": 11136,
+      "directExtent": 11136,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F901": {
+      "fileOffset": "037901",
+      "selectors": [
+        "1A"
+      ],
+      "terminator": "06:F906",
+      "transfers": [
+        {
+          "address": "06:F902",
+          "bytes": 11136,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "6B",
+      "directoryEntry": "06:FC18",
+      "compressed": "25:D77A",
+      "outputBytes": 11136,
+      "transferBytes": 11136,
+      "directExtent": 11136,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F907": {
+      "fileOffset": "037907",
+      "selectors": [
+        "1C"
+      ],
+      "terminator": "06:F90C",
+      "transfers": [
+        {
+          "address": "06:F908",
+          "bytes": 12288,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "6C",
+      "directoryEntry": "06:FC1D",
+      "compressed": "25:F674",
+      "outputBytes": 12288,
+      "transferBytes": 12288,
+      "directExtent": 12288,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F90D": {
+      "fileOffset": "03790D",
+      "selectors": [
+        "1E",
+        "20"
+      ],
+      "terminator": "06:F912",
+      "transfers": [
+        {
+          "address": "06:F90E",
+          "bytes": 2560,
+          "destinationWord": "0100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0F",
+      "directoryEntry": "06:FA4C",
+      "compressed": "1C:C180",
+      "outputBytes": 2560,
+      "transferBytes": 2560,
+      "directExtent": 2560,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F913": {
+      "fileOffset": "037913",
+      "selectors": [
+        "78"
+      ],
+      "terminator": "06:F918",
+      "transfers": [
+        {
+          "address": "06:F914",
+          "bytes": 1920,
+          "destinationWord": "3100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "0F",
+      "directoryEntry": "06:FA4C",
+      "compressed": "1C:C180",
+      "outputBytes": 2560,
+      "transferBytes": 1920,
+      "directExtent": 1920,
+      "directDelta": -640,
+      "deferredDelta": -640
+    },
+    "06:F919": {
+      "fileOffset": "037919",
+      "selectors": [
+        "22"
+      ],
+      "terminator": "06:F91E",
+      "transfers": [
+        {
+          "address": "06:F91A",
+          "bytes": 96,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "1C",
+      "directoryEntry": "06:FA8D",
+      "compressed": "1E:A035",
+      "outputBytes": 96,
+      "transferBytes": 96,
+      "directExtent": 96,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F91F": {
+      "fileOffset": "03791F",
+      "selectors": [
+        "24",
+        "26"
+      ],
+      "terminator": "06:F924",
+      "transfers": [
+        {
+          "address": "06:F920",
+          "bytes": 9728,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "13",
+      "directoryEntry": "06:FA60",
+      "compressed": "1D:9E3E",
+      "outputBytes": 9728,
+      "transferBytes": 9728,
+      "directExtent": 9728,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F925": {
+      "fileOffset": "037925",
+      "selectors": [
+        "28"
+      ],
+      "terminator": "06:F92A",
+      "transfers": [
+        {
+          "address": "06:F926",
+          "bytes": 2048,
+          "destinationWord": "5000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "14",
+      "directoryEntry": "06:FA65",
+      "compressed": "1D:B94E",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F92B": {
+      "fileOffset": "03792B",
+      "selectors": [
+        "2A"
+      ],
+      "terminator": "06:F930",
+      "transfers": [
+        {
+          "address": "06:F92C",
+          "bytes": 704,
+          "destinationWord": "6000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "17",
+      "directoryEntry": "06:FA74",
+      "compressed": "1D:C38F",
+      "outputBytes": 704,
+      "transferBytes": 704,
+      "directExtent": 704,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F931": {
+      "fileOffset": "037931",
+      "selectors": [
+        "2C"
+      ],
+      "terminator": "06:F936",
+      "transfers": [
+        {
+          "address": "06:F932",
+          "bytes": 1152,
+          "destinationWord": "2000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "24",
+      "directoryEntry": "06:FAB5",
+      "compressed": "1E:BD79",
+      "outputBytes": 1152,
+      "transferBytes": 1152,
+      "directExtent": 1152,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F937": {
+      "fileOffset": "037937",
+      "selectors": [
+        "2E"
+      ],
+      "terminator": "06:F93C",
+      "transfers": [
+        {
+          "address": "06:F938",
+          "bytes": 28160,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "37",
+      "directoryEntry": "06:FB14",
+      "compressed": "20:8CD7",
+      "outputBytes": 28160,
+      "transferBytes": 28160,
+      "directExtent": 28160,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F93D": {
+      "fileOffset": "03793D",
+      "selectors": [
+        "40"
+      ],
+      "terminator": "06:F942",
+      "transfers": [
+        {
+          "address": "06:F93E",
+          "bytes": 2048,
+          "destinationWord": "5800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "3E",
+      "directoryEntry": "06:FB37",
+      "compressed": "20:FBE8",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F943": {
+      "fileOffset": "037943",
+      "selectors": [
+        "30"
+      ],
+      "terminator": "06:F948",
+      "transfers": [
+        {
+          "address": "06:F944",
+          "bytes": 3072,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "80",
+      "directoryEntry": "06:FC81",
+      "compressed": "26:CDD8",
+      "outputBytes": 3072,
+      "transferBytes": 3072,
+      "directExtent": 3072,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F949": {
+      "fileOffset": "037949",
+      "selectors": [
+        "32"
+      ],
+      "terminator": "06:F94E",
+      "transfers": [
+        {
+          "address": "06:F94A",
+          "bytes": 2048,
+          "destinationWord": "0C00",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "81",
+      "directoryEntry": "06:FC86",
+      "compressed": "26:CE5B",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F94F": {
+      "fileOffset": "03794F",
+      "selectors": [
+        "34"
+      ],
+      "terminator": "06:F954",
+      "transfers": [
+        {
+          "address": "06:F950",
+          "bytes": 3616,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "42",
+      "directoryEntry": "06:FB4B",
+      "compressed": "21:8EAF",
+      "outputBytes": 3616,
+      "transferBytes": 3616,
+      "directExtent": 3616,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F955": {
+      "fileOffset": "037955",
+      "selectors": [
+        "36"
+      ],
+      "terminator": "06:F95A",
+      "transfers": [
+        {
+          "address": "06:F956",
+          "bytes": 2048,
+          "destinationWord": "5000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "53",
+      "directoryEntry": "06:FBA0",
+      "compressed": "22:E413",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F95B": {
+      "fileOffset": "03795B",
+      "selectors": [
+        "38"
+      ],
+      "terminator": "06:F960",
+      "transfers": [
+        {
+          "address": "06:F95C",
+          "bytes": 4096,
+          "destinationWord": "5800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "60",
+      "directoryEntry": "06:FBE1",
+      "compressed": "23:BBD8",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F961": {
+      "fileOffset": "037961",
+      "selectors": [
+        "3A"
+      ],
+      "terminator": "06:F966",
+      "transfers": [
+        {
+          "address": "06:F962",
+          "bytes": 896,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "82",
+      "directoryEntry": "06:FC8B",
+      "compressed": "26:D049",
+      "outputBytes": 896,
+      "transferBytes": 896,
+      "directExtent": 896,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F967": {
+      "fileOffset": "037967",
+      "selectors": [
+        "3C"
+      ],
+      "terminator": "06:F970",
+      "transfers": [
+        {
+          "address": "06:F968",
+          "bytes": 2048,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": false,
+          "directSource": "7F:0000"
+        },
+        {
+          "address": "06:F96C",
+          "bytes": 2048,
+          "destinationWord": "0C00",
+          "deferredSource": "7F:0800",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "83",
+      "directoryEntry": "06:FC90",
+      "compressed": "26:D280",
+      "outputBytes": 2048,
+      "transferBytes": 4096,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 2048
+    },
+    "06:F971": {
+      "fileOffset": "037971",
+      "selectors": [
+        "3E"
+      ],
+      "terminator": "06:F971",
+      "transfers": []
+    },
+    "06:F972": {
+      "fileOffset": "037972",
+      "selectors": [
+        "42"
+      ],
+      "terminator": "06:F977",
+      "transfers": [
+        {
+          "address": "06:F973",
+          "bytes": 2048,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "40",
+      "directoryEntry": "06:FB41",
+      "compressed": "21:8B86",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F978": {
+      "fileOffset": "037978",
+      "selectors": [
+        "44"
+      ],
+      "terminator": "06:F97D",
+      "transfers": [
+        {
+          "address": "06:F979",
+          "bytes": 640,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "41",
+      "directoryEntry": "06:FB46",
+      "compressed": "21:8D48",
+      "outputBytes": 640,
+      "transferBytes": 640,
+      "directExtent": 640,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F97E": {
+      "fileOffset": "03797E",
+      "selectors": [
+        "46"
+      ],
+      "terminator": "06:F983",
+      "transfers": [
+        {
+          "address": "06:F97F",
+          "bytes": 512,
+          "destinationWord": "4F00",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "43",
+      "directoryEntry": "06:FB50",
+      "compressed": "21:9755",
+      "outputBytes": 512,
+      "transferBytes": 512,
+      "directExtent": 512,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F984": {
+      "fileOffset": "037984",
+      "selectors": [
+        "48",
+        "4A"
+      ],
+      "terminator": "06:F989",
+      "transfers": [
+        {
+          "address": "06:F985",
+          "bytes": 2048,
+          "destinationWord": "5000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "6D",
+      "directoryEntry": "06:FC22",
+      "compressed": "26:94EC",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F98A": {
+      "fileOffset": "03798A",
+      "selectors": [
+        "4C",
+        "4E"
+      ],
+      "terminator": "06:F98F",
+      "transfers": [
+        {
+          "address": "06:F98B",
+          "bytes": 896,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "6A",
+      "directoryEntry": "06:FC13",
+      "compressed": "25:D498",
+      "outputBytes": 896,
+      "transferBytes": 896,
+      "directExtent": 896,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F990": {
+      "fileOffset": "037990",
+      "selectors": [
+        "50"
+      ],
+      "terminator": "06:F990",
+      "transfers": []
+    },
+    "06:F991": {
+      "fileOffset": "037991",
+      "selectors": [
+        "52"
+      ],
+      "terminator": "06:F996",
+      "transfers": [
+        {
+          "address": "06:F992",
+          "bytes": 2048,
+          "destinationWord": "5800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "7F",
+      "directoryEntry": "06:FC7C",
+      "compressed": "26:CAF9",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F997": {
+      "fileOffset": "037997",
+      "selectors": [
+        "54"
+      ],
+      "terminator": "06:F99C",
+      "transfers": [
+        {
+          "address": "06:F998",
+          "bytes": 2048,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "86",
+      "directoryEntry": "06:FC9F",
+      "compressed": "26:DD1C",
+      "outputBytes": 4096,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": -2048,
+      "deferredDelta": -2048
+    },
+    "06:F99D": {
+      "fileOffset": "03799D",
+      "selectors": [
+        "56"
+      ],
+      "terminator": "06:F9A2",
+      "transfers": [
+        {
+          "address": "06:F99E",
+          "bytes": 2784,
+          "destinationWord": "6000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "54",
+      "directoryEntry": "06:FBA5",
+      "compressed": "22:E571",
+      "outputBytes": 2784,
+      "transferBytes": 2784,
+      "directExtent": 2784,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9A3": {
+      "fileOffset": "0379A3",
+      "selectors": [
+        "58"
+      ],
+      "terminator": "06:F9A8",
+      "transfers": [
+        {
+          "address": "06:F9A4",
+          "bytes": 2048,
+          "destinationWord": "5000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "64",
+      "directoryEntry": "06:FBF5",
+      "compressed": "23:EA1C",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9A9": {
+      "fileOffset": "0379A9",
+      "selectors": [
+        "5A"
+      ],
+      "terminator": "06:F9AE",
+      "transfers": [
+        {
+          "address": "06:F9AA",
+          "bytes": 448,
+          "destinationWord": "7800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "A0",
+      "directoryEntry": "06:FD21",
+      "compressed": "27:B949",
+      "outputBytes": 448,
+      "transferBytes": 448,
+      "directExtent": 448,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9AF": {
+      "fileOffset": "0379AF",
+      "selectors": [
+        "5C"
+      ],
+      "terminator": "06:F9B4",
+      "transfers": [
+        {
+          "address": "06:F9B0",
+          "bytes": 3616,
+          "destinationWord": "3100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "42",
+      "directoryEntry": "06:FB4B",
+      "compressed": "21:8EAF",
+      "outputBytes": 3616,
+      "transferBytes": 3616,
+      "directExtent": 3616,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9B5": {
+      "fileOffset": "0379B5",
+      "selectors": [
+        "5E"
+      ],
+      "terminator": "06:F9BA",
+      "transfers": [
+        {
+          "address": "06:F9B6",
+          "bytes": 4096,
+          "destinationWord": "6000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "39",
+      "directoryEntry": "06:FB1E",
+      "compressed": "20:DCE6",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9BB": {
+      "fileOffset": "0379BB",
+      "selectors": [
+        "60",
+        "62",
+        "64",
+        "66",
+        "68"
+      ],
+      "terminator": "06:F9C0",
+      "transfers": [
+        {
+          "address": "06:F9BC",
+          "bytes": 4096,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "86",
+      "directoryEntry": "06:FC9F",
+      "compressed": "26:DD1C",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9C1": {
+      "fileOffset": "0379C1",
+      "selectors": [
+        "6A"
+      ],
+      "terminator": "06:F9C6",
+      "transfers": [
+        {
+          "address": "06:F9C2",
+          "bytes": 2048,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "22",
+      "directoryEntry": "06:FAAB",
+      "compressed": "1E:AF4D",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9C7": {
+      "fileOffset": "0379C7",
+      "selectors": [
+        "6C"
+      ],
+      "terminator": "06:F9CC",
+      "transfers": [
+        {
+          "address": "06:F9C8",
+          "bytes": 4096,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "35",
+      "directoryEntry": "06:FB0A",
+      "compressed": "20:8AF4",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9CD": {
+      "fileOffset": "0379CD",
+      "selectors": [
+        "6E"
+      ],
+      "terminator": "06:F9D2",
+      "transfers": [
+        {
+          "address": "06:F9CE",
+          "bytes": 1024,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "2A",
+      "directoryEntry": "06:FAD3",
+      "compressed": "1F:AB2B",
+      "outputBytes": 1024,
+      "transferBytes": 1024,
+      "directExtent": 1024,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9D3": {
+      "fileOffset": "0379D3",
+      "selectors": [
+        "70",
+        "72"
+      ],
+      "terminator": "06:F9D8",
+      "transfers": [
+        {
+          "address": "06:F9D4",
+          "bytes": 4096,
+          "destinationWord": "5000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "61",
+      "directoryEntry": "06:FBE6",
+      "compressed": "23:BD6E",
+      "outputBytes": 4096,
+      "transferBytes": 4096,
+      "directExtent": 4096,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9D9": {
+      "fileOffset": "0379D9",
+      "selectors": [
+        "74"
+      ],
+      "terminator": "06:F9DE",
+      "transfers": [
+        {
+          "address": "06:F9DA",
+          "bytes": 1024,
+          "destinationWord": "0000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "44",
+      "directoryEntry": "06:FB55",
+      "compressed": "21:9923",
+      "outputBytes": 1024,
+      "transferBytes": 1024,
+      "directExtent": 1024,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9DF": {
+      "fileOffset": "0379DF",
+      "selectors": [
+        "76"
+      ],
+      "terminator": "06:F9E8",
+      "transfers": [
+        {
+          "address": "06:F9E0",
+          "bytes": 2048,
+          "destinationWord": "0800",
+          "deferredSource": "7F:0000",
+          "last": false,
+          "directSource": "7F:0000"
+        },
+        {
+          "address": "06:F9E4",
+          "bytes": 2048,
+          "destinationWord": "0C00",
+          "deferredSource": "7F:0800",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "78",
+      "directoryEntry": "06:FC59",
+      "compressed": "26:AF3E",
+      "outputBytes": 2048,
+      "transferBytes": 4096,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 2048
+    },
+    "06:F9E9": {
+      "fileOffset": "0379E9",
+      "selectors": [
+        "7A"
+      ],
+      "terminator": "06:F9EE",
+      "transfers": [
+        {
+          "address": "06:F9EA",
+          "bytes": 1536,
+          "destinationWord": "6000",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "5B",
+      "directoryEntry": "06:FBC8",
+      "compressed": "22:FD08",
+      "outputBytes": 1536,
+      "transferBytes": 1536,
+      "directExtent": 1536,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9EF": {
+      "fileOffset": "0379EF",
+      "selectors": [
+        "7C"
+      ],
+      "terminator": "06:F9F4",
+      "transfers": [
+        {
+          "address": "06:F9F0",
+          "bytes": 5632,
+          "destinationWord": "1100",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "4C",
+      "directoryEntry": "06:FB7D",
+      "compressed": "22:8FB9",
+      "outputBytes": 5632,
+      "transferBytes": 5632,
+      "directExtent": 5632,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9F5": {
+      "fileOffset": "0379F5",
+      "selectors": [
+        "7E"
+      ],
+      "terminator": "06:F9FA",
+      "transfers": [
+        {
+          "address": "06:F9F6",
+          "bytes": 2048,
+          "destinationWord": "5800",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "52",
+      "directoryEntry": "06:FB9B",
+      "compressed": "22:E29D",
+      "outputBytes": 2048,
+      "transferBytes": 2048,
+      "directExtent": 2048,
+      "directDelta": 0,
+      "deferredDelta": 0
+    },
+    "06:F9FB": {
+      "fileOffset": "0379FB",
+      "selectors": [
+        "80"
+      ],
+      "terminator": "06:FA00",
+      "transfers": [
+        {
+          "address": "06:F9FC",
+          "bytes": 1216,
+          "destinationWord": "6300",
+          "deferredSource": "7F:0000",
+          "last": true,
+          "directSource": "7F:0000"
+        }
+      ],
+      "resource": "99",
+      "directoryEntry": "06:FCFE",
+      "compressed": "27:94AF",
+      "outputBytes": 1216,
+      "transferBytes": 1216,
+      "directExtent": 1216,
+      "directDelta": 0,
+      "deferredDelta": 0
+    }
+  },
+  "stages": [
+    {
+      "stage": "00",
+      "selector": "04",
+      "list": "06:F8BF",
+      "resource": "1B",
+      "compressed": "1D:CEED",
+      "fileOffset": "0ECEED",
+      "outputBytes": 31872,
+      "request": 31872,
+      "editorDestination": "0200",
+      "workerInput": 20808,
+      "workerEnd": "1E:A035",
+      "editorInput": 20808,
+      "editorEnd": "1E:A035",
+      "editorWrites": 31872,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "01",
+      "selector": "06",
+      "list": "06:F8C5",
+      "resource": "0D",
+      "compressed": "1B:A48B",
+      "fileOffset": "0DA48B",
+      "outputBytes": 28160,
+      "request": 28160,
+      "editorDestination": "0200",
+      "workerInput": 21455,
+      "workerEnd": "1B:F85A",
+      "editorInput": 21455,
+      "editorEnd": "1B:F85A",
+      "editorWrites": 28160,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "02",
+      "selector": "08",
+      "list": "06:F8CB",
+      "resource": "27",
+      "compressed": "1E:DA86",
+      "fileOffset": "0F5A86",
+      "outputBytes": 24000,
+      "request": 24000,
+      "editorDestination": "0200",
+      "workerInput": 18758,
+      "workerEnd": "1F:A3CC",
+      "editorInput": 18758,
+      "editorEnd": "1F:A3CC",
+      "editorWrites": 24000,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "03",
+      "selector": "0A",
+      "list": "06:F8D1",
+      "resource": "0E",
+      "compressed": "1B:F85A",
+      "fileOffset": "0DF85A",
+      "outputBytes": 25376,
+      "request": 25600,
+      "editorDestination": "0200",
+      "workerInput": 18726,
+      "workerEnd": "1C:C180",
+      "editorInput": 18775,
+      "editorEnd": "1C:C1B1",
+      "editorWrites": 25613,
+      "extraInput": 49,
+      "extraOutput": 13,
+      "lookahead": 0
+    },
+    {
+      "stage": "04",
+      "selector": "0C",
+      "list": "06:F8D7",
+      "resource": "10",
+      "compressed": "1C:C7E3",
+      "fileOffset": "0E47E3",
+      "outputBytes": 23552,
+      "request": 23552,
+      "editorDestination": "0200",
+      "workerInput": 17293,
+      "workerEnd": "1D:8B70",
+      "editorInput": 17294,
+      "editorEnd": "1D:8B71",
+      "editorWrites": 23552,
+      "extraInput": 1,
+      "extraOutput": 0,
+      "lookahead": 1
+    },
+    {
+      "stage": "05",
+      "selector": "0E",
+      "list": "06:F8DD",
+      "resource": "0C",
+      "compressed": "1A:DA5E",
+      "fileOffset": "0D5A5E",
+      "outputBytes": 28160,
+      "request": 28160,
+      "editorDestination": "0200",
+      "workerInput": 18989,
+      "workerEnd": "1B:A48B",
+      "editorInput": 18989,
+      "editorEnd": "1B:A48B",
+      "editorWrites": 28160,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "06",
+      "selector": "10",
+      "list": "06:F8E3",
+      "resource": "66",
+      "compressed": "23:EA7E",
+      "fileOffset": "11EA7E",
+      "outputBytes": 21056,
+      "request": 21056,
+      "editorDestination": "0200",
+      "workerInput": 17107,
+      "workerEnd": "24:AD51",
+      "editorInput": 17107,
+      "editorEnd": "24:AD51",
+      "editorWrites": 21056,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "07",
+      "selector": "12",
+      "list": "06:F8E9",
+      "resource": "67",
+      "compressed": "24:AD51",
+      "fileOffset": "122D51",
+      "outputBytes": 29984,
+      "request": 29984,
+      "editorDestination": "0200",
+      "workerInput": 18538,
+      "workerEnd": "24:F5BB",
+      "editorInput": 18538,
+      "editorEnd": "24:F5BB",
+      "editorWrites": 29984,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "08",
+      "selector": "14",
+      "list": "06:F8EF",
+      "resource": "68",
+      "compressed": "24:F5BB",
+      "fileOffset": "1275BB",
+      "outputBytes": 25120,
+      "request": 25120,
+      "editorDestination": "0200",
+      "workerInput": 17543,
+      "workerEnd": "25:BA42",
+      "editorInput": 17543,
+      "editorEnd": "25:BA42",
+      "editorWrites": 25120,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "09",
+      "selector": "16",
+      "list": "06:F8F5",
+      "resource": "69",
+      "compressed": "25:BA42",
+      "fileOffset": "12BA42",
+      "outputBytes": 9728,
+      "request": 9728,
+      "editorDestination": "0200",
+      "workerInput": 6742,
+      "workerEnd": "25:D498",
+      "editorInput": 6742,
+      "editorEnd": "25:D498",
+      "editorWrites": 9728,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "0A",
+      "selector": "18",
+      "list": "06:F8FB",
+      "resource": "6B",
+      "compressed": "25:D77A",
+      "fileOffset": "12D77A",
+      "outputBytes": 11136,
+      "request": 11136,
+      "editorDestination": "0200",
+      "workerInput": 7930,
+      "workerEnd": "25:F674",
+      "editorInput": 7930,
+      "editorEnd": "25:F674",
+      "editorWrites": 11136,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "0B",
+      "selector": "1A",
+      "list": "06:F901",
+      "resource": "6B",
+      "compressed": "25:D77A",
+      "fileOffset": "12D77A",
+      "outputBytes": 11136,
+      "request": 11136,
+      "editorDestination": "0200",
+      "workerInput": 7930,
+      "workerEnd": "25:F674",
+      "editorInput": 7930,
+      "editorEnd": "25:F674",
+      "editorWrites": 11136,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    },
+    {
+      "stage": "0C",
+      "selector": "1C",
+      "list": "06:F907",
+      "resource": "6C",
+      "compressed": "25:F674",
+      "fileOffset": "12F674",
+      "outputBytes": 12288,
+      "request": 12288,
+      "editorDestination": "0200",
+      "workerInput": 7800,
+      "workerEnd": "26:94EC",
+      "editorInput": 7800,
+      "editorEnd": "26:94EC",
+      "editorWrites": 12288,
+      "extraInput": 0,
+      "extraOutput": 0,
+      "lookahead": 0
+    }
+  ],
+  "controlBytes": 464,
+  "spans": [
+    {
+      "address": "06:F831",
+      "length": 464,
+      "sha256": "290e36c8c8d28d65b22d3308d5f79c17e9f71af15a75e14c31ed65b74d2725a6",
+      "fileOffset": "037831"
+    }
+  ]
+}

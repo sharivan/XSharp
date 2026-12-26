@@ -1,0 +1,531 @@
+{
+  "id": "x1-shared-80e709",
+  "game": "X1",
+  "title": "Text attributes and the optional next-cell write",
+  "summary": "X1 USA v1.0, $80:E709 at headerless file offset $006709. The task appends a six-byte inline request per glyph. Attribute controls at $80:E7E4 (file $0067E4) select three bits from the command plus priority from the script selector. A scene can enable a second request at the next column without consuming that column. The next ordinary glyph therefore overwrites the provisional cell. Cursor and fetch indexes wrap independently.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-3d.md",
+    "docs/parity/native-code/x1/x1-shared-80e9d8.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-80a520.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "XSharp.Tests/X1CapsuleDialogueNativeTaskTests.cs",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "80A8B7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "A caller with D = $0E68, DBR $86, M8/X8.",
+      "notes": {
+        "80A8B9": "Select scene step $14.",
+        "80A8BD": "Raise the brightness shadow to 15.",
+        "80A8D5": "Set scene-local delta one.",
+        "80A8D9": "Launch selector $90 through x1-capsule. The service clears $1F35 and publishes $E6C7 in the slot at $60.",
+        "80A8DF": "Re-enable this option after registration and before returning."
+      }
+    },
+    {
+      "at": "80E6C7",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Text task startup in x1-shared-80e9d8. D zero, DBR $86, binary arithmetic.",
+      "notes": {
+        "80E6C9": "Check the startup threshold.",
+        "80E6CC": "One more task wait.",
+        "80E6D8": "Low six selector bits times two.",
+        "80E6DC": "Read a bank $84 program word.",
+        "80E6E0": "Set fetch base.",
+        "80E6E2": "Column zero.",
+        "80E6E4": "Clear attributes and delay.",
+        "80E6F5": "Initial delay one.",
+        "80E6FC": "Load initial batch.",
+        "80E6FF": "Fetch one byte. A retains that byte through PLB.",
+        "80E702": "BIT immediate uses bit seven to set Z independently of PLB flags.",
+        "80E704": "A below $80 appends a glyph.",
+        "80E706": "All higher values go to command decoding."
+      }
+    },
+    {
+      "at": "80E994",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared byte fetch.",
+      "notes": {
+        "80E997": "Select DBR $84.",
+        "80E998": "Read through the pointer at D+$68 with byte Y.",
+        "80E99A": "Increment Y modulo 256. No implicit pointer advance.",
+        "80E99B": "Set DBR $86 unconditionally. N set, Z clear."
+      }
+    },
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Command decoding.",
+      "notes": {
+        "80E7C5": "$C0..FF set attributes.",
+        "80E7C9": "Other commands double the low nibble.",
+        "80E7CB": "Directory has eleven words before the attribute handler. No bounds check here."
+      }
+    },
+    {
+      "at": "80E7E4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attribute selection.",
+      "notes": {
+        "80E7E8": "Only bits zero through two survive in positions two through four.",
+        "80E7EA": "Replace the old attribute.",
+        "80E7F1": "Move selector bit six to priority bit five.",
+        "80E7F2": "OR into the attribute byte.",
+        "80E7F4": "Continue without a wait or column advance."
+      }
+    },
+    {
+      "at": "80E709",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Append one or two inline requests.",
+      "notes": {
+        "80E709": "Byte end cursor.",
+        "80E70B": "Payload low = glyph.",
+        "80E710": "Payload high = current attribute.",
+        "80E715": "Inline control $80.",
+        "80E71C": "Add the word column to the base.",
+        "80E71E": "Discard overflow before adding 32.",
+        "80E728": "Word destination = ((base + column + 32) AND $07FF) OR $0800.",
+        "80E72B": "Increment the column once.",
+        "80E731": "Length two.",
+        "80E738": "Advance the byte end by six.",
+        "80E73D": "Without the option go directly to the batch gate.",
+        "80E741": "Reload at $05FE plus the new byte end. Ordinarily this is the previous payload low.",
+        "80E746": "Suppress the second request on $20.",
+        "80E74A": "Extra payload low $2B.",
+        "80E74F": "Reuse the attribute.",
+        "80E754": "Same control.",
+        "80E767": "Target the incremented column.",
+        "80E76E": "Length two. No second column increment.",
+        "80E775": "Advance byte end another six."
+      }
+    },
+    {
+      "at": "80E777",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Batch boundary in x1-shared-80e9d8.",
+      "notes": {
+        "80E77A": "A negative count bypasses decrement.",
+        "80E77C": "Only one decrement even if two requests were appended.",
+        "80E781": "A nonzero remainder fetches immediately."
+      }
+    },
+    {
+      "at": "80E7F7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Command $80, next line.",
+      "notes": {
+        "80E7FB": "Advance base by 32.",
+        "80E804": "Apply the same mask and origin.",
+        "80E806": "Reset column.",
+        "80E809": "Add consumed Y to the program pointer. Carry is still from the base plus 32. Normal $08xx..0Fxx bases cannot set it.",
+        "80E80F": "Restart Y at zero.",
+        "80E811": "Continue fetching."
+      }
+    },
+    {
+      "at": "80E84A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Command $83, spacing.",
+      "notes": {
+        "80E84C": "Clear hidden high byte.",
+        "80E84D": "Read unsigned gap.",
+        "80E854": "Add to word column.",
+        "80E858": "Continue."
+      }
+    },
+    {
+      "at": "80E964",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Command $88, delay.",
+      "notes": {
+        "80E964": "Read speed.",
+        "80E967": "Set per-character delay.",
+        "80E969": "Continue."
+      }
+    },
+    {
+      "at": "80E96C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Command $89, position.",
+      "notes": {
+        "80E96C": "Read low.",
+        "80E971": "Read high.",
+        "80E97A": "Extract the row-aligned portion of vertical scroll.",
+        "80E980": "Add four times that offset to the supplied base.",
+        "80E984": "Column zero.",
+        "80E988": "Continue."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0068",
+      "size": 2,
+      "meaning": "Program word in bank $84.",
+      "refs": [
+        "80E6E0",
+        "80E998",
+        "80E809",
+        "80E80B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006A",
+      "size": 2,
+      "meaning": "Word base.",
+      "refs": [
+        "80E71A",
+        "80E759",
+        "80E804",
+        "80E982"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006C",
+      "size": 2,
+      "meaning": "Word column.",
+      "refs": [
+        "80E71C",
+        "80E72B",
+        "80E75B",
+        "80E806",
+        "80E854"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006E",
+      "size": 2,
+      "meaning": "Attributes then delay.",
+      "refs": [
+        "80E6E4",
+        "80E6F5",
+        "80E70E",
+        "80E7EA",
+        "80E7F2",
+        "80E967"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Byte end of inline queue.",
+      "refs": [
+        "80E709",
+        "80E738",
+        "80E73F",
+        "80E775"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BE",
+      "size": 2,
+      "meaning": "Vertical scroll.",
+      "refs": [
+        "80E6E8",
+        "80E978"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F32",
+      "size": 1,
+      "meaning": "Selector and priority.",
+      "refs": [
+        "80E6D3",
+        "80E7EC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Additional next-cell request enabled.",
+      "refs": [
+        "80A8DF",
+        "80E73A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Batch counter.",
+      "refs": [
+        "80E6FC",
+        "80E777",
+        "80E77C"
+      ]
+    },
+    {
+      "base": "Low WRAM $0600 + byte cursor",
+      "offset": "+$00",
+      "size": 6,
+      "meaning": "Control, word destination, payload length and two payload bytes.",
+      "refs": [
+        "80E715",
+        "80E728",
+        "80E731",
+        "80E70B",
+        "80E710",
+        "80E741"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "84C8A6",
+      "width": 2,
+      "bank": "84",
+      "target": "84D592",
+      "use": "80E6DC",
+      "meaning": "Selector $90 masked to $10."
+    },
+    {
+      "at": "80E7CE",
+      "width": 2,
+      "bank": "80",
+      "target": "80E7F7",
+      "use": "80E7CB",
+      "meaning": "Offset $00. New line."
+    },
+    {
+      "at": "80E7D0",
+      "width": 2,
+      "bank": "80",
+      "target": "80E814",
+      "use": "80E7CB",
+      "meaning": "Offset $02. Page wait."
+    },
+    {
+      "at": "80E7D2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E83C",
+      "use": "80E7CB",
+      "meaning": "Offset $04. Exit."
+    },
+    {
+      "at": "80E7D4",
+      "width": 2,
+      "bank": "80",
+      "target": "80E84A",
+      "use": "80E7CB",
+      "meaning": "Offset $06. Spacing."
+    },
+    {
+      "at": "80E7D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80E85B",
+      "use": "80E7CB",
+      "meaning": "Offset $08. Paired transfer A."
+    },
+    {
+      "at": "80E7D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80E861",
+      "use": "80E7CB",
+      "meaning": "Offset $0A. Paired transfer B."
+    },
+    {
+      "at": "80E7DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E8B5",
+      "use": "80E7CB",
+      "meaning": "Offset $0C. Scroll."
+    },
+    {
+      "at": "80E7DC",
+      "width": 2,
+      "bank": "80",
+      "target": "80E942",
+      "use": "80E7CB",
+      "meaning": "Offset $0E. Delay."
+    },
+    {
+      "at": "80E7DE",
+      "width": 2,
+      "bank": "80",
+      "target": "80E964",
+      "use": "80E7CB",
+      "meaning": "Offset $10. Speed."
+    },
+    {
+      "at": "80E7E0",
+      "width": 2,
+      "bank": "80",
+      "target": "80E96C",
+      "use": "80E7CB",
+      "meaning": "Offset $12. Position."
+    },
+    {
+      "at": "80E7E2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E98B",
+      "use": "80E7CB",
+      "meaning": "Offset $14. Progress marker."
+    },
+    {
+      "at": "80A8DA",
+      "width": 3,
+      "target": "80E9EE",
+      "use": "80A8D9",
+      "meaning": "Launch selector $90 through x1-capsule. The service clears $1F35 and publishes $E6C7 in the slot at $60."
+    },
+    {
+      "at": "80E6CA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E9D8",
+      "use": "80E6C9",
+      "meaning": "Check the startup threshold."
+    },
+    {
+      "at": "80E6CD",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E6CC",
+      "meaning": "One more task wait."
+    },
+    {
+      "at": "80E700",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E6FF",
+      "meaning": "Fetch one byte. A retains that byte through PLB."
+    },
+    {
+      "at": "80E707",
+      "width": 2,
+      "bank": "80",
+      "target": "80E7C3",
+      "use": "80E706",
+      "meaning": "All higher values go to command decoding."
+    },
+    {
+      "at": "80E7F5",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E7F4",
+      "meaning": "Continue without a wait or column advance."
+    },
+    {
+      "at": "80E782",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E781",
+      "meaning": "A nonzero remainder fetches immediately."
+    },
+    {
+      "at": "80E812",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E811",
+      "meaning": "Continue fetching."
+    },
+    {
+      "at": "80E84E",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E84D",
+      "meaning": "Read unsigned gap."
+    },
+    {
+      "at": "80E859",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E858",
+      "meaning": "Continue."
+    },
+    {
+      "at": "80E965",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E964",
+      "meaning": "Read speed."
+    },
+    {
+      "at": "80E96A",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E969",
+      "meaning": "Continue."
+    },
+    {
+      "at": "80E96D",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E96C",
+      "meaning": "Read low."
+    },
+    {
+      "at": "80E972",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E971",
+      "meaning": "Read high."
+    },
+    {
+      "at": "80E989",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E988",
+      "meaning": "Continue."
+    }
+  ],
+  "gaps": [
+    "Regression case. Test all 64 attribute commands with both priorities. Place a glyph at word $0FFF and check the optional second request wraps to $0800. The next glyph also targets $0800. Repeat with space, then with a synthetic queue cursor of $FC, where the first payload lands at $0700 and the space test reads $0600 after cursor wrap.",
+    "X1CapsuleDialogueTextControl.Advance emits one WriteTile per glyph and computes the same priority, column and destination for the reviewed ordinary case. Its capsule subset omits the extra $2B request enabled by this separate scene. Compare ordered queue entries before extending that control to other scripts. A high-level visible string alone would miss the provisional overwrite.",
+    "Tests use a short synthetic stream in the low WRAM mirror and invoke the actual scene launcher and decoder. They stop at the existing batch gate. The $FC case is a width boundary, with no evidence of a live overflow. Script content, rendered glyphs, other command ranges and non-X1 dialogue timing remain separate."
+  ]
+}

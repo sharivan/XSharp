@@ -1,0 +1,189 @@
+{
+  "id": "x2-shared-29ae4b",
+  "title": "Violen weapon attachment refresh from the linked body",
+  "game": "X2",
+  "summary": "Entry `$29:AE4B` at file offset `$14AE4B` in the unheadered image. The attachment of type $5A role two dispatches on +$02 at $29:A8D5. Actions two and ten both reach this helper on substep zero. D addresses the attachment. DBR=$06 maps the body pointer into low WRAM. A and indexes enter in byte mode. REP #$10 widens only indexes so LDX reads the full linked address. The parent byte at +$11 supplies all bits except one through three, which are replaced with $0A. SEP truncates both indexes. The helper stores 30 at +$33 and returns short with A.low=30 and N=Z=0. C and V survive.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-34.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-28.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/bosses/X2.md",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "Regression starts at the attachment dispatcher with D=$0D58 and pointer $0D18. Each action visits the same helper. Input values zero, $F1, $FF and $06 produce $0A, $FB, $FB and $0A. X narrows to $18. Stop immediately after each JSR to isolate the refresh from the movement logic.",
+    "X2ActorDispatcher.AllocateLinkedEnemy can allocate and retain a separate slot for a linked enemy. This path additionally requires a current parent attribute read on each refresh. The Violen inventory marks the fight missing. Verify stale pointer behavior after owner retirement before adding any implicit relinking. The native helper performs no status or ID validation."
+  ],
+  "blocks": [
+    {
+      "at": "29A8D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attachment action dispatcher from the existing link review.",
+      "notes": {
+        "29A8D5": "Read +$02 as an offset.",
+        "29A8D7": "Select a word in bank $29."
+      }
+    },
+    {
+      "at": "29A915",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action two.",
+      "notes": {
+        "29A915": "Read the substep.",
+        "29A917": "Use a second unscaled byte offset."
+      }
+    },
+    {
+      "at": "29A920",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Action two, initial substep.",
+      "notes": {
+        "29A920": "Refresh before the direction-dependent speed setup."
+      }
+    },
+    {
+      "at": "29A9CF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action ten.",
+      "notes": {
+        "29A9CF": "Read the substep.",
+        "29A9D1": "Use the action-ten table."
+      }
+    },
+    {
+      "at": "29A9DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Action ten, initial substep.",
+      "notes": {
+        "29A9DA": "Refresh before clearing +$39."
+      }
+    },
+    {
+      "at": "29AE4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read through the link with 16-bit X and byte A.",
+      "notes": {
+        "29AE4B": "Widen both indexes.",
+        "29AE4D": "Load the full pointer from the attachment.",
+        "29AE4F": "Read the body attribute via DBR.",
+        "29AE52": "Keep bits zero and four through seven.",
+        "29AE54": "Set bits one and three.",
+        "29AE56": "Store on the attachment.",
+        "29AE58": "Truncate both indexes.",
+        "29AE5C": "Reload the attachment timer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Attachment D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action then substep, both byte offsets.",
+      "refs": [
+        "29A8D5",
+        "29A915",
+        "29A9CF"
+      ]
+    },
+    {
+      "base": "Attachment D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Body address in a low-WRAM mirror.",
+      "refs": [
+        "29AE4D"
+      ]
+    },
+    {
+      "base": "Linked body X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attribute sampled before movement.",
+      "refs": [
+        "29AE4F"
+      ]
+    },
+    {
+      "base": "Attachment D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Recomposed attribute.",
+      "refs": [
+        "29AE56"
+      ]
+    },
+    {
+      "base": "Attachment D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Timer initialized to 30.",
+      "refs": [
+        "29AE5C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A8E0",
+      "width": 2,
+      "bank": "29",
+      "target": "29A915",
+      "use": "29A8D7",
+      "meaning": "Reviewed attachment dispatch word."
+    },
+    {
+      "at": "29A91A",
+      "width": 2,
+      "bank": "29",
+      "target": "29A920",
+      "use": "29A917",
+      "meaning": "Reviewed attachment dispatch word."
+    },
+    {
+      "at": "29A8E8",
+      "width": 2,
+      "bank": "29",
+      "target": "29A9CF",
+      "use": "29A8D7",
+      "meaning": "Reviewed attachment dispatch word."
+    },
+    {
+      "at": "29A9D4",
+      "width": 2,
+      "bank": "29",
+      "target": "29A9DA",
+      "use": "29A9D1",
+      "meaning": "Reviewed attachment dispatch word."
+    },
+    {
+      "at": "29A921",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE4B",
+      "use": "29A920",
+      "meaning": "Refresh before the direction-dependent speed setup."
+    },
+    {
+      "at": "29A9DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29AE4B",
+      "use": "29A9DA",
+      "meaning": "Refresh before clearing +$39."
+    }
+  ]
+}

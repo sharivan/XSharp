@@ -1,0 +1,408 @@
+{
+  "id": "x2-shared-29b571",
+  "title": "Capsule portrait allocation, slot order and mouth changes",
+  "game": "X2",
+  "summary": "Entry `$29:B571` at file offset `$14B571` in the unheadered image. The world hologram calls this tail at $29:B4A6 on the first visible dialogue visit. D addresses type-three $5C role zero. DBR=$06, M8/X8, binary arithmetic. $00:DAE5 returns A8, X16, Z set on the first free status word in $0D18..1098. Success claims role one, strips the high attribute bits and adds (192,56) to the current camera in independent wrapping words. The first clear carry comes from REP #$21. The second is explicit. Both outcomes force byte widths for RTS. Speaking and the previous-mouth latch are already committed on exhaustion. There is no retry here. The portrait uses action six and bypasses the world blink and $0060 gates.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-4d.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "XSharp/Engine/Players/X2ArmorCapsuleHologramControl.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X2.cs",
+    "XSharp/Engine/Entities/HUD/X2CapsulePortraitHUD.cs",
+    "XSharp.Tests/X2CapsuleHologramTests.cs",
+    "tools/parity/test_x2_banks15_29.py"
+  ],
+  "gaps": [
+    "test_b571_portrait_initialization_depends_on_relative_slot_order runs the complete ordinary $00:D1C1 pass. With source $0D18 and child $0D58, the child initializes during the request pass and submits on the next. With source $0D58 and child $0D18, initialization moves to the next pass and the first submission to the one after that. Both start action six, select script four and reach +$14=$D7DD, +$13=3 on first submission. The $1F50 clear visit selects release but still submits. The following visit clears the record.",
+    "X2ArmorCapsuleHologramControl.Advance agrees on visibility, previous-mouth selection and the one-shot portrait request. ArmorCapsule.x2OnHologramRequest creates a HUD through the host entity pool. X2CapsulePortraitHUD.OnSpawn calls Advance immediately, then skips that frame in OnThink. The HUD has no low-WRAM slot-order input. Verify an earlier free slot before assuming the same first visible update in all scenes.",
+    "At camera ($1200,$0340), the native center is ($12C0,$0378). Changing camera left to $1208 later leaves that world X unchanged. The HUD instead recomputes a centered viewport offset with native base (192,56). Camera movement is synthetic here. Confirm whether natural capsule constraints allow it. Test also covers both sums wrapping, retained fractions and a newly free slot after the missed allocation."
+  ],
+  "blocks": [
+    {
+      "at": "29B48A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First visible branch in the existing dialogue review.",
+      "notes": {
+        "29B48C": "A nonzero speaking substep bypasses the allocator.",
+        "29B491": "Wait until $1F50 is nonzero.",
+        "29B495": "Issue the one-shot request.",
+        "29B499": "Latch speaking before allocation.",
+        "29B49D": "Select the world speaking script.",
+        "29B4A4": "Keep the current mouth byte.",
+        "29B4A6": "The new portrait returns directly to the action dispatcher."
+      }
+    },
+    {
+      "at": "29B4A9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Invisible dialogue.",
+      "notes": {
+        "29B4A9": "Wait without starting a request."
+      }
+    },
+    {
+      "at": "29B571",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First free type-three slot.",
+      "notes": {
+        "29B571": "X16 points at the free record when Z is set."
+      }
+    },
+    {
+      "at": "29B575",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Portrait record, preserving both fraction bytes.",
+      "notes": {
+        "29B575": "On failure skip every record write.",
+        "29B577": "Claim status one.",
+        "29B57C": "Reuse the hologram ID.",
+        "29B581": "Keep low six attribute bits until the common initializer.",
+        "29B588": "Role one selects the portrait.",
+        "29B58B": "Clear carry and widen A.",
+        "29B590": "Camera left plus 192.",
+        "29B593": "Store integer X only.",
+        "29B599": "Ignore horizontal overflow.",
+        "29B59A": "Camera top plus 56.",
+        "29B59D": "Store integer Y only."
+      }
+    },
+    {
+      "at": "29B5A0",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common exit. The failure edge arrives M8 and success M16.",
+      "notes": {
+        "29B5A0": "The fixed-size SEP forces M8/X8 in either case."
+      }
+    },
+    {
+      "at": "29B3DD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Role check after the common initializer covered in x2-actor-4d.",
+      "notes": {
+        "29B3DF": "Zero selects world presentation.",
+        "29B3E3": "A portrait takes action six."
+      }
+    },
+    {
+      "at": "29B416",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Action dispatch.",
+      "notes": {
+        "29B418": "Select by byte action.",
+        "29B41D": "The portrait always takes the separate submission tail."
+      }
+    },
+    {
+      "at": "29B43B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Portrait submission.",
+      "notes": {
+        "29B43B": "Tail to the common visibility and submission service."
+      }
+    },
+    {
+      "at": "29B52E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the portrait animation on its first active visit.",
+      "notes": {
+        "29B530": "Subsequent visits use the dialogue gate.",
+        "29B532": "Set the substep to one.",
+        "29B537": "Latch the current mouth byte.",
+        "29B53B": "Start script four."
+      }
+    },
+    {
+      "at": "29B540",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility gate.",
+      "notes": {
+        "29B543": "Keep animating while visible.",
+        "29B547": "Select retirement for the next dispatch."
+      }
+    },
+    {
+      "at": "29B54A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next script from the previous mouth byte.",
+      "notes": {
+        "29B54F": "Unchanged only advances.",
+        "29B553": "An old nonzero byte selects four.",
+        "29B557": "Old zero selects three.",
+        "29B55B": "Advance in the same visit."
+      }
+    },
+    {
+      "at": "29B55D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate restart and common advance.",
+      "notes": {
+        "29B55F": "Old nonzero selects four.",
+        "29B563": "Advance independently of $0060.",
+        "29B56A": "Latch the new mouth after the step."
+      }
+    },
+    {
+      "at": "29B56D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement via state four.",
+      "notes": {
+        "29B56D": "Clear the slot on the next dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type-three source",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Speaking latch. Set even when allocation later fails.",
+      "refs": [
+        "29B48A",
+        "29B499"
+      ]
+    },
+    {
+      "base": "Type-three source",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Mouth sample taken before attempting the child.",
+      "refs": [
+        "29B4A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F50",
+      "size": 1,
+      "meaning": "Message visibility for both creation and retirement.",
+      "refs": [
+        "29B48E",
+        "29B540"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F51",
+      "size": 1,
+      "meaning": "Mouth signal sampled independently by the two roles.",
+      "refs": [
+        "29B4A1",
+        "29B534",
+        "29B54A",
+        "29B567"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera left captured once.",
+      "refs": [
+        "29B590"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top captured once.",
+      "refs": [
+        "29B59A"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero word required, low byte incremented. High byte becomes state two at initialization and four on visibility loss.",
+      "refs": [
+        "29B571",
+        "29B577",
+        "29B547"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action six, substep zero then one.",
+      "refs": [
+        "29B3E3",
+        "29B416",
+        "29B52E",
+        "29B532"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Initial integer X.",
+      "refs": [
+        "29B593"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Initial integer Y.",
+      "refs": [
+        "29B59D"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $5C, role one.",
+      "refs": [
+        "29B57C",
+        "29B588",
+        "29B3DD",
+        "29B41B"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Constructor masks the parent byte. $00:DA22 later loads the child attribute from the resource index.",
+      "refs": [
+        "29B57F",
+        "29B581",
+        "29B583"
+      ]
+    },
+    {
+      "base": "Portrait X then D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Independent previous-mouth latch.",
+      "refs": [
+        "29B537",
+        "29B54D",
+        "29B551",
+        "29B56A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29B441",
+      "width": 2,
+      "bank": "29",
+      "target": "29B48A",
+      "use": "29B418",
+      "meaning": "Action two, ordinary hologram speaking."
+    },
+    {
+      "at": "29B445",
+      "width": 2,
+      "bank": "29",
+      "target": "29B52E",
+      "use": "29B418",
+      "meaning": "Action six, portrait."
+    },
+    {
+      "at": "29B496",
+      "width": 3,
+      "target": "008549",
+      "use": "29B495",
+      "meaning": "Issue the one-shot request."
+    },
+    {
+      "at": "29B49E",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B49D",
+      "meaning": "Select the world speaking script."
+    },
+    {
+      "at": "29B4A7",
+      "width": 2,
+      "bank": "29",
+      "target": "29B571",
+      "use": "29B4A6",
+      "meaning": "The new portrait returns directly to the action dispatcher."
+    },
+    {
+      "at": "29B572",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "29B571",
+      "meaning": "X16 points at the free record when Z is set."
+    },
+    {
+      "at": "29B43C",
+      "width": 3,
+      "target": "00D859",
+      "use": "29B43B",
+      "meaning": "Tail to the common visibility and submission service."
+    },
+    {
+      "at": "29B53C",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B53B",
+      "meaning": "Start script four."
+    },
+    {
+      "at": "29B558",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B557",
+      "meaning": "Old zero selects three."
+    },
+    {
+      "at": "29B560",
+      "width": 3,
+      "target": "08C690",
+      "use": "29B55F",
+      "meaning": "Old nonzero selects four."
+    },
+    {
+      "at": "29B564",
+      "width": 3,
+      "target": "08C673",
+      "use": "29B563",
+      "meaning": "Advance independently of $0060."
+    },
+    {
+      "at": "29B56E",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "29B56D",
+      "meaning": "Clear the slot on the next dispatch."
+    }
+  ]
+}

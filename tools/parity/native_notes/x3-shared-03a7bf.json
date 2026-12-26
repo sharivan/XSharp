@@ -1,0 +1,275 @@
+{
+  "id": "x3-shared-03a7bf",
+  "game": "X3",
+  "title": "Ride Armor water sample, persistent flood timer and gravity byte",
+  "summary": "$03:A7BF (headerless file offset $01A7BF). The X3 active pass samples integer Y minus 16 and mirrors the returned carry to +$4C bit zero. Only a wet sample calls $03:A7D9 (file $01A7D9). For models other than Frog the first hit sets an independent persistent bit and subtracts eight HP. Further wet visits consume a countdown even after surfacing and returning. The gravity selector at $03:A7B2 (file $01A7B2) reads only the current wet bit. D=$0CC8 and DBR=$06 throughout. The active path uses binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-24.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2c.md",
+    "tools/parity/native_notes/x3-shared-03a4b7.json",
+    "XSharp/Engine/X3Water.cs",
+    "XSharp/Engine/Entities/Objects/X3RideArmorMotion.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394DC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Water work after the charge check and before the action.",
+      "notes": {
+        "0394DE": "Active destruction bypasses both calls.",
+        "0394E3": "No water means no timer decrement. A stored flood state does not make this branch wet.",
+        "0394E5": "Even a Frog reaches this call when submerged. Its model check is internal."
+      }
+    },
+    {
+      "at": "03A7BF",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Compute and publish the current sample.",
+      "notes": {
+        "03A7C1": "Clear flag zero only, leaving the persistent bit two unchanged.",
+        "03A7C8": "Subtract 16 modulo 65536.",
+        "03A7CB": "The existing service requires $1F53 bit zero. Stage 4 uses $03C0. Stage $0B uses $0830 for camera X below $1000, otherwise $0200. The comparison branches on N, including its word wrap behavior.",
+        "03A7D1": "Save the result status after narrowing A.",
+        "03A7D2": "ROL moves the returned carry into bit zero.",
+        "03A7D5": "Set that one bit. A low is zero or one.",
+        "03A7D7": "Restore carry for the caller. N/Z/V reflect the earlier word addition as the comparison helper restores its incoming status before setting carry."
+      }
+    },
+    {
+      "at": "03A7D8",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Sample return.",
+      "notes": {
+        "03A7D8": "M8/X8 and original indexes survive. B is scratch."
+      }
+    },
+    {
+      "at": "03A7D9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Newly flooded.",
+      "notes": {
+        "03A7DD": "Model three bypasses all damage and countdown work.",
+        "03A7E1": "Already overheating does the same.",
+        "03A7E7": "Bit two marks an existing short circuit.",
+        "03A7ED": "Set 255 on the first wet visit and go directly to damage."
+      }
+    },
+    {
+      "at": "03A7F1",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Resume the countdown and handle a hit.",
+      "notes": {
+        "03A7F3": "A zero countdown remains exhausted.",
+        "03A7F6": "Only wet, eligible visits decrement.",
+        "03A7FA": "Additional hits when the new count is 192, 128, 64 or zero.",
+        "03A7FF": "Subtract eight in byte A. With regular 0..32 HP, zero or negative starts a warning.",
+        "03A807": "Initialize both warning counters to 30 before the ordinary warning pass this same visit.",
+        "03A80D": "Mark overheating, suppressing future water damage.",
+        "03A811": "Set bit two of the separate global byte.",
+        "03A816": "Write the remainder, saturated at zero for supported health.",
+        "03A81A": "Set bit five. The earlier ordinary damage handler has already run.",
+        "03A81C": "Zero the signed kick and issue the linked type $2C effect request.",
+        "03A821": "Return status is path dependent and unused. D, DBR and byte widths survive."
+      }
+    },
+    {
+      "at": "039408",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "The fixed record wrapper consumes the response flag.",
+      "notes": {
+        "03940A": "Clear bit five on the same visit. The ordinary recoil initialization at $949A is not retriggered by this hit alone."
+      }
+    },
+    {
+      "at": "039D27",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Reviewed release path.",
+      "notes": {
+        "039D29": "Clear horizontal acceleration separately.",
+        "039D2B": "Install the selected gravity byte."
+      }
+    },
+    {
+      "at": "03A7B2",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Gravity selection for release, recoil and other motion.",
+      "notes": {
+        "03A7B2": "Force byte widths. A recoil caller can still be in M16.",
+        "03A7B9": "Read $40 when dry or $20 when wet, in subpixels per update squared.",
+        "03A7BE": "A low holds the selected gravity, X=wet bit, N/Z clear, C/V unchanged. High index bytes are lost on narrowing."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y in whole pixels before subtracting 16.",
+      "refs": [
+        "03A7C5",
+        "03A7C8"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit seven inhibits further water damage once warning begins.",
+      "refs": [
+        "03A7DF",
+        "03A7E1",
+        "03A80D"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte sampled from the current wet flag at each selector call.",
+      "refs": [
+        "03A7B9",
+        "03A7BC"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health decremented by eight per admitted hit.",
+      "refs": [
+        "03A7FC",
+        "03A7FF",
+        "03A816"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Warning countdown.",
+      "refs": [
+        "03A809"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$47",
+      "size": 1,
+      "meaning": "Warning interval.",
+      "refs": [
+        "03A807"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Model three is exempt from the short circuit.",
+      "refs": [
+        "03A7D9",
+        "03A7DB"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4C",
+      "size": 1,
+      "meaning": "Bit zero is current water status. Bit two persists across dry visits. Bit five marks a new damage response.",
+      "refs": [
+        "03A7C1",
+        "03A7D5",
+        "03A7E5",
+        "03A7E9",
+        "03A81A",
+        "03940A"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Persistent wet timer, frozen on dry visits, for model three or during overheat.",
+      "refs": [
+        "03A7ED",
+        "03A7F1",
+        "03A7F6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0394E1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7BF",
+      "use": "0394E0",
+      "meaning": "Wet test."
+    },
+    {
+      "at": "0394E6",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7D9",
+      "use": "0394E5",
+      "meaning": "Flood response."
+    },
+    {
+      "at": "03A7CC",
+      "width": 3,
+      "target": "02DF16",
+      "use": "03A7CB",
+      "meaning": "Surface test."
+    },
+    {
+      "at": "03A81F",
+      "width": 2,
+      "bank": "03",
+      "target": "03A678",
+      "use": "03A81E",
+      "meaning": "Linked effect."
+    },
+    {
+      "at": "039D2C",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "039D2B",
+      "meaning": "Gravity selector."
+    }
+  ],
+  "gaps": [
+    "Regression. Probe stage and camera thresholds on both sides, $1F53 disabled, and each gravity mode. Interrupt a 32-HP sequence with 120 dry calls. Zero-based wet visits 0, 63, 127 and 191 hit, leaving counter 64. Reproduce the first fatal visit through the fixed dispatcher and verify timer 29, linked effect and no recoil.",
+    "X3RideArmorMotion.UpdateWater and its existing test model the same pulse schedule and persistence. X3Water.Surface uses the matching stage thresholds. ChimeraRideArmor.UpdateSubmersion additionally accepts dynamic water or an Underwater fallback, and passes game identity as the surface enable. Compare these conditions to the native $1F53 bit and verify gravity resampling, since VehicleGravity reads the live flag whenever used.",
+    "The fixture isolates the documented stage service. The game-state writer enabling water and the exact correspondence to host terrain materials need a synchronized trace."
+  ],
+  "dataReads": [
+    {
+      "at": "06B547",
+      "use": "03A7B9",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Dry and wet gravity bytes in order."
+    }
+  ]
+}

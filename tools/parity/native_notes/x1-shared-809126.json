@@ -1,0 +1,368 @@
+{
+  "id": "x1-shared-809126",
+  "game": "X1",
+  "title": "Attract gameplay exit priority, post-restore random draw and short return",
+  "summary": "X1 USA v1.0, $80:9126 at headerless file offset $001126. Phase two interprets the next input before checking pause. On the ordinary branch a draw and the stage passes still run after playback restores the original random word. Following display, completed playback or zero raw health selects phase four. $80:9148 (file $001148) returns to the outer task, retaining the distinction between a live update and a phase-four wait. Cancellation on playback completion occurs only on the next phase-four visit.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-8090c3.md",
+    "docs/parity/native-code/x1/x1-shared-809ec3.md",
+    "docs/parity/native-code/x1/x1-shared-808147.md",
+    "docs/parity/native-code/x1/x1-shared-80d902.md",
+    "docs/parity/native-code/x1/x1-event-dispatch.md",
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "XSharp/Engine/Demos/DemoSession.cs",
+    "XSharp/Engine/Demos/DemoFrame.cs",
+    "tools/parity/native_notes/x1-shared-80e3df.json",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "8090A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attract subphase. Global D zero, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "8090A9": "Tail-dispatch under the outer scene call. RTS ultimately returns to the task."
+      }
+    },
+    {
+      "at": "809102",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two.",
+      "notes": {
+        "809104": "Write one at $1E08.",
+        "809107": "Tick modulo 256.",
+        "80910A": "Copy old input, then process playback including possible end and random restoration.",
+        "809110": "Any nonzero pause byte leaves the ordinary path. x1-shared-809ec3 distinguishes sign at $915A.",
+        "809112": "Advance the random state even after a just-completed playback.",
+        "809116": "Run stage updates.",
+        "809119": "Scan camera events.",
+        "80911C": "Check for pause admission.",
+        "80911F": "Branch unconditionally to display, skipping $9121."
+      }
+    },
+    {
+      "at": "809126",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two continuation.",
+      "notes": {
+        "809126": "Prepare display. The active player gauge can consume bit seven of the health byte.",
+        "80912F": "Playback complete wins over both the stage request and health test.",
+        "809134": "Only a negative stage request skips phase four and starts cancellation immediately.",
+        "809139": "Any nonzero raw health returns through $9149. No mask here.",
+        "80913D": "Zero health or playback complete selects phase four.",
+        "80913F": "Clear only the low byte of held input.",
+        "809142": "Same for previous.",
+        "809145": "Same for edge. The high bytes can survive a death while playback is active.",
+        "809148": "Short return. On transition N and Z still reflect LDA #$04. On a wait at $9193 they reflect a zero completion byte."
+      }
+    },
+    {
+      "at": "809149",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero health.",
+      "notes": {
+        "809149": "Branch back to the same RTS without changing flags."
+      }
+    },
+    {
+      "at": "80917C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four in x1-shared-808147.",
+      "notes": {
+        "80917C": "Increment the tick without another playback call or explicit draw.",
+        "80917F": "Stage update.",
+        "809182": "Camera scan.",
+        "809185": "Prepare display.",
+        "80918E": "Playback done suffices for cancellation.",
+        "809193": "Otherwise wait for the death completion byte."
+      }
+    },
+    {
+      "at": "809195",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Outer task transition.",
+      "notes": {
+        "809195": "Clear $39..3C. Leave $38 untouched.",
+        "80919F": "Cancel task state at $60.",
+        "8091A4": "Cancel task state at $70.",
+        "8091A7": "Tail into the fade. The final wait owns the return."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared draw.",
+      "notes": {
+        "84908E": "Take three times the seed modulo 65536.",
+        "849094": "Publish the high byte.",
+        "84909B": "Add that byte to the old low byte modulo 256.",
+        "84909E": "Restore caller status."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Byte caller.",
+      "notes": {
+        "84909F": "Return to the stage pass."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0039",
+      "size": 4,
+      "meaning": "Scene, setup latch, phase and initialization flag.",
+      "refs": [
+        "8090A7",
+        "80913D",
+        "809195",
+        "809199"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0060",
+      "size": 2,
+      "meaning": "Cancelled task.",
+      "refs": [
+        "80919D",
+        "80919F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0070",
+      "size": 2,
+      "meaning": "Second cancelled task.",
+      "refs": [
+        "8091A2",
+        "8091A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Tick.",
+      "refs": [
+        "809107",
+        "80917C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Random state.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Raw post-display player health.",
+      "refs": [
+        "809136"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BDE",
+      "size": 6,
+      "meaning": "Held, previous and edge words.",
+      "refs": [
+        "80913F",
+        "809142",
+        "809145"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0B",
+      "size": 1,
+      "meaning": "Death complete.",
+      "refs": [
+        "809190"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Stage request. Only bit seven triggers immediate cancellation here.",
+      "refs": [
+        "809131",
+        "809134"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F24",
+      "size": 1,
+      "meaning": "Pause state.",
+      "refs": [
+        "80910D",
+        "809110"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$8400",
+      "size": 1,
+      "meaning": "Playback state. Four means complete.",
+      "refs": [
+        "809129",
+        "809188"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8090AC",
+      "width": 2,
+      "bank": "80",
+      "target": "8090B2",
+      "use": "8090A9",
+      "meaning": "Offset $00. Setup and camera sweep."
+    },
+    {
+      "at": "8090AE",
+      "width": 2,
+      "bank": "80",
+      "target": "809102",
+      "use": "8090A9",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "8090B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80917C",
+      "use": "8090A9",
+      "meaning": "Offset $04. Wait or exit."
+    },
+    {
+      "at": "80910B",
+      "width": 2,
+      "bank": "80",
+      "target": "80E2D2",
+      "use": "80910A",
+      "meaning": "Copy old input, then process playback including possible end and random restoration."
+    },
+    {
+      "at": "809113",
+      "width": 3,
+      "target": "849086",
+      "use": "809112",
+      "meaning": "Advance the random state even after a just-completed playback."
+    },
+    {
+      "at": "809117",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "809116",
+      "meaning": "Run stage updates."
+    },
+    {
+      "at": "80911A",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "809119",
+      "meaning": "Scan camera events."
+    },
+    {
+      "at": "80911D",
+      "width": 2,
+      "bank": "80",
+      "target": "809E7E",
+      "use": "80911C",
+      "meaning": "Check for pause admission."
+    },
+    {
+      "at": "809127",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809126",
+      "meaning": "Prepare display. The active player gauge can consume bit seven of the health byte."
+    },
+    {
+      "at": "809180",
+      "width": 2,
+      "bank": "80",
+      "target": "80D203",
+      "use": "80917F",
+      "meaning": "Stage update."
+    },
+    {
+      "at": "809183",
+      "width": 2,
+      "bank": "80",
+      "target": "80DC4C",
+      "use": "809182",
+      "meaning": "Camera scan."
+    },
+    {
+      "at": "809186",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "809185",
+      "meaning": "Prepare display."
+    },
+    {
+      "at": "8091A0",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "80919F",
+      "meaning": "Cancel task state at $60."
+    },
+    {
+      "at": "8091A5",
+      "width": 2,
+      "bank": "80",
+      "target": "808147",
+      "use": "8091A4",
+      "meaning": "Cancel task state at $70."
+    },
+    {
+      "at": "8091A8",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "8091A7",
+      "meaning": "Tail into the fade. The final wait owns the return."
+    }
+  ],
+  "gaps": [
+    "Regression case. Expire playback with saved seed $1234, negative $1F23 and nonzero death completion. The unpaused route advances that seed to $366A before actor processing and still selects phase four. Both tasks remain active until the following visit. Separately use raw health $80 with the active gauge and with the idle gauge to distinguish a consumed dirty bit from an unmasked nonzero value.",
+    "DemoSession.TryResolveInput enters Completed on the last input and returns false on a later call. The native outer phase continues with a display and another phase-four stage visit. Compare this sequence and DemoFrame.Rng at a consistent boundary, especially after random restoration and before any actor draws.",
+    "Tests retain real playback, explicit draw, player HUD update, pause admission and cancellation. Stage and camera actors are replaced so they cannot change health, random state or requests. The probe stops before suspension. A paused visit consuming input in this fixture does not prove normal attract playback can enter pause."
+  ]
+}

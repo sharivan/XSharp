@@ -1,0 +1,399 @@
+{
+  "id": "x3-shared-03a554",
+  "game": "X3",
+  "title": "Ride Armor recoil snapshots, integration and grounded effects",
+  "summary": "$03:A554 (headerless file offset $01A554). After the selected vehicle action, X3 runs this secondary dispatcher before terrain evaluation. Offset two snapshots three motion words, loads the signed kick and returns without moving. Offset four decelerates horizontally by $40 subpixels, applies gravity and moves before checking termination. A magnitude equal to $40 still keeps the recoil active. At termination only the saved horizontal velocity and acceleration pair are restored. D=$0CC8, DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-trapper.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2c.md",
+    "tools/parity/native_notes/x3-shared-03a4b7.json",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394A3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Damage-response setup.",
+      "notes": {
+        "0394A5": "Set the inhibition bit used by movement helpers.",
+        "0394A9": "Phase two is a raw offset into three words."
+      }
+    },
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing active update order.",
+      "notes": {
+        "0394EA": "The vehicle action can change the state inspected next.",
+        "0394ED": "Recoil uses the resulting action byte.",
+        "0394F0": "Terrain processing follows the recoil decision."
+      }
+    },
+    {
+      "at": "03A554",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Action $26 cancels recoil.",
+      "notes": {
+        "03A55A": "Clear the phase without restoring any snapshot.",
+        "03A55E": "Clear the inhibition flag only. Z reports whether it was already clear."
+      }
+    },
+    {
+      "at": "03A561",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Three phase destinations.",
+      "notes": {
+        "03A563": "Program-bank words at $03:A566. No range or alignment check."
+      }
+    },
+    {
+      "at": "03A56C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Preserve the previous motion before applying the kick.",
+      "notes": {
+        "03A56E": "Next visit uses phase four.",
+        "03A574": "Back up horizontal velocity.",
+        "03A578": "Save the vertical word separately. The local completion path never reads this backup.",
+        "03A57C": "Save the pair of vertical and horizontal acceleration bytes.",
+        "03A580": "Use the high byte +$3F of this word, i.e. signed whole pixels in 8.8 form.",
+        "03A585": "Start with zero vertical speed.",
+        "03A587": "The gravity helper forces M8/X8 before returning."
+      }
+    },
+    {
+      "at": "03A58A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Start the horizontal deceleration and clear the emission count.",
+      "notes": {
+        "03A58E": "Quarter-pixel change on each subsequent integration.",
+        "03A592": "Also the idle target. The idle path leaves A low equal to the action, X=0 and Z set."
+      }
+    },
+    {
+      "at": "03A593",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Move toward rest from a negative kick.",
+      "notes": {
+        "03A593": "Memory BIT extracts bit six into V.",
+        "03A597": "When set, add the horizontal acceleration, reduce upward speed by gravity and integrate both axes."
+      }
+    },
+    {
+      "at": "03A59D",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Opposite sign and common completion.",
+      "notes": {
+        "03A59D": "Clear orientation subtracts the horizontal acceleration before integration.",
+        "03A5A5": "Convert the resulting signed speed to a word magnitude.",
+        "03A5B0": "Unsigned magnitude at least $40 continues, including equality.",
+        "03A5B6": "Clear phase and inhibition when below the threshold.",
+        "03A5BC": "Restore the saved X velocity.",
+        "03A5C0": "Restore both acceleration bytes. Keep the integrated vertical speed unless grounded.",
+        "03A5C8": "Test bit two of the combined contact bytes after movement.",
+        "03A5CE": "On ground force both vertical bytes to zero.",
+        "03A5D0": "Try a grounded effect, even on the last integration.",
+        "03A5D3": "Airborne exit preserves threshold C and returns Z set from BIT. The grounded helper can change flags. Registers are scratch, D, DBR and widths survive."
+      }
+    },
+    {
+      "at": "03A71B",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Shared effect gate at $03:A71B, file $01A71B.",
+      "notes": {
+        "03A71F": "Stop after four successes per local counter.",
+        "03A726": "Only low clock bits zero admit a search.",
+        "03A728": "Scan the forty 32-byte records. A returns byte-wide and indexes word-wide."
+      }
+    },
+    {
+      "at": "03A72C",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Populate only on success.",
+      "notes": {
+        "03A72C": "Failure does not consume the local count.",
+        "03A72E": "Count successful attempts only.",
+        "03A735": "ID $09 with subtype zero.",
+        "03A73B": "Word A, carry clear for the offset.",
+        "03A742": "Integer Y plus 28. Reused fractions survive on both axes.",
+        "03A747": "Copy integer X unchanged.",
+        "03A74A": "Normalize widths for all early returns."
+      }
+    },
+    {
+      "at": "039B73",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Other use in an ordinary dash.",
+      "notes": {
+        "039B73": "The same count and clock gate also precedes the dismount check."
+      }
+    },
+    {
+      "at": "039F10",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Other use in a drill dash.",
+      "notes": {
+        "039F10": "Shared effect before the drill’s input test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit one inhibits ordinary commands through recoil.",
+      "refs": [
+        "0394A5",
+        "03A55E",
+        "03A5B4"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward velocity words. X restoration happens after this visit’s integration.",
+      "refs": [
+        "03A572",
+        "03A576",
+        "03A583",
+        "03A585",
+        "03A5A3",
+        "03A5BC",
+        "03A5CC"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity then horizontal acceleration.",
+      "refs": [
+        "03A57A",
+        "03A587",
+        "03A58E",
+        "03A5C0"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Combined contact bytes, bit two allows the ground-specific path.",
+      "refs": [
+        "03A5C4",
+        "03A5C6",
+        "03A5C8"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Successful local effects, cleared at initialization.",
+      "refs": [
+        "03A590",
+        "03A71B",
+        "03A72E"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Bit six chooses the sign of acceleration.",
+      "refs": [
+        "03A593",
+        "03A595"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Signed initial X kick. Occupies the high byte of the word read at +$3E.",
+      "refs": [
+        "03A57E",
+        "03A580"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$40",
+      "size": 1,
+      "meaning": "Phase zero, two or four.",
+      "refs": [
+        "0394A9",
+        "03A55A",
+        "03A561",
+        "03A56E",
+        "03A5B6"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$41",
+      "size": 6,
+      "meaning": "Saved X speed, Y speed and acceleration pair. Only the first and third words are restored here.",
+      "refs": [
+        "03A574",
+        "03A578",
+        "03A57C",
+        "03A5BA",
+        "03A5BE"
+      ]
+    },
+    {
+      "base": "Effect X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Selector $09 and zero subtype.",
+      "refs": [
+        "03A735",
+        "03A738"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A566",
+      "width": 2,
+      "bank": "03",
+      "target": "03A592",
+      "use": "03A563",
+      "meaning": "Idle return."
+    },
+    {
+      "at": "03A568",
+      "width": 2,
+      "bank": "03",
+      "target": "03A56C",
+      "use": "03A563",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "03A56A",
+      "width": 2,
+      "bank": "03",
+      "target": "03A593",
+      "use": "03A563",
+      "meaning": "Integrate."
+    },
+    {
+      "at": "0394EE",
+      "width": 2,
+      "bank": "03",
+      "target": "03A554",
+      "use": "0394ED",
+      "meaning": "Recoil."
+    },
+    {
+      "at": "0394F1",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0394F0",
+      "meaning": "Terrain."
+    },
+    {
+      "at": "03A588",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7B2",
+      "use": "03A587",
+      "meaning": "Gravity."
+    },
+    {
+      "at": "03A598",
+      "width": 3,
+      "target": "02D719",
+      "use": "03A597",
+      "meaning": "Add acceleration."
+    },
+    {
+      "at": "03A59E",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "03A59D",
+      "meaning": "Subtract acceleration."
+    },
+    {
+      "at": "03A5D1",
+      "width": 2,
+      "bank": "03",
+      "target": "03A71B",
+      "use": "03A5D0",
+      "meaning": "Ground effect."
+    },
+    {
+      "at": "03A729",
+      "width": 3,
+      "target": "02D859",
+      "use": "03A728",
+      "meaning": "Effect pool."
+    },
+    {
+      "at": "039B74",
+      "width": 2,
+      "bank": "03",
+      "target": "03A71B",
+      "use": "039B73",
+      "meaning": "Ordinary dash effect."
+    },
+    {
+      "at": "039B77",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039B76",
+      "meaning": "Dismount check."
+    },
+    {
+      "at": "039F11",
+      "width": 2,
+      "bank": "03",
+      "target": "03A71B",
+      "use": "039F10",
+      "meaning": "Drill effect."
+    },
+    {
+      "at": "039F14",
+      "width": 2,
+      "bank": "03",
+      "target": "03A25C",
+      "use": "039F13",
+      "meaning": "Dismount check."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed each kick sign at one pixel and both gravity modes. Verify the stationary snapshot visit and four integrations including the exact $40 boundary. Check that the saved Y speed is still in scratch but the current Y speed reflects integration. Vary contact, counter, clock and full-pool failure independently.",
+    "ChimeraRideArmor.Combat.UpdateRecoil spends its first visit setting the kick and uses the same quarter-pixel deceleration. On its last update the horizontal velocity comes from recoil after subtraction, while the CPU explicitly restores the pre-kick X word. Compare a moving pilot, zero-health contact and action $26 at that boundary.",
+    "The fixture isolates integration and the pre-terrain contact bits. It does not infer a later collision correction or visibility of type $09 effects."
+  ]
+}

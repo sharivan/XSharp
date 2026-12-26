@@ -1,0 +1,376 @@
+{
+  "id": "x3-shared-048e49",
+  "game": "X3",
+  "title": "Scene character palette versus pause cursor preview",
+  "summary": "$04:8E49 (headerless file offset $020E49). With D=$0CC8 the scene terminal action writes the $0460 row using the low character selector shifted right. The preview wrapper at $04:B6C3 (file $0236C3) supplies the cursor to the existing $04:B6E0 selector with D=$1ED8, leaving the equipped weapon intact. It writes $0420, clears $A1 and increments $A2. Both callers start in M8/X8, DBR=$06 with binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-pool-f8d8-1c.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "XSharp/Engine/PlayerArmor.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuController.cs",
+    "XSharpShared/Engine/Menus/X3PauseMenuRaster.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03A822",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Fixed scene dispatcher.",
+      "notes": {
+        "03A824": "For +$01=4 select $AD0F."
+      }
+    },
+    {
+      "at": "03AD0F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Action dispatch.",
+      "notes": {
+        "03AD11": "Byte offset $10 selects the terminal motion."
+      }
+    },
+    {
+      "at": "03AEB6",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Advance and test the scene visibility byte.",
+      "notes": {
+        "03AEBC": "Zero allows the exit. Otherwise submit the scene again."
+      }
+    },
+    {
+      "at": "03AEC2",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Restore health and transfer state before retiring the record.",
+      "notes": {
+        "03AEC2": "Recompute health capacity from the eight heart bits.",
+        "03AEC9": "Copy capacity to player HP.",
+        "03AECE": "Request graphics list $5A before changing the palette.",
+        "03AED2": "Decrement the byte at $0A54 before calling the helper.",
+        "03AED9": "Clear the current scene status after changing the palette.",
+        "03AEDD": "Tail-transfer with CPU command $12."
+      }
+    },
+    {
+      "at": "048E49",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Scene entry.",
+      "notes": {
+        "048E49": "Bridge from long to short return convention."
+      }
+    },
+    {
+      "at": "048E3A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Character selection with byte indexes.",
+      "notes": {
+        "048E3D": "Carry receives bit zero. Expected values zero and two select offsets zero and one.",
+        "048E3F": "The two bytes yield Y=$40 and $D2 respectively.",
+        "048E44": "Bias $60 plus doubled destination $80 selects $0460. Both descriptors move 16 words.",
+        "048E48": "Return A low one, X=$80, Y=0, N/Z clear, C from the shift, V preserved. D and DBR restored."
+      }
+    },
+    {
+      "at": "00C79D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "After menu availability accepts a candidate.",
+      "notes": {
+        "00C79D": "The even cursor becomes the preview, independent of the prior weapon.",
+        "00C7A0": "Pass it in low A."
+      }
+    },
+    {
+      "at": "04B6C3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Preview entry bypassing the equipped-weapon read.",
+      "notes": {
+        "04B6C8": "Replace only the low scratch byte. The existing selector masks the high byte.",
+        "04B6CB": "Join $04:B6E0, past the ordinary $0A0B lookup.",
+        "04B6CE": "Restore the original P including all flags and widths. A/X/Y values are scratch."
+      }
+    },
+    {
+      "at": "04B6CF",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Preview return.",
+      "notes": {
+        "04B6CF": "Menu caller has M8/X8."
+      }
+    },
+    {
+      "at": "04B6E0",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Existing Zero branch.",
+      "notes": {
+        "04B6E5": "Any nonzero selector uses list $D0 at $0420 independent of cursor."
+      }
+    },
+    {
+      "at": "04B6EE",
+      "m": 8,
+      "x": 16,
+      "count": 22,
+      "role": "Existing X preview and follow-up rule.",
+      "notes": {
+        "04B6F7": "Raw byte offset plus $0100.",
+        "04B704": "Only $00 and $12 can receive the chip overwrite.",
+        "04B711": "Require all four high bits.",
+        "04B716": "The second pass overwrites the same 16 entries.",
+        "04B71C": "Undo the writer request at $A1.",
+        "04B71F": "Increment the alternate byte request modulo 256."
+      }
+    },
+    {
+      "at": "01806B",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Directory shared by the two writers.",
+      "notes": {
+        "01806B": "The low and high bytes are read with the same Y index under DBR=$06."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Terminal action requires zero.",
+      "refs": [
+        "03AEBA",
+        "03AEBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A8E",
+      "size": 1,
+      "meaning": "Scene divides by two. Preview tests nonzero.",
+      "refs": [
+        "048E3A",
+        "048E3D",
+        "04B6E0"
+      ]
+    },
+    {
+      "base": "Menu $1ED8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Even cursor copied to low A.",
+      "refs": [
+        "00C79D",
+        "00C79F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Preview cursor under DBR=$06.",
+      "refs": [
+        "04B6C8",
+        "04B6F0",
+        "04B701"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD7",
+      "size": 1,
+      "meaning": "High nibble chip mask.",
+      "refs": [
+        "04B70A",
+        "04B70D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 2,
+      "meaning": "Two distinct byte publication flags.",
+      "refs": [
+        "048E44",
+        "04B71C",
+        "04B71F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03A82B",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD0F",
+      "use": "03A824",
+      "meaning": "Phase four."
+    },
+    {
+      "at": "03AD24",
+      "width": 2,
+      "bank": "03",
+      "target": "03AEB6",
+      "use": "03AD11",
+      "meaning": "Action $10."
+    },
+    {
+      "at": "03AEB7",
+      "width": 3,
+      "target": "02D812",
+      "use": "03AEB6",
+      "meaning": "Motion."
+    },
+    {
+      "at": "03AEBF",
+      "width": 3,
+      "target": "02D636",
+      "use": "03AEBE",
+      "meaning": "Still active."
+    },
+    {
+      "at": "03AEC3",
+      "width": 3,
+      "target": "04DBA6",
+      "use": "03AEC2",
+      "meaning": "Capacity."
+    },
+    {
+      "at": "03AECF",
+      "width": 3,
+      "target": "00872F",
+      "use": "03AECE",
+      "meaning": "Graphics list."
+    },
+    {
+      "at": "03AED6",
+      "width": 3,
+      "target": "048E49",
+      "use": "03AED5",
+      "meaning": "Scene palette."
+    },
+    {
+      "at": "03AEDE",
+      "width": 3,
+      "target": "0084BC",
+      "use": "03AEDD",
+      "meaning": "CPU command."
+    },
+    {
+      "at": "048E4A",
+      "width": 2,
+      "bank": "04",
+      "target": "048E3A",
+      "use": "048E49",
+      "meaning": "Character selection."
+    },
+    {
+      "at": "048E45",
+      "width": 3,
+      "target": "01804A",
+      "use": "048E44",
+      "meaning": "Biased writer."
+    },
+    {
+      "at": "00C7A1",
+      "width": 3,
+      "target": "04B6C3",
+      "use": "00C7A0",
+      "meaning": "Preview."
+    },
+    {
+      "at": "04B6CC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6E0",
+      "use": "04B6CB",
+      "meaning": "Cursor-based entry."
+    },
+    {
+      "at": "04B6E9",
+      "width": 3,
+      "target": "01805B",
+      "use": "04B6E8",
+      "meaning": "Zero."
+    },
+    {
+      "at": "04B6FC",
+      "width": 3,
+      "target": "01805B",
+      "use": "04B6FB",
+      "meaning": "X."
+    },
+    {
+      "at": "04B717",
+      "width": 3,
+      "target": "01805B",
+      "use": "04B716",
+      "meaning": "All chips."
+    },
+    {
+      "at": "0681C0",
+      "width": 2,
+      "bank": "06",
+      "target": "06841E",
+      "use": "01806B",
+      "meaning": "Scene X."
+    },
+    {
+      "at": "068252",
+      "width": 2,
+      "bank": "06",
+      "target": "068556",
+      "use": "01806B",
+      "meaning": "Scene Zero."
+    },
+    {
+      "at": "068250",
+      "width": 2,
+      "bank": "06",
+      "target": "068551",
+      "use": "01806B",
+      "meaning": "Preview Zero."
+    },
+    {
+      "at": "068338",
+      "width": 2,
+      "bank": "06",
+      "target": "068750",
+      "use": "01806B",
+      "meaning": "Chip overwrite."
+    }
+  ],
+  "gaps": [
+    "Regression. Execute the fixed scene branch for both valid characters and a nonterminal record. Check the differing palette sources, destination $0460, health restoration, actor removal and command handoff. Probe every even preview candidate through $14, both characters and incomplete versus complete chip sets. Exercise P restoration with wide entry and a nonzero high scratch byte.",
+    "X3PauseMenuController derives PreviewWeapon from the cursor or return slot. X3PauseMenuRaster uses that value alone for PreviewPalette and excludes cursor 10 from valid views. PlayerArmor.NormalPlayerPalette has a separate Hyper Chip condition. Check whether the pause package or another layer supplies the native chip overwrite and character distinction. The normally unavailable $14 candidate is an isolated test."
+  ],
+  "dataReads": [
+    {
+      "at": "06B270",
+      "use": "048E3F",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Character directory offsets, X and Zero."
+    }
+  ]
+}

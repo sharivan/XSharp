@@ -13,6 +13,8 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X1/X3 | [Relative pose pointers wrap within their bank](#poses) | Extractor | Separate tool |
 | X2/X3 | [The animation extractor limits directories to 128 selectors](#limits) | Extractor | Separate tool |
 | X1/X2 | [Large map words survive layout expansion](#maps) | Exporter | Separate tool |
+| X2/X3 | [Two background transfers request more bytes than the worker produces](#stage-length) | Editor decompression | Separate tool |
+| X3 | [A failed charged drill still consumes the charge and interrupts an upward dash](#fang-capacity) | Player weapon reservation | Separate tool |
 
 ## Run from the XSharp root
 
@@ -330,3 +332,71 @@ Run native_layouts.py --execute-all. Compare values before and after edits and r
 - `XSharp.RomCompatibility/MMXCoreLoader.cs`
 - `test_native_layout_cpu.LayerProbes.test_x1_forest_preserves_large_map_words_before_the_variant`
 - `test_native_layout_cpu.LayerProbes.test_x2_stage_nine_keeps_the_two_unmasked_words`
+
+<a id="stage-length"></a>
+
+## X2/X3 · Two background transfers request more bytes than the worker produces
+
+[Native evidence](../native-stage-jobs/README.md)
+
+**Setup**
+
+Open stage 03 in X2 and stage 00 in X3. The first uses list 06:F8D1, the second 06:F4B1. Track the output of each worker separately from its queued transfer length.
+
+**Native result**
+
+X2 decompresses 25,376 bytes and requests 25,600. The next unread input is 1C:C180. X3 produces 32,160 and requests 32,256. Its next unread byte is 1E:83AB. The transfer tails require 224 and 96 bytes of earlier WRAM respectively.
+
+**XSharp**
+
+LoadGFXs passes the transfer length to GFXRLE. In X2 the editor consumes 49 additional input bytes and writes through the end of a token for 25,613 bytes total. X3 consumes 31 extra bytes for 32,317 output bytes. The prefix shared with each worker agrees. Stage 04 in both games only prefetches a control byte.
+
+**Scope**
+
+The .NET test compiles the original methods with a stream, two buffer initializations and the requested stage. The end markers are exclusive. The values left in WRAM and subsequent screen updates remain unknown.
+
+**Next check**
+
+Run native_stage_jobs.py --compare-managed. Test independent bounds on decompression and transfer lengths. Capture staging history before attributing a value to any untouched tail. Check later overwrites before assessing visibility.
+
+### Files and tests
+
+- `MegaEDXCore/MegaEDX/MMXCore.cs`
+- `MegaEDXCore/MegaEDX/CompressionCore.cs`
+- `test_native_stage_jobs.Staging.test_direct_and_deferred_second_sources_in_each_game`
+- `test_native_stage_jobs.Staging.test_real_editor_length_differences_and_exclusive_end_addresses`
+
+<a id="fang-capacity"></a>
+
+## X3 · A failed charged drill still consumes the charge and interrupts an upward dash
+
+[Native evidence](../native-code/x3/x3-shared-04b7c5.md)
+
+**Setup**
+
+Use the charged_fang fixture with D=$09D8 at $04:B7C5. Start at upward dash action $68 or $6A, eligible with a whole energy point. Vary occupied words in the nine slots at $10D8 + $40*i from zero through nine. Separately break the energy gate.
+
+**Native result**
+
+An ineligible attempt returns untouched. With all slots busy the eligible path creates no actor $17, leaves both instance counters zero and still selects action $08. Command $03 sees the charge byte at +$58 before it clears. Energy at $1FC9 is unchanged. With slot nine free the actor appears there and the same cleanup follows.
+
+**XSharp**
+
+FireTornadoFang returns false on failed capacity checks. UpdateChargedSpecialWeaponInput conditions CancelBusterCharge and the immediate upward dash cancellation on a successful TryFireSelectedWeapon. The zero activation cost agrees with the cartridge.
+
+**Scope**
+
+The comparison follows the managed branches in source. The probe intercepts the command at $01:802B. Pool occupancy and charge are synthetic. Whether a normal play session reaches simultaneous saturation and a qualifying upward dash is open.
+
+**Next check**
+
+Pin the nine native slot words when the charged attack becomes eligible. Compare charge, pending dash motion, shot pose, active drill count and energy before and after the next full player update with the final slot free and then occupied.
+
+### Files and tests
+
+- `XSharp/Engine/NativeTornadoFang.cs`
+- `XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs`
+- `XSharp/Engine/PlayerWeapons.cs`
+- `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_ineligible_retains_charge_and_does_not_search`
+- `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_allocates_even_last_slot_and_consumes_charge_on_exhaustion`
+- `test_x3_banks03_04.X3Banks0304Tests.test_charged_fang_bit_zero_bypasses_cancel_and_whole_energy_ignores_both_flags`

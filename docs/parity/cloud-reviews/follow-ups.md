@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 745 additional test methods exercise the 509 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 853 additional test methods exercise the 604 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -687,5 +687,120 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`80:F025`](../native-code/x1/x1-shared-80ef64.md) | `80:F025` | `007025` | 8/8 | 1 | — | Password screen cursor, competing input edges and shared transfer order |
 | X1 | [`88:870E`](../native-code/x1/x1-shared-88877b.md) | `88:870E` | `04070E` | 8/8 | 3 | — | Sting Chameleon hit, recoil selection and contact cadence |
 | X1 | [`88:877B`](../native-code/x1/x1-shared-88877b.md) | `88:877B` | `04077B` | 8/8 | 3 | — | Sting Chameleon hit, recoil selection and contact cadence |
+
+## Background staging list readers and branch-dependent DMA sources
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:B301`](../native-code/x1/x1-shared-80b301.md) | `80:B301` | `003301` | 8/8 | 2 | — | Stage transfer lists, worker completion and VRAM queue publication |
+| X1 | [`80:B3A3`](../native-code/x1/x1-shared-80b301.md) | `80:B3A3` | `0033A3` | 8/8 | 2 | — | Stage transfer lists, worker completion and VRAM queue publication |
+| X2 | [`00:AFB6`](../native-code/x2/x2-boot-scheduler.md) | `00:AFB6` | `002FB6` | 8/8 | 3 | — | Reset, interrupt relocation and task startup |
+| X2 | [`00:B058`](../native-code/x2/x2-service-00b058.md) | `00:B058` | `003058` | 8/8 | 3 | — | Deferred staging wrapper, selector lifetime and accumulated transfer offset |
+| X3 | [`00:B47A`](../native-code/x3/x3-shared-00a52b.md) | `00:B47A` | `00347A` | 8/8 | 2 | — | Scene handoff, working memory reset and task suspension |
+| X3 | [`00:B51C`](../native-code/x3/x3-event-11.md) | `00:B51C` | `00351C` | 8/8 | 3 | — | Two player-X thresholds schedule one transfer |
+| X2 | [`00:AFDE`](../native-code/x2/x2-service-00afde.md) | `00:AFDE` | `002FDE` | 16/8 | 2 | — | Immediate staging list continuation and repeated source offsets |
+| X2 | [`00:B03B`](../native-code/x2/x2-service-00b058.md) | `00:B03B` | `00303B` | 8/8 | 1 | — | Deferred staging wrapper, selector lifetime and accumulated transfer offset |
+| X2 | [`00:B03F`](../native-code/x2/x2-service-00b058.md) | `00:B03F` | `00303F` | 8/8 | 1 | — | Deferred staging wrapper, selector lifetime and accumulated transfer offset |
+
+## X1 bank 80 returns, cutscene skip and demo playback
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:8556`](../native-code/x1/x1-shared-808556.md) | `80:8556` | `000556` | 8/8 | 3 | — | Startup status gates, retained settings and the skip branch with a saved index |
+| X1 | [`80:85D7`](../native-code/x1/x1-shared-808556.md) | `80:85D7` | `0005D7` | 8/8 | 3 | — | Startup status gates, retained settings and the skip branch with a saved index |
+| X1 | [`80:8602`](../native-code/x1/x1-shared-808556.md) | `80:8602` | `000602` | 8/8 | 1 | — | Startup status gates, retained settings and the skip branch with a saved index |
+| X1 | [`80:8607`](../native-code/x1/x1-shared-808556.md) | `80:8607` | `000607` | 8/8 | 3 | — | Startup status gates, retained settings and the skip branch with a saved index |
+| X1 | [`80:861B`](../native-code/x1/x1-shared-808556.md) | `80:861B` | `00061B` | 8/8 | 3 | — | Startup status gates, retained settings and the skip branch with a saved index |
+| X1 | [`80:9126`](../native-code/x1/x1-shared-809126.md) | `80:9126` | `001126` | 8/8 | 3 | — | Attract gameplay exit priority, post-restore random draw and short return |
+| X1 | [`80:9148`](../native-code/x1/x1-shared-809126.md) | `80:9148` | `001148` | 8/8 | 3 | — | Attract gameplay exit priority, post-restore random draw and short return |
+| X1 | [`80:DA31`](../native-code/x1/x1-shared-80da31.md) | `80:DA31` | `005A31` | 8/16 | 3 | — | Boss gauge reservation, dirty health and five display phases |
+| X1 | [`80:E2F4`](../native-code/x1/x1-shared-80e2f4.md) | `80:E2F4` | `0062F4` | 8/8 | 1 | — | Candidate input recorder, absolute output bank and 63-visit split |
+| X1 | [`80:E3DF`](../native-code/x1/x1-shared-80e3df.md) | `80:E3DF` | `0063DF` | 8/8 | 2 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E709`](../native-code/x1/x1-shared-80e709.md) | `80:E709` | `006709` | 8/8 | 4 | — | Text attributes and the optional next-cell write |
+| X1 | [`80:E7E4`](../native-code/x1/x1-shared-80e709.md) | `80:E7E4` | `0067E4` | 8/8 | 2 | — | Text attributes and the optional next-cell write |
+| X1 | [`80:FB33`](../native-code/x1/x1-shared-80fb33.md) | `80:FB33` | `007B33` | 8/8 | 2 | — | Actor $48 short return after a long call in either accumulator width |
+| X1 | [`80:9004`](../native-code/x1/x1-shared-80e3df.md) | `80:9004` | `001004` | 8/8 | 2 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:9074`](../native-code/x1/x1-shared-80e3df.md) | `80:9074` | `001074` | 8/8 | 5 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E2D2`](../native-code/x1/x1-shared-80e3df.md) | `80:E2D2` | `0062D2` | 8/8 | 6 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E3BE`](../native-code/x1/x1-shared-80e3df.md) | `80:E3BE` | `0063BE` | 8/8 | 6 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E3D7`](../native-code/x1/x1-shared-80e3df.md) | `80:E3D7` | `0063D7` | 8/8 | 2 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E44E`](../native-code/x1/x1-shared-80e3df.md) | `80:E44E` | `00644E` | 8/8 | 6 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E4C5`](../native-code/x1/x1-shared-80e3df.md) | `80:E4C5` | `0064C5` | 8/8 | 3 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E515`](../native-code/x1/x1-shared-80e3df.md) | `80:E515` | `006515` | 8/8 | 2 | — | Attract demonstration, input run lengths and restoration at end |
+| X1 | [`80:E34D`](../native-code/x1/x1-shared-80e2f4.md) | `80:E34D` | `00634D` | 8/8 | 1 | — | Candidate input recorder, absolute output bank and 63-visit split |
+| X1 | [`80:E4D7`](../native-code/x1/x1-shared-80e2f4.md) | `80:E4D7` | `0064D7` | 8/8 | 1 | — | Candidate input recorder, absolute output bank and 63-visit split |
+| X1 | [`80:A8B7`](../native-code/x1/x1-shared-80e709.md) | `80:A8B7` | `0028B7` | 8/8 | 1 | — | Text attributes and the optional next-cell write |
+| X1 | [`80:DA24`](../native-code/x1/x1-shared-80da31.md) | `80:DA24` | `005A24` | 8/16 | 6 | — | Boss gauge reservation, dirty health and five display phases |
+
+## X3 HUD map, collision returns and special weapon dispatch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:A554`](../native-code/x3/x3-shared-03a554.md) | `03:A554` | `01A554` | 8/8 | 3 | — | Ride Armor recoil snapshots, integration and grounded effects |
+| X3 | [`03:A71B`](../native-code/x3/x3-shared-03a554.md) | `03:A71B` | `01A71B` | 8/8 | 2 | — | Ride Armor recoil snapshots, integration and grounded effects |
+| X3 | [`03:A5EC`](../native-code/x3/x3-shared-03a5ec.md) | `03:A5EC` | `01A5EC` | 8/8 | 3 | — | Ride Armor camera retention before the action pass |
+| X3 | [`03:A74D`](../native-code/x3/x3-shared-03a74d.md) | `03:A74D` | `01A74D` | 8/8 | 3 | — | Kangaroo charge advances before the water and action checks |
+| X3 | [`03:A7B2`](../native-code/x3/x3-shared-03a7bf.md) | `03:A7B2` | `01A7B2` | 8/8 | 2 | — | Ride Armor water sample, persistent flood timer and gravity byte |
+| X3 | [`03:A7BF`](../native-code/x3/x3-shared-03a7bf.md) | `03:A7BF` | `01A7BF` | 8/8 | 4 | — | Ride Armor water sample, persistent flood timer and gravity byte |
+| X3 | [`03:A7D9`](../native-code/x3/x3-shared-03a7bf.md) | `03:A7D9` | `01A7D9` | 8/8 | 2 | — | Ride Armor water sample, persistent flood timer and gravity byte |
+| X3 | [`03:BA9D`](../native-code/x3/x3-shared-03ba9d.md) | `03:BA9D` | `01BA9D` | 8/8 | 1 | — | Alternate saber owner palette pair before refresh key reset |
+| X3 | [`03:BB75`](../native-code/x3/x3-shared-03bb75.md) | `03:BB75` | `01BB75` | 8/8 | 1 | — | Intro fixed scene assembly switch and first pending image |
+| X3 | [`03:BB84`](../native-code/x3/x3-shared-04dcc5.md) | `03:BB84` | `01BB84` | 8/8 | 2 | — | Weapon transfer lists on menu return and the fortress pilot handoff |
+| X3 | [`03:CFD9`](../native-code/x3/x3-shared-03cfd9.md) | `03:CFD9` | `01CFD9` | 8/8 | 1 | — | Blizzard Buffalo entry prepares two disabled window channels |
+| X3 | [`03:DAE7`](../native-code/x3/x3-shared-03dae7.md) | `03:DAE7` | `01DAE7` | 8/8 | 1 | — | Ride Armor selector register setup, active table and 52-visit reveal |
+| X3 | [`03:DB3D`](../native-code/x3/x3-shared-03dae7.md) | `03:DB3D` | `01DB3D` | 8/8 | 1 | — | Ride Armor selector register setup, active table and 52-visit reveal |
+| X3 | [`04:8E49`](../native-code/x3/x3-shared-048e49.md) | `04:8E49` | `020E49` | 8/8 | 1 | — | Scene character palette versus pause cursor preview |
+| X3 | [`04:8E9F`](../native-code/x3/x3-shared-048e9f.md) | `04:8E9F` | `020E9F` | 8/8 | 3 | — | Helmet map action $78, nineteen phase offsets and palette timing |
+| X3 | [`04:9036`](../native-code/x3/x3-shared-049036.md) | `04:9036` | `021036` | 8/8 | 4 | — | Helmet map marker coordinates, ownership masks and linked effects |
+| X3 | [`04:909A`](../native-code/x3/x3-shared-049036.md) | `04:909A` | `02109A` | 8/16 | 3 | — | Helmet map marker coordinates, ownership masks and linked effects |
+| X3 | [`04:90E5`](../native-code/x3/x3-shared-049036.md) | `04:90E5` | `0210E5` | 8/16 | 4 | — | Helmet map marker coordinates, ownership masks and linked effects |
+| X3 | [`04:9133`](../native-code/x3/x3-shared-048e9f.md) | `04:9133` | `021133` | 8/8 | 2 | — | Helmet map action $78, nineteen phase offsets and palette timing |
+| X3 | [`04:919B`](../native-code/x3/x3-shared-048e9f.md) | `04:919B` | `02119B` | 8/8 | 1 | — | Helmet map action $78, nineteen phase offsets and palette timing |
+| X3 | [`04:A79A`](../native-code/x3/x3-shared-04a93f.md) | `04:A79A` | `02279A` | 8/8 | 1 | — | On-foot ground dash eligibility, wall buffer and competing inputs |
+| X3 | [`04:A7D0`](../native-code/x3/x3-shared-04b7c5.md) | `04:A7D0` | `0227D0` | 8/8 | 4 | — | Charged Tornado Fang admission, failed reservation and pose recovery |
+| X3 | [`04:A805`](../native-code/x3/x3-shared-04a81c.md) | `04:A805` | `022805` | 8/8 | 1 | — | Helmet map admission from checkpoint recovery and the stage-seven callback |
+| X3 | [`04:A81C`](../native-code/x3/x3-shared-04a81c.md) | `04:A81C` | `02281C` | 8/8 | 3 | — | Helmet map admission from checkpoint recovery and the stage-seven callback |
+| X3 | [`04:A93F`](../native-code/x3/x3-shared-04a93f.md) | `04:A93F` | `02293F` | 8/8 | 2 | — | On-foot ground dash eligibility, wall buffer and competing inputs |
+| X3 | [`04:AFBF`](../native-code/x3/x3-shared-04afbf.md) | `04:AFBF` | `022FBF` | 8/8 | 4 | — | Shoulder eligibility, post-selection updates and the pause cleanup bridge |
+| X3 | [`04:B097`](../native-code/x3/x3-shared-04afbf.md) | `04:B097` | `023097` | 8/8 | 1 | — | Shoulder eligibility, post-selection updates and the pause cleanup bridge |
+| X3 | [`04:B104`](../native-code/x3/x3-shared-04b104.md) | `04:B104` | `023104` | 8/8 | 1 | — | Quarter-health selector bias and the idle recovery latch |
+| X3 | [`04:B162`](../native-code/x3/x3-shared-04b162.md) | `04:B162` | `023162` | 8/8 | 2 | — | Player gravity latch and post-movement wall dust use the same water comparison |
+| X3 | [`04:B209`](../native-code/x3/x3-shared-04b209.md) | `04:B209` | `023209` | 8/8 | 1 | — | Player terrain $30 entry and $31 edges share the small effect pool |
+| X3 | [`04:B264`](../native-code/x3/x3-shared-04b209.md) | `04:B264` | `023264` | 8/8 | 3 | — | Player terrain $30 entry and $31 edges share the small effect pool |
+| X3 | [`04:B3C4`](../native-code/x3/x3-shared-04b162.md) | `04:B3C4` | `0233C4` | 8/8 | 2 | — | Player gravity latch and post-movement wall dust use the same water comparison |
+| X3 | [`04:B4BC`](../native-code/x3/x3-shared-04b4bc.md) | `04:B4BC` | `0234BC` | 8/8 | 1 | — | Whole-palette brightening from the scene countdown and lethal action |
+| X3 | [`04:B4C0`](../native-code/x3/x3-shared-04b4bc.md) | `04:B4C0` | `0234C0` | 8/8 | 2 | — | Whole-palette brightening from the scene countdown and lethal action |
+| X3 | [`04:B66B`](../native-code/x3/x3-shared-04b66b.md) | `04:B66B` | `02366B` | 8/8 | 2 | — | Isolated effect $10/$11 constructor and eight-dispatch lifetime |
+| X3 | [`04:B6C3`](../native-code/x3/x3-shared-048e49.md) | `04:B6C3` | `0236C3` | 8/8 | 1 | — | Scene character palette versus pause cursor preview |
+| X3 | [`04:B7C5`](../native-code/x3/x3-shared-04b7c5.md) | `04:B7C5` | `0237C5` | 8/8 | 5 | — | Charged Tornado Fang admission, failed reservation and pose recovery |
+| X3 | [`04:DBC6`](../native-code/x3/x3-shared-04dbc6.md) | `04:DBC6` | `025BC6` | 8/8 | 2 | — | Anchored Gravity Beetle field and the player Y displacement |
+| X3 | [`04:DBD9`](../native-code/x3/x3-shared-04dbc6.md) | `04:DBD9` | `025BD9` | 8/8 | 1 | — | Anchored Gravity Beetle field and the player Y displacement |
+| X3 | [`04:DC40`](../native-code/x3/x3-shared-04a81c.md) | `04:DC40` | `025C40` | 8/8 | 4 | — | Helmet map admission from checkpoint recovery and the stage-seven callback |
+| X3 | [`04:DCAB`](../native-code/x3/x3-shared-048e9f.md) | `04:DCAB` | `025CAB` | 8/8 | 1 | — | Helmet map action $78, nineteen phase offsets and palette timing |
+| X3 | [`04:DCC5`](../native-code/x3/x3-shared-04dcc5.md) | `04:DCC5` | `025CC5` | 8/8 | 1 | — | Weapon transfer lists on menu return and the fortress pilot handoff |
+| X3 | [`04:DCD4`](../native-code/x3/x3-shared-04dcc5.md) | `04:DCD4` | `025CD4` | 8/8 | 2 | — | Weapon transfer lists on menu return and the fortress pilot handoff |
+| X3 | [`04:DCE1`](../native-code/x3/x3-shared-04dcc5.md) | `04:DCE1` | `025CE1` | 8/8 | 2 | — | Weapon transfer lists on menu return and the fortress pilot handoff |
+| X3 | [`13:C5BD`](../native-code/x3/x3-shared-04a81c.md) | `13:C5BD` | `09C5BD` | 8/8 | 1 | — | Helmet map admission from checkpoint recovery and the stage-seven callback |
+| X3 | [`13:C5DB`](../native-code/x3/x3-shared-04a81c.md) | `13:C5DB` | `09C5DB` | 8/8 | 1 | — | Helmet map admission from checkpoint recovery and the stage-seven callback |
+
+## X2 late bank tails, lookups and object state returns
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:A409`](../native-code/x2/x2-shared-00a409.md) | `00:A409` | `002409` | 8/8 | 1 | — | Stage 03/5 fixed-color sweep and paired actor requests |
+| X2 | [`15:F95A`](../native-code/x2/x2-shared-15f95a.md) | `15:F95A` | `0AF95A` | 8/8 | 4 | — | Stage 03/5 HDMA producers and the nine-byte overlap with the command ring |
+| X2 | [`15:F979`](../native-code/x2/x2-shared-15f95a.md) | `15:F979` | `0AF979` | 8/8 | 2 | — | Stage 03/5 HDMA producers and the nine-byte overlap with the command ring |
+| X2 | [`15:F9A0`](../native-code/x2/x2-shared-15f95a.md) | `15:F9A0` | `0AF9A0` | 8/8 | 4 | — | Stage 03/5 HDMA producers and the nine-byte overlap with the command ring |
+| X2 | [`15:F9C7`](../native-code/x2/x2-shared-15f95a.md) | `15:F9C7` | `0AF9C7` | 8/8 | 4 | — | Stage 03/5 HDMA producers and the nine-byte overlap with the command ring |
+| X2 | [`15:F9D3`](../native-code/x2/x2-shared-15f9d3.md) | `15:F9D3` | `0AF9D3` | 8/8 | 4 | — | Request and position draws for the auxiliary boss effect |
+| X2 | [`15:F9E3`](../native-code/x2/x2-shared-15f9d3.md) | `15:F9E3` | `0AF9E3` | 8/8 | 4 | — | Request and position draws for the auxiliary boss effect |
+| X2 | [`2F:F991`](../native-code/x2/x2-shared-2ff991.md) | `2F:F991` | `17F991` | 8/8 | 2 | — | Stage 05/7 role two uses three position requests before one spatial request |
+| X2 | [`2F:FDCA`](../native-code/x2/x2-shared-2ff991.md) | `2F:FDCA` | `17FDCA` | 8/8 | 2 | — | Stage 05/7 role two uses three position requests before one spatial request |
+| X2 | [`29:AE23`](../native-code/x2/x2-shared-29ae23.md) | `29:AE23` | `14AE23` | 8/8 | 3 | — | Violen pre-volley effect in the forty-slot pool |
+| X2 | [`29:AE4B`](../native-code/x2/x2-shared-29ae4b.md) | `29:AE4B` | `14AE4B` | 8/8 | 1 | — | Violen weapon attachment refresh from the linked body |
+| X2 | [`29:AE5F`](../native-code/x2/x2-shared-29ae6d.md) | `29:AE5F` | `14AE5F` | 8/8 | 2 | — | Violen receiver row and the rotating stage-nine recipe sequence |
+| X2 | [`29:AE6D`](../native-code/x2/x2-shared-29ae6d.md) | `29:AE6D` | `14AE6D` | 8/8 | 3 | — | Violen receiver row and the rotating stage-nine recipe sequence |
+| X2 | [`29:B571`](../native-code/x2/x2-shared-29b571.md) | `29:B571` | `14B571` | 8/8 | 3 | — | Capsule portrait allocation, slot order and mouth changes |
+| X2 | [`29:C740`](../native-code/x2/x2-shared-29c740.md) | `29:C740` | `14C740` | 8/8 | 4 | — | Zero scene post-action trail and its 24 upward steps |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

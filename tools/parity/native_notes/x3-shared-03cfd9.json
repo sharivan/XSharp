@@ -1,0 +1,201 @@
+{
+  "id": "x3-shared-03cfd9",
+  "game": "X3",
+  "title": "Blizzard Buffalo entry prepares two disabled window channels",
+  "summary": "$03:CFD9 (headerless file offset $01CFD9). The admission path reaches this setup after the optional CPU command and before the stage $0C branch. It sets both window limits and the main mask, copies a pair of HDMA descriptors and their indirect lists, and clears each channel enable. The descriptors point directly into $7F:E000 and $7F:E007. They bypass the $0952 staging mechanism used by the Ride Armor station. D is the current boss, DBR=$06 and widths are eight bits at entry.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084bc.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-shared-00850f.md",
+    "docs/parity/native-code/x3/x3-event-07.md",
+    "XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03C8D1",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Local continuation of the admitted encounter.",
+      "notes": {
+        "03C8D5": "Skip the optional CPU request if the gate is zero.",
+        "03C8DD": "Window preparation runs on both paths.",
+        "03C8E4": "Only the stage comparison decides between returning and the handoff.",
+        "03C8EB": "Stage $0C hands off with $1F18=5."
+      }
+    },
+    {
+      "at": "03CFD9",
+      "m": 8,
+      "x": 8,
+      "count": 39,
+      "role": "Prepare horizontal bounds and two indirect channels.",
+      "notes": {
+        "03CFDB": "Set both left endpoints to 255 before clearing the two right endpoints.",
+        "03CFE9": "Claim only bit seven. The reviewed exit at $03:CD91 clears it.",
+        "03CFEE": "Set window one for BG1 and BG2.",
+        "03CFFC": "Mask these two layers in both the hardware register and its mirror.",
+        "03D00B": "A=$000D moves fourteen bytes to $00:08ED. The two seven-byte descriptors cover channels three and two.",
+        "03D017": "Another fourteen bytes to $7F:E000. Each list has two $F0 control bytes followed by a zero terminator. Indirect addresses differ by $70 within each pair.",
+        "03D01A": "Restore the caller bank after both MVNs.",
+        "03D021": "Write two $FF bytes on each of 121 descending word offsets, including zero.",
+        "03D025": "The increment wraps $FFFF to zero without changing carry.",
+        "03D026": "Write the matching zeros to the second array.",
+        "03D031": "Write one palette shadow word. This routine never sets the $A1 upload byte.",
+        "03D036": "Both live flags are cleared explicitly after the copies.",
+        "03D03C": "RTS with B:A=$7FF7, X=$FE, Y=$0E, M8/X8 and entry D/DBR. N/Z clear, C/V preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "PPU",
+      "offset": "$2126",
+      "size": 4,
+      "meaning": "WH0 through WH3 set to 255, 0, 255, 0.",
+      "refs": [
+        "03CFDB",
+        "03CFDE",
+        "03CFE1",
+        "03CFE4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Bit seven set by this entry.",
+      "refs": [
+        "03CFE9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C5",
+      "size": 2,
+      "meaning": "Window selection shadows $22 and zero.",
+      "refs": [
+        "03CFEE",
+        "03CFF1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C8",
+      "size": 1,
+      "meaning": "OBJ and color selection shadow cleared.",
+      "refs": [
+        "03CFF4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA9",
+      "size": 1,
+      "meaning": "Main window mask $03 mirrored at $212E.",
+      "refs": [
+        "03CFF9",
+        "03CFFC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08ED",
+      "size": 14,
+      "meaning": "Two inactive channel descriptors, each with indirect bank $7F.",
+      "refs": [
+        "03D00B",
+        "03D036",
+        "03D039"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E000",
+      "size": 14,
+      "meaning": "Lists at $E000 and $E007. Each specifies 224 lines of indirect byte reads if enabled.",
+      "refs": [
+        "03D017"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E100",
+      "size": 242,
+      "meaning": "Left edge buffer filled with $FF through $E1F1.",
+      "refs": [
+        "03D021"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$E200",
+      "size": 242,
+      "meaning": "Right edge buffer filled with zero through $E2F1.",
+      "refs": [
+        "03D026"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 2,
+      "meaning": "First color word set to $7FF7.",
+      "refs": [
+        "03D031"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03C8DA",
+      "width": 3,
+      "target": "0084BC",
+      "use": "03C8D9",
+      "meaning": "Optional request."
+    },
+    {
+      "at": "03C8DE",
+      "width": 2,
+      "bank": "03",
+      "target": "03CFD9",
+      "use": "03C8DD",
+      "meaning": "Window preparation."
+    },
+    {
+      "at": "03C8E1",
+      "width": 3,
+      "target": "04D8CF",
+      "use": "03C8E0",
+      "meaning": "Stage comparison."
+    },
+    {
+      "at": "03C8EC",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "03C8EB",
+      "meaning": "Rematch handoff."
+    }
+  ],
+  "gaps": [
+    "Regression. Seed nonzero descriptor live bytes. Test both optional-command paths and both stage comparisons. Check exact display stores, both copied lists, 242 initialized bytes per buffer and the untouched next bytes. In isolation, the relocated descriptor scanner must leave the channel mask zero.",
+    "BlizzardBuffaloControl advances from Waiting through Loading and PreparingEntry. Those controller states do not establish the two channel enable times or the backdrop upload. The stage handoff and CPU command effects are separate from this initialization. A later activation and the rendered bounds remain unmeasured."
+  ],
+  "dataReads": [
+    {
+      "at": "06EAAB",
+      "use": "03D00B",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Two initially disabled indirect mode $40 records targeting $2126 and $2127."
+    },
+    {
+      "at": "06EAB9",
+      "use": "03D017",
+      "count": 14,
+      "stride": 1,
+      "meaning": "Two seven-byte HDMA lists. The left array starts at $7F:E100 and the right at $7F:E200."
+    }
+  ]
+}

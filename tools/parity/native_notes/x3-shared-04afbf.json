@@ -1,0 +1,362 @@
+{
+  "id": "x3-shared-04afbf",
+  "game": "X3",
+  "title": "Shoulder eligibility, post-selection updates and the pause cleanup bridge",
+  "summary": "$04:AFBF (headerless file offset $022FBF). The player prepass runs at D=$09D8 before phase dispatch. An edge with both shoulders held goes directly to the Buster. Otherwise the indexed resource scan from the Hyper Charge review runs first. A found special weapon and a return to the Buster have distinct charge and queue effects. The pause caller at $00:D657 uses $04:B097 (file $023097) with D=$1ED8. It borrows player D only for outgoing Hyper cleanup, then assigns the new selection on return. Both callers use DBR=$06 and byte A and indexes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pause-open.md",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "docs/parity/native-code/x3/x3-service-04ad76.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "XSharp/Engine/Entities/PlayerSaber.cs",
+    "XSharp/Engine/PlayerWeapons.cs",
+    "XSharp/Engine/Entities/PlayerWeaponChargeSwitch.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048049",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Player preparation.",
+      "notes": {
+        "04804B": "Resolve selection before the next two charge checks. The later LDX replaces any returned N/Z."
+      }
+    },
+    {
+      "at": "04AFBE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Common rejection.",
+      "notes": {
+        "04AFBE": "No writes on this path. Flags belong to the failing load, comparison or shift."
+      }
+    },
+    {
+      "at": "04AFBF",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Lockout.",
+      "notes": {
+        "04AFBF": "Check the timer before the character or global latches.",
+        "04AFC3": "A low retains the old count. DEC sets N/Z. Even a one to zero transition defers switching."
+      }
+    },
+    {
+      "at": "04AFC6",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Switch gates and the two-button chord.",
+      "notes": {
+        "04AFC6": "Only the X character path reaches selection.",
+        "04AFD3": "Any nonzero blocking projectile count rejects the input.",
+        "04AFDD": "Move only bit zero into carry.",
+        "04AFE7": "Actions $18 and $42 reject before reading the edges.",
+        "04AFF1": "Require at least one edge to test both held shoulders. A held chord alone reaches the no-edge return.",
+        "04AFFB": "Direct to the Buster, with one cleanup pass."
+      }
+    },
+    {
+      "at": "04AFFD",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Descending priority.",
+      "notes": {
+        "04AFFF": "Edge $20 wins when both edges are set without the held chord. Continue at $B003 in x3-hyper-charge. Descend by two, wrapping zero to $14 and stopping at $02 before crossing the Buster."
+      }
+    },
+    {
+      "at": "04B012",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Descending match.",
+      "notes": {
+        "04B014": "V receives the selectable flag independently of the amount. Missing entries loop to $B006."
+      }
+    },
+    {
+      "at": "04B021",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Buster commit.",
+      "notes": {
+        "04B021": "A failed scan can arrive after an earlier cleanup pass. This second test sees the terminal candidate.",
+        "04B028": "Skip the special list load and $1F38 increment. Join at $B06E."
+      }
+    },
+    {
+      "at": "04B02D",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Ascending scan and no-edge return.",
+      "notes": {
+        "04B02F": "Neither edge means no cleanup.",
+        "04B038": "Stop at $14 before stepping over the Buster.",
+        "04B040": "The same high-byte bit 6 controls acceptance. The caller supplies an even, in-range selection."
+      }
+    },
+    {
+      "at": "04B045",
+      "m": 8,
+      "x": 8,
+      "count": 33,
+      "role": "Found candidate and common confirmation.",
+      "notes": {
+        "04B047": "A nonzero match writes two. The Buster path skips this store.",
+        "04B04B": "With first stock present, skip this particular reset. The later selection-specific reconciliation still runs.",
+        "04B04D": "Charge cancellation may issue command three and run the palette writer, depending on +$AC bit seven.",
+        "04B052": "Clear both blink bytes, the second stock and the additional stock. Leave +$57 and +$58 to the later selection logic.",
+        "04B061": "Load list Y=selection+$3E with carry cleared before addition.",
+        "04B06B": "Advance this independent byte by 32 modulo 256.",
+        "04B06E": "Both routes reconcile the blink pair, Buster clamp and selection-dependent stocks here.",
+        "04B073": "Convert the raw even offset to an ordinal. The other consumers use the raw value.",
+        "04B082": "Palette program Y=selection+$40, destination X=$30.",
+        "04B086": "Clear C and widen A and indexes. The next helper immediately narrows A and returns with both widths narrow."
+      }
+    },
+    {
+      "at": "04B08B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Finish or return with no edge.",
+      "notes": {
+        "04B090": "Second mark after $B6D6. Final N/Z reflect the increment, while C and V depend on helper arithmetic.",
+        "04B096": "D and DBR preserved. A, X and Y are scratch. A no-edge return retains Z from BIT #$10."
+      }
+    },
+    {
+      "at": "00D651",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Equipment confirmation at D=$1ED8.",
+      "notes": {
+        "00D655": "Reject the non-weapon cursors at or above $16.",
+        "00D657": "Clean the old selection. The caller installs the new even offset only after D is restored."
+      }
+    },
+    {
+      "at": "04B097",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Long-call bridge.",
+      "notes": {
+        "04B099": "Stack the menu direct page.",
+        "04B09D": "Install player D. The shared $B0A5 path in x3-hyper-charge tests the outgoing selection for $12.",
+        "04B0A3": "N/Z follow restored D. M8/X8 on return. C and V are path-dependent."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player $09D8",
+      "offset": "+$AB",
+      "size": 1,
+      "meaning": "Count of rejected visits, decremented before any other veto.",
+      "refs": [
+        "04AFBF",
+        "04AFC3"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Raw selection. Menu commit at $0A0B aliases this byte.",
+      "refs": [
+        "04B012",
+        "04B024",
+        "04B03A",
+        "04B03C",
+        "04B05B",
+        "04B071",
+        "00D65D"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Held shoulder masks $30.",
+      "refs": [
+        "04AFF5"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Shoulder edges, $20 descending and $10 ascending.",
+      "refs": [
+        "04AFEF",
+        "04AFFD",
+        "04AFFF",
+        "04B02D"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "First stock gates the intermediate clearing of the second.",
+      "refs": [
+        "04B049",
+        "04B054"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Setting from $06:B380 indexed by the ordinal.",
+      "refs": [
+        "04B075",
+        "04B078"
+      ]
+    },
+    {
+      "base": "Resource words $1FB9",
+      "offset": "+$01,X",
+      "size": 1,
+      "meaning": "Availability is V after BIT on the high byte. A zero amount can still be selected.",
+      "refs": [
+        "04B014",
+        "04B040"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Four on Buster selection and zero on an accepted special.",
+      "refs": [
+        "04B028",
+        "04B058"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F38",
+      "size": 1,
+      "meaning": "Only the special list route adds $20.",
+      "refs": [
+        "04B065",
+        "04B06B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00A2",
+      "size": 1,
+      "meaning": "Final mark after the ordinary palette pass. Charge cancellation can supply extra marks.",
+      "refs": [
+        "04B088",
+        "04B090"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04804C",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFBF",
+      "use": "04804B",
+      "meaning": "Shoulder selection."
+    },
+    {
+      "at": "04B022",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0A5",
+      "use": "04B021",
+      "meaning": "Clear outgoing Hyper state on Buster entry."
+    },
+    {
+      "at": "04B032",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0A5",
+      "use": "04B031",
+      "meaning": "Clear outgoing Hyper state before the upward scan."
+    },
+    {
+      "at": "04B04E",
+      "width": 2,
+      "bank": "04",
+      "target": "04AD76",
+      "use": "04B04D",
+      "meaning": "Optional extra palette pass."
+    },
+    {
+      "at": "04B062",
+      "width": 3,
+      "target": "00872F",
+      "use": "04B061",
+      "meaning": "Special selection list."
+    },
+    {
+      "at": "04B06F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0C5",
+      "use": "04B06E",
+      "meaning": "Selection reconciliation."
+    },
+    {
+      "at": "04B083",
+      "width": 3,
+      "target": "01804A",
+      "use": "04B082",
+      "meaning": "Indexed palette load."
+    },
+    {
+      "at": "04B089",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04B088",
+      "meaning": "Common player palette pass."
+    },
+    {
+      "at": "00D658",
+      "width": 3,
+      "target": "04B097",
+      "use": "00D657",
+      "meaning": "Menu entry."
+    },
+    {
+      "at": "04B0A1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0A5",
+      "use": "04B0A0",
+      "meaning": "Shared outgoing Hyper cleanup."
+    }
+  ],
+  "gaps": [
+    "Regression. Check every early veto, both edges, sparse flags, the synthetic final slot, all eleven +$67 values, retained first stock and a wrap of $1F38. The isolated pause confirmation records the outgoing selection at command three before the cursor is committed.",
+    "Player.ReadWeaponSwitchInput implements the held chord with one edge and the left-edge priority. CycleSpecialWeapon enumerates unlocked definitions and ChangeWeaponSelection has explicit transfer rules. Compare their order and stock persistence with the raw resource flags and +$8E branch under matching native settings.",
+    "The scan assumes valid even offsets and the probe forces the last resource available in one scenario. The pause review documents its usual unavailability. The post-selection purpose of +$67 still needs a consumer trace."
+  ],
+  "dataReads": [
+    {
+      "at": "06B380",
+      "use": "04B075",
+      "count": 11,
+      "stride": 1,
+      "meaning": "Selection setting at +$67. Ordinals zero through ten are readable. The last requires the normally unavailable resource flag."
+    }
+  ]
+}

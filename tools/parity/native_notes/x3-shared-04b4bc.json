@@ -1,0 +1,217 @@
+{
+  "id": "x3-shared-04b4bc",
+  "game": "X3",
+  "title": "Whole-palette brightening from the scene countdown and lethal action",
+  "summary": "$04:B4BC (headerless file offset $0234BC). The long entry tail-called by the scene substep contains a near call to $04:B4C0 (file $0234C0). Player action $0C calls that same worker directly. Both process all 256 colors in reverse order, saturating each five-bit component independently and clearing bit 15. The scene does this on every dispatch including expiry. The player does it 34 times during the uninterrupted 160-visit repeat interval. D=$0CC8 for the scene or $09D8 for the player. DBR=$06, binary arithmetic and byte widths on both routes.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0e.md",
+    "docs/parity/native-code/x1/x1-shared-819c85.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Player.cs"
+  ],
+  "blocks": [
+    {
+      "at": "03B960",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Scene substep four finishes.",
+      "notes": {
+        "03B962": "Seed 240 visits before advancing the transition."
+      }
+    },
+    {
+      "at": "03B965",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Scene substep six.",
+      "notes": {
+        "03B96C": "Nonzero skips both state stores but still reaches brightening.",
+        "03B975": "Progression five is already visible to the worker on expiry.",
+        "03B978": "JML preserves the existing long return frame."
+      }
+    },
+    {
+      "at": "0492DD",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Player repeat interval setup after the initial delay.",
+      "notes": {
+        "0492DF": "Set the first palette delay to 60.",
+        "0492E3": "Repeat budget 160. Earlier action visits do not consume this delay."
+      }
+    },
+    {
+      "at": "04931B",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Player repeat visit.",
+      "notes": {
+        "04931D": "If this decrement gives zero, reload three and perform the palette pass.",
+        "049323": "Visits 60, 63, ... 159. With no intervening color changes the 31st pass on visit 150 takes black to white.",
+        "049326": "The separate effect test uses the old repeat budget.",
+        "049335": "At visits 1, 33, 65, 97 and 129. These requests are independent of palette saturation.",
+        "049338": "Budget decrements after the effect test.",
+        "04933E": "Set substate six on expiry."
+      }
+    },
+    {
+      "at": "04B4BC",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Long wrapper.",
+      "notes": {
+        "04B4BC": "The worker returns here with RTS. RTL then returns directly to the scene dispatcher."
+      }
+    },
+    {
+      "at": "04B4C0",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "One pass, no early termination.",
+      "notes": {
+        "04B4C2": "Start at $04FE, descending to $0300 inclusive.",
+        "04B4C8": "Save original word for all three masks.",
+        "04B4D4": "Red already 31 bypasses INC.",
+        "04B4E3": "Green already 31 bypasses the $20 addition.",
+        "04B4E9": "Merge the green field with red. The TSB zero test is unused.",
+        "04B4F5": "Blue already 31 bypasses the $0400 addition. All other values increment once.",
+        "04B501": "Store the reconstructed BGR555 color. The three masks never propagate bit 15.",
+        "04B506": "Exit when the word index underflows to $FFFE.",
+        "04B50A": "Byte increment of $A1 can wrap even on an all-white pass.",
+        "04B50D": "RTS in M8/X8, X=$FE, Y low unchanged. B:A is the reconstructed first color. N/Z describe the new request byte. C is set exactly when the last blue component started saturated. V depends on prior ADC work."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scene $0CC8",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Countdown from 240. Every visit calls the far wrapper.",
+      "refs": [
+        "03B962",
+        "03B96A",
+        "03B96C",
+        "03B978"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F36",
+      "size": 1,
+      "meaning": "Transition request one on expiry.",
+      "refs": [
+        "03B970"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAF",
+      "size": 1,
+      "meaning": "Progression five on expiry.",
+      "refs": [
+        "03B975"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "First delay 60, subsequent delay three.",
+      "refs": [
+        "0492DF",
+        "04931B",
+        "049321"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Independent repeat budget.",
+      "refs": [
+        "0492E3",
+        "049326",
+        "049338"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Old and rebuilt color scratch words.",
+      "refs": [
+        "04B4C8",
+        "04B4D7",
+        "04B4E9",
+        "04B4FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0300",
+      "size": 512,
+      "meaning": "Every palette word is rewritten, even if already white.",
+      "refs": [
+        "04B4C5",
+        "04B501"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Incremented once per pass.",
+      "refs": [
+        "04B50A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "03B979",
+      "width": 3,
+      "target": "04B4BC",
+      "use": "03B978",
+      "meaning": "Long wrapper."
+    },
+    {
+      "at": "049324",
+      "width": 2,
+      "bank": "04",
+      "target": "04B4C0",
+      "use": "049323",
+      "meaning": "Near caller."
+    },
+    {
+      "at": "049336",
+      "width": 2,
+      "bank": "04",
+      "target": "0492E8",
+      "use": "049335",
+      "meaning": "Separate burst."
+    },
+    {
+      "at": "04B4BD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B4C0",
+      "use": "04B4BC",
+      "meaning": "Shared worker."
+    }
+  ],
+  "gaps": [
+    "Regression. Use all 32 component levels with mixed saturation, both bit-15 inputs and a request counter of $FF. Check descending stores and the final status. Run the complete player interval with all 40 effect slots busy and two scene visits spanning expiry.",
+    "The X1 $81:9C85 analysis reports the same 34-pass player cadence. The X1 test also compares two colors across X2 $08:C253 and X3. This review adds the X3 far caller and the independently exercised player timeline.",
+    "BaseEngine.StartDyingEffect starts a 132-frame white fade after the managed dying animation. The native player interval with its own 60-visit lead and three-visit color steps requires aligning the animation handoff and palette uploads before comparing visible frames. No display synchronization is assumed."
+  ]
+}

@@ -312,6 +312,54 @@
       "limitations": "The two X2 terrain calculations leave the mapped window. Their later use is unknown. A larger cache alone would not establish a valid map.",
       "nextCheck": "Run native_layouts.py --execute-all. Compare values before and after edits and record the first actual consumer. Preserve raw IDs for round trips.",
       "targets": {}
+    },
+    {
+      "id": "stage-length",
+      "title": "Two background transfers request more bytes than the worker produces",
+      "game": "X2/X3",
+      "scope": "Editor decompression",
+      "evidence": "native-stage-jobs/README.md",
+      "tests": {
+        "test_native_stage_jobs": [
+          "test_direct_and_deferred_second_sources_in_each_game",
+          "test_real_editor_length_differences_and_exclusive_end_addresses"
+        ]
+      },
+      "managedFiles": [
+        "MegaEDXCore/MegaEDX/MMXCore.cs",
+        "MegaEDXCore/MegaEDX/CompressionCore.cs"
+      ],
+      "setup": "Open stage 03 in X2 and stage 00 in X3. The first uses list 06:F8D1, the second 06:F4B1. Track the output of each worker separately from its queued transfer length.",
+      "observed": "X2 decompresses 25,376 bytes and requests 25,600. The next unread input is 1C:C180. X3 produces 32,160 and requests 32,256. Its next unread byte is 1E:83AB. The transfer tails require 224 and 96 bytes of earlier WRAM respectively.",
+      "implementation": "LoadGFXs passes the transfer length to GFXRLE. In X2 the editor consumes 49 additional input bytes and writes through the end of a token for 25,613 bytes total. X3 consumes 31 extra bytes for 32,317 output bytes. The prefix shared with each worker agrees. Stage 04 in both games only prefetches a control byte.",
+      "limitations": "The .NET test compiles the original methods with a stream, two buffer initializations and the requested stage. The end markers are exclusive. The values left in WRAM and subsequent screen updates remain unknown.",
+      "nextCheck": "Run native_stage_jobs.py --compare-managed. Test independent bounds on decompression and transfer lengths. Capture staging history before attributing a value to any untouched tail. Check later overwrites before assessing visibility.",
+      "targets": {}
+    },
+    {
+      "id": "fang-capacity",
+      "title": "A failed charged drill still consumes the charge and interrupts an upward dash",
+      "game": "X3",
+      "scope": "Player weapon reservation",
+      "evidence": "native-code/x3/x3-shared-04b7c5.md",
+      "tests": {
+        "test_x3_banks03_04": [
+          "test_charged_fang_ineligible_retains_charge_and_does_not_search",
+          "test_charged_fang_allocates_even_last_slot_and_consumes_charge_on_exhaustion",
+          "test_charged_fang_bit_zero_bypasses_cancel_and_whole_energy_ignores_both_flags"
+        ]
+      },
+      "managedFiles": [
+        "XSharp/Engine/NativeTornadoFang.cs",
+        "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs",
+        "XSharp/Engine/PlayerWeapons.cs"
+      ],
+      "setup": "Use the charged_fang fixture with D=$09D8 at $04:B7C5. Start at upward dash action $68 or $6A, eligible with a whole energy point. Vary occupied words in the nine slots at $10D8 + $40*i from zero through nine. Separately break the energy gate.",
+      "observed": "An ineligible attempt returns untouched. With all slots busy the eligible path creates no actor $17, leaves both instance counters zero and still selects action $08. Command $03 sees the charge byte at +$58 before it clears. Energy at $1FC9 is unchanged. With slot nine free the actor appears there and the same cleanup follows.",
+      "implementation": "FireTornadoFang returns false on failed capacity checks. UpdateChargedSpecialWeaponInput conditions CancelBusterCharge and the immediate upward dash cancellation on a successful TryFireSelectedWeapon. The zero activation cost agrees with the cartridge.",
+      "limitations": "The comparison follows the managed branches in source. The probe intercepts the command at $01:802B. Pool occupancy and charge are synthetic. Whether a normal play session reaches simultaneous saturation and a qualifying upward dash is open.",
+      "nextCheck": "Pin the nine native slot words when the charged attack becomes eligible. Compare charge, pending dash motion, shot pose, active drill count and energy before and after the next full player update with the final slot free and then occupied.",
+      "targets": {}
     }
   ],
   "measurements": {

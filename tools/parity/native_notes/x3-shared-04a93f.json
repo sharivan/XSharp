@@ -1,0 +1,255 @@
+{
+  "id": "x3-shared-04a93f",
+  "game": "X3",
+  "title": "On-foot ground dash eligibility, wall buffer and competing inputs",
+  "summary": "$04:A93F (headerless file offset $02293F). Actions $00, $02, $04 and $0A all consult the same leading-side gate with the original attribute. Admitted horizontal commands update direction, clear button origin and tail-call $04:A79A (file $02279A). The button path sets that bit. The player runs the command first, so simultaneous accepted inputs leave command origin on foot. Ride Armor drill action $1A step two has different priority. D=$09D8, DBR=$06, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-vertical-dash.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-01.md",
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-service-04ca52.md",
+    "docs/parity/native-code/x3/x3-shared-03a3b2.md",
+    "XSharp/Engine/Entities/PlayerCommandDash.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04820A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Call sequence.",
+      "notes": {
+        "04820D": "The button handler sees the action already changed by a successful command."
+      }
+    },
+    {
+      "at": "04A8ED",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "An armed command reaches the shared gate.",
+      "notes": {
+        "04A8EF": "Require a matching edge within the current command interval.",
+        "04A8FD": "Only actions two and eight take the wall test from this path.",
+        "04A909": "A ten-visit wall buffer can coexist with the ground request.",
+        "04A90E": "Nonzero selects the separate air check.",
+        "04A914": "A pure upward command does not start a ground dash.",
+        "04A916": "Use held horizontal bits for the resulting direction after the probe.",
+        "04A91B": "Clear only bit six of +$7E.",
+        "04A91D": "Reuse the existing near return."
+      }
+    },
+    {
+      "at": "04A994",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Independent button path.",
+      "notes": {
+        "04A99B": "New button edge in bit seven.",
+        "04A9AD": "The button path includes actions $10 and $12 in its wall check.",
+        "04A9BF": "The new action $14 from a simultaneous admitted command now fails this test.",
+        "04A9C6": "Button admission tags the request without calling the direction updater."
+      }
+    },
+    {
+      "at": "04A93F",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Ground candidates.",
+      "notes": {
+        "04A941": "Zero qualifies directly.",
+        "04A94B": "Last accepted action is $0A.",
+        "04A94F": "Low A=1, Z clear and N clear. Carry depends on the rejection reason."
+      }
+    },
+    {
+      "at": "04A952",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Existing terrain gate.",
+      "notes": {
+        "04A952": "At descriptor $06:B404 the lower and upper offsets are +8 and minus 10, with horizontal displacement seven toward the old facing.",
+        "04A956": "A first masked $3F gives carry clear immediately. First $33..$3E or second $33..$3F reject.",
+        "04A95A": "On admission A low zero, Z set, C clear. Terrain reads use scratch registers."
+      }
+    },
+    {
+      "at": "04A79A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Ground action request.",
+      "notes": {
+        "04A79A": "Force byte widths.",
+        "04A79E": "Tail jump to the two-byte action setter."
+      }
+    },
+    {
+      "at": "04B900",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Shared action setter.",
+      "notes": {
+        "04B902": "Reset substate to zero. RTS leaves A low $14, N/Z clear and incoming C/V unchanged from the request entry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player $09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Candidate action and substate, replaced by $14 and zero on success.",
+      "refs": [
+        "04A93F",
+        "04B900",
+        "04B902"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "New button and direction bits.",
+      "refs": [
+        "04A8EF",
+        "04A999"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$53",
+      "size": 1,
+      "meaning": "Armed command mask.",
+      "refs": [
+        "04A8ED",
+        "04A910"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$56",
+      "size": 1,
+      "meaning": "Wall buffer loaded to ten without bypassing the ground test.",
+      "refs": [
+        "04A909",
+        "04A9BD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$7E",
+      "size": 1,
+      "meaning": "Bit six distinguishes button from command origin.",
+      "refs": [
+        "04A91B",
+        "04A9C6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04820B",
+      "width": 2,
+      "bank": "04",
+      "target": "04A8C8",
+      "use": "04820A",
+      "meaning": "Direction command."
+    },
+    {
+      "at": "04820E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A994",
+      "use": "04820D",
+      "meaning": "Button."
+    },
+    {
+      "at": "048211",
+      "width": 2,
+      "bank": "04",
+      "target": "04B104",
+      "use": "048210",
+      "meaning": "Tired check."
+    },
+    {
+      "at": "04A902",
+      "width": 3,
+      "target": "04CA52",
+      "use": "04A901",
+      "meaning": "Command wall test."
+    },
+    {
+      "at": "04A90C",
+      "width": 2,
+      "bank": "04",
+      "target": "04A93F",
+      "use": "04A90B",
+      "meaning": "Command ground gate."
+    },
+    {
+      "at": "04A917",
+      "width": 2,
+      "bank": "04",
+      "target": "04A62A",
+      "use": "04A916",
+      "meaning": "Direction update."
+    },
+    {
+      "at": "04A91E",
+      "width": 2,
+      "bank": "04",
+      "target": "04A79A",
+      "use": "04A91D",
+      "meaning": "Ground request."
+    },
+    {
+      "at": "04A9B6",
+      "width": 3,
+      "target": "04CA52",
+      "use": "04A9B5",
+      "meaning": "Button wall test."
+    },
+    {
+      "at": "04A9C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04A93F",
+      "use": "04A9BF",
+      "meaning": "Button ground gate."
+    },
+    {
+      "at": "04A9C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04A79A",
+      "use": "04A9C8",
+      "meaning": "Ground request."
+    },
+    {
+      "at": "04A953",
+      "width": 3,
+      "target": "04C9E3",
+      "use": "04A952",
+      "meaning": "Leading-side probe."
+    },
+    {
+      "at": "04A79F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B900",
+      "use": "04A79E",
+      "meaning": "Commit action."
+    }
+  ],
+  "gaps": [
+    "Regression. Run all four candidates and rejected neighbors through a synthetic two-height map. Cover $32, $33, $3E, masked $3F and high bits, both facings. Observe a walking command and simultaneous button edge with the existing wall latch negative. Verify one action write, two eligibility checks and wall buffer ten.",
+    "Player.TryStartCommandDash chooses the blocking side before changing the facing. Its Walking or Falling plus CanWallJump branch returns after setting the wall buffer. Native action two continues into the ground check and can do both. Confirm the host wall predicate and live contact state before assuming the synthetic case is reachable.",
+    "The existing Ride Armor review shows a button superseding a tap in a particular vehicle substep. Here the button handler tests the already committed action. Keep the two paths distinct."
+  ]
+}

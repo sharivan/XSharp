@@ -1,0 +1,300 @@
+{
+  "id": "x1-shared-80fb33",
+  "game": "X1",
+  "title": "Actor $48 short return after a long call in either accumulator width",
+  "summary": "X1 USA v1.0, $80:FB33 at headerless file offset $007B33. The regular and restricted scans leave different short return words on the stack, then tail-dispatch through $80:F983 to the same long call. Its initializer returns with word A. Its early movement and release exits return with byte A. The RTS at the reviewed site tolerates either width. Both callers widen A and clear C before stepping to the next record.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-shared-87c242.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-actor-3d.md",
+    "XSharp/Engine/Entities/Entity.cs",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan from x1-service-80d2c1. DBR $86, binary arithmetic. Rebind D for each record.",
+      "notes": {
+        "80D505": "Record $0E68 plus $40 times its index.",
+        "80D506": "Force M8/X8 before dispatch.",
+        "80D50C": "Push $D50E and call the snapshot path for any nonzero status.",
+        "80D50F": "Both incoming widths converge at REP #$21. The listing uses M8 for the normal return.",
+        "80D512": "Add 64 to D with C clear.",
+        "80D515": "Stop before $1228.",
+        "80D51C": "Return with byte widths and D still on the last record."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted scan.",
+      "notes": {
+        "80D527": "Zero skips the slot.",
+        "80D529": "Positive status bypasses action dispatch.",
+        "80D52B": "Negative status pushes $D52D, skipping the snapshot.",
+        "80D52E": "Target $D538 widens A regardless of return width."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted presentation or next slot.",
+      "notes": {
+        "80D532": "Only a negative +$0E reaches presentation here.",
+        "80D534": "Broader presentation test.",
+        "80D538": "Force word A, C clear.",
+        "80D541": "Repeat for the same 15 slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Two main dispatch paths.",
+      "notes": {
+        "80D54A": "Save original integer X.",
+        "80D54E": "Save original integer Y.",
+        "80D550": "Restricted action entry skips these writes.",
+        "80D554": "Clear old submission bit.",
+        "80D558": "Double ID $48 to $90.",
+        "80D55A": "Read the word at $80:F983. No extra stack frame."
+      }
+    },
+    {
+      "at": "80FB2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank bridge in x1-checkpoint-loader. M8/X8 on entry.",
+      "notes": {
+        "80FB2F": "JSL pushes bank $80 and word $FB32. D stays on the actor.",
+        "80FB33": "After RTL the JSR return remains. RTS consumes it unchanged. The listed M8 is only one arrival. M16 gives the same opcode and stack effect."
+      }
+    },
+    {
+      "at": "87C07A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch in x1-shared-87c242.",
+      "notes": {
+        "87C07C": "Tail-dispatch by phase within bank $87."
+      }
+    },
+    {
+      "at": "87C097",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initializer after common setup and pose selection.",
+      "notes": {
+        "87C09C": "Upward speed $0100.",
+        "87C0A1": "Replace placement X with 6208.",
+        "87C0A6": "Replace placement Y with 352.",
+        "87C0AB": "Store box pointer $D29C. A retains the word, N set and Z clear.",
+        "87C0AD": "RTL returns to $80:FB33 in M16 here. The movement branch also reaches this opcode with M8."
+      }
+    },
+    {
+      "at": "87C0C1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Movement after secondary update.",
+      "notes": {
+        "87C0C5": "Unsigned comparison against 288.",
+        "87C0CA": "With Y below 288 return directly via $C0AD, M8 and C clear.",
+        "87C0CC": "At or above 288 present before returning."
+      }
+    },
+    {
+      "at": "87C211",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four.",
+      "notes": {
+        "87C211": "Tail into release. Its RTL consumes the original JSL return."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release.",
+      "notes": {
+        "82839A": "Clear first four bytes and word +$0E.",
+        "8283A2": "Long return with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and even primary phase.",
+      "refs": [
+        "80D508",
+        "80D525",
+        "87C07A",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "80D548",
+        "87C0A1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "80D54C",
+        "87C0A6",
+        "87C0C3"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type ID.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flags.",
+      "refs": [
+        "80D530",
+        "80D554"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Ordinary snapshot, integer X and Y.",
+      "refs": [
+        "80D54A",
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Native stack",
+      "offset": "S-4 through S",
+      "size": 5,
+      "meaning": "With S measured before JSR, ascending memory contains $32, $FB, $80, $0E or $2D, $D5 during JSL.",
+      "refs": [
+        "80D50C",
+        "80D52B",
+        "80FB2F",
+        "80FB33"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F983",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB2F",
+      "use": "80D55A",
+      "meaning": "Actor $48."
+    },
+    {
+      "at": "87C07F",
+      "width": 2,
+      "bank": "87",
+      "target": "87C085",
+      "use": "87C07C",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "87C081",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0AE",
+      "use": "87C07C",
+      "meaning": "Offset $02. Update."
+    },
+    {
+      "at": "87C083",
+      "width": 2,
+      "bank": "87",
+      "target": "87C211",
+      "use": "87C07C",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Push $D50E and call the snapshot path for any nonzero status."
+    },
+    {
+      "at": "80D52C",
+      "width": 2,
+      "bank": "80",
+      "target": "80D550",
+      "use": "80D52B",
+      "meaning": "Negative status pushes $D52D, skipping the snapshot."
+    },
+    {
+      "at": "80D535",
+      "width": 3,
+      "target": "82808F",
+      "use": "80D534",
+      "meaning": "Broader presentation test."
+    },
+    {
+      "at": "80FB30",
+      "width": 3,
+      "target": "87C07A",
+      "use": "80FB2F",
+      "meaning": "JSL pushes bank $80 and word $FB32. D stays on the actor."
+    },
+    {
+      "at": "87C0CD",
+      "width": 3,
+      "target": "82808F",
+      "use": "87C0CC",
+      "meaning": "At or above 288 present before returning."
+    },
+    {
+      "at": "87C212",
+      "width": 3,
+      "target": "828398",
+      "use": "87C211",
+      "meaning": "Tail into release. Its RTL consumes the original JSL return."
+    }
+  ],
+  "gaps": [
+    "Regression case. Put actor $48 at the first slot with status $81, X=5632 and Y=208. Run both scans to their first post-dispatch instruction. Old coordinates are saved only on the ordinary path. Check five stack writes and unchanged S after return for phases zero, two and four. Then use a second active slot immediately after the word-A initializer.",
+    "Entity.Origin updates LastOrigin on assignment and Entity.OnSpawn sets it to Origin. The ordinary native path snapshots before the initializer relocates the actor. The restricted path keeps older snapshot words. Compare the first collision or interpolation consumer after spawning on the two paths, including whether the host replaces a previous value at spawn.",
+    "This bridges the width and stack boundary left open in x1-checkpoint-loader. See x1-shared-87c242 for the subsequent movement, contact and handoff. Synthetic negative activity on a restricted visit does not establish when the real placement receives that status. Other titles need their own dispatch tables."
+  ]
+}

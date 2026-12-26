@@ -1,0 +1,865 @@
+{
+  "id": "x3-shared-049036",
+  "game": "X3",
+  "title": "Helmet map marker coordinates, ownership masks and linked effects",
+  "summary": "$04:9036 (headerless file offset $021036). At action $78 phase $18 completion, each of eight ordinary stages has three six-byte records followed by a single $FF terminator. A clear ownership bit requests a type $10 argument $0A marker at the stored unsigned offsets from the camera. The companion requests at $04:909A (file $02109A) instead use player coordinates and arguments eight, seven or nine. The marker producer starts at $04:90E5 (file $0210E5). All four roles use linked action $1E. Caller D=$09D8, DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0384b1.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-12.md",
+    "docs/parity/native-code/x3/x3-actor-20.md",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/Players/X3ArmorCapsulePolicy.cs",
+    "XSharp/Engine/Players/X3CapsuleWorldData.g.cs"
+  ],
+  "blocks": [
+    {
+      "at": "048FA3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Caller after fade completion.",
+      "notes": {
+        "048FA6": "Only an unchanged color pass reaches the marker scan.",
+        "048FAC": "This phase advances before any marker attempt."
+      }
+    },
+    {
+      "at": "049036",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Prepare the scan.",
+      "notes": {
+        "04903B": "All marker links point to player +$BB at $0A93.",
+        "049043": "Initialize $000E with a separate stage-equality result. The subsequent ownership test does not consult this result.",
+        "04904C": "Compare full bytes $1FD8 and $1FD9, without nibble extraction.",
+        "04905C": "Use D=0 during the scan.",
+        "049065": "With Y=2*stage, read a byte offset relative to $06:B00C, then transfer that word to Y.",
+        "049069": "Loop entry. The index stays 16-bit through the scan."
+      }
+    },
+    {
+      "at": "04906B",
+      "m": 16,
+      "x": 16,
+      "count": 19,
+      "role": "One record or the single terminator.",
+      "notes": {
+        "04906B": "Read the ownership pointer before checking for the terminator. At the end this word overlaps other data. It is still copied to scratch.",
+        "049073": "The first byte is X. A value of $FF ends this stage before any indirect ownership read.",
+        "04907A": "Sixth byte is the ownership mask.",
+        "049080": "The short pointer reads WRAM through DBR=$06.",
+        "049085": "An already-owned item skips its marker.",
+        "049087": "Failed reservation also continues to the next row.",
+        "04908E": "Stride six, with carry explicitly cleared."
+      }
+    },
+    {
+      "at": "049096",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Restore the player page.",
+      "notes": {
+        "049099": "M8/X8, Y low is the terminator index. A low $FF. Flags and X are scratch."
+      }
+    },
+    {
+      "at": "048F43",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Companion requests in phase $0C.",
+      "notes": {
+        "048F47": "First use the $0A93 control."
+      }
+    },
+    {
+      "at": "048F4D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Second control.",
+      "notes": {
+        "048F51": "Renew word Y after the setter narrows indexes. Argument seven alone links to $0A94."
+      }
+    },
+    {
+      "at": "048F8F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Phase $16 companion.",
+      "notes": {
+        "048F96": "Argument nine also uses $0A93."
+      }
+    },
+    {
+      "at": "04909A",
+      "m": 8,
+      "x": 16,
+      "count": 30,
+      "role": "Player-relative effect.",
+      "notes": {
+        "04909A": "Retain the supplied link and low argument across the allocator.",
+        "0490A4": "No slot leaves both controls unchanged.",
+        "0490C2": "Action $1E. The separate +$03 field gets the same numeric value.",
+        "0490CE": "Integer X plus ten.",
+        "0490D7": "Integer Y minus thirteen.",
+        "0490DF": "Store the raw control address, with no generation tag.",
+        "0490E2": "Both outcomes return M8/X8."
+      }
+    },
+    {
+      "at": "0490E5",
+      "m": 8,
+      "x": 16,
+      "count": 30,
+      "role": "Camera-relative marker.",
+      "notes": {
+        "0490E9": "Return directly on full pool.",
+        "0490F3": "Third byte of every ordinary row is $0A.",
+        "0490FE": "Read the player attribute by absolute address while D is zero.",
+        "049108": "Action $1E. The nonzero +$03 permits submission.",
+        "049110": "A word read overlaps the Y byte. Keep only unsigned X.",
+        "04911D": "This word overlaps the argument. Keep only unsigned Y.",
+        "04912D": "Copy the marker control address.",
+        "049132": "Return M8/X16. Y still indexes the source row."
+      }
+    },
+    {
+      "at": "02F270",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Existing type $10 initializer with the argument quadrupled in Y.",
+      "notes": {
+        "02F275": "All four arguments see $FF and skip remapping."
+      }
+    },
+    {
+      "at": "02F296",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Select the first image.",
+      "notes": {
+        "02F29B": "Assembly $7E for all four roles.",
+        "02F2A0": "Arguments seven, eight, nine and ten yield selectors four, six, three and zero."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active dispatch.",
+      "notes": {
+        "02F2A9": "Action $1E resolves through the word at $02:F2CA."
+      }
+    },
+    {
+      "at": "02F42A",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Retire on the first active visit after the link byte clears.",
+      "notes": {
+        "02F42E": "Indirect pointer to the one-byte gate.",
+        "02F435": "No further animation or submission when the gate is zero."
+      }
+    },
+    {
+      "at": "02F439",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "A live control.",
+      "notes": {
+        "02F43D": "The ordinary initializer has cleared the argument and selects the duration tick."
+      }
+    },
+    {
+      "at": "02F449",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Ordinary active path.",
+      "notes": {
+        "02F44F": "+$03=$1E permits submission. This branch does not decrement it as a timer."
+      }
+    },
+    {
+      "at": "02F452",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Submit.",
+      "notes": {
+        "02F452": "Visibility and enqueue acceptance remain separate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Page zero",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Address of the selected control byte.",
+      "refs": [
+        "04903B",
+        "04909A",
+        "0490DC",
+        "04912A"
+      ]
+    },
+    {
+      "base": "Page zero",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Ownership address including one final unconsumed word.",
+      "refs": [
+        "04906E",
+        "049080"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X used for markers.",
+      "refs": [
+        "049117"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y used for markers.",
+      "refs": [
+        "049124"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action $1E and nonzero submission gate.",
+      "refs": [
+        "0490C2",
+        "0490C5",
+        "049108",
+        "04910B",
+        "02F44D"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Fraction untouched.",
+      "refs": [
+        "0490D0",
+        "04911A"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Fraction untouched.",
+      "refs": [
+        "0490D9",
+        "049127"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $10 and initial argument.",
+      "refs": [
+        "0490AB",
+        "0490B1",
+        "0490F0",
+        "0490F6"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw link to $0A93 or $0A94.",
+      "refs": [
+        "0490DF",
+        "04912D",
+        "02F42E"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player attribute masked by $70.",
+      "refs": [
+        "0490BD",
+        "049103"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048FA4",
+      "width": 2,
+      "bank": "04",
+      "target": "049133",
+      "use": "048FA3",
+      "meaning": "Color ramp."
+    },
+    {
+      "at": "048FAD",
+      "width": 2,
+      "bank": "04",
+      "target": "049036",
+      "use": "048FAC",
+      "meaning": "Scan."
+    },
+    {
+      "at": "049088",
+      "width": 2,
+      "bank": "04",
+      "target": "0490E5",
+      "use": "049087",
+      "meaning": "Conditional marker."
+    },
+    {
+      "at": "048F4B",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F4A",
+      "meaning": "Companion eight."
+    },
+    {
+      "at": "048F55",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F54",
+      "meaning": "Companion seven."
+    },
+    {
+      "at": "048F97",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F96",
+      "meaning": "Companion nine."
+    },
+    {
+      "at": "0490A1",
+      "width": 3,
+      "target": "02D859",
+      "use": "0490A0",
+      "meaning": "Allocate."
+    },
+    {
+      "at": "0490E6",
+      "width": 3,
+      "target": "02D859",
+      "use": "0490E5",
+      "meaning": "Allocate."
+    },
+    {
+      "at": "02F2A4",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F2A3",
+      "meaning": "Select animation."
+    },
+    {
+      "at": "02F436",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F435",
+      "meaning": "Release."
+    },
+    {
+      "at": "02F44A",
+      "width": 3,
+      "target": "04B94A",
+      "use": "02F449",
+      "meaning": "Advance."
+    },
+    {
+      "at": "02F453",
+      "width": 3,
+      "target": "02D636",
+      "use": "02F452",
+      "meaning": "Submit."
+    },
+    {
+      "at": "02F2CA",
+      "width": 2,
+      "bank": "02",
+      "target": "02F42A",
+      "use": "02F2A9",
+      "meaning": "Active action $1E."
+    },
+    {
+      "at": "06B01F",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 1, row 1. At camera +(77,43), chip mask $10. Set suppresses the request."
+    },
+    {
+      "at": "06B025",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 1, row 2. At camera +(181,59), Heart Tank mask $01. Set suppresses the request."
+    },
+    {
+      "at": "06B02B",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 1, row 3. At camera +(117,83), Ride Armor mask $01. Set suppresses the request."
+    },
+    {
+      "at": "06B032",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 2, row 1. At camera +(85,43), Heart Tank mask $02. Set suppresses the request."
+    },
+    {
+      "at": "06B038",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 2, row 2. At camera +(149,43), Sub Tank mask $10. Set suppresses the request."
+    },
+    {
+      "at": "06B03E",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 2, row 3. At camera +(197,35), armor mask $08. Set suppresses the request."
+    },
+    {
+      "at": "06B045",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 3, row 1. At camera +(61,123), Heart Tank mask $04. Set suppresses the request."
+    },
+    {
+      "at": "06B04B",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 3, row 2. At camera +(101,99), Ride Armor mask $08. Set suppresses the request."
+    },
+    {
+      "at": "06B051",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 3, row 3. At camera +(229,59), chip mask $20. Set suppresses the request."
+    },
+    {
+      "at": "06B058",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 4, row 1. At camera +(77,35), Heart Tank mask $08. Set suppresses the request."
+    },
+    {
+      "at": "06B05E",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 4, row 2. At camera +(117,51), Ride Armor mask $02. Set suppresses the request."
+    },
+    {
+      "at": "06B064",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 4, row 3. At camera +(165,43), chip mask $80. Set suppresses the request."
+    },
+    {
+      "at": "06B06B",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 5, row 1. At camera +(101,35), armor mask $04. Set suppresses the request."
+    },
+    {
+      "at": "06B071",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 5, row 2. At camera +(117,59), Heart Tank mask $10. Set suppresses the request."
+    },
+    {
+      "at": "06B077",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 5, row 3. At camera +(157,75), Sub Tank mask $20. Set suppresses the request."
+    },
+    {
+      "at": "06B07E",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 6, row 1. At camera +(53,51), Ride Armor mask $04. Set suppresses the request."
+    },
+    {
+      "at": "06B084",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD7",
+      "use": "04906B",
+      "meaning": "Stage 6, row 2. At camera +(69,75), chip mask $40. Set suppresses the request."
+    },
+    {
+      "at": "06B08A",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 6, row 3. At camera +(77,59), Heart Tank mask $20. Set suppresses the request."
+    },
+    {
+      "at": "06B091",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 7, row 1. At camera +(93,83), Heart Tank mask $40. Set suppresses the request."
+    },
+    {
+      "at": "06B097",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 7, row 2. At camera +(101,59), Sub Tank mask $40. Set suppresses the request."
+    },
+    {
+      "at": "06B09D",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 7, row 3. At camera +(141,43), armor mask $01. Set suppresses the request."
+    },
+    {
+      "at": "06B0A4",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 8, row 1. At camera +(69,43), Sub Tank mask $80. Set suppresses the request."
+    },
+    {
+      "at": "06B0AA",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD1",
+      "use": "04906B",
+      "meaning": "Stage 8, row 2. At camera +(93,35), armor mask $02. Set suppresses the request."
+    },
+    {
+      "at": "06B0B0",
+      "width": 2,
+      "bank": "06",
+      "target": "061FD4",
+      "use": "04906B",
+      "meaning": "Stage 8, row 3. At camera +(221,59), Heart Tank mask $80. Set suppresses the request."
+    }
+  ],
+  "gaps": [
+    "Regression. Probe all eight stages with every combination of the three ownership bits in isolation. Verify the ordering of coordinates, the final unused pointer, saturation and camera overflow. Exercise the ordinary small pass with all four arguments and clear one gate at a time. With only the helmet bit present the stage-seven helmet marker is already suppressed.",
+    "The Stage Select helmet panel checks the same eight Heart Tank bits and the same sixteen companion flags in a different order. X3CapsuleWorldData contains world coordinates for capsule placement. These map offsets are camera relative. NativePauseMenu reports equipment masks and capacities that alone cannot identify which exact stage flags remain clear.",
+    "The synthetic all-clear stage-seven ownership input deliberately bypasses admission. No stage-zero scan or out-of-range selector is assumed valid. Actual overlap with running effects can alter the number of visible markers."
+  ],
+  "dataReads": [
+    {
+      "at": "06B00A",
+      "use": "049065",
+      "count": 8,
+      "stride": 2,
+      "meaning": "Relative offsets $10, $23, $36, $49, $5C, $6F, $82 and $95 from $06:B00C.",
+      "firstIndex": 2
+    },
+    {
+      "at": "06D8DE",
+      "uses": [
+        "02F270",
+        "02F29B",
+        "02F2A0",
+        "02F296"
+      ],
+      "count": 4,
+      "stride": 4,
+      "firstIndex": 28,
+      "meaning": "Type $10 descriptors for arguments seven through ten."
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 16,
+      "meaning": "Stage 1. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 1. Terminator byte.",
+      "firstIndex": 34
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 1. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 34
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 35,
+      "meaning": "Stage 2. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 2. Terminator byte.",
+      "firstIndex": 53
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 2. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 53
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 54,
+      "meaning": "Stage 3. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 3. Terminator byte.",
+      "firstIndex": 72
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 3. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 72
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 73,
+      "meaning": "Stage 4. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 4. Terminator byte.",
+      "firstIndex": 91
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 4. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 91
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 92,
+      "meaning": "Stage 5. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 5. Terminator byte.",
+      "firstIndex": 110
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 5. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 110
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 111,
+      "meaning": "Stage 6. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 6. Terminator byte.",
+      "firstIndex": 129
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 6. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 129
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 130,
+      "meaning": "Stage 7. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 7. Terminator byte.",
+      "firstIndex": 148
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 7. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 148
+    },
+    {
+      "at": "06B00C",
+      "uses": [
+        "049073",
+        "04911D",
+        "04906B",
+        "04907A"
+      ],
+      "count": 3,
+      "stride": 6,
+      "firstIndex": 149,
+      "meaning": "Stage 8. One X byte, overlapping Y and argument word, flag pointer and mask."
+    },
+    {
+      "at": "06B00C",
+      "use": "049073",
+      "count": 1,
+      "stride": 1,
+      "meaning": "Stage 8. Terminator byte.",
+      "firstIndex": 167
+    },
+    {
+      "at": "06B00F",
+      "use": "04906B",
+      "count": 1,
+      "stride": 2,
+      "meaning": "Stage 8. Speculative pointer word copied before the terminator test.",
+      "firstIndex": 167
+    }
+  ]
+}

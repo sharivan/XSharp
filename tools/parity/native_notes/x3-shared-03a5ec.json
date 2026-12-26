@@ -1,0 +1,148 @@
+{
+  "id": "x3-shared-03a5ec",
+  "game": "X3",
+  "title": "Ride Armor camera retention before the action pass",
+  "summary": "$03:A5EC (headerless file offset $01A5EC). This active-state guard returns C clear for relative integer X in [−128,384) and Y in [−96,320), interpreting the differences modulo 65536 in the ordinary neighborhood of the camera. Carry set short-circuits the action pass and retires the fixed record. The late occupied X correction and vertical retirement at $03:A44E are independent. D=$0CC8, DBR=$06, binary M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-pool-f7a8-19.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "tools/parity/native_notes/x3-shared-03a39e.json",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "039403",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Outer vehicle dispatch.",
+      "notes": {
+        "039405": "Mode two checks the camera before damage and action processing."
+      }
+    },
+    {
+      "at": "03946F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Reject before the remaining vehicle work.",
+      "notes": {
+        "039472": "Clear carry continues at $9479.",
+        "039474": "Set carry calls the common slot release even with a pilot or pending destruction phase.",
+        "039478": "Return through the ordinary fixed-record wrapper."
+      }
+    },
+    {
+      "at": "03A5EC",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Two independent word comparisons.",
+      "notes": {
+        "03A5EF": "Use only integer X. SEC avoids dependence on entry carry.",
+        "03A5F4": "Discard subtraction carry before adding 128.",
+        "03A5FB": "Reject if the biased word is at least 512. This path does not read Y.",
+        "03A5FD": "Start a fresh Y subtraction.",
+        "03A604": "Bias by 96 vertically.",
+        "03A607": "Reject if at least 416.",
+        "03A60C": "Return M8/X8 with the last biased difference in B:A. N/Z/C are from the comparison, V from the preceding addition. X, Y, D and DBR unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode two selects this guard.",
+      "refs": [
+        "039403",
+        "039405"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "X integer independent of the fraction.",
+      "refs": [
+        "03A5EF",
+        "03A5F1"
+      ]
+    },
+    {
+      "base": "Vehicle $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y integer, inspected only after successful X.",
+      "refs": [
+        "03A5FE",
+        "03A600"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Primary camera X integer.",
+      "refs": [
+        "03A5F1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Primary camera Y integer.",
+      "refs": [
+        "03A600"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039415",
+      "width": 2,
+      "bank": "03",
+      "target": "03941B",
+      "use": "039405",
+      "meaning": "Setup."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "target": "03946F",
+      "use": "039405",
+      "meaning": "Active."
+    },
+    {
+      "at": "039419",
+      "width": 2,
+      "bank": "03",
+      "target": "03A144",
+      "use": "039405",
+      "meaning": "Retirement."
+    },
+    {
+      "at": "039470",
+      "width": 2,
+      "bank": "03",
+      "target": "03A5EC",
+      "use": "03946F",
+      "meaning": "Camera predicate."
+    },
+    {
+      "at": "039475",
+      "width": 3,
+      "target": "02D928",
+      "use": "039474",
+      "meaning": "Immediate retirement."
+    }
+  ],
+  "gaps": [
+    "Regression. Test all four exact limits and adjacent pixels with different fractions and both incoming carry states. Put the camera near $FFFF to verify the wrap. Force an occupied vehicle with a pending destruction update outside the horizontal limit and check that its header clears before any phase work.",
+    "ChimeraRideArmor.OnThink compares the same rounded relative limits. The host skips this check while StationHeld or Suspended and uses an unwrapped difference. Verify how these choices map to native primary modes and offscreen transitions.",
+    "The camera test is a retention decision. It does not imply that a retained record is submitted to the renderer."
+  ]
+}

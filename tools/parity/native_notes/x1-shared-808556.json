@@ -1,0 +1,747 @@
+{
+  "id": "x1-shared-808556",
+  "game": "X1",
+  "title": "Startup status gates, retained settings and the skip branch with a saved index",
+  "summary": "X1 USA v1.0, $80:8556 at headerless file offset $000556. The video status bit and retained marker select independent preliminary sequences. All paths join the header comparison at $80:85D7 (file $0005D7). A mismatched header restores 23 defaults and adds a delay at $80:8602 (file $000602). The common continuation at $80:8607 (file $000607) reaches the stepped transition at $80:861B (file $00061B). A latched skip during its six-copy loop reaches the next scene with one saved index byte still on this task's stack.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-boot-scheduler.md",
+    "docs/parity/native-code/x1/x1-shared-808a45.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-service-80e596.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "docs/parity/native-code/x1/x1-shared-8089e1.md",
+    "docs/parity/native-code/x1/x1-shared-80ecfb.md",
+    "XSharp/Engine/GamepadSettings.cs",
+    "XSharp/Engine/PauseSettings.cs",
+    "XSharp/Engine/NativeSettingsPresentation.cs",
+    "tools/parity/test_x1_bank80_returns.py"
+  ],
+  "blocks": [
+    {
+      "at": "80852C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Startup task. D zero, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "80852E": "Staged selector $20.",
+        "808531": "Wait.",
+        "808536": "Staged selector $2C.",
+        "808539": "Wait.",
+        "80853E": "Palette selector $5E.",
+        "808544": "Prepare window zero.",
+        "808549": "Prepare window one.",
+        "808550": "Hide sprites and wait.",
+        "808553": "Further suspension before status sampling."
+      }
+    },
+    {
+      "at": "808556",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "STAT78 test.",
+      "notes": {
+        "808559": "Test bit four of the video status byte.",
+        "80855B": "Clear skips just this preliminary sequence.",
+        "80855F": "Palette selection.",
+        "808565": "Append inline selector $15.",
+        "808568": "Wait.",
+        "80856D": "Append selector $16.",
+        "808570": "Raise brightness.",
+        "808575": "Request 120 counts.",
+        "808578": "Fade to blank."
+      }
+    },
+    {
+      "at": "80857B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Separate retained marker.",
+      "notes": {
+        "80857F": "Nonzero skips this display.",
+        "808581": "Hide preceding objects.",
+        "808586": "Select palette $12.",
+        "80858A": "Wait.",
+        "80858F": "Append selector six.",
+        "808592": "Raise brightness.",
+        "808597": "Request 120 counts.",
+        "80859A": "Read the marker again after the waits.",
+        "80859E": "Nonzero also skips the setup calls.",
+        "8085A0": "CPU service with selector zero.",
+        "8085A5": "Set the retained marker before the next calls.",
+        "8085AB": "CPU service with selector one.",
+        "8085B2": "CPU service with selector two.",
+        "8085B7": "Initialize two adjacent sentinel bytes."
+      }
+    },
+    {
+      "at": "8085BF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared reset in x1-shared-808b90.",
+      "notes": {
+        "8085BF": "Fade to blank.",
+        "8085C2": "CPU request.",
+        "8085C7": "Delay 30.",
+        "8085CC": "Window zero.",
+        "8085D1": "Window one.",
+        "8085D4": "Hide sprites."
+      }
+    },
+    {
+      "at": "8085D7",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Header comparison in x1-service-80e596 and its wait.",
+      "notes": {
+        "8085D9": "Append inline selector five.",
+        "8085DC": "Compare 32 bytes in descending order.",
+        "8085E4": "Compare each byte before refreshing it.",
+        "8085E8": "Store preserves Z.",
+        "8085EE": "Y counts differences.",
+        "8085F3": "Only zero mismatches makes DEY negative. Skip both defaults and the additional wait.",
+        "8085F7": "Read 23 defaults in descending order.",
+        "8085FB": "Write all 23, including the later command at offset ten.",
+        "808604": "Request 30 extra counts."
+      }
+    },
+    {
+      "at": "808607",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Common continuation.",
+      "notes": {
+        "808607": "Retained or default command.",
+        "80860B": "Submit with parameter zero.",
+        "80860E": "Wait.",
+        "808613": "CPU command with selector $10.",
+        "808618": "Queue request $FE with parameter $FF.",
+        "80861D": "Wait 30.",
+        "808622": "Brightness shadow = 15.",
+        "808626": "Set color control shadow $BF.",
+        "808628": "Begin at 32."
+      }
+    },
+    {
+      "at": "80862A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Descending fixed-color ramp.",
+      "notes": {
+        "80862B": "Predecrement. Zero ends without writing.",
+        "808630": "Three bytes receive $FF down through $E1.",
+        "808638": "Two counts per step.",
+        "80863B": "Poll the skip latch.",
+        "80863E": "Latched skip bypasses the local clear, then still reaches the first copy.",
+        "808640": "Loop with Y preserved."
+      }
+    },
+    {
+      "at": "808642",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Six table-driven copies.",
+      "notes": {
+        "808642": "Ordinary ramp completion clears the control byte.",
+        "808646": "Delay 28.",
+        "80864B": "Push the current one-byte index, starting with five.",
+        "80864C": "Read one packed selector from $86:8075 + Y.",
+        "808653": "High nibble is the source offset in multiples of sixteen.",
+        "808659": "Copy 32 bytes to $0340. No change to the original source range selected here.",
+        "808662": "Write 32 to the low publication byte.",
+        "808668": "Low nibble is delay. Traversal yields 5, 2, 4, 2, 5, 1.",
+        "80866B": "Poll again after the delay.",
+        "80866E": "Nonzero branches directly to the final blanking and bypasses PLY.",
+        "808670": "Only an ordinary copy restores its saved Y.",
+        "808672": "Repeat through index zero.",
+        "808676": "Complete sequence requests 50 more counts.",
+        "80867F": "Y runs zero through 30.",
+        "808682": "Stop before 31."
+      }
+    },
+    {
+      "at": "808684",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ascending ramp.",
+      "notes": {
+        "808687": "Write $E0 through $FE.",
+        "80868D": "One-count wait.",
+        "808690": "Poll after the wait. This path has no pending index."
+      }
+    },
+    {
+      "at": "808695",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Common transition.",
+      "notes": {
+        "808697": "Request blanking.",
+        "808699": "Wait before resetting shadows.",
+        "8086A6": "Release the temporary skip latch.",
+        "8086A9": "Jump into the outer scene task. No local RTS or additional PLY."
+      }
+    },
+    {
+      "at": "8086AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Skip poll.",
+      "notes": {
+        "8086AF": "A previous nonzero latch returns immediately with Z clear.",
+        "8086B7": "Test the upper nibble of either raw input byte.",
+        "8086B9": "No qualifying input returns Z set.",
+        "8086BB": "Latch until the transition.",
+        "8086BE": "Issue a CPU request only on first detection.",
+        "8086C1": "Clear the main display mask.",
+        "8086C3": "Force A low one and Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Low publication byte.",
+      "refs": [
+        "808662"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Raw held sample.",
+      "refs": [
+        "8086B1",
+        "8086B4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B3",
+      "size": 1,
+      "meaning": "Brightness shadow.",
+      "refs": [
+        "808622",
+        "808697"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C0",
+      "size": 1,
+      "meaning": "Main display mask.",
+      "refs": [
+        "80854E",
+        "8086C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 4,
+      "meaning": "Control and three fixed-color bytes.",
+      "refs": [
+        "808626",
+        "808630",
+        "808642",
+        "808687",
+        "80869C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 32,
+      "meaning": "Destination of each copy.",
+      "refs": [
+        "808659",
+        "80865E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Temporary skip latch.",
+      "refs": [
+        "8086A6",
+        "8086AC",
+        "8086BB"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFFF",
+      "size": 1,
+      "meaning": "Retained initialization marker.",
+      "refs": [
+        "80857B",
+        "80859A",
+        "8085A5"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFA0",
+      "size": 32,
+      "meaning": "Header shadow.",
+      "refs": [
+        "8085E4",
+        "8085E8"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$FFC0",
+      "size": 23,
+      "meaning": "Retained settings and choices.",
+      "refs": [
+        "8085FB",
+        "808607"
+      ]
+    },
+    {
+      "base": "Task stack",
+      "offset": "S",
+      "size": 1,
+      "meaning": "Saved Y at the pre-PHY stack pointer. A skip at $866E leaves it there.",
+      "refs": [
+        "80864B",
+        "80866E",
+        "808670"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80852F",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "80852E",
+      "meaning": "Staged selector $20."
+    },
+    {
+      "at": "808532",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808531",
+      "meaning": "Wait."
+    },
+    {
+      "at": "808537",
+      "width": 2,
+      "bank": "80",
+      "target": "80B301",
+      "use": "808536",
+      "meaning": "Staged selector $2C."
+    },
+    {
+      "at": "80853A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808539",
+      "meaning": "Wait."
+    },
+    {
+      "at": "80853F",
+      "width": 3,
+      "target": "828011",
+      "use": "80853E",
+      "meaning": "Palette selector $5E."
+    },
+    {
+      "at": "808545",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808544",
+      "meaning": "Prepare window zero."
+    },
+    {
+      "at": "80854A",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "808549",
+      "meaning": "Prepare window one."
+    },
+    {
+      "at": "808551",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "808550",
+      "meaning": "Hide sprites and wait."
+    },
+    {
+      "at": "808554",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808553",
+      "meaning": "Further suspension before status sampling."
+    },
+    {
+      "at": "808560",
+      "width": 3,
+      "target": "828011",
+      "use": "80855F",
+      "meaning": "Palette selection."
+    },
+    {
+      "at": "808566",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "808565",
+      "meaning": "Append inline selector $15."
+    },
+    {
+      "at": "808569",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808568",
+      "meaning": "Wait."
+    },
+    {
+      "at": "80856E",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80856D",
+      "meaning": "Append selector $16."
+    },
+    {
+      "at": "808571",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "808570",
+      "meaning": "Raise brightness."
+    },
+    {
+      "at": "808576",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808575",
+      "meaning": "Request 120 counts."
+    },
+    {
+      "at": "808579",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "808578",
+      "meaning": "Fade to blank."
+    },
+    {
+      "at": "808582",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "808581",
+      "meaning": "Hide preceding objects."
+    },
+    {
+      "at": "808587",
+      "width": 3,
+      "target": "828011",
+      "use": "808586",
+      "meaning": "Select palette $12."
+    },
+    {
+      "at": "80858B",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80858A",
+      "meaning": "Wait."
+    },
+    {
+      "at": "808590",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "80858F",
+      "meaning": "Append selector six."
+    },
+    {
+      "at": "808593",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "808592",
+      "meaning": "Raise brightness."
+    },
+    {
+      "at": "808598",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808597",
+      "meaning": "Request 120 counts."
+    },
+    {
+      "at": "8085A1",
+      "width": 2,
+      "bank": "80",
+      "target": "8086C6",
+      "use": "8085A0",
+      "meaning": "CPU service with selector zero."
+    },
+    {
+      "at": "8085AC",
+      "width": 2,
+      "bank": "80",
+      "target": "8086C6",
+      "use": "8085AB",
+      "meaning": "CPU service with selector one."
+    },
+    {
+      "at": "8085B3",
+      "width": 2,
+      "bank": "80",
+      "target": "8086C6",
+      "use": "8085B2",
+      "meaning": "CPU service with selector two."
+    },
+    {
+      "at": "8085C0",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "8085BF",
+      "meaning": "Fade to blank."
+    },
+    {
+      "at": "8085C3",
+      "width": 2,
+      "bank": "80",
+      "target": "808879",
+      "use": "8085C2",
+      "meaning": "CPU request."
+    },
+    {
+      "at": "8085C8",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "8085C7",
+      "meaning": "Delay 30."
+    },
+    {
+      "at": "8085CD",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8085CC",
+      "meaning": "Window zero."
+    },
+    {
+      "at": "8085D2",
+      "width": 2,
+      "bank": "80",
+      "target": "808B90",
+      "use": "8085D1",
+      "meaning": "Window one."
+    },
+    {
+      "at": "8085D5",
+      "width": 2,
+      "bank": "80",
+      "target": "808A45",
+      "use": "8085D4",
+      "meaning": "Hide sprites."
+    },
+    {
+      "at": "8085DA",
+      "width": 2,
+      "bank": "80",
+      "target": "8089E1",
+      "use": "8085D9",
+      "meaning": "Append inline selector five."
+    },
+    {
+      "at": "808605",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808604",
+      "meaning": "Request 30 extra counts."
+    },
+    {
+      "at": "80860C",
+      "width": 2,
+      "bank": "80",
+      "target": "80888B",
+      "use": "80860B",
+      "meaning": "Submit with parameter zero."
+    },
+    {
+      "at": "80860F",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80860E",
+      "meaning": "Wait."
+    },
+    {
+      "at": "808614",
+      "width": 2,
+      "bank": "80",
+      "target": "8087B0",
+      "use": "808613",
+      "meaning": "CPU command with selector $10."
+    },
+    {
+      "at": "808619",
+      "width": 2,
+      "bank": "80",
+      "target": "80886D",
+      "use": "808618",
+      "meaning": "Queue request $FE with parameter $FF."
+    },
+    {
+      "at": "80861E",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "80861D",
+      "meaning": "Wait 30."
+    },
+    {
+      "at": "808639",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808638",
+      "meaning": "Two counts per step."
+    },
+    {
+      "at": "80863C",
+      "width": 2,
+      "bank": "80",
+      "target": "8086AC",
+      "use": "80863B",
+      "meaning": "Poll the skip latch."
+    },
+    {
+      "at": "808647",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808646",
+      "meaning": "Delay 28."
+    },
+    {
+      "at": "808669",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808668",
+      "meaning": "Low nibble is delay. Traversal yields 5, 2, 4, 2, 5, 1."
+    },
+    {
+      "at": "80866C",
+      "width": 2,
+      "bank": "80",
+      "target": "8086AC",
+      "use": "80866B",
+      "meaning": "Poll again after the delay."
+    },
+    {
+      "at": "808677",
+      "width": 2,
+      "bank": "80",
+      "target": "80810C",
+      "use": "808676",
+      "meaning": "Complete sequence requests 50 more counts."
+    },
+    {
+      "at": "80868E",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80868D",
+      "meaning": "One-count wait."
+    },
+    {
+      "at": "808691",
+      "width": 2,
+      "bank": "80",
+      "target": "8086AC",
+      "use": "808690",
+      "meaning": "Poll after the wait. This path has no pending index."
+    },
+    {
+      "at": "80869A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "808699",
+      "meaning": "Wait before resetting shadows."
+    },
+    {
+      "at": "8086AA",
+      "width": 2,
+      "bank": "80",
+      "target": "808C4E",
+      "use": "8086A9",
+      "meaning": "Jump into the outer scene task. No local RTS or additional PLY."
+    },
+    {
+      "at": "8086BF",
+      "width": 2,
+      "bank": "80",
+      "target": "808879",
+      "use": "8086BE",
+      "meaning": "Issue a CPU request only on first detection."
+    }
+  ],
+  "gaps": [
+    "Regression case. Check status bit four independently of the retained marker. Change one byte of the WRAM shadow at either end or the middle. All 32 shadow writes still occur. Only a mismatch triggers 23 settings stores and the extra wait. Poll a held upper-nibble button during each of the three ramp or copy loops and compare S at $80:8C4E.",
+    "BaseEngine.ClearGamepadAction can remove a binding and restore its default individually. The native header comparison instead selects the entire 23-byte initialization including non-button fields. NativeSettingsPresentation draws a settings panel. Neither operation alone specifies preservation of the startup marker, transfer scheduling or timing after a skip.",
+    "Tests supply status and controller samples, observe CPU requests, and replace waits, resource setup, fades and device services. The extra saved byte is a local stack observation. The next task entry is a jump, so this does not establish a corrupted return or a visible defect. Verify actual task switching and status values independently. Preserve title-specific startup timing."
+  ],
+  "dataReads": [
+    {
+      "at": "80FFC0",
+      "use": "8085E0",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Header bytes compared and copied to the shadow."
+    },
+    {
+      "at": "86EE20",
+      "use": "8085F7",
+      "count": 23,
+      "stride": 1,
+      "meaning": "Default settings and choices."
+    },
+    {
+      "at": "868075",
+      "use": "80864C",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Copy segment and delay, last byte first."
+    }
+  ]
+}

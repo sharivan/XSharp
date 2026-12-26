@@ -1,0 +1,129 @@
+{
+  "id": "x3-shared-04b104",
+  "game": "X3",
+  "title": "Quarter-health selector bias and the idle recovery latch",
+  "summary": "$04:B104 (headerless file offset $023104). Before the pending player action, compare unmasked byte HP against floor(capacity / 4). Include equality and zero. A qualifying pass writes $25 to +$73 without resetting the action phase. The first recovery clears the bias, and only selected idle contexts reset +$03. D=$09D8, DBR=$06, M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerGunOrigin.cs",
+    "XSharpShared/Engine/Consts.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04820A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Player pre-dispatch sequence.",
+      "notes": {
+        "048210": "Read the current action before handling any pending request."
+      }
+    },
+    {
+      "at": "04B104",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Compute inclusive threshold.",
+      "notes": {
+        "04B107": "Two logical right shifts truncate the unsigned capacity.",
+        "04B10B": "Branch for raw HP above the threshold. Bit seven is significant.",
+        "04B10F": "Install the bias even if already set.",
+        "04B111": "Low A=$25, C set, N/Z clear."
+      }
+    },
+    {
+      "at": "04B112",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Recovery edge.",
+      "notes": {
+        "04B114": "No previous bias leaves the phase untouched.",
+        "04B118": "Action zero resets its phase regardless of +$6A.",
+        "04B11C": "Other than zero, only action $18 can reset.",
+        "04B120": "For $18 require +$6A zero.",
+        "04B124": "Clear the previous bias in every recovery context.",
+        "04B126": "STZ leaves flags untouched. Return status depends on the decisive test. Indexes, B, V, D, DBR and widths survive."
+      }
+    },
+    {
+      "at": "0482F2",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Existing idle consumer.",
+      "notes": {
+        "0482F2": "The byte adds to the animation selector."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD2",
+      "size": 1,
+      "meaning": "Unsigned capacity.",
+      "refs": [
+        "04B104"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Raw HP.",
+      "refs": [
+        "04B109"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$73",
+      "size": 1,
+      "meaning": "Animation bias $25 or zero.",
+      "refs": [
+        "04B10F",
+        "04B112",
+        "04B124",
+        "0482F2"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase reset on a qualifying recovery edge.",
+      "refs": [
+        "04B116",
+        "04B11A",
+        "04B11E",
+        "04B122"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "048211",
+      "width": 2,
+      "bank": "04",
+      "target": "04B104",
+      "use": "048210",
+      "meaning": "Quarter-health check."
+    },
+    {
+      "at": "0482F5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "0482F4",
+      "meaning": "Select the animation."
+    }
+  ],
+  "gaps": [
+    "Regression. Include capacities that divide evenly and unevenly by four, equality, zero, high-bit HP and a second normal pass. Vary action and +$6A at the recovery transition.",
+    "Player.Tired uses inclusive integer quarter HP under StrictMegaManXPhysicsProfile. Its other path tests a strict ratio below 0.25, excluding exact quarters. PlayerGunOrigin uses an inclusive quarter for standing. Compare the two managed consumers at 8 of 32 HP and verify their profile and animation ownership before reporting a visible discrepancy."
+  ]
+}

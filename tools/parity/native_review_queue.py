@@ -22,6 +22,7 @@ import native_port_transfers as ports
 import native_pose_programs as poses
 import native_animation_graph as clocks
 import native_tile_programs as tiles
+import native_stage_jobs as jobs
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -296,7 +297,8 @@ def coverage(games):
         "The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor "
         "handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates "
         "frame pointers from shared records and excludes the unresolved bank tails. "
-        "See the [dynamic background study](parity/native-tile-programs/README.md) for "
+        "Compare the [initial staging requests](parity/native-stage-jobs/README.md) with the "
+        "[dynamic background study](parity/native-tile-programs/README.md) for "
         "tile transfer queues and checkpoint state. See the "
         "[screen transfer inventory](parity/native-screen-transfers/README.md) for "
         "inline words, externally addressed data, aliased suffixes and queue sizes. "
@@ -504,6 +506,14 @@ def build(images, *, check_history=False):
                            tileRomInputBytes=data["verifiedBytes"]-data["controlBytes"],
                            tileSelectors=sum(len(s["selectors"]) for s in data["stages"]),
                            tileRecords=len(data["commands"]), tileStaged=len(data["staged"]))
+    initial_jobs = {game: jobs.catalogue(game, image) for game, image in images.items()}
+    asm.verify(jobs.documents(initial_jobs), jobs.DEST)
+    for game, data in initial_jobs.items():
+        rows = data["lists"].values()
+        games[game].update(initialSelectors=len(data["slots"]), initialLists=len(rows),
+                           initialControlBytes=data["controlBytes"],
+                           recordsPastDirectOutput=sum(v.get("directDelta", 0) > 0 for v in rows),
+                           recordsPastTaskOutput=sum(v.get("deferredDelta", 0) > 0 for v in rows))
     resources = {game: streams.catalogue(game, image) for game, image in images.items()}
     asm.verify(streams.documents(resources), streams.DEST)
     for game, data in resources.items():

@@ -1,0 +1,703 @@
+{
+  "id": "x3-shared-048e9f",
+  "game": "X3",
+  "title": "Helmet map action $78, nineteen phase offsets and palette timing",
+  "summary": "$04:8E9F (headerless file offset $020E9F). After $04:A81C installs action $78, player dispatch uses the word at $04:82C3. The 19 even substate offsets cover a timed opening, a stage-dependent color ramp, marker placement, an input wait and restoration. On a synthetic uninterrupted run let R be the byte read at $06:B0B3 indexed by the stage and W the visits in substate $1A including its exit edge. The controller finishes after 267 + 2R + W action dispatches. This counts the first step at $8ECA. D=$09D8, DBR=$06, M8/X8 and binary arithmetic.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-player-states.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-0384b1.md",
+    "docs/parity/native-code/x3/x3-event-11.md",
+    "docs/parity/native-code/x3/x3-service-04a63c.md",
+    "XSharp/Engine/Players/X3HelmetRecoveryControl.cs",
+    "XSharp/Engine/NativePauseMenu.cs",
+    "XSharp/Engine/PlayerArmor.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Ordinary action dispatch.",
+      "notes": {
+        "048241": "With +$02=$78 the indexed word is $8E9F."
+      }
+    },
+    {
+      "at": "048E9F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Phase dispatch.",
+      "notes": {
+        "048EA1": "Use +$03 directly as a byte offset. All 19 ordinary offsets appear below."
+      }
+    },
+    {
+      "at": "048ECA",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Phase $00 enters the map and seeds the first delay.",
+      "notes": {
+        "048ECC": "Set bit six in the held facing byte.",
+        "048ED0": "Select animation $50.",
+        "048ED5": "Set the color-math mask and clear the three component mirrors.",
+        "048EE3": "Twenty visits of the delay handler.",
+        "048EEA": "Unbiased list $0130.",
+        "048EF6": "Enable the two effect controls at $0A93 and $0A94.",
+        "048EFB": "Save the color word just installed at $0302, $03C0 on the pinned image.",
+        "048EFE": "Save the whole word shifted right once, $01E0.",
+        "048F00": "Blank the color before the opening ramp.",
+        "048F07": "Advance by two."
+      }
+    },
+    {
+      "at": "048F0A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Phases $02, $06, $0A, $0E, $14 and $20.",
+      "notes": {
+        "048F0A": "Consume exactly the current byte countdown under ordinary nonzero starts. The expiry visit advances without executing the next handler."
+      }
+    },
+    {
+      "at": "048F13",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Phase $04 schedules a list.",
+      "notes": {
+        "048F13": "Another twenty-visit delay.",
+        "048F20": "Install the next selector with D=0.",
+        "048F25": "Schedule selector $98 using the same task entry as initial admission.",
+        "048F29": "Restore player D."
+      }
+    },
+    {
+      "at": "048F2B",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Phase $08 schedules a list.",
+      "notes": {
+        "048F2B": "Another twenty-visit delay.",
+        "048F38": "Install the next selector with D=0.",
+        "048F3D": "Schedule selector $CE using the same task entry as initial admission.",
+        "048F41": "Restore player D."
+      }
+    },
+    {
+      "at": "048F43",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Phase $0C requests two small slots.",
+      "notes": {
+        "048F4A": "Argument eight, control address $0A93."
+      }
+    },
+    {
+      "at": "048F4D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Second companion.",
+      "notes": {
+        "048F54": "Argument seven, control address $0A94. This attempt is independent of the first."
+      }
+    },
+    {
+      "at": "048F57",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Following delay.",
+      "notes": {
+        "048F59": "Start 48 visits even after either failure."
+      }
+    },
+    {
+      "at": "048F60",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Phase $10 raises all component mirrors.",
+      "notes": {
+        "048F63": "For stages one through eight the thresholds are 18, 22, 24, 15, 21, 18, 26 and 20.",
+        "048F72": "Compare the incremented red byte using N from the subtraction.",
+        "048F7C": "Publish four on threshold."
+      }
+    },
+    {
+      "at": "048F84",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Phase $12 clears the second control.",
+      "notes": {
+        "048F88": "Seed sixty delay visits."
+      }
+    },
+    {
+      "at": "048F8F",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Phase $16 requests another effect and enables BG3.",
+      "notes": {
+        "048F96": "Argument nine linked to $0A93."
+      }
+    },
+    {
+      "at": "048F99",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Enable BG3.",
+      "notes": {
+        "048F9B": "Set BG3 on the main screen even if allocation failed."
+      }
+    },
+    {
+      "at": "048FA3",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Phase $18 brightens palette entry one.",
+      "notes": {
+        "048FA6": "Advance only when no component changed. For target $03C0 this takes 30 changes and a final no-change visit.",
+        "048FAC": "Place ownership-dependent markers after color completion."
+      }
+    },
+    {
+      "at": "048FB0",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Phase $1A waits for the input edge.",
+      "notes": {
+        "048FB2": "Test bit six of the high input-edge byte.",
+        "048FB8": "Advance for next visit. Continue this visit into the palette alternation.",
+        "048FBF": "Odd logic counts use the shifted color. Even counts use the original word."
+      }
+    },
+    {
+      "at": "048FCD",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Odd color and shared publication.",
+      "notes": {
+        "048FD7": "Increment the palette request every waiting visit including the edge."
+      }
+    },
+    {
+      "at": "048FDB",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Phases $1C and $1E share the descending ramp.",
+      "notes": {
+        "048FDB": "First restore the saved color irrespective of the preceding parity.",
+        "048FE9": "Clear the first control and immediately run the first fade step.",
+        "048FEB": "Phase $1E starts directly at this call. The two phases together consume 31 visits.",
+        "048FF2": "Disable BG3 after the last no-change test.",
+        "048FF9": "Seed 30 visits of the ordinary delay at offset $20."
+      }
+    },
+    {
+      "at": "049000",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Phase $22 lowers all component mirrors.",
+      "notes": {
+        "04900C": "Only reaching zero advances.",
+        "049010": "Clear the global byte previously set to four.",
+        "049019": "Restore list $A0.",
+        "04901F": "Set a 30-count delay but the next branch treats nonzero as the exit.",
+        "049021": "Optional stage-specific transfer."
+      }
+    },
+    {
+      "at": "049026",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Phase $24 tests the decremented byte.",
+      "notes": {
+        "049028": "BNE takes the normal 30 to 29 transition straight to release. Starting at one returns once with zero."
+      }
+    },
+    {
+      "at": "04902B",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Restore idle.",
+      "notes": {
+        "049031": "Clear all three gates.",
+        "049033": "Tail call the idle request. The helmet admission latch at $1FE1 survives."
+      }
+    },
+    {
+      "at": "049133",
+      "m": 8,
+      "x": 8,
+      "count": 43,
+      "role": "Color up, file $021133.",
+      "notes": {
+        "04913A": "Mask each saved component separately.",
+        "049150": "Compare the current shadow color with that target.",
+        "049161": "Count how many components still require an increment. This assumes the ordinary start at zero.",
+        "049173": "Green changes by one five-bit level.",
+        "04918F": "Store the recombined color.",
+        "049197": "A low and Z come from the change count, independent of the upload request."
+      }
+    },
+    {
+      "at": "04919B",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Color down, file $02119B.",
+      "notes": {
+        "0491AC": "Skip zero channels, count every other channel and decrement once.",
+        "0491D6": "Store the rebuilt BGR555 result.",
+        "0491DB": "Publish even on the final zero-to-zero visit.",
+        "0491DF": "Return Z set only when no component changed."
+      }
+    },
+    {
+      "at": "04DCAB",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Stage cleanup transfer, file $025CAB.",
+      "notes": {
+        "04DCB1": "Stages two, three and four select $32, $66 and $74. Other ordinary stages read zero.",
+        "04DCB4": "Zero returns without replacing $F2.",
+        "04DCBE": "Queue the same task with page zero.",
+        "04DCC3": "Restore status including carry and widths."
+      }
+    },
+    {
+      "at": "04DCC4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Cleanup return.",
+      "notes": {
+        "04DCC4": "Return with player D and M8/X8. Y contains the stage."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase as a byte offset.",
+      "refs": [
+        "048E9F",
+        "048F05",
+        "048F0E",
+        "048FB8"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Countdown. The final branch has opposite polarity from the shared delay.",
+      "refs": [
+        "048EE3",
+        "048F0A",
+        "04901F",
+        "049026"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$BB",
+      "size": 2,
+      "meaning": "Separate effect controls at $0A93 and $0A94.",
+      "refs": [
+        "048EF6",
+        "048F84",
+        "048FE9"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$9A",
+      "size": 2,
+      "meaning": "Original saved palette word.",
+      "refs": [
+        "048EFB",
+        "048FC1",
+        "048FDB"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$8B",
+      "size": 2,
+      "meaning": "Whole saved word shifted right once.",
+      "refs": [
+        "048EFE",
+        "048FCD"
+      ]
+    },
+    {
+      "base": "Player $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Input-edge high byte, mask $40.",
+      "refs": [
+        "048FB0",
+        "048FB2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Component mirrors stepped together.",
+      "refs": [
+        "048ED8",
+        "048F69",
+        "049000"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0302",
+      "size": 2,
+      "meaning": "Palette word rebuilt by both ramps and toggled by clock parity.",
+      "refs": [
+        "048F00",
+        "04918F",
+        "048FC3",
+        "048FD4",
+        "0491D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F2",
+      "size": 1,
+      "meaning": "Shared selector for deferred work.",
+      "refs": [
+        "048F22",
+        "048F3A",
+        "04DCB6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Byte upload request incremented even for no-change fade visits.",
+      "refs": [
+        "048FD7",
+        "049194",
+        "0491DB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0482C3",
+      "width": 2,
+      "bank": "04",
+      "target": "048E9F",
+      "use": "048241",
+      "meaning": "Player action $78."
+    },
+    {
+      "at": "048EA4",
+      "width": 2,
+      "bank": "04",
+      "target": "048ECA",
+      "use": "048EA1",
+      "meaning": "Phase $00. Initialize."
+    },
+    {
+      "at": "048EA6",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $02. Delay 20."
+    },
+    {
+      "at": "048EA8",
+      "width": 2,
+      "bank": "04",
+      "target": "048F13",
+      "use": "048EA1",
+      "meaning": "Phase $04. Selector $98."
+    },
+    {
+      "at": "048EAA",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $06. Delay 20."
+    },
+    {
+      "at": "048EAC",
+      "width": 2,
+      "bank": "04",
+      "target": "048F2B",
+      "use": "048EA1",
+      "meaning": "Phase $08. Selector $CE."
+    },
+    {
+      "at": "048EAE",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $0A. Delay 20."
+    },
+    {
+      "at": "048EB0",
+      "width": 2,
+      "bank": "04",
+      "target": "048F43",
+      "use": "048EA1",
+      "meaning": "Phase $0C. Request two effects."
+    },
+    {
+      "at": "048EB2",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $0E. Delay 48."
+    },
+    {
+      "at": "048EB4",
+      "width": 2,
+      "bank": "04",
+      "target": "048F60",
+      "use": "048EA1",
+      "meaning": "Phase $10. Ramp up."
+    },
+    {
+      "at": "048EB6",
+      "width": 2,
+      "bank": "04",
+      "target": "048F84",
+      "use": "048EA1",
+      "meaning": "Phase $12. Clear second control."
+    },
+    {
+      "at": "048EB8",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $14. Delay 60."
+    },
+    {
+      "at": "048EBA",
+      "width": 2,
+      "bank": "04",
+      "target": "048F8F",
+      "use": "048EA1",
+      "meaning": "Phase $16. Request one effect."
+    },
+    {
+      "at": "048EBC",
+      "width": 2,
+      "bank": "04",
+      "target": "048FA3",
+      "use": "048EA1",
+      "meaning": "Phase $18. Brighten and place markers."
+    },
+    {
+      "at": "048EBE",
+      "width": 2,
+      "bank": "04",
+      "target": "048FB0",
+      "use": "048EA1",
+      "meaning": "Phase $1A. Wait for input."
+    },
+    {
+      "at": "048EC0",
+      "width": 2,
+      "bank": "04",
+      "target": "048FDB",
+      "use": "048EA1",
+      "meaning": "Phase $1C. Clear first control and start fade."
+    },
+    {
+      "at": "048EC2",
+      "width": 2,
+      "bank": "04",
+      "target": "048FEB",
+      "use": "048EA1",
+      "meaning": "Phase $1E. Continue fade."
+    },
+    {
+      "at": "048EC4",
+      "width": 2,
+      "bank": "04",
+      "target": "048F0A",
+      "use": "048EA1",
+      "meaning": "Phase $20. Delay 30."
+    },
+    {
+      "at": "048EC6",
+      "width": 2,
+      "bank": "04",
+      "target": "049000",
+      "use": "048EA1",
+      "meaning": "Phase $22. Ramp down."
+    },
+    {
+      "at": "048EC8",
+      "width": 2,
+      "bank": "04",
+      "target": "049026",
+      "use": "048EA1",
+      "meaning": "Phase $24. Exit."
+    },
+    {
+      "at": "048ED1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "048ED0",
+      "meaning": "Animation."
+    },
+    {
+      "at": "048EEB",
+      "width": 3,
+      "target": "01805B",
+      "use": "048EEA",
+      "meaning": "Palette."
+    },
+    {
+      "at": "048F26",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "048F25",
+      "meaning": "List $98."
+    },
+    {
+      "at": "048F3E",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "048F3D",
+      "meaning": "List $CE."
+    },
+    {
+      "at": "048F4B",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F4A",
+      "meaning": "Effect eight."
+    },
+    {
+      "at": "048F55",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F54",
+      "meaning": "Effect seven."
+    },
+    {
+      "at": "048F97",
+      "width": 2,
+      "bank": "04",
+      "target": "04909A",
+      "use": "048F96",
+      "meaning": "Effect nine."
+    },
+    {
+      "at": "048FA4",
+      "width": 2,
+      "bank": "04",
+      "target": "049133",
+      "use": "048FA3",
+      "meaning": "Fade up."
+    },
+    {
+      "at": "048FAD",
+      "width": 2,
+      "bank": "04",
+      "target": "049036",
+      "use": "048FAC",
+      "meaning": "Markers."
+    },
+    {
+      "at": "048FEC",
+      "width": 2,
+      "bank": "04",
+      "target": "04919B",
+      "use": "048FEB",
+      "meaning": "Fade down."
+    },
+    {
+      "at": "04901A",
+      "width": 3,
+      "target": "01805B",
+      "use": "049019",
+      "meaning": "Restore palette."
+    },
+    {
+      "at": "049022",
+      "width": 3,
+      "target": "04DCAB",
+      "use": "049021",
+      "meaning": "Cleanup."
+    },
+    {
+      "at": "049034",
+      "width": 2,
+      "bank": "04",
+      "target": "04A6EA",
+      "use": "049033",
+      "meaning": "Idle."
+    },
+    {
+      "at": "04DCBF",
+      "width": 3,
+      "target": "00B4FF",
+      "use": "04DCBE",
+      "meaning": "Schedule transfer."
+    }
+  ],
+  "gaps": [
+    "Regression. Use the current action word loop for all eight ordinary stages with exactly three wait visits, terminating on an odd clock. Expect 306, 314, 318, 300, 312, 306, 322 and 310 visits. Confirm the restored even color starts the first fade-down step immediately. Verify release with countdown 29, and separately seed one to test the opposite branch.",
+    "X3HelmetRecoveryControl covers the recovery clock and PlayerArmor handles the enhanced equipment palette. These do not establish this ordinary helmet action’s stage-dependent delay, ownership markers or BG3 sequencing. Keep the Stage Select helmet panel separate as it consumes the same flags for a different task.",
+    "The fixture dispatches only the action and its direct callees. It leaves scheduled transfer tasks pending, holds child slots and supplies the input edge explicitly. No rendered map, task completion or actual user dwell time was measured."
+  ],
+  "dataReads": [
+    {
+      "at": "06B0B3",
+      "use": "048F63",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Stage-specific ramp thresholds.",
+      "firstIndex": 1
+    },
+    {
+      "at": "068943",
+      "use": "04DCB1",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Cleanup selectors for stages one through eight.",
+      "firstIndex": 1
+    }
+  ]
+}
