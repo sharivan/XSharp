@@ -298,13 +298,18 @@ public sealed class WildTank : ContentEnemy, IX3WeaponTarget
                 break;
 
             case Phase.Charge:
-                if (ticks >= 70 && PathBlocked())
+                // $07:D28B skips the probe and integration while +34 is nonzero.
+                // At expiry INC keeps the probe active on every following update.
+                if (ticks >= 70)
                 {
-                    Turn();
-                    Enter(Phase.Wait, 2);
-                    return;
+                    if (PathBlocked())
+                    {
+                        Turn();
+                        Enter(Phase.Wait, 2);
+                        return;
+                    }
+                    Origin += Velocity;
                 }
-                Origin += Velocity;
                 if (DustPhase == 0) EmitDust(-16 * Direction.GetHorizontalSignal());
                 Pose(ticks / 2 % 3);
                 break;

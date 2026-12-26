@@ -3,7 +3,8 @@
 Reviewed the supplied X3 image (SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`) against `x3/1d-wild-tank`, `projectile-review.md` and `native/projectile-source.json`. This is a functional controller review. No live capture or scene parity is claimed.
 
 - $07:D011..D0E7 selects a buried ambush for placement 0 or an exposed tank for placement 1. $02:DA99 accepts integer horizontal offsets from -16 through +15. $07:D164 moves upward by 32 subpixels before checking the 80-tick timer. Selector $19 resolves outside the regular table at $3F:94CF with its end flag set, so the next update moves once more before stopping. The adapter keeps a valid body pose for that transition.
-- $07:D19B..D2C7 and $07:D379..D3E7 drive the 60-update wait, half-pixel patrol, leading-edge probes, three-shot volley, 48-update reloads and two-pixel charge. Integer distance must be below 64 and fewer than two shells can be live when entering a new volley. The original checks support after patrol motion and before charge motion starting on charge update 70.
+- $07:D19B..D2C7 and $07:D379..D3E7 drive the 60-update wait, half-pixel patrol, leading-edge probes, three-shot volley, 48-update reloads and two-pixel charge. Integer distance must be below 64 and fewer than two shells can be live when entering a new volley.
+- $07:D276 stores horizontal speed $0200 or $FE00, and $07:D27C sets the timer to $46. On the first 69 visits to action 08, $07:D28D branches over both the support check and the movement call. Dust still uses the shared logic clock. Visit 70 increments the expired timer back to one and samples the leading tread. Clear terrain permits the first two-pixel step via $02:D7F3. An obstruction instead turns the tank and starts a 60-update wait. Later movement updates repeat the same probe.
 - Assembly $29 at $3F:94D2 supplies the frame durations. Selector 04 enters the single launch event on update 24 and the final recoil pose on update 62. $07:D2C8 and $06:C10B select the mirrored muzzle. The three velocities at $06:D28F are used in reverse order, with one's complement for left shots.
 - $04:F8DE..FB23 and $02:D7C2 advance projectile $0D. Gravity takes effect before motion. The launch pose lasts through update 14, the horizontal pose spans 15 through 26, the flipped launch pose spans 27 through 40 and the vertical pose follows. A planted shell waits for the owner's last recoil before its 127-update countdown and 16-update expiry phase.
 
@@ -13,7 +14,7 @@ and initializes without movement. The next active pass integrates before
 submission. `$04:F970` handles release separately. `X3EnemyVolleySlotTests`
 checks a full pool, the last free record, launch pose, velocity and owner loss.
 
-`X3WildTankReviewTests.cs` covers placement, emergence and distance boundaries, unsupported tread reversal, directional velocity and pose changes, all three launches, the start of the charge, planting, timeout and owner removal. The additional tests below exercise the body and projectile together.
+`X3WildTankReviewTests.cs` covers placement, emergence and distance boundaries, unsupported tread reversal, directional velocity and pose changes, all three launches, both charge directions through update 71, the pose during the delay, reversal at an unsupported edge, planting, timeout and owner removal. The additional tests below exercise the body and projectile together.
 
 ## Contact, shell return and removal
 

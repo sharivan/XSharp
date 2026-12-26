@@ -513,6 +513,42 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((FixedSingle) (-2), tank.Velocity.X);
         Vector start = tank.Origin;
         StepReviewWildTank(tank, 1);
-        Assert.Equal(start + (-2, 0), tank.Origin);
+        Assert.Equal(start, tank.Origin);
+    }
+
+    [Theory]
+    [InlineData(150, 2)]
+    [InlineData(60, -2)]
+    public void WildTankDelaysTheFirstChargeStepWhileItsTreadsAnimate(int playerX, int speed)
+    {
+        var tank = SpawnReviewWildTank(playerX);
+        StepReviewWildTank(tank, 410);
+        Vector start = tank.Origin;
+        Assert.Equal(0, tank.CurrentAnimation.CurrentFrame);
+        for (int tick = 1; tick <= 71; tick++)
+        {
+            StepReviewWildTank(tank, 1);
+            Assert.Equal((FixedSingle)speed, tank.Velocity.X);
+            Assert.Equal(start + (speed * System.Math.Max(0, tick - 69), 0), tank.Origin);
+            Assert.Equal(tick / 2 % 3, tank.CurrentAnimation.CurrentFrame);
+        }
+    }
+
+    [Fact]
+    public void WildTankTurnsAtTheLedgeOnlyOnChargeExpiry()
+    {
+        var tank = SpawnReviewWildTank(150);
+        StepReviewWildTank(tank, 410);
+        // Put its leading probe above an empty cell before the next update.
+        tank.Origin = (100, 100);
+        Vector start = tank.Origin;
+        StepReviewWildTank(tank, 69);
+        Assert.Equal(Direction.RIGHT, tank.Direction);
+        Assert.Equal(start, tank.Origin);
+        StepReviewWildTank(tank, 1);
+        Assert.Equal(Direction.LEFT, tank.Direction);
+        Assert.Equal(start, tank.Origin);
+        Assert.Equal((FixedSingle)2, tank.Velocity.X);
+        Assert.Equal(2, tank.CurrentAnimation.CurrentFrame);
     }
 }
