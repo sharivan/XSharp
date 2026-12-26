@@ -21,6 +21,7 @@ internal static class HornetBreakableSmoke
     {
         const Keys right = Keys.RIGHT, left = Keys.LEFT, fire = Keys.SHOT, jump = Keys.JUMP, dash = Keys.DASH;
         int frame = 0;
+        int firstHit = -1;
         for (; frame < 400; )
         {
             Step();
@@ -176,6 +177,15 @@ internal static class HornetBreakableSmoke
             input(keys);
             BaseEngine.RunSingleFrame();
             frame++;
+            int age = frame - firstHit;
+            if (firstHit >= 0 && age <= 30)
+            {
+                var terrainShake = engine.Entities.OfType<ScreenShake>().Single(s => s.TargetName == "terrain_shake");
+                int shift = age is > 0 and < 30 && age % 2 == 0 ? 1 : 0;
+                Check(terrainShake.CameraShakeOffset == new Vector(0, shift) &&
+                    terrainShake.CameraShakeActive == (age is > 0 and < 30),
+                    $"Wrong terrain pulse at hit + {age} ({terrainShake.CameraShakeOffset})");
+            }
         }
 
         void Move(Keys keys, int count)
@@ -212,6 +222,7 @@ internal static class HornetBreakableSmoke
             {
                 if (index == 0 && i == 4)
                 {
+                    firstHit = frame + 1;
                     int flags = 0, bursts = 0;
                     block.Broken += _ => flags++;
                     block.BreakEffects += _ => bursts++;

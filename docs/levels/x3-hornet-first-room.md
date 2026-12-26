@@ -132,8 +132,17 @@ destruction path at `$07:BA49`, including the weak side via `$07:BA6C`.
 The death delay applies to damage on grouped X3 targets. A direct
 `Break` input still starts the action immediately. The smoke checks the
 event, effects, slot and collision at the end of each of these updates
-for the first stack. It does not compare the order of CPU work inside
-an update.
+for the first stack.
+
+`$07:BA91` requests a vertical shake before `$00:E348` consumes the
+first of its 30 counts. The displacement is zero on T+1, one pixel on
+the even updates T+2 through T+28, and zero again on T+29 and T+30.
+The shake becomes inactive on T+30. The map sends a zero-delay
+`OnBreakEffects` request through the level output queue. When it is
+delivered at the end of the controller pass, the requested pulse
+includes that first count. An input issued between updates still
+waits for the next actor pass. The tests check the visible offset and
+active flag. They do not compare the order of CPU work inside an update.
 
 The muted `--hornet-breakables` regression starts checkpoint 0 with 32 HP
 and Tornado Fang available. It uses buttons through the shaft, conveyors

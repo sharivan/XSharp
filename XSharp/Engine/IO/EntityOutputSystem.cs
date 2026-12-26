@@ -80,6 +80,12 @@ public sealed partial class EntityOutputSystem
     // Roots from independent emissions share no ancestry, even for identical connections.
     private readonly Dictionary<long, Pending> parents = [];
     private Pending dispatching;
+    private bool afterControllers;
+
+    // A zero-delay output may reach a presentation controller that has
+    // already had its turn. Direct calls between updates are a separate case.
+    internal bool DeliveringImmediateFrameOutput => afterControllers && dispatching != null &&
+        connectionsById.TryGetValue(dispatching.Connection, out var connection) && connection.Delay == 0;
     private long order, budgetFrame = -1;
     private int budget, generation;
 
@@ -746,6 +752,14 @@ public sealed partial class EntityOutputSystem
             throw new InvalidDataException("Target and input names are required.");
         if (EntitySelector.IsProcedural(target) && !EntitySelector.IsKnownProcedural(target))
             throw new InvalidDataException($"Unknown procedural entity name '{target}'.");
+    }
+
+    internal void DrainAfterControllers()
+    {
+        bool previous = afterControllers;
+        afterControllers = true;
+        try { Drain(); }
+        finally { afterControllers = previous; }
     }
 
     public void Drain()

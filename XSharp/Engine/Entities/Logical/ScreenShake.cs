@@ -33,6 +33,11 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         if (Period == 0) throw new ArgumentOutOfRangeException(nameof(Period));
         int duration = Duration + (DurationVariationMask == 0 ? 0 : Random.NextValue() & DurationVariationMask);
         clock.Begin((byte)System.Math.Min(255, duration), 1, Period);
+        // X3 $07:BA91 requests the pulse before $00:E348 consumes its
+        // first count. An immediate output delivered after OnThink must
+        // include that count before drawing, even on a retrigger.
+        if (Engine?.CurrentGame == Content.OriginalGame.X3 && Engine.EntityOutputs.DeliveringImmediateFrameOutput)
+            AdvancePulse();
     }
     internal void RestorePulse(byte remaining, byte untilToggle, bool alternate)
     {

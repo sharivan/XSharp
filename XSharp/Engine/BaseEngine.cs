@@ -3448,7 +3448,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (nextFrame && !Editing)
         {
             levelOutputSystem?.Bind();
-            levelOutputSystem?.Drain();
+            levelOutputSystem?.DrainAfterControllers();
         }
         CompleteDemoFrame();
     }
