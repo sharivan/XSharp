@@ -19,7 +19,7 @@ public partial class CommonEnemyIntegrationTests
         const string key = nameof(HellCrusher);
         PrepareFacingSprite<HellCrusher>(key, "Body", 2);
         var sheet = engine.GetSpriteSheetByName(key);
-        foreach (var name in new[] { "Tracks", "Arm", "Rear", "Front", "Joint", "Drill", "Debris" })
+        foreach (var name in new[] { "Tracks", "Arm", "Rear", "Front", "Joint", "Drill", "Debris", "Link", "LinkEnd" })
         {
             var sequence = sheet.AddFrameSquence(name);
             for (int i = 0; i < 4; i++)
@@ -27,7 +27,7 @@ public partial class CommonEnemyIntegrationTests
         }
         Get<Dictionary<string, int>>("precachedPalettesByName")[key] = 0;
         foreach (var type in new[] { typeof(X3MovieShake), typeof(HellCrusherPart),
-            typeof(HellCrusherDrill), typeof(HellCrusherDebris) })
+            typeof(HellCrusherDrill), typeof(HellCrusherDebris), typeof(HellCrusherLink) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         EnableX3ProjectileSlots(0);
         ReserveCarrierRecords(0, effects: true);
@@ -248,6 +248,51 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(player.InputLocked);
     }
 
+    [Theory]
+    [InlineData(true, 34, 36, 39, 72)]
+    [InlineData(false, 20, 22, 85, 104)]
+    public void HellCrusherAbortsTheExtensionWhenOnlyTheEffectBankIsFull(
+        bool vertical, int launch, int firstRequest, int signal, int idle)
+    {
+        var body = PrepareHellCrusher();
+        var shots = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        shots.Release(2000, Vector.NULL_VECTOR);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        Assert.False(effects.HasFree);
+        engine.Player.Origin = (64, vertical ? 70 : 135);
+        var entrance = Assert.Single(engine.Entities.OfType<X3MovieShake>());
+        while (entrance.CameraShakeActive) entrance.AdvancePulse();
+        StepGansekiCarrier(body, 59);
+        HellCrusherDrill? drill = null;
+        for (int tick = 1; tick <= idle; tick++)
+        {
+            if (drill != null && !drill.MarkedToRemove)
+                StepGansekiCarrier(drill);
+            StepGansekiCarrier(body);
+            if (tick < launch)
+                Assert.Empty(engine.Entities.OfType<HellCrusherDrill>());
+            if (tick == launch)
+            {
+                drill = Assert.Single(engine.Entities.OfType<HellCrusherDrill>());
+                Assert.Equal(vertical, drill.Vertical);
+                drill.NotifySpawn();
+                drill.PostSpawn();
+            }
+            if (tick == firstRequest)
+            {
+                Assert.Equal(vertical ? HellCrusher.Phase.Lower : HellCrusher.Phase.Charge, body.Action);
+                Assert.Equal(vertical ? new Vector(124, 91.5) : new Vector(123.5, 155), drill!.Origin);
+            }
+            Assert.False(effects.HasFree);
+            Assert.Equal(144, body.Origin.Y.Floor());
+            Assert.False(engine.X3HorizontalImpactActive);
+            if (tick == signal) Assert.False(drill!.Visible);
+            if (tick == signal + 1) Assert.True(drill!.MarkedToRemove && shots.HasFree);
+            if (tick == signal && vertical) Assert.Equal(HellCrusher.Phase.Fold, body.Action);
+            Assert.Equal(tick == idle, body.Action == HellCrusher.Phase.Idle);
+        }
+    }
+
     [Fact]
     public void HellCrusherCanRetractWhenTheProjectilePoolIsFull()
     {
@@ -257,10 +302,66 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(HellCrusher.Phase.Charge, body.Action);
         StepGansekiCarrier(body, 18);
         Assert.Equal(15, body.ArmPose);
-        StepGansekiCarrier(body, 24);
+        // No projectile could be reserved. Preserve the fallback signal on
+        // the launch update, then consume the normal reset marker.
+        StepGansekiCarrier(body, 19);
+        Assert.Equal(HellCrusher.Phase.Charge, body.Action);
+        StepGansekiCarrier(body);
         Assert.Equal(HellCrusher.Phase.Idle, body.Action);
         Assert.Empty(engine.Entities.OfType<HellCrusherDrill>());
         Assert.Equal(11, body.ArmPose);
+    }
+
+    [Theory]
+    [InlineData(40, 0, 29, 162, 128)]
+    [InlineData(4, 0, 26, 151, 0)]
+    [InlineData(1, 0, 7, 85, 128)]
+    [InlineData(40, 255, 29, 161, 127)]
+    public void HellCrusherExtendsUntilTheBodyLimitOrTheFirstRejectedLink(
+        int free, int fraction, int hold, int finish, int finalFraction)
+    {
+        var body = PrepareHellCrusher();
+        var shots = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        shots.Release(2000, (FixedSingle.FromSubpixels(fraction), 0));
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < free; i++) effects.Release(3000 + i, (0.25, 0.75));
+        engine.Player.Origin = (64, 135);
+        StepGansekiCarrier(body, 59 + 20);
+        Assert.Equal(15, body.ArmPose);
+        var drill = Assert.Single(engine.Entities.OfType<HellCrusherDrill>());
+        drill.NotifySpawn();
+        drill.PostSpawn();
+        StepGansekiCarrier(drill); // mode 0
+        StepGansekiCarrier(body);
+        Assert.Equal(16, body.ArmPose);
+        int[] requests = [1, 7, 13, fraction == 255 ? 20 : 19, 26];
+        List<HellCrusherLink> segments = [];
+        var frame = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int tick = 1; tick <= finish; tick++)
+        {
+            frame.SetValue(engine, (long)tick);
+            StepGansekiCarrier(drill);
+            StepGansekiCarrier(body);
+            int count = System.Math.Min(free, requests.Count(visit => visit <= tick));
+            var spawned = engine.Entities.OfType<HellCrusherLink>().Where(link => link.Spawning).ToArray();
+            Assert.Equal(count - segments.Count, spawned.Length);
+            foreach (var link in spawned)
+            {
+                int offset = System.Math.Max(1, segments.Count * 16);
+                Assert.Equal(new Vector(131.25 - offset, 155.75), link.Origin);
+                link.NotifySpawn();
+                link.PostSpawn();
+                segments.Add(link);
+            }
+            foreach (var link in segments.Where(link => !link.MarkedToRemove)) StepGansekiCarrier(link);
+            Assert.Equal(free - segments.Count(link => !link.MarkedToRemove), effects.FreeCount);
+            if (tick >= hold && tick <= hold + 60)
+                Assert.Equal(126 + FixedSingle.FromSubpixels(fraction - hold * 640), drill.Origin.X);
+            Assert.Equal(tick == finish, body.ArmPose == 15);
+        }
+        Assert.Equal(126 + FixedSingle.FromSubpixels(finalFraction), drill.Origin.X);
+        Assert.False(drill.Visible);
+        Assert.Equal(free, effects.FreeCount);
     }
 
     [Fact]
@@ -315,6 +416,19 @@ public partial class CommonEnemyIntegrationTests
         Check(0x00D9BB, 0x20, 0x59, 0xDC);
         Check(0x00D9C8, 0x20, 0xA0, 0xDA);
         Check(0x39B4ED, 0xA9, 60, 0x22, 0x77, 0xD5, 4);
+        Check(0x3FAEC6 + 0x76, 6, 0, 11, 6, 0, 13, 6, 0, 14, 1, 1, 15, 5, 128, 15);
+        Check(0x3FAEC6 + 0x8C, 6, 0, 15, 6, 0, 14, 6, 0, 13, 6, 128, 11);
+        for (int i = 0; i < 6; i++) Assert.Equal(1379 - 16 * i, rom.Number(0x06F375 + 2 * i, 2));
+        for (int i = 0; i < 8; i++) Assert.Equal(System.Math.Max(1, 16 * i), rom.Number(0x06F381 + 2 * i, 2));
+        Check(0x12DF25, 2, 0, 0, 0xFC, 0xBC, 0, 0xF8, 0xFC, 0xBC);
+        Check(0x12DF2E, 2, 0, 0xFC, 0xF8, 0xBD, 0, 0xFC, 0, 0xBD);
+        int descriptor = rom.Profile.Graphics + 0xA9 * 5;
+        var raw = XSharp.Tools.Enemies.GraphicsDecoder.Decompress(rom.Data.ToArray(),
+            rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + 5, 2), "x3").Bytes;
+        var tiles = XSharp.Tools.Enemies.GraphicsDecoder.Tiles4Bpp(raw);
+        string Digest(int tile) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(tiles[tile]));
+        Assert.Equal("D5D5FDC93AB441C9E9A0BA4709999F4B89D43355A9BD2503CC1587CE2AE42A6E", Digest(0xBC));
+        Assert.Equal("16EBBEC2AE5514C103149107AB5B9DEF7B2F760215A869C0B4BF7D395AA994DE", Digest(0xBD));
         Check(0x3CA210, 0x20, 0x84, 0xA8);
         Check(0x3CA884, 0xA5, 0x3C, 0xF0, 12, 0xAD, 0x89, 0x1E, 0xD0, 28, 0x64, 0x3C, 0x22, 0xEF, 0xD1, 4);
         Check(0x3CA894, 0xAD, 0x89, 0x1E, 0xF0, 16, 0xAD, 0xDA, 9, 0xC9, 0x12, 0xD0, 9, 0xA9, 1, 0x85, 0x3C, 0x22, 0xCA, 0xD1, 4);

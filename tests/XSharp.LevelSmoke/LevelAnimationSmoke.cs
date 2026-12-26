@@ -14,6 +14,7 @@ using XSharp.Engine.Games;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X2;
+using CrusherPhase = XSharp.Enemies.X3.HellCrusher.Phase;
 
 internal static class LevelAnimationSmoke
 {
@@ -570,9 +571,90 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 520 && player.CrossingBossDoor; i++) BaseEngine.RunSingleFrame();
         Require(!player.CrossingBossDoor, "Room door did not finish.");
         var boss = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusher>().Single(e => e.Alive);
+        var links = engine.GetSpriteSheetByName(nameof(XSharp.Enemies.X3.HellCrusher)).GetFrameSequence("Link");
+        string[] tileHashes = ["D5D5FDC93AB441C9E9A0BA4709999F4B89D43355A9BD2503CC1587CE2AE42A6E",
+            "16EBBEC2AE5514C103149107AB5B9DEF7B2F760215A869C0B4BF7D395AA994DE"];
+        for (int axis = 0; axis < 2; axis++)
+        {
+            var frame = links[axis];
+            Require(frame.BoundingBox.Left == (axis == 0 ? -8 : -4) && frame.BoundingBox.Top == (axis == 0 ? -4 : -8) &&
+                frame.BoundingBox.Width == 8 && frame.BoundingBox.Height == 8, $"Link origin {frame.BoundingBox}.");
+            var pixels = new byte[64];
+            var locked = frame.Texture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < 8; y++)
+                    System.Runtime.InteropServices.Marshal.Copy(locked.DataPointer + y * locked.Pitch, pixels, y * 8, 8);
+            }
+            finally { frame.Texture.UnlockRectangle(); }
+            Require(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)) == tileHashes[axis],
+                $"Hell Crusher link {axis} does not match the source tile.");
+        }
+        long startCycle = -1;
+        bool verticalCycle = false;
+        void Advance()
+        {
+            BaseEngine.RunSingleFrame();
+            if (startCycle < 0) return;
+            int tick = (int)(engine.FrameCounter - startCycle);
+            var phase = verticalCycle ? tick switch
+            {
+                < 63 => CrusherPhase.Raise,
+                < 117 => CrusherPhase.Lift,
+                < 460 => CrusherPhase.Slide,
+                < 583 => CrusherPhase.Lower,
+                < 616 => CrusherPhase.Fold,
+                _ => CrusherPhase.Idle
+            } : tick < 202 ? CrusherPhase.Charge : CrusherPhase.Idle;
+            Require(boss.Action == phase, $"Attack {tick} expected {phase}, got {boss.Action} at {boss.Origin}.");
+            int armTick = verticalCycle ? tick - 116 : tick;
+            if (armTick is >= 1 and <= 202)
+            {
+                int pose = armTick switch
+                {
+                    <= 6 => 11, <= 12 => 13, <= 18 => 14, <= 20 => 15, < 183 => 16,
+                    < 189 => 15, < 195 => 14, < 201 => 13, _ => 11
+                };
+                Require(boss.ArmPose == pose, $"Arm {tick} expected {pose}, got {boss.ArmPose}.");
+            }
+            if (verticalCycle)
+            {
+                int x = tick switch
+                {
+                    <= 213 => 143, <= 244 => System.Math.Max(52, 143 - 3 * (tick - 213)),
+                    <= 364 => 52, <= 416 => 52 + 3 * (tick - 364),
+                    <= 459 => 208 - (3 * (tick - 416) + 1) / 2, _ => 143
+                };
+                Require(boss.BasePosition.X.Floor() == 4096 + x, $"Tracks {tick} expected {x}, got {boss.BasePosition}.");
+                if (tick is 63 or 117 or 514 or 583)
+                    Require(boss.PixelOrigin.Y == (tick == 117 ? 1360 : 1424), $"Body {tick} at {boss.Origin}.");
+            }
+            int horizontal = armTick switch
+            {
+                < 22 or >= 184 => 0, < 28 or >= 169 => 1, < 34 or >= 153 => 2,
+                < 40 or >= 137 => 3, < 47 or >= 121 => 4, _ => 5
+            };
+            int vertical = !verticalCycle ? 0 : tick switch
+            {
+                < 36 or >= 584 => 0, < 40 or >= 573 => 1, < 46 or >= 557 => 2,
+                < 53 or >= 541 => 3, < 59 or >= 525 => 4, _ => 5
+            };
+            var live = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherLink>().Where(e => e.Alive).ToArray();
+            Require(live.Length == vertical + horizontal, $"Attack {tick} has {live.Length} links, expected {vertical}+{horizontal}.");
+            if (armTick == 47 || (verticalCycle && tick == 63))
+            {
+                int y = verticalCycle ? 1371 : 1435;
+                for (int i = 0; i < horizontal; i++)
+                    Require(live.Any(l => l.PixelOrigin == new Vector(4227 - System.Math.Max(1, 16 * i), y) &&
+                        l.CurrentAnimation.CurrentFrame == 0), $"Missing horizontal link {i} at {tick}.");
+                for (int i = 0; i < vertical; i++)
+                    Require(live.Any(l => l.PixelOrigin == new Vector(4220, 1379 - 16 * i) &&
+                        l.CurrentAnimation.CurrentFrame == 1), $"Missing vertical link {i} at {tick}.");
+            }
+        }
         void Until(Func<bool> condition, int limit)
         {
-            while (!condition() && limit-- > 0) BaseEngine.RunSingleFrame();
+            while (!condition() && limit-- > 0) Advance();
             Require(condition(), $"Hell Crusher stalled in {boss.Action}, at {boss.Origin}, set {engine.ObjectTile}.");
         }
 
@@ -604,16 +686,20 @@ internal static class LevelAnimationSmoke
         Require(arm.Visible && chassis.Visible && arm.Origin == boss.PixelOrigin - (2, 0) &&
             chassis.Origin == boss.BasePosition && chassis.HitboxPartCount == 2, "Incorrect arm or tread placement.");
         player.Origin = (4200, 1424);
+        Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Charge, 61);
+        startCycle = engine.FrameCounter - 1;
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && !d.Vertical), 85);
         Require(boss.ArmPose is 15 or 16 && boss.BodyPose == 0, $"Horizontal pose {boss.ArmPose}.");
         player.Origin = (4300, 1424);
         for (int i = 0; i < 40; i++)
         {
-            BaseEngine.RunSingleFrame();
+            Advance();
             Require(engine.Camera.Left == 4096, $"Camera escaped the active room at {engine.Camera.Left}.");
         }
         player.Origin = (4200, 1424);
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 270);
+        verticalCycle = true;
+        startCycle = engine.FrameCounter;
         player.Origin = (4200, 1344);
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && d.Vertical), 40);
         Require(boss.BodyPose is 9 or 10, $"Vertical pose {boss.BodyPose}.");
@@ -633,11 +719,11 @@ internal static class LevelAnimationSmoke
         Require(player.WallSliding,
             $"No restraint on the impact update at {player.Origin}, state {player.State}, blocked {player.BlockedLeft}.");
         var wall = player.Origin;
-        BaseEngine.RunSingleFrame();
+        Advance();
         CheckImpact(2);
         Require(player.State == PlayerState.FALL && player.Origin == wall && player.Velocity == Vector.NULL_VECTOR,
             $"Wait entry moved X at {player.Origin}, state {player.State}, speed {player.Velocity}.");
-        BaseEngine.RunSingleFrame();
+        Advance();
         CheckImpact(3);
         Require(player.Origin == wall + (0, 0.25) && player.Velocity == new Vector(0, 0.25),
             $"Wait gravity {player.Origin - wall}, speed {player.Velocity}.");
@@ -646,12 +732,12 @@ internal static class LevelAnimationSmoke
         // are 57 ticks left. $3C:A884 sees the last one before $00:E317.
         for (int i = 4; i <= 60; i++)
         {
-            BaseEngine.RunSingleFrame();
+            Advance();
             CheckImpact(i);
         }
-        BaseEngine.RunSingleFrame();
+        Advance();
         Require(boss.ControlsPlayer(player), "Missing queued wait release.");
-        BaseEngine.RunSingleFrame();
+        Advance();
         Require(!boss.ControlsPlayer(player) && player.Velocity == Vector.NULL_VECTOR, "Missing neutral release update.");
         Require(!engine.X3HorizontalImpactActive && player.Landed && player.Standing, $"Wait release at {player.Origin} in {player.State}.");
         engine.PlayerGodMode = true;
@@ -664,7 +750,7 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 6; i++)
         {
             var before = chassis.Origin;
-            BaseEngine.RunSingleFrame();
+            Advance();
             Require(chassis.Origin == before - (3, 0) && player.Origin.X == chassis.Origin.X + 0.25 &&
                 chassis.GetPlayerSolidContact(player).BlockingSides == Direction.DOWN && (i == 0 || player.Landed),
                 $"Lost rider on track update {i}: player {player.Origin}, tracks {before} to {chassis.Origin}, contact {chassis.GetPlayerSolidContact(player)}, landed {player.Landed}.");
@@ -675,11 +761,14 @@ internal static class LevelAnimationSmoke
         Require(chassis.Origin == boss.BasePosition && chassis.Origin.Y == 1456 && boss.PixelOrigin.Y == 1360,
             $"Treads {chassis.Origin} should separate from the raised body {boss.Origin}.");
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 510);
+        startCycle = -1;
         player.Hurt(boss, 32);
         Require(boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Defeat && boss.IgnoreShots, "Missing defeat phase.");
         Until(() => !boss.Alive, 690);
-        Require(!arm.Alive && !chassis.Alive && !player.InputLocked && !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive),
-            "Encounter left input locked or drills active.");
+        Require(!arm.Alive && !chassis.Alive && !player.InputLocked &&
+            !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive) &&
+            !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherLink>().Any(d => d.Alive),
+            "Encounter left input locked, drills active or orphaned links.");
         player.Origin = (4300, 1424);
         Until(() => engine.Camera.Left > 4096, 100);
         Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles, wall release, camera shake, rider transport and defeat.");
