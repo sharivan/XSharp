@@ -111,7 +111,7 @@ internal static class ChameleonSmoke
         Until(() => !boss.Visible, 99, "Fade did not finish.");
         int faded = frame;
         Until(() => !boss.Control.Hidden, 460, "Reveal did not finish.");
-        Require(boss.Visible && boss.IgnoreShots && boss.Health == 32, "First reveal should suppress weapons.");
+        Require(boss.Visible && !boss.IgnoreShots && boss.Health == 32, "First reveal should accept weapons.");
         Tick();
         Require(!boss.IgnoreShots, "Weapon receiver remained disabled.");
         Restore(first, battle);

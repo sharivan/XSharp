@@ -124,16 +124,15 @@ internal sealed class StingChameleonControl
             return result;
         }
 
-        // The weapon service sees last tick's suppression flag even on the
-        // first visible update. The contact service uses the new flag.
-        bool wasHidden = Hidden;
         Act(input, nextRandom, ref result);
+        // $88:8713 tests the updated cloak byte. $873B clears the old
+        // suppression before the weapon scan on the reveal update itself.
         if (frame != null)
-            input = frame.AfterMotion(input, result, !wasHidden && !Hidden);
+            input = frame.AfterMotion(input, result, !Hidden);
         // Only column $1B resolves to $7F in both rows ($86:EFB6 and $86:F02E).
         // $88:874A handles the lethal result before the recovery check at $88:877B.
         bool bypassesRecovery = input.WeaponDamage == 0x7F;
-        if (!wasHidden && !Hidden && (HitTimer == 0 || bypassesRecovery) && input.PlayerAlive && input.WeaponDamage != 0)
+        if (!Hidden && (HitTimer == 0 || bypassesRecovery) && input.PlayerAlive && input.WeaponDamage != 0)
         {
             if (input.WeaponDamage >= Health)
             {
@@ -151,7 +150,9 @@ internal sealed class StingChameleonControl
         }
         if (HitTimer != 0)
             HitTimer--;
-        result.BodyContact = !Hidden;
+        // $88:87A5 tests the decremented timer. A fresh hit leaves 59,
+        // so the next possible body-contact call is at 56.
+        result.BodyContact = !Hidden && (HitTimer & 3) == 0;
         return result;
     }
 
