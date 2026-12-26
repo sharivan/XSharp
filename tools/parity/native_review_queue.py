@@ -286,7 +286,9 @@ def coverage(games):
         "The long-term aim is to account for each image, explain its routines and data, and test the "
         "resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links "
         "the December assignments to source listings, isolated regressions and remaining engine work. "
-        "Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes]"
+        "See the [engine findings](parity/cloud-reviews/engine-findings.md) for controlled "
+        "comparisons with the C# implementation. Use the [bank breakdown](parity/cloud-reviews/banks.md), "
+        "[unexplained intervals](parity/cloud-reviews/gaps.md), [additional probes]"
         "(parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) "
         "to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) "
         "for the structural data included here and the map positions that differ from the export. "
@@ -506,7 +508,7 @@ def build(images, *, check_history=False):
         raise ValueError("Expected distinct follow-up probe modules under tools/parity")
     reached, count = trace_cases(images, modules, execution)
     additions = native_frontier.follow_ups(schedule, reviews, reached, local_flow)
-    detail = native_frontier.inventory(audited, reviews, calls, offsets, additions, count)
+    detail = native_frontier.inventory(audited, reviews, calls, offsets, additions, count, images)
     return dict(schemaVersion=1, xsharpBase=BASE, studioBase=STUDIO_BASE, assignmentSha256=HANDOFF,
                 probeTests=tests, games=games, assignments=cases, frontier=detail,
                 execution=execution.report(cases + additions, tests + count))

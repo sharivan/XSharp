@@ -8,6 +8,7 @@ import json
 import re
 
 import annotated_routines as asm
+import native_gap_survey
 
 
 BANK_SIZE = 0x8000
@@ -134,7 +135,7 @@ def follow_ups(batches, reviews, visits, local_flow):
     return result
 
 
-def inventory(audited, reviews, calls, offsets, followups, tests):
+def inventory(audited, reviews, calls, offsets, followups, tests, images):
     games = {}
     for game in sorted(reviews):
         review = reviews[game]
@@ -150,6 +151,7 @@ def inventory(audited, reviews, calls, offsets, followups, tests):
             raise ValueError(f"Byte partition does not cover {game}")
         games[game] = dict(sha1=asm.REVISIONS[game], romBytes=size, totals=counts,
                            banks=banks, directGaps=gaps, possibleSuccessors=boundaries)
+        games[game]["gapSurvey"] = native_gap_survey.survey(images[game], games[game])
     return dict(schemaVersion=1, games=games, probeTests=tests, followUps=followups)
 
 
@@ -168,7 +170,8 @@ def render_banks(report):
         "bytes, which in turn take precedence over evidence confined to local tests and catalogs. "
         "Other documentation can include operands, tables, data and code snippets outside the annotated "
         "corpus. Unknown ranges may contain programs, tables, padding or media. They have no implied "
-        "type. The [main audit](../../reverse-engineering-coverage.md) reports semantic and behavioral "
+        "type. The [gap survey](gaps.md) separates long runs of identical bytes for inspection. "
+        "The [main audit](../../reverse-engineering-coverage.md) reports semantic and behavioral "
         "evidence separately.", "",
         "Regenerate all tables from XSharp with `python -B tools/parity/native_review_queue.py --write`. "
         "The [direct targets](frontier.md) and [additional probes](follow-ups.md) are generated together.",
@@ -263,6 +266,7 @@ def render_follow_ups(report):
 def render(report):
     return {
         "banks.md": render_banks(report),
+        "gaps.md": native_gap_survey.render(report),
         "frontier.md": render_frontier(report),
         "follow-ups.md": render_follow_ups(report),
         "frontier.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",

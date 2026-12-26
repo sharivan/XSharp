@@ -1,0 +1,96 @@
+{
+  "id": "x2-shared-08c43e",
+  "title": "Strike Chain pressed-bit injection before command processing",
+  "game": "X2",
+  "summary": "Entry `$08:C43E` at file offset `$04443E` in the unheadered image. The player calls this short helper at $08:9470 after input merging and before the later action and weapon checks. D=$09D8, DBR=$06 and M8/X8. If selection +$33 equals $0C, the active count +$35 is nonzero and $1F35 is nonzero, TSB sets bit $40 in the pressed byte +$3B. It leaves the held byte +$37 untouched. No edge test, allocation or counter modification occurs here. X and Y are preserved. On injection A.low=$40 and Z reports whether that bit was clear before TSB. Callers must not use Z alone to infer an injection.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-strike-chain.md",
+    "XSharp/Engine/Entities/PlayerFiringPose.cs",
+    "XSharp/Engine/Entities/Weapons/X2StrikeChainWeapon.cs",
+    "XSharp/Engine/PlayerFiringPose.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "Vary all three gates with pressed values zero, $95 and $40. A nonzero owner byte of $80 is sufficient. Check that the held byte remains $12 and that Z distinguishes a newly set bit from a preexisting one.",
+    "PlayerFiringPose retains Shooting through HasPlayerFiringPoseSource. X2StrikeChainWeapon.HoldsFiringPose additionally gates on host player state and simultaneous-family configuration. The native helper instead writes the pressed byte read later by multiple services. Check the update when ownership disappears or the selected weapon changes. The injection alone cannot establish that a second projectile is created.",
+    "The later Shoryuken check at $08:C5C1 requires +$33 zero. A retained selection $0C therefore cannot pass that gate even though its synthesized bit can satisfy the preceding button test."
+  ],
+  "blocks": [
+    {
+      "at": "089470",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Input preparation.",
+      "notes": {
+        "089470": "Test whether the player pressed byte needs the Strike Chain bit."
+      }
+    },
+    {
+      "at": "08C43E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Three byte gates and one idempotent write.",
+      "notes": {
+        "08C440": "Require selection $0C.",
+        "08C444": "Require a nonzero active count.",
+        "08C448": "Require any nonzero value at the override byte.",
+        "08C44D": "Select the high input byte shot bit.",
+        "08C44F": "Merge the bit and test its previous state.",
+        "08C451": "Return directly on any failed gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Selected weapon byte.",
+      "refs": [
+        "08C43E",
+        "08C440"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Active shot or action count, separate from physical slot occupancy.",
+      "refs": [
+        "08C444"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High pressed byte. Bit $40 receives the synthetic request.",
+      "refs": [
+        "08C44F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F35",
+      "size": 1,
+      "meaning": "Nonzero override also sampled by the selection-$0C weapon constructor.",
+      "refs": [
+        "08C448"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089471",
+      "width": 2,
+      "bank": "08",
+      "target": "08C43E",
+      "use": "089470",
+      "meaning": "Test whether the player pressed byte needs the Strike Chain bit."
+    }
+  ]
+}

@@ -1,0 +1,869 @@
+{
+  "id": "x1-shared-88db7e",
+  "game": "X1",
+  "title": "Stage nine actor $69, window attempts, re-entry and presentation",
+  "summary": "X1 USA v1.0, $88:DB7E at headerless file offset $045B7E. The jump in x1-actor-3c rejoins the ordinary presentation call after the first window and portrait requests. The first countdown is a word. Later countdowns are bytes with a separate window-busy sign gate. Each window and portrait gets one independent allocation attempt. An existing encounter state two bypasses both windows and enters the camera gate with a delay of 46.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-3c.md",
+    "docs/parity/native-code/x1/x1-actor-66.md",
+    "docs/parity/native-code/x1/x1-event-0c.md",
+    "docs/parity/native-code/x1/x1-pool-f793-2e.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/Vile.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Vile/RideArmorVile.cs",
+    "XSharp/Engine/Players/X1CapsuleDialogueWindowControl.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "88D808",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Actor request from x1-actor-66. M8/X8, DBR $86 and binary mode.",
+      "notes": {
+        "88D808": "First available main slot."
+      }
+    },
+    {
+      "at": "88D80C",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator returns M8/X16.",
+      "notes": {
+        "88D80C": "Failure skips all writes.",
+        "88D813": "Actor $69.",
+        "88D81B": "Integer X = 2864.",
+        "88D821": "Integer Y = 1435."
+      }
+    },
+    {
+      "at": "80FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor D.",
+      "notes": {
+        "80FBD4": "Active slot uses the body dispatcher."
+      }
+    },
+    {
+      "at": "88DAD3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary dispatch.",
+      "notes": {
+        "88DAD5": "Offsets zero for initialization, two for intro."
+      }
+    },
+    {
+      "at": "88DAE0",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Setup in x1-pool-f793-2e.",
+      "notes": {
+        "88DAE0": "Actor $69 selects group $A8 and resource $9B from $86:A6B4.",
+        "88DAEC": "Presentation offset four.",
+        "88DAF4": "Initial health byte 32.",
+        "88DAF8": "Selector zero.",
+        "88DAFE": "Set +$30.",
+        "88DB05": "Body descriptor.",
+        "88DB0A": "Word countdown 100.",
+        "88DB10": "Checkpoint one.",
+        "88DB15": "Primary two.",
+        "88DB1E": "Only exact encounter value two skips the windows.",
+        "88DB22": "Re-entry at substate eight.",
+        "88DB26": "Replace low countdown with 46.",
+        "88DB28": "Done."
+      }
+    },
+    {
+      "at": "88DB2B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal entry.",
+      "notes": {
+        "88DB2D": "Substate zero."
+      }
+    },
+    {
+      "at": "88DB30",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Primary two.",
+      "notes": {
+        "88DB32": "One short substate call per scheduled visit."
+      }
+    },
+    {
+      "at": "88DB44",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero.",
+      "notes": {
+        "88DB48": "Old nonzero word goes to decrement. A value of one still delays admission.",
+        "88DB4E": "Commit substate two before requests.",
+        "88DB52": "Seed byte delay 60.",
+        "88DB56": "Center X 128.",
+        "88DB5B": "Center Y 80.",
+        "88DB60": "Width parameter 88.",
+        "88DB65": "Height parameter 48.",
+        "88DB6A": "Window ID $1A.",
+        "88DB6D": "Small-pool admission.",
+        "88DB73": "Separate actor $3C variant nine request even after failed window admission.",
+        "88DB77": "Join the same presentation tail."
+      }
+    },
+    {
+      "at": "88DB7A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Old nonzero word.",
+      "notes": {
+        "88DB7A": "Word decrement. Ignore the window-busy byte in this state."
+      }
+    },
+    {
+      "at": "88DB7E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared tail in byte mode.",
+      "notes": {
+        "88DB7E": "Normal bounds and offset-four queue.",
+        "88DB82": "RTS to $88:DB35 with M8/X8, D and DBR intact. A and X scratch. Carry reports screen rejection or a full queue."
+      }
+    },
+    {
+      "at": "88DB83",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Substate two.",
+      "notes": {
+        "88DB86": "Busy sign freezes countdown.",
+        "88DB8A": "Only decrement a nonzero byte.",
+        "88DB90": "Request player action $3E with substep zero.",
+        "88DB96": "Seed byte delay 80.",
+        "88DB98": "Present."
+      }
+    },
+    {
+      "at": "88DB9B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delay or hold.",
+      "notes": {
+        "88DB9B": "Byte decrement.",
+        "88DB9D": "Present even when busy."
+      }
+    },
+    {
+      "at": "88DBA2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Substate four.",
+      "notes": {
+        "88DBA5": "Busy sign freezes countdown.",
+        "88DBA9": "Pretest byte.",
+        "88DBC1": "Same geometry, window $1B.",
+        "88DBC4": "Attempt small slot.",
+        "88DBCA": "Attempt main portrait independently.",
+        "88DBD0": "Set six regardless of success.",
+        "88DBD2": "Fall through and decrement. On the request visit zero wraps to $FF.",
+        "88DBD4": "Present."
+      }
+    },
+    {
+      "at": "88DBD9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Substate six from x1-event-0c.",
+      "notes": {
+        "88DBDC": "Only the busy sign delays transition. Ignore +$0C.",
+        "88DBE4": "Publish encounter state two.",
+        "88DBE7": "Zero the countdown.",
+        "88DBE9": "Present."
+      }
+    },
+    {
+      "at": "88DBEE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate eight.",
+      "notes": {
+        "88DBF6": "Unequal requested X limits freeze the entire gate.",
+        "88DBFD": "Existing lock skips the new request.",
+        "88DBFF": "Request player action $1E and set $0C16.",
+        "88DC05": "Publish lock request.",
+        "88DC0A": "Old zero proceeds.",
+        "88DC0C": "Count down the re-entry delay.",
+        "88DC0E": "Present."
+      }
+    },
+    {
+      "at": "88DC11",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Camera ready.",
+      "notes": {
+        "88DC14": "Publish this actor as boss.",
+        "88DC19": "Clear health byte for fill.",
+        "88DC1D": "Next substate ten.",
+        "88DC21": "Present."
+      }
+    },
+    {
+      "at": "88DC26",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Substate ten.",
+      "notes": {
+        "88DC26": "Clear $1F49 even on even clock.",
+        "88DC2D": "Update health on odd global clock.",
+        "88DC35": "Check full before increment.",
+        "88DC3A": "Set high bit on each increment.",
+        "88DC3E": "CPU request $0C.",
+        "88DC42": "Present."
+      }
+    },
+    {
+      "at": "88DC45",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Already full on odd clock.",
+      "notes": {
+        "88DC4A": "Wait for player response bit two.",
+        "88DC4E": "Restart selector zero.",
+        "88DC54": "Next substate twelve.",
+        "88DC58": "Seed 16.",
+        "88DC61": "Conditional CPU command.",
+        "88DC65": "Present."
+      }
+    },
+    {
+      "at": "88DC6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Substate twelve.",
+      "notes": {
+        "88DC6C": "Old countdown test.",
+        "88DC70": "Enter primary four.",
+        "88DC7A": "Clear +$30.",
+        "88DC7C": "Release player action and lock.",
+        "88DC80": "Join final tick."
+      }
+    },
+    {
+      "at": "88DC83",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Final presentation.",
+      "notes": {
+        "88DC83": "Decrement.",
+        "88DC85": "Tick even on release.",
+        "88DC89": "Present."
+      }
+    },
+    {
+      "at": "83F74A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Window request.",
+      "notes": {
+        "83F74A": "Claim a small slot."
+      }
+    },
+    {
+      "at": "83F74E",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Small-pool result.",
+      "notes": {
+        "83F74E": "Failure skips the global writes too.",
+        "83F755": "Small $2A.",
+        "83F758": "Publish $2A.",
+        "83F75D": "Set busy bit only on success.",
+        "83F77B": "Child +$06 receives the window ID."
+      }
+    },
+    {
+      "at": "88D838",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Portrait request.",
+      "notes": {
+        "88D838": "Save variant independently, overwriting the X argument after the window call.",
+        "88D83B": "Claim one main slot."
+      }
+    },
+    {
+      "at": "88D83F",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Main-pool result.",
+      "notes": {
+        "88D846": "ID $3C.",
+        "88D84C": "Variant nine on these two paths."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation bounds.",
+      "notes": {
+        "8280C3": "Require relative integer X in [-32,288).",
+        "8280D2": "And Y in [-16,240).",
+        "8280D6": "Clear visibility on failure."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Within bounds.",
+      "notes": {
+        "8280DD": "Set visibility $81 before capacity check.",
+        "8280E7": "Actor uses offset four."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Offset four.",
+      "notes": {
+        "82813A": "Reject when counter is already 32 or above.",
+        "828141": "Store the current D word.",
+        "828146": "Increment counter. Carry remains clear on successful submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Primary and even substate offsets.",
+      "refs": [
+        "88DAD3",
+        "88DB15",
+        "88DB22",
+        "88DB30",
+        "88DC70"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Initial word delay, then low byte only.",
+      "refs": [
+        "88DB0A",
+        "88DB26",
+        "88DB46",
+        "88DB7A",
+        "88DB9B",
+        "88DBD2",
+        "88DBE7",
+        "88DC83"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility independent of queue capacity.",
+      "refs": [
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue offset four.",
+      "refs": [
+        "88DAEC",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health and high bit.",
+      "refs": [
+        "88DAF4",
+        "88DC19",
+        "88DC2F",
+        "88DC3A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Set at initialization and cleared at combat entry.",
+      "refs": [
+        "88DAFE",
+        "88DC7A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 9,
+      "meaning": "Five even scratch bytes. Portrait helper reuses byte zero.",
+      "refs": [
+        "88DB56",
+        "88DB6A",
+        "88DBC1",
+        "88D838"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Offset-four queue count.",
+      "refs": [
+        "828135",
+        "828146"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "32 body addresses.",
+      "refs": [
+        "828141"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "Player response bit two.",
+      "refs": [
+        "88DC45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C16",
+      "size": 1,
+      "meaning": "Player lock.",
+      "refs": [
+        "88DBFA",
+        "88DBFF",
+        "88DC7C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Requested X limits.",
+      "refs": [
+        "88DBF0",
+        "88DBF3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Active boss D.",
+      "refs": [
+        "88DC14"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Window busy bit seven.",
+      "refs": [
+        "83F75D",
+        "88DB83",
+        "88DBA2",
+        "88DBD9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7D",
+      "size": 1,
+      "meaning": "Encounter progress.",
+      "refs": [
+        "88DB19",
+        "88DBE4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint.",
+      "refs": [
+        "88DB10"
+      ]
+    },
+    {
+      "base": "Group $A8 at $AF:E749",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:E76B. Initial duration 8, marker $80 and image $00.",
+      "refs": [
+        "88DAF8",
+        "88DC4E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88DAD8",
+      "width": 2,
+      "bank": "88",
+      "target": "88DAE0",
+      "use": "88DAD5",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "88DADA",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB30",
+      "use": "88DAD5",
+      "meaning": "Offset $02. Intro."
+    },
+    {
+      "at": "88DB36",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB44",
+      "use": "88DB32",
+      "meaning": "Offset $00. First window."
+    },
+    {
+      "at": "88DB38",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB83",
+      "use": "88DB32",
+      "meaning": "Offset $02. Player delay."
+    },
+    {
+      "at": "88DB3A",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBA2",
+      "use": "88DB32",
+      "meaning": "Offset $04. Second window."
+    },
+    {
+      "at": "88DB3C",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBD9",
+      "use": "88DB32",
+      "meaning": "Offset $06. Wait."
+    },
+    {
+      "at": "88DB3E",
+      "width": 2,
+      "bank": "88",
+      "target": "88DBEE",
+      "use": "88DB32",
+      "meaning": "Offset $08. Camera gate."
+    },
+    {
+      "at": "88DB40",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC26",
+      "use": "88DB32",
+      "meaning": "Offset $0A. Fill."
+    },
+    {
+      "at": "88DB42",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC6A",
+      "use": "88DB32",
+      "meaning": "Offset $0C. Combat delay."
+    },
+    {
+      "at": "88DB03",
+      "width": 2,
+      "bank": "86",
+      "target": "86D820",
+      "use": "88DB02",
+      "meaning": "Body descriptor."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Offset four."
+    },
+    {
+      "at": "88D809",
+      "width": 3,
+      "target": "828321",
+      "use": "88D808",
+      "meaning": "First available main slot."
+    },
+    {
+      "at": "80FBD5",
+      "width": 3,
+      "target": "88DAD3",
+      "use": "80FBD4",
+      "meaning": "Active slot uses the body dispatcher."
+    },
+    {
+      "at": "88DAE1",
+      "width": 3,
+      "target": "82827D",
+      "use": "88DAE0",
+      "meaning": "Actor $69 selects group $A8 and resource $9B from $86:A6B4."
+    },
+    {
+      "at": "88DAF9",
+      "width": 3,
+      "target": "848F07",
+      "use": "88DAF8",
+      "meaning": "Selector zero."
+    },
+    {
+      "at": "88DB29",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB2F",
+      "use": "88DB28",
+      "meaning": "Done."
+    },
+    {
+      "at": "88DB6E",
+      "width": 3,
+      "target": "83F74A",
+      "use": "88DB6D",
+      "meaning": "Small-pool admission."
+    },
+    {
+      "at": "88DB74",
+      "width": 3,
+      "target": "88D838",
+      "use": "88DB73",
+      "meaning": "Separate actor $3C variant nine request even after failed window admission."
+    },
+    {
+      "at": "88DB78",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB7E",
+      "use": "88DB77",
+      "meaning": "Join the same presentation tail."
+    },
+    {
+      "at": "88DB7F",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DB7E",
+      "meaning": "Normal bounds and offset-four queue."
+    },
+    {
+      "at": "88DB91",
+      "width": 3,
+      "target": "84A02F",
+      "use": "88DB90",
+      "meaning": "Request player action $3E with substep zero."
+    },
+    {
+      "at": "88DB99",
+      "width": 2,
+      "bank": "88",
+      "target": "88DB9D",
+      "use": "88DB98",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DB9E",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DB9D",
+      "meaning": "Present even when busy."
+    },
+    {
+      "at": "88DBC5",
+      "width": 3,
+      "target": "83F74A",
+      "use": "88DBC4",
+      "meaning": "Attempt small slot."
+    },
+    {
+      "at": "88DBCB",
+      "width": 3,
+      "target": "88D838",
+      "use": "88DBCA",
+      "meaning": "Attempt main portrait independently."
+    },
+    {
+      "at": "88DBD5",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DBD4",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DBEA",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DBE9",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DC00",
+      "width": 3,
+      "target": "849FE6",
+      "use": "88DBFF",
+      "meaning": "Request player action $1E and set $0C16."
+    },
+    {
+      "at": "88DC0F",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC21",
+      "use": "88DC0E",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DC22",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DC21",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DC3F",
+      "width": 3,
+      "target": "8088CD",
+      "use": "88DC3E",
+      "meaning": "CPU request $0C."
+    },
+    {
+      "at": "88DC43",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC65",
+      "use": "88DC42",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DC4F",
+      "width": 3,
+      "target": "848F07",
+      "use": "88DC4E",
+      "meaning": "Restart selector zero."
+    },
+    {
+      "at": "88DC62",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88DC61",
+      "meaning": "Conditional CPU command."
+    },
+    {
+      "at": "88DC66",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DC65",
+      "meaning": "Present."
+    },
+    {
+      "at": "88DC7D",
+      "width": 3,
+      "target": "849FFE",
+      "use": "88DC7C",
+      "meaning": "Release player action and lock."
+    },
+    {
+      "at": "88DC81",
+      "width": 2,
+      "bank": "88",
+      "target": "88DC85",
+      "use": "88DC80",
+      "meaning": "Join final tick."
+    },
+    {
+      "at": "88DC86",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88DC85",
+      "meaning": "Tick even on release."
+    },
+    {
+      "at": "88DC8A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "88DC89",
+      "meaning": "Present."
+    },
+    {
+      "at": "83F74B",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83F74A",
+      "meaning": "Claim a small slot."
+    },
+    {
+      "at": "88D83C",
+      "width": 3,
+      "target": "828321",
+      "use": "88D83B",
+      "meaning": "Claim one main slot."
+    },
+    {
+      "at": "AFA1F8",
+      "width": 3,
+      "target": "AFE749",
+      "use": "88DAF8",
+      "meaning": "Group $A8. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Number actor visits from one after setup and clear busy immediately after each request. Expect window $1A on 101, player $3E on 162, window $1B on 243, encounter state two on 244. Deny either or both pools. The same attempts occur. On re-entry, compare unequal limits to 47 equal-limit visits, then 32 odd-clock health increments, another odd visit with player response bit two, and 17 visits before primary four.",
+    "BaseEngine explicitly routes $66 and $67 to Vile and RideArmorVile. The same switch has no $69 entry. The empty subclasses and the separate capsule dialogue control do not establish this dynamic producer, its busy gate, two pools or camera-dependent re-entry. Preserve the actor IDs when comparing host identities.",
+    "The tests explicitly model busy release and leave admitted slots occupied. They exercise both native allocation helpers and presentation. They do not run the dialogue scheduler, determine live portrait lifetime or establish a frame count in the stage. This sequence is X1-specific."
+  ]
+}

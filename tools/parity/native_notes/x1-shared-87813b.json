@@ -1,0 +1,729 @@
+{
+  "id": "x1-shared-87813b",
+  "game": "X1",
+  "title": "Modal figure slots, cursor acquisition and the 39-visit idle animation",
+  "summary": "X1 USA v1.0, $87:813B at headerless file offset $03813B. The pass ascends through twelve $30-byte records while assigning logical cells eleven through zero. A selected idle figure starts immediately without a random call. An unselected one needs two successful draws. The cursor is tested again at the first end marker. This permits a selection change during the animation. The output modal seeds a position outside the grid, whereas the editor can hold a figure selected.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-boss-victory.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "docs/parity/native-code/x1/x1-shared-80891b.md",
+    "docs/parity/native-code/x1/x1-shared-8087a2.md",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp.Tests/X1PasswordScreenTests.cs",
+    "tools/parity/native_notes/x1-shared-878000.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "809BFF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Victory caller in x1-boss-victory.",
+      "notes": {
+        "809C04": "Fortress progress four skips the output modal.",
+        "809C06": "Otherwise enter the same display path as life exhaustion."
+      }
+    },
+    {
+      "at": "809DA5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Exhaustion caller from x1-life-cycle.",
+      "notes": {
+        "809DA5": "Output modal before replenishing spare lives."
+      }
+    },
+    {
+      "at": "80EFD4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Output controller in x1-life-cycle.",
+      "notes": {
+        "80EFDB": "Mode D=$1E48.",
+        "80EFDE": "Phase offset in program bank $80.",
+        "80EFE3": "Exit only on zero active byte, regardless of the new phase.",
+        "80EFE8": "D zero for the output calls. The editor at $80:EEAF enters with D=$1E48.",
+        "80EFE9": "Figures first.",
+        "80EFED": "Digits second. No editor cursor.",
+        "80EFF1": "Consume presentation queues.",
+        "80EFF4": "Yield."
+      }
+    },
+    {
+      "at": "80F00E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Output setup prefix only.",
+      "notes": {
+        "80F00E": "Clear transient storage.",
+        "80F011": "Set active.",
+        "80F017": "Row and column both three, outside the figure grid.",
+        "80F01B": "Next phase two."
+      }
+    },
+    {
+      "at": "80F063",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Output phase two.",
+      "notes": {
+        "80F06B": "Raise brightness through a yielding service.",
+        "80F071": "Select phase four without sampling input yet."
+      }
+    },
+    {
+      "at": "80F074",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Output phase four.",
+      "notes": {
+        "80F077": "Any held $D0 bit at $A8.",
+        "80F07E": "Or $C0 at $A7.",
+        "80F084": "Select six. The figure and digit passes still run on confirmation."
+      }
+    },
+    {
+      "at": "80F087",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Output phase six.",
+      "notes": {
+        "80F089": "Issue the fixed CPU command with Y four.",
+        "80F091": "Fade out.",
+        "80F099": "Yield before clearing mode state.",
+        "80F09D": "Clear active, preventing another figure pass."
+      }
+    },
+    {
+      "at": "87813B",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Figure pass. Both callers use DBR $86, M8/X8 and binary arithmetic.",
+      "notes": {
+        "87813F": "First record is $1628.",
+        "878143": "Logical cell eleven.",
+        "878147": "Preserve one byte across update and submission.",
+        "878148": "Update this figure.",
+        "87814B": "Force byte indices before popping.",
+        "878152": "Advance the physical record by 48 bytes.",
+        "878157": "Reverse logical order independently of physical traversal.",
+        "87815A": "Restore caller flags and widths after restoring D."
+      }
+    },
+    {
+      "at": "87815B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return.",
+      "notes": {
+        "87815B": "RTL with A=$1868 and Y=$FF. X scratch. Caller D, P and DBR survive."
+      }
+    },
+    {
+      "at": "87815C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Single figure.",
+      "notes": {
+        "87815E": "Even byte phase, without range checking.",
+        "878161": "Always attempt presentation after the phase returns."
+      }
+    },
+    {
+      "at": "878170",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero. No occupancy test.",
+      "notes": {
+        "878170": "Store the descending logical index.",
+        "878174": "Select phase two.",
+        "87817A": "One random draw per new slot.",
+        "878182": "Attributes $38 or $78.",
+        "878186": "Group $4D.",
+        "87818A": "Idle selector zero.",
+        "878193": "Count complete rows of four in Y."
+      }
+    },
+    {
+      "at": "87819A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initial position.",
+      "notes": {
+        "87819B": "Column remainder.",
+        "8781AA": "X = 60 plus 48 times column.",
+        "8781BC": "Y = 55 plus 48 times row."
+      }
+    },
+    {
+      "at": "8781C1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two, waiting. No tick.",
+      "notes": {
+        "8781C1": "Compare with cursor.",
+        "8781C4": "A match bypasses both draws.",
+        "8781C6": "First draw.",
+        "8781CA": "Require low byte $3A.",
+        "8781CE": "Second draw only on equality.",
+        "8781D2": "Accept if its bottom two bits are clear.",
+        "8781D8": "Start selector one.",
+        "8781DE": "Select phase four."
+      }
+    },
+    {
+      "at": "8781E1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four.",
+      "notes": {
+        "8781E1": "Tick before checking sign.",
+        "8781E7": "Return while nonnegative.",
+        "8781E9": "Recheck the cursor when a negative marker is published.",
+        "8781F0": "Still selected. Start selector two.",
+        "8781F6": "Hold at phase six."
+      }
+    },
+    {
+      "at": "8781F9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "No longer selected.",
+      "notes": {
+        "8781FB": "Start selector three.",
+        "878201": "Return via phase eight."
+      }
+    },
+    {
+      "at": "878204",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six.",
+      "notes": {
+        "878204": "Tick while selected. No marker gate.",
+        "878208": "Compare with cursor after ticking.",
+        "87820F": "On loss start selector three.",
+        "878215": "Set phase eight."
+      }
+    },
+    {
+      "at": "878218",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight.",
+      "notes": {
+        "878218": "Always tick.",
+        "87821E": "Wait for negative marker, ignoring cursor changes.",
+        "878222": "Start selector zero.",
+        "878228": "Return to phase two. Earliest new draw is next visit."
+      }
+    },
+    {
+      "at": "87822B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cursor test.",
+      "notes": {
+        "87822F": "Second ASL leaves carry clear for legal rows zero through three.",
+        "878230": "Four times row plus column.",
+        "878233": "Z indicates selection. C is the unsigned comparison result."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase 0, 2, 4, 6 or 8.",
+      "refs": [
+        "87815C",
+        "878174",
+        "8781DE",
+        "8781F6",
+        "878201",
+        "878215",
+        "878228"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "8781AA",
+        "8781AC"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "8781BC",
+        "8781BE"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Logical index descending from 11 to zero.",
+      "refs": [
+        "878170",
+        "87818E",
+        "878233"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script end flag tested after ticking.",
+      "refs": [
+        "8781E5",
+        "87821C"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Random facing in bit six.",
+      "refs": [
+        "87817E",
+        "878182"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $4D.",
+      "refs": [
+        "878186"
+      ]
+    },
+    {
+      "base": "Figure D=$1628+48*slot",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Temporary 16 times column or row.",
+      "refs": [
+        "8781A1",
+        "8781A5",
+        "8781B3",
+        "8781B7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A7",
+      "size": 2,
+      "meaning": "Held input bytes.",
+      "refs": [
+        "80F074",
+        "80F07B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E48",
+      "size": 2,
+      "meaning": "Active and phase.",
+      "refs": [
+        "80EFDC",
+        "80EFE1",
+        "80F011",
+        "80F01B",
+        "80F071",
+        "80F084",
+        "80F09D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4C",
+      "size": 1,
+      "meaning": "Column.",
+      "refs": [
+        "80F017",
+        "878230"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4F",
+      "size": 1,
+      "meaning": "Row.",
+      "refs": [
+        "80F015",
+        "87822B"
+      ]
+    },
+    {
+      "base": "Group $4D at $AF:C525",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:C52F. Initial duration 18, marker $80 and image $00.",
+      "refs": [
+        "87818A",
+        "8781D8",
+        "8781F0",
+        "8781FB"
+      ]
+    },
+    {
+      "base": "Group $4D at $AF:C525",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:C534. Initial duration 4, marker $00 and image $00.",
+      "refs": [
+        "87818A",
+        "8781D8",
+        "8781F0",
+        "8781FB"
+      ]
+    },
+    {
+      "base": "Group $4D at $AF:C525",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:C54E. Initial duration 4, marker $04 and image $02.",
+      "refs": [
+        "87818A",
+        "8781D8",
+        "8781F0",
+        "8781FB"
+      ]
+    },
+    {
+      "base": "Group $4D at $AF:C525",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:C55C. Initial duration 5, marker $04 and image $02.",
+      "refs": [
+        "87818A",
+        "8781D8",
+        "8781F0",
+        "8781FB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F006",
+      "width": 2,
+      "bank": "80",
+      "target": "80F00E",
+      "use": "80EFDE",
+      "meaning": "Offset $00. Output setup."
+    },
+    {
+      "at": "80F008",
+      "width": 2,
+      "bank": "80",
+      "target": "80F063",
+      "use": "80EFDE",
+      "meaning": "Offset $02. Fade in."
+    },
+    {
+      "at": "80F00A",
+      "width": 2,
+      "bank": "80",
+      "target": "80F074",
+      "use": "80EFDE",
+      "meaning": "Offset $04. Confirm."
+    },
+    {
+      "at": "80F00C",
+      "width": 2,
+      "bank": "80",
+      "target": "80F087",
+      "use": "80EFDE",
+      "meaning": "Offset $06. Fade out."
+    },
+    {
+      "at": "878166",
+      "width": 2,
+      "bank": "87",
+      "target": "878170",
+      "use": "87815E",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "878168",
+      "width": 2,
+      "bank": "87",
+      "target": "8781C1",
+      "use": "87815E",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "87816A",
+      "width": 2,
+      "bank": "87",
+      "target": "8781E1",
+      "use": "87815E",
+      "meaning": "Offset $04. Enter."
+    },
+    {
+      "at": "87816C",
+      "width": 2,
+      "bank": "87",
+      "target": "878204",
+      "use": "87815E",
+      "meaning": "Offset $06. Hold."
+    },
+    {
+      "at": "87816E",
+      "width": 2,
+      "bank": "87",
+      "target": "878218",
+      "use": "87815E",
+      "meaning": "Offset $08. Return."
+    },
+    {
+      "at": "809C07",
+      "width": 2,
+      "bank": "80",
+      "target": "80EFD4",
+      "use": "809C06",
+      "meaning": "Otherwise enter the same display path as life exhaustion."
+    },
+    {
+      "at": "809DA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80EFD4",
+      "use": "809DA5",
+      "meaning": "Output modal before replenishing spare lives."
+    },
+    {
+      "at": "80EFEA",
+      "width": 3,
+      "target": "87813B",
+      "use": "80EFE9",
+      "meaning": "Figures first."
+    },
+    {
+      "at": "80EFEE",
+      "width": 3,
+      "target": "878000",
+      "use": "80EFED",
+      "meaning": "Digits second. No editor cursor."
+    },
+    {
+      "at": "80EFF2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80EFF1",
+      "meaning": "Consume presentation queues."
+    },
+    {
+      "at": "80EFF5",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EFF4",
+      "meaning": "Yield."
+    },
+    {
+      "at": "80F00F",
+      "width": 2,
+      "bank": "80",
+      "target": "80DB55",
+      "use": "80F00E",
+      "meaning": "Clear transient storage."
+    },
+    {
+      "at": "80F06C",
+      "width": 2,
+      "bank": "80",
+      "target": "808973",
+      "use": "80F06B",
+      "meaning": "Raise brightness through a yielding service."
+    },
+    {
+      "at": "80F08A",
+      "width": 2,
+      "bank": "80",
+      "target": "808873",
+      "use": "80F089",
+      "meaning": "Issue the fixed CPU command with Y four."
+    },
+    {
+      "at": "80F092",
+      "width": 2,
+      "bank": "80",
+      "target": "808995",
+      "use": "80F091",
+      "meaning": "Fade out."
+    },
+    {
+      "at": "80F09A",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80F099",
+      "meaning": "Yield before clearing mode state."
+    },
+    {
+      "at": "878149",
+      "width": 2,
+      "bank": "87",
+      "target": "87815C",
+      "use": "878148",
+      "meaning": "Update this figure."
+    },
+    {
+      "at": "878162",
+      "width": 3,
+      "target": "8280B4",
+      "use": "878161",
+      "meaning": "Always attempt presentation after the phase returns."
+    },
+    {
+      "at": "87817B",
+      "width": 3,
+      "target": "849086",
+      "use": "87817A",
+      "meaning": "One random draw per new slot."
+    },
+    {
+      "at": "87818B",
+      "width": 3,
+      "target": "848F07",
+      "use": "87818A",
+      "meaning": "Idle selector zero."
+    },
+    {
+      "at": "8781C2",
+      "width": 2,
+      "bank": "87",
+      "target": "87822B",
+      "use": "8781C1",
+      "meaning": "Compare with cursor."
+    },
+    {
+      "at": "8781C7",
+      "width": 3,
+      "target": "849086",
+      "use": "8781C6",
+      "meaning": "First draw."
+    },
+    {
+      "at": "8781CF",
+      "width": 3,
+      "target": "849086",
+      "use": "8781CE",
+      "meaning": "Second draw only on equality."
+    },
+    {
+      "at": "8781D9",
+      "width": 3,
+      "target": "848F07",
+      "use": "8781D8",
+      "meaning": "Start selector one."
+    },
+    {
+      "at": "8781E2",
+      "width": 3,
+      "target": "848EEA",
+      "use": "8781E1",
+      "meaning": "Tick before checking sign."
+    },
+    {
+      "at": "8781EA",
+      "width": 2,
+      "bank": "87",
+      "target": "87822B",
+      "use": "8781E9",
+      "meaning": "Recheck the cursor when a negative marker is published."
+    },
+    {
+      "at": "8781F1",
+      "width": 3,
+      "target": "848F07",
+      "use": "8781F0",
+      "meaning": "Still selected. Start selector two."
+    },
+    {
+      "at": "8781FC",
+      "width": 3,
+      "target": "848F07",
+      "use": "8781FB",
+      "meaning": "Start selector three."
+    },
+    {
+      "at": "878205",
+      "width": 3,
+      "target": "848EEA",
+      "use": "878204",
+      "meaning": "Tick while selected. No marker gate."
+    },
+    {
+      "at": "878209",
+      "width": 2,
+      "bank": "87",
+      "target": "87822B",
+      "use": "878208",
+      "meaning": "Compare with cursor after ticking."
+    },
+    {
+      "at": "878210",
+      "width": 3,
+      "target": "848F07",
+      "use": "87820F",
+      "meaning": "On loss start selector three."
+    },
+    {
+      "at": "878219",
+      "width": 3,
+      "target": "848EEA",
+      "use": "878218",
+      "meaning": "Always tick."
+    },
+    {
+      "at": "878223",
+      "width": 3,
+      "target": "848F07",
+      "use": "878222",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "AFA0E7",
+      "width": 3,
+      "target": "AFC525",
+      "use": "87818A",
+      "meaning": "Group $4D. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Seed $0BA6 with $76FF before initialization. Twelve draws leave $3B1E. On an unselected trigger count the trigger visit as one. Selector one reaches its negative marker on visit 28 and changes immediately to three. Return to idle on visit 40. Move onto that cell just before visit 28 and verify the hold instead, then leave during phase six.",
+    "X1PasswordScreen.Advance iterates descending, uses the same bit-six flip and conditional second draw, and resets after 39 active animation ticks. That matches the unselected output case. Its comments and X1PasswordScreenTests refer to USA Rev 1. The tests here bind the project's distinct revision-zero addresses and do not infer identical scheduling across revisions.",
+    "These are instruction counts and service visits. Confirm fade yields and queue consumption against an interrupt trace before comparing absolute frame numbers. The input fixture supplies existing modal state. Persistent data, rendering and other titles' menu timing remain outside this measurement."
+  ]
+}

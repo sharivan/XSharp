@@ -1,0 +1,297 @@
+# Controller and exporter findings for XSharp
+
+Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-readable cases](engine-findings.json) include the ROM revisions, native targets, controlled .NET results and follow-up checks. Counts refer to visits admitted to the named routine. A scene can pause, replace or skip that routine. The [coverage report](../../reverse-engineering-coverage.md) tracks whole-scene evidence separately.
+
+| Game | Topic | Scope | Differing fields in the controlled run |
+| --- | --- | --- | --- |
+| X1 | [Sting Chameleon chooses the airborne tongue one hold earlier](#pursuit) | Controller | wait |
+| X2 | [Sea Canthller requests weapon energy on exit](#drops) | Controller | misses, requests |
+| X2 | [Giga Crush latches the screen-relative center](#giga) | Controller and host inputs | moved |
+| X2 | [The X2 charge selector advances after the palette request](#charge) | Controller output | blink |
+| X3 | [Chimera reloads the old warning interval](#chimera) | Counter prefix | calls, reloads |
+| X1/X3 | [Relative pose pointers wrap within their bank](#poses) | Extractor | Separate tool |
+| X2/X3 | [The animation extractor limits directories to 128 selectors](#limits) | Extractor | Separate tool |
+| X1/X2 | [Large map words survive layout expansion](#maps) | Exporter | Separate tool |
+
+## Run from the XSharp root
+
+Set `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3` to the revisions listed in the [routine catalog](../native-code/README.md). Use the first command to verify all source references and run the named Python tests. Use the second with .NET 9 to compile the selected C# source files in a temporary directory. The third prints controller measurements independently of the saved results.
+
+```sh
+python -B tools/parity/native_engine_findings.py --execute-native
+python -B tools/parity/native_engine_findings.py --compare-managed
+python -B tools/parity/native_engine_comparison.py
+```
+
+The managed comparison prints the current differences from the native targets and flags changed measurements for review. The Python suite checks the historical handoff independently, so a local fix does not need to preserve the old result. To publish a revised comparison, review the two sides, update `tools/parity/native_engine_findings.json` and regenerate with `python -B tools/parity/native_engine_findings.py --write`.
+
+The .NET fixture compiles the three controllers for pursuit, exit drops and Giga Crush, the window controller and the X2 charge policy with their source dependencies. It extracts two enum declarations from the content registry and the two Chimera counter prefixes. Inputs use public state restoration or fixture-only field access. No engine assembly, live level, renderer or music system is started.
+
+<a id="pursuit"></a>
+
+## X1 · Sting Chameleon chooses the airborne tongue one hold earlier
+
+[Native evidence](../native-code/x1/x1-shared-888e4f.md)
+
+**Setup**
+
+Start pursuit at (128, 96) with the player 29 pixels to the right and 32 below. Use the box centered at (0, −1) with radii (6, 14). After the first match put the player at (38, 186). Count the following updates.
+
+**Native result**
+
+88:8AB1 stores 0C in actor +03. The 32nd visit retests at 88:8E4F and leaves the first direction intact on a miss. Visit 33 selects AF:B576, group 23 script 0C.
+
+**XSharp**
+
+StingChameleonControl.Step enters RevealForTongue, spends another 32 updates in TongueWait and starts script 12 on visit 65. PursuitKeepsFirstMatchingTongueDirectionAcrossAnEmptyRetarget currently advances 64 + 1.
+
+**Scope**
+
+The CPU fixture supplies the player descriptor and substitutes two movement dependencies. The controller starts inside pursuit. This measures the delay after a successful airborne match.
+
+**Next check**
+
+Keep the four direction cases and the empty retarget. Check +03, +34, +39, +14, facing, contact and invisibility on visits 31 through 34. Verify the volley route separately.
+
+### Files and tests
+
+- `XSharp.Bosses.X1/Controllers/StingChameleonControl.cs`
+- `XSharp.Tests/X1StingChameleonControlTests.cs`
+- `test_x1_banks07_08.X1Banks07And08.test_8e4f_first_match_jumps_to_hold_then_retargets_at_32_not_64`
+- `test_x1_banks07_08.X1Banks07And08.test_8e4f_mirrored_aim_order_all_inclusive_edges_and_ground_test`
+
+<a id="drops"></a>
+
+## X2 · Sea Canthller requests weapon energy on exit
+
+[Native evidence](../native-code/x2/x2-shared-07dc0b.md)
+
+**Setup**
+
+Use the four triplets (0,0,219), (63,31,220), (2,16,243), (32,0,244) from the existing early-exit test. Allow four empty slots. Also sweep all 256 possible final bytes.
+
+**Native result**
+
+07:DC0B consumes four triplets. Row 5 at 06:B0BE gives 178 misses, 48 subtype-one and 30 subtype-zero requests. ID 1 requests 2 or 8 weapon units respectively. Relative positions are (−32,−16), (31,15), (−30,0), (0,−16).
+
+**XSharp**
+
+SeaCanthllerRoute.Advance returns three HealthDrop records. Selection starts at 220 with the small item starting at 244. SeaCanthller.cs sends the two sizes to health-recovery factories. The measurement counts misses, large and small HealthDrop results in that order. Its last offset column is one for large.
+
+**Scope**
+
+The pinned capture at frame 5447 gives four misses for both rules. The native amount test starts after the player-health gate. Collection limits and fallback can change the credited amount.
+
+**Next check**
+
+Compare all four positions and the twelve RNG draws with free and exhausted pools. Separate item identity, requested size and actual post-collection gain. Include selectors 177, 178, 225 and 226.
+
+### Files and tests
+
+- `XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/SeaCanthller.cs`
+- `XSharp.Tests/SeaCanthllerRouteTests.cs`
+- `test_x2_banks04_07.X2Banks0407.test_sea_canthller_row_five_draw_order_and_cursor_cutoff`
+- `test_x2_banks04_07.X2Banks0407.test_sea_canthller_all_256_drop_inputs_pass_through_real_selector`
+- `test_x2_banks04_07.X2Banks0407.test_sea_canthller_real_draws_and_both_weapon_refill_sizes`
+- `test_x2_banks04_07.X2Banks0407.test_sea_canthller_natural_capture_has_no_hit_for_either_cutoff`
+
+<a id="giga"></a>
+
+## X2 · Giga Crush latches the screen-relative center
+
+[Native evidence](../native-code/x2/x2-shared-089f23.md)
+
+**Setup**
+
+Enter phase 0E with integer X = 160. Try left edges 32 and 0. In the moving case use 32 on entry then 113 for all updates in phase 10. The managed fixture restores the same player X at the boundary.
+
+**Native result**
+
+08:9F23 and the other entries in the same listing handle the windows. Phase 0E caches the relative X at +91. The phase 10 expansion ends on update 14 for left 32 or 16 for left 0, even if the camera subsequently moves. Stage 02, nonzero 1EAA uses compact windows.
+
+**XSharp**
+
+X2GigaCrushControl.Step samples camera X again in phase 10. The moving case needs 19 visits. Both stable inputs agree in isolation. PlayerGigaCrush.cs passes the centered offset to the window but the full left edge to the clock. At width 320 that difference is 32. The host passes true for extendedWindows. The window accepts either setting, with initial masks 33h and 03h.
+
+**Scope**
+
+The 320-pixel example is a host policy test. The cartridge sees a single 256-pixel frame of reference. The C# probes run the two controllers directly. The wrapper arguments come from source inspection.
+
+**Next check**
+
+Test a moving camera, a stationary wide view and a phase-10 save and restore. Compare the latched center, both clamps and first unfreeze. Exercise stage-specific window selection before making a global change.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/PlayerGigaCrush.cs`
+- `XSharpShared/Engine/Players/X2/X2GigaCrushControl.cs`
+- `XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs`
+- `test_x2_bank08_services.X2Bank08Services.test_giga_phase_16_latches_camera_and_restores_only_after_both_clamps`
+- `test_x2_bank08_services.X2Bank08Services.test_giga_setup_stage_exceptions_and_line_without_upper_clamp`
+
+<a id="charge"></a>
+
+## X2 · The X2 charge selector advances after the palette request
+
+[Native evidence](../native-code/x2/x2-shared-08be18.md)
+
+**Setup**
+
+Use palette level 1, timer 1 and index 4, with ordinary selector 0C. The managed state uses counter 200, phase zero, second stored shot 2 and equipped arms. Advance five times without a new shot.
+
+**Native result**
+
+08:BE18 applies program 0138, keeps it, applies 010C, keeps it and reapplies 0138. The code stores 6 after the first request and 4 after the third. Each applied descriptor writes 32 bytes at 0420.
+
+**XSharp**
+
+SnesBusterChargeControl.HighlightPalette reads the updated index. Each measured triple gives index, timer, then the post-step highlight flag. The first result is (6,2,0). UpdateNativeChargeEffects consults this property.
+
+**Scope**
+
+The last column in the native comparison describes the last applied program. It is not a native field. A mismatch in the post-step getter alone does not establish the displayed palette or its presentation time.
+
+**Next check**
+
+Compare the copied program and the displayed palette on each refresh, including before the first expiry. Preserve the stored index as the next request. Inspect player update order and save-state reconstruction.
+
+### Files and tests
+
+- `XSharp/Engine/Players/SnesBusterChargeControl.cs`
+- `XSharp/Engine/Entities/PlayerBusterCharge.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `test_x2_bank08_player.X2Bank08Player.test_charge_palette_consumes_current_selector_then_toggles`
+- `test_x2_bank08_player.X2Bank08Player.test_charge_level_setup_leaves_selector_pending_for_four_ticks`
+
+<a id="chimera"></a>
+
+## X3 · Chimera reloads the old warning interval
+
+[Native evidence](../native-code/x3/x3-shared-03a4b7.md)
+
+**Setup**
+
+Give a one-HP vehicle a one-point hit at 04:CE8F. Run the stationary dispatcher at 03:93ED in action 28, step 1. Count from the first admitted update after contact, including its first decrement.
+
+**Native result**
+
+03:A4C5 writes the old interval before 03:A4C7 decrements it. The warning expires after intervals 30, 30, 29, …, 2. The first two reloads occur at 30 and 60. Visit 494 attempts seven effects. Visit 524 changes the main phase and visit 525 clears activity.
+
+**XSharp**
+
+BeginOverheat initializes both fields to 30. UpdateWarning assigns warningTicks = --warningInterval. This yields reloads at 30 and 59 and the thirtieth expiry at 465, a difference of 29 visits.
+
+**Scope**
+
+The CPU test executes through retirement without hooked calls. The managed probe executes only the two counter prefixes. Its cut points precede station enumeration and rider dismount. It does not simulate engine scheduling or pilot behavior.
+
+**Next check**
+
+Anchor the clocks to the first admitted visit. Compare warnings, pilot release and effect attempts at the two early boundaries and around visit 494. Keep the separate 30-update destruction clock and test inhibited updates.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs`
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs`
+- `test_x3_banks01_03.X3Banks0103Tests.test_vehicle_fatal_contact_warning_intervals_then_retirement_without_hooks`
+- `test_x3_banks01_03.X3Banks0103Tests.test_vehicle_warning_inhibit_and_underflow_are_byte_operations`
+
+<a id="poses"></a>
+
+## X1/X3 · Relative pose pointers wrap within their bank
+
+[Native evidence](../native-pose-programs/README.md)
+
+**Setup**
+
+Use pose 06 at 85:A929 and the eight X3 wrapped entries at 05:D334 and 05:DB47.
+
+**Native result**
+
+The CPU adds a 16-bit displacement, keeping the table bank. X1 reads 85:A7B4.
+
+**XSharp**
+
+X1DynamicSpriteTiles attempts 86:A7B4. The X3 reader rejects the carry in all eight cases.
+
+**Scope**
+
+The comparison executes the original address calculations with isolated dependencies. Actual export requests for these specific poses still need confirmation.
+
+**Next check**
+
+Run native_pose_programs.py --compare-managed. Cover ordinary and wrapping paths together. Check which tables the editor actually requests.
+
+### Files and tests
+
+- `EnemyExtractor/X1DynamicSpriteTiles.cs`
+- `EnemyExtractor/X3DynamicSpriteTiles.cs`
+- `test_native_pose_programs.Structure.test_backward_sum_uses_the_same_bank_and_no_sign_extension`
+- `test_native_pose_programs.Inventory.test_physical_lookup_shared_targets_and_source_context`
+
+<a id="limits"></a>
+
+## X2/X3 · The animation extractor limits directories to 128 selectors
+
+[Native evidence](../native-animation-graph/README.md)
+
+**Setup**
+
+Request the full 133-word table at 2F:A222 and the 136-word tables at 3F:CB64 and 3F:CC74.
+
+**Native result**
+
+The native selector masks A to a byte and doubles the value at word width. The high slots are addressable. Eleven group IDs share these three tables.
+
+**XSharp**
+
+NativeAnimationExtractor rejects the full counts for five X2 groups and six X3 groups. NativeSpriteAnimation agrees with all tested transitions up to each verified boundary.
+
+**Scope**
+
+Some groups are aliases. Whole-scene reachability and usage by enemy export remain open. The three unsafe transitions are an independent issue.
+
+**Next check**
+
+Run native_animation_graph.py --compare-managed. Keep a structural boundary for each directory and distinguish the caller count from the byte-domain maximum.
+
+### Files and tests
+
+- `EnemyExtractor/NativeAnimationExtractor.cs`
+- `XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs`
+- `test_native_animation_graph.TimedRows.test_low_byte_selector_on_shared_tables_and_expiry_after_consumption`
+- `test_native_animation_graph.TimedRows.test_three_open_targets_calculated_but_never_dereferenced`
+
+<a id="maps"></a>
+
+## X1/X2 · Large map words survive layout expansion
+
+[Native evidence](../native-layouts/README.md)
+
+**Setup**
+
+Inspect the forest in X1 and stage 09 in X2 after expansion but before later edits.
+
+**Native result**
+
+104 X1 words and two X2 words exceed the 1,024-entry cache. At 96:8018 X1 supplies 9FB6. X2 has 04FE and 0BFE.
+
+**XSharp**
+
+The ordinary package records −1 for those references. The X1 original variant still preserves the full words.
+
+**Scope**
+
+The two X2 terrain calculations leave the mapped window. Their later use is unknown. A larger cache alone would not establish a valid map.
+
+**Next check**
+
+Run native_layouts.py --execute-all. Compare values before and after edits and record the first actual consumer. Preserve raw IDs for round trips.
+
+### Files and tests
+
+- `ROMExporter/MegaEDX/MMXCoreLoader.cs`
+- `XSharp.RomCompatibility/MMXCoreLoader.cs`
+- `test_native_layout_cpu.LayerProbes.test_x1_forest_preserves_large_map_words_before_the_variant`
+- `test_native_layout_cpu.LayerProbes.test_x2_stage_nine_keeps_the_two_unmasked_words`

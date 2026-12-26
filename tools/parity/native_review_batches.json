@@ -601,5 +601,75 @@
       "X3 04:B967": "x3-service-04b497",
       "X3 04:B94A": "x3-service-04b497"
     }
+  },
+  {
+    "title": "X2 Giga Crush phases, window geometry and suspension flags",
+    "tests": "test_x2_bank08_services",
+    "targets": {
+      "X2 08:9F23": "x2-shared-089f23",
+      "X2 08:9EF8": "x2-shared-089f23",
+      "X2 08:9F5A": "x2-shared-089f23",
+      "X2 08:9FC3": "x2-shared-089f23",
+      "X2 08:9FD2": "x2-shared-089f23",
+      "X2 08:A0E0": "x2-shared-089f23",
+      "X2 08:A191": "x2-shared-089f23",
+      "X2 08:A1AA": "x2-shared-089f23",
+      "X2 08:A20E": "x2-shared-08a20e",
+      "X2 08:A222": "x2-shared-08a20e",
+      "X2 08:A236": "x2-shared-08a236",
+      "X2 08:A256": "x2-shared-08a236",
+      "X2 08:A276": "x2-shared-08a276",
+      "X2 08:A302": "x2-shared-08a276",
+      "X2 08:A38E": "x2-shared-08a38e",
+      "X2 08:A430": "x2-shared-08a38e",
+      "X2 08:A588": "x2-shared-08a38e",
+      "X2 08:A59F": "x2-shared-08a59f",
+      "X2 08:A5C3": "x2-shared-08a59f"
+    }
+  },
+  {
+    "title": "X1 mine carts, arena handlers and Sting Chameleon attacks",
+    "tests": "test_x1_banks07_08",
+    "targets": {
+      "X1 87:8000": "x1-shared-878000",
+      "X1 87:807E": "x1-shared-878000",
+      "X1 87:8118": "x1-shared-878000",
+      "X1 87:813B": "x1-shared-87813b",
+      "X1 87:9D6A": "x1-shared-879d6a",
+      "X1 87:9E3F": "x1-shared-879e3f",
+      "X1 87:9E43": "x1-shared-879e3f",
+      "X1 87:C242": "x1-shared-87c242",
+      "X1 87:C646": "x1-shared-87c646",
+      "X1 87:CF38": "x1-shared-87cf38",
+      "X1 87:DE3F": "x1-shared-87de3f",
+      "X1 88:8A77": "x1-shared-888e4f",
+      "X1 88:8AAF": "x1-shared-888e4f",
+      "X1 88:8AC0": "x1-shared-888e4f",
+      "X1 88:8E4F": "x1-shared-888e4f",
+      "X1 88:8EA4": "x1-shared-888ea4",
+      "X1 88:9AAD": "x1-shared-889aad",
+      "X1 88:9AE7": "x1-shared-889ae7",
+      "X1 88:9B12": "x1-shared-889b12",
+      "X1 88:9B70": "x1-shared-889b70",
+      "X1 88:DB7E": "x1-shared-88db7e"
+    }
+  },
+  {
+    "title": "X2 charge display, wall kick and death controls",
+    "tests": "test_x2_bank08_player",
+    "targets": {
+      "X2 08:BACB": "x2-shared-08bacb",
+      "X2 08:BAD2": "x2-shared-08bacb",
+      "X2 08:BAD9": "x2-shared-08bacb",
+      "X2 08:BE18": "x2-shared-08be18",
+      "X2 08:BFAD": "x2-shared-08bfad",
+      "X2 08:C00B": "x2-shared-08c00b",
+      "X2 08:C253": "x2-shared-08c253",
+      "X2 08:C2A6": "x2-shared-08c2a6",
+      "X2 08:C375": "x2-shared-08c375",
+      "X2 08:C3C9": "x2-shared-08c375",
+      "X2 08:C43E": "x2-shared-08c43e",
+      "X2 08:C52E": "x2-shared-08c52e"
+    }
   }
 ]

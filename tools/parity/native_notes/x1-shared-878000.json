@@ -1,0 +1,752 @@
+{
+  "id": "x1-shared-878000",
+  "game": "X1",
+  "title": "Modal display, ascending digit slots and the editor cursor",
+  "summary": "X1 USA v1.0, $87:8000 at headerless file offset $038000. Both active modal loops submit a four-by-three grid after the twelve independently animated figures. Only the editing loop inserts a cursor between them. The digit loop repurposes twelve $20-byte records starting at $1928 in ascending cell order. Each visit selects the digit pose anew, even when unchanged. This is a display contract for already supplied modal choices. Selection of persistent progress data lies outside it.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-life-cycle.md",
+    "docs/parity/native-code/x1/x1-shared-808b90.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "XSharpShared/Engine/Menus/X1PasswordScreen.cs",
+    "XSharp/Engine/Entities/HUD/X1PasswordHUD.cs",
+    "XSharp.Tests/X1PasswordScreenTests.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "809341",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Editing path after the reset sequence in x1-shared-808b90.",
+      "notes": {
+        "809341": "Enter with D zero, DBR $86, M8/X8."
+      }
+    },
+    {
+      "at": "80EE9B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Editing modal. This is distinct from the game-over and victory path.",
+      "notes": {
+        "80EEA2": "Set D=$1E48.",
+        "80EEA5": "Phase offset four includes cursor movement.",
+        "80EEA8": "Resolve display indices.",
+        "80EEAD": "Skip all three submissions if no longer active.",
+        "80EEAF": "Twelve figures, logical order descending.",
+        "80EEB3": "One editor cursor.",
+        "80EEB7": "Twelve digit slots, logical order ascending.",
+        "80EEBE": "Return to D zero.",
+        "80EEBF": "Consume presentation queues.",
+        "80EEC2": "Task yield."
+      }
+    },
+    {
+      "at": "80EEC7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Editor return.",
+      "notes": {
+        "80EECB": "Last queue pass.",
+        "80EECE": "Task yield."
+      }
+    },
+    {
+      "at": "80EED3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller widths restored.",
+      "notes": {
+        "80EED3": "Return to the editor caller."
+      }
+    },
+    {
+      "at": "80EF4A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Editor directional prefix with valid starting row and column.",
+      "notes": {
+        "80EF4A": "Apply signed one-step directions to the local bytes.",
+        "80EF50": "Wrap column to two bits.",
+        "80EF58": "Keep rows zero through three.",
+        "80EF5A": "Up from zero wraps to row three.",
+        "80EF5C": "Down from three wraps to zero."
+      }
+    },
+    {
+      "at": "80EF60",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Row underflow.",
+      "notes": {
+        "80EF62": "Restore row three before later editor input handling."
+      }
+    },
+    {
+      "at": "80F2FF",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Editing display preparation for already bounded values 0 through 7.",
+      "notes": {
+        "80F2FF": "Last cell first.",
+        "80F30B": "Table at DBR $86, eight selector entries per cell.",
+        "80F314": "Reverse lookup, high index first. All twelve tables contain each of the eight selectors exactly once.",
+        "80F318": "No explicit not-found bound. The normal range is essential."
+      }
+    },
+    {
+      "at": "80F31D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "One display index.",
+      "notes": {
+        "80F31E": "Store at $1E54 plus cell.",
+        "80F321": "Repeat through cell zero."
+      }
+    },
+    {
+      "at": "80EFE5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second caller from x1-life-cycle.",
+      "notes": {
+        "80EFE8": "Here the caller installs D zero before the two long calls.",
+        "80EFE9": "Figure pass.",
+        "80EFED": "Digit pass with no editor cursor.",
+        "80EFF1": "Consume queues.",
+        "80EFF4": "Task yield."
+      }
+    },
+    {
+      "at": "878000",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Digit pass. Binary arithmetic and DBR $86. The stack saves P and D, not A or the indices.",
+      "notes": {
+        "878004": "First record.",
+        "878008": "Each internal call sees M8/X8.",
+        "87800A": "Update and submit.",
+        "878011": "Advance D by 32.",
+        "878014": "Exclusive end.",
+        "87801A": "Restore entry flags and widths."
+      }
+    },
+    {
+      "at": "87801B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Caller convention.",
+      "notes": {
+        "87801B": "RTL with A=$1AA8, original D and DBR, indices scratch."
+      }
+    },
+    {
+      "at": "87801C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Digit initialization.",
+      "notes": {
+        "87801E": "Nonzero phase skips setup. No occupancy check.",
+        "878026": "Group $55.",
+        "87802C": "Subtract the first record address from D.",
+        "878036": "Logical index 0..11 after shifting right five.",
+        "878038": "Reuse +$07 for row."
+      }
+    },
+    {
+      "at": "87803C",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Position on first visit and pose selection on every visit.",
+      "notes": {
+        "87803C": "Increment row per complete group of four.",
+        "878044": "Recover column from the failed subtraction.",
+        "878047": "X positions 53, 101, 149 and 197.",
+        "878050": "Y positions 34, 82 and 130.",
+        "878057": "Warm entry uses the saved index.",
+        "878059": "Read current display choice.",
+        "878065": "Byte index = eight times cell plus choice.",
+        "878069": "Read selector 0..7.",
+        "87806D": "Attribute contribution zero or two.",
+        "878072": "Replace attributes with $30 or $32.",
+        "878075": "Restart the selected sequence, even on repeated values.",
+        "878079": "Queue if visible and capacity allows."
+      }
+    },
+    {
+      "at": "87807E",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Editor cursor, M8/X8. This long call saves D but does not push status.",
+      "notes": {
+        "878082": "Dedicated record $0E68.",
+        "878087": "Initialize phase one.",
+        "878097": "Force first row comparison to fail.",
+        "8780A1": "Group $55 selector nine.",
+        "8780AA": "Same row skips Y and selector changes.",
+        "8780AE": "Row three uses selector eight.",
+        "8780B6": "Moving within the grid keeps the current selector-nine timer.",
+        "8780CD": "Grid Y = 38 plus 48 times row."
+      }
+    },
+    {
+      "at": "8780D1",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Bottom row and grid X.",
+      "notes": {
+        "8780D7": "Select eight on entry to row three.",
+        "8780E7": "Y = 171 plus 16 times (row minus three).",
+        "8780F2": "Remember column in +$04.",
+        "878101": "Grid X = 56 plus 48 times column."
+      }
+    },
+    {
+      "at": "878105",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bottom X and common cursor return.",
+      "notes": {
+        "878108": "Cache column even on the bottom row.",
+        "87810C": "Bottom X is 48 independent of column.",
+        "87810E": "One tick including on initialization.",
+        "878112": "Submit before digit slots.",
+        "878116": "Restore D. N and Z reflect PLD. Other registers and arithmetic flags are scratch."
+      }
+    },
+    {
+      "at": "878118",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Directional input in mode D.",
+      "notes": {
+        "87811B": "Up wins ties.",
+        "87811F": "Byte wrap until caller correction."
+      }
+    },
+    {
+      "at": "878123",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Down and left.",
+      "notes": {
+        "878127": "Down.",
+        "87812C": "Left wins ties.",
+        "878130": "Column decrements."
+      }
+    },
+    {
+      "at": "878134",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Right.",
+      "notes": {
+        "878138": "Column increments. Only the caller masks it."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero initializes, nonzero preserves position.",
+      "refs": [
+        "87801C",
+        "878020"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "87804A",
+        "87804C"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Row, also the fraction byte below Y.",
+      "refs": [
+        "878038",
+        "87803C",
+        "87804E"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "878053",
+        "878055"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ascending cell index.",
+      "refs": [
+        "878036",
+        "878057",
+        "87805F"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte.",
+      "refs": [
+        "878072"
+      ]
+    },
+    {
+      "base": "Digit D=$1928+32*cell",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $55.",
+      "refs": [
+        "878026"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Cached column.",
+      "refs": [
+        "8780F2",
+        "878108"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Cached row.",
+      "refs": [
+        "878097",
+        "8780A8",
+        "8780B0",
+        "8780D1"
+      ]
+    },
+    {
+      "base": "D = $0E68",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector eight or nine.",
+      "refs": [
+        "87809F",
+        "8780B4",
+        "8780D5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Choice scratch.",
+      "refs": [
+        "87805C",
+        "878065"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AC",
+      "size": 1,
+      "meaning": "Direction bits.",
+      "refs": [
+        "878118",
+        "878129"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4C",
+      "size": 1,
+      "meaning": "Editor column.",
+      "refs": [
+        "80EF52",
+        "8780EF",
+        "878105",
+        "878130",
+        "878138"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E4F",
+      "size": 1,
+      "meaning": "Editor row.",
+      "refs": [
+        "80EF54",
+        "8780A5",
+        "87811F",
+        "878127"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E54",
+      "size": 12,
+      "meaning": "Display choices. Preconditions 0..7.",
+      "refs": [
+        "80F31E",
+        "878059"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 12,
+      "meaning": "Editing display selectors.",
+      "refs": [
+        "80F316"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:C96F. Initial duration 8, marker $80 and image $00.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:C974. Initial duration 8, marker $80 and image $01.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:C979. Initial duration 8, marker $80 and image $02.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:C97E. Initial duration 8, marker $80 and image $03.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:C983. Initial duration 8, marker $80 and image $04.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$000A",
+      "size": 2,
+      "meaning": "Selector $05. Add the word to the group base for $AF:C988. Initial duration 8, marker $80 and image $05.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$000C",
+      "size": 2,
+      "meaning": "Selector $06. Add the word to the group base for $AF:C98D. Initial duration 8, marker $80 and image $06.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$000E",
+      "size": 2,
+      "meaning": "Selector $07. Add the word to the group base for $AF:C992. Initial duration 8, marker $80 and image $07.",
+      "refs": [
+        "878075"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0010",
+      "size": 2,
+      "meaning": "Selector $08. Add the word to the group base for $AF:C997. Initial duration 6, marker $00 and image $08.",
+      "refs": [
+        "8780A1",
+        "8780BA",
+        "8780D7"
+      ]
+    },
+    {
+      "base": "Group $55 at $AF:C95B",
+      "offset": "+$0012",
+      "size": 2,
+      "meaning": "Selector $09. Add the word to the group base for $AF:C9A5. Initial duration 6, marker $00 and image $0B.",
+      "refs": [
+        "8780A1",
+        "8780BA",
+        "8780D7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80EED8",
+      "width": 2,
+      "bank": "80",
+      "target": "80EF4A",
+      "use": "80EEA5",
+      "meaning": "Editor phase four."
+    },
+    {
+      "at": "80F30C",
+      "width": 2,
+      "bank": "86",
+      "target": "86BD6F",
+      "use": "80F30B",
+      "meaning": "Base of the per-cell display selector table."
+    },
+    {
+      "at": "809342",
+      "width": 2,
+      "bank": "80",
+      "target": "80EE9B",
+      "use": "809341",
+      "meaning": "Enter with D zero, DBR $86, M8/X8."
+    },
+    {
+      "at": "80EEA9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F2FF",
+      "use": "80EEA8",
+      "meaning": "Resolve display indices."
+    },
+    {
+      "at": "80EEB0",
+      "width": 3,
+      "target": "87813B",
+      "use": "80EEAF",
+      "meaning": "Twelve figures, logical order descending."
+    },
+    {
+      "at": "80EEB4",
+      "width": 3,
+      "target": "87807E",
+      "use": "80EEB3",
+      "meaning": "One editor cursor."
+    },
+    {
+      "at": "80EEB8",
+      "width": 3,
+      "target": "878000",
+      "use": "80EEB7",
+      "meaning": "Twelve digit slots, logical order ascending."
+    },
+    {
+      "at": "80EEC0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80EEBF",
+      "meaning": "Consume presentation queues."
+    },
+    {
+      "at": "80EEC3",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EEC2",
+      "meaning": "Task yield."
+    },
+    {
+      "at": "80EECC",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80EECB",
+      "meaning": "Last queue pass."
+    },
+    {
+      "at": "80EECF",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EECE",
+      "meaning": "Task yield."
+    },
+    {
+      "at": "80EF4B",
+      "width": 3,
+      "target": "878118",
+      "use": "80EF4A",
+      "meaning": "Apply signed one-step directions to the local bytes."
+    },
+    {
+      "at": "80EFEA",
+      "width": 3,
+      "target": "87813B",
+      "use": "80EFE9",
+      "meaning": "Figure pass."
+    },
+    {
+      "at": "80EFEE",
+      "width": 3,
+      "target": "878000",
+      "use": "80EFED",
+      "meaning": "Digit pass with no editor cursor."
+    },
+    {
+      "at": "80EFF2",
+      "width": 2,
+      "bank": "80",
+      "target": "80D585",
+      "use": "80EFF1",
+      "meaning": "Consume queues."
+    },
+    {
+      "at": "80EFF5",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80EFF4",
+      "meaning": "Task yield."
+    },
+    {
+      "at": "87800B",
+      "width": 2,
+      "bank": "87",
+      "target": "87801C",
+      "use": "87800A",
+      "meaning": "Update and submit."
+    },
+    {
+      "at": "878076",
+      "width": 3,
+      "target": "848F07",
+      "use": "878075",
+      "meaning": "Restart the selected sequence, even on repeated values."
+    },
+    {
+      "at": "87807A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "878079",
+      "meaning": "Queue if visible and capacity allows."
+    },
+    {
+      "at": "8780A2",
+      "width": 3,
+      "target": "848F07",
+      "use": "8780A1",
+      "meaning": "Group $55 selector nine."
+    },
+    {
+      "at": "8780BB",
+      "width": 3,
+      "target": "848F07",
+      "use": "8780BA",
+      "meaning": "Pose selection."
+    },
+    {
+      "at": "8780D8",
+      "width": 3,
+      "target": "848F07",
+      "use": "8780D7",
+      "meaning": "Select eight on entry to row three."
+    },
+    {
+      "at": "87810F",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87810E",
+      "meaning": "One tick including on initialization."
+    },
+    {
+      "at": "878113",
+      "width": 3,
+      "target": "8280B4",
+      "use": "878112",
+      "meaning": "Submit before digit slots."
+    },
+    {
+      "at": "AFA0FF",
+      "width": 3,
+      "target": "AFC95B",
+      "use": "878075",
+      "meaning": "Group $55. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. In the editing loop start on row zero and press Up and Left together. Row and column wrap to three, the cursor becomes (48,171) and its selector-eight duration is already five. Move between two ordinary rows and verify that only position changes before the next tick. Check all 96 digit lookups and the 25 submitted addresses.",
+    "X1PasswordScreen.DigitPosition and DigitPalette match the coordinates and normalized attribute bit for the output path. X1PasswordSlotHUD draws menu text. The managed class documents the intro output case and does not model the additional interactive cursor. Its revision-one comments should be kept separate from the revision-zero addresses here.",
+    "The probes use bounded, synthetic display choices and test WRAM output without asset data or video rendering. Verify pointer order at the real queue drain, visible clipping, initial slot clearing and modal scheduling. No password acceptance, stage persistence or X2/X3 parity is established."
+  ],
+  "dataReads": [
+    {
+      "at": "86BD60",
+      "use": "878047",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Grid X positions."
+    },
+    {
+      "at": "86BD64",
+      "use": "878050",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Grid Y positions."
+    },
+    {
+      "at": "86BD67",
+      "use": "87806D",
+      "count": 8,
+      "stride": 1,
+      "meaning": "Palette contribution indexed by display selector. Two for 0, 4, 5 or 7, zero otherwise."
+    },
+    {
+      "at": "86BD6F",
+      "use": "878069",
+      "count": 96,
+      "stride": 1,
+      "meaning": "Twelve visual selector rows, each covering all eight choices. Only the index contract is used here."
+    }
+  ]
+}

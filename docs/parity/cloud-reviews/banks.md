@@ -2,7 +2,7 @@
 
 Each row covers one 32 KiB bank of the headerless USA image. The bank column uses a high mirror for display. Use the file offset when comparing revisions. The [JSON inventory](frontier.json) lists every gap as an inclusive hexadecimal file interval. An interval ends at a bank boundary even when the next bank is also unaccounted for.
 
-The columns below are disjoint. Decoded instructions take precedence over other documented bytes, which in turn take precedence over evidence confined to local tests and catalogs. Other documentation can include operands, tables, data and code snippets outside the annotated corpus. Unknown ranges may contain programs, tables, padding or media. They have no implied type. The [main audit](../../reverse-engineering-coverage.md) reports semantic and behavioral evidence separately.
+The columns below are disjoint. Decoded instructions take precedence over other documented bytes, which in turn take precedence over evidence confined to local tests and catalogs. Other documentation can include operands, tables, data and code snippets outside the annotated corpus. Unknown ranges may contain programs, tables, padding or media. They have no implied type. The [gap survey](gaps.md) separates long runs of identical bytes for inspection. The [main audit](../../reverse-engineering-coverage.md) reports semantic and behavioral evidence separately.
 
 Regenerate all tables from XSharp with `python -B tools/parity/native_review_queue.py --write`. The [direct targets](frontier.md) and [additional probes](follow-ups.md) are generated together.
 
@@ -12,15 +12,15 @@ USA SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`
 
 | Bank | First offset | Instructions | Other documented | Local only | Unknown | Gap count |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `80` | `000000` | 24,161 | 1,643 | 0 | 6,964 | 63 |
+| `80` | `000000` | 24,374 | 1,653 | 0 | 6,741 | 67 |
 | `81` | `008000` | 26,864 | 1,486 | 665 | 3,753 | 64 |
-| `82` | `010000` | 30,554 | 806 | 0 | 1,408 | 26 |
+| `82` | `010000` | 30,558 | 802 | 0 | 1,408 | 26 |
 | `83` | `018000` | 28,189 | 1,327 | 830 | 2,422 | 24 |
 | `84` | `020000` | 10,234 | 2,262 | 71 | 20,201 | 34 |
 | `85` | `028000` | 0 | 25,884 | 0 | 6,884 | 27 |
-| `86` | `030000` | 74 | 17,856 | 380 | 14,458 | 86 |
-| `87` | `038000` | 27,854 | 1,520 | 1,108 | 2,286 | 21 |
-| `88` | `040000` | 22,297 | 1,106 | 2,562 | 6,803 | 17 |
+| `86` | `030000` | 74 | 17,991 | 380 | 14,323 | 90 |
+| `87` | `038000` | 30,353 | 1,164 | 901 | 350 | 8 |
+| `88` | `040000` | 23,411 | 1,034 | 1,815 | 6,508 | 12 |
 | `89` | `048000` | 0 | 32,766 | 0 | 2 | 2 |
 | `8A` | `050000` | 0 | 32,767 | 0 | 1 | 1 |
 | `8B` | `058000` | 0 | 32,763 | 0 | 5 | 5 |
@@ -60,7 +60,7 @@ USA SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`
 | `AD` | `168000` | 0 | 32,448 | 0 | 320 | 1 |
 | `AE` | `170000` | 0 | 32,768 | 0 | 0 | 0 |
 | `AF` | `178000` | 0 | 26,432 | 0 | 6,336 | 3 |
-| Total | | 170,227 | 1,217,091 | 5,616 | 179,930 | 928 |
+| Total | | 174,057 | 1,216,804 | 4,662 | 177,341 | 918 |
 
 ## X2
 
@@ -74,9 +74,9 @@ USA SHA-1 `637079014421563283cded6aeaa0604597b2e33c`
 | `83` | `018000` | 24,842 | 1,620 | 576 | 5,730 | 32 |
 | `84` | `020000` | 16,834 | 1,543 | 4,450 | 9,941 | 45 |
 | `85` | `028000` | 3,868 | 15,676 | 0 | 13,224 | 47 |
-| `86` | `030000` | 12 | 14,952 | 1,185 | 16,619 | 129 |
+| `86` | `030000` | 12 | 14,955 | 1,185 | 16,616 | 129 |
 | `87` | `038000` | 26,050 | 1,674 | 4,017 | 1,027 | 19 |
-| `88` | `040000` | 19,720 | 2,839 | 3,632 | 6,577 | 48 |
+| `88` | `040000` | 21,404 | 1,464 | 3,632 | 6,268 | 43 |
 | `89` | `048000` | 0 | 32,766 | 0 | 2 | 2 |
 | `8A` | `050000` | 0 | 32,767 | 0 | 1 | 1 |
 | `8B` | `058000` | 0 | 32,762 | 0 | 6 | 6 |
@@ -116,7 +116,7 @@ USA SHA-1 `637079014421563283cded6aeaa0604597b2e33c`
 | `AD` | `168000` | 0 | 32,768 | 0 | 0 | 0 |
 | `AE` | `170000` | 0 | 32,736 | 0 | 32 | 1 |
 | `AF` | `178000` | 732 | 29,498 | 0 | 2,538 | 12 |
-| Total | | 195,522 | 1,204,177 | 14,504 | 158,661 | 961 |
+| Total | | 197,206 | 1,202,805 | 14,504 | 158,349 | 956 |
 
 ## X3
 

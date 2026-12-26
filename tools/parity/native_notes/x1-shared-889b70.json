@@ -1,0 +1,350 @@
+{
+  "id": "x1-shared-889b70",
+  "game": "X1",
+  "title": "Mine cart $34 side collision and eight independent dust searches",
+  "summary": "X1 USA v1.0, $88:9B70 at headerless file offset $041B70. This short call occurs before the cart commits its crash state. Unlike the later fragment loop, all eight dust attempts run even if the first search fails. Each accepted child consumes two draws for unsigned X and Y jitter. The group $17 smoke derives its attributes from player bits when the child runs.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f6a5-1b.md",
+    "docs/parity/native-code/x1/x1-actor-17.md",
+    "docs/parity/native-code/x1/x1-actor-death-rogumer-cannon.md",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharp.Objects.X1/MineCartFragment.cs",
+    "tools/parity/native_notes/x1-shared-889b12.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "889A67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Cart $2B direct page. DBR $86, M8/X8 and binary mode.",
+      "notes": {
+        "889A69": "Require a lateral bit.",
+        "889A73": "Break response in x1-shared-889aad."
+      }
+    },
+    {
+      "at": "889A76",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Crash.",
+      "notes": {
+        "889A76": "Exact material $34.",
+        "889A7A": "Issue all dust requests first.",
+        "889A7F": "Switch to primary four.",
+        "889A81": "Substate zero. Caller resumes its own state afterward."
+      }
+    },
+    {
+      "at": "889B70",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Dust loop.",
+      "notes": {
+        "889B72": "Descending word index seven through zero.",
+        "889B75": "Search for the first zero header.",
+        "889B79": "Failure goes to DEY, not the exit.",
+        "889B80": "Small $09.",
+        "889B83": "Subtype zero.",
+        "889B88": "First draw.",
+        "889B97": "Nonnegative stored speed selects plus 22.",
+        "889BA3": "Add zero through seven on both sides. Fraction untouched.",
+        "889BA6": "Second draw.",
+        "889BBA": "Integer Y minus eight plus zero through 31.",
+        "889BBF": "Consume one attempt on either outcome.",
+        "889BC4": "M8/X8. Y = $FF, N set and Z clear, C and V from the last allocation or arithmetic. A and X scratch. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "80F484",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Separate child D.",
+      "notes": {
+        "80F484": "Smoke relay from x1-actor-17."
+      }
+    },
+    {
+      "at": "81EFF1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Smoke setup.",
+      "notes": {
+        "81EFF9": "Read player attributes at child initialization time.",
+        "81F000": "Keep bits four and five, force bit two.",
+        "81F004": "Group $17.",
+        "81F008": "Queue selector $FF.",
+        "81F00C": "Store 120, unused by subtype zero's termination check.",
+        "81F012": "Start selector zero.",
+        "81F018": "Stationary subtype ticks immediately."
+      }
+    },
+    {
+      "at": "81F03B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary smoke.",
+      "notes": {
+        "81F03B": "Tick even on initialization.",
+        "81F045": "Nonnegative marker goes to the presentation check.",
+        "81F04B": "With negative marker, retire at remaining duration one.",
+        "81F04D": "Otherwise present."
+      }
+    },
+    {
+      "at": "81F053",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire.",
+      "notes": {
+        "81F053": "Clear slot."
+      }
+    },
+    {
+      "at": "81F057",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remain.",
+      "notes": {
+        "81F057": "Check presentation bounds."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Crash primary and substate.",
+      "refs": [
+        "889A7F",
+        "889A81"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer cart X.",
+      "refs": [
+        "889B9D"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer cart Y.",
+      "refs": [
+        "889BB0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed sign.",
+      "refs": [
+        "889B95"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Lateral bits.",
+      "refs": [
+        "889A67"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Material.",
+      "refs": [
+        "889A6D"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "889BA3"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "889BBA"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and parameter.",
+      "refs": [
+        "889B80",
+        "889B83",
+        "81F00E"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Player-derived attributes.",
+      "refs": [
+        "81F000"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Duration.",
+      "refs": [
+        "81F047"
+      ]
+    },
+    {
+      "base": "Smoke X or D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Alternate lifetime.",
+      "refs": [
+        "81F00C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "81EFF9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Jitter scratch.",
+      "refs": [
+        "889B8F",
+        "889BA0",
+        "889BAD",
+        "889BB7"
+      ]
+    },
+    {
+      "base": "Group $17 at $AF:AE30",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:AE40. Initial duration 6, marker $00 and image $03.",
+      "refs": [
+        "81F012"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "889A74",
+      "width": 2,
+      "bank": "88",
+      "target": "889AAD",
+      "use": "889A73",
+      "meaning": "Break response in x1-shared-889aad."
+    },
+    {
+      "at": "889A7B",
+      "width": 2,
+      "bank": "88",
+      "target": "889B70",
+      "use": "889A7A",
+      "meaning": "Issue all dust requests first."
+    },
+    {
+      "at": "889B76",
+      "width": 3,
+      "target": "8282D3",
+      "use": "889B75",
+      "meaning": "Search for the first zero header."
+    },
+    {
+      "at": "889B89",
+      "width": 3,
+      "target": "849086",
+      "use": "889B88",
+      "meaning": "First draw."
+    },
+    {
+      "at": "889BA7",
+      "width": 3,
+      "target": "849086",
+      "use": "889BA6",
+      "meaning": "Second draw."
+    },
+    {
+      "at": "80F485",
+      "width": 3,
+      "target": "81EFF1",
+      "use": "80F484",
+      "meaning": "Smoke relay from x1-actor-17."
+    },
+    {
+      "at": "81F013",
+      "width": 3,
+      "target": "848F07",
+      "use": "81F012",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "81F03C",
+      "width": 3,
+      "target": "848EEA",
+      "use": "81F03B",
+      "meaning": "Tick even on initialization."
+    },
+    {
+      "at": "81F054",
+      "width": 3,
+      "target": "828398",
+      "use": "81F053",
+      "meaning": "Clear slot."
+    },
+    {
+      "at": "81F058",
+      "width": 3,
+      "target": "8280B4",
+      "use": "81F057",
+      "meaning": "Check presentation bounds."
+    },
+    {
+      "at": "AFA045",
+      "width": 3,
+      "target": "AFAE30",
+      "use": "81F012",
+      "meaning": "Group $17. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Fill all 31 small slots and count eight allocator calls with no draws. Free three and expect six draws but still eight searches. Zero horizontal speed chooses the positive side. For one accepted child and player attributes $7F, expect $34, duration five after the first visit and release on 25.",
+    "MineCart.ScatterImpactDust matches the integer offsets and draw order but breaks on the first failure. Without a concurrent vacancy this changes search count only. The host sets the dust layer from the cart. The child in this ROM uses the player's two layer bits at initialization. Check the runtime layer mapping and subsequent smoke setup.",
+    "The test injects the contact response. It follows stationary subtype zero and checks CPU state, not rendering. A later wreck packet has a different failure branch and independent occupancy. Do not use its early exit to infer the dust behavior or extrapolate to another title."
+  ]
+}

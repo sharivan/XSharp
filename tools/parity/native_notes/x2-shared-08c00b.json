@@ -1,0 +1,116 @@
+{
+  "id": "x2-shared-08c00b",
+  "title": "Moving-water gravity selector and equality retention",
+  "game": "X2",
+  "summary": "Entry `$08:C00B` at file offset `$04400B` in the unheadered image. The JSR at $08:9445 precedes the other water services. D=$09D8, DBR=$06 and M8/X8. The shared $08:C01D helper compares the unsigned waterline word with player integer Y and returns byte A without changing comparison flags. A zero line or exact equality leaves +$1E untouched. When Y is smaller than the active line, store $40. When Y exceeds it, store $20. Return with byte widths, Y preserved and X=$40 unless the underwater store selected $20. X=$40 alone does not prove a write. No fractional position or motion direction is sampled.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-0c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-31.md",
+    "docs/parity/native-code/x2/x2-air-dash.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/PlayerWaterEffects.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "At surface $0180, positions $017F, $0180 and $0181 distinguish the two stores and the skipped equality write. Initialize equality cases once with each previous gravity. A disabled zero line also retains an arbitrary sentinel. The high-byte neighbor at +$1F remains intact.",
+    "Player.GetGravity chooses WaterGravity when Underwater and otherwise field or normal gravity, subject to action overrides. PlayerWaterEffects tests a strict greater-than crossing against the current dynamic line for both positions. Neither observation alone demonstrates that the gravity byte retains history on exact equality. Compare both directions when the camera or a boss moves the line."
+  ],
+  "blocks": [
+    {
+      "at": "089445",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player update before $08:C051 and $08:C0DF.",
+      "notes": {
+        "089445": "Refresh the movement acceleration byte from the current line."
+      }
+    },
+    {
+      "at": "08C00B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Word comparison.",
+      "notes": {
+        "08C00B": "Widen only A. X must still be eight bits.",
+        "08C00D": "Default magnitude 64 subpixels per update squared.",
+        "08C00F": "Return M8 with flags from the waterline load or compare."
+      }
+    },
+    {
+      "at": "08C012",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Byte selection.",
+      "notes": {
+        "08C012": "Zero or equality skips the write.",
+        "08C014": "Carry set now means the line exceeds player Y.",
+        "08C016": "Use half magnitude beneath the surface.",
+        "08C018": "STX width is one byte here.",
+        "08C01A": "Ensure M8 before return."
+      }
+    },
+    {
+      "at": "08C01D",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Shared compare from the water effect reviews, entered wide here.",
+      "notes": {
+        "08C01F": "Read the active surface word.",
+        "08C022": "Zero preserves incoming carry and sets Z.",
+        "08C024": "CMP surface against integer player Y.",
+        "08C026": "Narrow A without changing comparison flags."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer player Y, positive down.",
+      "refs": [
+        "08C024"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude updated only on strict inequality with nonzero surface.",
+      "refs": [
+        "08C018"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Current waterline word. Zero disables the selector.",
+      "refs": [
+        "08C01F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089446",
+      "width": 2,
+      "bank": "08",
+      "target": "08C00B",
+      "use": "089445",
+      "meaning": "Refresh the movement acceleration byte from the current line."
+    },
+    {
+      "at": "08C010",
+      "width": 2,
+      "bank": "08",
+      "target": "08C01D",
+      "use": "08C00F",
+      "meaning": "Return M8 with flags from the waterline load or compare."
+    }
+  ]
+}

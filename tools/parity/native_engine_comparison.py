@@ -1,0 +1,187 @@
+"""Observe selected controller behavior in a throwaway project with no game executable."""
+import json
+import re
+
+import annotated_routines as asm
+from native_stream_comparison import run_managed
+
+CHIMERA = "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs"
+PLAYER = "XSharp/Engine/Entities/PlayerGigaCrush.cs"
+CHARGE = "XSharp/Engine/Players/SnesBusterChargeControl.cs"
+ENUMS = "XSharp/Engine/Content/EnemyContentRegistry.cs"
+BOSS = "XSharp.Bosses.X1/Controllers/StingChameleonControl.cs"
+ROUTE = "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs"
+SHARED = "XSharpShared/"
+X2 = SHARED+"Engine/Players/X2/"
+SOURCES = [
+    BOSS, ROUTE, CHARGE, "XSharp/Engine/Players/X3BusterChargeControl.cs",
+    "XSharp.Bosses.X1/Controllers/X1BossCombat.cs",
+    SHARED+"Engine/Parity/X2Cx4Geometry.cs", SHARED+"Serialization/SerializableAttribute.cs",
+    SHARED+"Engine/Enemies/Native/NativeAim32.cs", SHARED+"Util/TupleExtensions.cs",
+    SHARED+"Engine/Enemies/X1/X1JammingerData.g.cs", SHARED+"Engine/Enemies/X1/X1SnowShooterData.g.cs",
+    X2+"NativeAnimation.cs", X2+"BusterAnimationData.cs", X2+"X2PlayerAnimationData.cs",
+    X2+"X2GigaCrushControl.cs", X2+"X2GigaWindowControl.cs",
+    *(X2+"X2"+s+"Data.g.cs" for s in ("ArmBuster", "GigaCrush", "ItemTracer", "SpinWheel", "StrikeChain", "SpeedBurner",
+                                       "SpeedBurnerAura", "WaterVapor", "CrystalHunter")),
+    *(str(f.relative_to(asm.ROOT)) for f in sorted((asm.ROOT/SHARED/"Math/Fixed").glob("*.cs")) if f.name != "MathUtil.cs"),
+    *(str(f.relative_to(asm.ROOT)) for f in sorted((asm.ROOT/SHARED/"Math/Fixed/Geometry").glob("*.cs"))),
+]
+
+PROGRAM = r"""
+using System.Reflection;
+using System.Text.Json;
+using XSharp.Enemies.X2;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Gameplay.X2;
+using XSharp.Engine.Players;
+using Boss = XSharp.Bosses.X1.StingChameleonControl;
+
+static void Seed(object instance, string name, object value) =>
+    instance.GetType().GetProperty(name, BindingFlags.Instance | BindingFlags.NonPublic |
+        BindingFlags.Public)!.SetValue(instance, value);
+
+var b = new Boss(128, 96);
+Seed(b, "State", Boss.Phase.Pursuit);
+Seed(b, "Health", (byte)32);
+Seed(b, "Airborne", true);
+Seed(b, "Hidden", true);
+Seed(b, "Timer", (byte)32);
+var bounds = new Boss.PlayerBox(0, -1, 6, 14);
+b.Step(new(157, 128, Hurtbox: bounds), () => throw new InvalidDataException());
+int wait = 0;
+var bossStates = new List<string>();
+while (b.State != Boss.Phase.AirTongue) {
+    if (wait >= 128) throw new InvalidDataException("Tongue never started");
+    if (wait == 0 || !bossStates.Last().EndsWith(" " + b.State))
+        bossStates.Add($"{wait} {b.State}");
+    b.Step(new(38, 186, Hurtbox: bounds), () => throw new InvalidDataException());
+    wait++;
+}
+bossStates.Add($"{wait} {b.State}");
+Console.WriteLine(JsonSerializer.Serialize(new {id = "pursuit", wait, bossStates, script = b.Script}));
+
+static SeaCanthllerRoute Prepare() {
+    var route = new SeaCanthllerRoute();
+    route.Reset((384, 1216));
+    Seed(route, "Cursor", 13);
+    Seed(route, "Origin", new Vector(400, 1200));
+    Seed(route, "Velocity", Vector.NULL_VECTOR);
+    route.Advance(0, 0, () => throw new InvalidDataException(), broken: true);
+    for (int tick = 0; tick < 240; tick++)
+        route.Advance(0, tick, () => 0, broken: true);
+    return route;
+}
+var counts = new int[3];
+for (int roll = 0; roll < 256; roll++) {
+    var route = Prepare();
+    int draws = 0;
+    var result = route.Advance(0, 240, () => { draws++; return (ushort)roll; }, broken: true);
+    if (draws != 12 || result.Drops == null || result.Drops.Count is not (0 or 4))
+        throw new InvalidDataException("Check drop route and RNG schedule");
+    int index = result.Drops.Count == 0 ? 0 : result.Drops[0].Large ? 1 : 2;
+    counts[index]++;
+}
+var one = Prepare();
+var queue = new Queue<ushort>([0, 0, 219, 63, 31, 220, 2, 16, 243, 32, 0, 244]);
+var drops = one.Advance(0, 240, queue.Dequeue, broken: true).Drops!;
+var origin = one.Origin.RoundToFloor();
+var offsets = drops.Select(d => new[] {(d.Origin.X-origin.X).Floor(), (d.Origin.Y-origin.Y).Floor(),
+                                        d.Large ? 1 : 0}).ToArray();
+Console.WriteLine(JsonSerializer.Serialize(new {id = "drops", counts, offsets, unconsumed = queue.Count,
+    misses = counts[0], requests = offsets.Length}));
+
+int Gate(int initialLeft, int followingLeft) {
+    var c = new X2GigaCrushControl();
+    c.Begin((160, 112), true);
+    for (int n = 0; c.Phase != 14; n++) {
+        if (n >= 512) throw new InvalidDataException("Unable to reach phase 14");
+        c.Step(initialLeft);
+    }
+    c.Restore(c.Snapshot with {X = 160 << 8});
+    if (c.Origin.X.Floor() != 160) throw new InvalidDataException("Unexpected controller motion");
+    c.Step(initialLeft);
+    int ticks = 0;
+    while (c.Phase == 16 && ticks < 100) {
+        c.Step(followingLeft);
+        ticks++;
+    }
+    if (c.Phase != 18) throw new InvalidDataException("Wrong expansion boundary");
+    return ticks;
+}
+int Setup(bool extended) {
+    var w = new X2GigaWindowControl();
+    w.Initialize(new byte[13], 0, 0, new byte[65536], new byte[20], new byte[14]);
+    w.Step(26, (160, 112), 0, 0, 0, 0, 0, extended);
+    if (w.Registers[4] != w.Registers[5]) throw new InvalidDataException("Window pair mismatch");
+    return w.Registers[4];
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "giga", centered = Gate(32,32), full = Gate(0,0),
+    moved = Gate(32,113), extended = Setup(true), compact = Setup(false)}));
+
+var weapon = new X2BusterChargeControl();
+weapon.Restore(new(200, 0, 1, 1, 4, 0, 2));
+var blink = new List<int[]>();
+for (int n = 0; n < 5; n++) {
+    weapon.Step(false, false, false, true, arms:true);
+    blink.Add([weapon.Snapshot.PaletteIndex, weapon.Snapshot.PaletteTimer,
+               weapon.HighlightPalette ? 1 : 0]);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "charge", blink}));
+
+var v = new Warning();
+v.BeginOverheat();
+int calls = 0;
+var reloads = new List<int>();
+while (v.warningInterval > 0 && calls < 1000) {
+    int old = v.warningInterval;
+    calls++;
+    v.UpdateWarning();
+    if (v.warningInterval != old) reloads.Add(calls);
+}
+Console.WriteLine(JsonSerializer.Serialize(new {id = "chimera", calls, reloads}));
+
+class Warning {
+    public int warningInterval, warningTicks;
+    public void BeginOverheat() {
+        /* begin */
+    }
+    public void UpdateWarning() {
+        /* warning */
+    }
+}
+namespace XSharp.Engine.Content {
+    /* enums */
+}
+"""
+
+
+def prefix(source, method, marker):
+    """Keep only the original guard and counter operations before engine side effects."""
+    header = "private void "+method+"()"
+    if source.count(header) != 1:
+        raise ValueError(f"Revisit signature of {method}")
+    body = source.split(header)[1].split("{", 1)[1].split("}", 1)[0]
+    if body.count(marker) != 1:
+        raise ValueError(f"Revisit {method} boundary")
+    return body.split(marker)[0]
+
+
+def compare():
+    source = (asm.ROOT/CHIMERA).read_text(encoding="utf-8")
+    begin = prefix(source, "BeginOverheat", "foreach (var entity")
+    warning = prefix(source, "UpdateWarning", "Rider?.DismountVehicle(")
+    code = PROGRAM.replace("/* begin */", begin).replace("/* warning */", warning)
+    types = (asm.ROOT/ENUMS).read_text(encoding="utf-8")
+    definitions = []
+    for name in ("PlayerWeaponKind", "OriginalGame"):
+        definition, = re.findall(r"public enum "+name+r" : byte\s*\{[^{}]+\}", types)
+        definitions.append(definition)
+    data = run_managed({}, SOURCES, code.replace("/* enums */", "\n".join(definitions)))
+    result = {row["id"]: {k: v for k, v in row.items() if k != "id"} for row in data}
+    if len(result) != len(data):
+        raise ValueError("Duplicate controller measurement")
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps(compare(), indent=2))

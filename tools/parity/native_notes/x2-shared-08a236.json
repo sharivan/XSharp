@@ -1,0 +1,133 @@
+{
+  "id": "x2-shared-08a236",
+  "title": "Giga Crush paired outer and inner interval initialization",
+  "game": "X2",
+  "summary": "Entry `$08:A236` at file offset `$042236` in the unheadered image. The setup at $08:9F10 calls $08:A236 immediately after an MVN to bank zero. The carry path at $08:A054 calls $08:A256, file $042256, after restoring DBR. Both require M16 and X16 on entry. PEA followed by two PLBs supplies the WRAM bank and a fixed $06 return bank. D, Y, carry and overflow are unchanged. Each routine returns with A equal to its fill word, X=$FFFE and N=Z=0 from the second PLB. The caller narrows both register classes.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f9ea-00.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-0f.md",
+    "docs/parity/native-code/x2/x2-shared-00859d.md",
+    "docs/parity/x2-giga-crush-source.json",
+    "XSharpShared/Engine/Players/X2/X2GigaWindowControl.cs",
+    "XSharp.Tests/X2GigaWindowTests.cs",
+    "tools/parity/test_x2_bank08_services.py"
+  ],
+  "gaps": [
+    "X2GigaWindowControl.FillWindow yields the same 256 little-endian intervals. The host iterates forwards while the two native loops write the last row first. Both words in each pair, their write order, register widths and the exact 1,024 WRAM byte stores are probed.",
+    "These loops stop at offset $01FE. The extra writes at offset $0200 arise in the later plotter. Measuring an interrupt or a rendering read during the initialization would be needed to attribute a visible effect to the reversed store order."
+  ],
+  "blocks": [
+    {
+      "at": "089F10",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Phase $1A after two MVNs.",
+      "notes": {
+        "089F10": "Initialize the two outer alternatives.",
+        "089F13": "Narrow after the call."
+      }
+    },
+    {
+      "at": "08A054",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Phase $08 after the new channel is staged.",
+      "notes": {
+        "08A054": "Initialize the two inner alternatives.",
+        "08A057": "Narrow after the call."
+      }
+    },
+    {
+      "at": "08A236",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Outer bounds initialization.",
+      "notes": {
+        "08A236": "Push $06 and $7F for the two PLBs.",
+        "08A23A": "Start at the last complete pair.",
+        "08A23D": "Word $FF00 encodes the full 0 to 255 interval.",
+        "08A240": "Write low left byte then high right byte to A.",
+        "08A245": "Continue until X crosses below zero.",
+        "08A247": "Restart at offset $01FE.",
+        "08A24D": "Use the same interval for B.",
+        "08A254": "Output DBR is $06."
+      }
+    },
+    {
+      "at": "08A256",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Inner bounds initialization.",
+      "notes": {
+        "08A256": "Push $06 and $7F for the two PLBs.",
+        "08A25A": "Start at the last complete pair.",
+        "08A25D": "Word $00FF encodes the empty 255 to 0 interval.",
+        "08A260": "Write low left byte then high right byte to A.",
+        "08A265": "Continue until X crosses below zero.",
+        "08A267": "Restart at offset $01FE.",
+        "08A26D": "Use the same interval for B.",
+        "08A274": "Output DBR is $06."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Bank $7F",
+      "offset": "$B800",
+      "size": 512,
+      "meaning": "Outer buffer A. 256 two-byte rows initialized to $FF00.",
+      "refs": [
+        "08A240"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C640",
+      "size": 512,
+      "meaning": "Outer buffer B. 256 two-byte rows initialized to $FF00.",
+      "refs": [
+        "08A24D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$C840",
+      "size": 512,
+      "meaning": "Inner buffer A. 256 two-byte rows initialized to $00FF.",
+      "refs": [
+        "08A260"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CA40",
+      "size": 512,
+      "meaning": "Inner buffer B. 256 two-byte rows initialized to $00FF.",
+      "refs": [
+        "08A26D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089F11",
+      "width": 2,
+      "bank": "08",
+      "target": "08A236",
+      "use": "089F10",
+      "meaning": "Initialize the two outer alternatives."
+    },
+    {
+      "at": "08A055",
+      "width": 2,
+      "bank": "08",
+      "target": "08A256",
+      "use": "08A054",
+      "meaning": "Initialize the two inner alternatives."
+    }
+  ]
+}

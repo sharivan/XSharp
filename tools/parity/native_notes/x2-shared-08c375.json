@@ -1,0 +1,264 @@
+{
+  "id": "x2-shared-08c375",
+  "title": "Wall kick and death requests for type-one effect $10",
+  "game": "X2",
+  "summary": "Entry `$08:C375` at file offset `$044375` in the unheadered image. The wall-kick JSR at $08:9AC1 and death JSR at $08:A671 reach separate constructors. The latter starts at $08:C3C9, file $0443C9. Both enter with D=$09D8, DBR=$06 and byte registers. The long allocator $00:DA97 scans 40 records from $1818 in $20-byte strides. A zero status word returns Z=1 and a word X pointing to the slot, with A eight bits. Failure returns A.low=1 and Z=0. The wall route increments the low status byte to one, selects $10/$0E, applies signed offsets and replaces attribute bits one through three with $04. The death route decrements that byte to $FF, selects $10/$11 and copies attributes and both integer coordinates directly. Neither touches the fractional bytes. Both return short with M8/X8, discarding the high index halves.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/parity/native-code/x2/x2-service-08b97c.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0e.md",
+    "docs/parity/native-code/x1/x1-shared-819e0e.md",
+    "tools/parity/test_x1_control_transfers.py",
+    "XSharp.Gameplay.X2/X2WallKickDustControl.cs",
+    "XSharp.Tests/X2WallKickDustTests.cs",
+    "XSharp.Tests/Fixtures/X2/wall-kick-dust-gap.json",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "Run $08:D673 and $08:BA47 on all 24 wall-kick fixture sample sets, then enter $08:9AA7 at the current player position. The chosen sample, facing and integer effect coordinates agree. The two retained fractions are verified with independent sentinels. In reserve tests a status word of $0100 blocks allocation, the final free record $1CF8 succeeds, and exhaustion leaves all 40 records intact.",
+    "X2WallKickDustControl separates pending side and height from the later integer origin. Its ordinary offsets agree with the captures. The constructor adds as 16-bit words. With X=5 and Y=1 and the left high-wall offsets the native result is $FFF7,$FFF1, while direct managed integer arithmetic gives negative coordinates before any host normalization. Test the resulting culling and slot reuse near the world origin.",
+    "The death constructor shares its store pattern with X1 $81:9E0E and X3 $04:B66B as checked separately. BaseEngine.StartDyingEffect controls the later fade. Whether the initial $FF effect record is rendered, initialized or retired on that same update needs a dispatcher trace."
+  ],
+  "blocks": [
+    {
+      "at": "089AA7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Kick entry immediately before animation selection.",
+      "notes": {
+        "089AA9": "Copy the retained wall direction to +$69.",
+        "089AAD": "An independent input bit can seed +$56.",
+        "089AB5": "Clear the two movement bytes.",
+        "089ABD": "Combine the low six attribute bits with direction.",
+        "089AC1": "Attempt the kick effect once."
+      }
+    },
+    {
+      "at": "08A671",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Death setup before the sequence reset.",
+      "notes": {
+        "08A671": "Attempt the death effect before $08:B97C."
+      }
+    },
+    {
+      "at": "08C375",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wall effect allocator.",
+      "notes": {
+        "08C375": "Return X16 and M8, Z set only when a record was found."
+      }
+    },
+    {
+      "at": "08C379",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Successful kick record.",
+      "notes": {
+        "08C379": "On exhaustion skip all writes.",
+        "08C37B": "Zero becomes status one.",
+        "08C380": "Type $10.",
+        "08C385": "Subtype $0E.",
+        "08C38A": "Clear attribute bits one to three.",
+        "08C38C": "Select bit two while retaining orientation."
+      }
+    },
+    {
+      "at": "08C391",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Whole-pixel origin construction.",
+      "notes": {
+        "08C391": "Word A and clear carry.",
+        "08C393": "Start at minus fourteen pixels.",
+        "08C396": "V comes from bit six of +$69.",
+        "08C39A": "Use plus fourteen for a right-side wall.",
+        "08C39D": "Add to current integer X with wrap.",
+        "08C3A4": "Discard the adjacent byte of the saved probe index.",
+        "08C3A8": "Word read at $06:AF85 plus 0, 1 or 2.",
+        "08C3AB": "The last word includes $AF88, then discards that high byte.",
+        "08C3B3": "Sign-extend the negative displacement.",
+        "08C3B7": "Apply the retained height to the current integer Y."
+      }
+    },
+    {
+      "at": "08C3BC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Kick return. Failure reaches SEP with M8, success with M16. The instruction size is fixed.",
+      "notes": {
+        "08C3BC": "Truncate X and Y then return."
+      }
+    },
+    {
+      "at": "08C3C9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Death effect allocator.",
+      "notes": {
+        "08C3C9": "Use the same word-status scan as the kick."
+      }
+    },
+    {
+      "at": "08C3CD",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Death record initialization.",
+      "notes": {
+        "08C3CD": "On failure go straight to SEP.",
+        "08C3CF": "Decrement the low status byte from zero to $FF.",
+        "08C3D4": "Type $10.",
+        "08C3D7": "Increment A to form subtype $11.",
+        "08C3DD": "Copy the entire attribute byte.",
+        "08C3E4": "Copy integer X.",
+        "08C3E9": "Copy integer Y."
+      }
+    },
+    {
+      "at": "08C3EC",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Death return. Failure reaches SEP with M8 and success with M16.",
+      "notes": {
+        "08C3EC": "Force byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$4F",
+      "size": 1,
+      "meaning": "Saved side copied into +$69 on entry.",
+      "refs": [
+        "089AA7",
+        "089AA9"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$68",
+      "size": 2,
+      "meaning": "Word BIT supplies direction from high byte bit six.",
+      "refs": [
+        "08C396"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$81",
+      "size": 1,
+      "meaning": "Retained wall probe number.",
+      "refs": [
+        "08C3A2",
+        "08C3A4",
+        "08C3A8"
+      ]
+    },
+    {
+      "base": "Type-one slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Low status one for kick, $FF for death.",
+      "refs": [
+        "08C37B",
+        "08C3CF"
+      ]
+    },
+    {
+      "base": "Type-one slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X with or without side correction.",
+      "refs": [
+        "08C39F",
+        "08C3E4"
+      ]
+    },
+    {
+      "base": "Type-one slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y with or without height correction.",
+      "refs": [
+        "08C3B9",
+        "08C3E9"
+      ]
+    },
+    {
+      "base": "Type-one slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type $10 and respective subtypes $0E and $11.",
+      "refs": [
+        "08C380",
+        "08C385",
+        "08C3D4",
+        "08C3D8"
+      ]
+    },
+    {
+      "base": "Type-one slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Filtered or direct attributes.",
+      "refs": [
+        "08C38E",
+        "08C3DD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "089AC2",
+      "width": 2,
+      "bank": "08",
+      "target": "08C375",
+      "use": "089AC1",
+      "meaning": "Attempt the kick effect once."
+    },
+    {
+      "at": "08A672",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3C9",
+      "use": "08A671",
+      "meaning": "Attempt the death effect before $08:B97C."
+    },
+    {
+      "at": "08C376",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08C375",
+      "meaning": "Return X16 and M8, Z set only when a record was found."
+    },
+    {
+      "at": "08C3CA",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08C3C9",
+      "meaning": "Use the same word-status scan as the kick."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06AF85",
+      "use": "08C3A8",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Overlapping word reads. Low bytes 18, 0 and -16 give the kick height. The last high byte belongs to the charge selector table."
+    }
+  ]
+}

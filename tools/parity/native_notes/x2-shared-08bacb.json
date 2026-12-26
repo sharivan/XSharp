@@ -1,0 +1,189 @@
+{
+  "id": "x2-shared-08bacb",
+  "title": "Ladder action selectors and the same-update descent handoff",
+  "game": "X2",
+  "summary": "Entry `$08:BACB` at file offset `$043ACB` in the unheadered image. Three short wrappers load byte action offsets and tail-call the shared selector at $08:C664. The other entries are $08:BAD2 at file $043AD2 and $08:BAD9 at file $043AD9. The existing player dispatch maps $26, $28 and $2A to $08:B282, $08:B2C1 and $08:B2F6 respectively. D=$09D8 and DBR=$06 on the reviewed paths. SEP forces byte widths and truncates high index halves, preserving hidden accumulator B. Each exit has A.low equal to the action, N=Z=0 from LDA and incoming C and V intact. The selector clears only +$03. The $28 descent caller immediately jumps to the new $2A handler after JSR and RTS.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-service-08b957.md",
+    "docs/parity/native-code/x2/x2-service-08b9c8.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "tools/parity/test_x2_bank08_player.py"
+  ],
+  "gaps": [
+    "Probe the actual $13 terrain tests with Up held at $08:B362 or Down held at $08:971A, a nonmatching tile and no input. On descent completion Y=$FFF8 wraps to $0010. By $08:B304 action $2A already has phase one. Separate wide-register probes verify truncation and flags without needing a specific incoming width.",
+    "Player.SetState distinguishes top climb, top descent and ordinary ladder movement. UseOriginalLadderTiming has separate setup paths. Check the exact return update and fractional Y around the $28 to $2A handoff before equating host animation completion with this selector. The wrapper itself never requests an animation."
+  ],
+  "blocks": [
+    {
+      "at": "08972D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Standing Down route after the $13 probe at Y plus 24.",
+      "notes": {
+        "08972D": "Tail-call the top descent selector."
+      }
+    },
+    {
+      "at": "08B2E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "The sign branch at $08:B2DE falls through on descent completion.",
+      "notes": {
+        "08B2E0": "Use binary word addition with clear carry.",
+        "08B2E4": "Move down 24 whole pixels.",
+        "08B2E7": "Preserve the fractional byte at +$07.",
+        "08B2EB": "Select ordinary ladder action $2A and clear its phase.",
+        "08B2EE": "Immediately enter the ladder handler."
+      }
+    },
+    {
+      "at": "08B375",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Up with the ladder top code at the current sample.",
+      "notes": {
+        "08B375": "Tail-call the top climb selector."
+      }
+    },
+    {
+      "at": "08BACB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Top climb request.",
+      "notes": {
+        "08BACB": "Force M8/X8.",
+        "08BACD": "Action offset $26.",
+        "08BACF": "Transfer to the common selector."
+      }
+    },
+    {
+      "at": "08BAD2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Top descent request.",
+      "notes": {
+        "08BAD2": "Force M8/X8.",
+        "08BAD4": "Action offset $28.",
+        "08BAD6": "Transfer to the common selector."
+      }
+    },
+    {
+      "at": "08BAD9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ladder request.",
+      "notes": {
+        "08BAD9": "Force M8/X8.",
+        "08BADB": "Action offset $2A.",
+        "08BADD": "Transfer to the common selector."
+      }
+    },
+    {
+      "at": "08C664",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Common selector from the player review.",
+      "notes": {
+        "08C664": "Install the low accumulator as the new action.",
+        "08C666": "Clear phase with no flag change.",
+        "08C668": "Return directly to the original caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset in the player action table.",
+      "refs": [
+        "08C664"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "New action phase reset to zero.",
+      "refs": [
+        "08C666"
+      ]
+    },
+    {
+      "base": "Player at $09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, incremented on the downward handoff.",
+      "refs": [
+        "08B2E2",
+        "08B2E7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08972E",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAD2",
+      "use": "08972D",
+      "meaning": "Tail-call the top descent selector."
+    },
+    {
+      "at": "08B2EC",
+      "width": 2,
+      "bank": "08",
+      "target": "08BAD9",
+      "use": "08B2EB",
+      "meaning": "Select ordinary ladder action $2A and clear its phase."
+    },
+    {
+      "at": "08B2EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08B2F6",
+      "use": "08B2EE",
+      "meaning": "Immediately enter the ladder handler."
+    },
+    {
+      "at": "08B376",
+      "width": 2,
+      "bank": "08",
+      "target": "08BACB",
+      "use": "08B375",
+      "meaning": "Tail-call the top climb selector."
+    },
+    {
+      "at": "08BAD0",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BACF",
+      "meaning": "Transfer to the common selector."
+    },
+    {
+      "at": "08BAD7",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BAD6",
+      "meaning": "Transfer to the common selector."
+    },
+    {
+      "at": "08BADE",
+      "width": 2,
+      "bank": "08",
+      "target": "08C664",
+      "use": "08BADD",
+      "meaning": "Transfer to the common selector."
+    }
+  ]
+}

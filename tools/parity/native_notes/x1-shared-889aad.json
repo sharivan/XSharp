@@ -1,0 +1,397 @@
+{
+  "id": "x1-shared-889aad",
+  "game": "X1",
+  "title": "Mine cart $3C contact, three unconditional map clears and camera-limited refresh",
+  "summary": "X1 USA v1.0, $88:9AAD at headerless file offset $041AAD. A lateral $3C response writes map word zero at three heights, from bottom to top. Velocity sign alone chooses X plus or minus 27. Each individual write precedes an independent presentation request. The branch tests neither the material of the destination nor a replacement pointer. Repeated scene indices can address the same map storage.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f6a5-1b.md",
+    "docs/parity/native-code/x1/x1-service-819e97.md",
+    "docs/parity/native-code/x1/x1-event-02.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharp/Engine/World/LayoutMapChanges.cs",
+    "XSharp.Tests/MineCartRailTests.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "889801",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $2B direct page. M8/X8, DBR $86, binary mode. Order from x1-pool-f6a5-1b.",
+      "notes": {
+        "889811": "Store current Y in history.",
+        "889814": "Platform pass.",
+        "88981A": "Run one movement state.",
+        "88981D": "Terrain resolution follows the state."
+      }
+    },
+    {
+      "at": "8898C7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rail contact.",
+      "notes": {
+        "8898CB": "Handle previous contact before rail acceleration."
+      }
+    },
+    {
+      "at": "8899A8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent.",
+      "notes": {
+        "8899A8": "Resolve side before vertical integration."
+      }
+    },
+    {
+      "at": "8899BC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Descent.",
+      "notes": {
+        "8899BC": "Resolve side before floor test."
+      }
+    },
+    {
+      "at": "889A67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Common gate.",
+      "notes": {
+        "889A69": "Only low two bits indicate side contact.",
+        "889A6F": "Exact $3C.",
+        "889A73": "Use the caller's short return."
+      }
+    },
+    {
+      "at": "889A76",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second material.",
+      "notes": {
+        "889A7A": "Dust for $34 in x1-shared-889b70.",
+        "889A7F": "Commit primary four."
+      }
+    },
+    {
+      "at": "889A84",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary side response.",
+      "notes": {
+        "889A86": "Toggle direction bit six.",
+        "889A92": "Negate horizontal speed as a word."
+      }
+    },
+    {
+      "at": "889AAD",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Break response.",
+      "notes": {
+        "889AB2": "Initial vertical offset +16.",
+        "889AB9": "Use positive side for zero speed as well.",
+        "889AC1": "Set scratch X to integer cart X plus signed 27.",
+        "889AC9": "Set scratch Y to cart Y plus current offset.",
+        "889ACC": "Replacement word zero.",
+        "889ACF": "Write one map word unconditionally.",
+        "889AD3": "Request two rows of updates only within the camera gate. See x1-service-819e97.",
+        "889ADD": "Subtract 16.",
+        "889AE2": "Process +16, zero and -16. End with -32.",
+        "889AE6": "Return M8/X8, B:A = $FFE0. Final CMP sets C and Z, clears N. V clear on the final addition. D and DBR preserved. X and Y scratch."
+      }
+    },
+    {
+      "at": "849111",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Map writer called from M16/X8.",
+      "notes": {
+        "849111": "Short adapter."
+      }
+    },
+    {
+      "at": "849115",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Map writer.",
+      "notes": {
+        "84911C": "Borrow page zero.",
+        "84911D": "Resolve foreground scene.",
+        "849122": "No old-word or material comparison."
+      }
+    },
+    {
+      "at": "849128",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Writer exit.",
+      "notes": {
+        "849128": "Restore caller widths."
+      }
+    },
+    {
+      "at": "84916A",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Foreground lookup as in x1-service-8490a0.",
+      "notes": {
+        "84916D": "Directory $7E:E800.",
+        "84917A": "Within-scene row times 32.",
+        "84918A": "Add two times column.",
+        "84919F": "Y = ((y >> 8) AND 31) times 32 plus ((x >> 8) AND 31).",
+        "8491A2": "One scene byte.",
+        "8491A7": "Scene times 512, word arithmetic.",
+        "8491AB": "X = scene offset plus local byte offset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Cart integer X.",
+      "refs": [
+        "889ABF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Cart integer Y.",
+      "refs": [
+        "889AC7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed.",
+      "refs": [
+        "889A92",
+        "889AB7"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Lateral response bits.",
+      "refs": [
+        "889A67",
+        "889A69"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Exact side material.",
+      "refs": [
+        "889A6D",
+        "889A6F"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction mirror.",
+      "refs": [
+        "88980D",
+        "889A88"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Vertical offset word.",
+      "refs": [
+        "889AB2",
+        "889AC4",
+        "889ADD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "World integer X and Y.",
+      "refs": [
+        "889AC1",
+        "889AC9",
+        "849174",
+        "84917C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "Replacement word.",
+      "refs": [
+        "889ACC",
+        "849120"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$E800",
+      "size": 1024,
+      "meaning": "Foreground scene directory.",
+      "refs": [
+        "84916A",
+        "8491A0"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "$2000 + X",
+      "size": 2,
+      "meaning": "Selected scene map word.",
+      "refs": [
+        "849122"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "88988D",
+      "width": 2,
+      "bank": "88",
+      "target": "8898B6",
+      "use": "88981A",
+      "meaning": "Rail."
+    },
+    {
+      "at": "88988F",
+      "width": 2,
+      "bank": "88",
+      "target": "8899A8",
+      "use": "88981A",
+      "meaning": "Ascent."
+    },
+    {
+      "at": "889891",
+      "width": 2,
+      "bank": "88",
+      "target": "8899BC",
+      "use": "88981A",
+      "meaning": "Descent."
+    },
+    {
+      "at": "889812",
+      "width": 2,
+      "bank": "88",
+      "target": "889A97",
+      "use": "889811",
+      "meaning": "Store current Y in history."
+    },
+    {
+      "at": "889815",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "889814",
+      "meaning": "Platform pass."
+    },
+    {
+      "at": "88981E",
+      "width": 3,
+      "target": "8491BE",
+      "use": "88981D",
+      "meaning": "Terrain resolution follows the state."
+    },
+    {
+      "at": "8898CC",
+      "width": 2,
+      "bank": "88",
+      "target": "889A67",
+      "use": "8898CB",
+      "meaning": "Handle previous contact before rail acceleration."
+    },
+    {
+      "at": "8899A9",
+      "width": 2,
+      "bank": "88",
+      "target": "889A67",
+      "use": "8899A8",
+      "meaning": "Resolve side before vertical integration."
+    },
+    {
+      "at": "8899BD",
+      "width": 2,
+      "bank": "88",
+      "target": "889A67",
+      "use": "8899BC",
+      "meaning": "Resolve side before floor test."
+    },
+    {
+      "at": "889A74",
+      "width": 2,
+      "bank": "88",
+      "target": "889AAD",
+      "use": "889A73",
+      "meaning": "Use the caller's short return."
+    },
+    {
+      "at": "889A7B",
+      "width": 2,
+      "bank": "88",
+      "target": "889B70",
+      "use": "889A7A",
+      "meaning": "Dust for $34 in x1-shared-889b70."
+    },
+    {
+      "at": "889AD0",
+      "width": 3,
+      "target": "849111",
+      "use": "889ACF",
+      "meaning": "Write one map word unconditionally."
+    },
+    {
+      "at": "889AD4",
+      "width": 3,
+      "target": "80B8D7",
+      "use": "889AD3",
+      "meaning": "Request two rows of updates only within the camera gate. See x1-service-819e97."
+    },
+    {
+      "at": "849112",
+      "width": 2,
+      "bank": "84",
+      "target": "849115",
+      "use": "849111",
+      "meaning": "Short adapter."
+    },
+    {
+      "at": "84911E",
+      "width": 2,
+      "bank": "84",
+      "target": "84916A",
+      "use": "84911D",
+      "meaning": "Resolve foreground scene."
+    }
+  ],
+  "gaps": [
+    "Regression case. Put cart Y on a 256-pixel scene boundary. Test horizontal speeds zero, +$0500, -1 and -$0500 with both side bits. Expect three zero-word stores in order even across distinct scene indices. Only points with relative X in [-16,272) and Y in [-16,240) add 16 bytes per point to the transfer cursor. $BC takes the ordinary reversal.",
+    "MineCart.MoveOnRail samples the leading wall and calls TryBreakMap for the same signed offsets. LayoutMapChanges.TryBreakMap validates each destination separately, skips covered cells and uses BrokenReplacement through a local change. The native three writes use one triggering material and zero for every destination. Confirm whether the stage three maps always satisfy the host's extra conditions, and whether any selected scene is shared.",
+    "Tests inject the previous side response, a synthetic scene directory and empty transfer definitions. They run both the native word writer and queue producer. Confirm the original terrain contact location, visible queue drain and repeated scene use in gameplay. This comparison concerns X1 only."
+  ]
+}

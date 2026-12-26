@@ -1,0 +1,780 @@
+{
+  "id": "x1-shared-87cf38",
+  "game": "X1",
+  "title": "Capsule emergence child, rising debris and the final material test",
+  "summary": "X1 USA v1.0, $87:CF38 at headerless file offset $03CF38. Unowned stage $02 and $05 capsules start below their idle position. Each attempts one $10/$1D small child and rises even when the pool is full. The child uses the broader presentation rectangle and releases on its fiftieth scheduled visit. Only stage $02 attempts debris while rising. A full-byte material comparison precedes the final two-pixel move.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-event-1d.md",
+    "docs/parity/native-code/x1/x1-shared-87cef3.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-shared-819e0e.md",
+    "docs/parity/native-code/x1/x1-service-8490a0.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "XSharp/Engine/Players/X1ArmorCapsuleWorldControl.cs",
+    "XSharp/Engine/Players/X1CapsuleWorldData.g.cs",
+    "XSharp/Engine/Entities/Objects/ArmorCapsule.X1.cs",
+    "XSharp.Tests/X1CapsuleWorldTests.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "87CA7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $4D direct page, DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "87CA7D": "Primary offsets zero and two."
+      }
+    },
+    {
+      "at": "87CA86",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary stages skip the special stage three gate.",
+      "notes": {
+        "87CA8B": "Other stages use the ordinary ownership table.",
+        "87CA90": "Negative counter rejects.",
+        "87CA98": "Require incremented count at least five.",
+        "87CA9C": "Clamp to five.",
+        "87CAA7": "Require both $1F99 and $1F9C equal $FF.",
+        "87CAAC": "Require bit six at $1F7C.",
+        "87CAB5": "Require low seven HP bits equal 32.",
+        "87CAB7": "Go straight to setup."
+      }
+    },
+    {
+      "at": "87CAB9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ownership test from x1-event-1d.",
+      "notes": {
+        "87CAB9": "Stage two gives index two, stage five gives zero.",
+        "87CABC": "Masks four and one respectively.",
+        "87CAC4": "Release on ownership."
+      }
+    },
+    {
+      "at": "87CAC8",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Setup shared by both rising stages and idle-only stages.",
+      "notes": {
+        "87CAC8": "Initialize actor. Group $26 for $4D.",
+        "87CAE2": "Assume idle.",
+        "87CAEE": "Four times stage.",
+        "87CAF2": "Integer X from the directory.",
+        "87CAF7": "Integer Y.",
+        "87CAFC": "First descriptor.",
+        "87CB0A": "Stage two rises.",
+        "87CB0E": "Stage five also rises.",
+        "87CB10": "Enter secondary zero before allocation.",
+        "87CB12": "Single attempt. Return flags ignored."
+      }
+    },
+    {
+      "at": "87CF38",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "One small-slot request.",
+      "notes": {
+        "87CF38": "First free word in 31 slots."
+      }
+    },
+    {
+      "at": "87CF3C",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator returns M8/X16.",
+      "notes": {
+        "87CF3C": "Z clear skips every child store.",
+        "87CF43": "Small $10.",
+        "87CF48": "Subtype $1D.",
+        "87CF4B": "Clear attributes. Secondary byte is not initialized here.",
+        "87CF52": "Copy integer X.",
+        "87CF57": "Copy integer Y. Leave both fractions untouched."
+      }
+    },
+    {
+      "at": "87CF5A",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Both outcomes.",
+      "notes": {
+        "87CF5A": "Normalize M and X. Failed allocation already has M8.",
+        "87CF5C": "M8/X8. Success N and Z reflect the actor Y word. Failure low A one, C set, N and Z clear. D and DBR unchanged."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $10 relay, child D, M8/X8.",
+      "notes": {
+        "80F4A7": "Separate lifetime."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Child setup as in x1-actor-64.",
+      "notes": {
+        "82EDA8": "Subtype $1D gives byte offset $74.",
+        "82EDA9": "Resource $25.",
+        "82EDBF": "Only resource low bits on this child.",
+        "82EDC4": "Queue offset zero.",
+        "82EDC9": "Group $26.",
+        "82EDCE": "Selector four, duration 48. Return before presentation."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Clean secondary byte assumed.",
+      "notes": {
+        "82EDD4": "Offset zero."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check prior marker.",
+      "notes": {
+        "82EDE3": "Release on the visit after the sign became negative."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative marker.",
+      "notes": {
+        "82EDE7": "Advance one tick.",
+        "82EDEF": "Subtype $1D takes the special branch.",
+        "82EDF1": "Narrower bounds for other subtypes."
+      }
+    },
+    {
+      "at": "82EDF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emergence only.",
+      "notes": {
+        "82EDF5": "Present for relative integer X in [-96,352) and Y in [-80,304), subject to queue capacity."
+      }
+    },
+    {
+      "at": "87CB16",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active capsule.",
+      "notes": {
+        "87CB16": "Range gate.",
+        "87CB1C": "Release when outside."
+      }
+    },
+    {
+      "at": "87CB20",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Before rising, use two body and contact pairs as in x1-shared-87cef3.",
+      "notes": {
+        "87CB2E": "First descriptor plus marker low nibble.",
+        "87CB30": "First platform pass.",
+        "87CB34": "Advance descriptor.",
+        "87CB37": "First contact.",
+        "87CB46": "Second platform pass.",
+        "87CB4A": "Advance descriptor again.",
+        "87CB4D": "Second contact.",
+        "87CB55": "Call secondary handler.",
+        "87CB58": "After rising, X may instead be 16 bits on spark attempts. Continue presentation setup.",
+        "87CB5C": "Broad bounds."
+      }
+    },
+    {
+      "at": "87CB6A",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Rising. Secondary zero.",
+      "notes": {
+        "87CB6C": "Setup only once.",
+        "87CB75": "Upward two pixels.",
+        "87CB7A": "Probe at X, Y + 44.",
+        "87CB87": "CPU request $20 only for stage two.",
+        "87CB8D": "Horizontal shake for 64 visits.",
+        "87CB93": "Start selector zero.",
+        "87CB9C": "Stage five skips both debris calls.",
+        "87CB9E": "Large pieces on multiples of 16.",
+        "87CBA1": "Spark on multiples of four even after failure.",
+        "87CBA4": "Sample foreground before movement. X16 after a spark attempt, X8 otherwise. The following instructions decode identically.",
+        "87CBA8": "Unsigned raw byte comparison. No six-bit mask.",
+        "87CBAE": "Below $34 enter idle.",
+        "87CBB2": "Move up even on the idle transition.",
+        "87CBB6": "Advance.",
+        "87CBBA": "Return M8. X width depends on spark attempt."
+      }
+    },
+    {
+      "at": "87CF5D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "First packet.",
+      "notes": {
+        "87CF60": "Use the global clock.",
+        "87CF69": "Up to four attempts in descending order.",
+        "87CF6D": "Stop on first failure.",
+        "87CF7D": "Small $2B subtype $AD down through $AA.",
+        "87CF86": "One positioning draw per successful piece.",
+        "87CF8D": "Return to byte indexes."
+      }
+    },
+    {
+      "at": "87CF90",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Second packet.",
+      "notes": {
+        "87CF93": "Test low two clock bits.",
+        "87CF97": "One independent claim."
+      }
+    },
+    {
+      "at": "87CF9B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "After the allocator.",
+      "notes": {
+        "87CFA2": "Small $31.",
+        "87CFA5": "Subtype zero.",
+        "87CFAD": "Use the same positioning routine."
+      }
+    },
+    {
+      "at": "87CFB0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spark return.",
+      "notes": {
+        "87CFB0": "Restore A width only. Indexes stay wide if allocation was attempted."
+      }
+    },
+    {
+      "at": "87CFB3",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "X16 points at the accepted small slot.",
+      "notes": {
+        "87CFBD": "Four times stage.",
+        "87CFBE": "Use original table Y. ASL left C clear for these stage values.",
+        "87CFC4": "Subtract 48 independently of the capsule's current Y.",
+        "87CFC7": "Horizontal draw.",
+        "87CFDB": "Current capsule X minus 16 plus 0..31.",
+        "87CFE0": "M8/X16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Secondary state and setup latch.",
+      "refs": [
+        "87CAE2",
+        "87CB10",
+        "87CB53",
+        "87CB6A",
+        "87CB6E",
+        "87CBAE",
+        "87CBB0"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Current integer X.",
+      "refs": [
+        "87CAF2",
+        "87CF50",
+        "87CFD1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Current integer Y.",
+      "refs": [
+        "87CAF7",
+        "87CF55",
+        "87CBB2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward 8.8 speed.",
+      "refs": [
+        "87CB75",
+        "87CBB2"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed material probe offsets.",
+      "refs": [
+        "87CB7A",
+        "87CBA4"
+      ]
+    },
+    {
+      "base": "Small slot X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype.",
+      "refs": [
+        "87CF43",
+        "87CF48",
+        "87CF74",
+        "87CF7D",
+        "87CFA2",
+        "87CFA5",
+        "82EDEB"
+      ]
+    },
+    {
+      "base": "Small slot X or D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Prior pose marker.",
+      "refs": [
+        "82EDDF"
+      ]
+    },
+    {
+      "base": "Small slot X or D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Zero on emergence, $30 on debris.",
+      "refs": [
+        "87CF4B",
+        "87CF82",
+        "87CFAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage.",
+      "refs": [
+        "87CA86",
+        "87CAE6",
+        "87CB05",
+        "87CB97",
+        "87CFB5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F99",
+      "size": 1,
+      "meaning": "Ownership bits.",
+      "refs": [
+        "87CABF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Global clock.",
+      "refs": [
+        "87CF5D",
+        "87CF90"
+      ]
+    },
+    {
+      "base": "Group $26 at $AF:B6DB",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:B71D. Initial duration 48, marker $00 and image $0D.",
+      "refs": [
+        "82EDCE"
+      ]
+    },
+    {
+      "base": "Group $26 at $AF:B6DB",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:B6E5. Initial duration 10, marker $00 and image $01.",
+      "refs": [
+        "87CB93"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87CA80",
+      "width": 2,
+      "bank": "87",
+      "target": "87CA86",
+      "use": "87CA7D",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "87CA82",
+      "width": 2,
+      "bank": "87",
+      "target": "87CB16",
+      "use": "87CA7D",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "87CB60",
+      "width": 2,
+      "bank": "87",
+      "target": "87CB6A",
+      "use": "87CB55",
+      "meaning": "Rising."
+    },
+    {
+      "at": "87CAFA",
+      "width": 2,
+      "bank": "86",
+      "target": "86D316",
+      "use": "87CAF9",
+      "meaning": "Body descriptor."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Marker-controlled expiry."
+    },
+    {
+      "at": "87CAC5",
+      "width": 3,
+      "target": "828398",
+      "use": "87CAC4",
+      "meaning": "Release on ownership."
+    },
+    {
+      "at": "87CAC9",
+      "width": 3,
+      "target": "82827D",
+      "use": "87CAC8",
+      "meaning": "Initialize actor. Group $26 for $4D."
+    },
+    {
+      "at": "87CB13",
+      "width": 2,
+      "bank": "87",
+      "target": "87CF38",
+      "use": "87CB12",
+      "meaning": "Single attempt. Return flags ignored."
+    },
+    {
+      "at": "87CF39",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87CF38",
+      "meaning": "First free word in 31 slots."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Separate lifetime."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Selector four, duration 48. Return before presentation."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Release on the visit after the sign became negative."
+    },
+    {
+      "at": "82EDE8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EDE7",
+      "meaning": "Advance one tick."
+    },
+    {
+      "at": "82EDF2",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82EDF1",
+      "meaning": "Narrower bounds for other subtypes."
+    },
+    {
+      "at": "82EDF6",
+      "width": 3,
+      "target": "82808F",
+      "use": "82EDF5",
+      "meaning": "Present for relative integer X in [-96,352) and Y in [-80,304), subject to queue capacity."
+    },
+    {
+      "at": "87CB17",
+      "width": 3,
+      "target": "82806E",
+      "use": "87CB16",
+      "meaning": "Range gate."
+    },
+    {
+      "at": "87CB1D",
+      "width": 3,
+      "target": "828387",
+      "use": "87CB1C",
+      "meaning": "Release when outside."
+    },
+    {
+      "at": "87CB31",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87CB30",
+      "meaning": "First platform pass."
+    },
+    {
+      "at": "87CB35",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFE1",
+      "use": "87CB34",
+      "meaning": "Advance descriptor."
+    },
+    {
+      "at": "87CB38",
+      "width": 3,
+      "target": "849A02",
+      "use": "87CB37",
+      "meaning": "First contact."
+    },
+    {
+      "at": "87CB47",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87CB46",
+      "meaning": "Second platform pass."
+    },
+    {
+      "at": "87CB4B",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFE1",
+      "use": "87CB4A",
+      "meaning": "Advance descriptor again."
+    },
+    {
+      "at": "87CB4E",
+      "width": 3,
+      "target": "849A02",
+      "use": "87CB4D",
+      "meaning": "Second contact."
+    },
+    {
+      "at": "87CB59",
+      "width": 3,
+      "target": "848FCA",
+      "use": "87CB58",
+      "meaning": "After rising, X may instead be 16 bits on spark attempts. Continue presentation setup."
+    },
+    {
+      "at": "87CB5D",
+      "width": 3,
+      "target": "82808F",
+      "use": "87CB5C",
+      "meaning": "Broad bounds."
+    },
+    {
+      "at": "87CB88",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87CB87",
+      "meaning": "CPU request $20 only for stage two."
+    },
+    {
+      "at": "87CB8E",
+      "width": 3,
+      "target": "84A311",
+      "use": "87CB8D",
+      "meaning": "Horizontal shake for 64 visits."
+    },
+    {
+      "at": "87CB94",
+      "width": 3,
+      "target": "848F07",
+      "use": "87CB93",
+      "meaning": "Start selector zero."
+    },
+    {
+      "at": "87CB9F",
+      "width": 2,
+      "bank": "87",
+      "target": "87CF5D",
+      "use": "87CB9E",
+      "meaning": "Large pieces on multiples of 16."
+    },
+    {
+      "at": "87CBA2",
+      "width": 2,
+      "bank": "87",
+      "target": "87CF90",
+      "use": "87CBA1",
+      "meaning": "Spark on multiples of four even after failure."
+    },
+    {
+      "at": "87CBA5",
+      "width": 3,
+      "target": "8490A0",
+      "use": "87CBA4",
+      "meaning": "Sample foreground before movement. X16 after a spark attempt, X8 otherwise. The following instructions decode identically."
+    },
+    {
+      "at": "87CBB3",
+      "width": 3,
+      "target": "82825D",
+      "use": "87CBB2",
+      "meaning": "Move up even on the idle transition."
+    },
+    {
+      "at": "87CBB7",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87CBB6",
+      "meaning": "Advance."
+    },
+    {
+      "at": "87CF6A",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87CF69",
+      "meaning": "Up to four attempts in descending order."
+    },
+    {
+      "at": "87CF87",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFB3",
+      "use": "87CF86",
+      "meaning": "One positioning draw per successful piece."
+    },
+    {
+      "at": "87CF98",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87CF97",
+      "meaning": "One independent claim."
+    },
+    {
+      "at": "87CFAE",
+      "width": 2,
+      "bank": "87",
+      "target": "87CFB3",
+      "use": "87CFAD",
+      "meaning": "Use the same positioning routine."
+    },
+    {
+      "at": "87CFC8",
+      "width": 3,
+      "target": "849086",
+      "use": "87CFC7",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "AFA072",
+      "width": 3,
+      "target": "AFB6DB",
+      "use": "82EDCE",
+      "meaning": "Group $26. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Stage two starts at (1752, 496), stage five at (4040, 721). Deny the first child, then test rising at material $33, $34 and $40. Verify the last step still subtracts two. After a prior movement, stage two debris at clock zero still uses Y 448. Vary vacancies from zero to five. A clean emergence child presents on visits 2..49 if in bounds.",
+    "X1ArmorCapsuleWorldControl matches the declining piece order, independent spark request, fixed debris base and final motion. ArmorCapsule.X1.cs always rejects rising debris and handles InitializeBody without a corresponding CreateEmergence consumer. This loses the admitted effects and their RNG draws. It also masks CollisionData to six bits. If that input can carry $40, the adapter passes zero where the native raw comparison would continue rising. Confirm the actual material domain before treating this conditional difference as a live defect.",
+    "The test seeds a controlled layout and collision pointer and calls the rising action separately from player collision. Verify activation timing, stale child +$02, global clock and shared pool pressure in gameplay. The actor's later acquisition and hologram use separate paths. These offsets and stages apply to X1 only."
+  ],
+  "dataReads": [
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 116,
+      "count": 1,
+      "stride": 4,
+      "meaning": "DBR $86. Subtype $1D resource, group, selector and queue offset."
+    },
+    {
+      "at": "86D33E",
+      "uses": [
+        "87CAEF",
+        "87CAF4"
+      ],
+      "firstIndex": 8,
+      "count": 4,
+      "stride": 4,
+      "meaning": "DBR $86. Integer X and Y for stages two through five, including two rising capsules and two idle entries."
+    },
+    {
+      "at": "86D33E",
+      "uses": [
+        "87CAEF",
+        "87CAF4"
+      ],
+      "firstIndex": 32,
+      "count": 1,
+      "stride": 4,
+      "meaning": "DBR $86. Stage eight idle capsule."
+    },
+    {
+      "at": "86D340",
+      "use": "87CFBE",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "DBR $86. Stage two debris Y source. The stage five path skips this call."
+    }
+  ]
+}

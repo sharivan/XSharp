@@ -1,9 +1,12 @@
 # Shared routines to review after the December 26 handoff
 
 The [review ledger](status.md) records the current result for every assignment.
+For the implementation handoff, see the [controlled XSharp comparisons](engine-findings.md)
+and [machine-readable cases](engine-findings.json).
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.
 For subsequent work, consult the [additional probes](follow-ups.md), the
-[remaining direct transfers](frontier.md) and the [per-bank audit](banks.md).
+[remaining direct transfers](frontier.md), the [per-bank audit](banks.md)
+and the [largest unexplained intervals](gaps.md).
 The [CPU observations](execution.md) distinguish executed instructions, matching
 register widths and the outcomes of conditional branches. Use the candidate runs
 in [execution.json](execution.json) to locate tested paths without a listing.

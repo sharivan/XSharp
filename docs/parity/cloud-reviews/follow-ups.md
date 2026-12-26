@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 627 additional test methods exercise the 429 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 708 additional test methods exercise the 481 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -577,5 +577,72 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`08:C673`](../native-code/x2/x2-service-08c690.md) | `08:C673` | `044673` | 8/8 | 3 | — | Animation selection, countdown and relative loops |
 | X3 | [`04:B967`](../native-code/x3/x3-service-04b497.md) | `04:B967` | `023967` | 8/8 | 1 | — | Dash effect $0B allocation, scheduling and retirement |
 | X3 | [`04:B94A`](../native-code/x3/x3-service-04b497.md) | `04:B94A` | `02394A` | 8/8 | 2 | — | Dash effect $0B allocation, scheduling and retirement |
+
+## X2 Giga Crush phases, window geometry and suspension flags
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:9F23`](../native-code/x2/x2-shared-089f23.md) | `08:9F23` | `041F23` | 8/8 | 2 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:9EF8`](../native-code/x2/x2-shared-089f23.md) | `08:9EF8` | `041EF8` | 16/16 | 2 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:9F5A`](../native-code/x2/x2-shared-089f23.md) | `08:9F5A` | `041F5A` | 8/8 | 3 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:9FC3`](../native-code/x2/x2-shared-089f23.md) | `08:9FC3` | `041FC3` | 8/8 | 1 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:9FD2`](../native-code/x2/x2-shared-089f23.md) | `08:9FD2` | `041FD2` | 8/8 | 2 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:A0E0`](../native-code/x2/x2-shared-089f23.md) | `08:A0E0` | `0420E0` | 8/8 | 3 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:A191`](../native-code/x2/x2-shared-089f23.md) | `08:A191` | `042191` | 8/8 | 1 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:A1AA`](../native-code/x2/x2-shared-089f23.md) | `08:A1AA` | `0421AA` | 8/8 | 1 | — | Giga Crush phase clocks, line expansion and channel setup |
+| X2 | [`08:A20E`](../native-code/x2/x2-shared-08a20e.md) | `08:A20E` | `04220E` | 8/8 | 5 | — | Giga Crush outer and inner extent reset |
+| X2 | [`08:A222`](../native-code/x2/x2-shared-08a20e.md) | `08:A222` | `042222` | 8/8 | 3 | — | Giga Crush outer and inner extent reset |
+| X2 | [`08:A236`](../native-code/x2/x2-shared-08a236.md) | `08:A236` | `042236` | 16/16 | 3 | — | Giga Crush paired outer and inner interval initialization |
+| X2 | [`08:A256`](../native-code/x2/x2-shared-08a236.md) | `08:A256` | `042256` | 16/16 | 3 | — | Giga Crush paired outer and inner interval initialization |
+| X2 | [`08:A276`](../native-code/x2/x2-shared-08a276.md) | `08:A276` | `042276` | 8/8 | 5 | — | Giga Crush midpoint extents and the zero-radius tail calls |
+| X2 | [`08:A302`](../native-code/x2/x2-shared-08a276.md) | `08:A302` | `042302` | 8/8 | 3 | — | Giga Crush midpoint extents and the zero-radius tail calls |
+| X2 | [`08:A38E`](../native-code/x2/x2-shared-08a38e.md) | `08:A38E` | `04238E` | 8/8 | 7 | — | Giga Crush scanline plotters, shared cursor and WRAM aliases |
+| X2 | [`08:A430`](../native-code/x2/x2-shared-08a38e.md) | `08:A430` | `042430` | 8/8 | 4 | — | Giga Crush scanline plotters, shared cursor and WRAM aliases |
+| X2 | [`08:A588`](../native-code/x2/x2-shared-08a38e.md) | `08:A588` | `042588` | 16/16 | 8 | — | Giga Crush scanline plotters, shared cursor and WRAM aliases |
+| X2 | [`08:A59F`](../native-code/x2/x2-shared-08a59f.md) | `08:A59F` | `04259F` | 8/8 | 3 | — | Giga Crush seven suspension bits and increment-based restore |
+| X2 | [`08:A5C3`](../native-code/x2/x2-shared-08a59f.md) | `08:A5C3` | `0425C3` | 8/8 | 3 | — | Giga Crush seven suspension bits and increment-based restore |
+
+## X1 mine carts, arena handlers and Sting Chameleon attacks
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`87:8000`](../native-code/x1/x1-shared-878000.md) | `87:8000` | `038000` | 8/8 | 2 | — | Modal display, ascending digit slots and the editor cursor |
+| X1 | [`87:807E`](../native-code/x1/x1-shared-878000.md) | `87:807E` | `03807E` | 8/8 | 2 | — | Modal display, ascending digit slots and the editor cursor |
+| X1 | [`87:8118`](../native-code/x1/x1-shared-878000.md) | `87:8118` | `038118` | 8/8 | 1 | — | Modal display, ascending digit slots and the editor cursor |
+| X1 | [`87:813B`](../native-code/x1/x1-shared-87813b.md) | `87:813B` | `03813B` | 8/8 | 2 | — | Modal figure slots, cursor acquisition and the 39-visit idle animation |
+| X1 | [`87:9D6A`](../native-code/x1/x1-shared-879d6a.md) | `87:9D6A` | `039D6A` | 8/8 | 4 | — | Factory actor $2A, surface phases and integer player displacement |
+| X1 | [`87:9E3F`](../native-code/x1/x1-shared-879e3f.md) | `87:9E3F` | `039E3F` | 8/8 | 4 | — | Factory actor $2A, optional phase-six tick and horizontal projectile $13 |
+| X1 | [`87:9E43`](../native-code/x1/x1-shared-879e3f.md) | `87:9E43` | `039E43` | 8/8 | 4 | — | Factory actor $2A, optional phase-six tick and horizontal projectile $13 |
+| X1 | [`87:C242`](../native-code/x1/x1-shared-87c242.md) | `87:C242` | `03C242` | 8/8 | 2 | — | Stage five actor $48, player attributes, lift path and group-seven handoff |
+| X1 | [`87:C646`](../native-code/x1/x1-shared-87c646.md) | `87:C646` | `03C646` | 8/8 | 3 | — | Sky Claw destruction, fragment priority and per-slot admission |
+| X1 | [`87:CF38`](../native-code/x1/x1-shared-87cf38.md) | `87:CF38` | `03CF38` | 8/8 | 4 | — | Capsule emergence child, rising debris and the final material test |
+| X1 | [`87:DE3F`](../native-code/x1/x1-shared-87de3f.md) | `87:DE3F` | `03DE3F` | 8/8 | 4 | — | Storm Eagle $52, fresh pose markers before the damage scan |
+| X1 | [`88:8A77`](../native-code/x1/x1-shared-888e4f.md) | `88:8A77` | `040A77` | 8/8 | 1 | — | Sting Chameleon aerial tongue aim, 32-visit retest and attack markers |
+| X1 | [`88:8AAF`](../native-code/x1/x1-shared-888e4f.md) | `88:8AAF` | `040AAF` | 8/8 | 1 | — | Sting Chameleon aerial tongue aim, 32-visit retest and attack markers |
+| X1 | [`88:8AC0`](../native-code/x1/x1-shared-888e4f.md) | `88:8AC0` | `040AC0` | 8/8 | 1 | — | Sting Chameleon aerial tongue aim, 32-visit retest and attack markers |
+| X1 | [`88:8E4F`](../native-code/x1/x1-shared-888e4f.md) | `88:8E4F` | `040E4F` | 8/8 | 4 | — | Sting Chameleon aerial tongue aim, 32-visit retest and attack markers |
+| X1 | [`88:8EA4`](../native-code/x1/x1-shared-888ea4.md) | `88:8EA4` | `040EA4` | 8/8 | 3 | — | Sting Chameleon ground tongue gate and landing timeout |
+| X1 | [`88:9AAD`](../native-code/x1/x1-shared-889aad.md) | `88:9AAD` | `041AAD` | 8/8 | 2 | — | Mine cart $3C contact, three unconditional map clears and camera-limited refresh |
+| X1 | [`88:9AE7`](../native-code/x1/x1-shared-889ae7.md) | `88:9AE7` | `041AE7` | 8/8 | 2 | — | Mine cart floor response, landing effect and rebound threshold |
+| X1 | [`88:9B12`](../native-code/x1/x1-shared-889b12.md) | `88:9B12` | `041B12` | 8/8 | 2 | — | Mine cart wreck, previous marker and descending fragment packet |
+| X1 | [`88:9B70`](../native-code/x1/x1-shared-889b70.md) | `88:9B70` | `041B70` | 8/8 | 3 | — | Mine cart $34 side collision and eight independent dust searches |
+| X1 | [`88:DB7E`](../native-code/x1/x1-shared-88db7e.md) | `88:DB7E` | `045B7E` | 8/8 | 4 | — | Stage nine actor $69, window attempts, re-entry and presentation |
+
+## X2 charge display, wall kick and death controls
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`08:BACB`](../native-code/x2/x2-shared-08bacb.md) | `08:BACB` | `043ACB` | 8/8 | 2 | — | Ladder action selectors and the same-update descent handoff |
+| X2 | [`08:BAD2`](../native-code/x2/x2-shared-08bacb.md) | `08:BAD2` | `043AD2` | 8/8 | 2 | — | Ladder action selectors and the same-update descent handoff |
+| X2 | [`08:BAD9`](../native-code/x2/x2-shared-08bacb.md) | `08:BAD9` | `043AD9` | 8/8 | 2 | — | Ladder action selectors and the same-update descent handoff |
+| X2 | [`08:BE18`](../native-code/x2/x2-shared-08be18.md) | `08:BE18` | `043E18` | 8/8 | 3 | — | Charge palette requests, next selector and stored-shot event |
+| X2 | [`08:BFAD`](../native-code/x2/x2-shared-08bfad.md) | `08:BFAD` | `043FAD` | 8/8 | 1 | — | Quarter-health pose offset and recovery edge |
+| X2 | [`08:C00B`](../native-code/x2/x2-shared-08c00b.md) | `08:C00B` | `04400B` | 8/8 | 1 | — | Moving-water gravity selector and equality retention |
+| X2 | [`08:C253`](../native-code/x2/x2-shared-08c253.md) | `08:C253` | `044253` | 8/8 | 2 | — | Death palette clock and independent five-bit saturation |
+| X2 | [`08:C2A6`](../native-code/x2/x2-shared-08c2a6.md) | `08:C2A6` | `0442A6` | 8/8 | 1 | — | Wall-slide point geometry and exact terrain codes |
+| X2 | [`08:C375`](../native-code/x2/x2-shared-08c375.md) | `08:C375` | `044375` | 8/8 | 3 | — | Wall kick and death requests for type-one effect $10 |
+| X2 | [`08:C3C9`](../native-code/x2/x2-shared-08c375.md) | `08:C3C9` | `0443C9` | 8/8 | 1 | — | Wall kick and death requests for type-one effect $10 |
+| X2 | [`08:C43E`](../native-code/x2/x2-shared-08c43e.md) | `08:C43E` | `04443E` | 8/8 | 1 | — | Strike Chain pressed-bit injection before command processing |
+| X2 | [`08:C52E`](../native-code/x2/x2-shared-08c52e.md) | `08:C52E` | `04452E` | 8/8 | 3 | — | Shoryuken directional prefix, expiry and action acceptance |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. Use the [bank breakdown](parity/cloud-reviews/banks.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. See the [engine findings](parity/cloud-reviews/engine-findings.md) for controlled comparisons with the C# implementation. Use the [bank breakdown](parity/cloud-reviews/banks.md), [unexplained intervals](parity/cloud-reviews/gaps.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 
@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,387,318 | 88.203% | +1,192,377 | 1,392,934 | 88.560% | +1,191,719 |
-| X2 | 1,572,864 | 1,399,699 | 88.990% | +1,171,193 | 1,414,203 | 89.913% | +1,169,374 |
+| X1 | 1,572,864 | 1,390,861 | 88.429% | +1,195,920 | 1,395,523 | 88.725% | +1,194,308 |
+| X2 | 1,572,864 | 1,400,011 | 89.010% | +1,171,505 | 1,414,515 | 89.932% | +1,169,686 |
 | X3 | 2,097,152 | 1,848,383 | 88.138% | +1,616,177 | 1,851,430 | 88.283% | +1,616,030 |
-| Total | 5,242,880 | 4,635,400 | 88.413% | +3,979,747 | 4,658,567 | 88.855% | +3,977,123 |
+| Total | 5,242,880 | 4,639,255 | 88.487% | +3,983,602 | 4,661,468 | 88.910% | +3,980,024 |
 
 ### Staging streams within the documented bytes
 
@@ -64,10 +64,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 375 | 75,403 | 170,227 | 9,361 | 9,559 | 1,740 | 15 |
-| X2 | 415 | 86,132 | 195,522 | 10,827 | 9,753 | 1,634 | 47 |
+| X1 | 390 | 77,108 | 174,057 | 9,697 | 9,807 | 1,782 | 0 |
+| X2 | 430 | 86,893 | 197,206 | 10,894 | 9,844 | 1,657 | 26 |
 | X3 | 394 | 89,590 | 201,268 | 11,507 | 9,548 | 2,019 | 70 |
-| Total | 1,184 | 251,125 | 567,017 | 31,695 | 28,860 | 5,393 | 132 |
+| Total | 1,214 | 253,591 | 572,531 | 32,098 | 29,199 | 5,458 | 96 |
 
 ### Isolated behavior and whole-scene parity
 

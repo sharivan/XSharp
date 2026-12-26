@@ -1,0 +1,991 @@
+{
+  "id": "x1-shared-87c242",
+  "game": "X1",
+  "title": "Stage five actor $48, player attributes, lift path and group-seven handoff",
+  "summary": "X1 USA v1.0, $87:C242 at headerless file offset $03C242. The same player attribute update runs on both arms of the checkpoint branch in x1-shared-849ff2. It sets bit five unconditionally and replaces bit four with the result of $1500 <= player X < $1920. Subsequent phases clear bit four, move the actor through three segments, execute eleven map commands and restore bit four. The stage placement at $85:948E is (5632, 208). Setup puts the actual actor at (6208, 352).",
+  "sources": [
+    "docs/parity/native-code/x1/x1-checkpoint-loader.md",
+    "docs/parity/native-code/x1/x1-shared-849ff2.md",
+    "docs/parity/native-code/x1/x1-shared-84a2a7.md",
+    "docs/parity/native-code/x1/x1-service-84a333.md",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "docs/parity/native-code/x1/x1-service-80b087.md",
+    "docs/parity/native-code/x1/x1-pool-f793-24.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C07A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor D, DBR $86, M8/X8, binary arithmetic.",
+      "notes": {
+        "87C07C": "Three even offsets."
+      }
+    },
+    {
+      "at": "87C085",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Primary zero.",
+      "notes": {
+        "87C085": "Standard actor setup. ID $48 gives group $29 and resource $26 from $86:A672.",
+        "87C08F": "Set facing.",
+        "87C093": "Selector two.",
+        "87C09C": "Upward one pixel per movement.",
+        "87C0A1": "Replace placement X.",
+        "87C0A6": "Replace placement Y.",
+        "87C0AB": "Collision descriptor in bank $86.",
+        "87C0AD": "Initializer leaves M16/X8. The branch from $C0CA returns with M8/X8."
+      }
+    },
+    {
+      "at": "87C0AE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Primary two, fresh platform contact per visit as in x1-checkpoint-loader.",
+      "notes": {
+        "87C0B0": "Resolve player contact first.",
+        "87C0B6": "Secondary phase via short call."
+      }
+    },
+    {
+      "at": "87C0B9",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "After any secondary phase.",
+      "notes": {
+        "87C0BD": "Carry integer displacement only for a nonzero latch.",
+        "87C0CA": "Skip presentation when unsigned actor Y is below 288.",
+        "87C0CC": "Use normal presentation gate at or above 288."
+      }
+    },
+    {
+      "at": "87C0D6",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary zero. Reuse x1-shared-849ff2 and x1-shared-84a2a7 for the player hold and reset details.",
+      "notes": {
+        "87C0D8": "Skip setup on zero contact.",
+        "87C0DE": "Set player +$64.",
+        "87C0E3": "Select checkpoint two.",
+        "87C0E6": "Request player $46.",
+        "87C0EA": "Clear other main actors.",
+        "87C0ED": "Clear projectiles.",
+        "87C0F1": "Selective weapon and charge-effect reset.",
+        "87C0FC": "Save actor integer Y.",
+        "87C100": "Both paths set player attributes before returning to $C0B9."
+      }
+    },
+    {
+      "at": "87C242",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Player X interval. This tail reuses the return address from $C0B6.",
+      "notes": {
+        "87C249": "Compare unsigned integer X.",
+        "87C24C": "Below $1500, use $20.",
+        "87C24E": "Inside, use $30.",
+        "87C253": "Exclude $1920.",
+        "87C25C": "Retain the six unrelated bits.",
+        "87C25E": "Low WRAM scratch, independent of D.",
+        "87C265": "Publish.",
+        "87C268": "M8/X8. X is $20 or $30. Low A is the new byte. Z clear, N its sign, C set only at X coordinate >= $1920. V, Y, D and DBR preserved."
+      }
+    },
+    {
+      "at": "87C103",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary two.",
+      "notes": {
+        "87C105": "Three inner phases."
+      }
+    },
+    {
+      "at": "87C10E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Set up and advance the same visit.",
+      "notes": {
+        "87C114": "Remove bit four.",
+        "87C119": "Vertical shake duration 16 with default settings.",
+        "87C11D": "Tick before checking the marker.",
+        "87C123": "Nonnegative marker indexes the drop table.",
+        "87C12E": "New collision descriptor.",
+        "87C133": "Align requested X bounds at $1760.",
+        "87C13E": "Reset motion offset.",
+        "87C140": "Install first velocity and duration. No motion on this visit."
+      }
+    },
+    {
+      "at": "87C143",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative marker.",
+      "notes": {
+        "87C143": "Word A and clear carry.",
+        "87C145": "Word read, byte index. Only its low byte survives.",
+        "87C14F": "Saved Y minus 0, 5, 9 or 13. No carry-changing instruction since REP.",
+        "87C151": "Replace integer player Y only."
+      }
+    },
+    {
+      "at": "87C157",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Motion countdown.",
+      "notes": {
+        "87C157": "Predecrement the low byte.",
+        "87C15B": "Advance the motion row on zero.",
+        "87C15E": "A valid replacement row applies immediately. Negative ends movement.",
+        "87C162": "Store $40 to player +$69.",
+        "87C167": "Enter secondary four and reset its inner offset."
+      }
+    },
+    {
+      "at": "87C16C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance one step.",
+      "notes": {
+        "87C16C": "Add horizontal 8.8 speed and subtract upward 8.8 speed from the 16.8 coordinates."
+      }
+    },
+    {
+      "at": "87C215",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Motion row loader.",
+      "notes": {
+        "87C219": "Duration word at offset 0, 6, 12 or the negative end word at 18.",
+        "87C21C": "Negative returns with N still set.",
+        "87C221": "None of the three durations equals one.",
+        "87C227": "Alternative computes $1840 minus player X.",
+        "87C22A": "Save a word even though DEC uses one byte.",
+        "87C22F": "Horizontal 0, -2, 0 pixels.",
+        "87C234": "Upward 1, 0, 1 pixels.",
+        "87C23B": "Valid offsets leave N clear after adding six.",
+        "87C241": "M8/X8. Caller tests N."
+      }
+    },
+    {
+      "at": "87C171",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary four.",
+      "notes": {
+        "87C173": "Five inner phases."
+      }
+    },
+    {
+      "at": "87C180",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival.",
+      "notes": {
+        "87C18A": "Horizontal shake duration 120, amplitude five, period two.",
+        "87C193": "Request both Y limits at 47.",
+        "87C1A0": "Delay 60."
+      }
+    },
+    {
+      "at": "87C1A3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait.",
+      "notes": {
+        "87C1A7": "At zero seed one.",
+        "87C1AF": "First map command ten."
+      }
+    },
+    {
+      "at": "87C1B2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Change the map.",
+      "notes": {
+        "87C1B8": "Reset to six.",
+        "87C1BC": "CPU request $21.",
+        "87C1C0": "First packet, up to four small effects.",
+        "87C1C3": "Second packet, up to another four even if the first ran out.",
+        "87C1C8": "Map command from +$34, no offsets.",
+        "87C1D2": "Stop after command 20.",
+        "87C1D6": "Restore bit four regardless of current player X.",
+        "87C1D9": "Clear player +$64.",
+        "87C1E2": "Another delay of 60."
+      }
+    },
+    {
+      "at": "87C1E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Resource handoff.",
+      "notes": {
+        "87C1EF": "Set group seven.",
+        "87C1F2": "Submit group using the scheduler wrapper."
+      }
+    },
+    {
+      "at": "87C1F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until $0040 is zero.",
+      "notes": {
+        "87C1FE": "Commit primary four before allocation.",
+        "87C200": "Seek one main slot. Failure spends the request."
+      }
+    },
+    {
+      "at": "87C204",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator returns M8/X16.",
+      "notes": {
+        "87C206": "Activate.",
+        "87C20B": "Set ID $52, Storm Eagle as in x1-pool-f793-24. No coordinate stores."
+      }
+    },
+    {
+      "at": "87C210",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Busy or finished.",
+      "notes": {
+        "87C210": "RTS."
+      }
+    },
+    {
+      "at": "87C211",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Primary four.",
+      "notes": {
+        "87C211": "Release even if $52 allocation failed."
+      }
+    },
+    {
+      "at": "87C2AA",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "First packet.",
+      "notes": {
+        "87C2AC": "Indices one then zero.",
+        "87C2AF": "Claim a small slot. Stop this packet on failure.",
+        "87C2BD": "One draw per accepted $2B.",
+        "87C2C8": "Subtype $BC..$C3.",
+        "87C2E2": "Jitter on both axes.",
+        "87C2EB": "Start the second pair.",
+        "87C2EE": "Repeat allocation.",
+        "87C2FD": "ID $10, subtype $20.",
+        "87C314": "Draw twice even with both masks zero. Y is fixed at $B0."
+      }
+    },
+    {
+      "at": "87C31D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Packet exit.",
+      "notes": {
+        "87C31D": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "87C269",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Second packet.",
+      "notes": {
+        "87C26D": "Always set $7F:830A to four.",
+        "87C271": "Indices three through zero.",
+        "87C274": "Try up to four small slots. Exit on first failure.",
+        "87C284": "ID $10, subtype $1C.",
+        "87C29E": "Jitter on both axes.",
+        "87C2A7": "Normalize index width."
+      }
+    },
+    {
+      "at": "87C320",
+      "count": 28,
+      "m": 16,
+      "x": 16,
+      "role": "Small slot X, descending packet index Y, two draws per success.",
+      "notes": {
+        "87C320": "Vertical draw.",
+        "87C32F": "Y = $70 + masked draw + vertical bias.",
+        "87C332": "Horizontal draw.",
+        "87C341": "Word offset for side. Odd chooses the right column.",
+        "87C34A": "Command ten through twenty becomes row zero through ten.",
+        "87C353": "Y = four times row plus side offset.",
+        "87C354": "Word X base.",
+        "87C35B": "Add zero through fifteen, or zero on subtype $20. Leave both fractional position bytes intact.",
+        "87C35E": "Word A and indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Three nested even offsets.",
+      "refs": [
+        "87C07A",
+        "87C0B4",
+        "87C103",
+        "87C171",
+        "87C1FE"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "87C0A1",
+        "87C16C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "87C0A6",
+        "87C0C3",
+        "87C0FA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Signed pose marker.",
+      "refs": [
+        "87C121"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two speeds, horizontal then upward.",
+      "refs": [
+        "87C09C",
+        "87C22F",
+        "87C234"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor.",
+      "refs": [
+        "87C0AB",
+        "87C12E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Contact latch.",
+      "refs": [
+        "87C0AE",
+        "87C0B9",
+        "87C0D6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Saved Y, then duration, then low delay and high command.",
+      "refs": [
+        "87C0FC",
+        "87C14F",
+        "87C22A",
+        "87C157",
+        "87C1AF",
+        "87C1CC"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Next motion row offset.",
+      "refs": [
+        "87C13E",
+        "87C217",
+        "87C23D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 6,
+      "meaning": "Scratch. Masked attributes or effect masks, bias and intermediate coordinates.",
+      "refs": [
+        "87C25E",
+        "87C292",
+        "87C336",
+        "87C339",
+        "87C341"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Wait for zero after group request.",
+      "refs": [
+        "87C1F7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X.",
+      "refs": [
+        "87C227",
+        "87C246"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "87C151"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB9",
+      "size": 1,
+      "meaning": "Player attributes.",
+      "refs": [
+        "87C259",
+        "87C265",
+        "87C114",
+        "87C1D6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C0C",
+      "size": 1,
+      "meaning": "Player +$64.",
+      "refs": [
+        "87C0DE",
+        "87C1D9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C11",
+      "size": 1,
+      "meaning": "Player +$69.",
+      "refs": [
+        "87C162"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Requested X bounds.",
+      "refs": [
+        "87C133",
+        "87C139"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Requested minimum Y.",
+      "refs": [
+        "87C193"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested maximum Y.",
+      "refs": [
+        "87C199"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F08",
+      "size": 1,
+      "meaning": "Requested group.",
+      "refs": [
+        "87C1EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F81",
+      "size": 1,
+      "meaning": "Checkpoint.",
+      "refs": [
+        "87C0E3"
+      ]
+    },
+    {
+      "base": "Group $29 at $AF:B790",
+      "offset": "+$0004",
+      "size": 2,
+      "meaning": "Selector $02. Add the word to the group base for $AF:B7C7. Initial duration 4, marker $00 and image $03.",
+      "refs": [
+        "87C093"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C07F",
+      "width": 2,
+      "bank": "87",
+      "target": "87C085",
+      "use": "87C07C",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "87C081",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0AE",
+      "use": "87C07C",
+      "meaning": "Offset $02. Active."
+    },
+    {
+      "at": "87C083",
+      "width": 2,
+      "bank": "87",
+      "target": "87C211",
+      "use": "87C07C",
+      "meaning": "Offset $04. Release."
+    },
+    {
+      "at": "87C0D0",
+      "width": 2,
+      "bank": "87",
+      "target": "87C0D6",
+      "use": "87C0B6",
+      "meaning": "Offset $00. Contact."
+    },
+    {
+      "at": "87C0D2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C103",
+      "use": "87C0B6",
+      "meaning": "Offset $02. Transport."
+    },
+    {
+      "at": "87C0D4",
+      "width": 2,
+      "bank": "87",
+      "target": "87C171",
+      "use": "87C0B6",
+      "meaning": "Offset $04. Arrival."
+    },
+    {
+      "at": "87C108",
+      "width": 2,
+      "bank": "87",
+      "target": "87C10E",
+      "use": "87C105",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "87C10A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C11D",
+      "use": "87C105",
+      "meaning": "Offset $02. Tick."
+    },
+    {
+      "at": "87C10C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C157",
+      "use": "87C105",
+      "meaning": "Offset $04. Move."
+    },
+    {
+      "at": "87C176",
+      "width": 2,
+      "bank": "87",
+      "target": "87C180",
+      "use": "87C173",
+      "meaning": "Offset $00. Arrival."
+    },
+    {
+      "at": "87C178",
+      "width": 2,
+      "bank": "87",
+      "target": "87C1A3",
+      "use": "87C173",
+      "meaning": "Offset $02. Wait."
+    },
+    {
+      "at": "87C17A",
+      "width": 2,
+      "bank": "87",
+      "target": "87C1B2",
+      "use": "87C173",
+      "meaning": "Offset $04. Map."
+    },
+    {
+      "at": "87C17C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C1E5",
+      "use": "87C173",
+      "meaning": "Offset $06. Group."
+    },
+    {
+      "at": "87C17E",
+      "width": 2,
+      "bank": "87",
+      "target": "87C1F7",
+      "use": "87C173",
+      "meaning": "Offset $08. Allocate."
+    },
+    {
+      "at": "87C0A9",
+      "width": 2,
+      "bank": "86",
+      "target": "86D29C",
+      "use": "87C0A8",
+      "meaning": "Collision descriptor."
+    },
+    {
+      "at": "87C12C",
+      "width": 2,
+      "bank": "86",
+      "target": "86D2A0",
+      "use": "87C12B",
+      "meaning": "Collision descriptor."
+    },
+    {
+      "at": "87C086",
+      "width": 3,
+      "target": "82827D",
+      "use": "87C085",
+      "meaning": "Standard actor setup. ID $48 gives group $29 and resource $26 from $86:A672."
+    },
+    {
+      "at": "87C094",
+      "width": 3,
+      "target": "848F07",
+      "use": "87C093",
+      "meaning": "Selector two."
+    },
+    {
+      "at": "87C0B1",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87C0B0",
+      "meaning": "Resolve player contact first."
+    },
+    {
+      "at": "87C0BE",
+      "width": 3,
+      "target": "82C70E",
+      "use": "87C0BD",
+      "meaning": "Carry integer displacement only for a nonzero latch."
+    },
+    {
+      "at": "87C0CD",
+      "width": 3,
+      "target": "82808F",
+      "use": "87C0CC",
+      "meaning": "Use normal presentation gate at or above 288."
+    },
+    {
+      "at": "87C0E7",
+      "width": 3,
+      "target": "849FF2",
+      "use": "87C0E6",
+      "meaning": "Request player $46."
+    },
+    {
+      "at": "87C0EB",
+      "width": 2,
+      "bank": "87",
+      "target": "87C35F",
+      "use": "87C0EA",
+      "meaning": "Clear other main actors."
+    },
+    {
+      "at": "87C0EE",
+      "width": 3,
+      "target": "84A28B",
+      "use": "87C0ED",
+      "meaning": "Clear projectiles."
+    },
+    {
+      "at": "87C0F2",
+      "width": 3,
+      "target": "84A2A7",
+      "use": "87C0F1",
+      "meaning": "Selective weapon and charge-effect reset."
+    },
+    {
+      "at": "87C101",
+      "width": 2,
+      "bank": "87",
+      "target": "87C242",
+      "use": "87C100",
+      "meaning": "Both paths set player attributes before returning to $C0B9."
+    },
+    {
+      "at": "87C11A",
+      "width": 3,
+      "target": "84A333",
+      "use": "87C119",
+      "meaning": "Vertical shake duration 16 with default settings."
+    },
+    {
+      "at": "87C11E",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87C11D",
+      "meaning": "Tick before checking the marker."
+    },
+    {
+      "at": "87C141",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C140",
+      "meaning": "Install first velocity and duration. No motion on this visit."
+    },
+    {
+      "at": "87C15C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C215",
+      "use": "87C15B",
+      "meaning": "Advance the motion row on zero."
+    },
+    {
+      "at": "87C16D",
+      "width": 3,
+      "target": "82820A",
+      "use": "87C16C",
+      "meaning": "Add horizontal 8.8 speed and subtract upward 8.8 speed from the 16.8 coordinates."
+    },
+    {
+      "at": "87C18B",
+      "width": 3,
+      "target": "84A31A",
+      "use": "87C18A",
+      "meaning": "Horizontal shake duration 120, amplitude five, period two."
+    },
+    {
+      "at": "87C1BD",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87C1BC",
+      "meaning": "CPU request $21."
+    },
+    {
+      "at": "87C1C1",
+      "width": 2,
+      "bank": "87",
+      "target": "87C2AA",
+      "use": "87C1C0",
+      "meaning": "First packet, up to four small effects."
+    },
+    {
+      "at": "87C1C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87C269",
+      "use": "87C1C3",
+      "meaning": "Second packet, up to another four even if the first ran out."
+    },
+    {
+      "at": "87C1C9",
+      "width": 3,
+      "target": "848000",
+      "use": "87C1C8",
+      "meaning": "Map command from +$34, no offsets."
+    },
+    {
+      "at": "87C1F3",
+      "width": 3,
+      "target": "80B087",
+      "use": "87C1F2",
+      "meaning": "Submit group using the scheduler wrapper."
+    },
+    {
+      "at": "87C201",
+      "width": 3,
+      "target": "828321",
+      "use": "87C200",
+      "meaning": "Seek one main slot. Failure spends the request."
+    },
+    {
+      "at": "87C212",
+      "width": 3,
+      "target": "828398",
+      "use": "87C211",
+      "meaning": "Release even if $52 allocation failed."
+    },
+    {
+      "at": "87C2B0",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C2AF",
+      "meaning": "Claim a small slot. Stop this packet on failure."
+    },
+    {
+      "at": "87C2BE",
+      "width": 3,
+      "target": "849086",
+      "use": "87C2BD",
+      "meaning": "One draw per accepted $2B."
+    },
+    {
+      "at": "87C2E3",
+      "width": 2,
+      "bank": "87",
+      "target": "87C320",
+      "use": "87C2E2",
+      "meaning": "Jitter on both axes."
+    },
+    {
+      "at": "87C2EF",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C2EE",
+      "meaning": "Repeat allocation."
+    },
+    {
+      "at": "87C315",
+      "width": 2,
+      "bank": "87",
+      "target": "87C320",
+      "use": "87C314",
+      "meaning": "Draw twice even with both masks zero. Y is fixed at $B0."
+    },
+    {
+      "at": "87C275",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C274",
+      "meaning": "Try up to four small slots. Exit on first failure."
+    },
+    {
+      "at": "87C29F",
+      "width": 2,
+      "bank": "87",
+      "target": "87C320",
+      "use": "87C29E",
+      "meaning": "Jitter on both axes."
+    },
+    {
+      "at": "87C321",
+      "width": 3,
+      "target": "849086",
+      "use": "87C320",
+      "meaning": "Vertical draw."
+    },
+    {
+      "at": "87C333",
+      "width": 3,
+      "target": "849086",
+      "use": "87C332",
+      "meaning": "Horizontal draw."
+    },
+    {
+      "at": "AFA07B",
+      "width": 3,
+      "target": "AFB790",
+      "use": "87C093",
+      "meaning": "Group $29. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Count subsequent active visits from one after checkpoint contact. Visit 16 loads the first motion row. Visits 17..79 move upward, 80..159 move left, 160..227 move upward. At 228 the actor is at ($17A0, $00DD) and enters arrival. Map calls occur at 290, 296, ..., 350, then group seven at 410. Even a full small pool cannot suppress the map command. Check $0040 busy, then clear with and without room for $52.",
+    "BaseEngine routes the adjacent X1 IDs $47, $49, $51 and $53 explicitly. That switch has no $48 or $52 entry. The type-two room factory for Storm Eagle is a separate route. A checkpoint restored directly from the physical record cannot test this actor's player bits, animation, occupancy-dependent RNG usage, motion timing or group handoff.",
+    "The visit test substitutes contact, map and scheduler services after the initial checkpoint branch. Measure actual player carry, camera response, $0040 lifetime, placement and child behavior in stage five. Durations count handler visits, not measured video frames. No X2 or X3 equivalent established."
+  ],
+  "dataReads": [
+    {
+      "at": "86D2A4",
+      "use": "87C145",
+      "count": 4,
+      "stride": 1,
+      "meaning": "DBR $86. Markers zero through three. Read a word but use only the low byte, overlapping the next duration at marker three."
+    },
+    {
+      "at": "86D2A8",
+      "uses": [
+        "87C219",
+        "87C22C",
+        "87C231"
+      ],
+      "count": 3,
+      "stride": 6,
+      "meaning": "DBR $86. Duration, horizontal speed and upward speed, indexed at zero, six and twelve."
+    },
+    {
+      "at": "86D2A8",
+      "use": "87C219",
+      "firstIndex": 18,
+      "count": 1,
+      "stride": 2,
+      "meaning": "End word $FFFF. No speed reads at this index."
+    },
+    {
+      "at": "86D2BC",
+      "use": "87C354",
+      "count": 22,
+      "stride": 2,
+      "meaning": "DBR $86. Eleven pairs for commands ten through twenty. For zero-based row i, left = $17D0 - 16i, right = $17E0 + 16i."
+    }
+  ]
+}

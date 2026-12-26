@@ -1,0 +1,518 @@
+{
+  "id": "x1-shared-87c646",
+  "game": "X1",
+  "title": "Sky Claw destruction, fragment priority and per-slot admission",
+  "summary": "X1 USA v1.0, $87:C646 at headerless file offset $03C646. This completes the fragment branch left open in x1-actor-sky-claw. The parent offers two halves and then six chips, stopping on the first occupied-pool failure. Only admitted chips consume parent draws. Each accepted part consumes two more draws in the later $2B child initializer. A full burst therefore accounts for six draws at the parent and sixteen at the children, separated by dispatch.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-sky-claw.md",
+    "docs/parity/native-code/x1/x1-shared-87c6b1.md",
+    "docs/parity/native-code/x1/x1-shared-83baca.md",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClawFragment.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sky Claw $49, D at main actor, M8/X8, DBR $86, binary mode.",
+      "notes": {
+        "87C389": "Destruction offset four."
+      }
+    },
+    {
+      "at": "87C5D9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "From x1-actor-sky-claw and x1-shared-87c6b1.",
+      "notes": {
+        "87C5DB": "Skip ordinary explosion on nonzero secondary state.",
+        "87C5DD": "Ordinary destruction service.",
+        "87C5E1": "Run the same fragment packet on both paths.",
+        "87C5E6": "Use the low anchor bit independently of how many fragments fit.",
+        "87C5EB": "Clear capture bit on odd anchor.",
+        "87C5EE": "Retire body."
+      }
+    },
+    {
+      "at": "87C646",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Claim both halves first.",
+      "notes": {
+        "87C648": "Descending indices one and zero.",
+        "87C64B": "First free activity/phase word in 31 slots from $1928 through $1CE8.",
+        "87C64F": "Nonzero means full. Skip all remaining fragments.",
+        "87C65B": "Set $2B subtype $BB.",
+        "87C663": "Second uses $30.",
+        "87C665": "First uses $70.",
+        "87C667": "OR with all body bits, so a set body bit six makes both equal.",
+        "87C66C": "Copy positions.",
+        "87C670": "Repeat with Y16."
+      }
+    },
+    {
+      "at": "87C672",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Then up to six chips.",
+      "notes": {
+        "87C675": "Same allocator.",
+        "87C685": "Use $30 independently of body bits.",
+        "87C688": "One draw after slot success.",
+        "87C693": "Even gives $B9, odd $BA.",
+        "87C696": "Copy positions.",
+        "87C69A": "Complete packet leaves Y = $FFFF.",
+        "87C69C": "Truncate both indexes.",
+        "87C69E": "M8/X8, N set and C clear on completion. N clear and C set on failure. Z and V clear for both. A and indexes scratch, D and DBR intact."
+      }
+    },
+    {
+      "at": "87C69F",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Position helper shared by halves and chips.",
+      "notes": {
+        "87C6A3": "Integer X only.",
+        "87C6A8": "Integer Y only.",
+        "87C6AB": "Disable the child bounce plane."
+      }
+    },
+    {
+      "at": "87C6FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter sign test.",
+      "notes": {
+        "87C702": "Negative skips the placement pointer."
+      }
+    },
+    {
+      "at": "87C706",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative.",
+      "notes": {
+        "87C706": "Also clear the byte at the nonzero bank $7E placement pointer."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small slot D. Shared $2B relay.",
+      "notes": {
+        "80F522": "Each admitted fragment uses this independently."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Child initialization from x1-shared-83baca, now with negative subtypes.",
+      "notes": {
+        "83F954": "Y = four times low seven bits, $E4, $E8 or $EC.",
+        "83F95A": "Resource index $78.",
+        "83F966": "Keep bits four through six only.",
+        "83F970": "Merge resource low nibble.",
+        "83F972": "Queue offset zero.",
+        "83F97A": "Pose group $80.",
+        "83F980": "Test high bit of subtype in the word at +$0A.",
+        "83F982": "All three subtypes take the random path.",
+        "83F987": "Gravity $30, horizontal deceleration zero.",
+        "83F989": "First draw.",
+        "83F994": "Store signed horizontal speed.",
+        "83F996": "Second draw.",
+        "83F9A1": "Store upward speed.",
+        "83F9AC": "Replace subtype with physical slot parity times 32.",
+        "83F9AE": "Selectors three, four and five.",
+        "83F9B1": "Start pose and return M8/X16, before motion."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Later child visits with M8/X8 reset by the walker.",
+      "notes": {
+        "83F9B9": "The parent cleared the bounce plane.",
+        "83F9CE": "Increment tick even if about to leave.",
+        "83F9D0": "Test broad bounds before movement.",
+        "83F9D6": "Release on failure."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "In range.",
+      "notes": {
+        "83F9DA": "Apply gravity before movement.",
+        "83F9DE": "Advance sequence.",
+        "83F9E4": "Tick parity in C.",
+        "83F9E9": "Odd slots skip odd ticks.",
+        "83F9EB": "Present on even tick."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Even slots skip even ticks.",
+      "notes": {
+        "83F9EF": "Check presentation bounds and register."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternating skip.",
+      "notes": {
+        "83F9F3": "Return without presentation."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Parent integer X.",
+      "refs": [
+        "87C6A1"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Parent integer Y.",
+      "refs": [
+        "87C6A6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Body attribute bits.",
+      "refs": [
+        "87C667"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Anchor word with low capture bit.",
+      "refs": [
+        "87C5E4",
+        "87C5E6"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $2B and signed parameter. Parameter later becomes slot parity.",
+      "refs": [
+        "87C65B",
+        "87C693",
+        "83F980",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Bounce plane disabled.",
+      "refs": [
+        "87C6AB",
+        "83F9B7"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Tick parity.",
+      "refs": [
+        "83F97C",
+        "83F9CE",
+        "83F9E4"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Layer and direction, then low resource bits.",
+      "refs": [
+        "87C669",
+        "87C685",
+        "83F968",
+        "83F970"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal and upward speeds.",
+      "refs": [
+        "83F994",
+        "83F9A1"
+      ]
+    },
+    {
+      "base": "Small effect X or D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity and horizontal deceleration.",
+      "refs": [
+        "83F987"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Capture bit.",
+      "refs": [
+        "87C5EB"
+      ]
+    },
+    {
+      "base": "Group $80 at $AF:D945",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:D97E. Initial duration 8, marker $80 and image $0C.",
+      "refs": [
+        "83F9B1"
+      ]
+    },
+    {
+      "base": "Group $80 at $AF:D945",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:D983. Initial duration 8, marker $80 and image $0D.",
+      "refs": [
+        "83F9B1"
+      ]
+    },
+    {
+      "base": "Group $80 at $AF:D945",
+      "offset": "+$000A",
+      "size": 2,
+      "meaning": "Selector $05. Add the word to the group base for $AF:D988. Initial duration 8, marker $80 and image $0E.",
+      "refs": [
+        "83F9B1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87C390",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5D9",
+      "use": "87C389",
+      "meaning": "Destruction phase."
+    },
+    {
+      "at": "87C5DE",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "87C5DD",
+      "meaning": "Ordinary destruction service."
+    },
+    {
+      "at": "87C5E2",
+      "width": 2,
+      "bank": "87",
+      "target": "87C646",
+      "use": "87C5E1",
+      "meaning": "Run the same fragment packet on both paths."
+    },
+    {
+      "at": "87C5EF",
+      "width": 3,
+      "target": "87C6FE",
+      "use": "87C5EE",
+      "meaning": "Retire body."
+    },
+    {
+      "at": "87C64C",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C64B",
+      "meaning": "First free activity/phase word in 31 slots from $1928 through $1CE8."
+    },
+    {
+      "at": "87C66D",
+      "width": 2,
+      "bank": "87",
+      "target": "87C69F",
+      "use": "87C66C",
+      "meaning": "Copy positions."
+    },
+    {
+      "at": "87C676",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C675",
+      "meaning": "Same allocator."
+    },
+    {
+      "at": "87C689",
+      "width": 3,
+      "target": "849086",
+      "use": "87C688",
+      "meaning": "One draw after slot success."
+    },
+    {
+      "at": "87C697",
+      "width": 2,
+      "bank": "87",
+      "target": "87C69F",
+      "use": "87C696",
+      "meaning": "Copy positions."
+    },
+    {
+      "at": "87C703",
+      "width": 3,
+      "target": "828398",
+      "use": "87C702",
+      "meaning": "Negative skips the placement pointer."
+    },
+    {
+      "at": "87C707",
+      "width": 3,
+      "target": "828387",
+      "use": "87C706",
+      "meaning": "Also clear the byte at the nonzero bank $7E placement pointer."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Each admitted fragment uses this independently."
+    },
+    {
+      "at": "83F98A",
+      "width": 3,
+      "target": "849086",
+      "use": "83F989",
+      "meaning": "First draw."
+    },
+    {
+      "at": "83F997",
+      "width": 3,
+      "target": "849086",
+      "use": "83F996",
+      "meaning": "Second draw."
+    },
+    {
+      "at": "83F9B2",
+      "width": 3,
+      "target": "848F07",
+      "use": "83F9B1",
+      "meaning": "Start pose and return M8/X16, before motion."
+    },
+    {
+      "at": "83F9D1",
+      "width": 3,
+      "target": "82806E",
+      "use": "83F9D0",
+      "meaning": "Test broad bounds before movement."
+    },
+    {
+      "at": "83F9D7",
+      "width": 3,
+      "target": "828398",
+      "use": "83F9D6",
+      "meaning": "Release on failure."
+    },
+    {
+      "at": "83F9DB",
+      "width": 3,
+      "target": "828174",
+      "use": "83F9DA",
+      "meaning": "Apply gravity before movement."
+    },
+    {
+      "at": "83F9DF",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83F9DE",
+      "meaning": "Advance sequence."
+    },
+    {
+      "at": "83F9F0",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83F9EF",
+      "meaning": "Check presentation bounds and register."
+    },
+    {
+      "at": "AFA180",
+      "width": 3,
+      "target": "AFD945",
+      "use": "83F9B1",
+      "meaning": "Group $80. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Exercise zero through eight vacancies. With three, expect both halves and one randomized chip, one parent draw and a failed fourth claim. With eight, initialize children separately and verify two later draws each, gravity before movement and opposite tick parity for consecutive slots. With no vacancies, an odd anchor still clears the capture bit.",
+    "SkyClaw.OnBroke uses the same priority and delays velocity draws to X1SkyClawFragmentControl.Advance. The host rounds the origin to integer coordinates and forces opposite half directions. The ROM writes only integer fields, retaining stale fractions, and ORs body bit six into both halves. The usual managed Sync sets the body left. Establish whether a set bit six or stale fractions occur at this site before treating the synthetic differences as visible defects. Host slot count also depends on UseOriginalObjectSlots.",
+    "The tests separate parent and child visits. Measure ordering relative to other RNG callers and the small-pool scan in gameplay. Presentation opportunity does not establish final output. This receipt covers the X1 version only."
+  ],
+  "dataReads": [
+    {
+      "at": "86E025",
+      "uses": [
+        "83F95A",
+        "83F977",
+        "83F9AE",
+        "83F972"
+      ],
+      "firstIndex": 228,
+      "count": 3,
+      "stride": 4,
+      "meaning": "DBR $86. Only rows $39..$3B, containing resource, group, pose selector and queue offset."
+    },
+    {
+      "at": "86E1D5",
+      "use": "83F991",
+      "count": 8,
+      "stride": 2,
+      "meaning": "DBR $86. Eight signed horizontal words indexed by draw AND $0E."
+    },
+    {
+      "at": "86E1E5",
+      "use": "83F99E",
+      "count": 8,
+      "stride": 2,
+      "meaning": "DBR $86. Eight upward words indexed by the independent second draw AND $0E."
+    }
+  ]
+}

@@ -1,0 +1,796 @@
+{
+  "id": "x1-shared-87de3f",
+  "game": "X1",
+  "title": "Storm Eagle $52, fresh pose markers before the damage scan",
+  "summary": "X1 USA v1.0, $87:DE3F at headerless file offset $03DE3F. The combat routine consumes bit seven of +$17 once, even when the pose marker is positive or its selector is ignored. Only fresh negative markers with selector five or one enqueue CPU requests $58 or $59. In combat an action can replace the selector before the check. The separate entrance check runs before landing and therefore preserves its final request.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-storm-eagle.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-29.md",
+    "docs/parity/native-code/x1/x1-pool-f793-24.md",
+    "docs/parity/native-code/x1/x1-actor-55.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "XSharp.Bosses.X1/Controllers/StormEagleControl.cs",
+    "tools/parity/native_notes/x1-shared-87c242.json",
+    "tools/parity/test_x1_banks07_08.py"
+  ],
+  "blocks": [
+    {
+      "at": "87C1F7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Additional stage five actor $48 source from x1-shared-87c242. DBR $86, M8/X8, binary mode.",
+      "notes": {
+        "87C200": "Allocate after group seven."
+      }
+    },
+    {
+      "at": "87C204",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "On success set ID only after activating.",
+      "notes": {
+        "87C20B": "Main actor $52."
+      }
+    },
+    {
+      "at": "80FB61",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Main actor relay as in x1-pool-f3cf-29.",
+      "notes": {
+        "80FB61": "Dispatch with Storm Eagle D."
+      }
+    },
+    {
+      "at": "87D85C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phases.",
+      "notes": {
+        "87D85E": "Initialize, enter, fight, defeat."
+      }
+    },
+    {
+      "at": "87D869",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialization.",
+      "notes": {
+        "87D86B": "First visit only.",
+        "87D86F": "Test stage completion.",
+        "87D875": "Suppressed actor."
+      }
+    },
+    {
+      "at": "84AAD3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Suppression.",
+      "notes": {
+        "84AAD8": "Stage nine or above bypasses.",
+        "84AADC": "Stage five reads $1F90.",
+        "84AAE1": "Zero bit six admits.",
+        "84AAE3": "Increment $1F23 and reject."
+      }
+    },
+    {
+      "at": "84AAE9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Admitted.",
+      "notes": {
+        "84AAEB": "Return Z set."
+      }
+    },
+    {
+      "at": "87D879",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Delay.",
+      "notes": {
+        "87D87B": "Seed 60.",
+        "87D884": "Conditional CPU request.",
+        "87D888": "First visit also decrements."
+      }
+    },
+    {
+      "at": "87D88D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "On visit 60.",
+      "notes": {
+        "87D88D": "ID $52 selects group $89 and resource $82 at $86:A686.",
+        "87D899": "Preserve resource bits one to three separately.",
+        "87D8AB": "Body value four.",
+        "87D8B2": "Body descriptor.",
+        "87D8BB": "Reset secondary state."
+      }
+    },
+    {
+      "at": "87D8BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance.",
+      "notes": {
+        "87D8C0": "Call entry handler.",
+        "87D8C3": "Present."
+      }
+    },
+    {
+      "at": "87D8D1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance setup.",
+      "notes": {
+        "87D8D7": "Selector five mirror.",
+        "87D8D9": "Select flight pose.",
+        "87D8EA": "Camera X plus 208.",
+        "87D8EF": "Camera Y.",
+        "87D8F4": "Down one pixel per visit.",
+        "87D8FF": "Airborne."
+      }
+    },
+    {
+      "at": "87D902",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Entrance descent.",
+      "notes": {
+        "87D902": "Move vertically before the pose tick.",
+        "87D906": "Advance.",
+        "87D90C": "No newly published row.",
+        "87D910": "Clear freshness even on a nonnegative marker.",
+        "87D918": "Queue $58 before terrain.",
+        "87D91C": "Test terrain.",
+        "87D924": "Continue airborne without bit two.",
+        "87D930": "On landing replace flight with selector eleven.",
+        "87D937": "Publish boss direct page."
+      }
+    },
+    {
+      "at": "87D9A1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Combat from x1-storm-eagle.",
+      "notes": {
+        "87D9A7": "Complete one action.",
+        "87D9AA": "Check the resulting pose.",
+        "87D9AF": "Invulnerability countdown selects seven or five.",
+        "87D9B7": "Damage scan follows. It does not branch on the returned cue flags."
+      }
+    },
+    {
+      "at": "87DA2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wind substeps in x1-pool-f3cf-29.",
+      "notes": {
+        "87DA2C": "Offsets zero through six."
+      }
+    },
+    {
+      "at": "87DA8F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded wind.",
+      "notes": {
+        "87DA91": "Mirror one.",
+        "87DA93": "Start wind pose."
+      }
+    },
+    {
+      "at": "87DA98",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wind descent.",
+      "notes": {
+        "87DA98": "Tick the existing selector, often flight.",
+        "87DA9C": "Move vertically.",
+        "87DAA0": "Face player.",
+        "87DAA4": "Test terrain.",
+        "87DAAC": "No landing leaves the ticked pose intact.",
+        "87DAB2": "Landing replaces any fresh flight marker with the first wind row before $DE3F.",
+        "87DABA": "Advance to wind."
+      }
+    },
+    {
+      "at": "87DABD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wind tick.",
+      "notes": {
+        "87DABD": "Advance before displacement and timeout.",
+        "87DAC1": "Puff attempt in x1-pool-f3cf-29."
+      }
+    },
+    {
+      "at": "87DB0E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wind timeout after player displacement.",
+      "notes": {
+        "87DB10": "Decrement duration word.",
+        "87DB18": "Seed 40.",
+        "87DB1E": "Replace selector with zero before $DE3F.",
+        "87DB24": "Wind rest."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Pose advance.",
+      "notes": {
+        "848EEE": "Unexpired row goes to restore without setting freshness.",
+        "848EFA": "Next triple.",
+        "848EFF": "Nonnegative marker reads the next triple directly.",
+        "848F03": "Otherwise add the loop displacement.",
+        "848F05": "Publish."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Common publication after selection or advancement. M16/X16, temporary data bank for the pose.",
+      "notes": {
+        "848F3E": "Duration.",
+        "848F44": "Marker.",
+        "848F49": "Image selector.",
+        "848F4D": "Set freshness."
+      }
+    },
+    {
+      "at": "848F4F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restore.",
+      "notes": {
+        "848F50": "Restore caller P."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Pose exit.",
+      "notes": {
+        "848F51": "Return with caller widths."
+      }
+    },
+    {
+      "at": "87DE3F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Combat request gate, M8/X8.",
+      "notes": {
+        "87DE41": "Nonnegative +$17 skips.",
+        "87DE45": "Consume the bit before either remaining test.",
+        "87DE49": "Accept any negative marker.",
+        "87DE4D": "Check selector five.",
+        "87DE53": "Positioned request $58.",
+        "87DE57": "JSL restores X and Y but returns flags from PLX. Low A receives the new ring cursor."
+      }
+    },
+    {
+      "at": "87DE58",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Other selectors.",
+      "notes": {
+        "87DE58": "Selector one only.",
+        "87DE5E": "Positioned request $59.",
+        "87DE62": "M8/X8. Preserves D, DBR, X and Y. Skips leave flags from the final load or comparison. A is scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and substep.",
+      "refs": [
+        "87D9A7",
+        "87DA2A",
+        "87DABA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker.",
+      "refs": [
+        "848F44",
+        "87D912",
+        "87DE47"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Pose row lifetime.",
+      "refs": [
+        "848EEE",
+        "848F3E"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Image selector and freshness flag.",
+      "refs": [
+        "848F49",
+        "848F4D",
+        "87D90A",
+        "87D910",
+        "87DE3F",
+        "87DE45"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Airborne.",
+      "refs": [
+        "87D8FF",
+        "87D92A",
+        "87DAB6"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Low byte entry delay, later wind duration word.",
+      "refs": [
+        "87D87B",
+        "87D888",
+        "87DB10"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Current pose selector mirror.",
+      "refs": [
+        "87D8D7",
+        "87D92E",
+        "87DA91",
+        "87DAB0",
+        "87DB1C",
+        "87DE4B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0E",
+      "size": 2,
+      "meaning": "Body slot on landing.",
+      "refs": [
+        "87D937"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F23",
+      "size": 1,
+      "meaning": "Increment on suppressed entry.",
+      "refs": [
+        "84AAE3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F90",
+      "size": 1,
+      "meaning": "Bit six for stage five.",
+      "refs": [
+        "84AADC"
+      ]
+    },
+    {
+      "base": "Group $89 at $AF:DB1B",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Selector $00. Add the word to the group base for $AF:DB33. Initial duration 32, marker $80 and image $00.",
+      "refs": [
+        "87D8D9",
+        "87D930",
+        "87DAB2",
+        "87DB1E"
+      ]
+    },
+    {
+      "base": "Group $89 at $AF:DB1B",
+      "offset": "+$0002",
+      "size": 2,
+      "meaning": "Selector $01. Add the word to the group base for $AF:DB38. Initial duration 6, marker $00 and image $01.",
+      "refs": [
+        "87D8D9",
+        "87D930",
+        "87DAB2",
+        "87DB1E"
+      ]
+    },
+    {
+      "base": "Group $89 at $AF:DB1B",
+      "offset": "+$000A",
+      "size": 2,
+      "meaning": "Selector $05. Add the word to the group base for $AF:DB77. Initial duration 8, marker $00 and image $0A.",
+      "refs": [
+        "87D8D9",
+        "87D930",
+        "87DAB2",
+        "87DB1E"
+      ]
+    },
+    {
+      "base": "Group $89 at $AF:DB1B",
+      "offset": "+$0016",
+      "size": 2,
+      "meaning": "Selector $0B. Add the word to the group base for $AF:DBB9. Initial duration 24, marker $00 and image $00.",
+      "refs": [
+        "87D8D9",
+        "87D930",
+        "87DAB2",
+        "87DB1E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "87D8B0",
+      "width": 2,
+      "bank": "86",
+      "target": "86D407",
+      "use": "87D8AF",
+      "meaning": "Body descriptor."
+    },
+    {
+      "at": "87D8B5",
+      "width": 2,
+      "bank": "86",
+      "target": "86B32E",
+      "use": "87D8B4",
+      "meaning": "Damage table."
+    },
+    {
+      "at": "87D861",
+      "width": 2,
+      "bank": "87",
+      "target": "87D869",
+      "use": "87D85E",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "87D863",
+      "width": 2,
+      "bank": "87",
+      "target": "87D8BE",
+      "use": "87D85E",
+      "meaning": "Offset $02. Entrance."
+    },
+    {
+      "at": "87D865",
+      "width": 2,
+      "bank": "87",
+      "target": "87D9A1",
+      "use": "87D85E",
+      "meaning": "Offset $04. Combat."
+    },
+    {
+      "at": "87D867",
+      "width": 2,
+      "bank": "87",
+      "target": "87DDE0",
+      "use": "87D85E",
+      "meaning": "Offset $06. Defeat."
+    },
+    {
+      "at": "87D8C7",
+      "width": 2,
+      "bank": "87",
+      "target": "87D8D1",
+      "use": "87D8C0",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "87D8C9",
+      "width": 2,
+      "bank": "87",
+      "target": "87D902",
+      "use": "87D8C0",
+      "meaning": "Offset $02. Descend."
+    },
+    {
+      "at": "87DA22",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA2A",
+      "use": "87D9A7",
+      "meaning": "Offset $00. Wind."
+    },
+    {
+      "at": "87DA24",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB33",
+      "use": "87D9A7",
+      "meaning": "Offset $02. Dive."
+    },
+    {
+      "at": "87DA26",
+      "width": 2,
+      "bank": "87",
+      "target": "87DC7C",
+      "use": "87D9A7",
+      "meaning": "Offset $04. Tornado."
+    },
+    {
+      "at": "87DA28",
+      "width": 2,
+      "bank": "87",
+      "target": "87DD31",
+      "use": "87D9A7",
+      "meaning": "Offset $06. Egg."
+    },
+    {
+      "at": "87DA2F",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA37",
+      "use": "87DA2C",
+      "meaning": "Offset $00. Setup."
+    },
+    {
+      "at": "87DA31",
+      "width": 2,
+      "bank": "87",
+      "target": "87DA98",
+      "use": "87DA2C",
+      "meaning": "Offset $02. Descend."
+    },
+    {
+      "at": "87DA33",
+      "width": 2,
+      "bank": "87",
+      "target": "87DABD",
+      "use": "87DA2C",
+      "meaning": "Offset $04. Wind."
+    },
+    {
+      "at": "87DA35",
+      "width": 2,
+      "bank": "87",
+      "target": "87DB27",
+      "use": "87DA2C",
+      "meaning": "Offset $06. Rest."
+    },
+    {
+      "at": "87C201",
+      "width": 3,
+      "target": "828321",
+      "use": "87C200",
+      "meaning": "Allocate after group seven."
+    },
+    {
+      "at": "80FB62",
+      "width": 3,
+      "target": "87D85C",
+      "use": "80FB61",
+      "meaning": "Dispatch with Storm Eagle D."
+    },
+    {
+      "at": "87D870",
+      "width": 3,
+      "target": "84AAD3",
+      "use": "87D86F",
+      "meaning": "Test stage completion."
+    },
+    {
+      "at": "87D876",
+      "width": 3,
+      "target": "828398",
+      "use": "87D875",
+      "meaning": "Suppressed actor."
+    },
+    {
+      "at": "87D885",
+      "width": 3,
+      "target": "8087A2",
+      "use": "87D884",
+      "meaning": "Conditional CPU request."
+    },
+    {
+      "at": "87D88E",
+      "width": 3,
+      "target": "82827D",
+      "use": "87D88D",
+      "meaning": "ID $52 selects group $89 and resource $82 at $86:A686."
+    },
+    {
+      "at": "87D8C4",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87D8C3",
+      "meaning": "Present."
+    },
+    {
+      "at": "87D8DA",
+      "width": 3,
+      "target": "848F07",
+      "use": "87D8D9",
+      "meaning": "Select flight pose."
+    },
+    {
+      "at": "87D903",
+      "width": 3,
+      "target": "82825D",
+      "use": "87D902",
+      "meaning": "Move vertically before the pose tick."
+    },
+    {
+      "at": "87D907",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87D906",
+      "meaning": "Advance."
+    },
+    {
+      "at": "87D919",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87D918",
+      "meaning": "Queue $58 before terrain."
+    },
+    {
+      "at": "87D91D",
+      "width": 3,
+      "target": "8491BE",
+      "use": "87D91C",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "87D931",
+      "width": 3,
+      "target": "848F07",
+      "use": "87D930",
+      "meaning": "On landing replace flight with selector eleven."
+    },
+    {
+      "at": "87D9AB",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE3F",
+      "use": "87D9AA",
+      "meaning": "Check the resulting pose."
+    },
+    {
+      "at": "87D9B8",
+      "width": 3,
+      "target": "849B43",
+      "use": "87D9B7",
+      "meaning": "Damage scan follows. It does not branch on the returned cue flags."
+    },
+    {
+      "at": "87DA94",
+      "width": 3,
+      "target": "848F07",
+      "use": "87DA93",
+      "meaning": "Start wind pose."
+    },
+    {
+      "at": "87DA99",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87DA98",
+      "meaning": "Tick the existing selector, often flight."
+    },
+    {
+      "at": "87DA9D",
+      "width": 3,
+      "target": "82825D",
+      "use": "87DA9C",
+      "meaning": "Move vertically."
+    },
+    {
+      "at": "87DAA1",
+      "width": 3,
+      "target": "84AC9B",
+      "use": "87DAA0",
+      "meaning": "Face player."
+    },
+    {
+      "at": "87DAA5",
+      "width": 3,
+      "target": "8491BE",
+      "use": "87DAA4",
+      "meaning": "Test terrain."
+    },
+    {
+      "at": "87DAB3",
+      "width": 3,
+      "target": "848F07",
+      "use": "87DAB2",
+      "meaning": "Landing replaces any fresh flight marker with the first wind row before $DE3F."
+    },
+    {
+      "at": "87DABE",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87DABD",
+      "meaning": "Advance before displacement and timeout."
+    },
+    {
+      "at": "87DAC2",
+      "width": 2,
+      "bank": "87",
+      "target": "87DE63",
+      "use": "87DAC1",
+      "meaning": "Puff attempt in x1-pool-f3cf-29."
+    },
+    {
+      "at": "87DB1F",
+      "width": 3,
+      "target": "848F07",
+      "use": "87DB1E",
+      "meaning": "Replace selector with zero before $DE3F."
+    },
+    {
+      "at": "87DE54",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87DE53",
+      "meaning": "Positioned request $58."
+    },
+    {
+      "at": "87DE5F",
+      "width": 3,
+      "target": "8088A2",
+      "use": "87DE5E",
+      "meaning": "Positioned request $59."
+    },
+    {
+      "at": "AFA19B",
+      "width": 3,
+      "target": "AFDB1B",
+      "use": "87D8D9",
+      "meaning": "Group $89. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. After selection, count advances, starting at one. Group $89 selector five requests $58 on 26, 58 and 90. Selector one requests $59 on 18, 40, 62 and 84. Group $8A selector two has signed markers but queues neither. Inject a landing on tick 26 in entrance and combat descent. Only entrance should queue $58.",
+    "StormEagleControl.AdvancePose uses the same periods and command ticks. Landing in WindDescent clears the managed output while Descending retains it, matching the distinct native order. Wind expiry replaces the native selector before the check. The managed path keeps the just-computed output. No collision with a request occurs for the authored lengths 120, 240 and 360, tested from selector one tick zero.",
+    "The tests substitute landing responses and end combat before the damage scan. Confirm scheduling, actual terrain, pose replacement during damage and host command submission in gameplay. The $48 to $52 handoff and type-two event $20 are different producers. No timing transfer to another game is established."
+  ]
+}
