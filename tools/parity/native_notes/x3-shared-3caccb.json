@@ -1,0 +1,146 @@
+{
+  "id": "x3-shared-3caccb",
+  "game": "X3",
+  "title": "Ganseki Carrier destruction before the fifth reward draw",
+  "summary": "$3C:ACCB (headerless file offset $1E2CCB). Type 3 ID $35, outer four at $3C:ACBF. With +$02 zero, the carrier calls four fragment services, requests a centered effect, and only then reads the weapon column at $1F2F. The tested seed $1273 becomes $829A on the drop. The direct-page slot remains the carrier through all five draws. The nonzero substate instead bypasses the destructive path. The marker cleanup after either path still depends on the placement byte.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-ganseki-carrier.md",
+    "docs/parity/native-code/x3/x3-shared-07cb3f.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3CACCB",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "D on carrier, DBR $06, M8/X8. Begin after the link clear and +$02 test in x3-actor-ganseki-carrier.",
+      "notes": {
+        "3CACCD": "Set the low shared argument to 2.",
+        "3CACD2": "High argument byte $2B.",
+        "3CACD7": "Column 0 of the parent effect row. $02:D96D consumes one draw on this path.",
+        "3CACDD": "Column 1.",
+        "3CACE3": "Column 2.",
+        "3CACE9": "Column 3.",
+        "3CACED": "Centered effect request. In the tested path it consumes no further draw.",
+        "3CACF1": "Only now read shared weapon column $1F2F.",
+        "3CACF4": "Read the selector at $06:BC26 + column. X is one byte.",
+        "3CACF7": "Selector zero uses default row 4.",
+        "3CACFA": "Original value 1, after DEC, selects row 7.",
+        "3CACFC": "Any other nonzero selector gives row 8. Only 2 is observed within columns 0..37."
+      }
+    },
+    {
+      "at": "3CAD00",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Apply the health override.",
+      "notes": {
+        "3CAD00": "Row 7 has 128 inputs for each health size."
+      }
+    },
+    {
+      "at": "3CAD04",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Default path.",
+      "notes": {
+        "3CAD04": "Row 4 has 128 empty inputs, 88 small health and 40 big health."
+      }
+    },
+    {
+      "at": "3CAD06",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rejoin the weighted selector.",
+      "notes": {
+        "3CAD06": "The fifth draw is independent of the following placement-specific release."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$0000",
+      "size": 2,
+      "meaning": "Shared effect arguments, populated before the four calls.",
+      "refs": [
+        "3CACCD",
+        "3CACD2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F2F",
+      "size": 1,
+      "meaning": "Current weapon column, sampled after the effects.",
+      "refs": [
+        "3CACF1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CACD8",
+      "width": 3,
+      "target": "02D96D",
+      "use": "3CACD7",
+      "meaning": "Fragment request, column 0."
+    },
+    {
+      "at": "3CACDE",
+      "width": 3,
+      "target": "02D96D",
+      "use": "3CACDD",
+      "meaning": "Fragment request, column 1."
+    },
+    {
+      "at": "3CACE4",
+      "width": 3,
+      "target": "02D96D",
+      "use": "3CACE3",
+      "meaning": "Fragment request, column 2."
+    },
+    {
+      "at": "3CACEA",
+      "width": 3,
+      "target": "02D96D",
+      "use": "3CACE9",
+      "meaning": "Fragment request, column 3."
+    },
+    {
+      "at": "3CACEE",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "3CACED",
+      "meaning": "Centered effect."
+    },
+    {
+      "at": "3CAD07",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "3CAD06",
+      "meaning": "Weighted reward selector."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_drop_rows supplies outer four at $3C:AB43 with D=$0D18. At seed $1273 the fifth byte is 154. Columns 0, 7 and 13 produce small health, big ammo and big health respectively. With +$02=2 there are no draws. Verify release through $02:D917 for placement zero, clearing the synthetic marker at $7E:FA08 and leaving X16, versus $02:D928 for placement four, retaining the marker and X8. Both clear the exhaust link.",
+    "XSharp. GansekiCarrier records a drop row using the attacking sprite on damage. X3WeaponDrops.SelectRow agrees with these 38 indexed choices in the controlled comparison. The native instruction reloads a global after the effects. No competing write or visible mismatch for this carrier is proved by this isolated release."
+  ],
+  "dataReads": [
+    {
+      "at": "06BC26",
+      "use": "3CACF4",
+      "count": 38,
+      "stride": 1,
+      "meaning": "Weapon overrides. Columns 13, 22 and 33 give selector 1. Columns 7 and 16 give 2. All remaining tested columns give zero."
+    }
+  ]
+}

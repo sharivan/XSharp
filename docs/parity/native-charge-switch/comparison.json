@@ -1,0 +1,876 @@
+{
+  "romSha1": {
+    "X2": "637079014421563283cded6aeaa0604597b2e33c"
+  },
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs": "7dbfdd4556e64deccd4b604fbdb4981c1d22c7a31dd7c92e8d4f6fb2a78a827d",
+    "XSharp/Engine/Entities/PlayerWeaponChargeSwitch.cs": "5ff58cde335db509598c1af2b1b0203673cf5dbaba30973263aff8733488e121",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs": "45d5609e030c55389f2861abadbaf702c0d2318e8ba95e5faf31e86b5b6d22b2",
+    "XSharp/Engine/Entities/PlayerSaber.cs": "aa3bb7baf9b0177e4def40bc0c38552dcfdff13674b7a73aa88f514dc9a03811",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "251ce164d208dc918de0b5b917f4bd1524bc063960f8a732bdcca541e9d1d61a",
+    "XSharp/Engine/Players/X3BusterChargeControl.cs": "60fc5cc0f87cb7c932d22af4ab28e5dcf6547c0212631db65eec873533234ed8",
+    "XSharp/Engine/PlayerWeapons.cs": "39989009c1adb538bfaf1a3321242aa1ba3688a7c05ea6969f8f4de030588641",
+    "XSharp/Engine/PlayerWeaponPolicy.cs": "3ac5702fa7d93381c39dad514f69b1bb21044c6bf8bb2aa1afd6d7fe91d50ccd",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "XSharp.Tests/WeaponChargeSwitchingTests.cs": "56d7030216753771bc1ac07dc9f0d60aeac7373763338bcf110850330e39c776",
+    "XSharp.Tests/PlayerArmFiringTests.cs": "70c72d45d501799d94592703016e1730024abbf6204e227f29e04234d15cad92",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "XSharp.Tests/PlayerBusterChargeTests.cs": "b2186d268b082e69238edecd631d956aa23b393b12becdda688325622455c435",
+    "XSharp.Tests/ArmorAirDashTests.cs": "bb5d5fc91228792a5381d6d38a7a5f7adfa8e9dee40332002ff7fdd43e461fcc",
+    "tools/parity/test_x2_bank08_charge_switch.py": "a24734df8f00e744625a15ff85c93e19f8ba77651f0d1b117a158d142df503a4",
+    "tools/parity/native_charge_switch.py": "ddf9f88204fec9210a5517dc0222d662371a36d86919a68d0351cd4327a0f81c",
+    "tools/parity/native_visit_reports.py": "9e85e7a881fd3f7e86b84d6f2817a36a8d4bec1909986294400548f2469ef03e",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c"
+  },
+  "outcomes": {
+    "chargeswitch-0-19": {
+      "source": 0,
+      "count": 19,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          4,
+          4,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          4,
+          4,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {}
+    },
+    "chargeswitch-0-20": {
+      "source": 0,
+      "count": 20,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          4,
+          3,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          4,
+          5
+        ]
+      }
+    },
+    "chargeswitch-0-49": {
+      "source": 0,
+      "count": 49,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          4,
+          2,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          1,
+          2,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-0-79": {
+      "source": 0,
+      "count": 79,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "index": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    "chargeswitch-0-80": {
+      "source": 0,
+      "count": 80,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          2,
+          1,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          2,
+          3,
+          6,
+          7
+        ]
+      }
+    },
+    "chargeswitch-0-99": {
+      "source": 0,
+      "count": 99,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          1,
+          2,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-0-139": {
+      "source": 0,
+      "count": 139,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          1,
+          4
+        ],
+        "stock": [
+          1,
+          1
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          1,
+          4
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-0-140": {
+      "source": 0,
+      "count": 140,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          1,
+          1
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-0-199": {
+      "source": 0,
+      "count": 199,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          1,
+          4
+        ],
+        "stock": [
+          2,
+          2
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          1,
+          4
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-0-200": {
+      "source": 0,
+      "count": 200,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          2,
+          2
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-2-49": {
+      "source": 2,
+      "count": 49,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          4,
+          2,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          4,
+          2,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {}
+    },
+    "chargeswitch-2-99": {
+      "source": 2,
+      "count": 99,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {}
+    },
+    "chargeswitch-2-140": {
+      "source": 2,
+      "count": 140,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          1,
+          1
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-2-200": {
+      "source": 2,
+      "count": 200,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          2,
+          2
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-4-49": {
+      "source": 4,
+      "count": 49,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          4,
+          2,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          1,
+          2,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-4-99": {
+      "source": 4,
+      "count": 99,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          0,
+          0,
+          0
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          2,
+          2,
+          2
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 1
+      },
+      "differentVisits": {
+        "level": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "timer": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "index": [
+          1,
+          2,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-4-140": {
+      "source": 4,
+      "count": 140,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          1,
+          1
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "chargeswitch-4-200": {
+      "source": 4,
+      "count": 200,
+      "cpu": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          2,
+          2
+        ],
+        "released": 2
+      },
+      "managed": {
+        "selection": 2,
+        "blink": [
+          1,
+          2,
+          6
+        ],
+        "stock": [
+          0,
+          0
+        ],
+        "released": 2
+      },
+      "differentVisits": {
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "second": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    }
+  }
+}

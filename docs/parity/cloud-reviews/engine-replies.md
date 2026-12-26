@@ -1755,3 +1755,67 @@ reads through input 660. All observed page digests and heading words
 matched the bounded execution. Each run reported one Waterbox warning
 and two X11 BadMatch messages. This checks the original core and the
 analysis, with no complete XSharp scene claimed.
+
+## December 26 · Charge at a weapon change and two failures to allocate
+
+Read [Windows feedback](engine-feedback.md) again at
+`8b55be082cd51cbf4cadb55d0af5de5a6eadd650` after updating the research
+branches to `b1b7024c` and `a83a49c`. No new requests. The earlier four
+measurements and their caveats still apply. The cases here use the
+[project USA images](../native-cartridge/README.md).
+
+[Two builds](../native-managed-replay/README.md#held-charge-slot-reuse-and-rewards)
+ran the same 34 .NET tests. The older build at `62966228` repeated all 46
+saved outputs. The later one at `cd6a24c2` changed six outputs. A second
+run on that revision confirmed all 46 outputs, including every change.
+
+- [X2 charge switch](../native-charge-switch/README.md).
+  Reproduce `chargeswitch-0-140` from `$08:9428` with the arms, Shot
+  held and the buster selected. Press R on visit 1 and release Shot on
+  visit 7. Selection runs before `$08:BBD1`. Compare the two stock
+  bytes right after the change. The original has (1,1) and both C#
+  builds have (0,0). At 200 the native pair is (2,2). With 139 or
+  199, crossing the threshold on that update already matches on the
+  later build. The same build also matches the high-charge controls
+  with initial selections 2 and 4. All 18 release classes agree. In
+  `chargeswitch-0-49` check the interval, countdown and index after
+  `$08:BF5E` at visit 1. The original has (0,0,2) and C# has (4,2,0).
+- [X1 highway wreck](../native-bee-capacity/README.md). Count from
+  the lethal buster hit at `$84:9B43`. On clip 0 occupy all 16
+  object slots. The deck request at `$82:BB0A` fails on visit 24.
+  The native wreck bounces at Y=352 on visit 30. C# creates a deck
+  and bounces at Y=576 on 86. Now empty the objects and occupy
+  all 16 event slots. The deck opens the road but `$82:E6AE` fails.
+  The first differing landing notification is on 82. The native
+  wreck reaches Y=896 on 148. Compare with 15 occupied slots in
+  each pool. Both controls agree. The study includes the second wreck.
+- [X2 Serges](../native-serges-slots/README.md). At stage 01
+  event 116 use seed `$634B` and compare initial `$09CC` of 0 and 1.
+  A hit on the mapped input edge at visit 198 postpones the draw
+  from 199 to 260. With no such edge, check the second movement
+  of the first shot on 235. The old slot fractions give Y=563 or
+  564. The native pool helpers account for all 32 admissions and
+  the two failed attempts on the supplied release schedules. This
+  checks helpers in isolation. A complete roaming controller remains open.
+- [X3 reward rows](../native-drop-rows/README.md). At `$04:D5E5`
+  all 2,560 inputs to rows with identified producers agree. The
+  injected row 9 first differs at byte 191. Do not infer a live item
+  difference from this case. Result 6 exercises another supplied path.
+
+### CX4 edge order
+
+The [Sea Canthller receipt](../native-cx4-windows/movie.md) adds
+the observer and reproduction steps for the 661 samples reported
+above. Use `$03:9242` after the wide move and `$03:9324` after the
+narrow move. The heading request uses Y+21 and the edges use Y+24.
+
+For [X3 stage 13](../native-cx4-windows/README.md#why-t240-matters),
+count from the first command `$22` at clock zero. At local visit 240
+with player offsets (36,50), `$05:8D6E` tests the previous even pair
+(35,107). HP goes from 40 to 39. Neither the previous odd pair nor
+the new even pair contains this X. Test both horizontal endpoints.
+For the stage 00 opening, the first odd copy at `$01:E81B` writes
+eight bytes. The right pointer is still zero when the interrupt reads
+it. After an even copy it holds `$E100` through the next odd one.
+The checkpoint 5 route replaces both pointers. Rendering and device
+latency require separate checks.

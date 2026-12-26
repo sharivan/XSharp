@@ -1,0 +1,291 @@
+{
+  "id": "x3-shared-04d2e1",
+  "game": "X3",
+  "title": "Three pending commands and the scripted Buster initialization",
+  "summary": "$04:D2E1 (headerless file offset $0252E1). Three adjacent long-return setters write pending $C0, $DC or $DE. Their 39 bytes match X2 $08:DD43..DD69 exactly. No direct JSL or JML encoding to those three X3 entries was found in the image, including the $84 bank mirror. The setters are supplied entry points in the tests. Accepted $C0 reaches action $40 step zero at $04:A02C (file $02202C), clearing the weapon and shot pools before a 10-visit delay. Accepted $DC and $DE instead reach the two saber actions. This establishes callable behavior, not a stage trigger.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-19.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-shared-04823f.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-service-04d4c9.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-02.md",
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x2/x2-shared-01cb41.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-17.md",
+    "tools/parity/test_x2_bank01_rocket.py",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04D2E1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Pending $C0 for scripted Buster.",
+      "notes": {
+        "04D2E1": "Replace any pending request with bit 7 and action $40 (scripted Buster). M8 and DBR $06 in the tests.",
+        "04D2E3": "Absolute access to player +$A3. D need not address the player.",
+        "04D2E8": "Clear bit 7 of player +$A5. TRB sets Z if that bit was previously clear. Low bits survive.",
+        "04D2EB": "Return A=$80, N=1, C/V unchanged. Preserve B, X, Y, D, DBR and widths."
+      }
+    },
+    {
+      "at": "04D2EC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Pending $DC for ground saber.",
+      "notes": {
+        "04D2EC": "Replace any pending request with bit 7 and action $5C (ground saber). M8 and DBR $06 in the tests.",
+        "04D2EE": "Absolute access to player +$A3. D need not address the player.",
+        "04D2F3": "Clear bit 7 of player +$A5. TRB sets Z if that bit was previously clear. Low bits survive.",
+        "04D2F6": "Write $80 to player +$30. STA does not replace Z from TRB.",
+        "04D2F9": "Return A=$80, N=1, C/V unchanged. Preserve B, X, Y, D, DBR and widths."
+      }
+    },
+    {
+      "at": "04D2FA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Pending $DE for air saber.",
+      "notes": {
+        "04D2FA": "Replace any pending request with bit 7 and action $5E (air saber). M8 and DBR $06 in the tests.",
+        "04D2FC": "Absolute access to player +$A3. D need not address the player.",
+        "04D301": "Clear bit 7 of player +$A5. TRB sets Z if that bit was previously clear. Low bits survive.",
+        "04D304": "Write $80 to player +$30. STA does not replace Z from TRB.",
+        "04D307": "Return A=$80, N=1, C/V unchanged. Preserve B, X, Y, D, DBR and widths."
+      }
+    },
+    {
+      "at": "04A023",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reuse the action $40 dispatch in x3-service-04a407 for its missing first word.",
+      "notes": {
+        "04A023": "X is the even byte from player +$03. The request clears the bit that would otherwise substitute +$A6."
+      }
+    },
+    {
+      "at": "04A02C",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Player D=$09D8, DBR $06, M8/X8. Enter substate two and reset the shot sources before starting its timer.",
+      "notes": {
+        "04A02E": "Select the delay. Its decrement does not run on entry.",
+        "04A030": "Clear weapon selection before the palette service or shot-limit reload.",
+        "04A032": "Four byte resets at +$58..5B. The initializer leaves +$57 intact.",
+        "04A03A": "Clear +$8E..8F in two byte stores.",
+        "04A03E": "Also clear saber stock. The corresponding X2 action continues directly to LDA #$04.",
+        "04A042": "Set $1F23 to 4. Still 4 on action expiration in the scene fixture.",
+        "04A047": "Submit command 3 before writing the shot limit.",
+        "04A04D": "Initial limit three. The cleanup reloads the same value for selection zero.",
+        "04A053": "Request X=$30, Y=$40 through the palette service.",
+        "04A057": "Use word indices to enter the player palette refresh. A remains a byte.",
+        "04A059": "Refresh the character palette with weapon zero.",
+        "04A05E": "Clear all nine weapon headers and active count. This entry also zeroes $1F45.",
+        "04A064": "Start ten visits in +$8B. The following two stores put the same constant in separate globals.",
+        "04A069": "The two global bytes stay at ten until expiration in the no-input scene.",
+        "04A06C": "Refresh family and player script pointers. Character selector +$B6 remains live.",
+        "04A071": "Tail-select pose $50. RTS from the selector resumes at $04:8244 in M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A7B",
+      "size": 1,
+      "meaning": "Player +$A3. Bit 7 marks a pending action. The setter overwrites instead of queuing.",
+      "refs": [
+        "04D2E3",
+        "04D2EE",
+        "04D2FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A7D",
+      "size": 1,
+      "meaning": "Player +$A5. Clear the phase override bit without changing +$A6.",
+      "refs": [
+        "04D2E8",
+        "04D2F3",
+        "04D301"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0A08",
+      "size": 1,
+      "meaning": "Player +$30. Only the two saber requests replace it with $80. No timeout is implied by the setter.",
+      "refs": [
+        "04D2F6",
+        "04D304"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F23",
+      "size": 1,
+      "meaning": "Set to 4 on the supplied action. Its later consumer is outside this test.",
+      "refs": [
+        "04A042"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F45",
+      "size": 1,
+      "meaning": "Set to ten after the cleanup clears it. Also the high byte in the family comparison described by x3-pool-f7a8-02.",
+      "refs": [
+        "04A066"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1F4F",
+      "size": 1,
+      "meaning": "Set to ten together with $1F45 and cleared alongside it at action expiration.",
+      "refs": [
+        "04A069"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase. Initialization stores two before any other writes.",
+      "refs": [
+        "04A02E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Weapon selection. Zero requests the basic Buster.",
+      "refs": [
+        "04A030"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$58",
+      "size": 4,
+      "meaning": "Cleared byte by byte. Neighboring charge count +$57 is not part of this range.",
+      "refs": [
+        "04A032",
+        "04A034",
+        "04A036",
+        "04A038"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$67",
+      "size": 1,
+      "meaning": "Shot limit. Set to three, shared cleanup restores the same value.",
+      "refs": [
+        "04A04D",
+        "04A05E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8B",
+      "size": 1,
+      "meaning": "Delay initialized to 10. The next phase loads 200. Neither published global follows each decrement.",
+      "refs": [
+        "04A064"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$8E",
+      "size": 2,
+      "meaning": "Both bytes reset before palette setup.",
+      "refs": [
+        "04A03A",
+        "04A03C"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Saber stock byte. Cleared explicitly by X3.",
+      "refs": [
+        "04A03E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04A026",
+      "width": 2,
+      "bank": "04",
+      "target": "04A02C",
+      "use": "04A023",
+      "meaning": "Action $40, initialization at step zero."
+    },
+    {
+      "at": "04A048",
+      "width": 3,
+      "target": "01802B",
+      "use": "04A047",
+      "meaning": "Submit command 3."
+    },
+    {
+      "at": "04A054",
+      "width": 3,
+      "target": "01804A",
+      "use": "04A053",
+      "meaning": "Palette request."
+    },
+    {
+      "at": "04A05A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B6D6",
+      "use": "04A059",
+      "meaning": "Character and weapon palette."
+    },
+    {
+      "at": "04A05F",
+      "width": 3,
+      "target": "04D4C9",
+      "use": "04A05E",
+      "meaning": "Selective weapon and effect cleanup."
+    },
+    {
+      "at": "04A06D",
+      "width": 2,
+      "bank": "04",
+      "target": "04A63C",
+      "use": "04A06C",
+      "meaning": "Character family initialization."
+    },
+    {
+      "at": "04A072",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04A071",
+      "meaning": "Store and select the initial pose."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_scripted_burst supplies each command to $04:8213. Current actions $0C and $58 defer all three. On release to $1E, $04:8229 strips bit 7, $04:B900 sets phase zero and $04:823A consumes the request. The initializer test also dispatches directly with nine occupied weapon headers and nonzero player data. Verify the order of limit writes and the temporary zero at $1F45.",
+    "The scene fixture starts from X waiting at (6976,687), camera (6912,512), original stage 00 foreground, no event and no Shot input. The first player pass after the setter is t0. Load 200 on t10, call $04:A407 exactly once each t11..209, and enter $1E/00 at t210. There are 39 builder calls at t=11+16k+j for k=0..12 and j=0..2. The first post-sweep projectile is at (6962,683). On t26 the sweep reduces the active count to two after the launcher already declined. A separate shortened countdown with nine occupied words proves that failed allocations still consume visits. Releasing a single slot at count two allows a last shot, release at count one is too late.",
+    "In the same supplied standing fixture, $DC and $DE enter $5C and $5E with zero stock and equipment. Marker $04:9CDC is reached at t6 or t8, returning to a different action at t52 or t54. These are forced requests. The normal Shot edge and stock path is documented separately in x3-z-saber.",
+    "Cross-game control. X2 really calls its setters at $01:CBBB, $02:B06D and $02:B078 for the Rocket and charged Speed Burner. X2 and X3 share the first 18 initialization bytes and 25 countdown bytes, with X3 adding STZ +$B7 after that common prologue. The X2 Rocket admissions in test_x2_bank01_rocket are a different moving scene. The exact 39-byte setter sequence is absent from X1. This does not exclude separate X1 implementations.",
+    "XSharp. PlayerBusterCharge drives NativeCharge.Step from player input and checks prepared saber state. These forced calls bypass that input path. No X3 producer has been established. Do not infer an automatic weapon mode or a missing stage mechanic from the matching X2 bytes. Indirect callers, alternative writers and the role of $1F23 remain open."
+  ]
+}

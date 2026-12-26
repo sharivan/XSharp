@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 84,938 distinct instruction addresses covering 192,090 bytes, 11,107 pointer locations and 10,938 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 84,938 distinct instruction addresses covering 192,090 bytes, 11,107 pointer locations and 10,939 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -404,7 +404,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage 05 checkpoint actor and the distinct player wait action $46](x1/x1-shared-849ff2.md) | 91 | 17 | 18 |
 | [Stage 05 delayed falling supports](x1/x1-pool-f336-10.md) | 262 | 17 | 17 |
 | [Stage 05 platform group and two closed movement paths](x1/x1-pool-f336-0e.md) | 387 | 28 | 27 |
-| [Stage 05 rotating background scroll and camera crossing](x1/x1-pool-f3cf-2f.md) | 355 | 22 | 31 |
+| [Stage 05 rotating background scroll and camera crossing](x1/x1-pool-f3cf-2f.md) | 355 | 23 | 31 |
 | [Stage 05 two-channel window controller](x1/x1-pool-f3cf-2e.md) | 460 | 32 | 33 |
 | [Stage 08 tired idle triggers small effect $31/07](x1/x1-service-819e45.md) | 244 | 24 | 18 |
 | [Stage 09 actor $66, encounter phases and the Arm Parts decision](x1/x1-actor-66.md) | 1095 | 56 | 130 |
@@ -503,7 +503,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 98,974 distinct instruction addresses covering 224,924 bytes, 13,034 pointer locations and 11,751 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 99,204 distinct instruction addresses covering 225,471 bytes, 13,073 pointer locations and 11,787 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -556,6 +556,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Bubble Crab through the hub pads, shared water and player handoff](x2/x2-shared-07c0bf.md) | 138 | 31 | 26 |
 | [Bubble Splash orbit, visibility and receiver contacts](x2/x2-bubble-splash-orbit.md) | 120 | 17 | 20 |
 | [Building row and column transfers for the large inline queue](x2/x2-shared-00b441.md) | 349 | 19 | 11 |
+| [Buster request overrides before shot activation](x2/x2-shared-08c4f0.md) | 12 | 1 | 1 |
 | [Camera admission, event indexing and retirement](x2/x2-proximity.md) | 498 | 32 | 32 |
 | [Camera admission, six slot queues and restored-list displacement](x2/x2-service-00d834.md) | 296 | 24 | 17 |
 | [Camera follow, edge clamps and delayed lock changes](x2/x2-camera-scroll.md) | 301 | 29 | 11 |
@@ -589,6 +590,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Checkpoint marker admission, axis tests and retirement](x2/x2-event-0b.md) | 227 | 24 | 14 |
 | [Checkpoint-zero burst and child attachment checks](x2/x2-event-09.md) | 198 | 17 | 17 |
 | [Chop Register state, room limits and projected contacts](x2/x2-actor-chop-register.md) | 1071 | 59 | 122 |
+| [Chop Register, three room colors and the first palette transfer](x2/x2-shared-298083.md) | 8 | 1 | 3 |
 | [Common palette calls and two serialized resource tasks](x2/x2-shared-009eee.md) | 22 | 3 | 10 |
 | [Compact Giga Crush windows from live room writers and Bubble Crab shield release](x2/x2-shared-07c34d.md) | 64 | 6 | 1 |
 | [Configurable controller masks, conflict swaps and rising edges](x2/x2-shared-00e56b.md) | 173 | 15 | 9 |
@@ -946,13 +948,18 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Semi-charged Buster retains its preparation hitbox for the transition update](x2/x2-shared-01865d.md) | 112 | 11 | 33 |
 | [Serges floor hazard and five-position reservation mask](x2/x2-pool-fa37-25.md) | 855 | 29 | 100 |
 | [Serges introduction projectile, camera checks and meter charge](x2/x2-pool-fa37-27.md) | 868 | 30 | 90 |
+| [Serges platform, paired end contacts and rider correction](x2/x2-shared-299ee7.md) | 78 | 8 | 21 |
 | [Serges projectile $26 in the $1318 pool, shot cadence and camera retirement](x2/x2-pool-fa37-26.md) | 633 | 40 | 65 |
+| [Serges role four, two owners and a timed receiver](x2/x2-shared-299f81.md) | 50 | 7 | 7 |
 | [Serges Tank body, four guns and linked parts](x2/x2-actor-61.md) | 594 | 35 | 32 |
+| [Serges, entering combat and the mapped input wait](x2/x2-shared-299c62.md) | 18 | 4 | 2 |
+| [Serges, three projection phases before a projectile attempt](x2/x2-shared-29a0e3.md) | 41 | 6 | 2 |
 | [Shared Cx4 checks six and seven, full-span comparison and signature](x2/x2-shared-13f9ef.md) | 43 | 4 | 10 |
 | [Shoryuken directional prefix, expiry and action acceptance](x2/x2-shared-08c52e.md) | 65 | 8 | 7 |
 | [Shoryuken weapon $04 and independently scheduled trail $09](x2/x2-pool-f90d-04.md) | 694 | 29 | 62 |
 | [Shot admission and fixed firing poses by player state](x2/x2-service-08b79a.md) | 239 | 28 | 19 |
 | [Shot-pose expiry, animation phase and ladder movement](x2/x2-service-08b957.md) | 224 | 17 | 20 |
+| [Shoulder selection • conditional charge reset and shared palette copies](x2/x2-shared-08bf56.md) | 25 | 9 | 3 |
 | [Side material dispatch and the nonblocking stop result](x2/x2-service-08ceb5.md) | 107 | 18 | 69 |
 | [Sigma Virus BG3 mask, scroll window and hidden intervals](x2/x2-shared-2add04.md) | 188 | 17 | 28 |
 | [Sigma Virus defeat, nonzero palette gate and final progression handoff](x2/x2-shared-2ad674.md) | 168 | 15 | 28 |
@@ -1134,7 +1141,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 98,713 distinct instruction addresses covering 221,966 bytes, 12,974 pointer locations and 10,814 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 98,939 distinct instruction addresses covering 222,516 bytes, 13,020 pointer locations and 10,860 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1286,6 +1293,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Frog swimming uses strict descent, a sixteen-visit Dash window and five renewals](x3/x3-shared-039815.md) | 90 | 8 | 20 |
 | [Fully charged buster in the nine-slot weapon pool](x3/x3-pool-f7a8-03.md) | 626 | 36 | 47 |
 | [Gameplay meter dispatch, refresh bits and overlapping terminal records](x3/x3-shared-039005.md) | 350 | 13 | 17 |
+| [Ganseki Carrier destruction before the fifth reward draw](x3/x3-shared-3caccb.md) | 24 | 2 | 6 |
 | [Ganseki Carrier forward material probe and branch priority](x3/x3-shared-3cb069.md) | 98 | 6 | 8 |
 | [Ganseki Carrier links, mine release and hidden replacement movement](x3/x3-actor-ganseki-carrier.md) | 761 | 29 | 61 |
 | [Ganseki Carrier patrol velocity, deployment failures and the separate dive copy](x3/x3-shared-3cb082.md) | 102 | 6 | 13 |
@@ -1347,6 +1355,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Intro actor $62 and its $1C projectiles in the $F8D8 pool](x3/x3-pool-f8d8-1c.md) | 716 | 29 | 142 |
 | [Intro dual-window controller in the type 0 pool](x3/x3-pool-f49b-09.md) | 290 | 16 | 18 |
 | [Intro fade, transfer waits and background tracking](x3/x3-event-0f.md) | 276 | 33 | 30 |
+| [Intro fixed actor, linked flight and release to the player](x3/x3-shared-03a85c.md) | 100 | 15 | 25 |
 | [Intro fixed scene assembly switch and first pending image](x3/x3-shared-03bb75.md) | 63 | 8 | 4 |
 | [Intro fixed-color pulse and camera signal](x3/x3-event-0d.md) | 100 | 15 | 12 |
 | [Isolated effect $10/$11 constructor and eight-dispatch lifetime](x3/x3-shared-04b66b.md) | 85 | 8 | 8 |
@@ -1390,6 +1399,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [One-shot map patch with a selectable origin](x3/x3-event-1b.md) | 366 | 16 | 19 |
 | [One-shot VRAM transfer following the paired Cx4 record consumer](x3/x3-service-7e2388.md) | 23 | 5 | 2 |
 | [Opening actor $07, long render entry, queue order and optional transfer](x3/x3-shared-00dd55.md) | 317 | 12 | 23 |
+| [Opening flight, the two camera thresholds and a word-sized pose](x3/x3-shared-049672.md) | 46 | 9 | 5 |
 | [Opening IRQ restoration, timed handoff and task $40](x3/x3-shared-0088a2.md) | 199 | 12 | 22 |
 | [Opening map uploads, discarded queue entry and repeated palette setup](x3/x3-shared-009043.md) | 197 | 10 | 33 |
 | [Opening palette sequence and the interrupted index push](x3/x3-shared-00832c.md) | 82 | 8 | 11 |
@@ -1456,6 +1466,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Reserve label queue and the four pause-menu callers](x3/x3-shared-00d415.md) | 709 | 21 | 115 |
 | [Reset, hardware setup stream and the first task switch](x3/x3-boot-scheduler.md) | 281 | 16 | 16 |
 | [Resource-offset and actor-attribute reset before stage preparation](x3/x3-shared-00b297.md) | 141 | 7 | 7 |
+| [Reward result six, the reachable weights and the unused zero mask](x3/x3-shared-04d66f.md) | 22 | 7 | 3 |
 | [REX-2000 creates a parent and three timed terrain writers](x3/x3-actor-3e.md) | 448 | 21 | 31 |
 | [Ride Armor boarding sensor, handoff and delayed script completion](x3/x3-shared-03960e.md) | 162 | 10 | 15 |
 | [Ride Armor camera retention before the action pass](x3/x3-shared-03a5ec.md) | 22 | 5 | 5 |
@@ -1562,6 +1573,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Three Dr. Doppler helper variants and their shared owner word](x3/x3-pool-f527-06.md) | 381 | 35 | 35 |
 | [Three fixed armor records, one-time assembly setup and live pose mirroring](x3/x3-shared-00da7f.md) | 125 | 11 | 7 |
 | [Three linked actors follow commands from actor $5F](x3/x3-actor-44.md) | 253 | 25 | 27 |
+| [Three pending commands and the scripted Buster initialization](x3/x3-shared-04d2e1.md) | 48 | 13 | 7 |
 | [Three pickup descriptor selectors and refresh timing](x3/x3-shared-01dabd.md) | 55 | 4 | 20 |
 | [Three timed groups in the optional stage entry](x3/x3-actor-69.md) | 312 | 22 | 36 |
 | [Title player preparation, menu cursor and acceptance shot](x3/x3-shared-008e5d.md) | 93 | 11 | 20 |

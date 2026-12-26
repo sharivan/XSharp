@@ -119,49 +119,63 @@ CONTACT = ("arm_kick", "arm_shaft", "frost_rotor", "buffer_turn", "launch_contro
 SECONDARY = ("zero_admission", "wall_water", "frost_float", "arm_secondary")
 
 
-def shot_changes(observed, measured):
-    """Keep a field-level audit of the second shot without duplicating both launch histories."""
-    import native_arm_secondary as arm
-    changes = []
-    for key in arm.CASES:
+SWITCHES = ("charge_switch", "bee_capacity", "serges_slots", "drop_rows")
+
+
+def changes(module, observed, measured):
+    """List only changed fields, preserving each module's case and column order."""
+    rows = []
+    for key in module.CASES:
         for left, right in zip(observed[key], measured[key], strict=True):
-            if left[0] != right[0] or type(right[0]) is not int:
-                raise ValueError("Different arm control timeline")
-            for field, a, b in zip(arm.MANAGED, left, right, strict=True):
-                if type(b) is not int:
-                    raise ValueError("Invalid arm observation")
+            if left[0] != right[0]:
+                raise ValueError("Different control timeline")
+            for field, a, b in zip(module.MANAGED, left, right, strict=True):
+                if type(a) is not int or type(b) is not int:
+                    raise ValueError("Invalid visit observation")
                 if a != b:
-                    changes.append([key, left[0], field, a, b])
-    return changes
+                    rows.append([key, left[0], field, a, b])
+    return rows
 
 
-def changed_shots(observed, changes):
-    """Verify the previous value before applying a second-build observation to an in-memory copy."""
+def apply_changes(module, observed, delta, *, first):
+    """Validate old values and absolute visit numbers before changing an in-memory copy."""
     from copy import deepcopy
-    import native_arm_secondary as arm
     updated = deepcopy(observed)
-    for key, tick, field, old, new in changes:
-        if (key not in arm.CASES or type(tick) is not int or not 1 <= tick <= len(updated[key])
-                or field not in arm.MANAGED[1:] or type(old) is not int or type(new) is not int or old == new):
-            raise ValueError("Invalid arm change")
-        at = arm.MANAGED.index(field)
-        row = updated[key][tick-1]
+    for key, tick, field, old, new in delta:
+        if (key not in module.CASES or type(tick) is not int or not first <= tick < first+len(updated[key])
+                or field not in module.MANAGED[1:] or type(old) is not int or type(new) is not int or old == new):
+            raise ValueError("Invalid visit change")
+        at = module.MANAGED.index(field)
+        row = updated[key][tick-first]
         if row[0] != tick or row[at] != old:
-            raise ValueError("Arm change at the wrong visit")
+            raise ValueError("Change at the wrong visit")
         row[at] = new
-    if changes != shot_changes(observed, updated):
-        raise ValueError("Reordered or repeated arm changes")
+    if delta != changes(module, observed, updated):
+        raise ValueError("Reordered or repeated changes")
     return updated
 
 
-def check_additional(prefix, names, series, changes=None):
+def shot_changes(observed, measured):
+    import native_arm_secondary as arm
+    return changes(arm, observed, measured)
+
+
+def changed_shots(observed, delta):
+    import native_arm_secondary as arm
+    return apply_changes(arm, observed, delta, first=1)
+
+
+def check_additional(prefix, names, series, delta=None, *, apply=changed_shots, extra=0):
     groups = [replay.load(k) for k in names]
     original = {k: rows for family in groups for k, rows in family.recorded.items()}
     for tag in REVISIONS:
-        observed = changed_shots(original, changes) if changes is not None and tag == "current" else original
+        observed = apply(original, delta) if delta is not None and tag == "current" else original
         expected = replay.compare(groups, observed)
         actual = read(prefix+"-"+tag)
-        if actual.pop("inputs") != series[tag]["inputs"]:
+        inputs = actual.pop("inputs")
+        base = series[tag]["inputs"]
+        if (inputs["files"] != base["files"]+extra or (not extra and inputs != base)
+                or (extra and inputs["sha256"] == base["sha256"])):
             raise ValueError(f"Wrong managed engine inputs for {prefix}/{tag}")
         if set(actual["families"]) != set(names):
             raise ValueError(f"Wrong control families for {prefix}/{tag}")
@@ -172,6 +186,56 @@ def check_additional(prefix, names, series, changes=None):
         if replay.digest(actual) != replay.digest(expected):
             raise ValueError(f"Review changed control observations for {prefix}/{tag}")
     return expected
+
+
+def switch_table(series):
+    import csv
+    import native_charge_switch as charge
+
+    def modify(original, delta):
+        return apply_changes(charge, original, delta, first=0)
+
+    delta = read("switch-changes")
+    report = check_additional("switch", SWITCHES, series, delta, apply=modify, extra=2)
+    original = replay.load("charge_switch").recorded
+    updated = modify(original, delta)
+    native = {case: [] for case in charge.SCENARIOS}
+    cases = dict(zip(charge.CASES, charge.SCENARIOS, strict=True))
+    with (charge.DEST/"native.csv").open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            native[cases[row["case"]]].append({name: int(row[name]) for name in charge.NATIVE})
+    left, right = (charge.analyze(native, data) for data in (original, updated))
+    if left != json.loads((charge.DEST/"comparison.json").read_text(encoding="utf-8"))["outcomes"]:
+        raise ValueError("Historical charge comparison changed")
+    matched = [sum(not row["differentVisits"] for row in group.values()) for group in (left, right)]
+    lines = ["", "## Held charge, slot reuse and rewards", "",
+             f'The [historical](switch-historical.json) and [current](switch-current.json) receipts cover '
+             f'{report["cases"]} outputs. This set includes two additional tracked definitions for '
+             'Bee Blader and its deck in `XSharp.Bosses.X1`. The other reports keep their original source sets. '
+             f'All {report["changed"]} changed outputs belong to [weapon selection](../native-charge-switch/README.md). '
+             f'Agreement across all recorded fields and visits in that study rose from {matched[0]}/{len(left)} '
+             f'to {matched[1]}/{len(right)}. The [change list](switch-changes.json) records {len(delta)} '
+             'individual values from visit zero onward.', "",
+             "Start with the buster (0), hold the first special (2), or switch back from the second special (4). "
+             "Keep Shot down. Compare the two stored charge levels after visit one. "
+             "For a switch from the buster, the later build matches when crossing the threshold on this visit. "
+             "It still clears both stored levels when the input already reached the threshold before the edge.", "",
+             "| Source | Initial count | Original | Historical | Current | Current differing fields |",
+             "| ---: | ---: | --- | --- | --- | --- |"]
+    for key in charge.CASES:
+        a, b = left[key], right[key]
+        if a["count"] < 139:
+            continue
+        pairs = [" / ".join(map(str, side["stock"])) for side in (a["cpu"], a["managed"], b["managed"])]
+        fields = ", ".join(b["differentVisits"]) or "—"
+        lines.append(f'| {a["source"]} | {a["count"]} | {" | ".join(pairs)} | {fields} |')
+    lines.extend(["", "The release classification still agrees in every tested case. "
+                  "Seven other cases differ in the blink state, including switches from the buster at 20 and 49. "
+                  "The unchanged [Bee Blader](../native-bee-capacity/README.md) results still show two distinct "
+                  "capacity limits. The [Serges study](../native-serges-slots/README.md) tests the pool and velocity "
+                  "helpers in isolation. For [X3 rewards](../native-drop-rows/README.md), distinguish rows selected "
+                  "by the measured callers from the synthetic row."])
+    return lines
 
 
 def shot_table(series):
@@ -229,6 +293,7 @@ def guide():
                   "Both builds can reproduce the same [differences from the SNES](../cloud-reviews/engine-replies.md). "
                   "The table below counts only the first group of studies."])
     lines.extend(shot_table(series))
+    lines.extend(switch_table(series))
     lines.extend(["", "## Changes since the historical observations", "",
                   "The historical build reproduced every recorded output. The armor fixture adapts the "
                   "visibility argument of `Touches` to the two signatures. Its results stayed equal. "
@@ -283,10 +348,12 @@ def guide():
         "python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json",
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json",
         "# In the second worktree",
         "python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json",
         "python -B tools/parity/native_managed_replay.py --check $d/contact-current.json",
         "python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json",
+        "python -B tools/parity/native_managed_replay.py --check $d/switch-current.json",
         "```", "",
         "The stored reference selects the original set of families even if new ones have been added. "
         "To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names "

@@ -38,6 +38,14 @@ Check [Zero's slot admission](../native-zero-admission/README.md), [sliding on a
 and the [charged shield's water transition](../native-frost-float/README.md) for tests of the first differing visit.
 See the [CX4 heading and velocity controls](../native-cx4-polar/README.md) for the saved angle and signed product checks.
 See the [second airborne shot](../native-arm-secondary/README.md) for the X3 gate before the first firing step.
+
+See [CX4 window boundaries](../native-cx4-windows/README.md) for X3 staging and damage checks.
+The [Sea Canthller recording](../native-cx4-windows/movie.md) tests the same device command in X2.
+The [X2 weapon change](../native-charge-switch/README.md) compares charge on both sides of a shoulder input.
+The [Bee Blader controls](../native-bee-capacity/README.md) distinguish object pressure from missing event space.
+The [Serges helper comparison](../native-serges-slots/README.md) covers reused fractions in X2.
+The [X3 reward study](../native-drop-rows/README.md) separates reachable rows from injected controls.
+
 The [DMA histories](../native-stage-tails/README.md) trace writes to the
 source bytes beyond the decompressed stage output.
 Use the [JSON ledger](status.json) for exact test names, callers and unresolved work.

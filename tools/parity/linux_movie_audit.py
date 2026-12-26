@@ -262,7 +262,9 @@ def playback_checks(root, mode, game, *, core_override=None):
     return warnings
 
 
-def read_run(root, mode, game, count):
+def read_run(root, mode, game, count, *, visits=VISITS):
+    """Read the legacy 61 samples or an explicit contiguous prefix of a longer movie."""
+    require(type(visits) is int and VISITS <= visits <= count+1, "Invalid movie prefix")
     from PIL import Image
 
     warnings = playback_checks(root, mode, game)
@@ -270,10 +272,10 @@ def read_run(root, mode, game, count):
     core = CORES[game]
     expected = ("version 2.11 Lua 5.4", f"image SNES {REVISIONS[game].upper()}",
                 f"movie true true {count} PLAY true", f"core {core} {core}",
-                f"verified 61 {'normal' if mode == 'normal' else 'paused'} false 100 true 0")
+                f"verified {visits} {'normal' if mode == 'normal' else 'paused'} false 100 true 0")
     require(all(line in proof for line in expected), f"{mode} invalid Lua receipt")
-    fields, rows = read_trace(root/"domains.csv", mode, VISITS)
-    labels, states = read_trace(root/"frames.csv", mode, VISITS)
+    fields, rows = read_trace(root/"domains.csv", mode, visits)
+    labels, states = read_trace(root/"frames.csv", mode, visits)
     require(labels == FIELDS, f"{mode} wrong trace format")
     required = SIZES if game in ("X2", "X3") else {k: SIZES[k] for k in ("WRAM", "VRAM")}
     require(all(f"{k}:{n}" in fields for k, n in required.items()) and
@@ -284,7 +286,7 @@ def read_run(root, mode, game, count):
         require(state[1] in ("0", "1") and all(k.isdecimal() for k in state),
                 f"{mode} invalid trace at {state[0]}")
     images, pixels, dimensions = {}, [], []
-    for i in range(VISITS):
+    for i in range(visits):
         path = root/f"native-{i}.png"
         with Image.open(path) as im:
             require(im.format == "PNG" and im.width in (256, 512) and 200 <= im.height <= 512,
@@ -300,9 +302,11 @@ def read_run(root, mode, game, count):
 
 
 def compare(primary, other, mode):
+    visits = len(primary["rows"])
+    require(visits >= VISITS and len(other["rows"]) == visits, f"{mode} unequal or short movie prefixes")
     for key in ("movie", "rom", "emulator", "core", "fields"):
         require(primary[key] == other[key], f"{mode} different {key}")
-    for i in range(VISITS):
+    for i in range(visits):
         for key, names in (("rows", primary["fields"]), ("states", FIELDS)):
             for name, a, b in zip(names, primary[key][i], other[key][i], strict=True):
                 require(a == b, f"{mode} different {name} at frame {i}")

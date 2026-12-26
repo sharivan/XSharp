@@ -1,0 +1,230 @@
+{
+  "id": "x3-shared-049672",
+  "game": "X3",
+  "title": "Opening flight, the two camera thresholds and a word-sized pose",
+  "summary": "$04:9672 (headerless file offset $021672). Stage 00 CP0. D=$09D8, DBR $06, M8/X8 entering action $5A. At substate $0E the player must be descending after integration at integer Y at least 368 in the ordinary coordinate range. The moving owner and the script then advance on different clocks. At $04:96DC (file $0216DC), step $14 checks camera X after any automatic shot. Exactly $0920 increments the fixed actor header. A nonnegative 16-bit difference from $0A00 advances this player to step $16 before a final owner follow. REP at $04:9702 keeps the apparent $18 in the immediate, and carry from CMP contributes one to the pose word.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-09.md",
+    "docs/parity/native-code/x3/x3-event-0b.md",
+    "docs/parity/native-code/x3/x3-shared-03bb11.md",
+    "docs/parity/native-code/x3/x3-actor-17.md",
+    "docs/parity/native-code/x3/x3-pool-f527-13.md",
+    "docs/parity/native-code/x3/x3-pool-f527-12.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0a.md",
+    "docs/parity/native-code/x3/x3-service-04b645.md",
+    "docs/parity/native-code/x3/x3-service-04a407.md",
+    "docs/parity/native-code/x3/x3-shared-07fd20.md",
+    "docs/parity/native-code/x3/x3-camera-scroll.md",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp/Engine/Entities/Logical/CameraIntro.cs",
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04956D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Reuse the action $5A dispatch for the missing state word.",
+      "notes": {
+        "04956D": "X is the raw byte offset from player +$03. The $14 word is already in x3-service-04a407."
+      }
+    },
+    {
+      "at": "049672",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Step $0E. Integrate first, then decide whether the airborne player can join the moving actor.",
+      "notes": {
+        "049672": "Subtract byte +$1E from vertical speed and subtract that signed 8.8 speed from Y. X is integrated too.",
+        "049676": "BIT takes N from the new high velocity byte. A stationary or rising player skips this transition.",
+        "04967E": "Compare integer Y in M16. SEP changes width without changing N.",
+        "049683": "Skip when (Y - 368) & $8000. A downward step that lands exactly on 368 passes.",
+        "049687": "Set bit 6 without discarding the other seven bits.",
+        "04968B": "Clear carry explicitly. In the stage trace $1F + $50 selects $6F.",
+        "04968E": "Store the byte at +$AD and select the pose through $04:B967.",
+        "049691": "Advance +$03 from $0E to $10. No owner position is copied until its next visit.",
+        "049695": "Both paths share the effect and animation tail, then RTS."
+      }
+    },
+    {
+      "at": "0496DC",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Step $14 after the modulo-eight shot test at $04:96D0. A one-value camera trigger.",
+      "notes": {
+        "0496DC": "Force both widths to 16 for the comparison.",
+        "0496DE": "Read current camera X, not the target limit at $1E6E or player X.",
+        "0496E4": "Both adjacent pixel values skip activation, even if the camera advanced past $0920.",
+        "0496E8": "Byte INC. No allocator, vacancy check, or saturation. $FF wraps to zero.",
+        "0496ED": "Write 1 into fixed actor +$0A. Its later initializer sets position.",
+        "0496F0": "Reset three child fields +$01..03 only. Do not overwrite old integer coordinates.",
+        "0496F9": "Branch to the owner follow in byte mode. The fixed-actor pass has already run."
+      }
+    },
+    {
+      "at": "0496FB",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "At the camera limit, advance the player and clear overlapping words, then follow one last time.",
+      "notes": {
+        "0496FB": "A is still the camera word. CMP replaces carry from the first comparison.",
+        "049700": "Only a negative wrapped difference skips. Equality and a positive difference both leave C=1.",
+        "049702": "REP #$30, not SEP. INC and STZ do not disturb carry.",
+        "049704": "Increment the word +$03 twice. A low-byte overflow also changes the X fraction at +$04.",
+        "049708": "Four overlapping STZ words span +$1A..1E, clearing both speeds and the low acceleration byte.",
+        "049710": "A second word reset clears both +$64 and +$65.",
+        "049712": "Bytes A9 05 18 form a three-byte immediate. There is no CLC at $04:9714.",
+        "049715": "In binary mode add the whole +$6F word and incoming carry. Observed $1806 for a zero base.",
+        "049717": "$04:B8F4 stores A at +$AD in M16, including the high byte at +$AE. $04:B967 masks the selector to its low byte.",
+        "04971A": "Both widths reach this BRA. $04:96AF immediately forces M16/X16 and copies owner X minus 32 and Y minus 16."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$03",
+      "size": 2,
+      "meaning": "Step and adjacent X fraction. Byte increments at $9691..9693, two word increments at $9704..9706.",
+      "refs": [
+        "049691",
+        "049693",
+        "049704",
+        "049706"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after movement. Fractions do not enter CMP.",
+      "refs": [
+        "04967C"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$1A",
+      "size": 5,
+      "meaning": "X speed, Y speed (negative downward), and gravity byte. The byte at +$1F survives.",
+      "refs": [
+        "049676",
+        "049708",
+        "04970A",
+        "04970C",
+        "04970E"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$64",
+      "size": 2,
+      "meaning": "Word reset on leaving the owner. Both bytes change, even though nearby callers use byte stores.",
+      "refs": [
+        "049710"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Bit $40 set on acceptance at Y=368 or beyond.",
+      "refs": [
+        "049687"
+      ]
+    },
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$6F",
+      "size": 2,
+      "meaning": "Pose base. First addition uses only the low byte. The second includes the adjacent byte and carry.",
+      "refs": [
+        "04968C",
+        "049715"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1E5D",
+      "size": 2,
+      "meaning": "Camera X sampled by the player before the next camera update.",
+      "refs": [
+        "0496DE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0CC8",
+      "size": 4,
+      "meaning": "Fixed header and three zeroed state bytes. Only the header is incremented.",
+      "refs": [
+        "0496E8",
+        "0496F0",
+        "0496F3",
+        "0496F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$0CD2",
+      "size": 1,
+      "meaning": "Fixed actor +$0A set to 1.",
+      "refs": [
+        "0496ED"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04957E",
+      "width": 2,
+      "bank": "04",
+      "target": "049672",
+      "use": "04956D",
+      "meaning": "Action $5A, even step $0E."
+    },
+    {
+      "at": "049673",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "049672",
+      "meaning": "Signed movement and acceleration."
+    },
+    {
+      "at": "04968F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "04968E",
+      "meaning": "Byte pose selection."
+    },
+    {
+      "at": "049696",
+      "width": 2,
+      "bank": "04",
+      "target": "0497C6",
+      "use": "049695",
+      "meaning": "Opening effects tail."
+    },
+    {
+      "at": "049718",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8F4",
+      "use": "049717",
+      "meaning": "Word store to +$AD before pose selection."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_intro_flight runs stage 00 setup with CP0, 164 READY passes and gameplay starting at t0=$00:9C40, one grant per requested task pass. $04:811F chooses $5A at t0. The #$17 request and initializer run at t587, linking $1F57=$0D18 and producing #$13 at $1838. The first transition is t801 at Y=371. Every t802..990 uses pre-update owner coordinates. Check t875..990 camera visits, activation t878 and 14 $04:A407 calls t879..983 in steps of eight. The first shot slot is already different on t983.",
+    "The camera target reaches (2560,1024) at t987. Actual X reaches 2560 after the player at t989. At t990 +$AD reads $1806, +$1E first receives zero and later reads $40. Actual camera Y starts moving at t1001 and reaches 1024 at t1138. Player lands at (2656,1199) on t1147. The fixed actor releases before the player at t1583 and player action returns to zero at t1824 with $1FB5=0, FG (2560,1024), BG (768,1024). The simultaneous dispatch and text delay are covered by x3-shared-03a85c.",
+    "XSharp source comparison. MMXCoreLoader maps level-zero #$12 to CameraIntro. Its OnThink advances X before READY and switches to checkpoint 1, then resets scanning and starts READY. RunBackgroundCrossing expects 1152 such steps, or 11 on its skip input, without a live player. The native sequence already has FG X=582 after READY and runs a player and a fixed actor during the pan. Hardware time, START skipping, rendered poses and alternate checkpoint routes remain open.",
+    "After release, hold Right from t1825. Stage marker #3 ($3C:CE82, type 2 ID $0B) keeps $1FB5 at zero on t1850 at X=2688 and $3D:FF59 writes 1 on t1851 at X=2689. A $00:B1FC task runs t1905..1910. Marker #10 ($3C:CEB8, type 0 ID $09) first dispatches at t1970, then reaches $01:E668 at t1972. Stop before $01:E67F. D=$1518, camera (2816,1024), BG (896,1024), $09CC=$B5, $1F18=1 and HP=16. The probe asserts the live descriptors before window construction. No CX4 or raster result follows from those bytes alone.",
+    "The CPU fixture drains copied map lists, clears other output cursors, supplies a ready cartridge status and holds bit 7 only during the isolated dialogue task. It excludes pause and display packing. No one-to-one equivalence between task grants and visible frames is assumed."
+  ]
+}

@@ -1,6 +1,6 @@
 # X1 — Bee Blader's two-pass foreground edits
 
-X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. No type 2 placement for ID $1B occurs in the 13 audited stage streams. The Intro deck landing requests command one and wreck settlement requests command two through $83:FE75. A free slot receives mode zero, a one-byte command and two integer coordinates. A full pool drops the request. Each eligible dispatch executes the stage command before inspecting phase. A fresh slot therefore runs the script twice, once while changing phase from zero to one and once just before release. The normal pass can run it on the creation update. The alternate pass skips its positive activity byte. The direct deck-break edit uses no such slot.
+X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. No type 2 placement for ID $1B occurs in the 13 audited stage streams. The Intro deck landing requests command one and wreck settlement requests command two through $83:FE75. A free slot receives mode zero, a one-byte command and two integer coordinates. A full pool drops the request. Each eligible dispatch executes the stage command before inspecting phase. A fresh slot therefore runs the script twice, once while changing phase from zero to one and once just before release. The normal pass can run it on the creation update. The alternate pass skips its positive activity byte. The direct deck-break edit uses no such slot. test_x1_bee_capacity enters the stage 00 body from real rows 40 and 48. The normal descent reaches its first $84:9B43 receiver on admitted visit 21 or 29. At one HP a centered ordinary pellet at (2805,333) or (3445,364) starts the wreck. At 32 HP the same shot leaves 31, while a shot 64 pixels left misses. These test the receiver separately from the long fall. The capacity trials instead seed two recorded pre-hit states after the descent. They apply a centered shot and number the hit zero. USA 1.0 CPU phase, step, X, Y, upward speed, HP, recoil and both horizontal limits agree with 108 and 99 distinct USA Rev 1 observations starting at clip 0 frame 2298 and clip 1 frame 580. The samples supply state and comparison targets, never instruction bytes. The ordinary sweeps from $80:D25A with $1F19=1 reach $82:BAF3 at ages 24/22. The stage-object pass has already run. Deck setup occurs at 25/23 and direct road removal at 26/24 writes 98 map bytes. The deck lands at 82/73. Its command one runs in the event pass that same visit and again on the next, writing 84 bytes each time. The wreck bounces at 86/78 with center Y=576 and settles at 107/98. Command two writes 42 bytes on each of two visits starting at settlement. Occupying fifteen of sixteen objects or fifteen of sixteen events preserves those timings. The six cases agree with the controller and signal measurements in native_bee_capacity over 615 post-hit visits. With sixteen busy objects, $82:BB0A fails. No deck removes the old surface. The wreck bounces at 30/28 on Y=352/384 and retires at 50/48. With sixteen busy events, the direct edit succeeds but both $83:FE75 calls fail. Without command one the next floor produces a bounce at 148/140 on Y=896 and retirement at 168/161. All saturation cases are controlled tests.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -70,6 +70,15 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:E644` | `11 80 84` | encoded | `84:8011` | `82:E643` | Run command zero directly through the translated interpreter entry. |
 | `82:E6AF` | `75 FE 83` | encoded | `83:FE75` | `82:E6AE` | Call the same edit allocator as the wreck, using a different script and origin. |
 | `82:BAC6` | `3B BD` | `82` | `82:BD3B` | `82:BAC5` | Run the crash contact predicate with selector three. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:DA31` | `035A31` | `82:E5FE` | 2 | 2 | 2 | 4 | Deck center X for the two original highway encounters. |
+| `86:DA35` | `035A35` | `82:E603` | 2 | 2 | 2 | 4 | Deck center Y before the direct removal and subsequent fall. |
 
 ## Annotated 65C816 instructions
 
@@ -846,10 +855,15 @@ Continue after the direct command.
 - `XSharp.Bosses.X1/BeeBladerDeck.cs`
 - `XSharp/Engine/Entities/Logical/MapPatch.cs`
 - `XSharp.Tests/IntroBeeBladerTests.cs`
+- `tools/parity/test_x1_bee_capacity.py`
+- `tools/parity/native_bee_capacity.py`
+- `docs/parity/x1-intro/bee-blader.csv`
+- `XSharp.Bosses.X1/BeeBladerMotion.cs`
+- `XSharp.Bosses.X1/HighwayImpactDebrisMotion.cs`
 
 ## Open questions
 
 - The 13 X1 stage streams have no placed ID $1B. Stage zero is established through the Bee Blader crash path. The two direct calls to the creator both use translated mode. No live negative-mode caller, indirect producer or additional stage is established here.
-- XSharp's BeeBlader and BeeBladerDeck invoke the authored deck and wreck outputs. MapPatch.ApplyWithXOffset performs one foreground write list per enabled input. These methods alone do not establish the native first-free type 2 reservation, the dropped request on exhaustion, or a second invocation before release. Other engine scheduling was not verified.
+- In the historical .NET host the first mismatch is deck creation at 24/22 under object saturation. BeeBladerDeck.Launch creates a live deck without a slot. BeeBlader.OnThink already scheduled DeckBreak. With event saturation the first mismatch is DeckLand at 82/73, while the CPU rejects the request. Both managed bodies still use the configured landing surface. Check the reservations and subsequent map edits independently. The fixture observes signals before level-output binding.
 - The separate Intro event-reservations study uses USA Rev 1. Its wrapper $80:F667 and its recorded sample timings must not be used as address or execution proof for this USA 1.0 image. The local wrapper here is $80:F67D.
-- No emulator was used. The normal object and event order permits same-update execution, without guaranteeing it across alternate passes or holds. The coordinate-table lookup assumes the ordinary $86 data bank and mirrored low WRAM. Absolute map visibility, occupancy in a particular fight and rendering remain unverified.
+- The comparison fixes vertical camera Y=256, suppresses player movement and uses alternating clock values 1 and 2 preserving parity after the shot. This excludes optional explosion visits. The independent ascending-clock trial stops at the $84:A46D device boundary. The tests do not establish natural pool exhaustion, display timing, interrupt effects, held updates or an uninterrupted movie run.

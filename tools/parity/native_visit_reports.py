@@ -75,7 +75,8 @@ def pack(games, files, cases, observations, report, markdown, hashes=None):
 def compare(module):
     """Use the same clean test assembly for one report or several at once."""
     return run_fixture({module.CS_NAME: module.FIXTURE}, module.FILTER,
-                       lambda root: read_cases(root, module.CASES), enemy_definitions=True)
+                       lambda root: read_cases(root, module.CASES), enemy_definitions=True,
+                       extra_definitions=getattr(module, "EXTRA_DEFINITIONS", ()))
 
 
 def publish(module, measured, hashes=None, *, write=False):

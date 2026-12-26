@@ -9,7 +9,7 @@
     "XSharp/Engine/World/Block.cs": "36127dd63eaa5a67104ebad2e2dd246bf0f2bf2d8865340123ad523732d8e49f",
     "XSharp.Tests/LocalMapChangesTests.cs": "d0801705836af9dd2a6569651c95c89e9bab5e2acc6621c1f7ba22154477353a",
     "MegaEDXCore/MegaEDX/BossDoorMaps.cs": "9c9590d229f88d0c9cb06c86bd480da8accf001f0ef6d7cdda1505e26b73fcd5",
-    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c",
     "tools/parity/native_door_maps.py": "9d125f997f35c40d2f1b5c1c3ab5fe3c6bd15af6fc6ef4bcdda26c7b70bc9e23",
     "tools/parity/native_door_geometry.py": "b717ed13e3f1f7b5a6c592b00848af6b9c87b59de957256b6c09d068744325bf"
   },

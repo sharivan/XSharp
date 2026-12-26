@@ -1,0 +1,80 @@
+{
+  "id": "x2-shared-298083",
+  "title": "Chop Register, three room colors and the first palette transfer",
+  "game": "X2",
+  "summary": "Entry `$29:8083` at file offset `$148083` in the unheadered image. Stage $05 row 47 at $29:E704 places type 3 ID $08 parameter zero at (3704,392). The companion actor and queue notes bracket this fallthrough. With D on the $40-byte record, DBR=$06, byte A and byte indices, $00:D211 dispatches to $29:8000. Variant $1FAE=4 redirects the actor to ID $68. With +$01 and +$02 zero, $29:803C requires unsigned player X >= 3616. It locks the camera limits and initializes the receiver before $29:8083 stages three BGR555 words. $29:8099 requests queue list $A2, then $CF/$CE/$C1 become $09/$09/$13. $29:80DB increments $A1 and advances +$02 to two. The next visit queues list $A4 separately and starts a 126-visit delay. The palette and the two VRAM requests use different queue controls.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-chop-register.md",
+    "docs/parity/native-code/x2/x2-shared-008707.md",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x2_water.py",
+    "XSharp.Enemies.X2/Enemies/Functional/ChopRegisterMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ChopRegister.cs",
+    "XSharp.Tests/X2ChopRegisterReviewTests.cs",
+    "tools/parity/test_x2_bank29_chop.py"
+  ],
+  "gaps": [
+    "Regression starts from the decoded event in slot $0D18 and $09DD=3615 then 3616. Count from the first accepted visit. The two queue rows consume eight bytes each at $0500 and $0508 for sources $7F:D000 and $7F:D800. +$17 is 126 at visit 2, one at 127, zero at 128 when +$02 becomes six and +$3C becomes $FA00 with $0894 still zero. $29:8649 contact sampling and $29:8534 projection are intercepted. Their effects and CX4 timing remain outside the experiment.",
+    "Running the relocated NMI segment with $A1=1 selects $2121=0 and programs a $0200-byte transfer from $0300 to port $2122, then clears the request. A seeded $FF wraps to zero on increment and skips it. The artificial wrap control establishes arithmetic only. No DMA completion, intervening color writer or displayed pixel is inferred.",
+    "A separate seeded death control runs +$01=4 and +$12=2 down to the $00:DB5C handoff, intercepting the effect and drop requests. It restores $1E70/$1E7E/$1E78 but leaves $1E6E=$0E00. These visits neither reverse the three colors nor issue a fresh $A1 request. Investigate the subsequent room owner for changes after deallocation.",
+    "ChopRegisterMotion.Advance and OpeningWaitsAtArenaEdgeThenScalesBrakesAndSettles agree on 3615/3616, countdown length and initial spin speed. ChopRegister.UpdateController enables hits and suppresses offscreen retirement on Loading. It does not itself stage these three room colors or lock those camera bounds. Trace any level-side compensation before grading visual or room parity. The placement and selectors here are X2-specific."
+  ],
+  "blocks": [
+    {
+      "at": "298083",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One-time color shadow update between receiver setup and the first VRAM queue request",
+      "notes": {
+        "298083": "Widen A only. Retain the actor D and byte indices.",
+        "298085": "DBR=$06 selects the first word, $7D08.",
+        "298088": "Write shadow color 1. Leave the backdrop word at $0300 alone.",
+        "29808B": "Read contrasting color $23E8.",
+        "29808E": "Set shadow color 2.",
+        "298091": "Read the third word independently even though it equals the first.",
+        "298094": "Store $7D08 in color 3. The store preserves the last load flags.",
+        "298097": "Restore 8-bit A with low byte $08, N=Z=0 and C/V unchanged. Fall through to LDY #$A2."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0302",
+      "size": 6,
+      "meaning": "Three consecutive little-endian colors in the 512-byte CGRAM shadow. No writes to indices zero or four.",
+      "refs": [
+        "298088",
+        "29808E",
+        "298094"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "298086",
+      "width": 2,
+      "bank": "06",
+      "target": "06C13F",
+      "use": "298085",
+      "meaning": "Source for shadow color 1. DBR is inherited from the actor dispatch."
+    },
+    {
+      "at": "29808C",
+      "width": 2,
+      "bank": "06",
+      "target": "06C141",
+      "use": "29808B",
+      "meaning": "Source for shadow color 2. DBR is inherited from the actor dispatch."
+    },
+    {
+      "at": "298092",
+      "width": 2,
+      "bank": "06",
+      "target": "06C143",
+      "use": "298091",
+      "meaning": "Source for shadow color 3. DBR is inherited from the actor dispatch."
+    }
+  ]
+}

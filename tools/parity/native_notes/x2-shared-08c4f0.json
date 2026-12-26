@@ -1,0 +1,88 @@
+{
+  "id": "x2-shared-08c4f0",
+  "title": "Buster request overrides before shot activation",
+  "game": "X2",
+  "summary": "Entry `$08:C4F0` at file offset `$0444F0` in the unheadered image. X2 USA. Both $08:B720 and $08:B7D3 enter $08:C4E9 with D=$09D8, DBR=$06, M8/X16 and X at a candidate weapon slot. The existing prologue saves word X, selects byte indexes and tests +$33. For the base selection only, request 2 submits command 4 and requests 6 or 8 submit 5. All other values use the same table path as nonzero selections. Control returns through $08:C51C with X restored. The command takes place after publishing actor plus one in $1F1E and before the activation veto at +$3D.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-weapon-slots.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-12.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-06.md",
+    "XSharp/Engine/Entities/PlayerBusterCharge.cs",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs",
+    "XSharp.Tests/PlayerBusterChargeTests.cs",
+    "tools/parity/test_x2_bank08_charge_switch.py"
+  ],
+  "gaps": [
+    "Direct helper controls enter with X=$125A and cover all eleven even selections with requests 0, 2, 4, 6, 8 and synthetic 10. The common table adds one only for request 4. The BMI at $08:C516 skips negative values. The test observes the $00:8549 argument without following device behavior.",
+    "Both admission sites produce actor IDs [0,1,3,29,3] and command IDs [1,4,5,5,5] for base requests [0,2,4,6,8]. With +$3D=1 the command and $1F1E are still present but neither +$35 nor the slot activity byte increments. With +$3D=0 both increment after the command.",
+    "The managed weapon-input routines account for the shot kind and whether it can fire. The native ordering demonstrates why an emitted actor alone cannot validate command timing. The comparison tracks the request and actor separately. No device output, timing on other titles or player reachability of the injected veto is established."
+  ],
+  "blocks": [
+    {
+      "at": "08C4F0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Selection zero and byte indexes after the saved slot. The shared table branch starts at $08:C506.",
+      "notes": {
+        "08C4F0": "Fetch the queued shot request.",
+        "08C4F4": "Request 2 has a dedicated command.",
+        "08C4F8": "Request 6 joins request 8.",
+        "08C4FC": "Every other value, including 4, uses the indexed table.",
+        "08C4FE": "Override the command byte for the two cases.",
+        "08C500": "Submit through $08:C518 while the original word X remains stacked."
+      }
+    },
+    {
+      "at": "08C502",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request 2 takes this shorter override.",
+      "notes": {
+        "08C502": "Supply command 4.",
+        "08C504": "Branch past the table and BMI test."
+      }
+    },
+    {
+      "at": "08C513",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse one load from x2-pool-f90d-12 to bind the two-byte rows.",
+      "notes": {
+        "08C513": "Selection is even. The preceding request test adds 1 exactly for code 4."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player at D",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Queued shot code, independent of the selected slot.",
+      "refs": [
+        "08C4F0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "08C514",
+      "width": 2,
+      "bank": "06",
+      "target": "06AFC4",
+      "use": "08C513",
+      "meaning": "DBR supplies bank $06 for the command table."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06AFC4",
+      "use": "08C513",
+      "count": 22,
+      "stride": 1,
+      "meaning": "Two command IDs per even selection, ordinary and request 4. A negative byte suppresses dispatch through this path."
+    }
+  ]
+}

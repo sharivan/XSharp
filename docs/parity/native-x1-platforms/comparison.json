@@ -13,7 +13,7 @@
     "XSharp.Tests/PathPlatformTests.cs": "c515284688a2142da91beb0cf8af591dc829130de7f4c5db93dfc644465eeb00",
     "XSharp.Tests/FlamerTests.cs": "e4d1f67a339c52821877456b1a1c88bf84c4fc8a5114208245e57f3ab277022b",
     "tools/levels/hooks/x1_crossings.py": "c809157d244e9fb0021107b75de9762a0d766cbc68ff9feb566ca617dbe252ad",
-    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c",
     "tools/parity/native_x1_platform_comparison.py": "564977cc17fc9555938649f86e4b6be16f145d4e0b41e30af2f1a921557b5e50",
     "tools/parity/test_x1_crossing_platforms.py": "d0b8747afb0419c3fe332a6b1b372100bd8b3f1719f6d3beb40d37875363e5b1",
     "tools/parity/test_x1_flamer_handoff.py": "adf3735fba755bee30c4ab3a9a5a237174d02864097f97118fb4c35d2e8991c3"

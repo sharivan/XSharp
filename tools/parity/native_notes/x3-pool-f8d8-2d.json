@@ -9,7 +9,10 @@
     "docs/parity/native-code/x3/x3-service-04d8cf.md",
     "docs/enemies/native/review/X3-SnowRiderPilot.md",
     "tools/parity/armor_body_probe.py",
-    "XSharp.Enemies.X3/Enemies/Functional/SnowRiderPilot.cs"
+    "XSharp.Enemies.X3/Enemies/Functional/SnowRiderPilot.cs",
+    "tools/parity/native_cx4_windows.py",
+    "tools/parity/test_x3_cx4_windows.py",
+    "docs/parity/native-cx4-windows/README.md"
   ],
   "blocks": [
     {
@@ -1677,7 +1680,7 @@
     }
   ],
   "gaps": [
-    "No frame trace or hardware output was captured. The WRAM entry $7E:26A3 receives A=$02 and Y=$22 after seven zero-extended argument slots are written. Its implementation and the generated boundary math were outside this listing.",
+    "The WRAM entry $7E:26A3 receives A=$02 and Y=$22 after seven zero-extended argument slots are written. The command study checks both generated pages and the previous even pair used for damage. The controlled window and player probes do not measure device latency or final colors.",
     "Failure of $02:D8DE skips the two setup writes. The producer continues without a local retry. The parent later waits for bit seven of $1F58, so a shortage merits a targeted replay. Other writers and encounter-level recovery have not been ruled out.",
     "The damage path for a masked health of one calls $04:CD6A with local +$26 set to four. Its mitigation and final outcome depend on shared player state. No forced death or exact frame count is assumed.",
     "The ordinary and restricted visitors reset widths at each slot. The effect itself uses M8/X8 at entry, word registers for block moves, and M8/X16 on the cleanup exit. Behavior of unrelated parent actions and full managed parity remain unverified."

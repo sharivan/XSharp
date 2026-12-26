@@ -15,7 +15,7 @@ import subprocess
 
 import annotated_routines as asm
 import native_visit_reports as visits
-from native_managed_fixture import run_fixture
+from native_managed_fixture import input_patterns, run_fixture
 
 
 STANDARD = (
@@ -25,6 +25,7 @@ STANDARD = (
     "snail_slide", "surface_jump", "crawfish_capture", "wall_admission", "floor_gun",
     "buffer_turn", "launch_controllers", "arm_kick", "arm_shaft", "frost_rotor",
     "zero_admission", "wall_water", "frost_float", "arm_secondary",
+    "charge_switch", "bee_capacity", "serges_slots", "drop_rows",
 )
 ADAPTERS = ("x1_armor_choice", "door_geometry", "x1_platform_comparison", "x1_effect_comparison")
 FAMILIES = ADAPTERS + STANDARD
@@ -37,6 +38,7 @@ class Family:
     fixture: str
     selection: str
     recorded: dict
+    extra_definitions: tuple = ()
 
 
 def load(name):
@@ -47,7 +49,8 @@ def load(name):
         rows, _ = visits.recorded(module.DEST, module.CASES)
         if len(rows) != len(module.CASES):
             raise ValueError(f"Duplicate output in {name}")
-        return Family(name, module.CS_NAME, module.FIXTURE, module.FILTER, rows)
+        return Family(name, module.CS_NAME, module.FIXTURE, module.FILTER, rows,
+                      getattr(module, "EXTRA_DEFINITIONS", ()))
     data = json.loads((module.DEST/"comparison.json").read_text(encoding="utf-8"))
     measured = data["observed"]
     if name == "x1_armor_choice":
@@ -153,11 +156,11 @@ def compare(families, observed):
     return dict(cases=len(cases), changed=sum(r["changed"] for r in rows.values()), families=rows)
 
 
-def input_stamp():
+def input_stamp(*, extra_definitions=()):
     """Hash tracked input paths and bytes using the same inclusion rules as the temporary build."""
+    patterns = input_patterns(enemy_definitions=True, extra_definitions=extra_definitions)
     names = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "*.cs", "*.csproj", "global.json",
-         "XSharp.Enemies.X[123]/Assets/Enemies/*.json"], cwd=asm.ROOT).decode().split("\0")
+        ["git", "ls-files", "-z", "--", *patterns], cwd=asm.ROOT).decode().split("\0")
     files = {}
     for name in names:
         if name and Path(name).parts[0] not in ("tools", "docs"):
@@ -172,9 +175,11 @@ def input_stamp():
 
 def measure(families, *, inspect=None):
     sources, selection, names = plan(families)
-    before = input_stamp()
-    result = run_fixture(sources, selection, lambda root: visits.read_cases(root, names), enemy_definitions=True)
-    if input_stamp() != before:
+    projects = tuple(sorted({project for family in families for project in family.extra_definitions}))
+    before = input_stamp(extra_definitions=projects)
+    result = run_fixture(sources, selection, lambda root: visits.read_cases(root, names), enemy_definitions=True,
+                         extra_definitions=projects)
+    if input_stamp(extra_definitions=projects) != before:
         raise ValueError("Managed inputs changed during the measurement")
     report = dict(inputs=before, **compare(families, result))
     if inspect is not None:

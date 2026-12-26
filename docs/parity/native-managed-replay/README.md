@@ -22,6 +22,25 @@ The [historical](secondary-historical.json) and [current](secondary-current.json
 
 The [change list](secondary-changes.json) contains 35 field observations. Each row gives case, local visit, field, historical value and current value. Reapplying the changes to the historical traces recovers the full measured digest. A stored coordinate can be sampled on several visits after one launch.
 
+## Held charge, slot reuse and rewards
+
+The [historical](switch-historical.json) and [current](switch-current.json) receipts cover 46 outputs. This set includes two additional tracked definitions for Bee Blader and its deck in `XSharp.Bosses.X1`. The other reports keep their original source sets. All 6 changed outputs belong to [weapon selection](../native-charge-switch/README.md). Agreement across all recorded fields and visits in that study rose from 3/18 to 9/18. The [change list](switch-changes.json) records 80 individual values from visit zero onward.
+
+Start with the buster (0), hold the first special (2), or switch back from the second special (4). Keep Shot down. Compare the two stored charge levels after visit one. For a switch from the buster, the later build matches when crossing the threshold on this visit. It still clears both stored levels when the input already reached the threshold before the edge.
+
+| Source | Initial count | Original | Historical | Current | Current differing fields |
+| ---: | ---: | --- | --- | --- | --- |
+| 0 | 139 | 1 / 1 | 0 / 0 | 1 / 1 | — |
+| 0 | 140 | 1 / 1 | 0 / 0 | 0 / 0 | first, second |
+| 0 | 199 | 2 / 2 | 0 / 0 | 2 / 2 | — |
+| 0 | 200 | 2 / 2 | 0 / 0 | 0 / 0 | first, second |
+| 2 | 140 | 1 / 1 | 0 / 0 | 1 / 1 | — |
+| 2 | 200 | 2 / 2 | 0 / 0 | 2 / 2 | — |
+| 4 | 140 | 1 / 1 | 0 / 0 | 1 / 1 | — |
+| 4 | 200 | 2 / 2 | 0 / 0 | 2 / 2 | — |
+
+The release classification still agrees in every tested case. Seven other cases differ in the blink state, including switches from the buster at 20 and 49. The unchanged [Bee Blader](../native-bee-capacity/README.md) results still show two distinct capacity limits. The [Serges study](../native-serges-slots/README.md) tests the pool and velocity helpers in isolation. For [X3 rewards](../native-drop-rows/README.md), distinguish rows selected by the measured callers from the synthetic row.
+
 ## Changes since the historical observations
 
 The historical build reproduced every recorded output. The armor fixture adapts the visibility argument of `Touches` to the two signatures. Its results stayed equal. For Pararoid defeat both builds prepare a device-free drop sheet. The recorded observations and the [original engine handoff](../cloud-reviews/engine-findings.md) are preserved.
@@ -93,10 +112,12 @@ d=docs/parity/native-managed-replay
 python -B tools/parity/native_managed_replay.py --check $d/historical.json --check-cpu $d/historical-cpu.json
 python -B tools/parity/native_managed_replay.py --check $d/contact-historical.json
 python -B tools/parity/native_managed_replay.py --check $d/secondary-historical.json
+python -B tools/parity/native_managed_replay.py --check $d/switch-historical.json
 # In the second worktree
 python -B tools/parity/native_managed_replay.py --check $d/current.json --check-cpu $d/current-cpu.json
 python -B tools/parity/native_managed_replay.py --check $d/contact-current.json
 python -B tools/parity/native_managed_replay.py --check $d/secondary-current.json
+python -B tools/parity/native_managed_replay.py --check $d/switch-current.json
 ```
 
 The stored reference selects the original set of families even if new ones have been added. To evaluate a new version, use `--report` and optionally `--cpu-report` with new file names instead of the checks. Review any change before adopting it. Without `--check` a difference from the historical observations returns a nonzero exit code after saving the files. For a small experiment use `--family surface_jump` without the CPU report. Run `python -B tools/parity/native_managed_profiles.py` to validate the tables or add `--write` to regenerate the guide from the receipts.

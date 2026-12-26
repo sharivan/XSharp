@@ -4315,5 +4315,160 @@
       "X3 03:843A": "x3-shared-03822d",
       "X3 03:84AE": "x3-shared-03822d"
     }
+  },
+  {
+    "title": "Storm Eagle scrolling bands and support trigger",
+    "tests": "test_x1_eagle_scroll",
+    "targets": {
+      "X1 83:FACF": "x1-pool-f3cf-2f",
+      "X1 87:EE82": "x1-pool-f336-10"
+    }
+  },
+  {
+    "title": "Storm Eagle window bounds and descriptor lengths",
+    "tests": "test_x1_eagle_windows",
+    "targets": {
+      "X1 87:F110": "x1-pool-f3cf-2e"
+    }
+  },
+  {
+    "title": "Held charge and weapon switches on both sides of a threshold",
+    "tests": "test_x2_bank08_charge_switch",
+    "targets": {
+      "X2 08:BF56": "x2-shared-08bf56",
+      "X2 08:BF86": "x2-shared-08bf56",
+      "X2 08:C4F0": "x2-shared-08c4f0"
+    }
+  },
+  {
+    "title": "Chop Register activation and release of camera limits",
+    "tests": "test_x2_bank29_chop",
+    "targets": {
+      "X2 29:8083": "x2-shared-298083"
+    }
+  },
+  {
+    "title": "Opening flight, projectile relay, dialogue and player release",
+    "tests": "test_x3_intro_flight",
+    "targets": {
+      "X3 04:9672": "x3-shared-049672",
+      "X3 04:96DC": "x3-shared-049672",
+      "X3 04:96FB": "x3-shared-049672",
+      "X3 03:A85C": "x3-shared-03a85c",
+      "X3 03:A8B1": "x3-shared-03a85c",
+      "X3 03:A8D6": "x3-shared-03a85c",
+      "X3 03:A8F6": "x3-shared-03a85c",
+      "X3 03:A970": "x3-shared-03a85c",
+      "X3 03:A984": "x3-shared-03a85c",
+      "X3 03:A991": "x3-shared-03a85c",
+      "X3 03:A99D": "x3-shared-03a85c",
+      "X3 03:A9FF": "x3-shared-03a85c"
+    }
+  },
+  {
+    "title": "Injected burst and Sabre control requests",
+    "tests": "test_x3_scripted_burst",
+    "targets": {
+      "X3 04:D2E1": "x3-shared-04d2e1",
+      "X3 04:D2EC": "x3-shared-04d2e1",
+      "X3 04:D2FA": "x3-shared-04d2e1",
+      "X3 04:A02C": "x3-shared-04d2e1"
+    }
+  },
+  {
+    "title": "Serges defence, delayed projectile selection and the reused vertical fraction",
+    "tests": "test_x2_bank29_serges",
+    "targets": {
+      "X2 29:9C62": "x2-shared-299c62",
+      "X2 29:9D07": "x2-shared-299c62",
+      "X2 29:9EE7": "x2-shared-299ee7",
+      "X2 29:9E4D": "x2-shared-299ee7",
+      "X2 29:A0BF": "x2-shared-299ee7",
+      "X2 29:9F81": "x2-shared-299f81",
+      "X2 29:A0E3": "x2-shared-29a0e3",
+      "X2 29:9D25": "x2-pool-fa37-26",
+      "X2 29:A178": "x2-pool-fa37-26",
+      "X2 29:A1BC": "x2-pool-fa37-26",
+      "X2 29:9B04": "x2-fortress-boss"
+    }
+  },
+  {
+    "title": "Sea Canthller CX4 boundary requests and alternating WRAM pairs",
+    "tests": "test_x2_cx4_windows",
+    "targets": {
+      "X2 03:963A": "x2-shared-039671",
+      "X2 03:9686": "x2-shared-039671",
+      "X2 03:9692": "x2-shared-039671",
+      "X2 03:96AC": "x2-shared-039671",
+      "X2 03:96B8": "x2-shared-039671"
+    }
+  },
+  {
+    "title": "CX4 opening and checkpoint windows and the stage 13 damage interval",
+    "tests": "test_x3_cx4_windows",
+    "targets": {
+      "X3 01:E5D5": "x3-pool-f49b-09",
+      "X3 01:E5E0": "x3-pool-f49b-09",
+      "X3 01:E647": "x3-pool-f49b-09",
+      "X3 01:E668": "x3-pool-f49b-09",
+      "X3 01:E69D": "x3-pool-f49b-09",
+      "X3 01:E6C9": "x3-pool-f49b-09",
+      "X3 01:E6F0": "x3-pool-f49b-09",
+      "X3 01:E710": "x3-pool-f49b-09",
+      "X3 01:E73A": "x3-pool-f49b-09",
+      "X3 01:E7D8": "x3-pool-f49b-09",
+      "X3 01:E81B": "x3-pool-f49b-09",
+      "X3 01:E7EF": "x3-pool-f49b-09",
+      "X3 05:9D4C": "x3-pool-f8d8-2d",
+      "X3 05:9D57": "x3-pool-f8d8-2d",
+      "X3 05:9D79": "x3-pool-f8d8-2d",
+      "X3 05:9D9F": "x3-pool-f8d8-2d",
+      "X3 05:8B2E": "x3-pool-f8d8-2d",
+      "X3 05:8B46": "x3-pool-f8d8-2d",
+      "X3 05:8B84": "x3-pool-f8d8-2d",
+      "X3 05:8BAF": "x3-pool-f8d8-2d",
+      "X3 05:8BCF": "x3-pool-f8d8-2d",
+      "X3 05:8BDB": "x3-pool-f8d8-2d",
+      "X3 05:8BE7": "x3-pool-f8d8-2d",
+      "X3 05:8C0A": "x3-pool-f8d8-2d",
+      "X3 05:8C32": "x3-pool-f8d8-2d",
+      "X3 05:8C51": "x3-pool-f8d8-2d",
+      "X3 05:8C5F": "x3-pool-f8d8-2d",
+      "X3 05:8C71": "x3-pool-f8d8-2d",
+      "X3 05:8CBF": "x3-pool-f8d8-2d",
+      "X3 05:8CF5": "x3-pool-f8d8-2d",
+      "X3 05:8D1A": "x3-pool-f8d8-2d",
+      "X3 05:8D41": "x3-pool-f8d8-2d",
+      "X3 05:8D6E": "x3-pool-f8d8-2d",
+      "X3 05:8D85": "x3-pool-f8d8-2d",
+      "X3 05:8DAE": "x3-pool-f8d8-2d",
+      "X3 01:E775": "x3-pool-f8d8-2d",
+      "X3 08:D613": "x3-shared-08d53f",
+      "X3 08:D688": "x3-shared-08d53f",
+      "X3 08:D68D": "x3-shared-08d53f"
+    }
+  },
+  {
+    "title": "Bee Blader deck death with full object or event pools",
+    "tests": "test_x1_bee_capacity",
+    "targets": {
+      "X1 83:FE44": "x1-event-1b",
+      "X1 83:FE75": "x1-event-1b",
+      "X1 82:E5CF": "x1-event-1b",
+      "X1 82:F689": "x1-pool-f3cf-24",
+      "X1 82:F6EF": "x1-pool-f3cf-25"
+    }
+  },
+  {
+    "title": "Ganseki Carrier, reachable drop weights and injected result six",
+    "tests": "test_x3_drop_rows",
+    "targets": {
+      "X3 04:D622": "x3-shared-04d66f",
+      "X3 04:D66F": "x3-shared-04d66f",
+      "X3 3C:ACCB": "x3-shared-3caccb",
+      "X3 3C:AD00": "x3-shared-3caccb",
+      "X3 3C:AD04": "x3-shared-3caccb",
+      "X3 3C:AD06": "x3-shared-3caccb"
+    }
   }
 ]

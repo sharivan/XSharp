@@ -75,10 +75,50 @@ class ManagedBatch(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 replay.compare([family()], data)
 
+    def test_only_opted_in_projects_change_the_source_set_and_the_build(self):
+        project = "XSharp.Bosses.X1"
+        paths = replay.input_patterns(enemy_definitions=True)
+        more = replay.input_patterns(enemy_definitions=True, extra_definitions=(project,))
+        self.assertEqual(more, paths+[project+"/Assets/Enemies/*.json"])
+        for unknown in (("XSharp.Enemies.X4",), ("../assets",), (project+"*",), project):
+            with self.assertRaisesRegex(ValueError, "optional definition"):
+                replay.input_patterns(enemy_definitions=True, extra_definitions=unknown)
+        ice = replace(family(), extra_definitions=(project,))
+        slide = replace(family("slide", "snail-1-0"), extra_definitions=(project,))
+        with patch.object(replay, "input_stamp", return_value={"files": 12}) as stamped:
+            with patch.object(replay, "run_fixture", return_value={**ice.recorded, **slide.recorded}) as build:
+                self.assertEqual(replay.measure([ice, slide])["changed"], 0)
+            self.assertEqual(build.call_args.kwargs, {"enemy_definitions": True, "extra_definitions": (project,)})
+            self.assertEqual([c.kwargs for c in stamped.call_args_list], [{"extra_definitions": (project,)}]*2)
+
+    def test_switch_changes_have_their_own_zero_based_clock(self):
+        import native_managed_profiles as profiles
+        import native_charge_switch as charge
+        base = replay.load("charge_switch").recorded
+        delta = profiles.read("switch-changes")
+        updated = profiles.apply_changes(charge, base, delta, first=0)
+        self.assertEqual(profiles.changes(charge, base, updated), delta)
+        self.assertEqual(len(delta), 80)
+        self.assertEqual({v[2] for v in delta}, {"first", "second"})
+        for source in (0, 2, 4):
+            for count, level in ((140, 1), (200, 2)):
+                name = f"chargeswitch-{source}-{count}"
+                self.assertEqual(updated[name][1][7:9], [level, level] if source else [0, 0])
+                self.assertEqual(base[name][1][7:9], [0, 0])
+                if not source:
+                    self.assertEqual(updated[f"chargeswitch-0-{count-1}"][1][7:9], [level, level])
+        case, t, field, old, new = delta[0]
+        for invalid in (delta[::-1], delta+delta[:1], [[case, -1, field, old, new]],
+                        [[case, 8, field, old, new]], [[case, t, field, old, False]],
+                        [[case, t, "t", t, 1]], [[case, t, field, 55, new]]):
+            with self.subTest(change=invalid[0]), self.assertRaises(ValueError):
+                profiles.apply_changes(charge, base, invalid, first=0)
+
     def test_one_build_reads_every_case_and_detects_source_changes(self):
         groups = [family(), family("slide", "snail-1-0")]
 
-        def build(sources, selection, collect, *, enemy_definitions):
+        def build(sources, selection, collect, *, enemy_definitions, extra_definitions):
+            self.assertEqual(extra_definitions, ())
             self.assertEqual(set(sources), {"ice.cs", "slide.cs"})
             self.assertEqual(selection, "FullyQualifiedName~Researchice|FullyQualifiedName~Researchslide")
             self.assertTrue(enemy_definitions)

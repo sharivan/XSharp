@@ -1,0 +1,185 @@
+{
+  "id": "x2-shared-29a0e3",
+  "title": "Serges, three projection phases before a projectile attempt",
+  "game": "X2",
+  "summary": "Entry `$29:A0E3` at file offset `$14A0E3` in the unheadered image. Actor ID $56, role zero, body state two and action $0A. With byte registers, D on the body and DBR=$06, $29:9D75 integrates motion, $29:9D79 calls $29:A0DF and $29:9D7C then tries the shot. After $08:CA5C processes the upload list from $05:A4C9, this fallthrough writes eight complete 24-bit arguments and calls the relocated bridge. The phase is still the old one. $29:A150 selects $08:E39B with $19 plus the phase. Only the third phase publishes six VRAM queue rows, subtracts 32 from the angle modulo 512 and permits a shot with the updated angle. The ID $26 projectile path in x2-pool-fa37-26 consumes it on the next projectile scan.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-25.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-26.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-27.md",
+    "docs/parity/native-code/x2/x2-pause-return.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/native_placements.py",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "docs/parity/native-code/x2/x2-shared-08ca5c.md",
+    "docs/parity/native-code/x2/x2-shared-04b740.md",
+    "tools/parity/native_cx4_bridge.py",
+    "tools/parity/native_cx4_polar.py",
+    "tools/parity/native_cx4_segments.py",
+    "tools/parity/test_x2_bank29_serges.py"
+  ],
+  "gaps": [
+    "Regression uses the real stage 01 foreground, type 3 row 116 at $29:D989, D=$0D18, $1FD7=$21 with the other two Hunter bytes clear, camera (3840,512), fixed player (4004,688), RNG $634B and initial $09CC=0. $04:B793 selects resource $11. After a modeled load boundary with $0040 clear, the dispatcher allocates $0D58. Run $29:9B04 through initialization before sound requests, then count from one using $00:CE8C through $00:CEF1. Hold player logic, clear the two transfer counters each visit and retain the game's projectile-before-body order. The $0C wait ends at visit 198. Visit 199 selects $0A and 200 starts it.",
+    "The page 07 start uses entry zero and cache selector one. The three $0200-byte moves read $00:6000, $6200, $6400 into $7F:C040, $C240, $C440. Selector $40 for $08:E303 queues six $00C0-byte spans from $7F:C040 at stride $100 to VRAM words $7000 through $7500 at the same numeric stride. Their total advances $1F38 by 36 units. Marker-filled device reads establish the copy geometry. Page 07 output, uploads, transfer completion and pixel appearance remain unmeasured.",
+    "The first 30 visits to the action exhaust +$33. With camera Y=512, integer body Y=608 is admitted and 609 rejected. Attempts occur at visits 232 through 280 every three. Sixteen succeed. At 280 all eight slots are occupied. The floor bit appears on 294. On 295 the old floor flag ends the action but it still publishes the third phase and updates the angle. This is a controlled CPU route, with no player hits, emulator timing or proof of the earlier Hunter selection history.",
+    "The first shot takes angle 160 and integer position (4015,559) on 232. Starting clock zero versus one changes the last camera test for introductory shot $27 to visit 219 versus 218. Slot $1318 is freed on the following visit. ID $26 inherits its previous Y fraction 16 versus 160 on 232, even though the body fraction is 88. Its first initialization on 233 issues page 02 command $10 with arguments (32,1536). Both runs yield signed X and upward velocity (-1411,-587), movement first on 234, and different integer positions (4003,563) versus (4003,564) on 235. Preserve vacant-slot fractions in any future X2 controller.",
+    "SynchronousMath checks all sixteen angles in both facings against the mathematical component model. With XSHARP_TEST_CX4 set it repeats those checks using the private data source. The historical X2BossesModule lacks a $56 registration. Recheck the full sequence against a managed implementation when available. This room and actor are X2-specific."
+  ],
+  "blocks": [
+    {
+      "at": "29A0E3",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Write the current projection angle, center, extent and first scale",
+      "notes": {
+        "29A0E3": "Read the body angle low byte before any phase increment.",
+        "29A0E5": "First argument, low byte.",
+        "29A0E8": "Copy the angle high byte as stored. The update at $29:A170 already masks to nine bits.",
+        "29A0EA": "Preserve the high byte here.",
+        "29A0ED": "Zero-extend the angle to 24 bits.",
+        "29A0F0": "Half of 48.",
+        "29A0F2": "First 24-unit argument.",
+        "29A0F5": "Clear its middle byte.",
+        "29A0F8": "Clear its high byte.",
+        "29A0FB": "Use the same value on the second axis.",
+        "29A0FD": "Second 24-unit argument.",
+        "29A100": "Clear its middle byte.",
+        "29A103": "Clear its high byte.",
+        "29A106": "First extent, 48.",
+        "29A108": "Store its low byte.",
+        "29A10B": "Clear its middle byte.",
+        "29A10E": "Clear its high byte.",
+        "29A111": "Repeat 48 for the other axis.",
+        "29A113": "Store the second extent.",
+        "29A116": "Clear its middle byte.",
+        "29A119": "Clear its high byte.",
+        "29A11C": "Load the low byte of $001000.",
+        "29A11E": "First scale low byte.",
+        "29A121": "First scale middle byte.",
+        "29A123": "Store $10 in the middle byte."
+      }
+    },
+    {
+      "at": "29A126",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the request and select the pre-increment phase",
+      "notes": {
+        "29A126": "Complete $001000.",
+        "29A129": "Load zero for the low byte.",
+        "29A12B": "Begin the second scale.",
+        "29A12E": "Set its middle byte to $10.",
+        "29A130": "Store the middle byte.",
+        "29A133": "Complete the second $001000.",
+        "29A136": "The last argument is also anchored at $001000.",
+        "29A138": "Set its middle byte before the variable low byte.",
+        "29A13B": "Clear the high byte.",
+        "29A13E": "Byte phase zero, one or two from $29:9D3C and $29:A159..A161.",
+        "29A140": "Read the low-byte adjustment from the three-entry DBR=$06 table.",
+        "29A143": "Finish the last argument as $1000 plus 16 times the phase.",
+        "29A146": "Request page seven with byte A.",
+        "29A148": "Select cache input one.",
+        "29A14A": "Request entry zero. LDY sets Z on the way into the WRAM bridge.",
+        "29A14C": "Start the page via $7E:2680. Execution resumes at $29:A150 with byte widths. The following ADC clears carry itself."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Phase before increment. Used both for the final command argument and for the later move selector.",
+      "refs": [
+        "29A13E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Body angle, little-endian. The command sees the old value. The later shot inherits the updated angle on a wrap.",
+      "refs": [
+        "29A0E3",
+        "29A0E8"
+      ]
+    },
+    {
+      "base": "CX4 port window",
+      "offset": "$7F80",
+      "size": 3,
+      "meaning": "Angle zero-extended from two bytes.",
+      "refs": [
+        "29A0E5",
+        "29A0EA",
+        "29A0ED"
+      ]
+    },
+    {
+      "base": "CX4 port window",
+      "offset": "$7F83",
+      "size": 12,
+      "meaning": "Four 24-bit values (24,24,48,48), consistent with the center and extents of a 48 by 48 area. Geometry interpretation remains conditional.",
+      "refs": [
+        "29A0F2",
+        "29A0FD",
+        "29A108",
+        "29A113"
+      ]
+    },
+    {
+      "base": "CX4 port window",
+      "offset": "$7F8F",
+      "size": 6,
+      "meaning": "Two identical 24-bit scale arguments. Their units require a page 07 execution study.",
+      "refs": [
+        "29A11E",
+        "29A123",
+        "29A126",
+        "29A12B",
+        "29A130",
+        "29A133"
+      ]
+    },
+    {
+      "base": "CX4 port window",
+      "offset": "$7F95",
+      "size": 3,
+      "meaning": "Last argument. The phase-dependent byte is the final parameter write before the request.",
+      "refs": [
+        "29A138",
+        "29A13B",
+        "29A143"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29A141",
+      "width": 2,
+      "bank": "06",
+      "target": "06C62C",
+      "use": "29A140",
+      "meaning": "Three pre-increment phase offsets in bank $06."
+    },
+    {
+      "at": "29A14D",
+      "width": 3,
+      "target": "7E2680",
+      "use": "29A14C",
+      "meaning": "Start the page via $7E:2680. Execution resumes at $29:A150 with byte widths. The following ADC clears carry itself."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C62C",
+      "use": "29A140",
+      "count": 3,
+      "stride": 1,
+      "meaning": "One low byte per phase, increasing in steps of sixteen. No wrapped phase three reaches the read."
+    }
+  ]
+}

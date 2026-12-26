@@ -11,7 +11,7 @@
     "XSharp.Bosses.X1/Controllers/MandrillContact.cs": "c8aff0bd7caef74f6a10d9a40a08dc78ed34fa8bd68d211299cc95b0bf21bd75",
     "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
     "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
-    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_managed_fixture.py": "6699301bb0c5a85899cf0ccdc150b756e8d147bc68190c68d5174ecd056ad79c",
     "tools/parity/native_x1_effect_comparison.py": "59e723ad0c824c49abc6408dc42b9208a2481f76d3f10e9ea779bf8ea61025ce",
     "tools/parity/test_x1_recoil.py": "2aa6626430faafb20785c01e34b6901b675ae442dc50a394aceac15ac91a62f8",
     "tools/parity/test_x1_effect_tables.py": "bd12ffc1bcc071b00254127e30c63df5420aed117b6969da4f7e5a532a14b944"

@@ -1,0 +1,42 @@
+{
+  "inputs": {
+    "files": 3398,
+    "sha256": "feaf2eede890e57fbeeae0849ec16643b37b8c40d034d85a811e85e7773243b2"
+  },
+  "cases": 46,
+  "changed": 0,
+  "families": {
+    "charge_switch": {
+      "cases": 18,
+      "fixtureSha256": "3a67614bd76b063cd73461c961f9e769640cc1391b082eeb11a6b0afa05ce0ec",
+      "recordedSha256": "5ec369f035a3f24ac55c5d4ce8885d88eb8ffc583424aaddb1a52524fb2102d7",
+      "measuredSha256": "5ec369f035a3f24ac55c5d4ce8885d88eb8ffc583424aaddb1a52524fb2102d7",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "bee_capacity": {
+      "cases": 10,
+      "fixtureSha256": "8167eb7757fb463d2f26838d16246ee5fa6bcc504e20cba6f3dbde1e85fad0ca",
+      "recordedSha256": "38447eef90f9ee43d129b18ab12f64a6d3a77c95078b92d1c984eb3772f1741c",
+      "measuredSha256": "38447eef90f9ee43d129b18ab12f64a6d3a77c95078b92d1c984eb3772f1741c",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "serges_slots": {
+      "cases": 4,
+      "fixtureSha256": "fc39a96915b84f24032795537f3db81125b131c021cdc8acf07cbbacaf769bb0",
+      "recordedSha256": "3188d1747677603d9a35b676757f0092d9f6655f8c8db7c7494bb9e1c2d7791f",
+      "measuredSha256": "3188d1747677603d9a35b676757f0092d9f6655f8c8db7c7494bb9e1c2d7791f",
+      "changed": 0,
+      "firstChanges": {}
+    },
+    "drop_rows": {
+      "cases": 14,
+      "fixtureSha256": "8a6920cbce724b5bd65e8f1bd4e2e71f2154193406337dd117f07f69c24c7ba5",
+      "recordedSha256": "16c21fb440c280ce0c810d4c27533e9d2c6d62c61a55920a9a476f72949006ff",
+      "measuredSha256": "16c21fb440c280ce0c810d4c27533e9d2c6d62c61a55920a9a476f72949006ff",
+      "changed": 0,
+      "firstChanges": {}
+    }
+  }
+}

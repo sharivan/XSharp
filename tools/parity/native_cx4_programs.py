@@ -150,6 +150,33 @@ def program(image):
 
 # The same locations apply to both revisions. The two changed immediates are shown separately.
 ANNOTATIONS = {
+    0x0222: "Command 22. Use page 04 for left and right horizontal window boundaries.",
+    0x02D9: "Tangent lookup. Only the low angle byte survives.",
+    0x02DF: "Reflect angle 128 through 255 using 255 minus the input byte.",
+    0x02E3: "Lookup word 300 plus the reflected or original angle, in hex.",
+    0x0400: "Save R0 in R14 before lookup. R0 is scratch for both angles.",
+    0x0405: "Shift the signed left tangent from 16 fractional bits to eight for R8.",
+    0x0409: "Shift the signed right tangent for R9. A negative remainder rounds down.",
+    0x040B: "Initialize the row pointers R10 and R11 at internal 800 and 900 hex.",
+    0x0410: "Convert the X origin from pixels into the accumulator units in R12.",
+    0x0413: "Add the right offset in subpixels. R13 need not start at R12.",
+    0x0416: "Height is anchor Y minus scroll Y. C means the anchor is at or below the top.",
+    0x041A: "For a negative height advance both positions once more than its magnitude.",
+    0x0425: "Repeat through zero. Stop on the first decrement with N set.",
+    0x0429: "Compare 223 against the nonnegative height. Larger values use prefix only.",
+    0x0430: "Initialize remaining rows with 224 minus the height. The loop includes zero.",
+    0x0432: "Add both slopes before emitting a row. Clamp each signed sum at zero.",
+    0x0438: "Save the clipped left edge. The check at 04:40 can overwrite both edges.",
+    0x043F: "Save the clipped right edge at the same row of the adjacent page.",
+    0x0441: "Advance both row pointers. R15 still counts body iterations through zero.",
+    0x044D: "Clamp a negative accumulator to zero before the next addition.",
+    0x0452: "Convert to integer X, remove the camera offset, clip to 0 through 255.",
+    0x045C: "Compare in subpixels. A left edge at or past scroll plus 256 disables the row.",
+    0x0463: "If left is at or behind the near edge, disable only if right is too.",
+    0x0466: "Restart at row 223. Write through 255 even if the body reached these rows.",
+    0x047F: "No prefix at zero height. Positive heights through 223 include the anchor row.",
+    0x0485: "Cap the leading disabled count at 224 writes including counter zero.",
+    0x0494: "Overwrite both edge bytes with the disabled pair 255 and 0.",
     0x020D: "Command 0D. Use page 09 to scale two signed words by R2 over their length.",
     0x0210: "Command 10. Convert an angle and a signed word speed to two components.",
     0x0213: "Command 13. Use the full speed in R1. Return products shifted by eight.",
@@ -185,7 +212,7 @@ ANNOTATIONS = {
     0x02CF: "Mirror the fourth quadrant before the lookup and negation.",
     0x02D5: "Read a positive quarter wave coefficient at $200 plus the folded index.",
     0x02D7: "Logical right shift precedes any negation. Index 111 has low byte 1.",
-    0x02E8: "Negate A in 24 bits. Also used to take magnitudes during division.",
+    0x02E8: "Negate A before shifting a reflected tangent. Also used for division magnitudes.",
     0x03DB: "Command 13 retains all 24 speed bits in R1.",
     0x03E2: "Multiply the signed reduced X coefficient by R1.",
     0x03E9: "R2 receives product bits 8 through 31. The host reads its upper word.",
@@ -357,6 +384,7 @@ def documents(images):
         "# HG51B programs in X2 and X3", "",
         "[Commented assembly](program.md) · [X2 spans](x2.json) · [X3 spans](x3.json) · "
         "[X2 polar commands](../native-cx4-polar/README.md) · [X3 preview](../native-cx4-preview/README.md) · "
+        "[Window boundaries](../native-cx4-windows/README.md) · [X2 movie checks](../native-cx4-windows/movie.md) · "
         "[Command 08 execution](segments.md) · [Input directories](../native-cx4-inputs/README.md)", "",
         f'The two cartridges contain {report["words"]:,} decoded words each '
         f'({report["programBytes"]:,} bytes). Exactly {len(changed)} words differ in the surveyed window. '

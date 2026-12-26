@@ -3,7 +3,7 @@
 <!-- native-review-coverage:begin -->
 ## Current audit of the three USA revisions
 
-The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. See the [engine findings](parity/cloud-reviews/engine-findings.md) for controlled comparisons with the C# implementation. Use the [bank breakdown](parity/cloud-reviews/banks.md), [unexplained intervals](parity/cloud-reviews/gaps.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. Compare the [initial staging requests](parity/native-stage-jobs/README.md) with the [dynamic background study](parity/native-tile-programs/README.md) for tile transfer queues and checkpoint state. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The [title input study](parity/native-attract-inputs/README.md) distinguishes controller visits from elapsed scene frames. The [dialogue inventory](parity/native-dialogue-programs/README.md) links the message readers to their inputs and waits. See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 caller schedule and isolated X3 reader. The [X3 cursor transitions](parity/native-cx4-preview/README.md) cover two consecutive launches through the CX4. The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue writers to CPU port writes and referenced records. The [HG51B listing](parity/native-cx4-programs/README.md) counts decoded program spans in the byte union. The [separate probes](parity/native-cx4-programs/segments.md) measure the device's word addresses independently of 65C816 instruction visits. The dated audits below this section are historical snapshots.
+The long-term aim is to account for each image, explain its routines and data, and test the resulting behavior independently. The [review ledger](parity/cloud-reviews/status.md) links the December assignments to source listings, isolated regressions and remaining engine work. See the [engine findings](parity/cloud-reviews/engine-findings.md) for controlled comparisons with the C# implementation. Use the [bank breakdown](parity/cloud-reviews/banks.md), [unexplained intervals](parity/cloud-reviews/gaps.md), [additional probes](parity/cloud-reviews/follow-ups.md) and [open direct transfers](parity/cloud-reviews/frontier.md) to plan the next investigation. See [level layout evidence](parity/native-layouts/README.md) for the structural data included here and the map positions that differ from the export. The [terrain inventory](parity/native-materials/README.md) follows those IDs to the floor handlers. The [sprite assembly study](parity/native-sprite-assemblies/README.md) separates frame pointers from shared records and excludes the unresolved bank tails. Compare the [initial staging requests](parity/native-stage-jobs/README.md) with the [dynamic background study](parity/native-tile-programs/README.md) for tile transfer queues and checkpoint state. See the [screen transfer inventory](parity/native-screen-transfers/README.md) for inline words, externally addressed data, aliased suffixes and queue sizes. The [title input study](parity/native-attract-inputs/README.md) distinguishes controller visits from elapsed scene frames. The [dialogue inventory](parity/native-dialogue-programs/README.md) links the message readers to their inputs and waits. See the [linked group comparison](parity/native-linked-roles/README.md) for the X2 CF-0 caller schedule and isolated X3 reader. The [CX4 window study](parity/native-cx4-windows/README.md) follows the staged edges through the X2 and X3 callers. The [X3 cursor transitions](parity/native-cx4-preview/README.md) cover two consecutive launches through the CX4. The [X1 contact rectangles](parity/native-x1-contact-boxes/README.md) link actor stores to the comparator. The [CX4 input directories](parity/native-cx4-inputs/README.md) connect X2 and X3 queue writers to CPU port writes and referenced records. The [HG51B listing](parity/native-cx4-programs/README.md) counts decoded program spans in the byte union. The [separate probes](parity/native-cx4-programs/segments.md) measure the device's word addresses independently of 65C816 instruction visits. The dated audits below this section are historical snapshots.
 
 ### Verified offsets
 
@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,483,527 | 94.320% | +1,288,586 | 1,485,746 | 94.461% | +1,284,531 |
-| X2 | 1,572,864 | 1,471,985 | 93.586% | +1,243,479 | 1,476,829 | 93.894% | +1,232,000 |
-| X3 | 2,097,152 | 1,928,333 | 91.950% | +1,696,127 | 1,930,454 | 92.051% | +1,695,054 |
-| Total | 5,242,880 | 4,883,845 | 93.152% | +4,228,192 | 4,893,029 | 93.327% | +4,211,585 |
+| X1 | 1,572,864 | 1,483,873 | 94.342% | +1,288,932 | 1,486,092 | 94.483% | +1,284,877 |
+| X2 | 1,572,864 | 1,472,539 | 93.622% | +1,244,033 | 1,477,383 | 93.929% | +1,232,554 |
+| X3 | 2,097,152 | 1,928,969 | 91.980% | +1,696,763 | 1,931,090 | 92.082% | +1,695,690 |
+| Total | 5,242,880 | 4,885,381 | 93.181% | +4,229,728 | 4,894,565 | 93.356% | +4,213,121 |
 
 ### Map and palette reads within the documented bytes
 
@@ -114,10 +114,10 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 480 | 84,938 | 192,090 | 11,107 | 10,938 | 1,869 | 2 |
-| X2 | 624 | 98,974 | 224,924 | 13,034 | 11,751 | 1,840 | 1 |
-| X3 | 525 | 98,713 | 221,966 | 12,974 | 10,814 | 2,204 | 0 |
-| Total | 1,629 | 282,625 | 638,980 | 37,115 | 33,503 | 5,913 | 3 |
+| X1 | 480 | 84,938 | 192,090 | 11,107 | 10,939 | 1,869 | 2 |
+| X2 | 631 | 99,204 | 225,471 | 13,073 | 11,787 | 1,842 | 1 |
+| X3 | 530 | 98,939 | 222,516 | 13,020 | 10,860 | 2,205 | 0 |
+| Total | 1,641 | 283,081 | 640,077 | 37,200 | 33,586 | 5,916 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

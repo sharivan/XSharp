@@ -1,0 +1,249 @@
+{
+  "id": "x3-shared-04d66f",
+  "game": "X3",
+  "title": "Reward result six, the reachable weights and the unused zero mask",
+  "summary": "$04:D66F (headerless file offset $02566F). Sub Tank allocator for result six of the weighted reward dispatcher. Selection is supplied directly in the control. None of the 25 literal long callers to $04:D5E5, including their weapon overrides for columns 0..37, requests a row that reaches result six. No ordinary item drop is inferred for this ID. The routine sets +$0B to zero, unlike the four placed Sub Tanks whose masks are $10, $20, $40 and $80.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-hamma-hamma.md",
+    "docs/parity/native-code/x3/x3-actor-blady.md",
+    "docs/parity/native-code/x3/x3-shared-07afba.md",
+    "docs/parity/native-code/x3/x3-shared-07cb3f.md",
+    "docs/parity/native-code/x3/x3-shared-39954c.md",
+    "docs/parity/native-code/x3/x3-shared-01dae1.md",
+    "docs/parity/native-code/x3/x3-shared-01dabd.md",
+    "docs/parity/native-code/x3/x3-sub-tanks.md",
+    "docs/parity/native-code/x3/x3-pool-f49b-01.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharpShared/Engine/Parity/SnesObjectSlotPool.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04D5F0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Reuse the existing $04:D5E5 selector tail to account for the reachable table spans.",
+      "notes": {
+        "04D5F0": "DBR $06, M8/X8. INX and SEC precede each weight. The first index is row × 8. A is the residual draw byte.",
+        "04D5F3": "Continue on carry, including equality. A zero weight cannot win. The tested prefixes each total 256.",
+        "04D5F6": "The low three bits of the winning index name the result. This is not the input row number.",
+        "04D5FA": "Double the result for the word table in bank $04. The synthetic control sets X=$0C here."
+      }
+    },
+    {
+      "at": "04D622",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "The word at $04:D609 selects this trampoline.",
+      "notes": {
+        "04D622": "Jump within bank $04. No second draw or caller-side validation."
+      }
+    },
+    {
+      "at": "04D66F",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Result six. D remains the source actor while the stage-object scan returns X16.",
+      "notes": {
+        "04D66F": "First vacant word among 16 stage objects at $1518, stride $30. A slot with header $0100 is occupied.",
+        "04D673": "Z clear means full. Do not touch the slot array or retry.",
+        "04D675": "In M8, promote the free low byte to one.",
+        "04D67A": "Store type-zero object ID $05.",
+        "04D67D": "Zero the mask byte, leaving no bit that can pass the existing-ownership AND at $01:DAE4.",
+        "04D680": "Copy integer coordinates only. Keep the target fractions at +$04 and +$07.",
+        "04D68E": "Return M8/X8. On success, N/Z result from the word Y load, not an allocator flag.",
+        "04D690": "Return long to the original caller. This expansion uses a direct dispatch control."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Source integer X. No fraction transfer.",
+      "refs": [
+        "04D682"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Source integer Y.",
+      "refs": [
+        "04D687"
+      ]
+    },
+    {
+      "base": "Stage-object slot at X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Promoted free slot.",
+      "refs": [
+        "04D675"
+      ]
+    },
+    {
+      "base": "Stage-object slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Destination X.",
+      "refs": [
+        "04D684"
+      ]
+    },
+    {
+      "base": "Stage-object slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Destination Y.",
+      "refs": [
+        "04D689"
+      ]
+    },
+    {
+      "base": "Stage-object slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type-zero selector five.",
+      "refs": [
+        "04D67A"
+      ]
+    },
+    {
+      "base": "Stage-object slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero ownership mask.",
+      "refs": [
+        "04D67D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04D609",
+      "width": 2,
+      "bank": "04",
+      "target": "04D622",
+      "use": "04D5FA",
+      "meaning": "Result 6 only, X=$0C."
+    },
+    {
+      "at": "04D623",
+      "width": 2,
+      "bank": "04",
+      "target": "04D66F",
+      "use": "04D622",
+      "meaning": "Attempt the zero-mask stage object."
+    },
+    {
+      "at": "04D670",
+      "width": 3,
+      "target": "02D83F",
+      "use": "04D66F",
+      "meaning": "Word-header allocation in the stage-object pool."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_drop_rows checks the entry prefixes of 14 constant and 11 weapon-indexed calls. Execute all 38 reviewed columns at each indexed site and confirm only rows 0..8 and 10 are requested. This inventory does not cover arbitrary indirect calls or previously branched-in values. Row 9 is a synthetic control. Each of the 11 rows receives all 256 byte inputs from $04:BE35 by setting the old low seed byte to zero and the high byte to 171 times the desired input modulo 256.",
+    "The six observed results are empty, small health, big health, small ammo, big ammo and life. Results 1..4 write ID and subtype. Life writes ID 4 and leaves the previous subtype alone. Test blocked allocations on row one and all 256 draws with the last vacancy at $17E8. Check stored fractions independently. For a forced result six at $04:D5FA, test both edge vacancies and a full pool. At $01:DAD2 compare mask zero and $10 with $1FD1=$FF. Stop before any acquisition.",
+    "XSharp. In the historical lightweight .NET 9 fixture, X3WeaponDrops.Roll matched the class, slot address, coordinates and one RNG step for all 2560 draws on rows with producers. Full and last-free controls matched too. Directly supplying row 9 makes the managed default behave as row zero. Its first difference is byte 191. There are 65 such differences, isolated to this synthetic row. See docs/parity/native-drop-rows for the measured scope. No claim about a missing Sub Tank drop, pickup timing or random probabilities follows."
+  ],
+  "dataReads": [
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 0 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 0
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 1 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 8
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Row 2 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 16
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 3 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 24
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Row 4 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 32
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 5 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 40
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Row 6 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 48
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Row 7 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 56
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 5,
+      "stride": 1,
+      "meaning": "Row 8 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 64
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 2,
+      "stride": 1,
+      "meaning": "Row 9 reachable prefix. Synthetic input, no literal producer identified.",
+      "firstIndex": 72
+    },
+    {
+      "at": "06B473",
+      "use": "04D5F0",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Row 10 reachable prefix. Stops at the first cumulative total of 256.",
+      "firstIndex": 80
+    }
+  ]
+}
