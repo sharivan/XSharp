@@ -39,7 +39,8 @@
         "XSHARP_ARMOR_ARMS": "x1",
         "XSHARP_ARMOR_LEGS": "x1",
         "XSHARP_HADOUKEN": "1",
-        "XSHARP_PLAYER_MAX_HEALTH": "32"
+        "XSHARP_PLAYER_MAX_HEALTH": "32",
+        "XSHARP_WEAPONS": "x1"
       }
     },
     "X1 Kuwanger": {
