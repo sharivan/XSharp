@@ -223,6 +223,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     private void BeginOverheat()
     {
         warningInterval = warningTicks = 30;
+        DamageCooldown = 0; // $03:9498 replaces the ordinary contact guard.
         foreach (var entity in Engine.Entities)
             if (entity is RideArmorStation station) station.Disabled = true;
     }
@@ -249,12 +250,21 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         move = true;
     }
 
+    // $03:A4B7 counts only admitted vehicle updates. On expiry +$32
+    // receives the old +$47 before $03:A4C7 decrements the interval.
+    internal static bool AdvanceWarning(ref int countdown, ref int interval)
+    {
+        if (interval == 0 || --countdown > 0)
+            return false;
+        countdown = interval;
+        interval--;
+        return true;
+    }
+
     private void UpdateWarning()
     {
-        // $03:A4B7 shortens each flash interval by one tick, 30 + 29 + ... + 1.
-        if (--warningTicks > 0) return;
-        warningTicks = --warningInterval;
-        if (warningInterval != 0) return;
+        if (!AdvanceWarning(ref warningTicks, ref warningInterval) || Overheating)
+            return;
 
         Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
         Velocity = Vector.NULL_VECTOR;
@@ -267,12 +277,18 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     private void UpdateExplosion()
     {
         // $03:A513 emits small bursts around the chassis before final removal.
-        if (ticks >= 30)
+        // $03:A51D requests main phase four. It clears the vehicle
+        // on the next dispatcher visit, after the final blast.
+        if (ticks > 30)
+        {
+            Kill();
+            return;
+        }
+        if (ticks == 30)
         {
             if (Engine.Entities.Count < Consts.MAX_ENTITIES)
                 Engine.CreateExplosionEffect(Origin, nativeGame: OriginalGame.X3);
             else PlayCue(0x23);
-            Kill();
             return;
         }
         // $04:D6FB gates sound and visual allocation separately.

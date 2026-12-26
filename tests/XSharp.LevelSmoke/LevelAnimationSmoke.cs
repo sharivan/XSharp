@@ -1802,14 +1802,18 @@ internal static class LevelAnimationSmoke
         Require(engine.Entities.OfType<RideArmorStation>().Single().Disabled,
             "Vehicle failure must disable the station even when the activation column is offscreen.");
         hazard.Kill();
-        Drive(XSharp.Engine.Keys.NONE, 464);
+        Drive(XSharp.Engine.Keys.NONE, 493);
         Require(vehicle.Overheating && vehicle.Health == 0 && vehicle.Rider == player, $"Premature ejection at {vehicle.Origin}.");
         Drive(XSharp.Engine.Keys.NONE, 1);
         Require(vehicle.Phase == ChimeraState.Exploding && player.Visible && player.MountedVehicle == null,
             "The failing vehicle did not release its rider.");
         player.NoClip = true;
-        Drive(XSharp.Engine.Keys.NONE, 30);
-        Require(!vehicle.Alive || vehicle.MarkedToRemove, "Vehicle survived destruction.");
+        Drive(XSharp.Engine.Keys.NONE, 29);
+        Require(vehicle.Alive && !vehicle.MarkedToRemove, "Vehicle disappeared before the last explosion.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Alive && !vehicle.MarkedToRemove, "The final explosion must precede retirement.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(!vehicle.Alive || vehicle.MarkedToRemove, "Vehicle survived its retirement update.");
         Approach();
         Require(!vehicle.Alive && !actor.Alive && !engine.Entities.OfType<ChimeraRideArmor>().Any(v => v.Alive || v.Spawning),
             "Acquired vehicle or hanger returned.");

@@ -234,7 +234,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         resolvedSolids.Clear();
         solidSides = Direction.NONE;
         SynchronizeRider();
-        InvisibleOnNextFrame = (DamageCooldown & 1) != 0 || Overheating && warningTicks == warningInterval;
+        InvisibleOnNextFrame = (DamageCooldown & 1) != 0 || Overheating && warningTicks == warningInterval + 1;
         if (!StationHeld) ResolveCombat();
     }
 
