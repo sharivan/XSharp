@@ -13,18 +13,26 @@ public sealed class PalettePreview
         public required string Program;
         public required PaletteAnimationData Data;
         public ushort X, Y;
-        public bool Column, WaitOnAdmission, Live, Retired;
+        public bool Column, NativeX3, WaitOnAdmission, Live, Retired;
         public required CameraRegion Bounds;
         public CameraRegion Presence;
         public bool Camera, Horizontal, Immediate, DoubleTick, RetireLeft, Foreground, Background;
         public int Start, Delay, HorizontalStep;
         public readonly PaletteSequenceControl Clock = new();
+
+        public bool Inside(CameraPreview preview)
+        {
+            double x = Camera ? preview.View.X : preview.TargetX;
+            return x >= Bounds.X && x < Bounds.X + Bounds.Width &&
+                (Camera || Horizontal || preview.TargetY >= Bounds.Y && preview.TargetY < Bounds.Y + Bounds.Height);
+        }
     }
 
     private readonly List<Track> tracks = [];
     private readonly HashSet<string> active = new(StringComparer.Ordinal);
     private CameraEventScanner scanner = new();
     private CameraRegion? previous;
+    private CameraPreview? camera;
     private readonly uint?[] foreground = new uint?[256], background = new uint?[256];
     public IReadOnlyList<uint?> Foreground => foreground;
     public IReadOnlyList<uint?> Background => background;
@@ -80,7 +88,8 @@ public sealed class PalettePreview
                     Presence = LevelSettingsEditor.Bounds(p["PresenceBounds"])
                 };
                 data.ValidateStart(track.Start, track.Delay, track.HorizontalStep);
-                bool deferred = game == OriginalGame.X2 || delayedPalettes?.Contains(new(entity.X, entity.Y, path)) == true;
+                track.NativeX3 = delayedPalettes?.Contains(new(entity.X, entity.Y, path)) == true;
+                bool deferred = game == OriginalGame.X2 || track.NativeX3;
                 track.WaitOnAdmission = deferred && column && !track.Immediate && track.Delay == 0 && track.HorizontalStep == 0;
                 if (track.HorizontalStep > 0) track.Clock.ResetHorizontal(track.Start);
                 else track.Clock.Reset(track.Start, track.Delay);
@@ -113,8 +122,11 @@ public sealed class PalettePreview
     {
         Array.Clear(foreground);
         Array.Clear(background);
+        // The pointer can cross a resource line before the next animation tick.
+        // A paused X3 $33 track must leave those new colors untouched ($02:FEE4).
         foreach (var track in tracks)
-            if (track.Live && track.Clock.Started) Apply(track);
+            if (track.Live && track.Clock.Started && (!track.NativeX3 || camera != null && track.Inside(camera)))
+                Apply(track);
     }
 
     private int Apply(Track t)
@@ -138,6 +150,7 @@ public sealed class PalettePreview
     public int Advance(CameraPreview preview)
     {
         if (tracks.Count == 0) return 0;
+        camera = preview;
         var view = preview.View;
         // A pointer jump can skip whole event bands. Repopulate the destination
         // view, retaining the clocks of programs already admitted.
@@ -176,8 +189,7 @@ public sealed class PalettePreview
                 Retire(t, true);
                 continue;
             }
-            bool inside = x >= bounds.X && x < bounds.X + bounds.Width &&
-                (t.Camera || t.Horizontal || y >= bounds.Y && y < bounds.Y + bounds.Height);
+            bool inside = t.Inside(preview);
             bool initial = !clock.Started;
             bool changed = clock.Advance(t.Data, inside || initial && t.Immediate);
             if (initial && clock.Started && t.DoubleTick && inside)

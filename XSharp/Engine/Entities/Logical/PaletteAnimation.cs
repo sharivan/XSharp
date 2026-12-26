@@ -209,7 +209,11 @@ public sealed class PaletteAnimation : LogicalEntity
             return;
         }
         if (changed) ImportedColors = null;
-        ApplyFrame(changed);
+        // LevelEntityLoader marks native X3 effect $33 placements with DeferCameraAdmission.
+        // $02:FEE1 returns while the gate is closed. A resource change can still
+        // replace either palette. Remember the new binding without painting the
+        // paused frame over it, including on re-entry before the next timer expiry.
+        ApplyFrame(changed, bindOnly: !changed && !running && DeferCameraAdmission);
     }
 
     internal bool MatchesClock(int frame, int remaining, int destination, int count) =>
@@ -267,15 +271,15 @@ public sealed class PaletteAnimation : LogicalEntity
         }
     }
 
-    private void ApplyFrame(bool changed)
+    private void ApplyFrame(bool changed, bool bindOnly = false)
     {
         var foreground = Engine.ForegroundPalette;
         var background = Engine.BackgroundPalette;
         if (Engine.EntityLayout(this) is { } layout)
             foreground = background = layout.AnimationPalette;
-        if (AffectForeground && (changed || foreground != lastForeground || foregroundRevision != foreground?.LevelColorRevision))
+        if (!bindOnly && AffectForeground && (changed || foreground != lastForeground || foregroundRevision != foreground?.LevelColorRevision))
             Apply(foreground);
-        if (AffectBackground && (!AffectForeground || background != foreground) &&
+        if (!bindOnly && AffectBackground && (!AffectForeground || background != foreground) &&
             (changed || background != lastBackground || backgroundRevision != background?.LevelColorRevision))
             Apply(background);
         lastForeground = foreground;
