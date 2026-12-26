@@ -6,9 +6,14 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     // Append new phases to preserve existing snapshots.
-    public enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade, Centered }
+    public enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade, Centered, FallSetup }
+    private const int X1BossWait = 0x168;
+    private const int X1CueHold = 16;
     public X1VictoryPhase VictoryPhase => victoryPhase;
-    public int VictoryTimer => victoryTimer;
+    // Preserve the packed remaining time in saves. During the cue hold the
+    // native word at +$8B stays at $0168. X2 uses the same field separately.
+    public int VictoryTimer => victoryPhase == X1VictoryPhase.Wait
+        ? System.Math.Min(victoryTimer, X1BossWait) : victoryTimer;
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     private int? introExitCenter;
@@ -55,10 +60,13 @@ public partial class Player
 
     internal void BeginX1Victory()
     {
+        // USA v1.0 $84:AA18 checks remaining HP after the stage clear.
+        // $81:8258 also skips the request when action $1A is already active.
+        if (Health <= 0 || X1VictoryActive) return;
         introExitCenter = null;
         InputLocked = Invincible = true;
         Shooting = false;
-        victoryPhase = Landed ? X1VictoryPhase.Request : X1VictoryPhase.AwaitLanding;
+        victoryPhase = X1VictoryPhase.Request;
     }
 
     private void BeginVictoryTeleport()
@@ -75,14 +83,26 @@ public partial class Player
         int center = introExitCenter ?? Engine.Camera.Center.X.Floor();
         switch (victoryPhase)
         {
+            case X1VictoryPhase.FallSetup:
             case X1VictoryPhase.AwaitLanding:
-                if (Landed)
-                    victoryPhase = X1VictoryPhase.Request;
+                // USA v1.0 $81:8C25 consumes retained floor contact. The
+                // landing restarts $00 without another request or gravity.
+                victoryPhase = HasFloorContact ? X1VictoryPhase.Initialize : X1VictoryPhase.AwaitLanding;
                 break;
             case X1VictoryPhase.Request:
                 victoryPhase = X1VictoryPhase.Initialize;
                 break;
             case X1VictoryPhase.Initialize:
+                if (!introExitCenter.HasValue && !HasFloorContact)
+                {
+                    // $81:8BE5 loads zero speeds from $86:B9FF. Only the
+                    // following $02 visit may admit a falling physics step.
+                    defeatControllerSpeed = null;
+                    ResetExternalVelocity();
+                    StopMoving();
+                    victoryPhase = X1VictoryPhase.FallSetup;
+                    break;
+                }
                 bool right = Origin.X.Floor() < center;
                 Direction = right ? Direction.RIGHT : Direction.LEFT;
                 Velocity = (right ? Physics.WalkingSpeed : -Physics.WalkingSpeed, ControllerVelocity.Y);
@@ -97,17 +117,22 @@ public partial class Player
                     break;
                 }
                 SetStandState(0, false);
-                // $81:8C55 loads the timer before the cue dispatch. The
-                // Intro skips the jingle but still runs that dispatch once.
-                victoryPhase = introExitCenter.HasValue ? X1VictoryPhase.Centered : X1VictoryPhase.Wait;
-                victoryTimer = introExitCenter.HasValue ? 32 : 1 + 16 + 0x168;
+                // USA v1.0 $81:8C50 selects $06 and loads the delay.
+                victoryPhase = X1VictoryPhase.Centered;
+                victoryTimer = introExitCenter.HasValue ? 32 : X1BossWait;
                 break;
+            case X1VictoryPhase.Wait when victoryTimer == 1 + X1CueHold + X1BossWait: // legacy pre-cue save
             case X1VictoryPhase.Centered:
                 victoryPhase = X1VictoryPhase.Wait;
+                if (!introExitCenter.HasValue)
+                {
+                    // $81:8C8B enters $08 without decrementing. Keep the
+                    // 16 extra updates observed in the Rev 1 Penguin movie.
+                    victoryTimer = X1BossWait + X1CueHold;
+                    Engine.PlayVictorySound();
+                }
                 break;
             case X1VictoryPhase.Wait:
-                if (victoryTimer == 377)
-                    Engine.PlayVictorySound();
                 if (--victoryTimer == 0)
                 {
                     if (introExitCenter.HasValue)
