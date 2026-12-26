@@ -11,10 +11,21 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,466,504 | 93.238% | +1,271,563 | 1,469,723 | 93.442% | +1,268,508 |
-| X2 | 1,572,864 | 1,441,189 | 91.628% | +1,212,683 | 1,454,974 | 92.505% | +1,210,145 |
-| X3 | 2,097,152 | 1,904,008 | 90.790% | +1,671,802 | 1,906,422 | 90.905% | +1,671,022 |
-| Total | 5,242,880 | 4,811,701 | 91.776% | +4,156,048 | 4,831,119 | 92.146% | +4,149,675 |
+| X1 | 1,572,864 | 1,472,330 | 93.608% | +1,277,389 | 1,475,549 | 93.813% | +1,274,334 |
+| X2 | 1,572,864 | 1,446,112 | 91.941% | +1,217,606 | 1,459,897 | 92.818% | +1,215,068 |
+| X3 | 2,097,152 | 1,909,276 | 91.041% | +1,677,070 | 1,911,690 | 91.156% | +1,676,290 |
+| Total | 5,242,880 | 4,827,718 | 92.081% | +4,172,065 | 4,847,136 | 92.452% | +4,165,692 |
+
+### Map and palette reads within the documented bytes
+
+The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outside the level layout inventory. The [palette study](parity/native-stage-palettes/README.md) checks selectors, lists and source rows across the three images. Requests include checkpoints and placed events. Each crossing starts with the package on the previous side of a line. A difference means that applying the CPU writes to this starting state leaves a different palette from the destination package. Starting conditions in an actual scene remain separate. Source ranges can overlap other studies.
+
+| Game | Auxiliary X1 bytes | Palette bytes | Lists | Requests | Transfers | Crossings | Differences |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 2,672 | 4,754 | 50 | 128 | 433 | 78 | 11 |
+| X2 | 0 | 5,346 | 62 | 180 | 563 | 116 | 18 |
+| X3 | 0 | 5,022 | 60 | 151 | 454 | 98 | 12 |
+| Total | 2,672 | 15,122 | 172 | 459 | 1,450 | 292 | 41 |
 
 ### Staging streams within the documented bytes
 
@@ -65,9 +76,9 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 455 | 82,937 | 187,327 | 10,648 | 10,684 | 1,840 | 2 |
-| X2 | 527 | 91,732 | 208,428 | 11,757 | 10,597 | 1,748 | 3 |
-| X3 | 474 | 95,212 | 214,188 | 12,291 | 10,236 | 2,166 | 0 |
-| Total | 1,456 | 269,881 | 609,943 | 34,696 | 31,517 | 5,754 | 5 |
+| X2 | 532 | 92,302 | 209,709 | 11,830 | 10,681 | 1,759 | 1 |
+| X3 | 481 | 95,925 | 215,763 | 12,439 | 10,299 | 2,178 | 0 |
+| Total | 1,468 | 271,164 | 612,799 | 34,917 | 31,664 | 5,777 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

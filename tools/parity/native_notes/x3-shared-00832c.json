@@ -1,0 +1,288 @@
+{
+  "id": "x3-shared-00832c",
+  "game": "X3",
+  "title": "Opening palette sequence and the interrupted index push",
+  "summary": "$00:832C (headerless file offset $00032C). Task zero continues after the 30-count suspension at $00:8329. With D=0, DBR=$06, binary M8 X8 and the task stack active, it walks a brightness-related shadow, copies six 32-byte bands and transfers directly to the scripted sequence. An interruption inside the band loop skips the saved index pull. That difference survives entry to $00:885C.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-shared-008561.md",
+    "docs/parity/native-code/x3/x3-shared-008669.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008327",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "First ramp and interruption polls.",
+      "notes": {
+        "008329": "The preceding wait is outside the measured $832C suffix.",
+        "00832C": "Set the brightness shadow to 15.",
+        "008332": "Set the color-math shadow.",
+        "008336": "First Y value $1F. Zero ends the loop without another delay.",
+        "00833C": "Write the same encoded component to three shadows, descending $FF through $E1.",
+        "008344": "The real yield preserves the index and consumes the count in A.",
+        "00834A": "Nonzero goes directly to the return ramp."
+      }
+    },
+    {
+      "at": "00834E",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Second phase, with the low nibble as delay.",
+      "notes": {
+        "008350": "Pause for 28 counts before indexing the six-byte table.",
+        "008357": "Push one byte. The taken branch at $837A bypasses the matching PLY.",
+        "008358": "Read $06:8086 down to $06:8081.",
+        "00835D": "The upper nibble is already a source displacement.",
+        "008362": "Copy 32 ascending bytes, regardless of the previous or next source band.",
+        "00836E": "Publish $20 in the palette request shadow.",
+        "008374": "Delays in visitation order are 5, 2, 4, 2, 5 and 1.",
+        "00837A": "Interrupting here leaves the original table index on the stack.",
+        "00837C": "Only the uninterrupted path restores and decrements Y.",
+        "008382": "The extra 50-count wait follows all six copies."
+      }
+    },
+    {
+      "at": "008385",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Resume from the current shadow.",
+      "notes": {
+        "008389": "Use the previous low five bits.",
+        "00838D": "Decrement is undone by INY before the first comparison.",
+        "008390": "Stop on $1F before writing it.",
+        "008397": "Set the three components, then request one count."
+      }
+    },
+    {
+      "at": "0083A2",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Force blank and enter the sequence.",
+      "notes": {
+        "0083A4": "Write $80 to the brightness shadow.",
+        "0083A6": "One final yield.",
+        "0083AD": "Set all three component shadows to $E0.",
+        "0083B3": "Clear the temporary stage byte used by the interruption test.",
+        "0083B6": "No matching RTS here. The outer dispatcher inherits S."
+      }
+    },
+    {
+      "at": "0083BD",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Interruption helper.",
+      "notes": {
+        "0083BD": "A prior nonzero latch returns Z clear immediately.",
+        "0083C5": "Either supplied byte can set one of the high four bits.",
+        "0083CA": "Zero returns to the caller with Z set.",
+        "0083CC": "Preserve the mask until the force-blank path clears it.",
+        "0083CF": "Enqueue the existing command, then force A=1 and Z clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Temporary packed row across the 32-byte copy.",
+      "refs": [
+        "00835B",
+        "008370"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A1",
+      "size": 1,
+      "meaning": "Palette request value $20 on a completed copy.",
+      "refs": [
+        "00836E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A8",
+      "size": 2,
+      "meaning": "The high nibble of the OR drives interruption.",
+      "refs": [
+        "0083C2",
+        "0083C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00B4",
+      "size": 1,
+      "meaning": "Initial brightness $0F, then forced blank $80.",
+      "refs": [
+        "00832E",
+        "0083A4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 1,
+      "meaning": "Color-math shadow. $BF on the ramps, zero during copying and at the handoff.",
+      "refs": [
+        "008332",
+        "00834E",
+        "008387",
+        "0083A9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Encoded component shadows. $CB also supplies the point at which to resume.",
+      "refs": [
+        "00833C",
+        "00833E",
+        "008340",
+        "008389",
+        "008397",
+        "008399",
+        "00839B",
+        "0083AD",
+        "0083AF",
+        "0083B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0340",
+      "size": 32,
+      "meaning": "Copy target. The measured source bands begin at $0380, $03A0, $03C0, $03A0, $0380 and $0360.",
+      "refs": [
+        "008362",
+        "008365"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Temporary input latch. Cleared before the outer dispatch.",
+      "refs": [
+        "0083BD",
+        "0083CC",
+        "0083B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00832A",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008329",
+      "meaning": "Prior 30-count wait."
+    },
+    {
+      "at": "008345",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008344",
+      "meaning": "Two-count wait."
+    },
+    {
+      "at": "008348",
+      "width": 2,
+      "bank": "00",
+      "target": "0083BD",
+      "use": "008347",
+      "meaning": "Inspect the interruption input."
+    },
+    {
+      "at": "008353",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008352",
+      "meaning": "Twenty-eight counts."
+    },
+    {
+      "at": "008375",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008374",
+      "meaning": "Table-driven count."
+    },
+    {
+      "at": "008378",
+      "width": 2,
+      "bank": "00",
+      "target": "0083BD",
+      "use": "008377",
+      "meaning": "Second interruption site."
+    },
+    {
+      "at": "008383",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008382",
+      "meaning": "Fifty counts."
+    },
+    {
+      "at": "00839E",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00839D",
+      "meaning": "Single-count ramp step."
+    },
+    {
+      "at": "0083A7",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "0083A6",
+      "meaning": "Last one-count suspension."
+    },
+    {
+      "at": "0083B7",
+      "width": 2,
+      "bank": "00",
+      "target": "00885C",
+      "use": "0083B6",
+      "meaning": "Enter the outer sequence without creating a return link."
+    },
+    {
+      "at": "0083D0",
+      "width": 2,
+      "bank": "00",
+      "target": "008567",
+      "use": "0083CF",
+      "meaning": "Command queue helper."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_boot_tail.py executes this suffix with immediate returns for the two wait services. Without interruption, requests total 190 counts and S returns to $013F at $885C. With a high input bit on wait call one, three counts suffice and no band is copied. At calls 33, 36 and 38, one, four and six bands complete. S is then $013E, with the unpulled Y at $013F equal to 5, 2 or 0. These are requested counts, not measured video frames.",
+    "The complete startup tests keep these input bytes clear. Their Start diversion comes later through $AD. Do not infer the orphaned stack byte on the latter route. X3StageOpening quantifies a specific stage-ready phase and does not establish these earlier wait counts. Verify the interruption timing and stack handoff on an interrupt-driven system before using them for a movie clock."
+  ],
+  "dataReads": [
+    {
+      "at": "068081",
+      "use": "008358",
+      "count": 6,
+      "stride": 1,
+      "meaning": "Packed source displacement and delay. Iteration order is reversed."
+    }
+  ]
+}

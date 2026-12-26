@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 import native_placements as placements
-from native_probe import M, X, Probe
+from native_probe import C, M, N, X, Z, Probe
 
 
 NEO = 0x0D18
@@ -94,6 +94,57 @@ class X2RoomEffects(unittest.TestCase):
                 self.assertIn(0x7E2683, p.trace)
                 self.assertEqual([v for a, v in p.writes if a in (0x067F80, 0x067F81)],
                                  [64 + 128 * (index & 1), index // 2])
+
+    def test_dc1e_asymmetric_edges_preserve_fractions_and_vertical_priority(self):
+        d = VIRUS
+        for x in (0, 0x0E1F, 0x0E20, 0x0E21, 0x0EDF, 0x0EE0, 0xFFFF):
+            for y in (0, 0x0D1F, 0x0D20, 0x0D21, 0x0D8F, 0x0D90, 0xFFFF):
+                p = self.probe(d, y=0x47)
+                p.put(d + 4, x * 256 + 0x35, 3)
+                p.put(d + 7, y * 256 + 0x8B, 3)
+                p.run(0x2ADC1E)
+                new_x = 0x0E21 if x < 0x0E20 else min(x, 0x0EDF)
+                new_y = 0x0D21 if y < 0x0D20 else min(y, 0x0D8F)
+                code = 2 if new_y != y else int(new_x != x)
+                self.assertEqual((p.word(d + 5), p.word(d + 8), p.byte(d + 4), p.byte(d + 7)),
+                                 (new_x, new_y, 0x35, 0x8B))
+                self.assertEqual((p.a & 255, p.x, p.y, p.m, p.ix), (code, code, 0x47, 8, 8))
+                self.assertEqual(p.p & (C | N | Z), (C if y >= 0x0D90 else 0) | (0 if code else Z))
+                self.assertEqual((0x2ADC36 in p.trace, 0x2ADC4E in p.trace), (new_x != x, new_y != y))
+
+    def test_d25e_move_time_and_bounds_have_different_countdown_effects(self):
+        d = VIRUS
+        for fixed_read in (0, 1, 2, 0x1234):
+            for dx, dy in ((0, 0), (-1, 0), (0, 256), (-1, 256)):
+                p = self.probe()
+                p.run(0x00CE41, limit=1400)
+                p.d = d
+                p.put(0x7F5E, 0)
+                p.put(0x7F80, fixed_read, 2)  # constant device readback for commands $15 and $05
+                p.put(0x7F86, dx, 3)
+                p.put(0x7F89, dy, 3)
+                p.put(0x0884, 0x5678, 2)
+                p.put(0x0886, 0x89AB, 2)
+                p.put(d + 2, 0x0204, 2)
+                p.put(d + 5, 0x0E20, 2)
+                p.put(d + 8, 0x0D8F, 2)
+                p.put(d + 20, 0x0134, 2)
+                p.run(0x2AD25E)
+                timer = max(1, fixed_read & 255)
+                self.assertEqual((p.word(d + 2), p.byte(d + 57)), (0x0404, timer))
+                self.assertEqual([b for addr, b in p.writes if addr == 0x7F4F], [0x15, 0x05])
+                self.assertEqual([b for addr, b in p.writes if 0x067F80 <= addr < 0x067F86],
+                                 [0x78, 0x56, 0xAB, 0x89, 0, 0, fixed_read & 255, fixed_read >> 8, 0, 3, 0, 0])
+                p.run(0x2AD25E)
+                hit = dx != 0 or dy != 0
+                self.assertEqual([b for addr, b in p.writes if addr == 0x7F4F], [0x10])
+                self.assertEqual([b for addr, b in p.writes if 0x067F80 <= addr < 0x067F86],
+                                 [0x34, 1, 0, 3])
+                self.assertEqual((p.byte(d + 4), p.word(d + 5), p.word(d + 8)),
+                                 (dx & 255, 0x0E21 if dx else 0x0E20, 0x0D8F))
+                self.assertEqual((p.word(d + 2), p.byte(d + 57)),
+                                 (8 if hit or timer == 1 else 0x0404, timer if hit else timer - 1))
+                self.assertLess(p.trace.index(0x7E2683), p.trace.index(0x2ADC1E))
 
     def test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff(self):
         p = replacement(self.image)

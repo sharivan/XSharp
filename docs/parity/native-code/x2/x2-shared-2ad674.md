@@ -9,15 +9,20 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Base | Offset | Bytes | Interpretation | Instructions |
 | --- | --- | ---: | --- | --- |
 | Low WRAM | $1F4F | 1 | Republished room signal during lifetime four. | `2A:D676` |
-| Actor D | +$02 | 1 | Local phase offset, even and unscaled in the pointer table. | `2A:D679`, `2A:D67B`, `2A:D801`, `2A:D81D`, `2A:D83B`, `2A:D850`, `2A:D864`, `2A:D86D` |
+| Actor D | +$02 | 1 | Local phase offset, even and unscaled in the pointer table. | `2A:D679`, `2A:D67B`, `2A:D801`, `2A:D81D`, `2A:D83B`, `2A:D850`, `2A:D864`, `2A:D86D`, `2A:D2FD` |
 | Actor D | +$13 | 1 | Direction index updated after the bounds correction. | `2A:D77B`, `2A:D797`, `2A:D7A2` |
-| Actor D | +$39 | 2 | Remaining oscillations or long delay, followed by the eight-visit delay byte. | `2A:D7F9`, `2A:D841`, `2A:D844`, `2A:D84A`, `2A:D862`, `2A:D869` |
+| Actor D | +$39 | 2 | Remaining oscillations or long delay, followed by the eight-visit delay byte. Action four reuses the byte as a moving countdown, consumed only after an in-range result. | `2A:D7F9`, `2A:D841`, `2A:D844`, `2A:D84A`, `2A:D862`, `2A:D869`, `2A:D2D9`, `2A:D2F7` |
 | Low WRAM | $0882 | 2 | Original size from $28:E006 and live size restored on phase $0C. | `2A:D7E4`, `2A:D7E9`, `2A:D7EC`, `2A:D7F1`, `2A:D7F4` |
 | Low WRAM | $0898 | 1 | Displacement adjusted modulo 256 and recovered by sign. | `2A:D810`, `2A:D815`, `2A:D82E`, `2A:D833`, `2A:D838`, `2A:D854`, `2A:D859` |
 | Low WRAM | $089F | 2 | Magnitude increasing by eight to $0600. | `2A:D768`, `2A:D76B`, `2A:D776`, `2A:D787` |
 | Low WRAM | $08A1 | 1 | Current oscillation threshold index modulo four. | `2A:D7FB`, `2A:D80C`, `2A:D821`, `2A:D829` |
 | Low WRAM | $08A8 | 1 | Enable for the periodic command clock. Clear on size restoration. | `2A:D7FE` |
-| Cx4 in DBR $06 | $7F80 | 5 | Angle and magnitude words at byte offsets zero and three. | `2A:D784`, `2A:D78A` |
+| Cx4 in DBR $06 | $7F80 | 5 | Angle and magnitude words at byte offsets zero and three. | `2A:D784`, `2A:D78A`, `2A:D29C`, `2A:D2B7`, `2A:D2BA`, `2A:D2C5`, `2A:D2D3`, `2A:D2E4` |
+| Actor D | +$03 | 1 | Action four phase offset two or four, reset on exit. | `2A:D25E`, `2A:D2DB`, `2A:D2DD`, `2A:D2FF` |
+| Actor D | +$05 | 2 | Integer X. The fractional byte at +$04 never participates in the comparison. | `2A:DC22`, `2A:DC36` |
+| Actor D | +$08 | 2 | Integer Y. A correction on this axis supersedes a horizontal return code. | `2A:DC3A`, `2A:DC4E` |
+| Actor D | +$14 | 2 | Angle retained for the timed move. | `2A:D2E2` |
+| Low WRAM | $0884 | 4 | Two 16-bit parameters loaded into the first device request in action four, phase two. | `2A:D299`, `2A:D29F` |
 
 ## Pointers
 
@@ -45,6 +50,12 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:D790` | `E3 D9` | `2A` | `2A:D9E3` | `2A:D78F` | Use the relocated device command and apply its signed output to the position. |
 | `2A:D793` | `1E DC` | `2A` | `2A:DC1E` | `2A:D792` | Check horizontal and then vertical limits. X receives zero, one or two. |
 | `2A:D809` | `1E 85 00` | encoded | `00:851E` | `2A:D808` | Send command $7B on each downward step. |
+| `2A:D265` | `97 D2` | `2A` | `2A:D297` | `2A:D260` | Offset two calculates a nonzero duration. |
+| `2A:D267` | `E0 D2` | `2A` | `2A:D2E0` | `2A:D260` | Offset four applies a vector, bounds and countdown. |
+| `2A:D2B2` | `83 26 7E` | encoded | `7E:2683` | `2A:D2B1` | Run the relocated command bridge with A=2 and Y=$15. |
+| `2A:D2D0` | `83 26 7E` | encoded | `7E:2683` | `2A:D2CF` | Run the same bridge with A=2 and Y=5. |
+| `2A:D2F0` | `E3 D9` | `2A` | `2A:D9E3` | `2A:D2EF` | Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions. |
+| `2A:D2F3` | `1E DC` | `2A` | `2A:DC1E` | `2A:D2F2` | Resolve position after movement, leaving axis code in X and byte A. |
 
 ## Verified table reads
 
@@ -236,6 +247,125 @@ Phase $16 holds before the scale reduction.
 2A:D871   8   8   RTS
 ```
 
+### 2A:D25E
+
+Action four phase dispatch, extending the setup in x2-shared-2ada71.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D25E   8   8   LDX $03
+2A:D260   8   8   JMP ($D263,X)     ; The existing offset-zero review covers the angle input and channel plan. The remaining entries route to duration and motion.
+```
+
+### 2A:D297
+
+Compute duration from two ordered Cx4 requests.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D297   8   8   REP #$20          ; Use word A for the two inputs.
+2A:D299  16   8   LDA $0884
+2A:D29C  16   8   STA $7F80         ; Place the first word in the low two bytes of $7F80..82.
+2A:D29F  16   8   LDA $0886
+2A:D2A2  16   8   STA $7F83         ; Place the second word at $7F83.
+2A:D2A5  16   8   SEP #$20
+2A:D2A7   8   8   STZ $7F82
+2A:D2AA   8   8   STZ $7F85         ; Zero both high bytes before the first device call.
+2A:D2AD   8   8   LDA #$02
+2A:D2AF   8   8   LDY #$15
+2A:D2B1   8   8   JSL $7E2683       ; Run the relocated command bridge with A=2 and Y=$15.
+2A:D2B5   8   8   REP #$20
+2A:D2B7  16   8   LDA $7F80
+2A:D2BA  16   8   STA $7F81         ; Read the device word then stage it one byte higher for the next command.
+2A:D2BD  16   8   LDA #$0300
+2A:D2C0  16   8   STA $7F83         ; Use $0300 as the second word.
+2A:D2C3  16   8   SEP #$20
+2A:D2C5   8   8   STZ $7F80         ; Clear the low byte of the shifted operand and the high byte of the second one.
+2A:D2C8   8   8   STZ $7F85
+2A:D2CB   8   8   LDA #$02
+2A:D2CD   8   8   LDY #$05
+2A:D2CF   8   8   JSL $7E2683       ; Run the same bridge with A=2 and Y=5.
+2A:D2D3   8   8   LDA $7F80
+2A:D2D6   8   8   BNE $2A:D2D9      ; A nonzero low result is already the duration.
+2A:D2D8   8   8   INC A             ; Replace zero with one to exclude countdown underflow on the first step.
+2A:D2D9   8   8   STA $39
+2A:D2DB   8   8   INC $03           ; Advance the phase offset by two.
+2A:D2DD   8   8   INC $03
+2A:D2DF   8   8   RTS
+```
+
+### 2A:D2E0
+
+Timed move ends at either limit or countdown expiry.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:D2E0   8   8   REP #$20
+2A:D2E2  16   8   LDA $14           ; Copy the angle word retained from phase zero.
+2A:D2E4  16   8   STA $7F80
+2A:D2E7  16   8   LDA #$0300
+2A:D2EA  16   8   STA $7F83         ; Magnitude is fixed at $0300.
+2A:D2ED  16   8   SEP #$20
+2A:D2EF   8   8   JSR $D9E3         ; Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions.
+2A:D2F2   8   8   JSR $DC1E         ; Resolve position after movement, leaving axis code in X and byte A.
+2A:D2F5   8   8   BNE $2A:D2FB      ; A correction exits without consuming a timer count.
+2A:D2F7   8   8   DEC $39
+2A:D2F9   8   8   BNE $2A:D301      ; Stay in action four while the decremented duration remains positive.
+2A:D2FB   8   8   LDA #$08
+2A:D2FD   8   8   STA $02           ; Select action eight and restart at phase zero.
+2A:D2FF   8   8   STZ $03
+2A:D301   8   8   RTS
+```
+
+### 2A:DC1E
+
+Horizontal lower limit with byte index and widened A.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:DC1E   8   8   LDX #$00          ; Start with axis indicator zero.
+2A:DC20   8   8   REP #$20
+2A:DC22  16   8   LDA $05
+2A:DC24  16   8   CMP #$0E20        ; Unsigned equality with $0E20 is in bounds.
+2A:DC27  16   8   BCS $2A:DC2E
+2A:DC29  16   8   LDA #$0E21        ; Only a value strictly below that bound receives $0E21.
+2A:DC2C  16   8   BRA $2A:DC36
+```
+
+### 2A:DC2E
+
+Horizontal upper limit and vertical lower limit.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:DC2E  16   8   CMP #$0EE0
+2A:DC31  16   8   BCC $2A:DC3A      ; An X strictly below $0EE0 skips correction.
+2A:DC33  16   8   LDA #$0EDF
+2A:DC36  16   8   STA $05           ; Replace the integer word, retaining +$04.
+2A:DC38  16   8   LDX #$01          ; Report one unless the vertical test overrides it.
+2A:DC3A  16   8   LDA $08
+2A:DC3C  16   8   CMP #$0D20
+2A:DC3F  16   8   BCS $2A:DC46      ; Y equal to $0D20 remains unchanged.
+2A:DC41  16   8   LDA #$0D21        ; A smaller Y is raised to $0D21.
+2A:DC44  16   8   BRA $2A:DC4E
+```
+
+### 2A:DC46
+
+Vertical upper limit and priority return.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+2A:DC46  16   8   CMP #$0D90
+2A:DC49  16   8   BCC $2A:DC52      ; Y strictly below $0D90 needs no correction.
+2A:DC4B  16   8   LDA #$0D8F
+2A:DC4E  16   8   STA $08           ; Write the integer Y while retaining +$07.
+2A:DC50  16   8   LDX #$02          ; Overwrite the indicator with two even if X changed.
+2A:DC52  16   8   SEP #$20
+2A:DC54   8   8   TXA               ; TXA after SEP sets N and Z from the code. C retains the final Y comparison.
+2A:DC55   8   8   RTS               ; Return A8/X8 with Y unchanged.
+```
+
 ## Sources
 
 - `docs/parity/native-code/x2/x2-additional-checkpoints-05.md`
@@ -260,3 +390,5 @@ Phase $16 holds before the scale reduction.
 - Accumulate waits from zero independently of actor visits. The $00:93A8 regression runs both palette ranges through the actual arithmetic and intercepts only $816B. At counts 0, 62 and 154 the status byte $0058 becomes 0, 1 and 2. At 246 both 3 and 4 are written without yielding. The task retires. There is no status 5 or $FF. The first black sample at $0300 is then $7FFF, the second at $0480 is zero. The $0400..047F gap is outside the two walks. See x2-shared-0093a8 for the ordinary control and range comparison.
 - $2A:D8C9 accepts four on the next observation and writes +$39=63 and +$02=$22. On the 63rd subsequent body visit, $2A:D8DD increments $1F36, $2A:D8E2 publishes $1FAE=5 and +$02 becomes $24. At this boundary the test sees $1F36=1, $1F72=$FF, $1F1D=1 and $1F4F=$7F. Do not route this final form through the ordinary status-five hold in $2A:C02C. The reviewed X2 module does not register this encounter. The generic Boss.OnThink timing alone does not imply this handoff.
 - This is a controlled CPU chain. The external request at $008457 is intercepted. The relocated Cx4 wrapper runs after its real loader, with idle status and zero output displacement. The first effect pair runs, repeated region requests are intercepted, and the reader delay is excluded. The previous fight, unrestricted combat movement, concurrent task effects, hardware output and whole-movie reachability remain open. No claim of uniqueness across indirect or overlapping WRAM writes or other games is made.
+- Both rotation at $2A:D792 and the timed move at $2A:D2F2 call $2A:DC1E (file $155C1E). Integer X in [$0E20,$0EE0) and Y in [$0D20,$0D90) survive. Below either lower bound the integer is set one pixel above it. At or above either upper bound the integer becomes one pixel below it. The fractional bytes survive both stores. Corner corrections change both coordinates but return two, so rotation flips both direction bits. A timed move ends before decrement when either axis is corrected. Otherwise expiry alone changes action. The 49-pair direct test includes both equalities, zero and $FFFF.
+- Action four substep two uses the actual $00:CE41 loader and $7E:2683 bridge for commands $15 and $05. Supplying a constant $7F80 read of 0, 1, 2 or $1234 gives timers 1, 1, 2 or 52. On the next substep, a supplied horizontal displacement of minus one subpixel at $0E20.00 reaches $0E21.FF. A simultaneous plus 256 vertical displacement at $0D8F.00 returns code two. The tests trace operands and control response. They do not simulate Cx4 arithmetic. The registered Sigma Virus stub still needs both consumers and the asymmetric lower-bound behavior.

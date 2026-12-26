@@ -348,3 +348,30 @@ For this path the source is retained power-on memory. Preserve the
 previous contents when the worker output is short. The observed power-on
 digest and callback timing are specific to the tested emulator settings.
 An earlier stage can still replace the tail as shown in section 1.
+
+## Stage palette retention, December 26
+
+The [native selector walks](../native-stage-palettes/README.md) compare
+292 directed boundary crossings with the checked-in level packages. The
+packages differ on 11/78 X1, 18/116 X2 and 12/98 X3 crossings. In all 41
+cases, the differing words fall in **rows left intact by the CPU**. The
+last write wins when a list addresses a row twice. X1 also needs the
+alternate lookup when inventory bit 14 is set. The CPU skips the
+inventory adjustment in X2 and X3.
+
+For a regression, set up the incoming selector first, arm the trigger and
+cross by one pixel. Compare the resulting 128 entries against the previous
+palette with the selected row writes applied. Keep the original palette
+on a return crossing. A direct load can have a different history.
+
+| Case | Event | Move | Selectors | First difference |
+| --- | --- | --- | --- | --- |
+| X1-06-004-R0 | `$85:94F4` | X 416 → 415 | 4 → 0 | `$7E:0344` |
+| X2-03-013-R0 | `$29:DE65` | Y 960 → 959 | 9 → 8 | `$7E:0382` |
+| X3-00-091-R0 | `$3C:D118` | X 6672 → 6671 | 7 → 6 | `$7E:0302` |
+
+The [difference records](../native-stage-palettes/differences.json) and
+`transition_cases(game, image)` also allow a local test of
+`ChangeDynamicPropertyTrigger`, `SetPackageResources` and `SelectGraphics`.
+Only the CPU paths and exported data have been measured here. Live
+managed dispatch, palette upload and screen output still need checking.

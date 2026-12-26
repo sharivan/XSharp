@@ -1,0 +1,445 @@
+{
+  "id": "x3-shared-0081e2",
+  "game": "X3",
+  "title": "Cold task continuation and the first stage-zero DMA source",
+  "summary": "$00:81E2 (headerless file offset $0001E2). The continuation after the first graphics request selects another list, runs device setup and inspects a settings signature. The first stage-zero request then depends on the diversion at $00:88C4. Both routes leave 96 bytes of the final DMA source as they found them in the bounded CPU test. D=0, DBR=$06, native binary M8 X8 from task zero. $00:8103 admits each pass and $00:8159 resumes the saved stack. This continuation does not itself return to reset.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-additional-checkpoints-00.md",
+    "docs/parity/native-code/x3/x3-shared-0087d7.md",
+    "docs/parity/native-code/x3/x3-shared-0084ca.md",
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-shared-00b297.md",
+    "docs/parity/native-code/x3/x3-shared-00a52b.md",
+    "docs/parity/native-code/x3/x3-resource-worker.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-stage-tails/README.md",
+    "EnemyExtractor/GraphicsDecoder.cs",
+    "XSharp/Engine/Demos/X3StageOpening.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0081DA",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Resume task zero after the first list.",
+      "notes": {
+        "0081DC": "The reset review traces the $20 request and worker posting.",
+        "0081DF": "The continuation after this one-count suspension is $81E2.",
+        "0081E2": "Displacement $2C reads the list word at $06:F3EF.",
+        "0081E4": "Resource $24 expands 1152 bytes at displacement zero.",
+        "0081EA": "Palette setup argument $5E.",
+        "0081F2": "Process the two display ranges before allowing the first device tests.",
+        "0081FC": "Main-screen shadow $17.",
+        "008204": "A second palette request uses Y=$12.",
+        "00820A": "Run the diagnostic and its waits on the same task stack.",
+        "00820D": "Read bank $7E explicitly. Reset wrote zero here at $00:800E.",
+        "008211": "Skip the extra setup when this byte already holds a nonzero value.",
+        "00821B": "Selector six for the separate paired-byte queue.",
+        "008223": "Ask for 120 scheduler counts. The following routine decides the command gate."
+      }
+    },
+    {
+      "at": "00827C",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Compare and replace the 32-byte header mirror.",
+      "notes": {
+        "00827E": "Return from selector five in byte widths.",
+        "008285": "Read $00:FFC0..FFDF in descending order, independent of DBR.",
+        "00828D": "Always rewrite the mirror. STA leaves the preceding equality flags intact.",
+        "008293": "Only mismatches increase Y.",
+        "008297": "Zero mismatches wrap to $FF. Counts 1 through 32 give nonnegative results.",
+        "008298": "Any difference selects the existing defaults copy before the binding checks.",
+        "00829A": "Otherwise accept a bitwise union of zero or $11.",
+        "0082AC": "The next setting must be $F7 or $F8. The six-slot checks follow at $82B4."
+      }
+    },
+    {
+      "at": "0088C0",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "First interruption point after secondary state two is installed.",
+      "notes": {
+        "0088C0": "The original dispatch table is reviewed in x3-additional-checkpoints-00.",
+        "0088C4": "The Start variant supplies $10 at this read. Without it the next dispatch reaches the checkpoint path.",
+        "0088CC": "Taking the interruption resets the progression via the existing $88CF sequence."
+      }
+    },
+    {
+      "at": "009149",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Scripted checkpoint route.",
+      "notes": {
+        "009149": "The first $911B record selected $9133, which already ran $A52B.",
+        "009151": "Write checkpoint five, before entering the checkpoint loader."
+      }
+    },
+    {
+      "at": "00A28E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Stage-zero branch of that loader.",
+      "notes": {
+        "00A293": "Select list $04 even though the checkpoint is five.",
+        "00A295": "First resource $1B in the unskipped test.",
+        "00A29E": "Only checkpoint three would require another direct request here."
+      }
+    },
+    {
+      "at": "009ABC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Alternate path through New Game.",
+      "notes": {
+        "009ABC": "The two supplied Start reads lead to stage zero, checkpoint zero.",
+        "009AC5": "The selected stage contributes twice its index after the $0E alias.",
+        "009AC7": "Stage zero selects the same $04 list.",
+        "009ACA": "First $1B when the scripted sequence was skipped."
+      }
+    },
+    {
+      "at": "00B47A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Direct loader prefix.",
+      "notes": {
+        "00B47C": "Reset the staging displacement for a direct request.",
+        "00B47E": "Byte Y holds the word displacement. Read in bank $06."
+      }
+    },
+    {
+      "at": "00B80C",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Worker cursor before retirement.",
+      "notes": {
+        "00B80C": "Recover DBR=$06. M8, X16 at the end of decoding.",
+        "00B812": "After $1B this is $7DA0, the exclusive end of the output.",
+        "00B814": "Clear the low waiting byte."
+      }
+    },
+    {
+      "at": "00B4A2",
+      "m": 16,
+      "x": 8,
+      "count": 11,
+      "role": "Direct caller restores the original starting offset.",
+      "notes": {
+        "00B4A2": "Save the narrow queue displacement.",
+        "00B4AC": "Resource $1B reads $7F:8036. The worker stored its initial offset here.",
+        "00B4B2": "Overwrite $7DA0 with zero before emitting the queue record.",
+        "00B4B6": "Restore byte X. The transfer count comes from the list at $06:F4B2, independent of the output end."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0039",
+      "size": 1,
+      "meaning": "Secondary dispatcher selector. The interruption read requires a nonzero selector.",
+      "refs": [
+        "0088C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00AD",
+      "size": 1,
+      "meaning": "Start mask $10 on the scripted sequence route.",
+      "refs": [
+        "0088C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00F9",
+      "size": 2,
+      "meaning": "Worker start and end offset in bank $7F. The suspended direct caller rewinds after success.",
+      "refs": [
+        "00B47C",
+        "00B812",
+        "00B4B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Stage zero on both routes.",
+      "refs": [
+        "009149",
+        "00A28E",
+        "009ABC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FB5",
+      "size": 1,
+      "meaning": "Physical checkpoint, five on first unskipped request.",
+      "refs": [
+        "009151",
+        "00A29B"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFA0",
+      "size": 32,
+      "meaning": "Prior header mirror. Compare before overwriting each byte.",
+      "refs": [
+        "008289",
+        "00828D"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFC8",
+      "size": 3,
+      "meaning": "Two setting bytes checked by OR followed by one allowed-command byte.",
+      "refs": [
+        "00829A",
+        "00829E",
+        "0082A8"
+      ]
+    },
+    {
+      "base": "Bank $7E",
+      "offset": "$FFFF",
+      "size": 1,
+      "meaning": "Cold initialization latch. This address is unrelated to the staging bank.",
+      "refs": [
+        "00820D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8000",
+      "size": 2,
+      "meaning": "Start displacement for resource zero. Two bytes per resource.",
+      "refs": [
+        "00B4AC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0081DD",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "0081DC",
+      "meaning": "Initial list."
+    },
+    {
+      "at": "0081E0",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "0081DF",
+      "meaning": "Suspend once."
+    },
+    {
+      "at": "0081E5",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "0081E4",
+      "meaning": "Second list."
+    },
+    {
+      "at": "0081E8",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "0081E7",
+      "meaning": "Suspend once."
+    },
+    {
+      "at": "0081ED",
+      "width": 3,
+      "target": "01805B",
+      "use": "0081EC",
+      "meaning": "Palette setup."
+    },
+    {
+      "at": "0081F3",
+      "width": 2,
+      "bank": "00",
+      "target": "0087D7",
+      "use": "0081F2",
+      "meaning": "First display range."
+    },
+    {
+      "at": "0081F8",
+      "width": 2,
+      "bank": "00",
+      "target": "0087D7",
+      "use": "0081F7",
+      "meaning": "Second display range."
+    },
+    {
+      "at": "0081FF",
+      "width": 2,
+      "bank": "00",
+      "target": "0086F5",
+      "use": "0081FE",
+      "meaning": "Display reset."
+    },
+    {
+      "at": "008202",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008201",
+      "meaning": "Suspend once."
+    },
+    {
+      "at": "008207",
+      "width": 3,
+      "target": "01805B",
+      "use": "008206",
+      "meaning": "Palette request."
+    },
+    {
+      "at": "00820B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8D2",
+      "use": "00820A",
+      "meaning": "CX4 startup preparation."
+    },
+    {
+      "at": "008214",
+      "width": 2,
+      "bank": "00",
+      "target": "0086F5",
+      "use": "008213",
+      "meaning": "Reset the display state again."
+    },
+    {
+      "at": "008217",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "008216",
+      "meaning": "Next suspension."
+    },
+    {
+      "at": "00821C",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00821B",
+      "meaning": "Paired-byte queue."
+    },
+    {
+      "at": "00821F",
+      "width": 2,
+      "bank": "00",
+      "target": "00861F",
+      "use": "00821E",
+      "meaning": "Brightness loop."
+    },
+    {
+      "at": "008224",
+      "width": 2,
+      "bank": "00",
+      "target": "00816E",
+      "use": "008223",
+      "meaning": "Multi-count suspension."
+    },
+    {
+      "at": "00827F",
+      "width": 2,
+      "bank": "00",
+      "target": "008691",
+      "use": "00827E",
+      "meaning": "Paired-byte queue."
+    },
+    {
+      "at": "009155",
+      "width": 2,
+      "bank": "00",
+      "target": "00A54F",
+      "use": "009154",
+      "meaning": "Load checkpoint five."
+    },
+    {
+      "at": "00A296",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "00A295",
+      "meaning": "Direct request after checkpoint setup."
+    },
+    {
+      "at": "00A299",
+      "width": 2,
+      "bank": "00",
+      "target": "008162",
+      "use": "00A298",
+      "meaning": "Suspend after posting."
+    },
+    {
+      "at": "009ACB",
+      "width": 2,
+      "bank": "00",
+      "target": "00B47A",
+      "use": "009ACA",
+      "meaning": "Direct request on stage entry."
+    },
+    {
+      "at": "00B817",
+      "width": 2,
+      "bank": "00",
+      "target": "00815A",
+      "use": "00B816",
+      "meaning": "Worker task retirement."
+    },
+    {
+      "at": "06F3EF",
+      "width": 2,
+      "bank": "06",
+      "target": "06F523",
+      "use": "00B47E",
+      "meaning": "Second startup list with resource $24."
+    },
+    {
+      "at": "06F3C7",
+      "width": 2,
+      "bank": "06",
+      "target": "06F4B1",
+      "use": "00B47E",
+      "meaning": "Stage-zero list with resource $1B. Both caller paths use this pointer."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_boot_tail.py starts with the widths and carry after XCE at $00:8003. Without input the first stage-zero transfer follows $00:890E, $00:9133, $00:A54F and $00:A295. Worker resources in order are $0F, $24, $0F, $0F, $83 and $1B. The first transfer in question belongs to checkpoint five, before ordinary New Game.",
+    "Supply $AD=$10 at the reads $00:88C4 and $00:8F6D only. The route through the title to $00:9ACA requests $0F, $24, $0F, $01, $13, $14, $0F, $13, $0F and $1B. The large clear at $00:90F6 writes $7E:A5FE down to $7E:2800 in words. The separate graphics clear starts at $7F:8000. Neither intersects the 96 bytes.",
+    "Every observed worker starts at displacement zero. The test checks every store below $7F:8000 and the ordered $0500 queue via $7E:2239. The final request covers 32256 bytes starting at $7F:0000 for VRAM word $1100, after 32160 worker writes. Only this descriptor reads the supplied tail $7F:7DA0..7DFF. That covers VRAM words $4FD0..4FFF. No CPU store or WMDATA request establishes a value there on either tested path.",
+    "Bounds. The probe grants the scheduler immediately, serializes the slot $10 and $40 tasks over shared WRAM, supplies ready CX4 diagnostics and intercepts calls to $00:83D5 and $00:84CA. Only the queue portion of NMI is executed. The observations stop at $420B. Check the cold WRAM pattern and possible intervening writers independently on a complete system.",
+    "XSharp. GraphicsDecoder.Decompress produces only the requested output size. X3StageOpening.ReadRemaining recognizes a separate Catfish handoff and cannot establish these stage-zero staging bytes. Retain known WRAM history when comparing the transfer. The X2 stage-select path in docs/parity/native-stage-tails/README.md has a different result because an earlier resource $37 reaches its entire tail.",
+    "Independent capture. In the no-Start BSNESv115+ run described in docs/parity/cloud-reviews/engine-replies.md, frame 636 reached $00:890E and all six list and resource pairs matched. The last store at $7F:7D9F occurred on frame 724 with no callback in the next 96 bytes. Frame 726 still showed the old VRAM at $7E:226D and $7E:2270. The first sampled equality with the startup WRAM tail was at $7E:2271. Those frame numbers describe one emulator run. They do not follow from the CPU grant counts."
+  ],
+  "dataReads": [
+    {
+      "at": "00FFC0",
+      "use": "008285",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Header signature, refreshed in WRAM before deciding whether to reload defaults."
+    }
+  ]
+}

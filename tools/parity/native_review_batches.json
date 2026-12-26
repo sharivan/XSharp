@@ -1720,7 +1720,8 @@
       "X2 01:CCF1": "x2-shared-01cc61",
       "X2 01:CD0C": "x2-shared-01cc61",
       "X2 01:CD10": "x2-shared-01cc61",
-      "X2 01:CD37": "x2-shared-01cb41"
+      "X2 01:CD37": "x2-shared-01cb41",
+      "X2 08:DD43": "x2-shared-01cb41"
     }
   },
   {
@@ -1847,7 +1848,11 @@
       "X2 2A:D82D": "x2-shared-2ad674",
       "X2 2A:D844": "x2-shared-2ad674",
       "X2 2A:D853": "x2-shared-2ad674",
-      "X2 2A:D869": "x2-shared-2ad674"
+      "X2 2A:D869": "x2-shared-2ad674",
+      "X2 2A:D25E": "x2-shared-2ad674",
+      "X2 2A:D297": "x2-shared-2ad674",
+      "X2 2A:D2E0": "x2-shared-2ad674",
+      "X2 2A:DC1E": "x2-shared-2ad674"
     }
   },
   {
@@ -1888,6 +1893,152 @@
       "X2 08:A012": "x2-shared-07c34d",
       "X2 08:A0BD": "x2-shared-07c34d",
       "X2 7E:2109": "x2-shared-07c34d"
+    }
+  },
+  {
+    "title": "Ride Chaser boarding, jump and drop timing",
+    "tests": "test_x2_bank02_vehicle",
+    "targets": {
+      "X2 02:A0B1": "x2-shared-02a0b1",
+      "X2 02:A0D3": "x2-shared-02a0b1",
+      "X2 02:A0DC": "x2-shared-02a0b1",
+      "X2 02:A13E": "x2-shared-02a0b1",
+      "X2 02:A48D": "x2-shared-02a0b1",
+      "X2 02:A49F": "x2-shared-02a0b1",
+      "X2 02:A4A8": "x2-shared-02a0b1",
+      "X2 02:A643": "x2-shared-02a0b1",
+      "X2 02:A796": "x2-shared-02a0b1",
+      "X2 02:A7AD": "x2-shared-02a0b1",
+      "X2 02:A1A4": "x2-shared-02a1a4",
+      "X2 02:A1F0": "x2-shared-02a1a4",
+      "X2 02:A258": "x2-shared-02a1a4",
+      "X2 02:A61E": "x2-shared-02a1a4"
+    }
+  },
+  {
+    "title": "Intro actor 13, Mecha Arm, Scrambler and Rightod",
+    "tests": "test_x2_bank02_actors",
+    "targets": {
+      "X2 02:B5F7": "x2-shared-02b5f7",
+      "X2 02:B612": "x2-shared-02b5f7",
+      "X2 02:B65A": "x2-shared-02b5f7",
+      "X2 02:B68F": "x2-shared-02b5f7",
+      "X2 02:B71E": "x2-shared-02b5f7",
+      "X2 02:B73D": "x2-shared-02b5f7",
+      "X2 02:B76E": "x2-shared-02b5f7",
+      "X2 02:B7A4": "x2-shared-02b7a4",
+      "X2 02:B793": "x2-shared-02b7a4",
+      "X2 02:B7AF": "x2-shared-02b7a4",
+      "X2 02:B7B3": "x2-shared-02b7a4",
+      "X2 02:B809": "x2-shared-02b7a4",
+      "X2 02:C289": "x2-shared-02c289",
+      "X2 02:C203": "x2-shared-02c289",
+      "X2 02:C227": "x2-shared-02c289",
+      "X2 02:C25C": "x2-shared-02c289",
+      "X2 02:C2BB": "x2-shared-02c289",
+      "X2 02:C317": "x2-shared-02c289",
+      "X2 02:C352": "x2-shared-02c289",
+      "X2 02:C59A": "x2-shared-02c289"
+    }
+  },
+  {
+    "title": "Ride armor return to station and centering",
+    "tests": "test_x3_vehicle_station",
+    "targets": {
+      "X3 03:9F6E": "x3-shared-039f6e",
+      "X3 03:9F87": "x3-shared-039f6e",
+      "X3 03:9FB0": "x3-shared-039f6e",
+      "X3 03:9FBE": "x3-shared-039f6e",
+      "X3 03:9FD7": "x3-shared-039f6e",
+      "X3 03:9FF3": "x3-shared-039f6e",
+      "X3 03:A00E": "x3-shared-039f6e",
+      "X3 03:A01B": "x3-shared-039f6e",
+      "X3 03:A02D": "x3-shared-039f6e",
+      "X3 03:A038": "x3-shared-039f6e",
+      "X3 03:A064": "x3-shared-039f6e",
+      "X3 03:A080": "x3-shared-039f6e",
+      "X3 03:A0A3": "x3-shared-039f6e",
+      "X3 03:A0AD": "x3-shared-039f6e",
+      "X3 03:A0C6": "x3-shared-039f6e",
+      "X3 03:A0F5": "x3-shared-039f6e",
+      "X3 03:A10C": "x3-shared-039f6e",
+      "X3 03:A121": "x3-shared-039f6e",
+      "X3 03:D7CE": "x3-shared-039f6e",
+      "X3 03:D804": "x3-shared-039f6e",
+      "X3 04:D24B": "x3-shared-039f6e",
+      "X3 04:D289": "x3-shared-039f6e"
+    }
+  },
+  {
+    "title": "Chimera airborne and dashing punches",
+    "tests": "test_x3_vehicle_strikes",
+    "targets": {
+      "X3 03:9ADA": "x3-shared-039ada",
+      "X3 03:9AF2": "x3-shared-039ada",
+      "X3 03:9AFF": "x3-shared-039ada",
+      "X3 03:9B0B": "x3-shared-039ada",
+      "X3 03:9B24": "x3-shared-039ada",
+      "X3 03:9B35": "x3-shared-039ada",
+      "X3 03:A371": "x3-shared-039ada",
+      "X3 03:9C28": "x3-shared-039c28",
+      "X3 03:9C4F": "x3-shared-039c28",
+      "X3 03:9C67": "x3-shared-039c28",
+      "X3 03:9C72": "x3-shared-039c28",
+      "X3 03:9C80": "x3-shared-039c28",
+      "X3 03:9CA7": "x3-shared-039c28",
+      "X3 03:9CBF": "x3-shared-039c28",
+      "X3 03:9CCA": "x3-shared-039c28"
+    }
+  },
+  {
+    "title": "Health refill command order across games",
+    "tests": "test_x3_health_command",
+    "targets": {
+      "X3 01:D8E8": "x3-shared-01d6cc",
+      "X3 01:D8ED": "x3-shared-01d6cc",
+      "X3 01:D8EF": "x3-shared-01d6cc",
+      "X3 01:D8F3": "x3-shared-01d6cc"
+    }
+  },
+  {
+    "title": "Cold boot jobs and the first intro DMA request",
+    "tests": "test_x3_boot_tail",
+    "targets": {
+      "X3 00:81E2": "x3-shared-0081e2",
+      "X3 00:8204": "x3-shared-0081e2",
+      "X3 00:8281": "x3-shared-0081e2",
+      "X3 00:829A": "x3-shared-0081e2",
+      "X3 00:88C4": "x3-shared-0081e2",
+      "X3 00:9149": "x3-shared-0081e2",
+      "X3 00:9ACA": "x3-shared-0081e2",
+      "X3 00:A295": "x3-shared-0081e2",
+      "X3 00:B4B2": "x3-shared-0081e2",
+      "X3 00:B812": "x3-shared-0081e2",
+      "X3 00:832C": "x3-shared-00832c",
+      "X3 00:834E": "x3-shared-00832c",
+      "X3 00:8357": "x3-shared-00832c",
+      "X3 00:8385": "x3-shared-00832c",
+      "X3 00:83A2": "x3-shared-00832c",
+      "X3 00:83BD": "x3-shared-00832c",
+      "X3 00:D8D2": "x3-shared-00d8d2",
+      "X3 00:D8E7": "x3-shared-00d8d2",
+      "X3 00:D8FA": "x3-shared-00d8d2",
+      "X3 00:D943": "x3-shared-00d8d2",
+      "X3 05:F800": "x3-shared-05f800",
+      "X3 05:F835": "x3-shared-05f800",
+      "X3 05:F84E": "x3-shared-05f800",
+      "X3 05:F869": "x3-shared-05f800",
+      "X3 05:F887": "x3-shared-05f800",
+      "X3 05:F89B": "x3-shared-05f800",
+      "X3 05:F8B7": "x3-shared-05f800",
+      "X3 05:F8F4": "x3-shared-05f800",
+      "X3 05:F93A": "x3-shared-05f800",
+      "X3 05:F9FA": "x3-shared-05f800",
+      "X3 05:FA2A": "x3-shared-05f800",
+      "X3 05:FA62": "x3-shared-05f800",
+      "X3 05:FA7A": "x3-shared-05f800",
+      "X3 05:FAD9": "x3-shared-05f800",
+      "X3 05:FAE2": "x3-shared-05f800"
     }
   }
 ]

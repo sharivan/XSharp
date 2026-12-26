@@ -24,7 +24,9 @@
     "Count defeat visits from one after the hit. With the controlled Cx4 output, +$02 reaches $08 on visit 123, $0A on 435, $0C on 495, $0E on 608, $14 on 816, $16 on 829, $18 on 860, $1A on 996 and $1C on 1236. Visit 1237 requests message $36, sets $1F3F bit seven and enters $1E. A busy visit cannot post the palette task. Entering the real dialogue close with one shrinking extent lets $02:E66E release the gate. The next $2A:D8B2 visit posts $93A8 to task $20 and advances to $20.",
     "Accumulate waits from zero independently of actor visits. The $00:93A8 regression runs both palette ranges through the actual arithmetic and intercepts only $816B. At counts 0, 62 and 154 the status byte $0058 becomes 0, 1 and 2. At 246 both 3 and 4 are written without yielding. The task retires. There is no status 5 or $FF. The first black sample at $0300 is then $7FFF, the second at $0480 is zero. The $0400..047F gap is outside the two walks. See x2-shared-0093a8 for the ordinary control and range comparison.",
     "$2A:D8C9 accepts four on the next observation and writes +$39=63 and +$02=$22. On the 63rd subsequent body visit, $2A:D8DD increments $1F36, $2A:D8E2 publishes $1FAE=5 and +$02 becomes $24. At this boundary the test sees $1F36=1, $1F72=$FF, $1F1D=1 and $1F4F=$7F. Do not route this final form through the ordinary status-five hold in $2A:C02C. The reviewed X2 module does not register this encounter. The generic Boss.OnThink timing alone does not imply this handoff.",
-    "This is a controlled CPU chain. The external request at $008457 is intercepted. The relocated Cx4 wrapper runs after its real loader, with idle status and zero output displacement. The first effect pair runs, repeated region requests are intercepted, and the reader delay is excluded. The previous fight, unrestricted combat movement, concurrent task effects, hardware output and whole-movie reachability remain open. No claim of uniqueness across indirect or overlapping WRAM writes or other games is made."
+    "This is a controlled CPU chain. The external request at $008457 is intercepted. The relocated Cx4 wrapper runs after its real loader, with idle status and zero output displacement. The first effect pair runs, repeated region requests are intercepted, and the reader delay is excluded. The previous fight, unrestricted combat movement, concurrent task effects, hardware output and whole-movie reachability remain open. No claim of uniqueness across indirect or overlapping WRAM writes or other games is made.",
+    "Both rotation at $2A:D792 and the timed move at $2A:D2F2 call $2A:DC1E (file $155C1E). Integer X in [$0E20,$0EE0) and Y in [$0D20,$0D90) survive. Below either lower bound the integer is set one pixel above it. At or above either upper bound the integer becomes one pixel below it. The fractional bytes survive both stores. Corner corrections change both coordinates but return two, so rotation flips both direction bits. A timed move ends before decrement when either axis is corrected. Otherwise expiry alone changes action. The 49-pair direct test includes both equalities, zero and $FFFF.",
+    "Action four substep two uses the actual $00:CE41 loader and $7E:2683 bridge for commands $15 and $05. Supplying a constant $7F80 read of 0, 1, 2 or $1234 gives timers 1, 1, 2 or 52. On the next substep, a supplied horizontal displacement of minus one subpixel at $0E20.00 reaches $0E21.FF. A simultaneous plus 256 vertical displacement at $0D8F.00 returns code two. The tests trace operands and control response. They do not simulate Cx4 arithmetic. The registered Sigma Virus stub still needs both consumers and the asymmetric lower-bound behavior."
   ],
   "blocks": [
     {
@@ -154,6 +156,93 @@
       "notes": {
         "2AD869": "Decrement first. On zero select $18, whose $0880 countdown is covered in x2-shared-2ad8eb."
       }
+    },
+    {
+      "at": "2AD25E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action four phase dispatch, extending the setup in x2-shared-2ada71.",
+      "notes": {
+        "2AD260": "The existing offset-zero review covers the angle input and channel plan. The remaining entries route to duration and motion."
+      }
+    },
+    {
+      "at": "2AD297",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Compute duration from two ordered Cx4 requests.",
+      "notes": {
+        "2AD297": "Use word A for the two inputs.",
+        "2AD29C": "Place the first word in the low two bytes of $7F80..82.",
+        "2AD2A2": "Place the second word at $7F83.",
+        "2AD2AA": "Zero both high bytes before the first device call.",
+        "2AD2B1": "Run the relocated command bridge with A=2 and Y=$15.",
+        "2AD2BA": "Read the device word then stage it one byte higher for the next command.",
+        "2AD2C0": "Use $0300 as the second word.",
+        "2AD2C5": "Clear the low byte of the shifted operand and the high byte of the second one.",
+        "2AD2CF": "Run the same bridge with A=2 and Y=5.",
+        "2AD2D6": "A nonzero low result is already the duration.",
+        "2AD2D8": "Replace zero with one to exclude countdown underflow on the first step.",
+        "2AD2DB": "Advance the phase offset by two."
+      }
+    },
+    {
+      "at": "2AD2E0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Timed move ends at either limit or countdown expiry.",
+      "notes": {
+        "2AD2E2": "Copy the angle word retained from phase zero.",
+        "2AD2EA": "Magnitude is fixed at $0300.",
+        "2AD2EF": "Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions.",
+        "2AD2F2": "Resolve position after movement, leaving axis code in X and byte A.",
+        "2AD2F5": "A correction exits without consuming a timer count.",
+        "2AD2F9": "Stay in action four while the decremented duration remains positive.",
+        "2AD2FD": "Select action eight and restart at phase zero."
+      }
+    },
+    {
+      "at": "2ADC1E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal lower limit with byte index and widened A.",
+      "notes": {
+        "2ADC1E": "Start with axis indicator zero.",
+        "2ADC24": "Unsigned equality with $0E20 is in bounds.",
+        "2ADC29": "Only a value strictly below that bound receives $0E21."
+      }
+    },
+    {
+      "at": "2ADC2E",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Horizontal upper limit and vertical lower limit.",
+      "notes": {
+        "2ADC31": "An X strictly below $0EE0 skips correction.",
+        "2ADC36": "Replace the integer word, retaining +$04.",
+        "2ADC38": "Report one unless the vertical test overrides it.",
+        "2ADC3F": "Y equal to $0D20 remains unchanged.",
+        "2ADC41": "A smaller Y is raised to $0D21."
+      }
+    },
+    {
+      "at": "2ADC46",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Vertical upper limit and priority return.",
+      "notes": {
+        "2ADC49": "Y strictly below $0D90 needs no correction.",
+        "2ADC4E": "Write the integer Y while retaining +$07.",
+        "2ADC50": "Overwrite the indicator with two even if X changed.",
+        "2ADC54": "TXA after SEP sets N and Z from the code. C retains the final Y comparison.",
+        "2ADC55": "Return A8/X8 with Y unchanged."
+      }
     }
   ],
   "fields": [
@@ -179,7 +268,8 @@
         "2AD83B",
         "2AD850",
         "2AD864",
-        "2AD86D"
+        "2AD86D",
+        "2AD2FD"
       ]
     },
     {
@@ -197,14 +287,16 @@
       "base": "Actor D",
       "offset": "+$39",
       "size": 2,
-      "meaning": "Remaining oscillations or long delay, followed by the eight-visit delay byte.",
+      "meaning": "Remaining oscillations or long delay, followed by the eight-visit delay byte. Action four reuses the byte as a moving countdown, consumed only after an in-range result.",
       "refs": [
         "2AD7F9",
         "2AD841",
         "2AD844",
         "2AD84A",
         "2AD862",
-        "2AD869"
+        "2AD869",
+        "2AD2D9",
+        "2AD2F7"
       ]
     },
     {
@@ -275,7 +367,64 @@
       "meaning": "Angle and magnitude words at byte offsets zero and three.",
       "refs": [
         "2AD784",
-        "2AD78A"
+        "2AD78A",
+        "2AD29C",
+        "2AD2B7",
+        "2AD2BA",
+        "2AD2C5",
+        "2AD2D3",
+        "2AD2E4"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action four phase offset two or four, reset on exit.",
+      "refs": [
+        "2AD25E",
+        "2AD2DB",
+        "2AD2DD",
+        "2AD2FF"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The fractional byte at +$04 never participates in the comparison.",
+      "refs": [
+        "2ADC22",
+        "2ADC36"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. A correction on this axis supersedes a horizontal return code.",
+      "refs": [
+        "2ADC3A",
+        "2ADC4E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Angle retained for the timed move.",
+      "refs": [
+        "2AD2E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0884",
+      "size": 4,
+      "meaning": "Two 16-bit parameters loaded into the first device request in action four, phase two.",
+      "refs": [
+        "2AD299",
+        "2AD29F"
       ]
     }
   ],
@@ -454,6 +603,52 @@
       "target": "00851E",
       "use": "2AD808",
       "meaning": "Send command $7B on each downward step."
+    },
+    {
+      "at": "2AD265",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD297",
+      "use": "2AD260",
+      "meaning": "Offset two calculates a nonzero duration."
+    },
+    {
+      "at": "2AD267",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD2E0",
+      "use": "2AD260",
+      "meaning": "Offset four applies a vector, bounds and countdown."
+    },
+    {
+      "at": "2AD2B2",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AD2B1",
+      "meaning": "Run the relocated command bridge with A=2 and Y=$15."
+    },
+    {
+      "at": "2AD2D0",
+      "width": 3,
+      "target": "7E2683",
+      "use": "2AD2CF",
+      "meaning": "Run the same bridge with A=2 and Y=5."
+    },
+    {
+      "at": "2AD2F0",
+      "width": 2,
+      "bank": "2A",
+      "target": "2AD9E3",
+      "use": "2AD2EF",
+      "meaning": "Use the previously reviewed command $10 bridge and both signed 24-bit coordinate additions."
+    },
+    {
+      "at": "2AD2F3",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADC1E",
+      "use": "2AD2F2",
+      "meaning": "Resolve position after movement, leaving axis code in X and byte A."
     }
   ],
   "dataReads": [

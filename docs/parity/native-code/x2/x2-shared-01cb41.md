@@ -23,6 +23,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | WRAM | $09CC | 1 | Low five logic tick bits gate the shake request. | `01:CBEF`, `01:CC1D` |
 | WRAM | $0A41 | 1 | Facing command zero or $40 from the corrected player coordinate. | `01:CB97` |
 | WRAM | $1E6E | 2 | Left camera bound set after player X exceeds 7680. | `01:CBA7` |
+| WRAM | $0A7B | 1 | Pending player action $C0, accepted as $40 on the subsequent eligible player dispatch. | `08:DD45` |
+| WRAM | $0A7D | 1 | Bit seven enables saved-step restoration. Rocket launch clears it while preserving bits zero through six. | `08:DD4A` |
 
 ## Pointers
 
@@ -333,6 +335,19 @@ Scroll once per flight or transition visit.
 01:CD44   8   8   RTS
 ```
 
+### 08:DD43
+
+Player request at rocket launch via $01:CBBB.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+08:DD43   8   8   LDA #$C0          ; Byte A holds action $40 plus the pending-request bit.
+08:DD45   8   8   STA $0A7B         ; Publish to player +$A3, irrespective of the current actor D.
+08:DD48   8   8   LDA #$80          ; Mask only bit seven of +$A5. The immediate sets N and preserves carry and overflow.
+08:DD4A   8   8   TRB $0A7D         ; Clear the saved-step restore flag. Z reflects whether that bit was already clear.
+08:DD4D   8   8   RTL               ; Return with A low $80 and unchanged indexes. This helper leaves $0A08 untouched.
+```
+
 ## Sources
 
 - `docs/parity/native-code/x2/x2-service-08d651.md`
@@ -343,9 +358,17 @@ Scroll once per flight or transition visit.
 - `XSharp.Bosses.X2/OverdriveRocket.cs`
 - `XSharp.Tests/X2OverdriveRocketControlTests.cs`
 - `tools/parity/test_x2_bank01_rocket.py`
+- `docs/parity/native-code/x2/x2-player-states.md`
+- `docs/parity/native-code/x2/x2-service-08b79a.md`
+- `docs/parity/native-code/x2/x2-shared-08df21.md`
+- `docs/parity/native-code/x2/x2-shared-08dd15.md`
+- `tools/parity/test_x2_bank01_pickups.py`
 
 ## Open questions
 
 - The regression executes $00:D211 using D=$0D18. The player descriptor $06:E647 is an explicit test input with dy=−16 and half extents (8,8). At (7808,4892) the nose produces +$2C=1 but leaves +$34 clear. At (7784,4995) the pad sets both. Removing contact after the latch still launches after 120 visits, but the player stays at Y=4995 when the first ascending visit changes the rocket to 4991+240/256. With contact, the rider stays three integer pixels below the origin through 511 flight visits.
 - OverdriveRocketControl.Advance matches timers, warnings at countdown visits 8,24,40,56,72,88,104 and the integration-before-clamp checkpoints in X2OverdriveRocketControlTests. The host OverdriveRocket.OnThink retains an attached flag and passes it as pad contact. Tests with supplied controller booleans do not establish loss of live attachment or dual-pass correction. In particular the synthetic X=7808 pad case moves the player to 7802 before facing is chosen. Compare after collision, including the player pose, prior position and wall flags.
 - The damage control presents an ID $02 candidate using $06:B5EA at (7808,4932). One initial HP leads to a negative receiver result, restores $7F and leaves the platform active. At $7F HP the same shot leaves $F5, including its high marker bit, without the restore. These are isolated receiver inputs. Normal stage weapon availability, global frame scheduling, hardware presentation and any corresponding X1/X3 sequence remain unmeasured.
+- The launch request at $08:DD43 (file $045D43) runs after $01:CBB7 but before velocity setup. At $00:CE73 the ordinary player pass precedes the enemy pass, so the player sees the request on the following visit. It replaces action $1E with $40 and starts at substep zero, independent of any stale step byte at $0A7E. See x2-player-states, x2-shared-08df21 and x2-service-08b79a for the player dispatcher, stock reset and two timers.
+- rocket_player_samples admits only this actor, uses stage 7 foreground, camera limits $1E66=$1E68=7680 and $1E6C=4864, and sets the player to (7784,4995) with descriptor $E647 and 16 HP at boarding. Then 331 complete calls of $00:CE73 run with zero player input words, initially empty weapon slots and cleared display and command counts between calls. Visit 120 queues $C0. Visit 121 enters action $40 substep two with timer 10. Visit 131 installs substep four and timer 200. Visits 132 through 330 call $08:B79A without any shot edge, 199 calls. Visit 331 clears $1F45 and $1F4F and returns to action $1E.
+- At $08:B7EA this controlled run admits 91 slots. The first four groups of three start at visits 132, 162, 192 and 222. From 252 to 330 the fixture admits one each visit. $00:CE8F clears $1F1E for each pass. The first shot reaches the weapon pass as ID zero and initializes at (7800,4987) on 132. Weapon retirement depends on camera and terrain, so the count is specific to this controlled setup. OverdriveRocketControl.Advance publishes Launch and the host sets static invincibility and input lock at boarding. OverdriveRocket.OnThink has no equivalent consumption of Launch for the two timers and automatic weapon requests. Confirm these in full gameplay with camera events, other actors and player controls.

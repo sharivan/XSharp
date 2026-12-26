@@ -22,7 +22,12 @@
     "XSharp/Engine/PlayerWeapons.cs",
     "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
     "XSharp.Tests/X3PlacedHealthTests.cs",
-    "XSharp.Tests/X3RecoveryTimingTests.cs"
+    "XSharp.Tests/X3RecoveryTimingTests.cs",
+    "docs/parity/native-code/x3/x3-service-01802b.md",
+    "docs/parity/native-code/x1/x1-sub-tanks.md",
+    "docs/parity/native-code/x2/x2-sub-tanks.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/Players/CollectionAudio.cs"
   ],
   "blocks": [
     {
@@ -271,6 +276,22 @@
       }
     },
     {
+      "at": "01D8E8",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Due HP tick and command at $01:D8ED, file $00D8ED.",
+      "notes": {
+        "01D8E8": "The current HP increment or clamp has already been selected.",
+        "01D8EA": "Commit the tagged player HP byte before publishing the request.",
+        "01D8ED": "A=$15. This load clears N and Z and preserves the capacity comparison in carry.",
+        "01D8EF": "Submit the command with parameter zero. X and Y return unchanged.",
+        "01D8F3": "Only now spend one unit of the recovery budget.",
+        "01D8F5": "A nonempty budget leaves any earlier release decision intact.",
+        "01D8F7": "Also reached before the countdown when masked HP is already zero."
+      }
+    },
+    {
       "at": "01D92E",
       "m": 8,
       "x": 8,
@@ -389,6 +410,25 @@
       "refs": [
         "01D6E3",
         "01D77D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Tagged health value already written when the CPU command producer starts.",
+      "refs": [
+        "01D8EA",
+        "01D8EF"
+      ]
+    },
+    {
+      "base": "Item",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Budget. Decrement follows the producer cursor update, even on a clamped award.",
+      "refs": [
+        "01D8F3"
       ]
     }
   ],
@@ -660,12 +700,21 @@
       "target": "02D928",
       "use": "01D92E",
       "meaning": "Release only."
+    },
+    {
+      "at": "01D8F0",
+      "width": 3,
+      "target": "01802B",
+      "use": "01D8EF",
+      "meaning": "Health tick producer. The NMI consumer is outside this item dispatch."
     }
   ],
   "gaps": [
     "Regression. test_x3_bank01_pickups.py pickup_traces measures centered-camera item dispatches without a player. The first phase-four visit and final Y delta in subpixels are (5,-1572) twice, (5,-548) three times, (8,368) 33 times, (10,827) three times, (11,1523) twelve times and (14,2405) once. The 13 placements in stages two and three give identical observations on the alternate layouts. Here and below a visit counts an item update, with no assumption about screen refresh.",
     "The stage four event at $3C:DD58 (file $1E5D58, index 27) is the only one of 54 whose X changes in that window. conveyor_cycles uses actual $00:DD75 and $00:DE3A with a supplied camera crossing to X=1472, Y=822. Floor $37 calls $04:C938 on visits 9 through 101, moving left by 128 subpixels each while X speed stays zero. Support is lost at 102. Visit 148 rearms $7E:FA89 and clears the slot. Repeating the same crossing without resetting RAM preserves fraction bytes X=128, Y=50 and speed -1280 on the first dispatch. This time support ends on 103 and retirement is on 149. Dynamic stage edits and route reachability are outside this result.",
     "paired_recoveries runs stage three events 76 and 77 ($3C:DAF8 and $3C:DAFF), then independently 79 and 80 ($3C:DB0D and $3C:DB14). The camera moves to (4288,1620) or (4288,2132). After fourteen passes place the player at X=4560 on the source Y with HP 8/16 and weapon offset two at $4000. Contact visit one selects the first slot, giving eight increments on 5 through 33 at stride four. The other slot only resubmits. On 34 the first cleanup writes zero to $1F28. The ordinary continuation starts the second transaction and writes one before the pass ends. It increments on 38 through 66 at stride four, unlocks on 67 and both slots retire on 68. The first pair grants energy then HP, the other HP then energy. This is an item-pass trace with synthetic player state.",
-    "XSharp. Item.AdvanceX3PlacedHealth isolates launch, apex, support and retained velocity, with partial coverage in X3PlacedHealthTests. BigAmmoRecover is outside the X3PlacedHealth condition even though the ROM shares this motion on every corresponding energy placement. Compare its nine paths separately. Check whether player healing and PlayerWeapons.StartWeaponEnergyRecovery reproduce the paired same-pass unlock and second award. The overlap probes supply the standing descriptor and exclude player dispatch."
+    "XSharp. Item.AdvanceX3PlacedHealth isolates launch, apex, support and retained velocity, with partial coverage in X3PlacedHealthTests. BigAmmoRecover is outside the X3PlacedHealth condition even though the ROM shares this motion on every corresponding energy placement. Compare its nine paths separately. Check whether player healing and PlayerWeapons.StartWeaponEnergyRecovery reproduce the paired same-pass unlock and second award. The overlap probes supply the standing descriptor and exclude player dispatch.",
+    "Command order. test_x3_health_command.py starts a due award with D=$1518, item step two, maximum 16 and command cursor $1E. After the HP store, $01:D8ED supplies $15 while the item still has its old budget. The request writes $09C0=$15 and $09C1=0, wraps $09D3 to zero, then spends the budget. X1 $82:E566 uses command $0C and the pair $0B90..91. X2 $01:D62A and X3 $01:D8C7 both use $15. In all three, HP 15 reaches 16 on the fourth countdown visit. An injected 16 during the same active transaction still issues the command after clamping. Zero or $80 selects release before decrementing either counter. These tests neither consume the queue nor simulate a device.",
+    "BaseEngine.X3RecoveryTick and CommonAudioProfile.ResolveCollection support the expected ordinary four-update cadence and default X3 command. The managed tick checks Health below HealthCapacity before awarding. Native code checks zero before the countdown and clamps after increment even if already at capacity. Whether an external HP change can occur during this hold needs a separate gameplay trace."
   ]
 }

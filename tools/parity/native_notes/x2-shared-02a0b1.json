@@ -1,0 +1,416 @@
+{
+  "id": "x2-shared-02a0b1",
+  "title": "Ride Chaser post-action terrain pass, rider synchronization and blink gates",
+  "game": "X2",
+  "summary": "Entry `$02:A0B1` at file offset `$0120B1` in the unheadered image. The stage 7 type 1 ID $35 request produces the singleton at D=$0CC8. With DBR=$06, decimal clear, A and indices eight bits, the active $02:A074 path saves the preceding contact union in +$19 before local action dispatch at $02:A0AE. The return at $02:A0B1 resolves terrain and mirrors integer coordinates while mounted. Only then does it check prior side contact, constrain vehicle X, service the two timers and choose a submission path by parity. The $02:A48D entry doubles as the fallthrough from mounting at $02:A43C. The initial successful boarding visit synchronizes twice.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f653-35.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-24.md",
+    "docs/parity/native-code/x2/x2-pool-f90d-25.md",
+    "docs/parity/native-code/x2/x2-shared-02a305.md",
+    "docs/parity/native-code/x2/x2-shared-02a381.md",
+    "docs/parity/native-code/x2/x2-shared-02a4ca.md",
+    "docs/parity/native-code/x2/x2-shared-02a5e3.md",
+    "docs/parity/native-code/x2/x2-shared-02a6b2.md",
+    "docs/parity/native-code/x2/x2-shared-02a82b.md",
+    "docs/parity/native-code/x2/x2-pool-f653-31.md",
+    "docs/parity/native-code/x2/x2-actor-road-rider.md",
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "XSharp.Tests/PlayerVehiclePhysicsTests.cs",
+    "tools/parity/test_x2_bank02_vehicle.py"
+  ],
+  "gaps": [
+    "The test seeds both real requests at $29:ED49 and $29:EEE2 in an available $1818 slot, maps stage 7 terrain, places the player at each origin with HP=16, and runs $00:D008 then the vehicle slice $00:CE92 through the call returning to $00:CE9F. Visit zero settles three pixels lower. Visit one initializes idle. Visit two installs descriptor $B2F8 and action 2. The trace records two $02:A49F visits then one on visit three. Neither player subpixel byte changes.",
+    "With synthetic bounds $1E66=96 and $1E68=320, integer X=111 and 561 reach the rider unchanged but become 112 and 560 in the vehicle. Right equality stores and left equality skips. Initial timer 101 becomes 100 and submits. Initial 102 becomes 101, skips submission and allocates type 1 ID $31 using two RNG draws when the slot is free. This isolates the late call. Damage processing upstream can schedule another effect.",
+    "IPlayerVehicle exposes ReadRiderInput and RiderDetached. The RoadRider review limits that enemy implementation to the unmounted speed column. The distinct player Ride Chaser still needs a comparison of integer mirroring, the late camera clamp and two independent display gates. Neither the synthetic bounds nor the seeded overlap prove a particular scrolling route or final rendered pixels."
+  ],
+  "blocks": [
+    {
+      "at": "02A0B1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Vehicle callback return, terrain refresh and prior-contact decision.",
+      "notes": {
+        "02A0B1": "Clear the second contact byte after +$19 captured both old bytes.",
+        "02A0B3": "Resolve current foreground contact and related position corrections.",
+        "02A0B7": "Age the previous terrain grade before installing its replacement.",
+        "02A0BB": "Classify current +$2E. Zero material produces grade four.",
+        "02A0C1": "Update mounted rider before either camera limit is applied.",
+        "02A0C6": "Acknowledge the sign bit of the vehicle health byte without changing the magnitude.",
+        "02A0CA": "Retain the low six attribute bits, then merge the facing value.",
+        "02A0D0": "Prior side contact in +$19 bits 0 or 1 selects outer phase four and clears action."
+      }
+    },
+    {
+      "at": "02A0D3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Sequential timer calls and even submission.",
+      "notes": {
+        "02A0D3": "Limit only vehicle integer X.",
+        "02A0D6": "Decrement +$26 and handle expiry.",
+        "02A0D9": "Process the separate +$3E and +$3F pair documented with weapon $25.",
+        "02A0DC": "Apply the surviving countdown to the mounted player.",
+        "02A0E1": "Put the low bit of the post-decrement value into C.",
+        "02A0E4": "Tail into the shared submission path on even counts including zero."
+      }
+    },
+    {
+      "at": "02A0E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Odd counts skip the shared submission.",
+      "notes": {
+        "02A0E8": "Try the additional $31 effect at counts of at least 100.",
+        "02A0EB": "Return to the singleton caller with byte widths."
+      }
+    },
+    {
+      "at": "02A13E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common boarding callback return.",
+      "notes": {
+        "02A13E": "Failed eligibility or successful pose selection at $02:A13B both rejoin $02:A0B1."
+      }
+    },
+    {
+      "at": "02A48D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Common sync also falls through from the boarding path after it sets bit six.",
+      "notes": {
+        "02A48D": "Memory BIT exposes the mounted bit in V.",
+        "02A48F": "When clear skip all three player stores.",
+        "02A491": "Only the next two coordinate transfers need word A.",
+        "02A495": "Copy integer X, preserving $09DC.",
+        "02A49A": "Copy integer Y, preserving $09DF.",
+        "02A49F": "Isolate animation marker bit six.",
+        "02A4A3": "Toggle the vehicle direction only for the marked animation phase.",
+        "02A4A5": "Player-facing byte can switch before the physical turn ends.",
+        "02A4A8": "Return with A and indices narrow. X and Y are untouched."
+      }
+    },
+    {
+      "at": "02A643",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Two N-based camera tests in right then left order.",
+      "notes": {
+        "02A643": "Make A wide for the entire pair.",
+        "02A649": "Construct the right screen edge from its reference plus 256.",
+        "02A64C": "Absolute scratch word at $0000, outside the direct page.",
+        "02A655": "Compare X+16 with the right edge, testing N on the 16-bit difference.",
+        "02A661": "Write right reference plus 240 even at equality.",
+        "02A666": "Read the resulting X and subtract 16.",
+        "02A66C": "Nonnegative difference from the left reference also accepts equality.",
+        "02A675": "Write left reference plus 16. The fractional byte is unchanged.",
+        "02A677": "Restore byte A. The signed interpretation assumes ordinary stage coordinate differences."
+      }
+    },
+    {
+      "at": "02A796",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown expiry checks living HP independently of mount status.",
+      "notes": {
+        "02A798": "Keep an inactive counter at zero.",
+        "02A79A": "Only 1 to 0 reaches the masked HP check.",
+        "02A7A1": "The player health sign flag alone cannot authorize the reset.",
+        "02A7A7": "Set player display byte to one.",
+        "02A7AA": "Clear the local latch only on live expiry."
+      }
+    },
+    {
+      "at": "02A7AD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Blink phase uses the updated countdown.",
+      "notes": {
+        "02A7AF": "V clear leaves the separate rider byte alone.",
+        "02A7B3": "Zero also leaves the byte as the expiry routine set it.",
+        "02A7B7": "Start visible for every nonzero mounted count. X becomes one.",
+        "02A7BA": "Transfer countdown parity to carry.",
+        "02A7BD": "An odd value causes a second store, this time zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ride Chaser",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Integer X after terrain and again after the late bounds correction.",
+      "refs": [
+        "02A493",
+        "02A64F",
+        "02A661",
+        "02A675"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Integer Y for the rider, independent of both fraction bytes.",
+      "refs": [
+        "02A498"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Bit six of the animation marker reverses the facing projection.",
+      "refs": [
+        "02A49F"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bit six selects mounted synchronization and blink writes.",
+      "refs": [
+        "02A48D",
+        "02A7AD"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$11",
+      "size": 1,
+      "meaning": "Lower six attribute bits survive the facing merge.",
+      "refs": [
+        "02A0C8",
+        "02A0CE"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$26",
+      "size": 1,
+      "meaning": "Late display countdown with odd effect visits and a live expiry reset.",
+      "refs": [
+        "02A0DF",
+        "02A796",
+        "02A79A",
+        "02A7B1"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$27",
+      "size": 1,
+      "meaning": "Damage sign flag cleared after the mirror step.",
+      "refs": [
+        "02A0C6"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$2C",
+      "size": 1,
+      "meaning": "Second contact byte reset before new terrain sampling.",
+      "refs": [
+        "02A0B1"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$30",
+      "size": 1,
+      "meaning": "Latch cleared on countdown expiry with nonzero player HP.",
+      "refs": [
+        "02A7AA"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing byte shared by the attribute merge and rider projection.",
+      "refs": [
+        "02A0CC",
+        "02A4A3"
+      ]
+    },
+    {
+      "base": "Ride Chaser",
+      "offset": "$35",
+      "size": 2,
+      "meaning": "Current grade followed by its preceding value.",
+      "refs": [
+        "02A0B7",
+        "02A0B9",
+        "02A0BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Right screen edge scratch, valid only during this bounds test.",
+      "refs": [
+        "02A64C",
+        "02A655"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X before the vehicle clamp.",
+      "refs": [
+        "02A495"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y after the terrain pass.",
+      "refs": [
+        "02A49A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Player display byte. Odd mounted counts write one then zero.",
+      "refs": [
+        "02A7A7",
+        "02A7B7",
+        "02A7BD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Low seven player HP bits gate expiry stores.",
+      "refs": [
+        "02A79E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Projected rider direction, including marker reversal.",
+      "refs": [
+        "02A4A5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E66",
+      "size": 2,
+      "meaning": "Left screen origin limit.",
+      "refs": [
+        "02A669",
+        "02A66E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E68",
+      "size": 2,
+      "meaning": "Right screen origin limit.",
+      "refs": [
+        "02A645",
+        "02A65A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02A0B4",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "02A0B3",
+      "meaning": "Resolve current foreground contact and related position corrections."
+    },
+    {
+      "at": "02A0BC",
+      "width": 3,
+      "target": "08D6FA",
+      "use": "02A0BB",
+      "meaning": "Classify current +$2E. Zero material produces grade four."
+    },
+    {
+      "at": "02A0C2",
+      "width": 2,
+      "bank": "02",
+      "target": "02A48D",
+      "use": "02A0C1",
+      "meaning": "Update mounted rider before either camera limit is applied."
+    },
+    {
+      "at": "02A0D1",
+      "width": 2,
+      "bank": "02",
+      "target": "02A6A5",
+      "use": "02A0D0",
+      "meaning": "Prior side contact in +$19 bits 0 or 1 selects outer phase four and clears action."
+    },
+    {
+      "at": "02A0D4",
+      "width": 2,
+      "bank": "02",
+      "target": "02A643",
+      "use": "02A0D3",
+      "meaning": "Limit only vehicle integer X."
+    },
+    {
+      "at": "02A0D7",
+      "width": 2,
+      "bank": "02",
+      "target": "02A796",
+      "use": "02A0D6",
+      "meaning": "Decrement +$26 and handle expiry."
+    },
+    {
+      "at": "02A0DA",
+      "width": 2,
+      "bank": "02",
+      "target": "02A810",
+      "use": "02A0D9",
+      "meaning": "Process the separate +$3E and +$3F pair documented with weapon $25."
+    },
+    {
+      "at": "02A0DD",
+      "width": 2,
+      "bank": "02",
+      "target": "02A7AD",
+      "use": "02A0DC",
+      "meaning": "Apply the surviving countdown to the mounted player."
+    },
+    {
+      "at": "02A0E5",
+      "width": 3,
+      "target": "00D859",
+      "use": "02A0E4",
+      "meaning": "Tail into the shared submission path on even counts including zero."
+    },
+    {
+      "at": "02A0E9",
+      "width": 2,
+      "bank": "02",
+      "target": "02A7C1",
+      "use": "02A0E8",
+      "meaning": "Try the additional $31 effect at counts of at least 100."
+    }
+  ]
+}

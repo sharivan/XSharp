@@ -23,6 +23,8 @@ import native_pose_programs as poses
 import native_animation_graph as clocks
 import native_tile_programs as tiles
 import native_stage_jobs as jobs
+import native_aux_maps as auxiliary
+import native_stage_palettes as palettes
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -333,6 +335,20 @@ def coverage(games):
         lines.append(f"| {game} | {size:,} | {docs:,} | {docs / size:.3%} | "
                      f"{docs - row['baseDocumentedBytes']:+,} | {local:,} | {local / size:.3%} | "
                      f"{local - row['baseLocalBytes']:+,} |")
+    lines += ["", "### Map and palette reads within the documented bytes", "",
+              "The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outside the "
+              "level layout inventory. The [palette study](parity/native-stage-palettes/README.md) "
+              "checks selectors, lists and source rows across the three images. Requests include "
+              "checkpoints and placed events. Each crossing starts with the package on the previous "
+              "side of a line. A difference means that applying the CPU writes to this starting state "
+              "leaves a different palette from the destination package. Starting conditions in an "
+              "actual scene remain separate. Source ranges can overlap other studies.", "",
+              "| Game | Auxiliary X1 bytes | Palette bytes | Lists | Requests | Transfers | Crossings | Differences |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for game, row in rows.items():
+        lines.append(f"| {game} | {row['auxiliaryMapBytes']:,} | {row['paletteBytes']:,} | "
+                     f"{row['palettePrograms']:,} | {row['paletteRequests']:,} | {row['paletteTransfers']:,} | "
+                     f"{row['paletteCrossings']:,} | {row['paletteDifferences']:,} |")
     lines += ["", "### Staging streams within the documented bytes", "",
               "The [worker audit](parity/native-resource-streams/README.md) separates selectors, "
               "control and reference bytes, and opaque literal or shared values. The opaque bytes "
@@ -491,6 +507,19 @@ def build(images, *, check_history=False):
     offsets = {}
     audited = audit.audit(None, images, include_local=True, offset_sets=offsets)
     games = summarize(audited, reviews, calls, cases, verified_movies.collection(asm.ROOT))
+    aux_files = auxiliary.documents(images)
+    asm.verify(aux_files, auxiliary.DEST)
+    aux_bytes = json.loads(aux_files["x1.json"])["bytes"]
+    palette_files = palettes.documents(images)
+    asm.verify(palette_files, palettes.DEST)
+    for game in games:
+        palette = json.loads(palette_files[game.lower()+".json"])
+        games[game].update(auxiliaryMapBytes=aux_bytes if game == "X1" else 0,
+                           palettePrograms=len(palette["programs"]),
+                           paletteRequests=sum(palette["requests"].values()),
+                           paletteTransfers=sum(palette["transfers"].values()),
+                           paletteBytes=sum(s["length"] for s in palette["ranges"]),
+                           paletteCrossings=palette["transitions"], paletteDifferences=palette["differences"])
     envelopes = {game: ports.catalogue(game, image) for game, image in images.items()}
     asm.verify(ports.documents(envelopes), ports.DEST)
     for game, data in envelopes.items():

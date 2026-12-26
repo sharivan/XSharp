@@ -1,0 +1,588 @@
+{
+  "id": "x2-shared-02b5f7",
+  "title": "Opening actor $13, Scrambler conversion and the alternative Mecha Arm target",
+  "game": "X2",
+  "summary": "Entry `$02:B5F7` at file offset `$0135F7` in the unheadered image. Stage 0 event 38 ($29:D516) constructs controller $06 through marker $07. Its middle item ($09, selector two) allocates a type 3 ID $13 at $07:F2C6. After the previously reviewed $02:B5DB prefix writes $7F:CD70[group]=2 and increments $1F61, this continuation initializes the body. The normal caller at $00:D1C1 uses byte A and indexes, D at the body, DBR=$06 and binary arithmetic. The item supplies motion until the actor changes in place to Scrambler or the claw takes over. A surviving weapon hit sets group bit two. This inhibits the phase-eight conversion and permits the item to carry the body into range of the Mecha Arm at event 44 ($29:D546).",
+  "sources": [
+    "docs/parity/native-code/x2/x2-event-07.md",
+    "docs/parity/native-code/x2/x2-event-06.md",
+    "docs/parity/native-code/x2/x2-actor-scrambler.md",
+    "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
+    "docs/parity/native-code/x2/x2-shared-078e68.md",
+    "docs/parity/native-code/x2/x2-shared-07f4f9.md",
+    "docs/parity/native-code/x2/x2-shared-07f50f.md",
+    "docs/parity/native-code/x2/x2-pool-f653-15.md",
+    "docs/parity/native-code/x2/x2-service-08cb60.md",
+    "docs/parity/native-code/x2/x2-shared-02a6b2.md",
+    "docs/enemies/native/review/X2-MechaArm.md",
+    "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Scrambler.cs",
+    "XSharp.Tests/X2MechaArmReviewTests.cs",
+    "tools/parity/test_x2_bank02_actors.py"
+  ],
+  "gaps": [
+    "Replay intro_carry_samples with zero-based ticks. Admit the first marker in $1D18, then make three type 2 passes through $00:D05E. Each tick visits the weapon, item and enemy passes at $00:CEAB through $00:CF10, sampling before the separate $00:D008 small-object pass. Only the first batch is included. The camera moves horizontally from 5424 to 6112 over ticks 110 through 409 with Y=800. Admit anchor $05 at (6344,856) in $0D58 on 465. The anchor builds the actual chain and claw $0D98. These are controlled admissions and coordinates. More batches and continuous player movement are outside this trace.",
+    "The child occupies $0D18 from tick 7, with +$33=$1578. Contact damage is two. HP becomes four at 34. On 550 place the player at (6190,951), facing $40, descriptor $A153 and HP=16. On 551 admit weapon zero with pose two, $0A0D=1, fractions $80 and $40. Its real launch reaches the body at (6215,945). The hit leaves HP=$81, then 1 on 552. Group $02 becomes $06. With no shot, tick 632 instead selects action two, 633 converts the same slot into ID $0A parameter one and group $08, and 634 enters the ordinary Scrambler setup while $1F61 stays one. Weapon one produces lethal HP=$80 and clears both group bits on 551. Retirement decrements the count on 552.",
+    "With weapon zero and the player still at X=6190, the claw at (6344,946) sees the body at X=6294 on 667 and X=6297 on 668. The second difference is 47, so $07:8E7D records $0D18. Moving only the player to X=6310 on 668 gives $09D8 priority instead. On 677 the body has already updated when $07:8F70 asserts the grip. On 678 the body selects action six and the claw enters carry with hold=50. At hold zero on 728 the body is (6326,948). Clearing grip on 775 leaves action six. Pointer clear on 776 comes after the body visit, so the fall starts only on 777. See $02:B7A4 for the measured floor and retirement.",
+    "MechaArm.UpdateController tests the player and calls ResetGrip if it no longer owns the player during carry. The alternate target needs an independently movable type 3 slot, the shared item decision and a pointer lifetime separate from grip. The positive route here covers the CPU fallback and contact. The engine adapter, rendered poses, background events, slot reuse and measured playthrough timing remain unverified."
+  ],
+  "blocks": [
+    {
+      "at": "02B5F7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the $13 body after population accounting.",
+      "notes": {
+        "02B5F7": "Clear the local byte. Its later role is unresolved.",
+        "02B5F9": "Start with zero HP until the item enters an active stop.",
+        "02B5FD": "Contact damage two.",
+        "02B601": "Submission selector six.",
+        "02B605": "Suppress the weapon test until the owner advances.",
+        "02B609": "Initialize script nine in the group installed by $00:DA22.",
+        "02B60D": "Clear both action bytes. The main phase is already two."
+      }
+    },
+    {
+      "at": "02B612",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Action precedes weapon damage and group signaling.",
+      "notes": {
+        "02B614": "Restore the saved attribute bits before any one-visit hit flash.",
+        "02B618": "Index five local words with the even byte in +$02.",
+        "02B61B": "Resolve weapon overlaps after the action even when the action changes the ID or main phase.",
+        "02B61F": "Zero joins ordinary contact policy.",
+        "02B621": "Negative goes to the lethal path. A positive result preserves the actor.",
+        "02B625": "Clear attribute mask $0E for the hit visit.",
+        "02B627": "Read the middle item group copied at construction.",
+        "02B62F": "Set bit two without losing the existing group flags."
+      }
+    },
+    {
+      "at": "02B633",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Indirect owner reads control receiver and player contact gates.",
+      "notes": {
+        "02B637": "Word X holds the original item address. This path does not compare an allocation generation.",
+        "02B63E": "Any nonzero item phase opens weapon reception after this visit’s weapon check.",
+        "02B645": "An item phase of at least four admits player contact.",
+        "02B64E": "Earlier phases require owner action six or above.",
+        "02B650": "Narrow X for the standard player and armor interaction.",
+        "02B652": "Run the shared contact service."
+      }
+    },
+    {
+      "at": "02B656",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common display tail.",
+      "notes": {
+        "02B656": "Submit through $00:D859. Skipping the contact call can also arrive with X16. This jump has fixed width."
+      }
+    },
+    {
+      "at": "02B65A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Negative weapon result and early retirement.",
+      "notes": {
+        "02B65A": "Request the standard impact effect and its command.",
+        "02B660": "Run the shared drop routine with index zero.",
+        "02B664": "Reload the group index after the external calls.",
+        "02B66A": "Clear group masks $02 and $04 but preserve all other bits.",
+        "02B674": "Select retirement phase four.",
+        "02B67A": "Actions below eight bypass the fragment loop.",
+        "02B67C": "A falling body enters retirement at substep zero. This path does not set a fresh fragment count."
+      }
+    },
+    {
+      "at": "02B680",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short retirement entry and common return.",
+      "notes": {
+        "02B682": "Select a nonzero substep for direct accounting and release on the next visit.",
+        "02B684": "Return with the body still allocated."
+      }
+    },
+    {
+      "at": "02B68F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Follow action tests an actual hold before copying the owner.",
+      "notes": {
+        "02B68F": "Widen A and indexes for the shared addresses and item coordinates.",
+        "02B695": "Read the low byte of $7F:CD6C as the grip latch.",
+        "02B69A": "Capture the selected low-WRAM pointer in absolute scratch.",
+        "02B6A5": "A held pointer matching D jumps straight to carried action six."
+      }
+    },
+    {
+      "at": "02B6A7",
+      "count": 40,
+      "m": 16,
+      "x": 16,
+      "role": "Follow integer item coordinates and consume the last timer tick of a stop.",
+      "notes": {
+        "02B6A7": "Fetch the parent item record from the persistent pointer.",
+        "02B6B2": "Use owner X and owner Y minus 28. Neither fraction is overwritten.",
+        "02B6BC": "A zero stop byte ends the action before changing HP or descriptors.",
+        "02B6C1": "Spill the owner phase to low scratch for the descriptor-dependent branch.",
+        "02B6C6": "Only the first three positive stops, phases two, four and six, reload HP.",
+        "02B6CA": "Set HP and inhibition to four. The wrapper later clears inhibition for a nonzero phase.",
+        "02B6D3": "Inspect the descriptor and late action only when the owner timer is one.",
+        "02B6DA": "The byte phase is already a word offset. Do not double it again.",
+        "02B6DE": "Load a bank-$06 collision descriptor pointer. The tested stops use offsets two through ten.",
+        "02B6E8": "Phase ten chooses a separate stationary route.",
+        "02B6EE": "Only phase eight is eligible for conversion.",
+        "02B6F8": "A prior nonlethal hit inhibits the conversion through group bit two.",
+        "02B6FE": "Queue action two for the next visit."
+      }
+    },
+    {
+      "at": "02B702",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Stationary phase-ten handoff.",
+      "notes": {
+        "02B702": "Restore byte registers.",
+        "02B70A": "Clear only the group conversion flag.",
+        "02B712": "Select action four for the camera and target wait."
+      }
+    },
+    {
+      "at": "02B715",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Acquired grip handoff and common return.",
+      "notes": {
+        "02B715": "Narrow A for the action write.",
+        "02B719": "Set action six while the claw owns this record.",
+        "02B71B": "Restore byte indexes on every ordinary follow exit."
+      }
+    },
+    {
+      "at": "02B71E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Unwounded conversion happens in place.",
+      "notes": {
+        "02B720": "Replace $13 with Scrambler ID $0A.",
+        "02B722": "Reset phase, action and substep together.",
+        "02B72E": "Set group bit three and clear masks $02 and $04.",
+        "02B73A": "Set parameter one, bypassing a second admission count at $02:B1A1."
+      }
+    },
+    {
+      "at": "02B73D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Late stationary wait checks camera limits first.",
+      "notes": {
+        "02B73D": "Use the shared [-64,320) by [-64,288) retention rectangle.",
+        "02B745": "Outside, queue phase four with a nonzero substep for short removal."
+      }
+    },
+    {
+      "at": "02B74A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "A selected late body can become carried even before grip is asserted.",
+      "notes": {
+        "02B74C": "Read the current target independently of $7F:CD6C.",
+        "02B754": "Compare D against the saved word.",
+        "02B759": "Remain stationary when a different slot is selected.",
+        "02B761": "Clear both the presence and previous hit flags on this acquisition path.",
+        "02B76B": "Wait for release in action six."
+      }
+    },
+    {
+      "at": "02B76E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The pointer, rather than the earlier grip latch, gates release.",
+      "notes": {
+        "02B770": "Read the target again on every carried visit.",
+        "02B77D": "Only a pointer change starts the fall. Equal pointers leave placement to the claw."
+      }
+    },
+    {
+      "at": "02B780",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release sets up a fresh fall without moving this visit.",
+      "notes": {
+        "02B782": "Clear both signed velocity words. Keep the original fraction bytes.",
+        "02B78A": "Set upward-speed decrement to 64 subpixels per visit and lateral decrement to zero.",
+        "02B790": "Select action eight. The first terrain check is on the following visit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase two for active, four for retirement, zero after conversion.",
+      "refs": [
+        "02B674",
+        "02B722",
+        "02B745"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset 0, 2, 4, 6 or 8. In phase four this becomes the retirement substep.",
+      "refs": [
+        "02B616",
+        "02B67C",
+        "02B682",
+        "02B6FE",
+        "02B712",
+        "02B719",
+        "02B76B",
+        "02B790"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X while following.",
+      "refs": [
+        "02B6AC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y minus 28 while following.",
+      "refs": [
+        "02B6B5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and parameter rewritten to $0A and one on conversion.",
+      "refs": [
+        "02B720",
+        "02B73A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes merged from the saved byte, then masked on a surviving hit.",
+      "refs": [
+        "02B614",
+        "02B625"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission selector six.",
+      "refs": [
+        "02B601"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Horizontal and upward signed speed words on release.",
+      "refs": [
+        "02B782",
+        "02B784"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes.",
+      "refs": [
+        "02B78A",
+        "02B78C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor pointer relative to DBR $06.",
+      "refs": [
+        "02B6E1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "02B5FD"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at zero and becomes four at the early stops.",
+      "refs": [
+        "02B5F9",
+        "02B6CA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon test inhibition before the owner phase is nonzero.",
+      "refs": [
+        "02B605",
+        "02B63E",
+        "02B6CC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Original middle item pointer.",
+      "refs": [
+        "02B637",
+        "02B6A7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved attributes.",
+      "refs": [
+        "02B612"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Index of the group byte in long WRAM.",
+      "refs": [
+        "02B627",
+        "02B664",
+        "02B6F2",
+        "02B704",
+        "02B728",
+        "02B75B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $13",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Cleared on initialization. Later semantics unresolved.",
+      "refs": [
+        "02B5F7"
+      ]
+    },
+    {
+      "base": "Owner item via X",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Item action offset participates in contact admission.",
+      "refs": [
+        "02B649"
+      ]
+    },
+    {
+      "base": "Owner item via X",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Wait timer. Exactly one enables the descriptor and conversion decisions.",
+      "refs": [
+        "02B6CE"
+      ]
+    },
+    {
+      "base": "Owner item via X",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Nonzero stop indication.",
+      "refs": [
+        "02B6B9"
+      ]
+    },
+    {
+      "base": "Owner item via X",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Even stop phase doubles as an offset to the descriptor table.",
+      "refs": [
+        "02B639",
+        "02B642",
+        "02B6BE",
+        "02B6D7"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CD6A",
+      "size": 2,
+      "meaning": "Selected target address, distinct from actual grip.",
+      "refs": [
+        "02B69A",
+        "02B74C",
+        "02B770"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CD6C",
+      "size": 1,
+      "meaning": "Grip latch required for the early follow-to-hold route.",
+      "refs": [
+        "02B691"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$7F:CD70,X",
+      "size": 1,
+      "meaning": "Group bits $02 present, $04 wounded, $08 converted. Later retention varies by acquisition route.",
+      "refs": [
+        "02B629",
+        "02B62F",
+        "02B66E",
+        "02B6F4",
+        "02B70C",
+        "02B734",
+        "02B765"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02B685",
+      "width": 2,
+      "bank": "02",
+      "target": "02B68F",
+      "use": "02B618",
+      "meaning": "Follow or notice the grip."
+    },
+    {
+      "at": "02B687",
+      "width": 2,
+      "bank": "02",
+      "target": "02B71E",
+      "use": "02B618",
+      "meaning": "Convert this slot to Scrambler."
+    },
+    {
+      "at": "02B689",
+      "width": 2,
+      "bank": "02",
+      "target": "02B73D",
+      "use": "02B618",
+      "meaning": "Wait in camera range for a target pointer."
+    },
+    {
+      "at": "02B68B",
+      "width": 2,
+      "bank": "02",
+      "target": "02B76E",
+      "use": "02B618",
+      "meaning": "Wait for the pointer to change."
+    },
+    {
+      "at": "02B68D",
+      "width": 2,
+      "bank": "02",
+      "target": "02B793",
+      "use": "02B618",
+      "meaning": "Test terrain and advance the fall."
+    },
+    {
+      "at": "02B60A",
+      "width": 3,
+      "target": "08C690",
+      "use": "02B609",
+      "meaning": "Initialize script nine in the group installed by $00:DA22."
+    },
+    {
+      "at": "02B61C",
+      "width": 3,
+      "target": "08D79A",
+      "use": "02B61B",
+      "meaning": "Resolve weapon overlaps after the action even when the action changes the ID or main phase."
+    },
+    {
+      "at": "02B653",
+      "width": 3,
+      "target": "08D752",
+      "use": "02B652",
+      "meaning": "Run the shared contact service."
+    },
+    {
+      "at": "02B657",
+      "width": 3,
+      "target": "00D859",
+      "use": "02B656",
+      "meaning": "Submit through $00:D859. Skipping the contact call can also arrive with X16. This jump has fixed width."
+    },
+    {
+      "at": "02B65B",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "02B65A",
+      "meaning": "Request the standard impact effect and its command."
+    },
+    {
+      "at": "02B661",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "02B660",
+      "meaning": "Run the shared drop routine with index zero."
+    },
+    {
+      "at": "02B73E",
+      "width": 3,
+      "target": "00D813",
+      "use": "02B73D",
+      "meaning": "Use the shared [-64,320) by [-64,288) retention rectangle."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C387",
+      "use": "02B6DE",
+      "count": 5,
+      "stride": 2,
+      "firstIndex": 2,
+      "meaning": "Five collision descriptor pointers at owner offsets 2, 4, 6, 8 and 10. The first points at $06:C39D and the last four at $06:C3A7."
+    }
+  ]
+}

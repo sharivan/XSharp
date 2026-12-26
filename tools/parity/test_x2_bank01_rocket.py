@@ -7,7 +7,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
-from native_probe import Probe
+from native_probe import C, M, N, V, X, Z, Probe
+from test_x2_bank01_pickups import foreground
 
 
 def span(cpu, start, size):
@@ -56,6 +57,44 @@ def rocket_whiten_samples(image, first_tick=1):
                          playerX=p.word(0x9DD), playerY=p.word(0x9E0), cameraX=p.word(0x1E5D),
                          cameraY=p.word(0x1E60), background=p.word(0xBF)))
     return rows
+
+
+def rocket_player_samples(image, count=331):
+    """Stage 7 terrain and ordinary $00:CE73 calls after an isolated boarding visit.
+
+    Start with no other level records. Player and camera bounds are fixture inputs.
+    Each row describes one scheduler pass after boarding. A shot is counted at
+    the actual slot activation, before subsequent updates can remove it again.
+    """
+    p = foreground(image, 7)
+    p.d = D
+    p.put(D, 1)
+    p.put(D + 10, 0x3E)
+    for address, value in ((D + 5, 7424), (D + 8, 5040), (0x09DD, 7424), (0x09E0, 4972),
+                           (0x1E5D, 7680), (0x1E60, 4864), (0x09D6, 0x1234)):
+        p.put(address, value, 2)
+    for tick in range(34):
+        update(p, tick)
+    for address, value in ((0x09D8, 0x0201), (0x09DA, 0), (0x09DD, 7784), (0x09E0, 4995),
+                           (0x09FA, 7784), (0x09FC, 4995), (0x09FF, 16), (0x09F8, 0xE647)):
+        p.put(address, value, 2)
+    update(p, 35)
+    for address, value in ((0x1E66, 7680), (0x1E68, 7680), (0x1E6C, 4864)):
+        p.put(address, value, 2)
+    for visit in range(1, count + 1):
+        for address in (0x09D3, 0xE9, 0xEA, 0xA4, 0x1F38):
+            p.put(address, 0)
+        p.p = M | X
+        p.run(0x00CE73, limit=18000)
+        yield dict(visit=visit, rocket=p.byte(D + 2), player=p.word(0x09DA), command=p.byte(0x0A7B),
+                   timer=p.byte(0x0A63), held=p.word(0x0A0E), pressed=p.word(0x0A12),
+                   request=p.trace.count(0x08B79A), admitted=p.trace.count(0x08B7EA),
+                   live=p.byte(0x0A0D), firstID=p.byte(0x10E2), firstPhase=p.byte(0x10D9),
+                   firstX=p.word(0x10DD), firstY=p.word(0x10E0), playerX=p.word(0x09DD),
+                   playerY=p.word(0x09E0), cameraY=p.word(0x1E60),
+                   gates=(p.byte(0x1F45), p.byte(0x1F4F)),
+                   order=[pc for pc in p.trace if pc in (0x00CE8F, 0x089428, 0x08B7EA, 0x00D0A0,
+                                                          0x00D1C1, 0x08DD43)])
 
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 USA image")
@@ -153,6 +192,49 @@ class X2Bank01Rocket(unittest.TestCase):
             self.assertEqual((p.byte(D + 1), p.word(D + 32)), (2, 0xD4F1))
             self.assertEqual((p.byte(D + 0x27), p.byte(0x10D9)), (127, 6) if hp == 1 else (245, 8))
             self.assertEqual(0x01CB4C in p.trace, hp == 1)
+
+    def test_dd43_launch_command_preserves_low_bits_and_leaves_player_inhibition_untouched(self):
+        for before in (0, 0x55, 0x7F, 0x80, 0xA5, 0xFF):
+            p = Probe(self.image, d=D, db=6, x=0x31, y=0x62, a=0xF00F, p=C | V)
+            p.put(0x0A7D, before)
+            p.put(0x0A08, 0x35)
+            p.run(0x08DD43)
+            self.assertEqual((p.a, p.x, p.y, p.m, p.ix), (0xF080, 0x31, 0x62, 8, 8))
+            self.assertEqual(p.p & (C | V | N | Z), C | V | N | (0 if before & 128 else Z))
+            self.assertEqual(p.writes, [(0x060A7B, 0xC0), (0x060A7D, before & 127)])
+            self.assertEqual(p.byte(0x0A08), 0x35)
+
+        for left in (2, 1):
+            p = rocket(self.image)
+            p.put(D + 2, 2)
+            p.put(D + 51, left)
+            p.put(0x0A7B, 0x9E)
+            p.put(0x0A7D, 0xD5)
+            p.put(0x0A08, 0x35)
+            p.run(0x01CBAD)
+            self.assertEqual((p.byte(D + 2), p.byte(0x0A7B), p.byte(0x0A7D), p.byte(0x0A08)),
+                             (4, 0xC0, 0x55, 0x35) if left == 1 else (2, 0x9E, 0xD5, 0x35))
+            ordered = [0x01CBB7, 0x01CBBB, 0x08DD43, 0x08DD4A, 0x01CBC1, 0x01CBC8]
+            self.assertEqual([pc for pc in p.trace if pc in ordered], ordered if left == 1 else [])
+
+    def test_dd43_player_consumption_and_automatic_buster_requests(self):
+        rows = {r["visit"]: r for r in rocket_player_samples(self.image)}
+        self.assertEqual(len(rows), 331)
+        self.assertTrue(all((r["held"], r["pressed"]) == (0, 0) for r in rows.values()))
+        self.assertEqual(rows[120]["order"], [0x00CE8F, 0x089428, 0x00D0A0, 0x00D1C1, 0x08DD43])
+        self.assertEqual((rows[120]["rocket"], rows[120]["command"]), (4, 0xC0))
+        self.assertEqual((rows[121]["player"], rows[121]["timer"], rows[121]["command"]), (0x0240, 10, 0))
+        self.assertEqual((rows[131]["player"], rows[131]["timer"]), (0x0440, 200))
+        self.assertEqual([i for i, r in rows.items() if r["request"]], list(range(132, 331)))
+        self.assertEqual(rows[132]["order"], [0x00CE8F, 0x089428, 0x08B7EA, 0x00D0A0, 0x00D1C1])
+        self.assertEqual(tuple(rows[132][k] for k in ("firstID", "firstPhase", "firstX", "firstY")),
+                         (0, 2, 7800, 4987))
+        self.assertEqual([rows[i]["live"] for i in range(132, 136)], [1, 2, 3, 3])
+        admitted = [i for i, r in rows.items() if r["admitted"]]
+        starts = (132, 162, 192, 222)
+        self.assertEqual(admitted, [start + i for start in starts for i in range(3)] + list(range(252, 331)))
+        self.assertTrue(all(rows[i]["gates"] == (10, 10) for i in range(121, 331)))
+        self.assertEqual((rows[331]["player"], rows[331]["timer"], rows[331]["gates"]), (0x001E, 0, (0, 0)))
 
     def test_cbad_launch_flight_current_contact_transfer_and_cleanup(self):
         p = self.prepare()

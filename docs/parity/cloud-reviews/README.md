@@ -17,6 +17,10 @@ register widths and the outcomes of conditional branches. Use the candidate runs
 in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
+For maps and terrain, see the [auxiliary X1 descriptors](../native-aux-maps/README.md)
+and the [palette changes at stage boundaries](../native-stage-palettes/README.md).
+The [crossing examples](../native-stage-palettes/differences.json) give the first
+differing WRAM word, the event location and the rows overwritten by the native code.
 When checking a rendering or editor mismatch, trace the [load set and scatter commands](../native-object-programs/README.md)
 to their [worker input and output sizes](../native-resource-streams/README.md).
 For inline and direct screen updates, check the

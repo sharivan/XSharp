@@ -17,6 +17,8 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Item | +$28 | 1 | Attachment bypasses terrain and expiration. | `01:D6D4`, `01:D614`, `01:D7EA` |
 | Item | +$2B | 1 | Bit two support and bit three ceiling. | `01:D748`, `01:D777`, `01:D7DB` |
 | Item | +$2F | 1 | Suppress extra floor reach until support. | `01:D6E3`, `01:D77D` |
+| WRAM | $09FF | 1 | Tagged health value already written when the CPU command producer starts. | `01:D8EA`, `01:D8EF` |
+| Item | +$27 | 1 | Budget. Decrement follows the producer cursor update, even on a clamped award. | `01:D8F3` |
 
 ## Pointers
 
@@ -58,6 +60,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `01:D81C` | `4A B9 04` | encoded | `04:B94A` | `01:D81B` | Advance pose. |
 | `01:D61E` | `F7 C0 04` | encoded | `04:C0F7` | `01:D61D` | Terrain service. |
 | `01:D92F` | `28 D9 02` | encoded | `02:D928` | `01:D92E` | Release only. |
+| `01:D8F0` | `2B 80 01` | encoded | `01:802B` | `01:D8EF` | Health tick producer. The NMI consumer is outside this item dispatch. |
 
 ## Annotated 65C816 instructions
 
@@ -415,6 +418,23 @@ Ordinary descriptor.
 01:D698   8   8   RTS
 ```
 
+### 01:D8E8
+
+Due HP tick and command at $01:D8ED, file $00D8ED.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+01:D8E8   8   8   ORA #$80          ; The current HP increment or clamp has already been selected.
+01:D8EA   8   8   STA $09FF         ; Commit the tagged player HP byte before publishing the request.
+01:D8ED   8   8   LDA #$15          ; A=$15. This load clears N and Z and preserves the capacity comparison in carry.
+01:D8EF   8   8   JSL $01802B       ; Submit the command with parameter zero. X and Y return unchanged.
+01:D8F3   8   8   DEC $27           ; Only now spend one unit of the recovery budget.
+01:D8F5   8   8   BNE $01:D8FB      ; A nonempty budget leaves any earlier release decision intact.
+01:D8F7   8   8   LDA #$04          ; Also reached before the countdown when masked HP is already zero.
+01:D8F9   8   8   STA $03
+01:D8FB   8   8   RTS
+```
+
 ### 01:D92E
 
 Normal collection retirement.
@@ -446,6 +466,11 @@ Normal collection retirement.
 - `XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs`
 - `XSharp.Tests/X3PlacedHealthTests.cs`
 - `XSharp.Tests/X3RecoveryTimingTests.cs`
+- `docs/parity/native-code/x3/x3-service-01802b.md`
+- `docs/parity/native-code/x1/x1-sub-tanks.md`
+- `docs/parity/native-code/x2/x2-sub-tanks.md`
+- `XSharp/Engine/BaseEngine.cs`
+- `XSharp/Engine/Players/CollectionAudio.cs`
 
 ## Open questions
 
@@ -453,3 +478,5 @@ Normal collection retirement.
 - The stage four event at $3C:DD58 (file $1E5D58, index 27) is the only one of 54 whose X changes in that window. conveyor_cycles uses actual $00:DD75 and $00:DE3A with a supplied camera crossing to X=1472, Y=822. Floor $37 calls $04:C938 on visits 9 through 101, moving left by 128 subpixels each while X speed stays zero. Support is lost at 102. Visit 148 rearms $7E:FA89 and clears the slot. Repeating the same crossing without resetting RAM preserves fraction bytes X=128, Y=50 and speed -1280 on the first dispatch. This time support ends on 103 and retirement is on 149. Dynamic stage edits and route reachability are outside this result.
 - paired_recoveries runs stage three events 76 and 77 ($3C:DAF8 and $3C:DAFF), then independently 79 and 80 ($3C:DB0D and $3C:DB14). The camera moves to (4288,1620) or (4288,2132). After fourteen passes place the player at X=4560 on the source Y with HP 8/16 and weapon offset two at $4000. Contact visit one selects the first slot, giving eight increments on 5 through 33 at stride four. The other slot only resubmits. On 34 the first cleanup writes zero to $1F28. The ordinary continuation starts the second transaction and writes one before the pass ends. It increments on 38 through 66 at stride four, unlocks on 67 and both slots retire on 68. The first pair grants energy then HP, the other HP then energy. This is an item-pass trace with synthetic player state.
 - XSharp. Item.AdvanceX3PlacedHealth isolates launch, apex, support and retained velocity, with partial coverage in X3PlacedHealthTests. BigAmmoRecover is outside the X3PlacedHealth condition even though the ROM shares this motion on every corresponding energy placement. Compare its nine paths separately. Check whether player healing and PlayerWeapons.StartWeaponEnergyRecovery reproduce the paired same-pass unlock and second award. The overlap probes supply the standing descriptor and exclude player dispatch.
+- Command order. test_x3_health_command.py starts a due award with D=$1518, item step two, maximum 16 and command cursor $1E. After the HP store, $01:D8ED supplies $15 while the item still has its old budget. The request writes $09C0=$15 and $09C1=0, wraps $09D3 to zero, then spends the budget. X1 $82:E566 uses command $0C and the pair $0B90..91. X2 $01:D62A and X3 $01:D8C7 both use $15. In all three, HP 15 reaches 16 on the fourth countdown visit. An injected 16 during the same active transaction still issues the command after clamping. Zero or $80 selects release before decrementing either counter. These tests neither consume the queue nor simulate a device.
+- BaseEngine.X3RecoveryTick and CommonAudioProfile.ResolveCollection support the expected ordinary four-update cadence and default X3 command. The managed tick checks Health below HealthCapacity before awarding. Native code checks zero before the countdown and clamps after increment even if already at capacity. Whether an external HP change can occur during this hold needs a separate gameplay trace.

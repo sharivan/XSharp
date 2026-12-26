@@ -1,0 +1,874 @@
+{
+  "id": "x3-shared-05f800",
+  "game": "X3",
+  "title": "Ordinary CX4 startup diagnostics and their WRAM boundaries",
+  "summary": "$05:F800 (headerless file offset $02F800). The $00:D943 long call enters with D=0, DBR=$06 and native binary M8 X8. The ordinary dispatch selected when $00AF bit seven is clear runs six checks, including the register check twice. Completion folds eight result bytes. The loop yields once even after selecting an exit. This review follows CPU accesses and the non-extended path. The test fixture supplies readback from the cartridge.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-00816e.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-7e26a0.md",
+    "docs/parity/native-code/x3/x3-shared-0087d7.md",
+    "docs/parity/native-code/x3/x3-shared-03807d.md",
+    "XSharp/Engine/Demos/BizHawkStart.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D943",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Near startup worker calls across banks.",
+      "notes": {
+        "00D943": "The return stack still belongs to scheduler slot zero.",
+        "00D947": "The caller overwrites X and Y before the next transition."
+      }
+    },
+    {
+      "at": "05F800",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Top-level dispatch and optional wait.",
+      "notes": {
+        "05F800": "Reset both dispatch displacements, the result, the current test and the extended-mode latch.",
+        "05F80E": "Use the byte offset in X without doubling.",
+        "05F813": "Yield once after each handler, including completion.",
+        "05F81B": "A positive nonzero result exits. A negative result first requests the status message.",
+        "05F823": "Either controller word can end this wait.",
+        "05F82F": "Poll again only after one further suspension."
+      }
+    },
+    {
+      "at": "05F835",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Common return.",
+      "notes": {
+        "05F835": "Clear all six control bytes, current test and extended-mode latch.",
+        "05F845": "STZ leaves flags alone. In particular, the positive path retains N=Z=0 from the result read.",
+        "05F847": "Return in M8 X8 with shared D and DBR. Do not consume A, X, Y or flags as a diagnostic API."
+      }
+    },
+    {
+      "at": "05F84E",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Selector and result clear.",
+      "notes": {
+        "05F850": "Clear nine result bytes. Completion checks only the first eight.",
+        "05F859": "Bit seven in the second controller high byte selects the extended table.",
+        "05F85D": "Increment the latch initialized at entry.",
+        "05F861": "Request the message before selecting offset two."
+      }
+    },
+    {
+      "at": "05F869",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Default to the normal tests.",
+      "notes": {
+        "05F869": "Without the bit select offset four.",
+        "05F86B": "Both branches publish a byte offset."
+      }
+    },
+    {
+      "at": "05F86E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Extended dispatch boundary.",
+      "notes": {
+        "05F86E": "The extended table uses JMP and adds three other commands. Its device responses were not required by the normal cold-start probe."
+      }
+    },
+    {
+      "at": "05F887",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Short test list.",
+      "notes": {
+        "05F889": "Seven raw word offsets include the completion check. The sixth entry repeats the first check.",
+        "05F88C": "A handler RTS returns to this RTS."
+      }
+    },
+    {
+      "at": "05F89B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Extended completion.",
+      "notes": {
+        "05F89D": "Zero uses the result fold.",
+        "05F89F": "A nonzero latch forces the message path."
+      }
+    },
+    {
+      "at": "05F8A4",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Normal completion.",
+      "notes": {
+        "05F8A4": "Start at status one.",
+        "05F8AA": "Inspect all eight bytes from $1F5A back to $1F53.",
+        "05F8B1": "Any nonzero test result changes the exit to $FF. Later successes do not clear this."
+      }
+    },
+    {
+      "at": "05F8B7",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Test zero, control register and nine indexed comparisons.",
+      "notes": {
+        "05F8B9": "Test index zero.",
+        "05F8C1": "Use word X and Y for absolute addresses. A stays narrow.",
+        "05F8C6": "$088F comes from the earlier two-bank probe, independent of the table.",
+        "05F8CE": "Skip the leading three-byte entry.",
+        "05F8D1": "Read a little-endian register address. The sentinel is $FFFF at Y=30.",
+        "05F8D6": "Byte two supplies the expected readback.",
+        "05F8D9": "The actual address is DBR=$06 plus X, never a bank $7F long pointer.",
+        "05F8DE": "Count mismatches, including any already recorded by the first pass."
+      }
+    },
+    {
+      "at": "05F8E6",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Finish the register check.",
+      "notes": {
+        "05F8E6": "Restore X8 before updating the interrupt shadow.",
+        "05F8EB": "Each handler advances by two before reporting the result."
+      }
+    },
+    {
+      "at": "05F8F4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Test one, three-byte register groups.",
+      "notes": {
+        "05F8FE": "Sixteen patterns per group.",
+        "05F902": "Repeat the same byte across the triplet before checking each reply.",
+        "05F91C": "Stop on the first mismatching byte and record one."
+      }
+    },
+    {
+      "at": "05F921",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Move to the next pattern or triplet.",
+      "notes": {
+        "05F922": "Values $00, $11 through $FF.",
+        "05F92A": "Offsets zero through $2D in steps of three cover $7F80..7FAF.",
+        "05F931": "Advance even after failure."
+      }
+    },
+    {
+      "at": "05F93A",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Test two, the cartridge working memory.",
+      "notes": {
+        "05F942": "Use word indexes for $0C00 locations.",
+        "05F947": "Start each byte with $FF and test sixteen values.",
+        "05F94F": "Write $06:6BFF down through $06:6000. This is separate from both WRAM banks.",
+        "05F95C": "Record failure and keep testing.",
+        "05F963": "Subtract $11 after each comparison. The final zero is checked before underflow.",
+        "05F96B": "Narrow X and Y. Successful execution checks 49152 writes."
+      }
+    },
+    {
+      "at": "05F9FA",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Test six, command $5C.",
+      "notes": {
+        "05FA02": "A=$0E, Y=$5C, X=0.",
+        "05FA0C": "Compare 48 bytes in descending order.",
+        "05FA11": "Reference in data bank $06.",
+        "05FA18": "A mismatch sticks even when later bytes match."
+      }
+    },
+    {
+      "at": "05FA2A",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Test seven, command $89.",
+      "notes": {
+        "05FA38": "A=$0E, Y=$89, X=0.",
+        "05FA3C": "Expect the three bytes $36, $43, $05 at the cartridge interface.",
+        "05FA53": "Any mismatch sets this byte to one.",
+        "05FA59": "The next offset in the short table repeats the register checks."
+      }
+    },
+    {
+      "at": "05FA62",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Per-test setup.",
+      "notes": {
+        "05FA62": "Remember the supplied test number, which can differ from the table position.",
+        "05FA66": "Ordinary mode skips the message and wait.",
+        "05FA6B": "In extended mode add $4C before publishing."
+      }
+    },
+    {
+      "at": "05FA7A",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Per-test result.",
+      "notes": {
+        "05FA7C": "Index the result byte by test number.",
+        "05FA84": "No message in the successful ordinary case.",
+        "05FA86": "Use a six-byte entry for extended success."
+      }
+    },
+    {
+      "at": "05FA8B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Silent success.",
+      "notes": {
+        "05FA8B": "Return to the short-list RTS."
+      }
+    },
+    {
+      "at": "05FA8C",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Failure message.",
+      "notes": {
+        "05FA8E": "Use the test number stored before dispatch.",
+        "05FA95": "Twelve bytes for the failure indication."
+      }
+    },
+    {
+      "at": "05FA9A",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Choose the source.",
+      "notes": {
+        "05FA9A": "Six selects the row at zero. Otherwise use row eight."
+      }
+    },
+    {
+      "at": "05FAA2",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Append the message record.",
+      "notes": {
+        "05FAA4": "Byte cursor into $0600.",
+        "05FAAB": "Control $80.",
+        "05FAB1": "Take the low byte of the test number and multiply by 64.",
+        "05FABD": "Destination word starts at $08F8.",
+        "05FAC6": "Read word pairs in bank $06 until zero.",
+        "05FAD2": "The zero terminator is not copied."
+      }
+    },
+    {
+      "at": "05FAD4",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Report return.",
+      "notes": {
+        "05FAD4": "Publish the cursor and restore byte A."
+      }
+    },
+    {
+      "at": "05FAD9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Re-enable the saved interrupt shadow.",
+      "notes": {
+        "05FAD9": "Set bit seven before publishing the shadow."
+      }
+    },
+    {
+      "at": "05FAE2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Suppress interrupts while probing.",
+      "notes": {
+        "05FAE2": "Clear bit seven before writing the masked control register."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$00AF",
+      "size": 1,
+      "meaning": "High bit selects the longer diagnostic.",
+      "refs": [
+        "05F856",
+        "05F859"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C3",
+      "size": 1,
+      "meaning": "Interrupt control shadow, bit seven changed before each test and restored afterward.",
+      "refs": [
+        "05FADB",
+        "05FAE4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D0",
+      "size": 2,
+      "meaning": "Outer state and subtest byte offset.",
+      "refs": [
+        "05F800",
+        "05F802",
+        "05F80C",
+        "05F86B",
+        "05F887",
+        "05F8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D6",
+      "size": 1,
+      "meaning": "Zero continues, positive exits, negative waits for input.",
+      "refs": [
+        "05F806",
+        "05F817",
+        "05F8A1",
+        "05F8A6",
+        "05F8B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D8",
+      "size": 1,
+      "meaning": "Test number for messages and flags.",
+      "refs": [
+        "05FA62",
+        "05FA8C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00DA",
+      "size": 1,
+      "meaning": "Extended-mode latch.",
+      "refs": [
+        "05F80A",
+        "05F85D",
+        "05F89B",
+        "05FA64"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 9,
+      "meaning": "Nine cleared result bytes. The first counts register mismatches. Only offsets zero through seven affect the final fold.",
+      "refs": [
+        "05F850",
+        "05F8AA",
+        "05F8CB",
+        "05F8DE",
+        "05F91C",
+        "05F95C",
+        "05FA18",
+        "05FA53"
+      ]
+    },
+    {
+      "base": "CX4 window in DBR $06",
+      "offset": "$6000",
+      "size": 3072,
+      "meaning": "Working memory exercised by the sixteen descending test values at each descending address. Command $5C also supplies a 48-byte reply at the start.",
+      "refs": [
+        "05F94F",
+        "05F952",
+        "05FA0E"
+      ]
+    },
+    {
+      "base": "CX4 window in DBR $06",
+      "offset": "$7F80",
+      "size": 48,
+      "meaning": "Sixteen triplets. The command $89 reply uses the first three positions.",
+      "refs": [
+        "05F902",
+        "05F905",
+        "05F908",
+        "05FA3C",
+        "05FA43",
+        "05FA4A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05F848",
+      "width": 2,
+      "bank": "05",
+      "target": "05F84E",
+      "use": "05F80E",
+      "meaning": "Select mode."
+    },
+    {
+      "at": "05F84A",
+      "width": 2,
+      "bank": "05",
+      "target": "05F86E",
+      "use": "05F80E",
+      "meaning": "Extended tests."
+    },
+    {
+      "at": "05F84C",
+      "width": 2,
+      "bank": "05",
+      "target": "05F887",
+      "use": "05F80E",
+      "meaning": "Ordinary tests."
+    },
+    {
+      "at": "05F88D",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8B7",
+      "use": "05F889",
+      "meaning": "Control readback."
+    },
+    {
+      "at": "05F88F",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8F4",
+      "use": "05F889",
+      "meaning": "Triplet patterns."
+    },
+    {
+      "at": "05F891",
+      "width": 2,
+      "bank": "05",
+      "target": "05F93A",
+      "use": "05F889",
+      "meaning": "Working memory."
+    },
+    {
+      "at": "05F893",
+      "width": 2,
+      "bank": "05",
+      "target": "05F9FA",
+      "use": "05F889",
+      "meaning": "Command $5C."
+    },
+    {
+      "at": "05F895",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA2A",
+      "use": "05F889",
+      "meaning": "Command $89."
+    },
+    {
+      "at": "05F897",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8B7",
+      "use": "05F889",
+      "meaning": "Recheck registers."
+    },
+    {
+      "at": "05F899",
+      "width": 2,
+      "bank": "05",
+      "target": "05F89B",
+      "use": "05F889",
+      "meaning": "Fold results."
+    },
+    {
+      "at": "05F873",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8B7",
+      "use": "05F870",
+      "meaning": "Control readback."
+    },
+    {
+      "at": "05F875",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8F4",
+      "use": "05F870",
+      "meaning": "Triplet patterns."
+    },
+    {
+      "at": "05F877",
+      "width": 2,
+      "bank": "05",
+      "target": "05F93A",
+      "use": "05F870",
+      "meaning": "Working memory."
+    },
+    {
+      "at": "05F879",
+      "width": 2,
+      "bank": "05",
+      "target": "05F979",
+      "use": "05F870",
+      "meaning": "Additional test three."
+    },
+    {
+      "at": "05F87B",
+      "width": 2,
+      "bank": "05",
+      "target": "05F990",
+      "use": "05F870",
+      "meaning": "Additional test four."
+    },
+    {
+      "at": "05F87D",
+      "width": 2,
+      "bank": "05",
+      "target": "05F9A7",
+      "use": "05F870",
+      "meaning": "Additional test five."
+    },
+    {
+      "at": "05F87F",
+      "width": 2,
+      "bank": "05",
+      "target": "05F9FA",
+      "use": "05F870",
+      "meaning": "Command $5C."
+    },
+    {
+      "at": "05F881",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA2A",
+      "use": "05F870",
+      "meaning": "Command $89."
+    },
+    {
+      "at": "05F883",
+      "width": 2,
+      "bank": "05",
+      "target": "05F8B7",
+      "use": "05F870",
+      "meaning": "Recheck registers."
+    },
+    {
+      "at": "05F885",
+      "width": 2,
+      "bank": "05",
+      "target": "05F89B",
+      "use": "05F870",
+      "meaning": "Fold results."
+    },
+    {
+      "at": "00D944",
+      "width": 3,
+      "target": "05F800",
+      "use": "00D943",
+      "meaning": "Device diagnostic."
+    },
+    {
+      "at": "05F814",
+      "width": 3,
+      "target": "008183",
+      "use": "05F813",
+      "meaning": "Suspend through the long wrapper."
+    },
+    {
+      "at": "05F820",
+      "width": 3,
+      "target": "00868D",
+      "use": "05F81F",
+      "meaning": "Paired-byte message selector."
+    },
+    {
+      "at": "05F830",
+      "width": 3,
+      "target": "008183",
+      "use": "05F82F",
+      "meaning": "Suspend through the long wrapper."
+    },
+    {
+      "at": "05F862",
+      "width": 3,
+      "target": "00868D",
+      "use": "05F861",
+      "meaning": "Paired-byte message selector."
+    },
+    {
+      "at": "05F8BA",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA62",
+      "use": "05F8B9",
+      "meaning": "Remember the test number."
+    },
+    {
+      "at": "05F8BD",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAE2",
+      "use": "05F8BC",
+      "meaning": "Mask the interrupt shadow."
+    },
+    {
+      "at": "05F8E9",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAD9",
+      "use": "05F8E8",
+      "meaning": "Publish the interrupt shadow."
+    },
+    {
+      "at": "05F8F2",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA7A",
+      "use": "05F8F1",
+      "meaning": "Report a result."
+    },
+    {
+      "at": "05F8F7",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA62",
+      "use": "05F8F6",
+      "meaning": "Remember the test number."
+    },
+    {
+      "at": "05F8FA",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAE2",
+      "use": "05F8F9",
+      "meaning": "Mask the interrupt shadow."
+    },
+    {
+      "at": "05F92F",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAD9",
+      "use": "05F92E",
+      "meaning": "Publish the interrupt shadow."
+    },
+    {
+      "at": "05F938",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA7A",
+      "use": "05F937",
+      "meaning": "Report a result."
+    },
+    {
+      "at": "05F93D",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA62",
+      "use": "05F93C",
+      "meaning": "Remember the test number."
+    },
+    {
+      "at": "05F940",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAE2",
+      "use": "05F93F",
+      "meaning": "Mask the interrupt shadow."
+    },
+    {
+      "at": "05F96E",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAD9",
+      "use": "05F96D",
+      "meaning": "Publish the interrupt shadow."
+    },
+    {
+      "at": "05F977",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA7A",
+      "use": "05F976",
+      "meaning": "Report a result."
+    },
+    {
+      "at": "05F9FD",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA62",
+      "use": "05F9FC",
+      "meaning": "Remember the test number."
+    },
+    {
+      "at": "05FA00",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAE2",
+      "use": "05F9FF",
+      "meaning": "Mask the interrupt shadow."
+    },
+    {
+      "at": "05FA09",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "05FA08",
+      "meaning": "Issue the three-register CX4 command."
+    },
+    {
+      "at": "05FA1F",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAD9",
+      "use": "05FA1E",
+      "meaning": "Publish the interrupt shadow."
+    },
+    {
+      "at": "05FA28",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA7A",
+      "use": "05FA27",
+      "meaning": "Report a result."
+    },
+    {
+      "at": "05FA2D",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA62",
+      "use": "05FA2C",
+      "meaning": "Remember the test number."
+    },
+    {
+      "at": "05FA30",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAE2",
+      "use": "05FA2F",
+      "meaning": "Mask the interrupt shadow."
+    },
+    {
+      "at": "05FA39",
+      "width": 3,
+      "target": "7E26A0",
+      "use": "05FA38",
+      "meaning": "Issue the three-register CX4 command."
+    },
+    {
+      "at": "05FA57",
+      "width": 2,
+      "bank": "05",
+      "target": "05FAD9",
+      "use": "05FA56",
+      "meaning": "Publish the interrupt shadow."
+    },
+    {
+      "at": "05FA60",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA7A",
+      "use": "05FA5F",
+      "meaning": "Report a result."
+    },
+    {
+      "at": "05FA6E",
+      "width": 3,
+      "target": "00868D",
+      "use": "05FA6D",
+      "meaning": "Paired-byte message selector."
+    },
+    {
+      "at": "05FA74",
+      "width": 3,
+      "target": "008183",
+      "use": "05FA73",
+      "meaning": "Suspend through the long wrapper."
+    },
+    {
+      "at": "05FA89",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA9A",
+      "use": "05FA88",
+      "meaning": "Set up the message row."
+    },
+    {
+      "at": "05FA92",
+      "width": 3,
+      "target": "00868D",
+      "use": "05FA91",
+      "meaning": "Paired-byte message selector."
+    },
+    {
+      "at": "05FA98",
+      "width": 2,
+      "bank": "05",
+      "target": "05FA9A",
+      "use": "05FA97",
+      "meaning": "Set up the message row."
+    },
+    {
+      "at": "05FADE",
+      "width": 3,
+      "target": "04DA6B",
+      "use": "05FADD",
+      "meaning": "Write the saved control byte."
+    },
+    {
+      "at": "05FAE7",
+      "width": 3,
+      "target": "04DA74",
+      "use": "05FAE6",
+      "meaning": "Write the masked control byte."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_boot_tail.py runs the ordinary list as part of each startup route. Register echo, writable cartridge RAM, clear busy status and the successful $5C and $89 replies are explicit inputs. These validate CPU tests and memory boundaries only. Neither the device implementation nor the extended command sequence is established by that fixture.",
+    "Separate probes force the mode bit, check the nine initialized bytes, flip one result at a time and supply zero readback to fail the second triplet pattern. A mismatching mapping control and one wrong vector byte give exactly two mismatches in a single register pass.",
+    "XSharp. BizHawkStart reads saved machine state. Preexisting state is insufficient to infer which diagnostics ran or whether an earlier task touched the graphics buffer. Compare the command outcomes on hardware independently of the stage DMA history."
+  ],
+  "dataReads": [
+    {
+      "at": "06A64F",
+      "firstIndex": 3,
+      "uses": [
+        "05F8D1",
+        "05F8D6"
+      ],
+      "count": 9,
+      "stride": 3,
+      "meaning": "Nine address words with one expected byte each. The loop reads a separate sentinel immediately afterward."
+    },
+    {
+      "at": "06A66F",
+      "use": "05FA11",
+      "count": 48,
+      "stride": 1,
+      "meaning": "Reference span for command $5C."
+    }
+  ]
+}

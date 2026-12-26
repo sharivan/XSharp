@@ -181,6 +181,11 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual([(c["game"], c["entry"]) for c in cases if c["decision"] == "extend"],
                          [("X2", "08:A4D0")])
         self.assertEqual([c["entry"] for c in cases if c["missing"] or not c["tests"] or not c["examples"]], [])
+        for game, selectors, crossings, changes in (("X1", 50, 78, 11), ("X2", 62, 116, 18), ("X3", 60, 98, 12)):
+            row = report["games"][game]
+            self.assertEqual((row["palettePrograms"], row["paletteCrossings"], row["paletteDifferences"]),
+                             (selectors, crossings, changes))
+            self.assertEqual(row["auxiliaryMapBytes"], 2672 if game == "X1" else 0)
         inventory = report["frontier"]
         self.assertTrue(inventory["followUps"])
         for item in inventory["followUps"]:
