@@ -855,6 +855,76 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(ArmorAirDashPhase.Dash, true)]
+    [InlineData(ArmorAirDashPhase.Recovery, true)]
+    [InlineData(ArmorAirDashPhase.Dash, false)]
+    public void ChargedFangConsumesStockEvenWhenAllNineSlotsAreReserved(ArmorAirDashPhase phase, bool upward)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        player.ClearFloorContact();
+        player.Fall();
+        player.SetAirSpeed(ArmorAirDashControl.Speed);
+        player.RestoreArmorAirDash(new(phase, true, false, 8, 0, default, default, OriginalGame.X3, Upward: upward));
+        player.Velocity = upward ? new Vector(0, -5) : new Vector(5, 0);
+        var origin = player.Origin;
+        var pool = engine.X3WeaponPool().Pool;
+        for (int i = 0; i < 9; i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
+        Assert.True(engine.TrySetWeaponEnergy(BaseEngine.TornadoFangWeaponId, 256));
+        player.RestoreNativeBusterCharge(new(141, 8, 1, 1, 12, 1, 1));
+        var held = Keys.SHOT | Keys.DASH | (upward ? Keys.UP : Keys.RIGHT);
+        player.PushKeys(held);
+        player.Tick(held);
+
+        Assert.Equal(0, player.NativeBusterChargeState.Phase);
+        Assert.Equal(0, player.NativeBusterChargeState.PaletteLevel);
+        Assert.Equal(0, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal(0, player.NativeBusterChargeState.SecondStored);
+        Assert.False(player.Shooting);
+        Assert.Empty(FangShots());
+        Assert.False(pool.HasFree);
+        Assert.Equal(256, engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId));
+        if (upward)
+        {
+            Assert.Equal(ArmorAirDashPhase.Inactive, player.ArmorAirDashState.Phase);
+            Assert.True(player.Falling);
+            Assert.Equal(new Vector(0, player.Physics.Gravity), player.Velocity);
+            Assert.Equal(origin + player.Velocity, player.Origin);
+        }
+        else
+            Assert.Equal(ArmorAirDashPhase.Dash, player.ArmorAirDashState.Phase);
+
+        pool.Release(1004, origin);
+        player.Tick(held);
+        Assert.True(pool.HasFree);
+        Assert.Empty(FangShots());
+        Assert.Equal(2, player.NativeBusterChargeState.Phase);
+    }
+
+    [Theory]
+    [InlineData(255, 1, false)]
+    [InlineData(256, 0, false)]
+    [InlineData(256, 2, false)]
+    [InlineData(256, 1, true)]
+    public void ChargedFangDoesNotClearStockBeforeAdmission(int energy, byte level, bool active)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        if (active) Assert.True(engine.TryFireSelectedWeapon(player, false));
+        Assert.True(engine.TrySetWeaponEnergy(BaseEngine.TornadoFangWeaponId, energy));
+        player.RestoreNativeBusterCharge(new(141, 8, level, 1, 12, 1, 1));
+        player.PushKeys(Keys.SHOT);
+        player.Tick(Keys.SHOT);
+        Assert.Equal(8, player.NativeBusterChargeState.Phase);
+        Assert.Equal(1, player.NativeBusterChargeState.FirstStored);
+        Assert.Equal(1, player.NativeBusterChargeState.SecondStored);
+        Assert.DoesNotContain(FangShots(), shot => shot.Charged);
+        Assert.Equal(energy, engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void X3DrillLifetimeDeployingDuringVerticalDashRequestsFall(bool recovery)
