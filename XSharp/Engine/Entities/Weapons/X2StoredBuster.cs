@@ -80,7 +80,7 @@ public sealed class X2StoredBuster : BusterWeapon
         Damage = control.CanDamage ? BaseDamage : 0;
         var state = OriginalState;
         string name = Kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShot" : "ChargedShot";
-        name += state.Routine == 4 ? "Explode" : state.Routine == 8 && state.State != 4 ? "Hit" : state.State == 0 ? "Firing" : "";
+        name += state.Routine == 4 ? "Explode" : state.Routine == 8 && state.State != 4 ? "Hit" : control.Preparing ? "Firing" : "";
         if (CurrentAnimation?.Name != Sequence(name))
             SetCurrentAnimationByName(Sequence(name));
         // Existing source atlas presentation; native OAM is independent of the verified clock.
@@ -88,7 +88,7 @@ public sealed class X2StoredBuster : BusterWeapon
     }
     protected override Box GetHitbox()
     {
-        return control.Hitbox;
+        return control.RightFacingHitbox;
     }
 
     public override bool CanHit(Enemy enemy)

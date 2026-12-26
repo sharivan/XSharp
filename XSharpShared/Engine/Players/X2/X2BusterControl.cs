@@ -56,14 +56,23 @@ public sealed class X2BusterControl
         int dx = BusterAnimationData.GunOffsets[poseIndex], dy = BusterAnimationData.GunOffsets[poseIndex + 1];
         return new(player.X.Floor() + (facingRight ? dx : -dx), player.Y.Floor() + dy);
     }
-    public Box Hitbox
+    // The firing script still owns the image and the contact box on the
+    // marker visit. The next dispatch installs the flight script.
+    public bool Preparing => id is 1 or 3 && routine == 2 && (state == 0 || state == 2 && substate == 0);
+
+    public Box Hitbox => right ? RightFacingHitbox : RightFacingHitbox.Mirror(Vector.NULL_VECTOR);
+
+    // Entity.Hitbox mirrors this local box together with the sprite.
+    public Box RightFacingHitbox
     {
         get
         {
             int dx = 0, dy = 0, halfX = 4, halfY = 4;
             if (id == 1)
             {
-                int index = state == 0 ? animation.Flags & 127 : 16;
+                // $01:865D publishes the preparation descriptor before switching
+                // state. Receivers later in the same sweep still see $06:B5EA.
+                int index = Preparing ? animation.Flags & 127 : 16;
                 var data = BusterAnimationData.SemiHitboxes;
                 dx = (sbyte) data[index];
                 dy = (sbyte) data[index + 1];
@@ -79,7 +88,7 @@ public sealed class X2BusterControl
                 halfX = data[index + 2];
                 halfY = data[index + 3];
             }
-            return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
+            return new Box((-dx, dy), (-halfX, -halfY), (halfX, halfY));
         }
     }
     /// <summary>$08:D865 uses inclusive integer hitbox edges after applying native offsets.</summary>
@@ -231,17 +240,21 @@ public sealed class X2BusterControl
         }
         else
         {
-            if (substate == 0)
+            bool enteringFlight = substate == 0;
+            if (enteringFlight)
             {
                 substate = 1;
                 canDamage = true;
                 vx = (short) ((right ? 1 : -1) * (id == 1 ? 1536 : 2048));
                 animation.Set(id == 1 ? (byte) 14 : (byte) 158, 1);
-                if (id == 3)
-                    return;
             }
-            Move(vx);
-            animation.Advance();
+            // $01:8B09 skips motion on the first full-charge flight visit.
+            // The common camera check below still runs on that visit.
+            if (!enteringFlight || id != 3)
+            {
+                Move(vx);
+                animation.Advance();
+            }
         }
         if (!InBounds(cameraX, cameraY))
         {

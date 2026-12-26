@@ -56,7 +56,7 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
     {
         base.OnSpawn();
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
-        DefaultDirection = Direction; // The model hitbox is already oriented for the native facing bit.
+        DefaultDirection = XSharp.Engine.Direction.RIGHT;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         CheckTouchingEntities = false;
@@ -95,8 +95,8 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         string name = WeaponId switch
         {
             0 or 6 => "LemonShot",
-            1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot",
-            _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot"
+            1 => control.Preparing ? "SemiChargedShotFiring" : "SemiChargedShot",
+            _ => control.Preparing ? "ChargedShotFiring" : "ChargedShot"
         };
         SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name));
         Animating = false;
@@ -116,7 +116,7 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
     }
     protected override Box GetHitbox()
     {
-        return control.Hitbox;
+        return control.RightFacingHitbox;
     }
 
     protected override void DoPhysics()

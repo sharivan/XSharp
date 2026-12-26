@@ -540,6 +540,26 @@ control-locked updates and eleven releases. This checks the charge
 controller in isolation. The complete
 player and camera check above starts at movie sample zero.
 
+## X2 buster launch and contact boundaries
+
+Count allocation as visit 0. In the USA ID 01 handler at `$01:865D`,
+visit 9 sees the marker at +$0F, advances to state 2/substate 0 and
+still publishes `$06:B5EA` for the current collision pass. Facing right
+the center is six pixels forward and the half extents are 19 by 9.
+On visit 10 the load at `$01:86FE` selects `$06:B5EE`, moves six pixels
+and uses +5 with half extents 22 by 12. Entity mirrors the local box
+exactly once. Exercise both directions in the ordinary and equipped-arm
+adapters, including the sequence selected on each side of the marker.
+
+ID 03 enters flight without moving on visit 6. The return through
+`$01:8B09` still reaches the bounds test at `$00:D859`. The accepted
+integer range relative to the camera is [-32,287] by [-16,239].
+With X=125.5 and camera X=157 the next update reaches 133.5. With camera
+X=158 visit 6 schedules routine 8/state 4 and visit 7 removes the shot.
+`X2BusterControlTests` checks the four edges and `PlayerX2ArmFiringTests`
+checks the world-space contacts. These are targeted checks, independent
+of whole-movie agreement.
+
 ## Neon Jump launch
 
 Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.
