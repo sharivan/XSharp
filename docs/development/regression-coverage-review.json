@@ -1684,12 +1684,12 @@
       "receipt": "docs/enemies/native/hotarion-controller-validation.json",
       "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
       "testSource": "XSharp.Render.Tests/HotarionProductionTests.cs",
-      "testSourceSha256": "9F44CB4551440107B6C6A36E278B7C843920987539E2EDB2F24052C8F1BFE757",
+      "testSourceSha256": "0D827256C0B399A856205244FA8AE931F518C4EF8EC79574B8A43C0F9D365FAF",
       "methods": [
         "NativeFireflyFlightTrailsWindowsAndDeathSurviveSaveResume"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Muted complete hosts, three backends/two slot modes,20-update body/window/trail/RNG continuation, collapse/audio and SDL scene overlay before HUD",
+      "assertionsReviewed": "The muted DX9, Direct3D 11 and OpenGL hosts exercise both slot modes. They compare 20 updates of body, light window, trails, slot availability and RNG across restore, check 18 collapse updates, cue counts and extra RNG draws, and verify that the window shades scenery while preserving player, enemy and HUD pixels.",
       "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
     },
     {
@@ -1697,7 +1697,7 @@
       "receipt": "docs/enemies/native/hotarion-controller-validation.json",
       "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
       "testSource": "tools/parity/test_x1_hotarion_source.py",
-      "testSourceSha256": "BBF6921B803B30F3CFC3588129A8751F4D6D108510BB1470AAA4979E882ACB13",
+      "testSourceSha256": "FFDEEE84DA148DC4385C9848D8448BC2164896A69B258853DD9915A344BFFBD2",
       "methods": [
         "test_rejects_unsupported_rom_before_generating_data",
         "test_retained_programs_tables_and_animation_sidecar_are_consistent",
@@ -1705,7 +1705,7 @@
         "test_rasterizer_anchor_includes_the_native_leading_blank_write"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Revision rejection, exact retained source/Shared/sidecar regeneration,24 opcode fixture regeneration and native leading blank-row anchor",
+      "assertionsReviewed": "The tests reject an unsupported ROM, compare generated Shared code with the retained source record and check animation table and segment data against the sidecar. With a supported X1 ROM they regenerate the source record and 24 window cases and check the leading blank edge writes.",
       "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
     },
     {
@@ -1983,13 +1983,13 @@
       "receipt": "docs/parity/x1-camera-presentation/validation.json",
       "receiptSha256": "4587A1FABD431AB216B71B3DAE5B29489ADA8ABB43A94A781232D0E152EDDB55",
       "testSource": "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
-      "testSourceSha256": "D44D3662A188C8F0DED3D9036A3DBCB6721833C7467E879B07E73973926226EA",
+      "testSourceSha256": "CF412BE86BC9DEA4A07AAE77DE4DD909C0F719508E5E8F6A721E95B6AF17A17E",
       "methods": [
         "StrictPenguinPresentsThePlayerAndCameraFromTheSameCompletedUpdate",
         "RetainedNativePenguinWindowKeepsTheHorizontalPlayerAnchorAt128"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "With the graphics host, the X1/08 strict profile and leg armor, six Direct3D 11 and OpenGL walk, dash and jump cases compare player and camera positions captured in PrepareRender with completed state for 80 updates each. The horizontal offset stays at 128 pixels. A separate test checks that offset in 87 retained CPU rows from steps 40 through 68 across the three motions.",
+      "assertionsReviewed": "With the graphics host, the strict X1/08 profile and leg armor, six Direct3D 11 and OpenGL walk, dash and jump cases compare player and camera positions captured in PrepareRender with completed state for 80 updates each. The difference between the floored horizontal coordinates stays at 128 pixels. A separate test checks that offset in 87 retained CPU rows from steps 40 through 68 across the three motions.",
       "notEstablished": "The host disables camera constraints. The checks do not establish native locks and boundaries, DX9 presentation, alignment between CPU and PPU timing, sprite pixels or OAM timing, or complete scene, movie and RNG parity."
     },
     {
@@ -2861,12 +2861,12 @@
       "receipt": "docs/development/encounter-validation-2026-12-19.json",
       "receiptSha256": "0258BBD78EC30E177935247CA22DF340C1EB2B535A4E010D66951B0EAB1E6AD3",
       "testSource": "tests/XSharp.LevelSmoke/OverdriveRocketSmoke.cs",
-      "testSourceSha256": "6DDC85098E20607C5BD5C96CD45771F44D35948913275D878167ECF803CD31A9",
+      "testSourceSha256": "7B8B2D0D646FB81A5544AE90476B9E2CF4B9C5DC63B8B4C81B2887CD2F6514C8",
       "methods": [
         "Run"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "The X2 stage 07 rocket transfers the player 695 ticks after boarding. The stage 12 rematch omits the rocket. Both paths check admission on landing, 66 ticks from HP fill to battle, Crystal Hunter damage, a 20-update recoil continuation after restore, HUD retirement and the correct final input lock.",
+      "assertionsReviewed": "The X2 stage 07 rocket transfers the player 695 ticks after boarding. The stage 12 rematch omits the rocket. Both paths check boss admission while X is airborne, takeover on landing, 66 ticks from HP fill to battle, Crystal Hunter damage, a 20-update recoil continuation after restore, defeat poses and burst cues, HUD retirement and the final input lock.",
       "notEstablished": "Camera and player setup, invulnerability and injected shots limit this to controlled encounters. The test does not pin every logged timestamp or final coordinate, or cover the X3 encounters."
     },
     {
@@ -2949,12 +2949,12 @@
       "receipt": "docs/editor-camera-preview-validation.json",
       "receiptSha256": "985C464AA4E0FDB8D3F43287F36A3E5194708E7DB3E02E5CEF9D0F1494DAC576",
       "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.CameraPreviewSmoke.cs",
-      "testSourceSha256": "C09B00F964A1C7F922A133C2CBB1A73A1817D779FEE9B414F64C6918F7C8A0AB",
+      "testSourceSha256": "092B5F8B96EE9004E984096BDABBFFC12247E5F424B8974F583FF5FB9426DD9A",
       "methods": [
         "RunCameraPreviewSmoke"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "The editor self-test checks thin lock crossings, activation bounds and viewport limits, parallax and repeat flags, splitter extents, directional palette switches, tile pixel restoration and missing-resource warnings. It also checks independent tab navigation and edits, undo, target links, window bounds, maximization and corrupt-state fallback.",
+      "assertionsReviewed": "The editor self-test checks thin lock crossings, activation bounds and viewport limits, parallax and repeat flags, splitter extents, directional palette switches, retained and rewritten palette rows, tile pixel restoration and missing-resource warnings. It also checks independent tab navigation and edits, undo, target links, window bounds, maximization and corrupt-state fallback.",
       "notEstablished": "The geometric preview does not run gameplay physics, camera easing, enemies or arbitrary scripts. The checks use fixture resources and simulated monitor bounds. They do not compare a live stage or verify every display configuration."
     },
     {
@@ -3894,14 +3894,14 @@
       "receipt": "docs/parity/x2-crystal-hunter/contact-validation.json",
       "receiptSha256": "0496EE9DD2B596CB41B0F60E061DAF02A525127F937A7E32A33D7A74FC54CABB",
       "testSource": "XSharp.Tests/CrystalHunterReceiverTests.cs",
-      "testSourceSha256": "E42F0687139A212074FE1B533A826C3799B2F24B019C8A2D93300EDF9880D45D",
+      "testSourceSha256": "DFF4F800A479FBAAE3DE7DCAC476A12E654BAB7F2E9273F4B8A2C6754906F488",
       "methods": [
         "IncompatibleReceiverRejectsDamageAndCaptureInsideTheSharedDamageCallback",
         "IgnoredContactDoesNotBypassTheReceiversAdmissionGateToReflectTheShot",
         "ExplicitDamageOnlyWeaknessPassesTheReceiverGateWithoutOptingIntoCapture"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "For unreviewed and explicitly incompatible targets at 1 and 32 HP, the shared callback rejects damage and capture, reverses the shot and sets a 30-update cooldown. Ignored hits preserve travel and a damage-only receiver admits one point without capture.",
+      "assertionsReviewed": "With ReflectCrystalHunter both false and true at 1 and 32 HP, the shared callback rejects damage and capture, reverses the shot and sets a 30-update cooldown. An ignored hit preserves forward velocity and zero cooldown. A damage-only receiver admits one point without capture.",
       "notEstablished": "The damage-only fixture isolates admission. It does not establish a live boss response, compatible capture presentation or sound output."
     },
     {
@@ -3978,12 +3978,12 @@
       "receipt": "docs/parity/x2-speed-burner/host-validation.json",
       "receiptSha256": "C97950DA34E5D38ED77703F0B49188052DF699A1F19B4061EDE555FED5A35F6F",
       "testSource": "XSharp.Tests/X2SpeedBurnerWaterTests.cs",
-      "testSourceSha256": "19486718B0F5449189853BC2186A298F4B548B639C49EE18DFB067B364881A00",
+      "testSourceSha256": "C0A18134B1DDD06877818CCF1FCB7EDF39C83370148292B3E18AA49C06D2433E",
       "methods": [
         "RecordedNativePlumesAndVaporMatchEveryAdmittedCoordinateVelocityQueueAndImage"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "The recorded water fixture checks its X2 ROM identifier, 60 plume updates and 400 vapor records for position, velocity, image and survival. Plume checks also cover draw queue and emission on every fourth frame.",
+      "assertionsReviewed": "The recorded water fixture checks its X2 ROM identifier, 60 plume updates and 400 vapor records for position, velocity, image and survival. Plume checks also cover the draw queue and a bubble request on every fourth frame.",
       "notEstablished": "The fixture supplies owner motion and timing. It does not verify water detection on an imported stage, host slot exhaustion, scatter RNG or the full firing sequence."
     },
     {
@@ -4057,7 +4057,7 @@
       "receipt": "docs/parity/x2-strike-chain/host-validation.json",
       "receiptSha256": "2F3CD9DADFDC253F33EEED9FDD003D2AECE706B05D620171F6A02249FFC1790D",
       "testSource": "XSharp.Tests/X2StrikeChainTests.cs",
-      "testSourceSha256": "756C8F4FCA3059A74DC9A869FC38E5F5A2E6BE1A3143219CE244CB2BA4C2B643",
+      "testSourceSha256": "1A37CA69E1FBB10CCE717009F5D1A4AF0CC6C5194E9D0260AC5325038606DAA0",
       "methods": [
         "RangeHasSeparateNativeTimersAndSignedSpeeds",
         "HorizontalWallLatchesAndPullsThePlayerWithoutReplacingItsAction",
@@ -4065,7 +4065,7 @@
         "VerticalContactRetractsInsteadOfPulling"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "The controller tests compare charged and ordinary tip positions and signed return velocities in both directions. They check wall latch phase and image, horizontal player displacement, stationary hook, blocked pull termination, two excluded materials and vertical retraction.",
+      "assertionsReviewed": "The controller tests compare charged and ordinary tip positions after 17 and 15 moves respectively and signed return velocities in both directions. They check wall latch phase and image, horizontal player displacement, stationary hook, first segment position, blocked pull termination, two excluded materials and vertical retraction.",
       "notEstablished": "The test world supplies contact and material flags. Live terrain sampling, player gun placement, rendered links and scene-level slot timing remain unverified."
     },
     {
@@ -4132,7 +4132,7 @@
       "receipt": "docs/player-profiles-validation.json",
       "receiptSha256": "05DA777935EAB10AAD36DE0582FEB02FECE3637BF41B61CC12635BCE06D5954E",
       "testSource": "XSharp.Tests/BusterProfileTests.cs",
-      "testSourceSha256": "ED7ED4995AFA1A7F1D1C3AF221B775B712D51836BEC83845E1606699F704FBA6",
+      "testSourceSha256": "E656E95626C50DC584DE73593193762C1F3D0B6ACF663F124FBF37D081CE128B",
       "methods": [
         "ProfilesAreDistinctDescendantsAndRoundTripWithoutDevices",
         "LegacySerializedCallbackSignaturesRemainResolvable",
@@ -4141,7 +4141,7 @@
         "BusterSelectionCannotLoadAnotherBankDuringGameplay"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Custom and built-in buster profiles round trip through binary serialization. Tests resolve seven legacy callback signatures, reject invalid settings and prevent switching banks after precaching. Three shot types across four profiles check animation selection, initial damage and sound requests.",
+      "assertionsReviewed": "Custom, X1, strict X1, X2 and X3 buster profiles round trip through binary serialization. Tests resolve and serialize seven legacy callback signatures, reject invalid settings and prevent an X1 to X3 bank switch after precaching. Three shot types across custom, X1, X2 and X3 check animation selection, initial damage and the presence or absence of native sound requests.",
       "notEstablished": "Requested commands and animation names do not verify audible output or rendered frames. Profile and callback serialization do not prove full session compatibility or the mixed-stage host runs."
     },
     {
