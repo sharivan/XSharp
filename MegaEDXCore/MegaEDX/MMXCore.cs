@@ -542,13 +542,16 @@ public partial class MMXCore : SNESCore
         return 0;
     }
 
+    // The first three games use five-byte resources. X1 stores the output
+    // length before the long pointer, X2/X3 immediately after it.
+    private (uint Source, ushort Length) ReadGraphicsResource(uint pointer) =>
+        (Snes2pc(ReadDWord(pointer) & 0xFFFFFF), ReadWord(Type == 0 ? pointer - 2 : pointer + 3));
+
     public uint GetFontPointer()
     {
         if (Type < 3)
         {
-            uint address = Snes2pc((int) p_font[Type]);
-            ushort offset = ReadWord(address); //0xc180;
-            return Snes2pc(offset + ((Type == 0) ? 0x9C0000 : 0x1C0000));
+            return ReadGraphicsResource(Snes2pc(p_font[Type])).Source;
         }
         else
         {
@@ -563,8 +566,15 @@ public partial class MMXCore : SNESCore
 
     public void LoadFont()
     {
-        byte[] textCache = new byte[0x2000];
-        CompressionCore.GFXRLE(rom, 0, textCache, 0, (int) GetFontPointer(), 0x1000, Type);
+        // Resource $0F holds 240 glyphs on X1 and 160 on X2/X3. Only
+        // decode those glyphs, then map the zero-filled slots as blanks.
+        byte[] textCache = new byte[0x1000];
+        var (source, size) = Type < 3
+            ? ReadGraphicsResource(Snes2pc(p_font[Type]))
+            : (GetFontPointer(), textCache.Length);
+        if (size > textCache.Length || size % 16 != 0)
+            throw new System.IO.InvalidDataException("Invalid font size.");
+        CompressionCore.GFXRLE(rom, 0, textCache, 0, (int)source, size, Type);
 
         for (int i = 0; i < 0x20; i++) // Decompress the 32 colors
             fontPalCache[i] = Get16Color((uint) (((Type == 0) ? 0x2D140 : (Type == 1) ? 0x2CF20 : (Type == 2) ? 0x632C0 : 0x50000) + i * 2)); // 0x2D3E0
@@ -769,8 +779,19 @@ public partial class MMXCore : SNESCore
             byte gfxID = rom[pConfigGfx];
             tileCmpSize = ReadWord(pConfigGfx + 1);
             tileCmpDest = (ushort) ((ReadWord(pConfigGfx + 3) << 1) - 0x2000);
-            tileCmpPos = Snes2pc(SReadDWord((uint) (p_gfxpos[Type] + gfxID * 5 + 2)));
-            tileCmpRealSize = (ushort) CompressionCore.GFXRLE(rom, 0, vram, tileCmpDest, (int) tileCmpPos, tileCmpSize, Type);
+            // The stage list specifies a DMA count. The resource table
+            // specifies how many bytes the decompressor actually produces.
+            (tileCmpPos, ushort produced) = ReadGraphicsResource(pGfx + (uint)gfxID * 5 + 2);
+            // X2/03 and X3/00 request more than the stream contains. Leave
+            // unproven bytes untouched instead of decoding the next stream.
+            if (produced <= tileCmpSize)
+                tileCmpRealSize = (ushort) CompressionCore.GFXRLE(rom, 0, vram, tileCmpDest, (int)tileCmpPos, produced, Type);
+            else
+            {
+                byte[] staging = new byte[produced];
+                tileCmpRealSize = (ushort) CompressionCore.GFXRLE(rom, 0, staging, 0, (int)tileCmpPos, produced, Type);
+                Array.Copy(staging, 0, vram, tileCmpDest, tileCmpSize);
+            }
         }
         else
         {
@@ -811,10 +832,10 @@ public partial class MMXCore : SNESCore
         uint stage = directory + ReadWord(directory + (uint)Level * 2);
         uint entry = directory + ReadWord(stage + bank * 2);
         uint graphics = Snes2pc(p_gfxpos[Type]) + 2 + (uint)rom[entry] * 5;
-        if (ReadWord(entry + 1) != 0x8000 || ReadWord(graphics + 3) != size || dest + size > target.Length)
+        var (source, produced) = ReadGraphicsResource(graphics);
+        if (ReadWord(entry + 1) != 0x8000 || produced != size || dest + size > target.Length)
             throw new System.IO.InvalidDataException("Invalid X3 staged graphics transfer.");
 
-        uint source = Snes2pc(ReadDWord(graphics) & 0xFFFFFF);
         byte[] staging = new byte[size];
         CompressionCore.GFXRLE(rom, 0, staging, 0, (int)source, size, Type);
         Array.Copy(staging, 0, target, dest, size);

@@ -104,66 +104,40 @@ public static class CompressionCore
     public static int GFXRLE(byte[] rom, int romOff, byte[] dest, int destOff, int pointer, int size, int type, bool obj = false)
     {
         int oldPointer = pointer;
-
-        if (type == 0)
+        Span<byte> output = dest.AsSpan(destOff, size);
+        int written = 0;
+        while (written < output.Length)
         {
-            int writeIndex = 0;
-
-            for (int i = 0; i < size >> 3; i++)
-            {
-                byte control = rom[romOff + pointer++];
-                byte data = rom[romOff + pointer++];
-                for (int j = 0; j < 8; j++)
-                {
-                    dest[destOff + writeIndex++] = (control & 0x80) != 0 ? rom[romOff + pointer++] : data;
-                    control <<= 1;
-                }
-            }
-        }
-        else
-        {
-            // X2 and X3 use a more complicated LZ compression where chunks of uncompressed data
-            // can be repeated using an encoded relative offset and length.  This is basically LZSS with
-            // a snes-friendly file format.
-
+            // Another control byte belongs to the stream only when more
+            // output is requested. A stream may end on the eighth token.
             byte control = rom[romOff + pointer++];
-            uint bitPos = 7;
-            uint count = 0;
-            uint writeIndex = 0;
-
-            while ((int) count < size)
+            if (type == 0)
             {
-                if ((control & (1 << (int) bitPos)) != 0)
+                byte fill = rom[romOff + pointer++];
+                for (int mask = 0x80; mask != 0 && written < size; mask >>= 1)
+                    output[written++] = (control & mask) != 0 ? rom[romOff + pointer++] : fill;
+                continue;
+            }
+
+            // X2 and X3 use LZSS runs with a six-bit length and a ten-bit
+            // distance. A run can overlap its own output.
+            for (int mask = 0x80; mask != 0 && written < size; mask >>= 1)
+            {
+                if ((control & mask) == 0)
                 {
-                    // length
-                    byte currentByte = rom[romOff + pointer++];
-                    uint length = (uint) (currentByte >> 2);
-                    uint baseWriteIndex = writeIndex;
-
-                    count += length;
-
-                    uint offset = (uint) (((currentByte & 0x3) << 8) + rom[romOff + pointer++]);
-
-                    for (int i = 0; length != 0; ++i)
-                    {
-                        dest[destOff + writeIndex++] = dest[destOff + (baseWriteIndex - offset) + i];
-                        length--;
-                    }
-                }
-                else
-                {
-                    dest[destOff + writeIndex++] = rom[romOff + pointer++];
-                    count++;
+                    output[written++] = rom[romOff + pointer++];
+                    continue;
                 }
 
-                if (bitPos == 0)
+                int pair = rom[romOff + pointer++] << 8 | rom[romOff + pointer++];
+                int distance = pair & 0x3FF;
+                int length = Math.Min(pair >> 10, size - written);
+                if (distance == 0 || distance > written || length == 0)
+                    throw new System.IO.InvalidDataException("Invalid graphics back-reference.");
+                while (length-- > 0)
                 {
-                    control = rom[romOff + pointer++];
-                    bitPos = 7;
-                }
-                else
-                {
-                    bitPos--;
+                    output[written] = output[written - distance];
+                    written++;
                 }
             }
         }
