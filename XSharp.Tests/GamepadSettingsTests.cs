@@ -34,6 +34,37 @@ public sealed class GamepadSettingsTests
         public IJoystickState GetCurrentState() => this;
         public void Dispose() { }
     }
+    [Theory]
+    [InlineData("AUTO")]
+    [InlineData("  AuTo  ")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void AutomaticLayoutFromEnvironmentHonorsOptInAndKeepsArchivedSettings(string requested)
+    {
+        var engine = new Mock<BaseEngine> { CallBase = true }.Object;
+        engine.ConsoleAutoConfig = false;
+        // A 14-button device uses JOY1 for Jump in legacy mode, Shoot with detection enabled.
+        var pad = new Pad { Buttons = new bool[14] };
+        typeof(BaseEngine).GetField("joystick", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, pad);
+        var console = engine.Console;
+        console.ApplyEnvironment(name => name == "XSHARP_CVAR_JOY_LAYOUT" ? requested : null);
+        console.EnqueueStartupConfig("joy_layout xbox; bind joy9 \"+dash\"");
+        console.Flush();
+
+        Assert.False(console.Variables["joy_autoconfig"].Bool);
+        Assert.Same(GamepadLayout.Legacy, engine.CurrentGamepadLayout);
+        pad.Buttons[0] = true;
+        Assert.Equal(Keys.JUMP, engine.ReadConfiguredGamepad());
+
+        console.Variables["joy_autoconfig"].Set("1");
+        Assert.Same(GamepadLayout.Legacy14, engine.CurrentGamepadLayout);
+        Assert.Equal(Keys.SHOT, engine.ReadConfiguredGamepad());
+        pad.Buttons[0] = false;
+        pad.Buttons[8] = true;
+        Assert.Equal(Keys.DASH, engine.ReadConfiguredGamepad());
+        Assert.Contains("joy_layout \"xbox\"", console.ExportConfig());
+    }
+
     [Fact]
     public void StandardDs3DriverWithAHatDoesNotUseTheNativeSixaxisDirectionalButtons()
     {

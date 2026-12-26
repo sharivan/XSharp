@@ -152,7 +152,7 @@ public abstract partial class BaseEngine
                 else if (selection == GamepadActions.Length + 1)
                 {
                     string[] modes = ["auto", "xbox", "playstation", "ds3", "legacy14"];
-                    int at = Array.IndexOf(modes, Console.Variables["joy_layout"].String);
+                    int at = Array.IndexOf(modes, RequestedGamepadLayout);
                     Console.Variables["joy_layout"].Set(modes[(at + change + modes.Length) % modes.Length]);
                 }
                 else if (selection == GamepadActions.Length + 2 && accept)
@@ -290,11 +290,27 @@ public abstract partial class BaseEngine
             $"Full charge gain: {Console.Variables["snd_buster_charge_full_volume"].Float:P0}",
             $"Charge fade: {Console.Variables["snd_buster_charge_fade_time"].Float:F2}s", "Back"],
         4 => KeyboardActions.Select(a => a.Label + ": " + (string.Join(",", Console.Bindings.Where(b => !IsGamepadKey(b.Key) && b.Value == "+" + a.Command).Select(b => b.Key)) is { Length: > 0 } text ? text : "Unbound")).Append("Back").ToArray(),
-        5 => GamepadActions.Select(a => a.Label + ": " + CurrentGamepadLayout.ButtonLabel(GamepadButton(a.Action, CurrentGamepadLayout.Button(a.Action))))
-            .Concat(new[] { "Auto setup: " + (Console.Variables["joy_autoconfig"].Bool ? "On" : "Off"),
-                "Layout: " + (Console.Variables["joy_layout"].String == "auto" && !Console.Variables["joy_autoconfig"].Bool ? "Legacy" : Console.Variables["joy_layout"].String), "Restore defaults", "Back" }).ToArray(),
+        5 => GamepadSettingsLabels(),
         _ => ["Back"]
     };
+    private string[] GamepadSettingsLabels()
+    {
+        string mode = RequestedGamepadLayout;
+        bool autoSetup = Console.Variables["joy_autoconfig"].Bool;
+        var layout = ResolveGamepadLayout(mode, autoSetup);
+        var labels = new string[GamepadActions.Length + 4];
+        for (int i = 0; i < GamepadActions.Length; i++)
+        {
+            var action = GamepadActions[i];
+            int button = GamepadButton(action.Action, layout.Button(action.Action));
+            labels[i] = action.Label + ": " + layout.ButtonLabel(button);
+        }
+        labels[^4] = "Auto setup: " + (autoSetup ? "On" : "Off");
+        labels[^3] = "Layout: " + (!autoSetup && mode == "auto" ? "Legacy" : mode);
+        labels[^2] = "Restore defaults";
+        labels[^1] = "Back";
+        return labels;
+    }
     private void RenderPauseSettings()
     {
         var hud = SettingsHUD;

@@ -13,15 +13,21 @@ public sealed record GamepadLayout(string Name, int Shot, int Jump, int Dash, in
     public static GamepadLayout Legacy14 { get; } = new("legacy14", 0, 1, 2, 4, 5, 7);
     public static GamepadLayout Legacy { get; } = new("legacy", 2, 0, 1, 4, 5, 7);
 
-    public static GamepadLayout Resolve(string requested, JoystickDevice device, int buttons, bool hasPov = false)
+    internal static string NormalizeMode(string requested) =>
+        string.IsNullOrWhiteSpace(requested) ? "auto" : requested.Trim().ToLowerInvariant();
+
+    public static GamepadLayout Resolve(string requested, JoystickDevice device, int buttons, bool hasPov = false) =>
+        ResolveMode(NormalizeMode(requested), device, buttons, hasPov);
+
+    internal static GamepadLayout ResolveMode(string mode, JoystickDevice device, int buttons, bool hasPov)
     {
-        switch (requested?.Trim().ToLowerInvariant())
+        switch (mode)
         {
             case "xbox": return Xbox;
             case "playstation": return PlayStation;
             case "ds3": return DualShock3;
             case "legacy14": return Legacy14;
-            case null or "" or "auto": break;
+            case "auto": break;
             default: throw new ArgumentException("Layout must be auto, xbox, playstation, ds3 or legacy14.");
         }
         string name = device?.Name ?? "";

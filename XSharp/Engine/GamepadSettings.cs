@@ -14,15 +14,14 @@ public abstract partial class BaseEngine
         (Keys.LWS, "previous_weapon", "Previous weapon"), (Keys.RWS, "next_weapon", "Next weapon"), (Keys.START, "pause", "Pause")
     ];
     private bool[] lastGamepadButtons = [];
-    internal GamepadLayout CurrentGamepadLayout
+    // Interpret the same accepted spellings in input and the menu without rewriting the archived preference.
+    private string RequestedGamepadLayout => GamepadLayout.NormalizeMode(Console.Variables["joy_layout"].String);
+    internal GamepadLayout CurrentGamepadLayout => ResolveGamepadLayout(RequestedGamepadLayout, Console.Variables["joy_autoconfig"].Bool);
+    private GamepadLayout ResolveGamepadLayout(string mode, bool autoSetup)
     {
-        get
-        {
-            string mode = Console.Variables["joy_layout"].String;
-            if (mode == "auto" && !Console.Variables["joy_autoconfig"].Bool) return GamepadLayout.Legacy;
-            return GamepadLayout.Resolve(mode, joystickConnections?.ActiveDevice,
-                joystick?.Capabilities.ButtonCount ?? 0, joystick?.Capabilities.PointOfViewCount > 0);
-        }
+        if (!autoSetup && mode == "auto") return GamepadLayout.Legacy;
+        return GamepadLayout.ResolveMode(mode, joystickConnections?.ActiveDevice,
+            joystick?.Capabilities.ButtonCount ?? 0, joystick?.Capabilities.PointOfViewCount > 0);
     }
     internal static string GamepadKey(int index) => "joy" + (index + 1).ToString(CultureInfo.InvariantCulture);
     internal static bool IsGamepadKey(string key) => key.StartsWith("joy", StringComparison.OrdinalIgnoreCase) &&
