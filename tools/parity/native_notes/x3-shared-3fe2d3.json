@@ -1,0 +1,294 @@
+{
+  "id": "x3-shared-3fe2d3",
+  "game": "X3",
+  "title": "Room defeat restores the owner and submits the palette request before testing player health",
+  "summary": "$3F:E2D3 (headerless file offset $1FE2D3). This completes the tail of $3F:E2BA on expiration of the first 60-visit worker timer. The caller uses M8 X8 with D at the room owner and DBR=$06. It reasserts $1F4F=$7F on every entry. Removal of the seven dispatch gates and resumption of player control are separate events. The later effect scheduler is covered in its own review.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-pool-f527-1d.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04d8cf.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "tools/parity/test_x3_banks3c_3f.py",
+    "XSharp.Enemies.X3/Enemies/Functional/X3RoomDefeat.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs"
+  ],
+  "blocks": [
+    {
+      "at": "3FE1C9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Worker entry.",
+      "notes": {
+        "3FE1CB": "Overwrite $1F4F with $7F before every action, even on the last visit.",
+        "3FE1D0": "Raw offsets zero, two and four in program bank $3F."
+      }
+    },
+    {
+      "at": "3FE1D9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "First phase.",
+      "notes": {
+        "3FE1DB": "Offset two counts down the timer loaded by setup.",
+        "3FE1DE": "The test stops at the common output path."
+      }
+    },
+    {
+      "at": "3FE1FA",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Expiration.",
+      "notes": {
+        "3FE1FC": "Positive remaining count returns directly. An initial zero would wrap to $FF.",
+        "3FE1FE": "Run the release helper on the transition to zero.",
+        "3FE204": "Even zero masked player health advances the owner to phase two with zero step."
+      }
+    },
+    {
+      "at": "3FE2BA",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Release and palette.",
+      "notes": {
+        "3FE2CC": "Stop after $1F2B. The adjacent $1F2C is still set by the earlier prologue.",
+        "3FE2D1": "Restore the owner to ordinary positive status.",
+        "3FE2D3": "Y=$C8 is a byte offset into the bank-six palette directory.",
+        "3FE2D5": "The request runs even when the player has no HP.",
+        "3FE2DE": "Masked zero returns through $E28D without touching the pending action.",
+        "3FE2E0": "For a live player, first restore the saved action and clear $1F4F."
+      }
+    },
+    {
+      "at": "3FE2E4",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Stage override and wait request.",
+      "notes": {
+        "3FE2E9": "Only stage $0B with nonzero $0CC8 writes both signals to one.",
+        "3FE2F5": "This one is transient because the next worker entry writes $7F again.",
+        "3FE2F8": "The tail jump invokes the normal player wait gate after restoration."
+      }
+    },
+    {
+      "at": "01805B",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Directory access at byte index $C8.",
+      "notes": {
+        "01805F": "Widen the supplied zero-extended Y.",
+        "01806B": "Reads at $06:8248 and $06:8249 select $06:8541.",
+        "018077": "Source bank $0C. The program loads 16 words at destination index $A0. Only destination addresses are checked here."
+      }
+    },
+    {
+      "at": "04D130",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Restore current pending action.",
+      "notes": {
+        "04D136": "Set bit seven of the saved action for the pending request.",
+        "04D13D": "The test value $0E also selects bit seven in the companion flags."
+      }
+    },
+    {
+      "at": "04D161",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Restoration tail.",
+      "notes": {
+        "04D161": "Clear the player hold and global signal, then restore the previous processor status."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Normal wait request.",
+      "notes": {
+        "04D1D6": "Bit four selects a deferred change instead.",
+        "04D1DA": "Otherwise replace the restored pending action with $9E.",
+        "04D1E2": "Set hold $80 and clear the player inhibition byte."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Deferred wait request.",
+      "notes": {
+        "04D1E9": "Set bit five without replacing the restored action. The zero-health branch uses the RTL directly."
+      }
+    },
+    {
+      "at": "3FE268",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Final countdown, independently selected in the test.",
+      "notes": {
+        "3FE271": "Zero masked player HP, zero owner variant or stage $0B with a live fixed slot preserve the signals.",
+        "3FE283": "Only the admitted path clears both.",
+        "3FE28B": "Completion is always $FF at countdown zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Owner",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Restore status one after the restricted sweep.",
+      "refs": [
+        "3FE2D1"
+      ]
+    },
+    {
+      "base": "Owner",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Decremented in phases zero and four.",
+      "refs": [
+        "3FE1FA",
+        "3FE268"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 7,
+      "meaning": "Dispatch gates cleared before the palette service.",
+      "refs": [
+        "3FE2BA",
+        "3FE2CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F4F",
+      "size": 1,
+      "meaning": "Worker signal overwritten on every visit and by the player release.",
+      "refs": [
+        "3FE1CB",
+        "04D164",
+        "3FE2F5",
+        "3FE286"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Pending player action written once or twice according to companion flags.",
+      "refs": [
+        "04D138",
+        "04D1DA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Companion flags, bit four selects the deferred request.",
+      "refs": [
+        "04D1D1",
+        "04D1DF",
+        "04D1EB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3FE1D3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE1D9",
+      "use": "3FE1D0",
+      "meaning": "Initial countdown."
+    },
+    {
+      "at": "3FE1D5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE209",
+      "use": "3FE1D0",
+      "meaning": "Effect scheduler."
+    },
+    {
+      "at": "3FE1D7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE268",
+      "use": "3FE1D0",
+      "meaning": "Final countdown."
+    },
+    {
+      "at": "3FE1E1",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE1E5",
+      "use": "3FE1DB",
+      "meaning": "Setup."
+    },
+    {
+      "at": "3FE1E3",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE1FA",
+      "use": "3FE1DB",
+      "meaning": "Countdown."
+    },
+    {
+      "at": "068248",
+      "width": 2,
+      "bank": "06",
+      "target": "068541",
+      "use": "01806B",
+      "meaning": "Unbiased palette program at selector $C8."
+    },
+    {
+      "at": "3FE1FF",
+      "width": 3,
+      "target": "3FE2BA",
+      "use": "3FE1FE",
+      "meaning": "Release."
+    },
+    {
+      "at": "3FE2D6",
+      "width": 3,
+      "target": "01805B",
+      "use": "3FE2D5",
+      "meaning": "Palette service."
+    },
+    {
+      "at": "3FE2E1",
+      "width": 3,
+      "target": "04D130",
+      "use": "3FE2E0",
+      "meaning": "Restore pending action."
+    },
+    {
+      "at": "3FE2F9",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "3FE2F8",
+      "meaning": "Request wait."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_collision_dynamic.py crosses stage seven and eleven, zero and nonzero fixed slot, HP $00, $10, $80 and $90, and both wait gates. Start at timer two. Only the second call writes 32 consecutive bytes at $06:0440 through $06:045F, then checks HP. Dead cases leave the pending action unchanged. With saved action $0E and a live player the ordinary case writes $8E then $9E. With flag $10 set, it retains $8E and leaves flags $B0.",
+    "The final-countdown probe supplies a nonzero variant and timer one separately. $1F45 and $1F4F become zero for an ordinary living case. Stage $0B with active fixed slot instead ends at one and $7F. This does not assume either signal stayed constant between the two isolated phases.",
+    "XSharp. X3RoomDefeat.Advance returns Active, Hide or Done plus a burst radius. HellCrusher.AdvanceDefeat consumes that timing but does not express this seven-gate release, palette selection and successive player requests. Check room-specific scene ownership before inferring a gameplay discrepancy from a matching burst schedule."
+  ]
+}

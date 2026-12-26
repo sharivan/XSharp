@@ -1,0 +1,634 @@
+{
+  "id": "x1-shared-88a708",
+  "game": "X1",
+  "title": "Intro ally, impact acknowledgment, two distinct holds and exhaustion",
+  "summary": "X1 USA v1.0, $88:A708 at headerless file offset $042708. The ally is regular actor $33, spawned by the passenger. Its first shot must signal +$3B bit seven back to the owner. The second attempt instead sets bit zero before requesting a weapon. An exhausted first request leaves this isolated ally waiting with no retry. The two apparent 60-count delays last 61 and 60 decrement visits because their branch conditions differ.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-actor-scrap-robo.md",
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-2d.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/x1-intro/rescue.csv",
+    "docs/parity/x1-intro/encounter-camera.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "$80:D546 saves the current integer position before this regular-actor lookup. D selects one of fifteen records. M8/X8 and DBR $86.",
+      "notes": {
+        "80D556": "Read actor ID.",
+        "80D558": "ASL selects a 16-bit table entry.",
+        "80D55A": "Read from program bank $80."
+      }
+    },
+    {
+      "at": "80FAC6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Selected bridge.",
+      "notes": {
+        "80FAC6": "Call actor $33 with the same D.",
+        "80FACA": "Return to the regular actor sweep."
+      }
+    },
+    {
+      "at": "88A3ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary phase two. D at the ally, DBR $86 and M8/X8. After each action $88:A3F2 handles visibility and terrain. Binary mode applies to all movement.",
+      "notes": {
+        "88A3ED": "Even action byte. X is a byte offset.",
+        "88A3EF": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "88A57E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End of a charge in x1-actor-scrap-robo. A memory BIT sets N and V from the marker.",
+      "notes": {
+        "88A580": "Nonnegative checks firing instead.",
+        "88A584": "Clear signal bit zero at end of the charge.",
+        "88A586": "Reload V from the ally signal byte.",
+        "88A588": "The first charge selects the impact wait.",
+        "88A58A": "After the second charge change the player to $32.",
+        "88A590": "Commit farewell action six."
+      }
+    },
+    {
+      "at": "88A593",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First charge complete.",
+      "notes": {
+        "88A595": "Select $0A and reset substate."
+      }
+    },
+    {
+      "at": "88A598",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal marker. Preserve the order of the signal and request.",
+      "notes": {
+        "88A598": "Skip firing if bit six of the pose marker is clear.",
+        "88A59C": "Set owner signal bit zero before reservation.",
+        "88A5A0": "Queue CPU command two.",
+        "88A5A4": "Try weapon $1C. The marker advances even on failure.",
+        "88A5A7": "Advance one charge pose count."
+      }
+    },
+    {
+      "at": "88A744",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request in x1-actor-scrap-robo.",
+      "notes": {
+        "88A744": "Scan eight 64-byte player weapon slots, return X16 and Z set on success."
+      }
+    },
+    {
+      "at": "88A748",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the linked shot.",
+      "notes": {
+        "88A748": "All busy returns directly without changing the signal.",
+        "88A74F": "Weapon ID $1C.",
+        "88A754": "Copy owner attributes.",
+        "88A75C": "M16 means V samples bit six at +$33.",
+        "88A75E": "Right adds 22 pixels. Left subtracts 22.",
+        "88A765": "Write integer X only.",
+        "88A76E": "Write integer Y minus three.",
+        "88A772": "Link the weapon back to the owner for the later acknowledgment."
+      }
+    },
+    {
+      "at": "88A775",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success reaches SEP with M16 and failure with M8.",
+      "notes": {
+        "88A775": "Restore M8/X8."
+      }
+    },
+    {
+      "at": "88A708",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait after the first charge.",
+      "notes": {
+        "88A70A": "Three short targets."
+      }
+    },
+    {
+      "at": "88A713",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Substate zero falls into substate two on the same visit.",
+      "notes": {
+        "88A715": "Select two.",
+        "88A717": "Bit seven comes from the weapon at $81:A6DC.",
+        "88A719": "No acknowledgment. No local timeout.",
+        "88A71D": "Advance to four.",
+        "88A721": "Start at 60.",
+        "88A723": "Read bank-zero device gate.",
+        "88A727": "Disabled still keeps the timer.",
+        "88A72B": "Observe CPU command $25. Transfer time lies outside the test."
+      }
+    },
+    {
+      "at": "88A730",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First countdown.",
+      "notes": {
+        "88A730": "Decrement modulo 256.",
+        "88A732": "N clear includes zero. Exit from 60 only on the 61st decrement.",
+        "88A736": "Switch to action two."
+      }
+    },
+    {
+      "at": "88A5AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Approach action.",
+      "notes": {
+        "88A5AE": "Three even substates."
+      }
+    },
+    {
+      "at": "88A5B7",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Enter and immediately move four pixels. The observed ally faces right.",
+      "notes": {
+        "88A5B9": "Continue with substate two.",
+        "88A5C0": "Word BIT samples direction bit at +$33.",
+        "88A5C7": "Store signed horizontal rate.",
+        "88A5CD": "Queue CPU command eight.",
+        "88A5D3": "Select walking pose zero.",
+        "88A5D7": "Tick it on entry too.",
+        "88A5DB": "Move horizontally.",
+        "88A5E1": "Integer player X.",
+        "88A5E7": "Compare player X plus 32 against new actor X.",
+        "88A5EB": "Carry set includes equality. Keep moving on the next visit.",
+        "88A5EF": "Past the threshold. Select the second pause.",
+        "88A5F3": "Reload 60.",
+        "88A5F7": "Start pose one.",
+        "88A5FF": "Subtract 96 pixels from actor X.",
+        "88A602": "Request left camera bound.",
+        "88A605": "Request the same right bound."
+      }
+    },
+    {
+      "at": "88A60B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Second countdown.",
+      "notes": {
+        "88A60B": "Decrement modulo 256.",
+        "88A60D": "This time Z ends the hold on decrement 60.",
+        "88A611": "Bit six distinguishes the second charge.",
+        "88A615": "Restart action zero."
+      }
+    },
+    {
+      "at": "88A618",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait continues.",
+      "notes": {
+        "88A618": "No second shot yet."
+      }
+    },
+    {
+      "at": "88A78E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared local phase change.",
+      "notes": {
+        "88A78E": "Use the requested action.",
+        "88A790": "Clear substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = ally $33",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset.",
+      "refs": [
+        "88A3ED",
+        "88A78E"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate.",
+      "refs": [
+        "88A708",
+        "88A715",
+        "88A71D",
+        "88A5AC",
+        "88A5B9",
+        "88A5EF",
+        "88A790"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "88A763",
+        "88A5E7",
+        "88A5FD"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "88A768"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose marker.",
+      "refs": [
+        "88A57E"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner attributes.",
+      "refs": [
+        "88A752"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X rate.",
+      "refs": [
+        "88A5C7"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$32",
+      "size": 2,
+      "meaning": "Direction tested at bit 14 of this word.",
+      "refs": [
+        "88A75C",
+        "88A5C0"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "First or second countdown.",
+      "refs": [
+        "88A721",
+        "88A730",
+        "88A5F3",
+        "88A60B"
+      ]
+    },
+    {
+      "base": "D = ally $33",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit seven acknowledgment, bit six second charge, bit zero shot request.",
+      "refs": [
+        "88A584",
+        "88A586",
+        "88A59C",
+        "88A717",
+        "88A611"
+      ]
+    },
+    {
+      "base": "X16 = reserved weapon",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X.",
+      "refs": [
+        "88A765"
+      ]
+    },
+    {
+      "base": "X16 = reserved weapon",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "88A76E"
+      ]
+    },
+    {
+      "base": "X16 = reserved weapon",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $1C.",
+      "refs": [
+        "88A74F"
+      ]
+    },
+    {
+      "base": "X16 = reserved weapon",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Link back to D.",
+      "refs": [
+        "88A772"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Device gate.",
+      "refs": [
+        "88A723"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X.",
+      "refs": [
+        "88A5E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 2,
+      "meaning": "Requested left bound.",
+      "refs": [
+        "88A602"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Requested right bound.",
+      "refs": [
+        "88A605"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F959",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC6",
+      "use": "80D55A",
+      "meaning": "Actor $33."
+    },
+    {
+      "at": "88A3FB",
+      "width": 2,
+      "bank": "88",
+      "target": "88A567",
+      "use": "88A3EF",
+      "meaning": "Action $00. Charge."
+    },
+    {
+      "at": "88A3FD",
+      "width": 2,
+      "bank": "88",
+      "target": "88A5AC",
+      "use": "88A3EF",
+      "meaning": "Action $02. Cross and pause."
+    },
+    {
+      "at": "88A401",
+      "width": 2,
+      "bank": "88",
+      "target": "88A626",
+      "use": "88A3EF",
+      "meaning": "Action $06. Farewell."
+    },
+    {
+      "at": "88A405",
+      "width": 2,
+      "bank": "88",
+      "target": "88A708",
+      "use": "88A3EF",
+      "meaning": "Action $0A. Wait for impact."
+    },
+    {
+      "at": "88A70D",
+      "width": 2,
+      "bank": "88",
+      "target": "88A713",
+      "use": "88A70A",
+      "meaning": "Offset $00. Initialize."
+    },
+    {
+      "at": "88A70F",
+      "width": 2,
+      "bank": "88",
+      "target": "88A717",
+      "use": "88A70A",
+      "meaning": "Offset $02. Test shot acknowledgment."
+    },
+    {
+      "at": "88A711",
+      "width": 2,
+      "bank": "88",
+      "target": "88A730",
+      "use": "88A70A",
+      "meaning": "Offset $04. Count through zero."
+    },
+    {
+      "at": "88A5B1",
+      "width": 2,
+      "bank": "88",
+      "target": "88A5B7",
+      "use": "88A5AE",
+      "meaning": "Offset $00. Start."
+    },
+    {
+      "at": "88A5B3",
+      "width": 2,
+      "bank": "88",
+      "target": "88A5D7",
+      "use": "88A5AE",
+      "meaning": "Offset $02. Move."
+    },
+    {
+      "at": "88A5B5",
+      "width": 2,
+      "bank": "88",
+      "target": "88A60B",
+      "use": "88A5AE",
+      "meaning": "Offset $04. Wait before the second charge."
+    },
+    {
+      "at": "80FAC7",
+      "width": 3,
+      "target": "88A382",
+      "use": "80FAC6",
+      "meaning": "Call actor $33 with the same D."
+    },
+    {
+      "at": "88A58B",
+      "width": 3,
+      "target": "84A070",
+      "use": "88A58A",
+      "meaning": "After the second charge change the player to $32."
+    },
+    {
+      "at": "88A591",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A590",
+      "meaning": "Commit farewell action six."
+    },
+    {
+      "at": "88A596",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A595",
+      "meaning": "Select $0A and reset substate."
+    },
+    {
+      "at": "88A5A1",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88A5A0",
+      "meaning": "Queue CPU command two."
+    },
+    {
+      "at": "88A5A5",
+      "width": 2,
+      "bank": "88",
+      "target": "88A744",
+      "use": "88A5A4",
+      "meaning": "Try weapon $1C. The marker advances even on failure."
+    },
+    {
+      "at": "88A5A8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A5A7",
+      "meaning": "Advance one charge pose count."
+    },
+    {
+      "at": "88A745",
+      "width": 3,
+      "target": "82833E",
+      "use": "88A744",
+      "meaning": "Scan eight 64-byte player weapon slots, return X16 and Z set on success."
+    },
+    {
+      "at": "88A72C",
+      "width": 3,
+      "target": "8087A2",
+      "use": "88A72B",
+      "meaning": "Observe CPU command $25. Transfer time lies outside the test."
+    },
+    {
+      "at": "88A737",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A736",
+      "meaning": "Switch to action two."
+    },
+    {
+      "at": "88A5CE",
+      "width": 3,
+      "target": "8088A2",
+      "use": "88A5CD",
+      "meaning": "Queue CPU command eight."
+    },
+    {
+      "at": "88A5D4",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A5D3",
+      "meaning": "Select walking pose zero."
+    },
+    {
+      "at": "88A5D8",
+      "width": 3,
+      "target": "848EEA",
+      "use": "88A5D7",
+      "meaning": "Tick it on entry too."
+    },
+    {
+      "at": "88A5DC",
+      "width": 3,
+      "target": "82823E",
+      "use": "88A5DB",
+      "meaning": "Move horizontally."
+    },
+    {
+      "at": "88A5F8",
+      "width": 3,
+      "target": "848F07",
+      "use": "88A5F7",
+      "meaning": "Start pose one."
+    },
+    {
+      "at": "88A616",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A615",
+      "meaning": "Restart action zero."
+    }
+  ],
+  "gaps": [
+    "Regression case. Actor initialization is age zero. With all eight weapon slots busy the age-201 attempt fails but sets bit zero. Freeing one slot immediately does not cause a retry. Age 223 clears the bit and selects $0A. Every visit 224 through 300 remains at step two. A separately forced second charge also signals on failure, allowing the passenger to enter $1E.",
+    "The coupled Intro fixture follows all 698 distinct gameplay clocks in 714 observations. Supply player coordinates, camera pan, and a clamp allocation at frame 1834. Use the original foreground, a full small-effect pool at impact, weapon before passenger, passenger before ally and clamp last. All four ally fields agree. Requests occur on 1504 and 1935. $81:A6DC signals the first hit on clock 96, the repeated clock ending at 1565. Movement begins on 1627. At 1674 the ally reaches X 7347 and requests camera X 7251. The second charge begins from action zero committed on 1734.",
+    "IntroRescueMotion.Advance uses the two different hold conditions and strict crossing. A potential difference remains when the first request fails. IntroRescueShot.Launch returns null for a full slot pool while the checked caller continues advancing the motion controller, which computes overlaps independently. Verify whether all eight slots can be occupied on this route and whether another actor can release the wait. The probe models neither the managed entity lifecycle nor the device transfer."
+  ]
+}

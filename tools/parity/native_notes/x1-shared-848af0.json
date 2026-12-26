@@ -1,0 +1,397 @@
+{
+  "id": "x1-shared-848af0",
+  "game": "X1",
+  "title": "RGB label runs, numeric rows, cursor and backdrop preview",
+  "summary": "X1 USA v1.0, $84:8AF0 at headerless file offset $020AF0. These $84 subroutines run with data bank $86, M8/X8 and mode D=$1E08. The four label records give lengths, tile coordinates and offsets into an ASCII label set. $84:8B18 sets D to zero and writes one tile word for each input byte at $7E:F000 plus a byte cursor, then queues an eight-byte DMA descriptor to a VRAM word address. $84:8BA0 displays one 16-color line in hexadecimal. $84:8C5E emits the focus indicators. $84:8EBC previews the chosen color by copying its word onto color zero before the row is read.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "tools/parity/test_x1_bank84_rgb.py",
+    "tools/parity/native_notes/x1-shared-84898a.json",
+    "tools/parity/native_notes/x1-shared-848d57.json"
+  ],
+  "blocks": [
+    {
+      "at": "848AF0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the four labels from last to first.",
+      "notes": {
+        "848AF0": "Save the mode direct page and work with D=0.",
+        "848AF5": "X takes 6, 4, 2, 0. Offset and count are adjacent bytes.",
+        "848AF7": "Relative start within the packed label set.",
+        "848AFC": "Count bytes in this run.",
+        "848B03": "Label base in data bank $86.",
+        "848B08": "Tile X and Y as a word, X low.",
+        "848B0F": "Queue the requested label and preserve the outer loop index.",
+        "848B16": "Restore D after X wraps to $FE."
+      }
+    },
+    {
+      "at": "848B18",
+      "count": 70,
+      "m": 8,
+      "x": 8,
+      "role": "Append one row of tile words, then one channel-zero descriptor.",
+      "notes": {
+        "848B18": "Preserve X, Y, P and D for the caller.",
+        "848B24": "Save the original run length separately. A zero byte would iterate 256 times.",
+        "848B28": "Y coordinate times 32 in the 16-bit accumulator.",
+        "848B35": "Add X and the $0800 word base.",
+        "848B44": "Offset plus source pointer. Labels come from ROM. Numbers and cursors use scratch in low WRAM.",
+        "848B4B": "Offset in the $7E:F000 buffer, also saved for the descriptor.",
+        "848B50": "Read one byte through DBR:Y.",
+        "848B57": "Every word gets an attribute byte of $20.",
+        "848B60": "Advance input by one and output by two until the byte count reaches zero.",
+        "848B64": "Save the next output cursor and return X to byte width.",
+        "848B69": "Descriptor index from the independent $A3 byte.",
+        "848B6D": "VMAIN $80 then VMADD from the computed coordinates.",
+        "848B7A": "DMA length in bytes. Double in A8 and clear the high byte.",
+        "848B88": "The DMA source starts at $F000 plus the previous output offset.",
+        "848B90": "WRAM bank $7E.",
+        "848B99": "Publish one more eight-byte entry.",
+        "848B9B": "Restore D and P before pulling Y and X in their caller widths."
+      }
+    },
+    {
+      "at": "848B9D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Append one row of tile words, then one channel-zero descriptor.",
+      "notes": {
+        "848B9D": "Pulls after PLP set N and Z. Other restored flags survive."
+      }
+    },
+    {
+      "at": "848BA0",
+      "count": 95,
+      "m": 8,
+      "x": 8,
+      "role": "Preview the selected word, then queue sixteen nine-character lines.",
+      "notes": {
+        "848BA0": "Save P, select byte widths and preview before the first row.",
+        "848BA3": "Color zero becomes the backdrop preview.",
+        "848BA6": "Choose one of two groups of eight lines.",
+        "848BB8": "Two-byte index into the color shadow. Y starts at zero.",
+        "848BC4": "Keep the outer row while using Y as a character selector.",
+        "848BCB": "Low red digit indexed by the low four bits.",
+        "848BDB": "High red digit from bit four. Store it before the low digit.",
+        "848BE1": "Zero separates the two-digit fields. Byte zero was cleared at the top of the loop.",
+        "848BF1": "Shift original bit 8 into carry for the green low nibble.",
+        "848BFD": "Translate original bits 5..8.",
+        "848C09": "Green high digit from bit 9.",
+        "848C1B": "Blue low digit from bits 10..13.",
+        "848C29": "Blue high digit includes bit 15 if present. Normal 15-bit colors have zero there.",
+        "848C32": "Length nine, including gaps at offsets zero, three and six.",
+        "848C44": "Destination rows ten through twenty-five.",
+        "848C4E": "Queue this row and advance the source by two bytes.",
+        "848C57": "All sixteen entries cause 16 separate requests."
+      }
+    },
+    {
+      "at": "848C5C",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Preview the selected word, then queue sixteen nine-character lines.",
+      "notes": {
+        "848C5C": "Restore caller status before return."
+      }
+    },
+    {
+      "at": "848C5D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Preview the selected word, then queue sixteen nine-character lines.",
+      "notes": {
+        "848C5D": "Preview the selected word, then queue sixteen nine-character lines."
+      }
+    },
+    {
+      "at": "848C5E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Erase one marker and draw three indicators for palette half, line and channel.",
+      "notes": {
+        "848C62": "If half zero is selected, clear column four."
+      }
+    },
+    {
+      "at": "848C66",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Erase one marker and draw three indicators for palette half, line and channel.",
+      "notes": {
+        "848C66": "Otherwise clear column zero.",
+        "848C82": "First single-character request clears the opposite mark.",
+        "848C85": "Selected half times four is the new column.",
+        "848CA3": "The active group uses $7C. Other groups use $3E.",
+        "848CB1": "Second single-character request selects BG or OBJ.",
+        "848CB6": "Clear eight marker positions in scratch.",
+        "848CC6": "Line selection is active at offset two."
+      }
+    },
+    {
+      "at": "848CCE",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Erase one marker and draw three indicators for palette half, line and channel.",
+      "notes": {
+        "848CD0": "Set the sole marker in the eight-byte row.",
+        "848CEE": "Queue the whole line from column one, row six.",
+        "848CF1": "The component marker is in column 3*component.",
+        "848D00": "Place it at row 10+slot.",
+        "848D1B": "The component is active at offset four.",
+        "848D24": "Fourth request. All four together emit eleven tile words."
+      }
+    },
+    {
+      "at": "848EBC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Preview the selected color at palette address zero.",
+      "notes": {
+        "848EBC": "Half times eight plus line.",
+        "848ECE": "Displacement in bytes, 32 per line.",
+        "848ED8": "Slot selects a two-byte entry.",
+        "848EDC": "Read the shadow word before overwriting the preview destination.",
+        "848EDF": "Color zero is a real alias when the first BG line is shown.",
+        "848EE6": "Request the palette update. Restore M8/X8 by selection, not PLP."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "WRAM output displacement. Accessed as absolute $1E1C while D is zero.",
+      "refs": [
+        "848B4B",
+        "848B64"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$07",
+      "size": 2,
+      "meaning": "Active component and slot.",
+      "refs": [
+        "848CF1",
+        "848CFD",
+        "848ED1"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Palette line and half.",
+      "refs": [
+        "848BA6",
+        "848BAC",
+        "848EBC",
+        "848EC2"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$00",
+      "size": 9,
+      "meaning": "Temporary characters. The three high digits are at offsets 1, 4 and 7.",
+      "refs": [
+        "848BDE",
+        "848BCE",
+        "848C0C",
+        "848C2C"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Source displacement within the run.",
+      "refs": [
+        "848AFA",
+        "848B3E"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Remaining and saved lengths.",
+      "refs": [
+        "848AFF",
+        "848B24",
+        "848B26",
+        "848B60"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Source base, zero for the generated characters.",
+      "refs": [
+        "848B06",
+        "848B44",
+        "848C39",
+        "848C3E"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Tile X,Y converted to a VRAM destination word.",
+      "refs": [
+        "848B0B",
+        "848B28",
+        "848B32",
+        "848B3C"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Descriptor cursor consumed by $80:8332.",
+      "refs": [
+        "848B69",
+        "848B99"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$300",
+      "size": 512,
+      "meaning": "Sixteen lines of sixteen palette words. Preview aliases the first entry.",
+      "refs": [
+        "848BC5",
+        "848BE6",
+        "848EDC",
+        "848EDF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "848B10",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848B0F",
+      "meaning": "Queue the requested label and preserve the outer loop index."
+    },
+    {
+      "at": "848BA4",
+      "width": 2,
+      "bank": "84",
+      "target": "848EBC",
+      "use": "848BA3",
+      "meaning": "Color zero becomes the backdrop preview."
+    },
+    {
+      "at": "848C4F",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848C4E",
+      "meaning": "Queue this row and advance the source by two bytes."
+    },
+    {
+      "at": "848C5A",
+      "width": 2,
+      "bank": "84",
+      "target": "848BBE",
+      "use": "848C59",
+      "meaning": "Preview the selected word, then queue sixteen nine-character lines."
+    },
+    {
+      "at": "848C83",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848C82",
+      "meaning": "First single-character request clears the opposite mark."
+    },
+    {
+      "at": "848CB2",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848CB1",
+      "meaning": "Second single-character request selects BG or OBJ."
+    },
+    {
+      "at": "848CEF",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848CEE",
+      "meaning": "Queue the whole line from column one, row six."
+    },
+    {
+      "at": "848D25",
+      "width": 2,
+      "bank": "84",
+      "target": "848B18",
+      "use": "848D24",
+      "meaning": "Fourth request. All four together emit eleven tile words."
+    },
+    {
+      "at": "848B04",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5AF",
+      "use": "848B03",
+      "meaning": "Label base. DBR=$86 in the direct call."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "86A59F",
+      "uses": [
+        "848AF7",
+        "848AFC"
+      ],
+      "count": 4,
+      "stride": 2,
+      "meaning": "Offset and length for each heading."
+    },
+    {
+      "at": "86A5A7",
+      "use": "848B08",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four pairs of X and Y tile coordinates."
+    },
+    {
+      "at": "860000",
+      "use": "848B50",
+      "firstIndex": 42415,
+      "count": 30,
+      "stride": 1,
+      "meaning": "Contiguous label run. Counts 8/7/8/7 cover the mode title, palette halves, line numbers and channel names."
+    },
+    {
+      "at": "86A5CD",
+      "use": "848BCB",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Character codes for digits 0..9 and uppercase A..F. The red low nibble alone can select all sixteen."
+    }
+  ],
+  "gaps": [
+    "The test verifies labels, descriptor lengths, source increments, all sixteen digit indices, the alias at slot zero and CPU requests only. No original art is required.",
+    "DBR=$86 is supported by the label lengths, coordinates, title and complete hexadecimal table. The routine does not set DBR itself. Retail reachability and any XSharp equivalent remain unconfirmed."
+  ]
+}

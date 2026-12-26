@@ -22,6 +22,9 @@ For title playback, see [attract input counts and reader admission](../native-at
 For text timing, check the [dialogue readers, selectors and waits](../native-dialogue-programs/README.md).
 For X1 movement, compare [held and released wall kicks](../native-wall-dash/README.md).
 For all three inventory paths, check [armor bits and the pause-menu index](../native-pause-armor/README.md).
+For X2 hit priority, see [Hanged Reploid support and head overlap](../native-hanged-reploid/README.md).
+For X3 movement decisions, see [Kangaroo turns from idle](../native-kangaroo-turns/README.md).
+For X3 player damage, compare [nonlethal wall and floor spikes](../native-spike-damage/README.md).
 For X1 impacts, check [Armored Armadillo decisions and shake requests](../native-armadillo-visits/README.md).
 For X3 ride armor, see [Kangaroo drill release under damage](../native-kangaroo-release/README.md).
 For X1 controller visits, compare [cutter contact, trail positions and sled displacement](../native-weapon-timing/README.md).

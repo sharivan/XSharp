@@ -1,0 +1,453 @@
+{
+  "id": "x1-shared-83d68e",
+  "game": "X1",
+  "title": "Intro passenger, post-integration limit and release after the landing",
+  "summary": "X1 USA v1.0, $83:D68E at headerless file offset $01D68E. The clamp timer promotes actor $32 to action $24. The airborne branch subtracts gravity before motion and limits the stored rate afterward. Floor is sampled before motion, so the landing branch runs one visit after first contact. The two final holds are 176 and 60 passenger visits. A coupled CPU test reproduces all 417 gameplay updates after the allocation sample in passenger.csv.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-pool-f3cf-2d.md",
+    "docs/parity/native-code/x1/x1-actor-scrap.md",
+    "docs/parity/native-code/x1/x1-shared-83cd41.md",
+    "docs/parity/native-code/x1/x1-shared-84a026.md",
+    "docs/parity/native-code/x1/x1-shared-8088a2.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "tools/parity/native_layouts.py",
+    "docs/parity/x1-intro/passenger.csv",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerArrival.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "tools/parity/test_x1_bank83_riders.py"
+  ],
+  "blocks": [
+    {
+      "at": "83CFB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $32 in x1-actor-scrap. M8/X8, DBR $86, binary mode and D at the passenger. Return to visibility, weapon contact, recoil, body checks and terrain.",
+      "notes": {
+        "83CFB4": "Even action byte. X is a byte offset.",
+        "83CFB6": "Short call within this program bank."
+      }
+    },
+    {
+      "at": "83D0CE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "End of the seven timer matches in x1-pool-f3cf-2d. The ordinary actor pass precedes the small-effect pass.",
+      "notes": {
+        "83D0CE": "Advance in $86:CFF3.",
+        "83D0D0": "Count remaining matches.",
+        "83D0D6": "Schedule action $24 for the next visit."
+      }
+    },
+    {
+      "at": "83D63B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outer action already selected. Indexed JMP retains the return address from $83:CFB6.",
+      "notes": {
+        "83D63B": "Read an even byte offset.",
+        "83D63D": "Five handlers."
+      }
+    },
+    {
+      "at": "83D64A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "First drop visit.",
+      "notes": {
+        "83D64C": "Commit airborne substate two.",
+        "83D650": "Low byte of the rate.",
+        "83D654": "High byte completes upward +1280 in 1/256 pixels.",
+        "83D658": "Queue CPU command $38.",
+        "83D65E": "Ask for attached effect $2C/$0C.",
+        "83D663": "Group $52 pose three. Fall through without a separate wait."
+      }
+    },
+    {
+      "at": "83D667",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Floor branch already described with the shared effects in x1-shared-83cd41.",
+      "notes": {
+        "83D669": "Test previous terrain result.",
+        "83D66B": "No support yet. Integrate.",
+        "83D66F": "First supported entry.",
+        "83D673": "Queue CPU command $39.",
+        "83D67D": "Seed a ten-count shake with X = 2 and Y = 1.",
+        "83D681": "Request stationary effect $10/$0B.",
+        "83D684": "Try the material-dependent dust pair.",
+        "83D689": "Start selector four without advancing on this visit."
+      }
+    },
+    {
+      "at": "83D68E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne. Unlike ordinary landing, this action leaves terrain resolution to the final response pass after RTS.",
+      "notes": {
+        "83D68E": "$82:8174 subtracts low +$1E from +$1C. Both axes integrate before return.",
+        "83D692": "Widen A alone.",
+        "83D694": "Signed -1408, downward 5.5 pixels.",
+        "83D697": "Compare the limit minus the new rate.",
+        "83D699": "N set skips the store. This is a sign test, valid for the observed nonoverflowing range.",
+        "83D69B": "Replace the stored rate. Keep the displacement already taken.",
+        "83D69D": "Return with M8/X8."
+      }
+    },
+    {
+      "at": "83D6A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Landing sequence. Its terminal branch still advances, unlike ordinary landing at $83:D3B7.",
+      "notes": {
+        "83D6A0": "Read the current marker.",
+        "83D6A2": "Nonnegative waits.",
+        "83D6A6": "Schedule the quiet interval.",
+        "83D6AA": "Load 176 without decrementing.",
+        "83D6AC": "Advance even on terminal entry. The final two-count timer becomes one."
+      }
+    },
+    {
+      "at": "83D6B1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "First hold.",
+      "notes": {
+        "83D6B1": "Count down modulo 256.",
+        "83D6B3": "Return unless zero.",
+        "83D6B7": "Select the final hold.",
+        "83D6BB": "Load 60.",
+        "83D6C1": "Publish CPU request $F6 with parameter 2."
+      }
+    },
+    {
+      "at": "83D6C6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Second hold.",
+      "notes": {
+        "83D6C6": "Predecrement. An artificial zero wraps to 255.",
+        "83D6C8": "Keep control locked.",
+        "83D6CA": "Read the absolute long gate in bank zero.",
+        "83D6CE": "Zero skips the device call.",
+        "83D6D2": "Request $24 before release. The test observes this boundary and returns immediately.",
+        "83D6D6": "Clear $0BAA, $0BAB and $0C16.",
+        "83D6DA": "Also clear $0BD8.",
+        "83D6DF": "Enter action four with substate zero."
+      }
+    },
+    {
+      "at": "83D6E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold continues.",
+      "notes": {
+        "83D6E2": "Return to $83:CFB9."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0006",
+      "size": 2,
+      "meaning": "Selector $03. Add the word to the group base for $AF:C66E. Initial duration 8, marker $80 and image $0C.",
+      "refs": [
+        "83D663",
+        "83D689"
+      ]
+    },
+    {
+      "base": "Group $52 at $AF:C600",
+      "offset": "+$0008",
+      "size": 2,
+      "meaning": "Selector $04. Add the word to the group base for $AF:C673. Initial duration 2, marker $00 and image $10.",
+      "refs": [
+        "83D663",
+        "83D689"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Passenger action.",
+      "refs": [
+        "83CFB4"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte substate.",
+      "refs": [
+        "83D63B",
+        "83D64C",
+        "83D66F",
+        "83D6A6",
+        "83D6B7"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose end bit.",
+      "refs": [
+        "83D6A0"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward rate in 1/256 pixels.",
+      "refs": [
+        "83D650",
+        "83D654",
+        "83D697",
+        "83D69B"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor mask four.",
+      "refs": [
+        "83D667"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Offset in the clamp correction table, later a hold timer.",
+      "refs": [
+        "83D0CE",
+        "83D6AA",
+        "83D6B1",
+        "83D6BB",
+        "83D6C6"
+      ]
+    },
+    {
+      "base": "D = passenger at $0EA8 during the coupled probe",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining clamp corrections.",
+      "refs": [
+        "83D0D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero enables the CPU request.",
+      "refs": [
+        "83D6CA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD8",
+      "size": 1,
+      "meaning": "Additional player control byte.",
+      "refs": [
+        "83D6DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "83D03E",
+      "width": 2,
+      "bank": "83",
+      "target": "83D090",
+      "use": "83CFB6",
+      "meaning": "Action $02. Sample the clamp."
+    },
+    {
+      "at": "83D060",
+      "width": 2,
+      "bank": "83",
+      "target": "83D63B",
+      "use": "83CFB6",
+      "meaning": "Action $24. Drop and landing."
+    },
+    {
+      "at": "83D640",
+      "width": 2,
+      "bank": "83",
+      "target": "83D64A",
+      "use": "83D63D",
+      "meaning": "Offset $00. Launch."
+    },
+    {
+      "at": "83D642",
+      "width": 2,
+      "bank": "83",
+      "target": "83D667",
+      "use": "83D63D",
+      "meaning": "Offset $02. Fall."
+    },
+    {
+      "at": "83D644",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6A0",
+      "use": "83D63D",
+      "meaning": "Offset $04. Finish landing."
+    },
+    {
+      "at": "83D646",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6B1",
+      "use": "83D63D",
+      "meaning": "Offset $06. First hold."
+    },
+    {
+      "at": "83D648",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6C6",
+      "use": "83D63D",
+      "meaning": "Offset $08. Final hold."
+    },
+    {
+      "at": "83D0D7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D0D6",
+      "meaning": "Schedule action $24 for the next visit."
+    },
+    {
+      "at": "83D659",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D658",
+      "meaning": "Queue CPU command $38."
+    },
+    {
+      "at": "83D65F",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "83D65E",
+      "meaning": "Ask for attached effect $2C/$0C."
+    },
+    {
+      "at": "83D664",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D663",
+      "meaning": "Group $52 pose three. Fall through without a separate wait."
+    },
+    {
+      "at": "83D674",
+      "width": 3,
+      "target": "8088A2",
+      "use": "83D673",
+      "meaning": "Queue CPU command $39."
+    },
+    {
+      "at": "83D67E",
+      "width": 3,
+      "target": "84A33C",
+      "use": "83D67D",
+      "meaning": "Seed a ten-count shake with X = 2 and Y = 1."
+    },
+    {
+      "at": "83D682",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD41",
+      "use": "83D681",
+      "meaning": "Request stationary effect $10/$0B."
+    },
+    {
+      "at": "83D685",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD6C",
+      "use": "83D684",
+      "meaning": "Try the material-dependent dust pair."
+    },
+    {
+      "at": "83D68A",
+      "width": 3,
+      "target": "848F07",
+      "use": "83D689",
+      "meaning": "Start selector four without advancing on this visit."
+    },
+    {
+      "at": "83D68F",
+      "width": 3,
+      "target": "828174",
+      "use": "83D68E",
+      "meaning": "$82:8174 subtracts low +$1E from +$1C. Both axes integrate before return."
+    },
+    {
+      "at": "83D6AD",
+      "width": 3,
+      "target": "848EEA",
+      "use": "83D6AC",
+      "meaning": "Advance even on terminal entry. The final two-count timer becomes one."
+    },
+    {
+      "at": "83D6C2",
+      "width": 3,
+      "target": "80887F",
+      "use": "83D6C1",
+      "meaning": "Publish CPU request $F6 with parameter 2."
+    },
+    {
+      "at": "83D6D3",
+      "width": 3,
+      "target": "8087A2",
+      "use": "83D6D2",
+      "meaning": "Request $24 before release. The test observes this boundary and returns immediately."
+    },
+    {
+      "at": "83D6D7",
+      "width": 3,
+      "target": "849FFE",
+      "use": "83D6D6",
+      "meaning": "Clear $0BAA, $0BAB and $0C16."
+    },
+    {
+      "at": "83D6E0",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D6DF",
+      "meaning": "Enter action four with substate zero."
+    },
+    {
+      "at": "AFA0F6",
+      "width": 3,
+      "target": "AFC600",
+      "use": "83D663",
+      "meaning": "Group $52. Each selector addresses a relative word from this base."
+    }
+  ],
+  "gaps": [
+    "Regression case. Call $88:9750 and $88:9773 with the carrier at (7490,320). The new passenger at $0EA8 keeps fractions (244,38) and a link to small slot $1928. Dispatch the passenger before its clamp against the ROM stage 00 foreground. Compare action, step, X, Y, upward rate, image, image timer, floor and lock on all 417 advancing clocks of the 427-row capture, selecting the last observation of a repeated clock.",
+    "The first jump step is +1216 upward on frame 320. Frames 361 and 362 move down 1408 then 1472 subpixels with the same final stored rate -1408. Floor appears on 376 at Y 414 + 38/256. Setup follows on 377. Holds start on 392 and 568. The release test observes clock 209 once and returns to combat. The device transfer duration and intervening display frames are not executed.",
+    "RoadAttackerArrival.AdvanceLanding and RoadAttackerPassengerLandsOnTheShippedIntroRoad use this order and the same nine fields. RoadAttackerCarrier requests the transfer on handoff. Its missing-road abort at Y 768 is a separate safeguard with no corresponding test here. The probe isolates the two actors, fixes camera and player coordinates and does not measure carrier ascent or the host scheduler."
+  ]
+}

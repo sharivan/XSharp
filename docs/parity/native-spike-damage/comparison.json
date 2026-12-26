@@ -1,0 +1,679 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "inputs": {
+    "XSharp/Engine/Entities/Player.cs": "d3f2421bc78bc74c8db9149de0bc84a105e6cc68ed71eb6bfedf4a911ce50ee2",
+    "XSharp/Engine/Entities/Sprite.cs": "24527ebde80298a61ac6c727871b118143de47c8b8df5c980a64ef4341d58a80",
+    "XSharp/Engine/Entities/PlayerBodyBarrier.cs": "f1b2ecd7375a284c32708158cc65599db74af0e12bc44b233cd4a0f149e5bb24",
+    "XSharpShared/Engine/Consts.cs": "c7e722273b0b6e1a3446b25f25767867b52983234155091bbbad02191fdf92c9",
+    "XSharp/Engine/Collision/SpriteCollider.cs": "ec4d1c878569c4d3262b44f512a4a02495b14e3c95c8762685ceb20a50af1d9e",
+    "XSharp/Engine/PlayerArmor.cs": "c1e3cf500252d2aff3c70e1f0e034e46e6c94daa24be4e3394c4e58aff719443",
+    "XSharp.Tests/PlayerCaptureTests.cs": "4b4819faf2567386cd7ed2783c3182637df214df8d15d49c90bc9b46da38cfdd",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x3_collision_dynamic.py": "84263475316b6cfbac55d99b11f66ae22d8bf4e4801c42ad641281b76dbc58c2",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_spike_damage.py": "9924ad5f949e773128c2013319d6f2a024d857116d9d165f50a77858b85e4e49"
+  },
+  "cases": [
+    {
+      "key": "0-0",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "None",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 14,
+      "barrierFlags": 0,
+      "managedHP": 12,
+      "firstLoss": 1,
+      "deltaHP": -2,
+      "managedVisits": [
+        [
+          1,
+          12,
+          1,
+          0,
+          0,
+          8877568,
+          5062656,
+          0
+        ],
+        [
+          2,
+          12,
+          1,
+          0,
+          0,
+          8842240,
+          4964352,
+          0
+        ],
+        [
+          3,
+          12,
+          1,
+          0,
+          0,
+          8806912,
+          4882432,
+          0
+        ],
+        [
+          4,
+          12,
+          1,
+          0,
+          0,
+          8771584,
+          4816896,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "0-1",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "None",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "0-2",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "Body",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 15,
+      "barrierFlags": 128,
+      "managedHP": 14,
+      "firstLoss": 1,
+      "deltaHP": -1,
+      "managedVisits": [
+        [
+          1,
+          14,
+          1,
+          0,
+          0,
+          8877568,
+          5062656,
+          0
+        ],
+        [
+          2,
+          14,
+          1,
+          0,
+          0,
+          8842240,
+          4964352,
+          0
+        ],
+        [
+          3,
+          14,
+          1,
+          0,
+          0,
+          8806912,
+          4882432,
+          0
+        ],
+        [
+          4,
+          14,
+          1,
+          0,
+          0,
+          8771584,
+          4816896,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "0-3",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "Body",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "0-4",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "Enhanced",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 15,
+      "barrierFlags": 32,
+      "managedHP": 14,
+      "firstLoss": 1,
+      "deltaHP": -1,
+      "managedVisits": [
+        [
+          1,
+          14,
+          1,
+          0,
+          0,
+          8877568,
+          5062656,
+          0
+        ],
+        [
+          2,
+          14,
+          1,
+          0,
+          0,
+          8842240,
+          4964352,
+          0
+        ],
+        [
+          3,
+          14,
+          1,
+          0,
+          0,
+          8806912,
+          4882432,
+          0
+        ],
+        [
+          4,
+          14,
+          1,
+          0,
+          0,
+          8771584,
+          4816896,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "0-5",
+      "side": "Floor",
+      "stage": 8,
+      "armor": "Enhanced",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          1,
+          0,
+          8912896,
+          5177344,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "1-0",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "None",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 14,
+      "barrierFlags": 0,
+      "managedHP": 12,
+      "firstLoss": 2,
+      "deltaHP": -2,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          0
+        ],
+        [
+          2,
+          12,
+          1,
+          0,
+          0,
+          7894528,
+          6701056,
+          0
+        ],
+        [
+          3,
+          12,
+          1,
+          0,
+          0,
+          7859200,
+          6602752,
+          0
+        ],
+        [
+          4,
+          12,
+          1,
+          0,
+          0,
+          7823872,
+          6520832,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "1-1",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "None",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          0,
+          1,
+          7960576,
+          6832128,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "1-2",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "Body",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 15,
+      "barrierFlags": 128,
+      "managedHP": 14,
+      "firstLoss": 2,
+      "deltaHP": -1,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          0
+        ],
+        [
+          2,
+          14,
+          1,
+          0,
+          0,
+          7894528,
+          6701056,
+          0
+        ],
+        [
+          3,
+          14,
+          1,
+          0,
+          0,
+          7859200,
+          6602752,
+          0
+        ],
+        [
+          4,
+          14,
+          1,
+          0,
+          0,
+          7823872,
+          6520832,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "1-3",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "Body",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          0,
+          1,
+          7960576,
+          6832128,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "1-4",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "Enhanced",
+      "immune": false,
+      "requested": 2,
+      "nativeHP": 15,
+      "barrierFlags": 32,
+      "managedHP": 14,
+      "firstLoss": 2,
+      "deltaHP": -1,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          0
+        ],
+        [
+          2,
+          14,
+          1,
+          0,
+          0,
+          7894528,
+          6701056,
+          0
+        ],
+        [
+          3,
+          14,
+          1,
+          0,
+          0,
+          7859200,
+          6602752,
+          0
+        ],
+        [
+          4,
+          14,
+          1,
+          0,
+          0,
+          7823872,
+          6520832,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "1-5",
+      "side": "Right wall",
+      "stage": 4,
+      "armor": "Enhanced",
+      "immune": true,
+      "requested": 2,
+      "nativeHP": 16,
+      "barrierFlags": 0,
+      "managedHP": 16,
+      "firstLoss": null,
+      "deltaHP": 0,
+      "managedVisits": [
+        [
+          1,
+          16,
+          0,
+          0,
+          1,
+          7929856,
+          6815744,
+          1
+        ],
+        [
+          2,
+          16,
+          0,
+          0,
+          1,
+          7960576,
+          6832128,
+          1
+        ],
+        [
+          3,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ],
+        [
+          4,
+          16,
+          0,
+          0,
+          1,
+          7991296,
+          6864896,
+          1
+        ]
+      ]
+    }
+  ]
+}

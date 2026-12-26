@@ -1,0 +1,445 @@
+{
+  "id": "x2-shared-01c192",
+  "title": "Hanged Reploid surviving head, weapon priority, body burst and fall",
+  "game": "X2",
+  "summary": "Entry `$01:C192` at file offset `$00C192` in the unheadered image. X2 type 3 ID $11, live state eight. An accepted body strike enters step zero via $01:BF35. The surviving head first explodes the lost body, attempts five fragments on the next visit, waits for a negative marker and enters steps six and eight. Those two steps poll the head before the shared support-first checks. A head hit at either step therefore requests a burst and a row-zero item draw immediately. A support hit can send the head into a separate falling path. D is the actor slot, DBR=$06, M/X=8/8 at the step entries and after their reviewed RTS instructions. $01:C0F3 still runs after a direct kill. The enclosing actor handler then ticks animation and checks retention.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-03.md",
+    "docs/parity/native-code/x2/x2-shared-01c2f6.md",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs",
+    "XSharp.Tests/Fixtures/Enemies/hanged-reploid-maps.txt",
+    "docs/enemies/native/hanged-reploid-validation.md",
+    "XSharp.Tests/HangedReploidDamageTests.cs",
+    "docs/enemies/native/captures/hanged-reploid-head-actors.csv",
+    "docs/enemies/native/captures/hanged-reploid-head-zones.csv",
+    "docs/enemies/native/captures/hanged-reploid-head-cues.csv",
+    "tools/parity/test_x2_bank01_reploid.py"
+  ],
+  "gaps": [
+    "The regression uses a source capture with 733 actor visits after the initial record, plus 593 projectile rows including setup and terminal records. With the reconstructed opening collision map, camera (player X − 128,760), captured player positions, a reserved effect slot and a synthetic ID $02 body overlap at frame 16803, each $00:D15A hostile-shot pass precedes $00:D211. All 17 actor/shot fields, active hostile slots and 13 command requests match. The first parent request is $23 on frame 16804. The first projectile is allocated at $1318 in mode zero on 16902 and issues $41 on 16920. Twelve impacts alternate between $1318 and $1358.",
+    "The head_overlap_samples comparison starts from (373,872), lets the hanging actor sway to (374,872) and enters state eight through a real body receiver. For each of steps 0, 6 and 8, an independent ID $02 candidate in $1118 at X=374 uses $06:B5EA, facing left, dx=−6, dy=0 and half extents (19,9). A vertical sweep of Y=810..890 gives support at 814..862 and head at 863..873 in step zero. Steps six and eight instead give support at 814..844 and head at 845..873. Every other sample misses. At Y=859, step zero sets step ten. Steps six and eight request command $23 and roll row zero, producing item ID $02 subtype $02 and seed $02D2 from $00D0.",
+    "XSharp HangedReploid.SelectHitZone checks SupportBox first for every step below ten. A separate .NET comparison of the 243 inputs returns support at 815..861 and head at 862..872 in all three steps. The 41 disagreements include 34 where both receivers overlap strictly (845..861 at steps six and eight), two outer edges at 814 and 873 on all three steps, and the support edge 862 on step zero. The ROM counts edge equality. The role of the active step is independently visible at Y=859, away from both edges. The engine test on the retained body-hit capture alone cannot reveal this priority issue.",
+    "These tests supply the weapon candidate and position. They do not demonstrate how often a live shot reaches this arrangement. Neither the captured head path nor the synthetic contacts establish full-game scheduling, a common X1/X3 damage order, rendered output or command playback. For a falling-head check use Y=963 and 964 above the same platform. The latter snaps to 967 and schedules step twelve, with the burst and item delayed one visit."
+  ],
+  "blocks": [
+    {
+      "at": "01C0EE",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Bind the step table and shared support check.",
+      "notes": {
+        "01C0EE": "Use the even step byte as a word-table displacement.",
+        "01C0F0": "Return here even if a step has switched the major routine to four.",
+        "01C0F5": "Compare the updated step against ten.",
+        "01C0F7": "Steps ten and twelve skip support.",
+        "01C0FB": "Probe receiver zero (support) after the selected handler returns.",
+        "01C0FE": "A nonzero result unlinks and enters step ten. Otherwise the shared code tries the head."
+      }
+    },
+    {
+      "at": "01C100",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared head check after the step.",
+      "notes": {
+        "01C102": "Probe receiver two (head) after a missed or skipped support test.",
+        "01C105": "A hit here unlinks and sets step twelve for a later visit."
+      }
+    },
+    {
+      "at": "01C13C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Step zero bursts twelve pixels below the actor.",
+      "notes": {
+        "01C13C": "A16 and C clear. Use the horizontal velocity word to save the integer Y.",
+        "01C142": "Add twelve without changing the fractional Y byte.",
+        "01C149": "Request positional command $23 and try a type-two effect at the displaced coordinate.",
+        "01C151": "Restore Y even if no effect slot was available.",
+        "01C153": "Clear the temporary word. The vertical velocity survives this handler.",
+        "01C159": "The predecrement fragment loop needs six for five attempts.",
+        "01C15D": "Restore one HP, allowing a new hit in the shared post-step polls.",
+        "01C161": "Next step two creates fragments."
+      }
+    },
+    {
+      "at": "01C164",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Step two consumes the five fragment attempts.",
+      "notes": {
+        "01C164": "Predecrement +$35 down to zero, including on allocation failure. Publish ID $2B subtypes $98..$94 where possible.",
+        "01C169": "Install selector seven after the allocation loop.",
+        "01C16F": "Write 40 to +$33. The next marker check does not decrement this value.",
+        "01C173": "Step four waits for script completion."
+      }
+    },
+    {
+      "at": "01C176",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Step four waits on animation bit seven.",
+      "notes": {
+        "01C178": "N clear returns immediately and still allows the common checks."
+      }
+    },
+    {
+      "at": "01C17B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to watching.",
+      "notes": {
+        "01C17D": "Install selector six.",
+        "01C183": "The next state-specific head check occurs one visit later."
+      }
+    },
+    {
+      "at": "01C186",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Step six tests head before the common support-first suffix.",
+      "notes": {
+        "01C18A": "Probe receiver two now. The same early poll occurs in step eight at $01:C1D8.",
+        "01C18D": "Z set continues into the known facing and proximity code. A head hit takes the fallthrough.",
+        "01C18F": "Clear all four leading bytes of the linked slot and the link word. A burst can reuse this freed slot."
+      }
+    },
+    {
+      "at": "01C192",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the direct head hit in the same visit.",
+      "notes": {
+        "01C192": "Attempt an explosion at the original head actor coordinates.",
+        "01C198": "Roll item row zero before selecting retirement.",
+        "01C19E": "Switch major mode to four.",
+        "01C1A0": "Also select action four, leaving the step intact. The next major dispatch goes to $01:C294."
+      }
+    },
+    {
+      "at": "01C242",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Step ten tests terrain before integration.",
+      "notes": {
+        "01C244": "Install $06:C2EA, dy=−13, half extents (5,5).",
+        "01C24B": "Resolve contact at the current position.",
+        "01C253": "Bit two selects landing. Only the non-floor path applies gravity.",
+        "01C255": "Integrate once, then return to the post-step receiver checks."
+      }
+    },
+    {
+      "at": "01C25A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer destruction to the next visit.",
+      "notes": {
+        "01C25A": "Step twelve at $01:C25F requests an explosion and row-zero draw on the next dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Major mode four after the direct kill.",
+      "refs": [
+        "01C19E"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Switch action from surviving head to the final cleanup target.",
+      "refs": [
+        "01C1A0"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even displacement into $01:C12E. Read again after the handler, including the destruction path.",
+      "refs": [
+        "01C0EE",
+        "01C0F3",
+        "01C161",
+        "01C173",
+        "01C183",
+        "01C25C"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Temporarily offset by twelve only for the body effect request.",
+      "refs": [
+        "01C13E",
+        "01C145",
+        "01C151"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative marker releases step four.",
+      "refs": [
+        "01C176",
+        "01C178"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity reused as Y scratch. Cleared on both success and failure.",
+      "refs": [
+        "01C140",
+        "01C14F",
+        "01C153"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset for the falling head.",
+      "refs": [
+        "01C244",
+        "01C247"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "One health point restored before shared receiver processing.",
+      "refs": [
+        "01C15D",
+        "01C0FB",
+        "01C102"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact bit two suppresses falling and schedules the burst.",
+      "refs": [
+        "01C24F",
+        "01C251",
+        "01C253"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Constant 40 in the surviving-head setup. The retained capture keeps this value through the firing cycles.",
+      "refs": [
+        "01C16F"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Countdown seeded with six and consumed on the next visit.",
+      "refs": [
+        "01C159",
+        "01C164"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Support effect slot address or zero. The direct head hit releases it before effect allocation.",
+      "refs": [
+        "01C18F",
+        "01C192"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Item draw seed consumed at the direct hit, one visit later for the falling-head landing path.",
+      "refs": [
+        "01C198"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C12E",
+      "width": 2,
+      "bank": "01",
+      "target": "01C13C",
+      "use": "01C0F0",
+      "meaning": "Body burst."
+    },
+    {
+      "at": "01C130",
+      "width": 2,
+      "bank": "01",
+      "target": "01C164",
+      "use": "01C0F0",
+      "meaning": "Publish debris."
+    },
+    {
+      "at": "01C132",
+      "width": 2,
+      "bank": "01",
+      "target": "01C176",
+      "use": "01C0F0",
+      "meaning": "Wait for marker."
+    },
+    {
+      "at": "01C134",
+      "width": 2,
+      "bank": "01",
+      "target": "01C186",
+      "use": "01C0F0",
+      "meaning": "Watch the player."
+    },
+    {
+      "at": "01C136",
+      "width": 2,
+      "bank": "01",
+      "target": "01C1D6",
+      "use": "01C0F0",
+      "meaning": "Firing phase."
+    },
+    {
+      "at": "01C138",
+      "width": 2,
+      "bank": "01",
+      "target": "01C242",
+      "use": "01C0F0",
+      "meaning": "Falling head."
+    },
+    {
+      "at": "01C13A",
+      "width": 2,
+      "bank": "01",
+      "target": "01C25F",
+      "use": "01C0F0",
+      "meaning": "Explode and retire."
+    },
+    {
+      "at": "01C245",
+      "width": 2,
+      "bank": "06",
+      "target": "06C2EA",
+      "use": "01C244",
+      "meaning": "Immediate offset of the head descriptor in DBR $06."
+    },
+    {
+      "at": "01C0FC",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01C0FB",
+      "meaning": "Probe receiver zero (support) after the selected handler returns."
+    },
+    {
+      "at": "01C103",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01C102",
+      "meaning": "Probe receiver two (head) after a missed or skipped support test."
+    },
+    {
+      "at": "01C14A",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "01C149",
+      "meaning": "Request positional command $23 and try a type-two effect at the displaced coordinate."
+    },
+    {
+      "at": "01C165",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2BD",
+      "use": "01C164",
+      "meaning": "Predecrement +$35 down to zero, including on allocation failure. Publish ID $2B subtypes $98..$94 where possible."
+    },
+    {
+      "at": "01C16A",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C169",
+      "meaning": "Install selector seven after the allocation loop."
+    },
+    {
+      "at": "01C17E",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C17D",
+      "meaning": "Install selector six."
+    },
+    {
+      "at": "01C18B",
+      "width": 2,
+      "bank": "01",
+      "target": "01C298",
+      "use": "01C18A",
+      "meaning": "Probe receiver two now. The same early poll occurs in step eight at $01:C1D8."
+    },
+    {
+      "at": "01C190",
+      "width": 2,
+      "bank": "01",
+      "target": "01C2AC",
+      "use": "01C18F",
+      "meaning": "Clear all four leading bytes of the linked slot and the link word. A burst can reuse this freed slot."
+    },
+    {
+      "at": "01C193",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "01C192",
+      "meaning": "Attempt an explosion at the original head actor coordinates."
+    },
+    {
+      "at": "01C199",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "01C198",
+      "meaning": "Roll item row zero before selecting retirement."
+    },
+    {
+      "at": "01C24C",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C24B",
+      "meaning": "Resolve contact at the current position."
+    },
+    {
+      "at": "01C256",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C255",
+      "meaning": "Integrate once, then return to the post-step receiver checks."
+    }
+  ]
+}

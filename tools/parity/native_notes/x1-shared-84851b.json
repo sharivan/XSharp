@@ -1,0 +1,414 @@
+{
+  "id": "x1-shared-84851b",
+  "game": "X1",
+  "title": "Map inspection mode, fifteen sampled words, fourteen formatted cells",
+  "summary": "X1 USA v1.0, $84:851B at headerless file offset $02051B. Phases six and twelve return from the row reader to $84:851B and $84:85C7. Each consumes fourteen of the fifteen fetched map words. A zero material blanks both output rows. Otherwise phase six splits the map ID across both rows, while phase twelve shows the material byte on the first row and clears the second. The two paths converge at the same queue helper with M8/X8.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-848705.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "docs/parity/native-code/x1/x1-service-848000.md",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp/Engine/World/Layout.cs",
+    "XSharp/Engine/World/Map.cs",
+    "tools/parity/native_layouts.py",
+    "tools/parity/test_x1_map_inspector.py"
+  ],
+  "blocks": [
+    {
+      "at": "84839B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One signaled update, with M8/X8, D at $1E08, DBR $86 and binary mode. $84:8393 and the exit loop are documented separately.",
+      "notes": {
+        "84839B": "Even byte offset.",
+        "84839D": "Short call through program bank $84."
+      }
+    },
+    {
+      "at": "848516",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Map view. D = $1E08. The row reader returns with M16/X16 and restores D. Keep these widths through the material lookup.",
+      "notes": {
+        "848518": "Read fifteen live words into $7E:F0C8 through $7E:F0E5.",
+        "84851B": "Reset the two-byte source cursor.",
+        "84851D": "Clear a word at absolute $0010.",
+        "848522": "Byte offset 0,2,...,26.",
+        "848524": "Read one whole map ID.",
+        "848528": "Use all sixteen bits as the index.",
+        "848529": "Fetch two bytes through the long material pointer.",
+        "84852B": "Discard the neighbor. Only the addressed byte matters.",
+        "84852E": "Nonzero material enables formatting.",
+        "848530": "Narrow X and Y, keeping A wide.",
+        "848538": "Blank the two upper words.",
+        "848540": "Blank the lower pair as well.",
+        "84854A": "Advance even for blank output."
+      }
+    },
+    {
+      "at": "84854C",
+      "count": 36,
+      "m": 16,
+      "x": 16,
+      "role": "Map ID as high and low pairs. XBA preserves the low map byte in B across the first formatter call.",
+      "notes": {
+        "84854C": "Reload the full source word.",
+        "848550": "Narrow A and the indexes.",
+        "848552": "High byte into A.",
+        "848554": "Format upper two digits. Y and B survive.",
+        "84855D": "First digit at the upper cursor.",
+        "848564": "Second digit.",
+        "84856A": "Attribute goes beside both digits.",
+        "848572": "Restore the low map byte from B.",
+        "848574": "Format lower pair.",
+        "84857D": "First lower digit.",
+        "848584": "Second lower digit.",
+        "84858A": "Use the same attribute below.",
+        "848594": "Alternate $30 and $3C after every cell.",
+        "848598": "Increment the source cursor twice, now byte-sized.",
+        "8485A0": "Advance the output by four bytes.",
+        "8485A5": "Stop at 56 bytes. No iteration for the final sample.",
+        "8485A9": "Repeat from REP for the next map."
+      }
+    },
+    {
+      "at": "8485AC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the map pair.",
+      "notes": {
+        "8485AC": "Submit both 56-byte runs for this row.",
+        "8485B1": "One extra attribute toggle reverses the pattern on the next row.",
+        "8485B5": "Increment row.",
+        "8485BB": "Below twelve keeps this phase.",
+        "8485BD": "Select pause phase eight."
+      }
+    },
+    {
+      "at": "8485C2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Material view. The same geometry and material mask, with a byte X saved across the blank stores.",
+      "notes": {
+        "8485C4": "Read fifteen live words again.",
+        "8485C7": "Reset the source offset.",
+        "8485C9": "Reset the absolute destination offset.",
+        "8485D0": "Read a map word.",
+        "8485D4": "Full word indexes the long pointer.",
+        "8485D7": "Keep only the low material byte.",
+        "8485DA": "Nonzero enters the single-byte formatter.",
+        "8485DE": "Save narrow X.",
+        "8485E5": "Clear upper words.",
+        "8485ED": "Clear lower words.",
+        "8485F5": "Restore X before continuing."
+      }
+    },
+    {
+      "at": "8485FA",
+      "count": 39,
+      "m": 16,
+      "x": 16,
+      "role": "Nonzero material and common advancement.",
+      "notes": {
+        "8485FC": "Push byte X.",
+        "8485FD": "Format this material as two digits.",
+        "848606": "First upper digit.",
+        "84860D": "Second upper digit.",
+        "848613": "Same attribute as the map view.",
+        "84861D": "Blank both lower digits.",
+        "848625": "Blank both lower attributes too.",
+        "84862D": "Restore X.",
+        "848630": "Toggle the attribute even after blank output.",
+        "848634": "Advance map offset by two.",
+        "84863C": "Advance output by four.",
+        "848643": "Loop while below 56.",
+        "848645": "Submit both runs, including the blank lower run.",
+        "84864A": "Reverse the pattern for the next row.",
+        "84864E": "Increment row.",
+        "848654": "Below twelve stays in this phase.",
+        "848656": "Select pause phase fourteen."
+      }
+    },
+    {
+      "at": "8487F4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Byte formatter. M8/X8 and DBR $86. B and Y remain untouched.",
+      "notes": {
+        "8487F4": "Save the input byte.",
+        "8487FB": "X selects the high nibble.",
+        "8487FC": "ASCII digit in DBR $86.",
+        "8487FF": "Store the first digit at $0001.",
+        "848805": "Keep the low nibble.",
+        "848808": "Read the second ASCII digit.",
+        "84880B": "Store at $0000 and leave it in A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset.",
+      "refs": [
+        "84839B"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase.",
+      "refs": [
+        "8485BD",
+        "8485BF",
+        "848656",
+        "848658"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$16",
+      "size": 3,
+      "meaning": "Material pointer indexed by full map ID.",
+      "refs": [
+        "848529",
+        "8485D5"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$23",
+      "size": 2,
+      "meaning": "Source byte offset. Initially cleared as a word.",
+      "refs": [
+        "84851B",
+        "848522",
+        "848598",
+        "8485C7",
+        "8485CE",
+        "848634"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Row counter.",
+      "refs": [
+        "8485B5",
+        "8485B7",
+        "84864E",
+        "848650"
+      ]
+    },
+    {
+      "base": "D = $1E08, inspection state",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Alternating cell attribute.",
+      "refs": [
+        "848568",
+        "848588",
+        "848596",
+        "8485B3",
+        "848611",
+        "848632",
+        "84864C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Output offset. Byte updates after word clear.",
+      "refs": [
+        "84851D",
+        "848532",
+        "8485A2",
+        "8485C9",
+        "8485DF",
+        "84863E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Second digit.",
+      "refs": [
+        "84880B",
+        "848561",
+        "848581",
+        "84860A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0001",
+      "size": 1,
+      "meaning": "First digit.",
+      "refs": [
+        "8487FF",
+        "84855A",
+        "84857A",
+        "848603"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Saved input byte.",
+      "refs": [
+        "8487F4",
+        "848802"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:F0C8",
+      "size": 30,
+      "meaning": "Fifteen input words. The loop indexes the first fourteen.",
+      "refs": [
+        "848518",
+        "848524",
+        "8485C4",
+        "8485D0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:F000",
+      "size": 56,
+      "meaning": "First pair of characters per column, interleaved with attributes.",
+      "refs": [
+        "848538",
+        "84855D",
+        "8485E5",
+        "848606"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7E:F100",
+      "size": 56,
+      "meaning": "Lower map digits or zeros.",
+      "refs": [
+        "848540",
+        "84857D",
+        "8485ED",
+        "84861D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8483CB",
+      "width": 2,
+      "bank": "84",
+      "target": "848516",
+      "use": "84839D",
+      "meaning": "Offset $06. Publish map IDs."
+    },
+    {
+      "at": "8483D1",
+      "width": 2,
+      "bank": "84",
+      "target": "8485C2",
+      "use": "84839D",
+      "meaning": "Offset $0C. Publish material IDs."
+    },
+    {
+      "at": "848519",
+      "width": 2,
+      "bank": "84",
+      "target": "8488F9",
+      "use": "848518",
+      "meaning": "Read fifteen live words into $7E:F0C8 through $7E:F0E5."
+    },
+    {
+      "at": "848555",
+      "width": 2,
+      "bank": "84",
+      "target": "8487F4",
+      "use": "848554",
+      "meaning": "Format upper two digits. Y and B survive."
+    },
+    {
+      "at": "848575",
+      "width": 2,
+      "bank": "84",
+      "target": "8487F4",
+      "use": "848574",
+      "meaning": "Format lower pair."
+    },
+    {
+      "at": "8485AA",
+      "width": 2,
+      "bank": "84",
+      "target": "848520",
+      "use": "8485A9",
+      "meaning": "Repeat from REP for the next map."
+    },
+    {
+      "at": "8485AD",
+      "width": 2,
+      "bank": "84",
+      "target": "84893D",
+      "use": "8485AC",
+      "meaning": "Submit both 56-byte runs for this row."
+    },
+    {
+      "at": "8485C5",
+      "width": 2,
+      "bank": "84",
+      "target": "8488F9",
+      "use": "8485C4",
+      "meaning": "Read fifteen live words again."
+    },
+    {
+      "at": "8485FE",
+      "width": 2,
+      "bank": "84",
+      "target": "8487F4",
+      "use": "8485FD",
+      "meaning": "Format this material as two digits."
+    },
+    {
+      "at": "848646",
+      "width": 2,
+      "bank": "84",
+      "target": "84893D",
+      "use": "848645",
+      "meaning": "Submit both runs, including the blank lower run."
+    }
+  ],
+  "gaps": [
+    "Regression case. Stage 01 camera (248,248) selects scene three at grid (1,1). For each view compare all 180 fetched IDs, fourteen displayed cells per row and the paired destinations on the twelve visits. Thirteen material values occur including zero. A synthetic row verifies a full $CD7A index against $037A and a nonzero high neighbor beside a zero material. Sentinels at offset 56 stay untouched.",
+    "The byte formatter passes all 256 inputs. The matching X3 row handlers at $03:892C and $03:89D8 use D = $1E18, DBR $06, foreground $7E:2800 and request cursor $00A4. With corresponding WRAM seeds both agree with X1 on the fifteen words, two 56-byte buffers and the sixteen request bytes. No equivalent X2 execution is inferred from the shared label text.",
+    "Map.ID and CollisionData are separate managed fields. BaseEngine's level-bound toggle does not establish equivalent material-zero suppression or per-row timing. Test map IDs and collision data independently if adding a host inspection view. The probe consumes private WRAM only, without rendering the queued rows or exercising concurrent input."
+  ],
+  "dataReads": [
+    {
+      "at": "86A58F",
+      "use": "8487FC",
+      "count": 16,
+      "stride": 1,
+      "meaning": "Uppercase digits for the high nibble. Both indexed loads share this base."
+    },
+    {
+      "at": "86A58F",
+      "use": "848808",
+      "count": 16,
+      "stride": 1,
+      "meaning": "The same sixteen digits for the low nibble."
+    }
+  ]
+}

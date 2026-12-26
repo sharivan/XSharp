@@ -1,0 +1,97 @@
+{
+  "id": "x1-shared-84893d",
+  "game": "X1",
+  "title": "Two 28-word transfers for a diagnostic row",
+  "summary": "X1 USA v1.0, $84:893D at headerless file offset $02093D. The callers at $84:85AC and $84:8645 finish constructing two buffers under M8/X8, D=$1E08 and DBR=$86. The shared routine consumes only the low byte at D+$29. The second destination is one 32-word tilemap row beyond the first. Neither call waits for DMA. The $80:8332 interrupt consumer reads two consecutive descriptors after the cursor advances. This row mode and the adjacent RGB display both use $0500, but their slot lengths and cursor handling differ.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "tools/parity/test_x1_bank84_rgb.py"
+  ],
+  "blocks": [
+    {
+      "at": "84893D",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Append two entries with a shared length and source bank. Keep X narrow.",
+      "notes": {
+        "84893D": "REP #$20 leaves X8. A16 will read the next direct-page byte too.",
+        "848941": "Ignore D+$2A. Six shifts scale a row by 64 words.",
+        "84894B": "VMADD for the upper row = $0842 + 64*row.",
+        "84894E": "Absolute LDX reads one byte at $00A3. The neighboring $A4 is independent.",
+        "848955": "Both half-rows start two words into the 32-word row.",
+        "84895B": "$0038 bytes covers 28 words, not the full 32 words.",
+        "848964": "First DMA source offset $F000.",
+        "84896A": "Second DMA source offset $F100.",
+        "848970": "A8. $80 selects VRAM increment after the high byte.",
+        "84897A": "WRAM bank $7E for both source buffers.",
+        "848982": "Return A = old cursor + 16 modulo 256 and X = old cursor.",
+        "848986": "N, Z, V and C reflect the 8-bit addition. No bounds guard or retry.",
+        "848989": "Return with M8/X8. D, DBR and Y unchanged."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Pair index before the caller increments it. Both paths use 0 through 11.",
+      "refs": [
+        "84893F"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$A3",
+      "size": 1,
+      "meaning": "Eight-byte descriptor offset, advanced by two records.",
+      "refs": [
+        "84894E",
+        "848986"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$500",
+      "size": 16,
+      "meaning": "Pair at cursor X. Each record contains VMAIN, VMADD word, count word, source low word and source bank.",
+      "refs": [
+        "848951",
+        "848958",
+        "84895E",
+        "848961",
+        "848967",
+        "84896D",
+        "848974",
+        "848977",
+        "84897C",
+        "84897F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "848965",
+      "width": 2,
+      "bank": "7E",
+      "target": "7EF000",
+      "use": "848964",
+      "meaning": "First source with bank supplied at $84:897A."
+    },
+    {
+      "at": "84896B",
+      "width": 2,
+      "bank": "7E",
+      "target": "7EF100",
+      "use": "84896A",
+      "meaning": "Second source with the same bank."
+    }
+  ],
+  "gaps": [
+    "Both callers are tested at all twelve rows, including the phase change at index 11. $80:8332 issues the two DMA requests. No VRAM writes or rendering are modeled.",
+    "A synthetic $F0 cursor wraps to zero. The interrupt sees an empty queue even though the last two records are present. Normal occupancy near $F0 is unconfirmed.",
+    "This mode is entered directly in tests. No equivalent retail action or XSharp scene is asserted."
+  ]
+}

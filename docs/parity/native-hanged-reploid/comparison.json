@@ -1,0 +1,420 @@
+{
+  "game": "X2",
+  "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+  "inputs": {
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs": "b3192e56d5af06feaef9e97c417c17c7754ab4587097793a4754b16c299ed3de",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs": "59c0c35692a7747966968ef1600610064b2159796744c029d5dcc741471b3e64",
+    "XSharp.Tests/HangedReploidDamageTests.cs": "ee7b2c1eada416fba8a2705fa0efa33068942db9f62cd629a0739c16a5abdd27",
+    "tools/parity/test_x2_bank01_reploid.py": "d961e6e18bcb6a465cbe40dad1e5d628dc042a245c9e6ccf0bcf261fe48a6249",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_hanged_reploid.py": "d07bacbc937e4dddc2c815e89e5be15d4457de4f5a57b42229099d4cf017f779"
+  },
+  "count": 243,
+  "differences": 41,
+  "zones": [
+    "None",
+    "Support",
+    "Head"
+  ],
+  "runs": [
+    {
+      "step": 0,
+      "first": 810,
+      "last": 813,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 2,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 0,
+      "first": 814,
+      "last": 814,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 0,
+      "first": 815,
+      "last": 861,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 35
+      },
+      "managed": 1
+    },
+    {
+      "step": 0,
+      "first": 862,
+      "last": 862,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 35
+      },
+      "managed": 2
+    },
+    {
+      "step": 0,
+      "first": 863,
+      "last": 872,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 12,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 35
+      },
+      "managed": 2
+    },
+    {
+      "step": 0,
+      "first": 873,
+      "last": 873,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 12,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 0,
+      "first": 874,
+      "last": 890,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 2,
+        "burst": 1,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 6,
+      "first": 810,
+      "last": 813,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 6,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 0
+      },
+      "managed": 0
+    },
+    {
+      "step": 6,
+      "first": 814,
+      "last": 814,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 0
+      },
+      "managed": 0
+    },
+    {
+      "step": 6,
+      "first": 815,
+      "last": 844,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 0
+      },
+      "managed": 1
+    },
+    {
+      "step": 6,
+      "first": 845,
+      "last": 861,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 6,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 1
+    },
+    {
+      "step": 6,
+      "first": 862,
+      "last": 872,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 6,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 2
+    },
+    {
+      "step": 6,
+      "first": 873,
+      "last": 873,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 6,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 6,
+      "first": 874,
+      "last": 890,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 6,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 0
+      },
+      "managed": 0
+    },
+    {
+      "step": 8,
+      "first": 810,
+      "last": 813,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 8,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 0
+      },
+      "managed": 0
+    },
+    {
+      "step": 8,
+      "first": 814,
+      "last": 814,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 0
+      },
+      "managed": 0
+    },
+    {
+      "step": 8,
+      "first": 815,
+      "last": 844,
+      "native": {
+        "zone": 1,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 10,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 0,
+        "hp": 128,
+        "command": 0
+      },
+      "managed": 1
+    },
+    {
+      "step": 8,
+      "first": 845,
+      "last": 861,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 8,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 1
+    },
+    {
+      "step": 8,
+      "first": 862,
+      "last": 872,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 8,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 2
+    },
+    {
+      "step": 8,
+      "first": 873,
+      "last": 873,
+      "native": {
+        "zone": 2,
+        "nextRoutine": 4,
+        "nextState": 4,
+        "nextStep": 8,
+        "burst": 1,
+        "drop": 1,
+        "item": 514,
+        "seed": 722,
+        "support": 0,
+        "hp": 0,
+        "command": 35
+      },
+      "managed": 0
+    },
+    {
+      "step": 8,
+      "first": 874,
+      "last": 890,
+      "native": {
+        "zone": 0,
+        "nextRoutine": 2,
+        "nextState": 8,
+        "nextStep": 8,
+        "burst": 0,
+        "drop": 0,
+        "item": 0,
+        "seed": 208,
+        "support": 6200,
+        "hp": 1,
+        "command": 0
+      },
+      "managed": 0
+    }
+  ]
+}

@@ -1534,5 +1534,122 @@
       "X3 01:DB83": "x3-shared-01dae1",
       "X3 01:DBD5": "x3-shared-01dae1"
     }
+  },
+  {
+    "title": "Intro passenger, capture and rescue handshakes",
+    "tests": "test_x1_bank83_riders",
+    "targets": {
+      "X1 81:A60E": "x1-shared-81a60e",
+      "X1 83:82FF": "x1-shared-8382ff",
+      "X1 83:CFE1": "x1-shared-83cfe1",
+      "X1 83:D3B7": "x1-shared-8382ff",
+      "X1 83:D68E": "x1-shared-83d68e",
+      "X1 83:E813": "x1-shared-83e813",
+      "X1 83:E8B8": "x1-shared-83e813",
+      "X1 83:E925": "x1-shared-83e813",
+      "X1 83:E939": "x1-shared-83e813",
+      "X1 83:EC22": "x1-shared-8382ff",
+      "X1 88:A708": "x1-shared-88a708"
+    }
+  },
+  {
+    "title": "Hanged Reploid movement and damage order",
+    "tests": "test_x2_bank01_reploid",
+    "targets": {
+      "X2 01:BF9B": "x2-shared-01bf9b",
+      "X2 01:BFAE": "x2-shared-01bf9b",
+      "X2 01:BFB8": "x2-shared-01bf9b",
+      "X2 01:BFFC": "x2-shared-01bf9b",
+      "X2 01:C00C": "x2-shared-01bf9b",
+      "X2 01:C043": "x2-shared-01bf9b",
+      "X2 01:C13C": "x2-shared-01c192",
+      "X2 01:C164": "x2-shared-01c192",
+      "X2 01:C176": "x2-shared-01c192",
+      "X2 01:C192": "x2-shared-01c192",
+      "X2 01:C242": "x2-shared-01c192"
+    }
+  },
+  {
+    "title": "Pararoid arena, defeat and item requests",
+    "tests": "test_x2_bank01_actors",
+    "targets": {
+      "X2 01:C981": "x2-shared-01c9b1",
+      "X2 01:C98A": "x2-shared-01c9b1",
+      "X2 01:C992": "x2-shared-01c9b1",
+      "X2 01:C9B1": "x2-shared-01c9b1",
+      "X2 01:C5FF": "x2-shared-01c9d9",
+      "X2 01:C610": "x2-shared-01c9d9",
+      "X2 01:C9D9": "x2-shared-01c9d9",
+      "X2 01:CA3A": "x2-shared-01ca3a",
+      "X2 01:CA6B": "x2-shared-01ca3a"
+    }
+  },
+  {
+    "title": "Map inspector, scene columns and row formatting",
+    "tests": "test_x1_map_inspector",
+    "targets": {
+      "X1 84:8373": "x1-shared-848373",
+      "X1 84:83A0": "x1-shared-848373",
+      "X1 84:84CD": "x1-shared-8484cd",
+      "X1 84:851B": "x1-shared-84851b",
+      "X1 84:85C7": "x1-shared-84851b"
+    }
+  },
+  {
+    "title": "Dynamic terrain, spike damage and contact recovery",
+    "tests": "test_x3_collision_dynamic",
+    "targets": {
+      "X3 04:C469": "x3-shared-04c469",
+      "X3 04:C47E": "x3-shared-04c469",
+      "X3 04:C496": "x3-shared-04c469",
+      "X3 04:C5D3": "x3-shared-04c469",
+      "X3 04:C8BA": "x3-shared-04c469",
+      "X3 04:C8E4": "x3-shared-04c8e4",
+      "X3 04:C377": "x3-shared-04c8e4",
+      "X3 04:C383": "x3-shared-04c8e4",
+      "X3 04:C4BB": "x3-shared-04c8e4",
+      "X3 04:C4C7": "x3-shared-04c8e4",
+      "X3 04:C8D8": "x3-shared-04c8e4",
+      "X3 04:C904": "x3-shared-04c8e4",
+      "X3 04:C927": "x3-shared-04c8e4",
+      "X3 13:C0B2": "x3-shared-13c0b2",
+      "X3 13:C0BC": "x3-shared-13c0b2",
+      "X3 13:C0C2": "x3-shared-13c0b2",
+      "X3 13:C0E3": "x3-shared-13c0b2",
+      "X3 13:C588": "x3-shared-13c0b2",
+      "X3 39:9E0F": "x3-shared-399e0f",
+      "X3 39:9E2B": "x3-shared-399e0f",
+      "X3 39:9E33": "x3-shared-399e0f",
+      "X3 3F:E2D3": "x3-shared-3fe2d3",
+      "X3 3F:E2BA": "x3-shared-3fe2d3",
+      "X3 3F:E2E4": "x3-shared-3fe2d3"
+    }
+  },
+  {
+    "title": "Paired DMA, RGB selection, rows and channel arithmetic",
+    "tests": "test_x1_bank84_rgb",
+    "targets": {
+      "X1 84:893D": "x1-shared-84893d",
+      "X1 84:898A": "x1-shared-84898a",
+      "X1 84:8A51": "x1-shared-84898a",
+      "X1 84:8A6D": "x1-shared-84898a",
+      "X1 84:8A93": "x1-shared-84898a",
+      "X1 84:8D28": "x1-shared-84898a",
+      "X1 84:8E4D": "x1-shared-84898a",
+      "X1 84:8E64": "x1-shared-84898a",
+      "X1 84:8E77": "x1-shared-84898a",
+      "X1 84:8AF0": "x1-shared-848af0",
+      "X1 84:8B18": "x1-shared-848af0",
+      "X1 84:8BA0": "x1-shared-848af0",
+      "X1 84:8C5E": "x1-shared-848af0",
+      "X1 84:8EBC": "x1-shared-848af0",
+      "X1 84:8D57": "x1-shared-848d57",
+      "X1 84:8DAF": "x1-shared-848d57",
+      "X1 84:8DC0": "x1-shared-848d57",
+      "X1 84:8DD6": "x1-shared-848d57",
+      "X1 84:8DEA": "x1-shared-848d57",
+      "X1 84:8E07": "x1-shared-848d57",
+      "X1 84:8E29": "x1-shared-848d57"
+    }
   }
 ]

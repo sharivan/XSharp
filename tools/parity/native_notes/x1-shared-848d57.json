@@ -1,0 +1,342 @@
+{
+  "id": "x1-shared-848d57",
+  "game": "X1",
+  "title": "RGB component reader and writer vectors",
+  "summary": "X1 USA v1.0, $84:8D57 at headerless file offset $020D57. Use M8/X8, DBR=$86 and D=$1E08. A half contains eight lines of sixteen colors. $0300 + 32*(8*half+line) + 2*slot selects a little-endian color word. Two arrays of three in-bank function pointers perform the read and write. Only the selected five-bit channel wraps. A blue write clears bit 15 as a side effect. The code marks the palette dirty without issuing DMA here.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-service-8082c8.md",
+    "docs/parity/native-code/x1/x1-shared-849156.md",
+    "tools/parity/test_x1_bank84_rgb.py",
+    "tools/parity/native_notes/x1-shared-84898a.json"
+  ],
+  "blocks": [
+    {
+      "at": "848D57",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Compute one byte offset, call the selected reader, edit and dispatch its paired writer.",
+      "notes": {
+        "848D57": "Half zero starts at line zero. Half one starts at line eight.",
+        "848D61": "Mask off hidden B before multiplying by the 32-byte stride.",
+        "848D69": "Store the line displacement in absolute scratch, outside the mode direct page.",
+        "848D73": "Add twice the slot index to form the final displacement.",
+        "848D7F": "Index red/green/blue by 0/2/4. Reader widens X and replaces it with the color offset.",
+        "848D85": "Bit six selects increment, also when both edit bits are present.",
+        "848D89": "Increment the low component byte only."
+      }
+    },
+    {
+      "at": "848D8E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compute one byte offset, call the selected reader, edit and dispatch its paired writer.",
+      "notes": {
+        "848D8E": "The alternate branch decrements without saturation.",
+        "848D93": "TRB clears the top three bits. Both $FF and $20 wrap.",
+        "848D9A": "Recompute the component index and invoke its writer.",
+        "848D9F": "Set the palette-upload request. A=1, N and Z clear. Y and D preserved."
+      }
+    },
+    {
+      "at": "848DAF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read red from bits 0..4.",
+      "notes": {
+        "848DAF": "Save P. REP #$30 gives a word index and word color.",
+        "848DB8": "Read red from bits 0..4.",
+        "848DBB": "Publish the component in absolute scratch $0004."
+      }
+    },
+    {
+      "at": "848DBF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Read red from bits 0..4.",
+      "notes": {
+        "848DBF": "P restored. X returns truncated to the original index width."
+      }
+    },
+    {
+      "at": "848DC0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Read green from bits 5..9 with five logical shifts.",
+      "notes": {
+        "848DC0": "Save P. REP #$30 gives a word index and word color.",
+        "848DC9": "Read green from bits 5..9 with five logical shifts.",
+        "848DCC": "Read green from bits 5..9 with five logical shifts.",
+        "848DD1": "Publish the component in absolute scratch $0004."
+      }
+    },
+    {
+      "at": "848DD5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Read green from bits 5..9 with five logical shifts.",
+      "notes": {
+        "848DD5": "P restored. X returns truncated to the original index width."
+      }
+    },
+    {
+      "at": "848DD6",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Read blue from bits 10..14. Two shifts then XBA put it in the low byte.",
+      "notes": {
+        "848DD6": "Save P. REP #$30 gives a word index and word color.",
+        "848DDF": "Read blue from bits 10..14. Two shifts then XBA put it in the low byte.",
+        "848DE4": "Read blue from bits 10..14. Two shifts then XBA put it in the low byte.",
+        "848DE5": "Publish the component in absolute scratch $0004."
+      }
+    },
+    {
+      "at": "848DE9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Read blue from bits 10..14. Two shifts then XBA put it in the low byte.",
+      "notes": {
+        "848DE9": "P restored. X returns truncated to the original index width."
+      }
+    },
+    {
+      "at": "848DEA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Replace bits zero through four. Preserve bit 15.",
+      "notes": {
+        "848DEA": "Preserve P, then widen the accumulator and both indices.",
+        "848DF3": "Replace bits zero through four. Preserve bit 15.",
+        "848DFF": "OR the new value with the already masked palette word."
+      }
+    },
+    {
+      "at": "848E06",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Replace bits zero through four. Preserve bit 15.",
+      "notes": {
+        "848E06": "Return with caller widths restored, leaving A and X as scratch."
+      }
+    },
+    {
+      "at": "848E07",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Replace green after five left shifts. Preserve bit 15.",
+      "notes": {
+        "848E07": "Preserve P, then widen the accumulator and both indices.",
+        "848E10": "Replace green after five left shifts. Preserve bit 15.",
+        "848E21": "OR the new value with the already masked palette word."
+      }
+    },
+    {
+      "at": "848E28",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Replace green after five left shifts. Preserve bit 15.",
+      "notes": {
+        "848E28": "Return with caller widths restored, leaving A and X as scratch."
+      }
+    },
+    {
+      "at": "848E29",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Replace blue. The $03FF mask also clears bit 15.",
+      "notes": {
+        "848E29": "Preserve P, then widen the accumulator and both indices.",
+        "848E32": "Replace blue. The $03FF mask also clears bit 15.",
+        "848E3E": "Briefly select M8 for the byte exchange.",
+        "848E43": "Two word shifts finish positioning the blue field.",
+        "848E45": "OR the new value with the already masked palette word."
+      }
+    },
+    {
+      "at": "848E4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Replace blue. The $03FF mask also clears bit 15.",
+      "notes": {
+        "848E4C": "Return with caller widths restored, leaving A and X as scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "D = $1E08",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Channel selector 0 red, 1 green, 2 blue.",
+      "refs": [
+        "848D7B",
+        "848D96"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$08",
+      "size": 1,
+      "meaning": "Slot within the selected 16-color line.",
+      "refs": [
+        "848D6C"
+      ]
+    },
+    {
+      "base": "D = $1E08",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Line, then BG/OBJ half.",
+      "refs": [
+        "848D57",
+        "848D5D"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Edit masks in bits 6 and 7. The caller ensures at least one is set.",
+      "refs": [
+        "848D82"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Byte offset in the 512-byte palette shadow.",
+      "refs": [
+        "848D69",
+        "848D76",
+        "848DB2",
+        "848DC3",
+        "848DD9",
+        "848DED",
+        "848E0A",
+        "848E2C"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$04",
+      "size": 2,
+      "meaning": "Selected five-bit value before and after arithmetic.",
+      "refs": [
+        "848DBB",
+        "848DD1",
+        "848DE5",
+        "848D89",
+        "848D8E",
+        "848D93"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$300",
+      "size": 512,
+      "meaning": "BGR555 shadow. The scanner can index all 256 words.",
+      "refs": [
+        "848DB5",
+        "848DC6",
+        "848DDC",
+        "848E02",
+        "848E24",
+        "848E48"
+      ]
+    },
+    {
+      "base": "Low bank, DBR $86",
+      "offset": "+$A1",
+      "size": 1,
+      "meaning": "Request publication of the palette.",
+      "refs": [
+        "848D9F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "848D80",
+      "width": 2,
+      "bank": "84",
+      "target": "848DA3",
+      "use": "848D7F",
+      "meaning": "Indexed pointer table in the program bank. Index red/green/blue by 0/2/4. Reader widens X and replaces it with the color offset."
+    },
+    {
+      "at": "848D9B",
+      "width": 2,
+      "bank": "84",
+      "target": "848DA9",
+      "use": "848D9A",
+      "meaning": "Indexed pointer table in the program bank. Recompute the component index and invoke its writer."
+    },
+    {
+      "at": "848DA3",
+      "width": 2,
+      "bank": "84",
+      "target": "848DAF",
+      "use": "848D7F",
+      "meaning": "Red reader."
+    },
+    {
+      "at": "848DA5",
+      "width": 2,
+      "bank": "84",
+      "target": "848DC0",
+      "use": "848D7F",
+      "meaning": "Green reader."
+    },
+    {
+      "at": "848DA7",
+      "width": 2,
+      "bank": "84",
+      "target": "848DD6",
+      "use": "848D7F",
+      "meaning": "Blue reader."
+    },
+    {
+      "at": "848DA9",
+      "width": 2,
+      "bank": "84",
+      "target": "848DEA",
+      "use": "848D9A",
+      "meaning": "Red writer."
+    },
+    {
+      "at": "848DAB",
+      "width": 2,
+      "bank": "84",
+      "target": "848E07",
+      "use": "848D9A",
+      "meaning": "Green writer."
+    },
+    {
+      "at": "848DAD",
+      "width": 2,
+      "bank": "84",
+      "target": "848E29",
+      "use": "848D9A",
+      "meaning": "Blue writer."
+    }
+  ],
+  "gaps": [
+    "The 360 component trials combine both halves, boundary lines and slots, each component, three masks and five component values. Their input colors are synthetic words, including bit 15.",
+    "The sequels and XSharp have not been shown to implement these editor controls. The arithmetic does not describe normal palette fading."
+  ]
+}

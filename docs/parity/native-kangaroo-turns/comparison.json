@@ -1,0 +1,1118 @@
+{
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "inputs": {
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs": "87913d87459f03cc2e5839547c771d408ce64f31dbe64f437b28e1d0510b91d4",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Kangaroo.cs": "9376e9e7e353af7a88655d16dc2e14f6fd2b00f4e41858182a3427061c7a8807",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs": "271af206037ddf841c1ea02094373955fd765fb1e4e1b06857ee56ad135d9d89",
+    "XSharp/Engine/Keys.cs": "7e93b1f4c5fc7a52dba51fe8afbd97f870d89a3b50ee7c17c4f1ef423ce31352",
+    "XSharp.Tests/X3RideArmorSlotTests.cs": "bacbf03b26a3da8eaf3c046441e47d6a364813c9cee7927bd667b343ee81cf2b",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs": "19188da38eabd1ca34236d458621730414391ccb634c43f25f4d9348e4110b92",
+    "XSharp.Tests/LadderGapPhysicsTests.cs": "debb37836f5bad5c1cd91d920f3134865747231690664ce61904d5e3e6a219dd",
+    "tools/parity/test_x3_bank01_03_hud.py": "71905ac4ce5105174ef4fbcecdefebde26207442f91fc7ef83c4cfd8a46b8872",
+    "tools/parity/native_managed_fixture.py": "f5c80809ca7fc4fd616bbf42558201b8815ab52d853ba5e7205dc27d6c86430c",
+    "tools/parity/native_kangaroo_turns.py": "909c8550f74316b09b9001f28a90f82bcf1157b3fba7d269bc24ade38dc31e45"
+  },
+  "cases": [
+    {
+      "facing": 0,
+      "direction": 1,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            2,
+            1,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            0,
+            0,
+            0
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            64,
+            1081648
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 0,
+      "direction": 1,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            6,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            0,
+            0,
+            0
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            6,
+            1,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            6,
+            1,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 0,
+      "direction": 1,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            8,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            8,
+            2,
+            64,
+            1081344
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            8,
+            2,
+            64,
+            1081344
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 0,
+      "direction": 2,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 0,
+      "direction": 2,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 0,
+      "direction": 2,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 0,
+      "direction": 3,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 0,
+      "direction": 3,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 0,
+      "direction": 3,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 64,
+      "direction": 1,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            64,
+            1081648
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            64,
+            1081952
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 1,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            4,
+            64,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            64,
+            1081648
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            64,
+            1081952
+          ],
+          "managed": [
+            4,
+            64,
+            1,
+            77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 1,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            64,
+            1081344
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            64,
+            1081648
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            64,
+            1081952
+          ],
+          "managed": [
+            8,
+            64,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 64,
+      "direction": 2,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 2,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 2,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    },
+    {
+      "facing": 64,
+      "direction": 3,
+      "extra": 0,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 3,
+      "extra": 64,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            4,
+            0,
+            1,
+            -77824,
+            0
+          ],
+          "different": []
+        }
+      ],
+      "firstDifference": null
+    },
+    {
+      "facing": 64,
+      "direction": 3,
+      "extra": 128,
+      "visits": [
+        {
+          "visit": 1,
+          "native": [
+            4,
+            0,
+            0,
+            1081344
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 2,
+          "native": [
+            4,
+            1,
+            0,
+            1081040
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        },
+        {
+          "visit": 3,
+          "native": [
+            4,
+            1,
+            0,
+            1080736
+          ],
+          "managed": [
+            8,
+            0,
+            0,
+            0,
+            -348928
+          ],
+          "different": [
+            "action"
+          ]
+        }
+      ],
+      "firstDifference": 1
+    }
+  ]
+}

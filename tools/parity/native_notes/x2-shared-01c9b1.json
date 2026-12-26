@@ -1,0 +1,192 @@
+{
+  "id": "x2-shared-01c9b1",
+  "title": "Pararoid S-38 final item, bounds release and 180-visit defeat clock",
+  "game": "X2",
+  "summary": "Entry `$01:C9B1` at file offset `$00C9B1` in the unheadered image. X2 stage one type 3 ID $12 uses $01:C31A. After the lethal visit selects major mode four and clears +$02, $01:C981 uses that byte as an even offset. Its first visit initializes 180 and immediately spends one count. The terminal visit restores three camera words, requests item row one and frees the actor. D is the actor, DBR=$06, M/X=8/8 on entry and return. The regression uses D=$0D18 with the second encounter coordinates (4000,1888), entering through $00:D211.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-pool-f653-02.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Arena.cs",
+    "XSharp.Tests/PararoidS38OpeningTests.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "tools/parity/test_x2_bank01_actors.py"
+  ],
+  "gaps": [
+    "The pararoid_defeat_samples test starts with seed $1234. Logic ticks 0..179 yield twelve effect gates consuming 36 draws. The final visit starts at $C6AB, takes draw 37 to $54FF and places ID four at $1518 with the actor coordinates. Ticks 13..192 put the final effect gate on the terminal visit. Its three draws precede the same item draw. The frozen room and isolated dispatch exclude unrelated RNG consumers.",
+    "For all 256 low draw bytes, row one selects ID $02 subtype $02 at 0..59, $02/$00 at 60..144, $01/$01 at 145..194, $01/$00 at 195..239 and ID $04 at 240..255. That last producer leaves the existing subtype byte alone. A full sixteen-slot item pool still consumes the draw and retires the actor. A forced zero countdown wraps to 255 before the test.",
+    "PararoidS38Arena.DefeatEffect and AdvanceDefeat use the matching cadence, duration and bounds policy. The source path through PararoidS38.OnBreak returns false after BeginDefeat. Sprite.Break then skips Enemy.OnBroke and its DropItems hook. AdvanceDefeat calls RestoreBounds and body.Kill without an explicit row-one transaction. Check the final seed and pickup in a live engine fight. This source comparison leaves other callbacks and X1/X3 defeat paths open."
+  ],
+  "blocks": [
+    {
+      "at": "01C981",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the first or a later defeat visit.",
+      "notes": {
+        "01C983": "Use +$02 directly as a byte displacement in bank $01."
+      }
+    },
+    {
+      "at": "01C98A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the byte counter once.",
+      "notes": {
+        "01C98C": "Initialize +$2C to 180.",
+        "01C990": "The next dispatch enters at $C992. The current one falls through."
+      }
+    },
+    {
+      "at": "01C992",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the previously reviewed $01:C994 argument setup.",
+      "notes": {
+        "01C992": "A16 loads offset (−4,0) and mask $0010 on both axes. X remains eight bits."
+      }
+    },
+    {
+      "at": "01C9AD",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Count after the effect gate. Restore and select an item on zero.",
+      "notes": {
+        "01C9AD": "The masked producer tests $09CC low nibble for command and position draws. It restores A8/X8.",
+        "01C9B1": "Decrement on every admitted visit, including the first and any without an effect.",
+        "01C9B3": "Z clear returns to the outer actor code with the countdown still running.",
+        "01C9B7": "Load saved maximum X as a word. Leave $1E6E, the arena left limit, in place.",
+        "01C9BE": "Restore the saved upper Y limit.",
+        "01C9C5": "Restore the saved lower Y limit.",
+        "01C9D0": "A8=1 selects the second row of eight weights at $06:B09E. This consumes a draw even if no item slot is free.",
+        "01C9D4": "Clear words +$00,+$02,+$0E. The caller at $01:C323 can now observe mode zero and the final display test suppresses submission."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset zero on entry and two during the countdown.",
+      "refs": [
+        "01C981",
+        "01C990"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Predecrement countdown. With time remaining, $01:C347 suppresses presentation on odd logic ticks.",
+      "refs": [
+        "01C98C",
+        "01C9B1",
+        "01C9B3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDB1",
+      "size": 6,
+      "meaning": "Three saved words in max X, min Y, max Y order.",
+      "refs": [
+        "01C9B7",
+        "01C9BE",
+        "01C9C5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Maximum X restored on the final visit.",
+      "refs": [
+        "01C9BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Minimum Y restored on the final visit.",
+      "refs": [
+        "01C9C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Maximum Y restored on the final visit.",
+      "refs": [
+        "01C9C9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Seed for the effect draws and the terminal row-one draw.",
+      "refs": [
+        "01C9AD",
+        "01C9D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1518 + 48i",
+      "size": 48,
+      "meaning": "First free item slot among sixteen. Position words come from the actor before cleanup.",
+      "refs": [
+        "01C9D0",
+        "01C9D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01C986",
+      "width": 2,
+      "bank": "01",
+      "target": "01C98A",
+      "use": "01C983",
+      "meaning": "Load 180, select step two and join the common countdown."
+    },
+    {
+      "at": "01C988",
+      "width": 2,
+      "bank": "01",
+      "target": "01C992",
+      "use": "01C983",
+      "meaning": "Later visits skip initialization."
+    },
+    {
+      "at": "01C9AE",
+      "width": 3,
+      "target": "08E10B",
+      "use": "01C9AD",
+      "meaning": "The masked producer tests $09CC low nibble for command and position draws. It restores A8/X8."
+    },
+    {
+      "at": "01C9D1",
+      "width": 3,
+      "target": "08DFF5",
+      "use": "01C9D0",
+      "meaning": "A8=1 selects the second row of eight weights at $06:B09E. This consumes a draw even if no item slot is free."
+    },
+    {
+      "at": "01C9D5",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "01C9D4",
+      "meaning": "Clear words +$00,+$02,+$0E. The caller at $01:C323 can now observe mode zero and the final display test suppresses submission."
+    }
+  ]
+}

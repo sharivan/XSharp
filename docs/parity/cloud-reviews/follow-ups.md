@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1194 additional test methods exercise the 1110 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1248 additional test methods exercise the 1191 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1468,5 +1468,116 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`01:DB3B`](../native-code/x3/x3-shared-01dae1.md) | `01:DB3B` | `00DB3B` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
 | X3 | [`01:DB83`](../native-code/x3/x3-shared-01dae1.md) | `01:DB83` | `00DB83` | 8/8 | 1 | — | Sub Tank placement identities, first support and the restricted item pass |
 | X3 | [`01:DBD5`](../native-code/x3/x3-shared-01dae1.md) | `01:DBD5` | `00DBD5` | 8/8 | 2 | — | Sub Tank placement identities, first support and the restricted item pass |
+
+## Intro passenger, capture and rescue handshakes
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:A60E`](../native-code/x1/x1-shared-81a60e.md) | `81:A60E` | `00A60E` | 8/8 | 1 | — | Ally weapon $1C, charge geometry, impact and owner acknowledgment |
+| X1 | [`83:82FF`](../native-code/x1/x1-shared-8382ff.md) | `83:82FF` | `0182FF` | 8/8 | 2 | — | Ride Armor and two Vile landings, marker consumption and input priority |
+| X1 | [`83:CFE1`](../native-code/x1/x1-shared-83cfe1.md) | `83:CFE1` | `01CFE1` | 8/8 | 3 | — | Intro rescue, first-hit latch and passenger handoff to the second shot |
+| X1 | [`83:D3B7`](../native-code/x1/x1-shared-8382ff.md) | `83:D3B7` | `01D3B7` | 8/8 | 3 | — | Ride Armor and two Vile landings, marker consumption and input priority |
+| X1 | [`83:D68E`](../native-code/x1/x1-shared-83d68e.md) | `83:D68E` | `01D68E` | 8/8 | 1 | — | Intro passenger, post-integration limit and release after the landing |
+| X1 | [`83:E813`](../native-code/x1/x1-shared-83e813.md) | `83:E813` | `01E813` | 8/8 | 4 | — | Stage 09 Vile armor, camera equality and independent window reservations |
+| X1 | [`83:E8B8`](../native-code/x1/x1-shared-83e813.md) | `83:E8B8` | `01E8B8` | 8/8 | 4 | — | Stage 09 Vile armor, camera equality and independent window reservations |
+| X1 | [`83:E925`](../native-code/x1/x1-shared-83e813.md) | `83:E925` | `01E925` | 8/8 | 2 | — | Stage 09 Vile armor, camera equality and independent window reservations |
+| X1 | [`83:E939`](../native-code/x1/x1-shared-83e813.md) | `83:E939` | `01E939` | 8/8 | 3 | — | Stage 09 Vile armor, camera equality and independent window reservations |
+| X1 | [`83:EC22`](../native-code/x1/x1-shared-8382ff.md) | `83:EC22` | `01EC22` | 8/8 | 1 | — | Ride Armor and two Vile landings, marker consumption and input priority |
+| X1 | [`88:A708`](../native-code/x1/x1-shared-88a708.md) | `88:A708` | `042708` | 8/8 | 3 | — | Intro ally, impact acknowledgment, two distinct holds and exhaustion |
+
+## Hanged Reploid movement and damage order
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:BF9B`](../native-code/x2/x2-shared-01bf9b.md) | `01:BF9B` | `00BF9B` | 8/8 | 1 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:BFAE`](../native-code/x2/x2-shared-01bf9b.md) | `01:BFAE` | `00BFAE` | 8/8 | 1 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:BFB8`](../native-code/x2/x2-shared-01bf9b.md) | `01:BFB8` | `00BFB8` | 8/8 | 2 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:BFFC`](../native-code/x2/x2-shared-01bf9b.md) | `01:BFFC` | `00BFFC` | 8/8 | 1 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:C00C`](../native-code/x2/x2-shared-01bf9b.md) | `01:C00C` | `00C00C` | 8/8 | 2 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:C043`](../native-code/x2/x2-shared-01bf9b.md) | `01:C043` | `00C043` | 8/8 | 2 | — | Hanged Reploid release, three-hop sequence and marker-gated dwell |
+| X2 | [`01:C13C`](../native-code/x2/x2-shared-01c192.md) | `01:C13C` | `00C13C` | 8/8 | 3 | — | Hanged Reploid surviving head, weapon priority, body burst and fall |
+| X2 | [`01:C164`](../native-code/x2/x2-shared-01c192.md) | `01:C164` | `00C164` | 8/8 | 3 | — | Hanged Reploid surviving head, weapon priority, body burst and fall |
+| X2 | [`01:C176`](../native-code/x2/x2-shared-01c192.md) | `01:C176` | `00C176` | 8/8 | 2 | — | Hanged Reploid surviving head, weapon priority, body burst and fall |
+| X2 | [`01:C192`](../native-code/x2/x2-shared-01c192.md) | `01:C192` | `00C192` | 8/8 | 1 | — | Hanged Reploid surviving head, weapon priority, body burst and fall |
+| X2 | [`01:C242`](../native-code/x2/x2-shared-01c192.md) | `01:C242` | `00C242` | 8/8 | 1 | — | Hanged Reploid surviving head, weapon priority, body burst and fall |
+
+## Pararoid arena, defeat and item requests
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`01:C981`](../native-code/x2/x2-shared-01c9b1.md) | `01:C981` | `00C981` | 8/8 | 1 | — | Pararoid S-38 final item, bounds release and 180-visit defeat clock |
+| X2 | [`01:C98A`](../native-code/x2/x2-shared-01c9b1.md) | `01:C98A` | `00C98A` | 8/8 | 1 | — | Pararoid S-38 final item, bounds release and 180-visit defeat clock |
+| X2 | [`01:C992`](../native-code/x2/x2-shared-01c9b1.md) | `01:C992` | `00C992` | 8/8 | 1 | — | Pararoid S-38 final item, bounds release and 180-visit defeat clock |
+| X2 | [`01:C9B1`](../native-code/x2/x2-shared-01c9b1.md) | `01:C9B1` | `00C9B1` | 8/8 | 2 | — | Pararoid S-38 final item, bounds release and 180-visit defeat clock |
+| X2 | [`01:C5FF`](../native-code/x2/x2-shared-01c9d9.md) | `01:C5FF` | `00C5FF` | 8/8 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:C610`](../native-code/x2/x2-shared-01c9d9.md) | `01:C610` | `00C610` | 8/8 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:C9D9`](../native-code/x2/x2-shared-01c9d9.md) | `01:C9D9` | `00C9D9` | 8/8 | 1 | — | Pararoid S-38 exit debris and the descent delay draw |
+| X2 | [`01:CA3A`](../native-code/x2/x2-shared-01ca3a.md) | `01:CA3A` | `00CA3A` | 8/8 | 1 | — | Pararoid S-38 component cleanup and 16-word staging call |
+| X2 | [`01:CA6B`](../native-code/x2/x2-shared-01ca3a.md) | `01:CA6B` | `00CA6B` | 8/8 | 1 | — | Pararoid S-38 component cleanup and 16-word staging call |
+
+## Map inspector, scene columns and row formatting
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:8373`](../native-code/x1/x1-shared-848373.md) | `84:8373` | `020373` | 8/8 | 3 | — | Map inspection mode, entry, alternating display masks and label queue |
+| X1 | [`84:83A0`](../native-code/x1/x1-shared-848373.md) | `84:83A0` | `0203A0` | 8/8 | 6 | — | Map inspection mode, entry, alternating display masks and label queue |
+| X1 | [`84:84CD`](../native-code/x1/x1-shared-8484cd.md) | `84:84CD` | `0204CD` | 16/8 | 2 | — | Map inspection mode, signed viewport alignment and transition gates |
+| X1 | [`84:851B`](../native-code/x1/x1-shared-84851b.md) | `84:851B` | `02051B` | 16/16 | 3 | — | Map inspection mode, fifteen sampled words, fourteen formatted cells |
+| X1 | [`84:85C7`](../native-code/x1/x1-shared-84851b.md) | `84:85C7` | `0205C7` | 16/16 | 3 | — | Map inspection mode, fifteen sampled words, fourteen formatted cells |
+
+## Dynamic terrain, spike damage and contact recovery
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:C469`](../native-code/x3/x3-shared-04c469.md) | `04:C469` | `024469` | 8/16 | 1 | — | Upper and lower nonblocking materials write the player’s next fall parameters |
+| X3 | [`04:C47E`](../native-code/x3/x3-shared-04c469.md) | `04:C47E` | `02447E` | 8/16 | 1 | — | Upper and lower nonblocking materials write the player’s next fall parameters |
+| X3 | [`04:C496`](../native-code/x3/x3-shared-04c469.md) | `04:C496` | `024496` | 8/16 | 1 | — | Upper and lower nonblocking materials write the player’s next fall parameters |
+| X3 | [`04:C5D3`](../native-code/x3/x3-shared-04c469.md) | `04:C5D3` | `0245D3` | 8/16 | 2 | — | Upper and lower nonblocking materials write the player’s next fall parameters |
+| X3 | [`04:C8BA`](../native-code/x3/x3-shared-04c469.md) | `04:C8BA` | `0248BA` | 8/16 | 3 | — | Upper and lower nonblocking materials write the player’s next fall parameters |
+| X3 | [`04:C8E4`](../native-code/x3/x3-shared-04c8e4.md) | `04:C8E4` | `0248E4` | 8/16 | 2 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C377`](../native-code/x3/x3-shared-04c8e4.md) | `04:C377` | `024377` | 8/16 | 2 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C383`](../native-code/x3/x3-shared-04c8e4.md) | `04:C383` | `024383` | 8/16 | 1 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C4BB`](../native-code/x3/x3-shared-04c8e4.md) | `04:C4BB` | `0244BB` | 8/16 | 1 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C4C7`](../native-code/x3/x3-shared-04c8e4.md) | `04:C4C7` | `0244C7` | 8/16 | 1 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C8D8`](../native-code/x3/x3-shared-04c8e4.md) | `04:C8D8` | `0248D8` | 8/16 | 3 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C904`](../native-code/x3/x3-shared-04c8e4.md) | `04:C904` | `024904` | 8/16 | 3 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`04:C927`](../native-code/x3/x3-shared-04c8e4.md) | `04:C927` | `024927` | 8/16 | 3 | — | Spike floor depth, ordinary side damage and the two initial X3 nonlethal surfaces |
+| X3 | [`13:C0B2`](../native-code/x3/x3-shared-13c0b2.md) | `13:C0B2` | `09C0B2` | 8/8 | 3 | — | The capsule resolves each solid before checking that piece’s expanded side box |
+| X3 | [`13:C0BC`](../native-code/x3/x3-shared-13c0b2.md) | `13:C0BC` | `09C0BC` | 8/8 | 2 | — | The capsule resolves each solid before checking that piece’s expanded side box |
+| X3 | [`13:C0C2`](../native-code/x3/x3-shared-13c0b2.md) | `13:C0C2` | `09C0C2` | 16/8 | 2 | — | The capsule resolves each solid before checking that piece’s expanded side box |
+| X3 | [`13:C0E3`](../native-code/x3/x3-shared-13c0b2.md) | `13:C0E3` | `09C0E3` | 16/8 | 2 | — | The capsule resolves each solid before checking that piece’s expanded side box |
+| X3 | [`13:C588`](../native-code/x3/x3-shared-13c0b2.md) | `13:C588` | `09C588` | 16/8 | 2 | — | The capsule resolves each solid before checking that piece’s expanded side box |
+| X3 | [`39:9E0F`](../native-code/x3/x3-shared-399e0f.md) | `39:9E0F` | `1C9E0F` | 8/8 | 3 | — | Blast Hornet tests the previous weapon box, then the lower and upper player boxes |
+| X3 | [`39:9E2B`](../native-code/x3/x3-shared-399e0f.md) | `39:9E2B` | `1C9E2B` | 8/8 | 1 | — | Blast Hornet tests the previous weapon box, then the lower and upper player boxes |
+| X3 | [`39:9E33`](../native-code/x3/x3-shared-399e0f.md) | `39:9E33` | `1C9E33` | 8/8 | 3 | — | Blast Hornet tests the previous weapon box, then the lower and upper player boxes |
+| X3 | [`3F:E2D3`](../native-code/x3/x3-shared-3fe2d3.md) | `3F:E2D3` | `1FE2D3` | 8/8 | 1 | — | Room defeat restores the owner and submits the palette request before testing player health |
+| X3 | [`3F:E2BA`](../native-code/x3/x3-shared-3fe2d3.md) | `3F:E2BA` | `1FE2BA` | 8/8 | 1 | — | Room defeat restores the owner and submits the palette request before testing player health |
+| X3 | [`3F:E2E4`](../native-code/x3/x3-shared-3fe2d3.md) | `3F:E2E4` | `1FE2E4` | 8/8 | 1 | — | Room defeat restores the owner and submits the palette request before testing player health |
+
+## Paired DMA, RGB selection, rows and channel arithmetic
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`84:893D`](../native-code/x1/x1-shared-84893d.md) | `84:893D` | `02093D` | 8/8 | 2 | — | Two 28-word transfers for a diagnostic row |
+| X1 | [`84:898A`](../native-code/x1/x1-shared-84898a.md) | `84:898A` | `02098A` | 16/16 | 1 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8A51`](../native-code/x1/x1-shared-84898a.md) | `84:8A51` | `020A51` | 8/8 | 2 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8A6D`](../native-code/x1/x1-shared-84898a.md) | `84:8A6D` | `020A6D` | 8/8 | 2 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8A93`](../native-code/x1/x1-shared-84898a.md) | `84:8A93` | `020A93` | 8/8 | 2 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8D28`](../native-code/x1/x1-shared-84898a.md) | `84:8D28` | `020D28` | 8/8 | 2 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8E4D`](../native-code/x1/x1-shared-84898a.md) | `84:8E4D` | `020E4D` | 8/8 | 1 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8E64`](../native-code/x1/x1-shared-84898a.md) | `84:8E64` | `020E64` | 8/8 | 1 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8E77`](../native-code/x1/x1-shared-84898a.md) | `84:8E77` | `020E77` | 8/8 | 2 | — | RGB mode, navigation, window and palette selection |
+| X1 | [`84:8AF0`](../native-code/x1/x1-shared-848af0.md) | `84:8AF0` | `020AF0` | 8/8 | 1 | — | RGB label runs, numeric rows, cursor and backdrop preview |
+| X1 | [`84:8B18`](../native-code/x1/x1-shared-848af0.md) | `84:8B18` | `020B18` | 8/8 | 3 | — | RGB label runs, numeric rows, cursor and backdrop preview |
+| X1 | [`84:8BA0`](../native-code/x1/x1-shared-848af0.md) | `84:8BA0` | `020BA0` | 8/8 | 3 | — | RGB label runs, numeric rows, cursor and backdrop preview |
+| X1 | [`84:8C5E`](../native-code/x1/x1-shared-848af0.md) | `84:8C5E` | `020C5E` | 8/8 | 1 | — | RGB label runs, numeric rows, cursor and backdrop preview |
+| X1 | [`84:8EBC`](../native-code/x1/x1-shared-848af0.md) | `84:8EBC` | `020EBC` | 8/8 | 3 | — | RGB label runs, numeric rows, cursor and backdrop preview |
+| X1 | [`84:8D57`](../native-code/x1/x1-shared-848d57.md) | `84:8D57` | `020D57` | 8/8 | 2 | — | RGB component reader and writer vectors |
+| X1 | [`84:8DAF`](../native-code/x1/x1-shared-848d57.md) | `84:8DAF` | `020DAF` | 8/8 | 1 | — | RGB component reader and writer vectors |
+| X1 | [`84:8DC0`](../native-code/x1/x1-shared-848d57.md) | `84:8DC0` | `020DC0` | 8/8 | 2 | — | RGB component reader and writer vectors |
+| X1 | [`84:8DD6`](../native-code/x1/x1-shared-848d57.md) | `84:8DD6` | `020DD6` | 8/8 | 1 | — | RGB component reader and writer vectors |
+| X1 | [`84:8DEA`](../native-code/x1/x1-shared-848d57.md) | `84:8DEA` | `020DEA` | 8/8 | 1 | — | RGB component reader and writer vectors |
+| X1 | [`84:8E07`](../native-code/x1/x1-shared-848d57.md) | `84:8E07` | `020E07` | 8/8 | 2 | — | RGB component reader and writer vectors |
+| X1 | [`84:8E29`](../native-code/x1/x1-shared-848d57.md) | `84:8E29` | `020E29` | 8/8 | 1 | — | RGB component reader and writer vectors |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

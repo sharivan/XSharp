@@ -39,6 +39,10 @@ Reference checkout `50d53ff6b73b8b4611e7d1a6542c8309c4d9ae0c`. The [machine-read
 | X2 | [Strike Chain reflection changes the response and the next movement](#chain-reflect) | Actor 64 on extension | chainLaunch, chainCollision |
 | X1 | [A wall impact before opening omits horizontal shake](#armadillo-impact) | Roll decision | Separate tool |
 | X3 | [Damage on the release marker can cancel a Kangaroo drill](#kangaroo) | Mounted attack | Separate tool |
+| X1 | [The first rescue blast can fail before the impact signal](#rescue-pool) | Weapon admission | Separate tool |
+| X2 | [The surviving head can take priority over the support](#reploid-zones) | Enemy contact | Separate tool |
+| X3 | [Facing can change the priority of a jump or punch](#kangaroo-turn) | Mounted input | Separate tool |
+| X3 | [Nonlethal spike damage on the floor and right wall](#spike-damage) | Terrain damage | Separate tool |
 
 ## Run from the XSharp root
 
@@ -1247,3 +1251,137 @@ Separate advancement of the script marker from the recovery timer during recoil.
 - `XSharp/Engine/Entities/Objects/ChimeraRideArmor.Combat.cs`
 - `XSharp.Tests/X3RideArmorSlotTests.cs`
 - `test_x3_bank01_03_hud.X3HUDAndControllerTests.test_drill_release_marker_crossed_during_actual_contact_response`
+
+<a id="rescue-pool"></a>
+
+## X1 · The first rescue blast can fail before the impact signal
+
+[Native evidence](../native-code/x1/x1-shared-88a708.md)
+
+**Setup**
+
+Place the ally at (7155.25,431.9375), player at (7330,417), camera at (7203,256). Occupy all eight weapon slots. Release the first slot just after the attempt at age 201.
+
+**Native result**
+
+The sole attempt at $88:A744 fails before $88:A74A. The ally enters action $0A at age 223 and remains at step 2 waiting for the missing signal through age 300. The later blast uses a different order and publishes a signal before its reservation.
+
+**XSharp**
+
+IntroRescueShot.Launch returns null when no original slot is available. IntroRescueMotion owns the age and impact independently. The caller stores the null result without telling that controller to cancel its first shot.
+
+**Scope**
+
+The exhausted pool is synthetic. The managed result here is a source review. A natural encounter with all eight slots occupied has not been established.
+
+**Next check**
+
+Hold all slots busy across the first reservation in an engine test. Compare the first and second signals separately. Keep the normal rescue capture as a control.
+
+### Files and tests
+
+- `XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs`
+- `XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs`
+- `XSharp.Tests/IntroRescueShotTests.cs`
+- `test_x1_bank83_riders.Bank83RidersTests.test_exhausted_first_request_has_no_impact_acknowledgment`
+- `test_x1_bank83_riders.Bank83RidersTests.test_second_signal_precedes_the_weapon_reservation`
+- `test_x1_bank83_riders.Bank83RidersTests.test_rescue_weapon_then_armor_then_ally_to_boarding`
+
+<a id="reploid-zones"></a>
+
+## X2 · The surviving head can take priority over the support
+
+[Native evidence](../native-code/x2/x2-shared-01c192.md)
+
+**Setup**
+
+After hitting the body, place weapon 02 at X=374 and vary integer Y from 810 to 890. The surviving actor is at (374,872), state 8, step 0, 6 or 8. Use $06:B5EA for the shot shape.
+
+**Native result**
+
+At Y=859 the same box hits the support in step 0 and the head in steps 6 and 8. The later hits enter routine/state 4/4, request a burst and call the item selector. The order changes across Y=845 through 862.
+
+**XSharp**
+
+SelectHitZone tries the support first for every tested step. Its support interval is 815 through 861 and its head interval 862 through 872. The [full vertical scan](../native-hanged-reploid/README.md) finds 41 different selections in 243 trials.
+
+**Scope**
+
+The managed fixture invokes the actual selector and box overlap predicate. The subsequent response, item selection and shot lifetime were observed on the native side only.
+
+**Next check**
+
+Test order with Y=859. Then isolate the lower and upper edges with Y=814, 862 and 873 before changing a shared overlap predicate.
+
+### Files and tests
+
+- `XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs`
+- `XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs`
+- `XSharp.Tests/HangedReploidDamageTests.cs`
+- `test_x2_bank01_reploid.X2Bank01Reploid.test_c192_zone_order_over_243_vertical_samples`
+
+<a id="kangaroo-turn"></a>
+
+## X3 · Facing can change the priority of a jump or punch
+
+[Native evidence](../native-code/x3/x3-shared-039683.md)
+
+**Setup**
+
+While mounted and idle, test both initial facings with right, left or both directions. Press no action, shot or jump on the first visit and hold through the third.
+
+**Native result**
+
+A turn from left to right clears the path to a punch or jump on that visit. Right alone leaves the vehicle idle. The left path increments A and forces Z clear, so walking wins even with Jump.
+
+**XSharp**
+
+ChimeraRideArmor.UpdateVehicle checks jump before walking and excludes a shot from idle with horizontal input. The [18 input combinations](../native-kangaroo-turns/README.md) disagree on action in seven cases and agree on facing in all cases.
+
+**Scope**
+
+The managed test uses actual input and think methods with support supplied by a contact. Physics and pose timing are outside the comparison. Both directions held together are a synthetic bit test.
+
+**Next check**
+
+Check Z after $03:A389 separately for each initial facing. Compare action and pressed bits on the first update, then facing and movement on the following two.
+
+### Files and tests
+
+- `XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs`
+- `XSharp/Engine/Keys.cs`
+- `test_x3_bank01_03_hud.X3HUDAndControllerTests.test_turn_right_preserves_the_old_facing_test_for_idle_decisions`
+
+<a id="spike-damage"></a>
+
+## X3 · Nonlethal spike damage on the floor and right wall
+
+[Native evidence](../native-code/x3/x3-shared-04c8e4.md)
+
+**Setup**
+
+Start at 16 HP, descriptor $B404. Try stage 04 at (4026,1136) and stage 08 at (5688,1185). Test no armor, normal body and enhanced body, each with and without immunity.
+
+**Native result**
+
+Both surfaces request 2. Without immunity the unarmored player retains 14 HP and both protected variants retain 15. With immunity all three retain 16. The display update consumes bit 7 without changing the value.
+
+**XSharp**
+
+The [12 managed contacts](../native-spike-damage/README.md) use the X3 physics profile and Player damage code. A single nonlethal tile leaves 12 HP without armor, 14 with either body and 16 during immunity. The common constant is 4.
+
+**Scope**
+
+The managed fixture uses an isolated tile. Only the native test uses both foreground layouts. This covers an ordinary collision without wall kicking. The time to first contact is not aligned.
+
+**Next check**
+
+Check the base request before armor reduction in OnBlockedRight and OnLanded. Keep the immune and enhanced controls. Validate each game before replacing a common constant.
+
+### Files and tests
+
+- `XSharpShared/Engine/Consts.cs`
+- `XSharp/Engine/Entities/Player.cs`
+- `XSharp/Engine/Entities/PlayerBodyBarrier.cs`
+- `XSharp/Engine/PlayerArmor.cs`
+- `test_x3_collision_dynamic.X3DynamicCollisionTests.test_nonlethal_spikes_at_the_two_native_layouts`

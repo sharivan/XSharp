@@ -1,0 +1,511 @@
+{
+  "id": "x2-shared-01bf9b",
+  "title": "Hanged Reploid release, three-hop sequence and marker-gated dwell",
+  "game": "X2",
+  "summary": "Entry `$01:BF9B` at file offset `$00BF9B` in the unheadered image. X2 type 3 ID $11. State $04 runs the seven steps at $01:BF63 through $01:BF3E after gravity selection. The initial fall probes before moving. Step $0A reverses this order. Floor contact outranks the side and ceiling mask. Step $06 chooses right on exact X equality, the next two hops retain that facing and the long hop waits 120 marked visits before a separate transition to step $06. The $01:BE2D animation tick follows each live step. D selects the actor, DBR=$06, M/X enter and leave the reviewed steps at 8/8. The tests use D=$0D18 and the unmodified ROM dispatch at $00:D211.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-hanged-reploid.md",
+    "docs/parity/native-code/x2/x2-pool-f653-0f.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-03.md",
+    "docs/parity/native-code/x2/x2-shared-01c2f6.md",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs",
+    "XSharp.Tests/Fixtures/Enemies/hanged-reploid-maps.txt",
+    "docs/enemies/native/hanged-reploid-validation.md",
+    "XSharp.Tests/HangedReploidMotionTests.cs",
+    "docs/enemies/native/captures/hanged-reploid-opening.csv",
+    "docs/enemies/native/captures/hanged-reploid-opening-cues.csv",
+    "tools/parity/test_x2_bank01_reploid.py"
+  ],
+  "gaps": [
+    "The regression replays all 1,013 visits after the initial record at frames 16683..17695. Twenty fields including the full, unmasked animation bytes, fixed-point positions, support link, anchor, velocities, contact and timers agree at every visit. All 18 actor command requests agree in frame, slot, ID and command. The input is the initial record plus captured player and camera positions, reconstructed collision cells, one occupied effect slot and the initial scene attribute. CPU dispatch computes release, allocation, motion and animation. The test clears per-pass counters before each isolated visit.",
+    "The existing HangedReploidMotion.Advance switch agrees on the direction tie, velocity signs, marker gating and extra wait-to-restart visit. Its NormalReleaseAndHopCycleMatchesOriginalStageCapture test uses a subset of the same fields. Our independent left/right and wall controls check a map edge at X=448. Starting at X=442, the actor with vx=384 moves, corrects back to 442 with fraction 128 and stops horizontally while retaining upward 512.",
+    "The capture covers one scene and the isolated actor. It does not establish other slope or acceleration cases, simultaneous damage, engine scheduling, graphics, audio output or a shared X1/X3 table. Only command IDs and order are compared."
+  ],
+  "blocks": [
+    {
+      "at": "01BF3C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bind the step directory to the released actor.",
+      "notes": {
+        "01BF3C": "Read the even byte as a displacement. State $04 enters here from $01:BE2A.",
+        "01BF3E": "After the selected RTS the caller polls receiver number six, then submits the intact contact descriptor."
+      }
+    },
+    {
+      "at": "01BF94",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the measured entry edge from the gravity note.",
+      "notes": {
+        "01BF94": "BIT #$04 on +$2B provides Z. A clear floor bit goes to $01:BF96 for another gravity step."
+      }
+    },
+    {
+      "at": "01BF9B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First landing only, reached by the taken floor branch.",
+      "notes": {
+        "01BF9B": "Clear both signed velocity words. Preserve the corrected 24-bit positions.",
+        "01BFA5": "Load selector three via $2F:A000 and the actor animation group.",
+        "01BFAB": "Step four waits for a negative animation marker."
+      }
+    },
+    {
+      "at": "01BFAE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate aiming on bit seven.",
+      "notes": {
+        "01BFAE": "Read the marker before this visit advances the animation.",
+        "01BFB0": "N clear leaves step four unchanged."
+      }
+    },
+    {
+      "at": "01BFB3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the aim step.",
+      "notes": {
+        "01BFB3": "Advance to step six without aiming until the next visit."
+      }
+    },
+    {
+      "at": "01BFB8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Choose horizontal speed once per three-hop cycle.",
+      "notes": {
+        "01BFBC": "Clear the facing bit first. Other attributes survive.",
+        "01BFC2": "Read the signed leftward default, -384 subpixels per update.",
+        "01BFCA": "Unsigned comparison of player X with integer actor X.",
+        "01BFCC": "C clear leaves the negative speed. Equality takes the rightward path.",
+        "01BFD0": "Two’s complement makes the speed +384.",
+        "01BFDA": "Raise bit six in the byte attribute."
+      }
+    },
+    {
+      "at": "01BFDC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize hop zero and install the windup.",
+      "notes": {
+        "01BFDC": "The left branch arrives with A16. The right branch arrives with A8. REP normalizes both.",
+        "01BFE0": "Save the signed initial velocity separately.",
+        "01BFE4": "Clear +$1F and the byte offset into the five-byte records.",
+        "01BFEA": "The first upward component is +512, before gravity.",
+        "01BFF3": "Select animation four. The outer animation tick still runs on this visit.",
+        "01BFF9": "Step eight polls the new script marker."
+      }
+    },
+    {
+      "at": "01BFFC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the jump request on the takeoff marker.",
+      "notes": {
+        "01BFFE": "N clear leaves step and command queue alone."
+      }
+    },
+    {
+      "at": "01C001",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request takeoff once.",
+      "notes": {
+        "01C003": "Submit positional command $08 once, before step $0A.",
+        "01C009": "The following visit begins integration."
+      }
+    },
+    {
+      "at": "01C00C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity and motion before collision during a hop.",
+      "notes": {
+        "01C00C": "Subtract the acceleration byte from upward velocity, integrate signed horizontal and inverted upward components.",
+        "01C012": "Use descriptor offset $C2FE in DBR $06, center (0,0), half extents (5,16).",
+        "01C018": "Resolve world contacts and update +$2B.",
+        "01C020": "Floor bit two takes precedence over bits selected by $0B.",
+        "01C024": "Z set preserves motion.",
+        "01C026": "Clear only horizontal speed on a remaining selected contact."
+      }
+    },
+    {
+      "at": "01C02B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the floor in the moving phase.",
+      "notes": {
+        "01C02D": "Submit positional command $09 on landing.",
+        "01C033": "Select animation five before indexing the delay.",
+        "01C037": "X is a byte offset 0, 5 or 10.",
+        "01C039": "The last byte of each record is a dwell of 0, 0 or 120.",
+        "01C040": "Step $0C waits for the marker, then the dwell."
+      }
+    },
+    {
+      "at": "01C043",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the delay only while the marker is set.",
+      "notes": {
+        "01C047": "N clear returns without decrementing."
+      }
+    },
+    {
+      "at": "01C04A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait while the dwell is nonzero.",
+      "notes": {
+        "01C04C": "Only a zero on entry can advance the sequence.",
+        "01C04F": "A transition from one to zero still consumes the visit."
+      }
+    },
+    {
+      "at": "01C052",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the record by five and reuse the prior facing.",
+      "notes": {
+        "01C056": "The third landing returns to step six for fresh aim.",
+        "01C058": "Five byte increments convert offsets 0 and 5 to 5 and 10.",
+        "01C062": "Load the leftward speed -384 or -768 using A16 and X8.",
+        "01C067": "The upward word is +512 or +896.",
+        "01C06E": "Mask bit six of the low attribute byte. The adjacent byte does not affect the decision.",
+        "01C071": "Z set keeps the default sign. Otherwise negate the new speed."
+      }
+    },
+    {
+      "at": "01C07B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Start the next windup.",
+      "notes": {
+        "01C07F": "Reinstall selector four without another player comparison.",
+        "01C085": "Return to marker polling at step eight."
+      }
+    },
+    {
+      "at": "01C088",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End the third dwell.",
+      "notes": {
+        "01C088": "Set step six. The next visit recomputes direction, speed and record offset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte displacement in the released-state directory.",
+      "refs": [
+        "01BF3C",
+        "01BFAB",
+        "01BFB5",
+        "01BFF9",
+        "01C009",
+        "01C040",
+        "01C085",
+        "01C08A"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pre-tick animation marker. A negative byte authorizes each wait transition.",
+      "refs": [
+        "01BFAE",
+        "01BFFC",
+        "01C045"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing right in bit six. Reused on the second and third hops.",
+      "refs": [
+        "01BFBC",
+        "01BFDA",
+        "01C06C"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Wall and other selected contacts zero both bytes.",
+      "refs": [
+        "01BF9D",
+        "01BFC5",
+        "01BFD4",
+        "01C026",
+        "01C028",
+        "01C065",
+        "01C079"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed, decreasing with gravity.",
+      "refs": [
+        "01BF9F",
+        "01BFED",
+        "01C06A"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "World descriptor offset $C2FE, restored before collision.",
+      "refs": [
+        "01C012",
+        "01C016"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "World contact flags. Floor $04, other tested contacts $0B.",
+      "refs": [
+        "01C01C",
+        "01C01E",
+        "01C022"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Dwell in marked visits. Zero is tested before subtracting one.",
+      "refs": [
+        "01C03C",
+        "01C04A",
+        "01C04F"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte displacement into the hop records, 0, 5 or 10.",
+      "refs": [
+        "01BFE6",
+        "01C037",
+        "01C052",
+        "01C05D"
+      ]
+    },
+    {
+      "base": "Actor D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Copy of the initial signed horizontal speed. Later uses remain open.",
+      "refs": [
+        "01BFE0"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used only for the initial aim in each cycle.",
+      "refs": [
+        "01BFC7",
+        "01BFCA"
+      ]
+    },
+    {
+      "base": "DBR $06",
+      "offset": "$C30E + 5i",
+      "size": 5,
+      "meaning": "Each of three records holds a signed leftward word, an upward word and a delay byte. The initial velocity pair uses unindexed operands.",
+      "refs": [
+        "01BFC2",
+        "01BFEA",
+        "01C039",
+        "01C062",
+        "01C067"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01BF63",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF71",
+      "use": "01BF3E",
+      "meaning": "Clear velocity and unlink support."
+    },
+    {
+      "at": "01BF65",
+      "width": 2,
+      "bank": "01",
+      "target": "01BF8C",
+      "use": "01BF3E",
+      "meaning": "Probe before falling."
+    },
+    {
+      "at": "01BF67",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFAE",
+      "use": "01BF3E",
+      "meaning": "Wait for the landing marker."
+    },
+    {
+      "at": "01BF69",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFB8",
+      "use": "01BF3E",
+      "meaning": "Aim and prepare the first hop."
+    },
+    {
+      "at": "01BF6B",
+      "width": 2,
+      "bank": "01",
+      "target": "01BFFC",
+      "use": "01BF3E",
+      "meaning": "Wait for the takeoff marker."
+    },
+    {
+      "at": "01BF6D",
+      "width": 2,
+      "bank": "01",
+      "target": "01C00C",
+      "use": "01BF3E",
+      "meaning": "Integrate, probe, land or stop horizontally."
+    },
+    {
+      "at": "01BF6F",
+      "width": 2,
+      "bank": "01",
+      "target": "01C043",
+      "use": "01BF3E",
+      "meaning": "Wait for the landing marker and dwell."
+    },
+    {
+      "at": "01BFC3",
+      "width": 2,
+      "bank": "06",
+      "target": "06C30E",
+      "use": "01BFC2",
+      "meaning": "First leftward velocity word."
+    },
+    {
+      "at": "01BFEB",
+      "width": 2,
+      "bank": "06",
+      "target": "06C310",
+      "use": "01BFEA",
+      "meaning": "First upward velocity word."
+    },
+    {
+      "at": "01BFA6",
+      "width": 3,
+      "target": "08C690",
+      "use": "01BFA5",
+      "meaning": "Load selector three via $2F:A000 and the actor animation group."
+    },
+    {
+      "at": "01BFF4",
+      "width": 3,
+      "target": "08C690",
+      "use": "01BFF3",
+      "meaning": "Select animation four. The outer animation tick still runs on this visit."
+    },
+    {
+      "at": "01C004",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C003",
+      "meaning": "Submit positional command $08 once, before step $0A."
+    },
+    {
+      "at": "01C00D",
+      "width": 3,
+      "target": "00D98D",
+      "use": "01C00C",
+      "meaning": "Subtract the acceleration byte from upward velocity, integrate signed horizontal and inverted upward components."
+    },
+    {
+      "at": "01C019",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "01C018",
+      "meaning": "Resolve world contacts and update +$2B."
+    },
+    {
+      "at": "01C02E",
+      "width": 3,
+      "target": "00851E",
+      "use": "01C02D",
+      "meaning": "Submit positional command $09 on landing."
+    },
+    {
+      "at": "01C034",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C033",
+      "meaning": "Select animation five before indexing the delay."
+    },
+    {
+      "at": "01C080",
+      "width": 3,
+      "target": "08C690",
+      "use": "01C07F",
+      "meaning": "Reinstall selector four without another player comparison."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C312",
+      "use": "01C039",
+      "count": 1,
+      "stride": 1,
+      "meaning": "First landing uses byte offset zero. The remaining dwell reads are grouped with the other indexed fields."
+    },
+    {
+      "at": "06C30E",
+      "firstIndex": 5,
+      "uses": [
+        "01C062",
+        "01C067",
+        "01C039"
+      ],
+      "stride": 5,
+      "count": 2,
+      "meaning": "Second and third hops. X8 selects offsets 5 and 10. Read two A16 velocities at takeoff setup and one A8 dwell on landing."
+    }
+  ]
+}
