@@ -210,3 +210,141 @@ separately from the track signal and body phase.
 - `spike-x1` and `spike-x2` separate [damage and admission](../native-spike-profiles/README.md).
   Check the request before armor at X1 `$84:9495` and X2 `$08:D509`.
   For the X2 ceiling, compare the sensor and previous latch before HP.
+
+## Linux reproduction check, December 26
+
+Re-read Windows feedback at `4c9abb1f118e560d7ba6d8d901235da435afe262`.
+The last section below adds a cold boot measurement for `stage-length`.
+
+The private host runs the [2.11 Linux x64 release](https://github.com/TASEmulators/BizHawk/releases/tag/2.11)
+on Debian 13, Mono 6.12.0.199, Lua 5.4 and Xvfb 21.1.16. The release
+archive SHA-256 is `cdaf9650d880bae660d63a388430f630b8d8a96b1ba59ebf0e0195a645c3bab8`.
+The XSharp tool `tools/parity/linux_movie_audit.py` launches
+each process through the project's background launcher. Each run uses
+its own X server, temporary home, config, ROM copy, playback copy and
+portable emulator. No audio device receives output. The Lua script
+checks the muted flag, 100% speed, clock throttle, zero frame skip,
+normal rendering and consecutive frame numbers. It never injects
+controller input or changes emulated memory.
+
+Frame zero precedes input zero. For each of two stepped runs, pause
+before sampling, release the pause for one `emu.frameadvance()` and
+pause again. Compare both against a third run that stays unpaused
+through frame 60 (input indices 0–59). At each index compare every available SNES working
+and video memory domain by SHA-256, the lag flag, stage, player origin,
+action, substep, HP, RNG and camera, as well as PNG bytes and decoded
+RGBA pixels. A repeated image can accompany a change in WRAM.
+
+**X1 control.** A private Snes9x state saved after 225 neutral boot
+frames on the pinned X1 image supplied the core and sync settings for
+a short local BK2 with 67 neutral inputs. The restored WRAM and VRAM
+digests at zero matched the independently saved pair. All 61 samples
+agreed across all three processes. There were 61 distinct WRAM hashes
+(131,072 bytes), one VRAM hash (65,536 bytes) and 16 distinct 256×224
+images. The 44 adjacent repeated images matched the normal-speed run.
+This core exposed neither CGRAM nor OAM. The control has no embedded
+framebuffer. Its black initial video buffer differs from the boot
+screen at save time. The memory match and the comparison of subsequent
+frames do not establish restoration of that display.
+
+- Domain log SHA-256 `89182bc5b406f1d266370fd9b365009a3cf5915132d41afddf2d4653a5decbf9`.
+- Ordered RGBA SHA-256 `8eff260e63d70c3373b5459524db6ef5310708d0e51ff4792642be620d6dff99`.
+  This hashes the concatenated binary SHA-256 digests of the decoded frames.
+
+**Private recordings.** All 39 BK2s identify BSNESv115+. The 22 X1
+movies use USA Rev 1 (`c65216760ba99178100a10d98457cf11496c2097`), which
+differs from the pinned revision. Ten X2 and six X3 movies have a matching
+ROM and an embedded state. The eleventh X2 recording has no initial state.
+On X2 and X3 the recordings also require CX4 SHA-1
+`a002f4efba42775a31185d443f3ed1790b0e949a`. The first attempts with
+X2 Gap Jumps and X3 Catfish stopped at the missing firmware warning
+before playback. No substitution or conversion was used.
+
+
+The private CX4 file then matched all 16 headers. **All nine BSNES
+runs restored the recorded framebuffer and agreed at all 61 indices
+within each group.** Each group uses two stepped processes and one
+normal-speed process with the movie's original sync settings. The
+[receipts](linux-movies.json) contain hashes and counts only. The
+columns below count distinct hashes among the 61 observations in
+each run. Screen dimensions were 256×224 throughout.
+
+| Game and recording | Inputs available | WRAM | VRAM | CGRAM | OAM | APURAM | Images |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X2 Gap Jumps | 4,186 | 61 | 1 | 4 | 9 | 61 | 23 |
+| X3 Catfish Stage (begin) | 1,354 | 61 | 10 | 6 | 1 | 61 | 1 |
+| X3 Catfish Stage (heart tank) | 481 | 61 | 12 | 15 | 61 | 61 | 61 |
+
+The X2 positions before and after each of the first 60 inputs also
+match `XSharp.Tests/Fixtures/X2/dash-effect-schedule-gap.csv`. The X3
+[opening](../x23-movies/README.md) begins during decompression. Camera Y
+falls from 2560 to 2304 at 29 and rises by 32 per update through 37.
+The player origin reaches (384,2560) at 38. The image stays fixed even
+as video memory changes. The heart tank run controls for this by
+testing a moving scene with a different image on every update.
+
+For the X1 control, a second private BK2 differing only by the inclusion
+of the saved framebuffer restored the exact saved pixels. The six
+runs agreed on all memory samples and on the images at frames 1–60.
+The change in the initial display alone accounts for the change in
+adjacent repeats from 44 to 45. Both controlled X1 movies are distinct
+from the supplied Rev 1 recordings.
+
+**Warnings and limits.** Each BSNES process reported
+`Unexpected MemoryBlock hash mismatch.` on restore. The
+[2.11 loader](https://github.com/TASEmulators/BizHawk/blob/2.11/waterbox/waterboxhost/src/memory_block/mod.rs#L916-L936)
+prints that warning and continues. The actual core and active CX4 hash
+were checked in each log. All processes logged two Mono X11 `BadMatch`
+messages and exited normally. The warning's cause remains open. These
+comparisons establish repeatability in this Linux build. They cannot
+certify the whole state against Windows, physical hardware or XSharp.
+
+### Repeat privately
+
+Use an unpacked official Linux build with Mono, Lua 5.4, libgdiplus,
+SDL2, OpenAL, Xvfb, xauth and Python with Pillow. Allow a short writable
+`TMPDIR` for Mono's Unix socket. Pass the original BK2 and an unused
+directory outside Git. Repeat using the matching X3 path for the other
+two cases. Keep the entire output private, including all playback copies,
+screenshots, data and logs.
+
+~~~sh
+python3 -B tools/parity/linux_movie_audit.py \
+    --emulator "$BIZHAWK/EmuHawk.exe" --movie "$MOVIES/Gap Jumps.bk2" \
+    --rom "$XSHARP_TEST_ROM_X2" --cx4 "$CX4" --output "$PRIVATE/gap-60"
+~~~
+
+For each sequence hash, concatenate the binary SHA-256 digest of each
+PNG or each decoded RGBA image in order, then apply SHA-256. Compare
+these columns separately from the runtime warnings.
+
+
+### X3 cold boot follow-up for `stage-length`
+
+The no-input path reaches the tail **before the normal stage setup**.
+Two independent muted BSNESv115+ boots with entropy setting 1 showed
+the same 96-byte digest at frame zero, at `$00:8003` and through the
+first transfer to VRAM. No movie, loaded state or memory writes from
+Lua were used. Times here are the value of `emu.framecount()` inside
+the CPU callback. The second run watched every address from
+`$7F:7D9F` through `$7F:7DFF`. One CPU write was observed at the last
+decompressed byte `$7F:7D9F`. None was observed in the tail. The
+per-frame digest did not change either.
+
+- At 636 the title path takes `$00:890E` to `$00:9133`. The first
+  six selectors at `$00:B47A` are `20 2C 20 20 66 04`. Resources at
+  `$00:B730` are `0F 24 0F 0F 83 1B` with zero initial displacement.
+- At 680, stage 00 and checkpoint 05 use list `$06:F4B1`. Resource
+  `$1B` ends at X=`$7DA0` in `$00:B812` at 724. At 725 the descriptor
+  is posted. At 726 the queue selects `$7F:0000`, length `$7E00` and
+  VRAM destination word `$1100`. See the [channel setup](../native-code/x3/x3-shared-03807d.md).
+- At `$7E:226D` and `$7E:2270` the second run still shows the previous
+  VRAM hash. At `$7E:2271` the 96 bytes at VRAM byte offset `$9FA0`
+  match WRAM offset `$17DA0`. The same match is visible at the next
+  list in both runs. The common SHA-256 is
+  `d526f7db839638341810b23130b026b07a4a0ade8907a054fd7da4587644889a`.
+
+For this path the source is retained power-on memory. Preserve the
+previous contents when the worker output is short. The observed power-on
+digest and callback timing are specific to the tested emulator settings.
+An earlier stage can still replace the tail as shown in section 1.

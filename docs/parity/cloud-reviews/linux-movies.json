@@ -1,0 +1,167 @@
+[
+  {
+    "game": "X2",
+    "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
+    "core": "BSNESv115+",
+    "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+    "warnings": {
+      "paused-a": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "paused-b": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "normal": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    "movieSha256": "7A880EF4635D2B15F8AF963DF6E2915C7D37A09B43160ED37F4E5BEC62134E4E",
+    "movieInputs": 4186,
+    "emuhawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "waterboxFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+    "inputs": 60,
+    "samplesPerRun": 61,
+    "runs": [
+      "paused-a",
+      "paused-b",
+      "normal"
+    ],
+    "initialFramebuffer": "match",
+    "domainDistinctHashes": {
+      "WRAM:131072": 61,
+      "VRAM:65536": 1,
+      "CGRAM:512": 4,
+      "OAM:544": 9,
+      "APURAM:65536": 61
+    },
+    "imageSizes": [
+      [
+        256,
+        224
+      ]
+    ],
+    "distinctImages": 23,
+    "repeats": {
+      "repeatedImages": 19,
+      "repeatedWithMemoryChange": 19,
+      "repeatedWithVideoMemoryChange": 0
+    },
+    "domainsCsvSha256": "D21404A4220653B947BAAA8B167EA83512CC9388A82C5B9B69621FF9EC53C63C",
+    "statesCsvSha256": "561450CA55FB58862B5A9161B04716230D5CB45F4CD4EE372D5E2BAC6041D48F",
+    "pngSequenceSha256": "60ad73ec95c9ebee92818287b11e750c6fec534b4956539a15acd1a84a8350a2",
+    "rgbaSequenceSha256": "055f277926ad0d06aa347c3da87c401f76a8186d54c3aa91cfcf6c2464fcf8ea"
+  },
+  {
+    "game": "X3",
+    "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+    "core": "BSNESv115+",
+    "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+    "warnings": {
+      "paused-a": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "paused-b": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "normal": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    "movieSha256": "82F2A504C0F3F5857042BAB3B8760D0A5D716940773E90AFA0FED1997BFA1871",
+    "movieInputs": 1354,
+    "emuhawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "waterboxFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+    "inputs": 60,
+    "samplesPerRun": 61,
+    "runs": [
+      "paused-a",
+      "paused-b",
+      "normal"
+    ],
+    "initialFramebuffer": "match",
+    "domainDistinctHashes": {
+      "WRAM:131072": 61,
+      "VRAM:65536": 10,
+      "CGRAM:512": 6,
+      "OAM:544": 1,
+      "APURAM:65536": 61
+    },
+    "imageSizes": [
+      [
+        256,
+        224
+      ]
+    ],
+    "distinctImages": 1,
+    "repeats": {
+      "repeatedImages": 60,
+      "repeatedWithMemoryChange": 60,
+      "repeatedWithVideoMemoryChange": 10
+    },
+    "domainsCsvSha256": "33E9B343E3EAAD68B37A7EE12ABAFDDD82C791CF24B0A4A8D8B2CBD8A9411A2B",
+    "statesCsvSha256": "DB2050B5ED6BDEE781B7769365C740F52D8D6C7AAD1E4C9221ED8A85F7181533",
+    "pngSequenceSha256": "2cb5394786c73e9fd5669168da7193be78315cd02df60eca8f76f1590be9c23b",
+    "rgbaSequenceSha256": "cb56520e8ecd7412ffd90fbb6ff15213bff7dc7ff1712e8bdfa5a013edbdee57"
+  },
+  {
+    "game": "X3",
+    "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+    "core": "BSNESv115+",
+    "cx4Sha1": "a002f4efba42775a31185d443f3ed1790b0e949a",
+    "warnings": {
+      "paused-a": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "paused-b": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      },
+      "normal": {
+        "waterboxHashMismatch": 1,
+        "x11BadMatch": 2
+      }
+    },
+    "movieSha256": "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE",
+    "movieInputs": 481,
+    "emuhawkSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "waterboxFileSha256": "9FC01812443F81AC04521788AC5DEC33FCC17F9E3B754DC49D9A347D75F67016",
+    "inputs": 60,
+    "samplesPerRun": 61,
+    "runs": [
+      "paused-a",
+      "paused-b",
+      "normal"
+    ],
+    "initialFramebuffer": "match",
+    "domainDistinctHashes": {
+      "WRAM:131072": 61,
+      "VRAM:65536": 12,
+      "CGRAM:512": 15,
+      "OAM:544": 61,
+      "APURAM:65536": 61
+    },
+    "imageSizes": [
+      [
+        256,
+        224
+      ]
+    ],
+    "distinctImages": 61,
+    "repeats": {
+      "repeatedImages": 0,
+      "repeatedWithMemoryChange": 0,
+      "repeatedWithVideoMemoryChange": 0
+    },
+    "domainsCsvSha256": "94AB5D4DC363826A19A98186E710DA365B0F1463529F4F9F9DA99C08AD3C08D8",
+    "statesCsvSha256": "2C5EAA8D67F63663FE73311F11CFCDE769494717B899C1AB4847EEF57E61F54D",
+    "pngSequenceSha256": "918e8edb6eb6b64c39879129fd82c7cbd9f92871633a1f6b37b9452d2b78b92d",
+    "rgbaSequenceSha256": "622a548a8acd365c55c4601a35700e5c66b68855d4f2943c8499be5751f83048"
+  }
+]
