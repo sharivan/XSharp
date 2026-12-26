@@ -1275,6 +1275,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetAirStateAnimation();
     }
 
+    // Raw $3E request before equipment. X1 $84:943F/$9590/$98B0 also
+    // covers strict X1. X2 $08:D116/$D509 and X3 $04:C4BB/$C8D8 use two.
+    private FixedSingle NonLethalSpikeDamage => Physics switch
+    {
+        MegaManXPhysicsProfile => 8,
+        MegaManX2PhysicsProfile or MegaManX3PhysicsProfile => 2,
+        _ => NON_LETHAN_SPIKE_DAMAGE
+    };
+
     protected override void OnBlockedUp()
     {
         base.OnBlockedUp();
@@ -1300,7 +1309,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             if (TouchingNonLethalSpikeUp)
             {
-                Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                Hurt(this, NonLethalSpikeDamage);
                 return;
             }
         }
@@ -1350,7 +1359,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                 if (TouchingNonLethalSpikeLeft)
                 {
-                    Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                    Hurt(this, NonLethalSpikeDamage);
                     return;
                 }
             }
@@ -1384,7 +1393,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                 if (TouchingNonLethalSpikeRight)
                 {
-                    Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                    Hurt(this, NonLethalSpikeDamage);
                     return;
                 }
             }
@@ -1423,7 +1432,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (LandedOnNonLethalSpike)
                     {
-                        Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                        Hurt(this, NonLethalSpikeDamage);
                         return;
                     }
                 }
@@ -1619,7 +1628,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             if (TouchingNonLethalSpikeLeft)
             {
-                Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                Hurt(this, NonLethalSpikeDamage);
                 return;
             }
         }
@@ -1695,7 +1704,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             if (TouchingNonLethalSpikeRight)
             {
-                Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                Hurt(this, NonLethalSpikeDamage);
                 return;
             }
         }
@@ -2260,7 +2269,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                         if (LandedOnNonLethalSpike)
                         {
-                            Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                            Hurt(this, NonLethalSpikeDamage);
                             return;
                         }
                     }
@@ -2620,10 +2629,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                                         if (TouchingNonLethalSpikeRight)
                                         {
-                                            if (!PressingRight)
+                                            // X2 $08:9915 and X3 $04:8550 apply damage on
+                                            // a successful probe even without steering.
+                                            // X1 $81:967C requests only the hurt pose.
+                                            if (!PressingRight && Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile))
                                                 DoHurtAnimation();
                                             else
-                                                Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                                                Hurt(this, NonLethalSpikeDamage);
 
                                             return;
                                         }
@@ -2638,10 +2650,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                                         if (TouchingNonLethalSpikeLeft)
                                         {
-                                            if (!PressingLeft)
+                                            if (!PressingLeft && Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile))
                                                 DoHurtAnimation();
                                             else
-                                                Hurt(this, NON_LETHAN_SPIKE_DAMAGE);
+                                                Hurt(this, NonLethalSpikeDamage);
 
                                             return;
                                         }
@@ -4141,6 +4153,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // solid pixel. The converted sample already accounts for that boundary.
         Origin += push * Vector.DOWN_VECTOR;
         WasBlockedUp = true;
+        // The deferred latch suppresses Sprite's rising edge. Resolve only the
+        // hazard here, after the integer correction ($84:9590 / $08:D116).
+        // Ordinary ceilings still wait for the next controller update.
+        if (Physics is (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile) && WorldCollider.UpMaskFlags.IsSpike())
+            OnBlockedUp();
     }
 
     protected override bool DeferUpwardCollisionResolution(SpriteCollider collider)
