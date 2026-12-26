@@ -22,6 +22,7 @@ public sealed class X2BusterControl
         get; private set;
     }
     public bool CanDamage => Alive && canDamage;
+    public bool DrawRequested { get; private set; }
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8),
         (id is 0 or 6) && !canDamage && routine == 2 ? ImpactPoint.Y : 0);
@@ -45,6 +46,8 @@ public sealed class X2BusterControl
         routine = 2;
         state = substate = 0;
         Alive = true;
+        // $01:86A8 and $01:8AFD return before the first draw submission.
+        DrawRequested = id is 0 or 6;
         canDamage = id != 3;
         vx = (short) ((right ? 1 : -1) * (id == 0 ? 1024 : 1536));
         initializedAnimation = id != 3;
@@ -145,6 +148,7 @@ public sealed class X2BusterControl
     {
         if (!Alive)
             return;
+        DrawRequested = true;
         if (id is 0 or 6)
         {
             if (routine is 6 or 8)
@@ -215,7 +219,7 @@ public sealed class X2BusterControl
                 animation.Advance();
             }
             else
-                Alive = false;
+                DrawRequested = Alive = false;
             return;
         }
         if (state == 0)
@@ -258,6 +262,7 @@ public sealed class X2BusterControl
         }
         if (!InBounds(cameraX, cameraY))
         {
+            DrawRequested = false;
             routine = 8;
             state = 4;
             canDamage = false;

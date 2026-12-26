@@ -215,5 +215,6 @@ internal static class BusterSprites
                         PrepareX1ChargePieces(sheet, pose, rect.X);
                 }
             }
+        X2BusterPresentation.AddSequences(sheet);
     }
 }

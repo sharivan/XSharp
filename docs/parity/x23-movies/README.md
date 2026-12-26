@@ -560,6 +560,39 @@ X=158 visit 6 schedules routine 8/state 4 and visit 7 removes the shot.
 checks the world-space contacts. These are targeted checks, independent
 of whole-movie agreement.
 
+### Charged images on the X2 adapters
+
+The two X2 controller adapters use the image byte (+$17, low seven bits)
+as a direct frame index. The 12 entries of each sheet include the firing,
+flight, hit and stationary reflected burst images. Allocation returns at
+`$01:86A8` or `$01:8AFD` before the first draw request. Culling disables
+display on the rejection visit, before the next dispatch releases the slot.
+
+| Group | Frame pointer list | Tile directory | Scripts in selector order |
+| --- | --- | --- | --- |
+| $0E | $0D:86C0 | $05:9BFC | $2F:B9EA, B9FB, BA09, BA17 |
+| $9E | $0D:B057 | $05:9CC1 | $2F:D5AE, D5B9, D5C4, D5D2 |
+
+Read a long pointer at `$0D:8000 + 3 * group`, then one per image.
+Each list starts with a count followed by four-byte records (attributes,
+signed X, signed Y, tile). Bit 5 selects a 16-pixel square. Starting at
+the directory plus its image-relative word, read the number of 16-byte
+units, long source and destination VRAM word. Zero keeps the preceding
+upload. Destination bit 15 ends the list. Use the low 15 bits relative
+to VRAM word $6000. In particular, visit image 4 or 5 before 6 on $0E
+to retain the second tile in the lower row of the 16-pixel square.
+Apply tile flips and mirror the left-facing assembly about the gun origin.
+Use color indices 1–14 from $05:B160, expanding each component by a left
+shift of three. Index zero is transparent.
+
+`X2BusterArtSmoke` hashes each loaded crop against that reference, including
+the signed left and top, width and height as four bytes, followed by RGBA
+in row order with transparent pixels normalized to zero. The source atlas
+is unchanged. The 38 × 16 flight cell and the 14 × 20 impact cell come
+from another color row and use an indexed palette at load time. The arm
+fixture compares the image actually selected during the shot. This does
+not cover whole-screen composition, priority or simultaneous DMA requests.
+
 ## Neon Jump launch
 
 Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.

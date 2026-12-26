@@ -105,6 +105,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(true, true, 3)]
     public void X2BusterAdaptersFaceAndPublishOneContactBoxOnTheMarker(bool stored, bool right, byte id)
     {
+        PrepareWeaponReflectionAudio();
         engine.PlayerBuster = BusterProfile.X2;
         PrepareBusterSheet();
         var owner = Target();
@@ -126,19 +127,29 @@ public partial class CommonEnemyIntegrationTests
         shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
-        var name = id == 1 ? "X2/SemiChargedShot" : "X2/ChargedShot";
+        var name = id == 1 ? "X2/SemiChargedShotNative" : "X2/ChargedShotNative";
         int marker = id == 1 ? 9 : 5;
         long now = engine.FrameCounter;
-        for (int visit = 0; visit <= marker + 1; visit++)
+        for (int visit = 0; visit <= marker + 18; visit++)
         {
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, now + visit);
             shot.PreThink();
             shot.DoFrame();
             shot.PostThink();
-            if (visit < marker) continue;
+            var state = stored ? ((X2StoredBuster)shot).OriginalState : ((NativeBuster)shot).OriginalState;
+            Assert.Equal(name, shot.CurrentAnimation.Name);
+            Assert.Equal(state.AnimationFrame, shot.CurrentAnimation.CurrentFrame);
+            Assert.Equal("X2 Buster", shot.PaletteName);
+            Assert.False(shot.Animating);
+            if (visit == marker + 5)
+                shot.Reflect();
+            if (visit > marker + 5)
+                Assert.InRange(shot.CurrentAnimation.CurrentFrame, 7, 11);
+            if (visit < marker || visit > marker + 1) continue;
             int dx = id == 1 ? visit == marker ? 6 : 5 : visit == marker ? 3 : -9;
             Assert.Equal(shot.Origin + (right ? dx : -dx, 0), shot.Hitbox.Center);
-            Assert.Equal(visit == marker ? name + "Firing" : name, shot.CurrentAnimation.Name);
+            Assert.Equal(id == 1 ? visit == marker ? 3 : 4 : visit == marker ? 1 : 3,
+                shot.CurrentAnimation.CurrentFrame);
             Assert.Equal(owner.Direction, shot.Direction);
             Assert.Equal(Direction.RIGHT, shot.DefaultDirection);
         }
@@ -193,7 +204,9 @@ public partial class CommonEnemyIntegrationTests
             {
                 Assert.Equal(ushort.Parse(row[18]), state.AnimationScript);
                 Assert.Equal(byte.Parse(row[16]), state.AnimationRemaining);
+                Assert.Equal(byte.Parse(row[17]), shot.CurrentAnimation.CurrentFrame);
             }
+            Assert.Equal(row != first && state.Routine != 8, shot.Visible);
         }
         Assert.Equal(count, rows.Length);
     }

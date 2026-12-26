@@ -2642,6 +2642,7 @@ internal static class LevelAnimationSmoke
             Require(scene.AsSpan(0, 8192).SequenceEqual(start.LowRam.Span), "The captured start differs from the movie.");
         engine.Demo.StartPartialPlayback(movie);
         Require(start.ReadyFrames > 0 && !engine.Demo.PlayerDispatched, "Expected a pre-teleport movie.");
+        X2BusterArtSmoke.Verify(engine);
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var armProperty = typeof(Player).GetProperty("NativeArmFiringState",
@@ -2822,6 +2823,9 @@ internal static class LevelAnimationSmoke
                 var state = shot.OriginalState;
                 Require((state.Routine, state.State, state.Substate) == (ram[0x10D9], ram[0x10DA], ram[0x10DB]),
                     $"Stored shot at {i} is {state.Routine}/{state.State}/{state.Substate}, expected {ram[0x10D9]}/{ram[0x10DA]}/{ram[0x10DB]}.");
+                if (state.AnimationScript != 0 && shot.Visible)
+                    Require(shot.CurrentAnimation.CurrentFrame == (ram[0x10EF] & 127),
+                        $"Stored shot image at {i} is {shot.CurrentAnimation.CurrentFrame}, expected {ram[0x10EF] & 127}.");
                 Require(shot.Origin == new Vector(Word(0x10DD), Word(0x10E0)),
                     $"Stored shot at {i} is {shot.Origin}, expected {Word(0x10DD)}/{Word(0x10E0)}.");
                 if (ram[0xD58] != 0 && ram[0xD62] == 0x11)

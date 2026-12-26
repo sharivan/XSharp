@@ -92,13 +92,12 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         Origin = control.Origin;
         Velocity = control.Velocity;
         Damage = control.CanDamage ? Engine.PlayerBuster.GetDamage(BusterKind, IsDashBuster) : 0;
-        string name = WeaponId switch
+        if (WeaponId is 1 or 3)
         {
-            0 or 6 => "LemonShot",
-            1 => control.Preparing ? "SemiChargedShotFiring" : "SemiChargedShot",
-            _ => control.Preparing ? "ChargedShotFiring" : "ChargedShot"
-        };
-        SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name));
+            X2BusterPresentation.Apply(this, control);
+            return;
+        }
+        SetCurrentAnimationByName(Engine.PlayerBuster.Sequence("LemonShot"));
         Animating = false;
     }
     public override bool CanHit(Enemy enemy)

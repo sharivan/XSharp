@@ -11,6 +11,8 @@ internal static class BusterProfileSmoke
     internal static int Run(BaseEngine engine)
     {
         var profile = engine.PlayerBuster;
+        if (profile.SourceGame == OriginalGame.X2)
+            X2BusterArtSmoke.Verify(engine);
         var common = engine.CommonAudio;
         var playerProfile = engine.PlayerProfile;
         var physics = engine.PlayerPhysics;
@@ -35,11 +37,15 @@ internal static class BusterProfileSmoke
         string[] before = engine.Entities.OfType<BusterWeapon>().Where(s => s.Alive).Select(s => s.CurrentAnimation.Name).ToArray();
         for (int i = 0; i < 4; i++)
             BaseEngine.RunSingleFrame();
-        // Deliberately change host policy without invoking the public gameplay guard.
-        // Restore must recover the saved selection before reloading entities/assets.
-        typeof(BaseEngine).GetField("playerBuster", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, BusterProfile.Custom);
-        typeof(BaseEngine).GetField("commonAudio", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, CommonAudioProfile.Custom);
-        typeof(BaseEngine).GetField("playerProfile", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, PlayerProfile.Custom);
+        // Simulate a host that selected another profile before restoring the state.
+        // Use the loading scope so this also exercises the real profile setters.
+        using ((IDisposable)typeof(BaseEngine).GetMethod("BeginAssetPrecache",
+            BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!)
+        {
+            engine.PlayerProfile = PlayerProfile.Custom;
+            engine.PlayerBuster = BusterProfile.Custom;
+            engine.CommonAudio = CommonAudioProfile.Custom;
+        }
         saved.Position = 0;
         using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
             engine.Deserialize(reader);

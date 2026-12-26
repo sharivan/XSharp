@@ -78,13 +78,7 @@ public sealed class X2StoredBuster : BusterWeapon
         Origin = control.Origin;
         Velocity = control.Velocity;
         Damage = control.CanDamage ? BaseDamage : 0;
-        var state = OriginalState;
-        string name = Kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShot" : "ChargedShot";
-        name += state.Routine == 4 ? "Explode" : state.Routine == 8 && state.State != 4 ? "Hit" : control.Preparing ? "Firing" : "";
-        if (CurrentAnimation?.Name != Sequence(name))
-            SetCurrentAnimationByName(Sequence(name));
-        // Existing source atlas presentation; native OAM is independent of the verified clock.
-        Animating = true;
+        X2BusterPresentation.Apply(this, control);
     }
     protected override Box GetHitbox()
     {

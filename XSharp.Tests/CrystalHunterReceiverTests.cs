@@ -12,6 +12,15 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private void PrepareWeaponReflectionAudio()
+    {
+        var channel=new Mock<XSharp.Engine.Sound.SoundChannel>(1f);
+        channel.Protected().Setup<XSharp.Engine.Sound.ISoundStream>("CreateSoundStream").Returns(new Mock<XSharp.Engine.Sound.ISoundStream>().Object);
+        Set("soundChannels",Enumerable.Repeat(channel.Object,8).ToList());
+        Set("precachedSounds",new List<XSharp.Engine.Sound.PrecachedSound>{new("Enemy Helmet Hit","fixture")});
+        Set("precachedSoundsByName",new Dictionary<string,int>{["Enemy Helmet Hit"]=0});
+    }
+
     [Theory]
     [InlineData(false,1)]
     [InlineData(false,32)]
@@ -19,11 +28,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(true,32)]
     public void IncompatibleReceiverRejectsDamageAndCaptureInsideTheSharedDamageCallback(bool explicitlyReviewed,int health)
     {
-        var channel=new Mock<XSharp.Engine.Sound.SoundChannel>(1f);
-        channel.Protected().Setup<XSharp.Engine.Sound.ISoundStream>("CreateSoundStream").Returns(new Mock<XSharp.Engine.Sound.ISoundStream>().Object);
-        Set("soundChannels",Enumerable.Repeat(channel.Object,8).ToList());
-        Set("precachedSounds",new List<XSharp.Engine.Sound.PrecachedSound>{new("Enemy Helmet Hit","fixture")});
-        Set("precachedSoundsByName",new Dictionary<string,int>{["Enemy Helmet Hit"]=0});
+        PrepareWeaponReflectionAudio();
         var enemy=new CrystalReflectionReceiver{ExplicitlyReviewed=explicitlyReviewed};enemy.Health=health;
         var weapon=new X2CrystalHunterWeapon{Damage=1};
         var control=(X2CrystalHunterControl)typeof(X2CrystalHunterWeapon).GetField("control",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(weapon)!;
