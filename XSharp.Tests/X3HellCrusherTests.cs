@@ -1,5 +1,6 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
@@ -331,6 +332,66 @@ public partial class CommonEnemyIntegrationTests
         saber.Hurt(body, 1);
         saber.Hurt(body, 1);
         Assert.Equal(HellCrusher.Phase.Defeat, body.Action);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HellCrusherRaisedArmKeepsItsOwnPositionUntilTheDrillReturnsAndTracksAlign(bool admitSide)
+    {
+        var body = PrepareHellCrusher();
+        // The stage 07 ceiling and left wall samples used by the top drill and tracks.
+        engine.World.ForegroundLayout.AddMap((112, 0), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((0, 176), CollisionData.SOLID);
+        var shots = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        shots.Release(2000, Vector.NULL_VECTOR);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) effects.Release(3000 + i, Vector.NULL_VECTOR);
+        var arm = engine.Entities.OfType<HellCrusherPart>().Single(part => part.IsArm);
+        arm.NotifySpawn();
+        arm.PostSpawn();
+        engine.Player.Origin = (64, 70);
+        StepGansekiCarrier(body, 59);
+
+        List<HellCrusherDrill> drills = [];
+        for (int visit = 1; visit <= 616; visit++)
+        {
+            if (admitSide && visit == 136) shots.Release(2007, Vector.NULL_VECTOR);
+            foreach (var drill in drills)
+                if (!drill.MarkedToRemove) StepGansekiCarrier(drill);
+            StepGansekiCarrier(body);
+            StepGansekiCarrier(arm);
+            foreach (var drill in engine.Entities.OfType<HellCrusherDrill>().Where(d => d.Spawning))
+            {
+                drill.NotifySpawn();
+                drill.PostSpawn();
+                drills.Add(drill);
+            }
+
+            Assert.Equal(visit < 34 ? 0 : visit < 136 || !admitSide ? 1 : 2, drills.Count);
+            if (visit == 34) Assert.True(drills[0].Vertical);
+            if (visit is 117 or 136) Assert.Equal(new Vector(143.25, 80.875), body.Origin);
+            if (visit is >= 116 and < 460 || visit >= 460 && !admitSide)
+                Assert.Equal(new Vector(141, 81), arm.Origin);
+            if (visit == 136 && admitSide)
+            {
+                Assert.False(drills[1].Vertical);
+                Assert.Equal(new Vector(126, 92), drills[1].Origin);
+            }
+            if (visit is 135 or 136) Assert.Equal(15, body.ArmPose);
+            if (visit >= 137 && (!admitSide || visit < 299)) Assert.Equal(16, body.ArmPose);
+            if (visit == 299 && admitSide) Assert.Equal(15, body.ArmPose);
+            if (visit >= 461 && admitSide) Assert.Equal(body.PixelOrigin - (2, 0), arm.Origin);
+            Assert.Equal(visit switch
+            {
+                < 63 => HellCrusher.Phase.Raise,
+                < 117 => HellCrusher.Phase.Lift,
+                < 460 => HellCrusher.Phase.Slide,
+                < 583 => HellCrusher.Phase.Lower,
+                < 616 => HellCrusher.Phase.Fold,
+                _ => HellCrusher.Phase.Idle
+            }, body.Action);
+        }
     }
 
     [Theory]

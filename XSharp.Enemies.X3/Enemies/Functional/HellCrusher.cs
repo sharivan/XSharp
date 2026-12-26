@@ -24,6 +24,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
     public int Impacts { get; private set; }
     public Vector BasePosition { get; private set; }
     internal bool ClearingParts => defeatTick < 0 || MarkedToRemove;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Vector raisedArmPosition;
+    internal Vector ArmPosition => raised ? raisedArmPosition : PixelOrigin - (2, 0);
     private Vector room;
     private int ticks, age, defeatTick, nextBurst, flash;
     private int baseTimer, armAge, retractAge;
@@ -336,6 +339,9 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 }
                 break;
             case Phase.Lift:
+                // $3C:A428 starts the attack before $A42C/$A431 can copy the
+                // new coordinates. Keep the last follow position until reset.
+                var previousArm = ArmPosition;
                 Origin += Velocity;
                 if (PixelOrigin.Y >= room.Y + 80) break;
                 Origin = new Vector(Origin.X, room.Y + 80 + Origin.Y - PixelOrigin.Y);
@@ -343,6 +349,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
                 baseTimer = 96;
                 armAge = retractAge = 0;
                 armFired = horizontalReady = false;
+                raisedArmPosition = previousArm;
                 raised = true;
                 Set(Phase.Slide);
                 break;
@@ -377,7 +384,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         PlayNativeSound(0x34, "Launch drill");
         if (vertical) verticalReady = false;
         else armFired = true;
-        Vector muzzle = vertical ? PixelOrigin + (-19, -50) : PixelOrigin + (-17, 11);
+        Vector muzzle = vertical ? PixelOrigin + (-19, -50) : ArmPosition + (-15, 11);
         if (X3ProjectileSlots.TryCreate(muzzle, out HellCrusherDrill drill))
         {
             drill.Owner = Engine.Entities.GetReferenceTo(this);

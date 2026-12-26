@@ -46,6 +46,18 @@ in the controlled trace. This differs from an admitted drill that later
 runs out of link effects in the $1818 bank. That path can still signal
 its owner. The tests cover both timings, both axes, the held poses and
 continued vulnerability of the body.
+
+With only $1318 free the top drill launches on 34. Signal 3 at $3C:A346
+starts the raised arm on 117. The branch at $3C:A428 skips the follow
+calls at $3C:A42C and $3C:A431, leaving the arm at room (141,81) while
+the body clamps to (143.25,80.875). The side request on 136 uses the arm
+plus (-15,11) from $06:C4C4. Freeing $14D8 on that visit produces a
+drill at (126,92). On refusal the arm stays at (141,81) in pose 16
+from 137 through 616, even as the tracks align and the body returns to
+idle. See research revision 0a765fea, test_x3_drill_capacity.py. The
+CPU regression uses two solid samples and checks the body and arm
+separately, including a successful return control.
+
 - $06:E379 selects assembly $B5, graphics $A9, contact 2, HP 32 and receiver $19. All 38 damage columns from $06:E855 were checked. $02:DF64 supplies the 96-count hit response. The delayed room defeat sequence at $3F:E1C9 is shared with Hotareeca.
 
 ## Platform contact
