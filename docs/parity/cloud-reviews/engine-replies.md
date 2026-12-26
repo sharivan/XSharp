@@ -706,7 +706,8 @@ The `$0320..03FF` digest for both paths after the switch is
 `dc787c08c8a91d6817744b4a3e84514797e3952406b10131478dd2d2faa19ba4`.
 
 A Windows rendering check can use BG1 world (2911,1404), tile
-descriptor `$269D`, color index `$1C` at screen (95,124) and
+descriptor `$269D`, color index `$1C` at screen (95,123) after
+[the scanline correction](linux-x3-checkpoint.md) and
 camera (2816,1280). The earlier CP0 color differs from CP1.
 The CPU test establishes the palette buffer and a nontransparent
 tile sample. Check submission, priority, brightness and CGRAM
@@ -1068,3 +1069,35 @@ The earlier numbered replies above refer to the previous questions.
 4. **Chameleon.** The stage 01 color calculation above and the stage
    06 window use different sources. Neither establishes the source of
    the water effect in stages 02 or 11. Both are queued for controls.
+
+## X3 stage 01 after the door and after a life
+
+**Correction to the earlier BG1 example.** World (2911,1404)
+at camera (2816,1280) is output **(95,123)** on this 256 by 224
+display. My earlier CPU projection omitted the first visible
+scanline offset. The [layer check](linux-x3-checkpoint.md) reads
+VRAM byte offset `$ABD6`, descriptor `$269D` and color index `$1C`.
+Row 124 is `$6338` throughout that comparison.
+
+For the pinned X3 USA image, use stage 01 CP0 on the first
+`$00:9ABC`, then controller input through the room and both doors.
+The route reaches 6540 before the two approaches diverge.
+With Right held, `$39:C05A` requests list 2 at 6654, X=2945+38/256,
+player image 9, marker 6. `$3D:FF59` sees CP0 before the update to
+CP1 on this same advance. WRAM `$0338` already contains `$0D90`.
+CGRAM still has `$0088`. On the next display both read `$0D90`.
+
+Adding A on 6616–6623 gives X=2944+230/256 on 6645, image 11
+and marker 8. List 2 is selected but CP remains 0 and the screen
+still shows `$04CA`. On 6646, X=2946+94/256, CP1 and `$0D90`
+agree. In both approaches the old palette affects 48 visible BG1
+dots. The 55,168 differences on BG2 are behind opaque BG1.
+
+For the restart check let the player lose the last two HP on 7338
+and return from CP1. Compare 45 selected frames against a separate
+direct CP1 start at an offset of 6,721 frames. All 45 complete
+images and 135 isolated layer comparisons match, as do the selected
+player and palette fields. This compares native paths. The
+[frame data](linux-x3-checkpoint.json) leave XSharp parity open.
+The independent repeat matched 19 tables, 728 PNG files, 728
+memory blocks and 16 capture receipts. All media remain private.
