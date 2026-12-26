@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -65,7 +66,13 @@ public sealed class EntitySelector
         return FindAll(selector, context, classFallback).FirstOrDefault();
     }
 
-    public IEnumerable<Entity> FindAll(string selector, EntityIOContext context = default, bool classFallback = false)
+    public IEnumerable<Entity> FindAll(string selector, EntityIOContext context = default, bool classFallback = false) =>
+        Select(selector, context, classFallback, dispatch: false);
+
+    internal IEnumerable<Entity> InputRecipients(string selector, EntityIOContext context) =>
+        Select(selector, context, classFallback: true, dispatch: true);
+
+    private IEnumerable<Entity> Select(string selector, EntityIOContext context, bool classFallback, bool dispatch)
     {
         if (string.IsNullOrWhiteSpace(selector))
             return [];
@@ -85,13 +92,57 @@ public sealed class EntitySelector
             return engine.Entities.Where(e => CanTarget(e) && e.Index == index).ToArray();
 
         var matcher = NameMatcher(selector);
-        var named = engine.Entities.Where(e => CanTarget(e) && matcher(e.TargetName)).ToArray();
+        if (dispatch)
+            return DispatchMatches(matcher);
+        var named = engine.Entities.Where(e => CanTarget(e) && MatchesTargetName(e, matcher)).ToArray();
         if (named.Length != 0 || !classFallback)
             return named;
-        return engine.Entities.Where(e => CanTarget(e) &&
-            ((e.MapClassName is { } alias && matcher(alias)) ||
-             matcher(ClassName(e.GetType())) || matcher(e.GetType().Name))).ToArray();
+        return engine.Entities.Where(e => CanTarget(e) && MatchesClass(e, matcher)).ToArray();
     }
+
+    // An input can rename another entity synchronously. Freeze only the identities
+    // and their order, so neither slot reuse nor a growing chain of newly created
+    // recipients can extend this delivery. Nested dispatches have their own buffer.
+    private IEnumerable<Entity> DispatchMatches(Func<string, bool> matcher)
+    {
+        var candidates = ArrayPool<Entity>.Shared.Rent(engine.Entities.Count);
+        int count = 0;
+        try
+        {
+            foreach (var entity in engine.Entities)
+                candidates[count++] = entity;
+
+            bool named = false;
+            for (int i = 0; i < count; i++)
+            {
+                var entity = candidates[i];
+                if (!CanTarget(entity) || !MatchesTargetName(entity, matcher)) continue;
+                named = true;
+                yield return entity;
+            }
+            if (named) yield break;
+            for (int i = 0; i < count; i++)
+            {
+                var entity = candidates[i];
+                if (CanTarget(entity) && MatchesClass(entity, matcher))
+                    yield return entity;
+            }
+        }
+        finally
+        {
+            Array.Clear(candidates, 0, count);
+            ArrayPool<Entity>.Shared.Return(candidates);
+        }
+    }
+
+    private static bool MatchesClass(Entity entity, Func<string, bool> matcher) =>
+        (entity.MapClassName is { } alias && matcher(alias)) ||
+        matcher(ClassName(entity.GetType())) || matcher(entity.GetType().Name);
+
+    // Source's FindEntityByName skips unnamed entities before wildcard matching.
+    // They can still be reached by classname fallback or an explicit identity.
+    internal static bool MatchesTargetName(Entity entity, Func<string, bool> matcher) =>
+        !string.IsNullOrEmpty(entity.TargetName) && matcher(entity.TargetName);
 
     // Cache compiled patterns, never matches. Both target names and layout membership
     // may change between queries. Bound the cache for selectors supplied by scripts.

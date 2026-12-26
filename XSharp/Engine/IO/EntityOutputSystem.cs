@@ -302,7 +302,7 @@ public sealed partial class EntityOutputSystem
             return name.Equals(source.TargetName, StringComparison.OrdinalIgnoreCase);
         try
         {
-            return Selector.NameMatcher(name)(source.TargetName);
+            return EntitySelector.MatchesTargetName(source, Selector.NameMatcher(name));
         }
         catch (Exception error) when (error is NotSupportedException or ArgumentException)
         {
@@ -773,59 +773,58 @@ public sealed partial class EntityOutputSystem
             string selector = direct ? call.DirectTarget : connection.Target, input = direct ? call.DirectInput : connection.Input;
             EntityIOValue payload = call.Payload ?? (connection?.HasParameterOverride == true ? EntityIOValue.FromText(connection.Parameter) : EntityIOValue.FromJson(call.Value));
             int currentGeneration = generation;
-            Entity[] targets;
+            string DiagnosticTarget() => direct ? $"direct|{selector}|{input}" : DiagnosticRoute(connection);
+            bool found = false;
             try
             {
-                targets = Selector.FindAll(selector, context, classFallback: true).ToArray();
+                foreach (var target in Selector.InputRecipients(selector, context))
+                {
+                    if (generation != currentGeneration)
+                        return;
+                    found = true;
+                    if (rejectedInputs.Count != 0 && rejectedInputs.Contains((call.Connection, target.GetType())))
+                        continue;
+                    var previous = dispatching;
+                    dispatching = call;
+                    try
+                    {
+                        InvokeCore(target, input, payload, context.WithSelf(target), legacyValue: call.Payload == null);
+                    }
+                    catch (Exception ex)
+                    {
+                        if (generation != currentGeneration)
+                            return;
+                        // A single match today can be a different class tomorrow.
+                        // Isolating the whole connection also discards unrelated delayed calls.
+                        var type = target.GetType();
+                        bool reject = !direct && RejectsInput(target, input, ex, connection.HasParameterOverride);
+                        if (reject)
+                            rejectedInputs.Add((call.Connection, type));
+                        string status = reject ? "isolated" : "skipped";
+                        WarnOnce($"dispatch|{DiagnosticTarget()}|{type.FullName}|{status}",
+                            $"Connection {call.Connection}: {selector}.{input} {status} for {type.Name}: {ex.GetBaseException().Message}");
+                    }
+                    finally
+                    {
+                        if (generation == currentGeneration) dispatching = previous;
+                    }
+                }
             }
             catch (Exception error)
             {
+                if (generation != currentGeneration)
+                    return;
                 if (!direct)
                     Isolate(call.Connection, error.GetBaseException().Message);
                 else
                     WarnOnce("direct-selector|" + selector, error.GetBaseException().Message);
                 continue;
             }
-            string DiagnosticTarget() => direct ? $"direct|{selector}|{input}" : DiagnosticRoute(connection);
-            if (targets.Length == 0)
-            {
-                // A selector can legitimately match nothing now and resolve at the next emission.
-                WarnOnce($"missing|{DiagnosticTarget()}", $"Connection {call.Connection}: target '{selector}' does not exist; event skipped.");
-                continue;
-            }
-            foreach (var target in targets)
-            {
-                if (generation != currentGeneration)
-                    return;
-                if (!Selector.CanTarget(target) || rejectedInputs.Count != 0 && rejectedInputs.Contains((call.Connection, target.GetType())))
-                    continue;
-                var previous = dispatching;
-                dispatching = call;
-                try
-                {
-                    InvokeCore(target, input, payload, context.WithSelf(target), legacyValue: call.Payload == null);
-                }
-                catch (Exception ex)
-                {
-                    if (generation != currentGeneration)
-                        return;
-                    // A single match today can be a different class tomorrow.
-                    // Isolating the whole connection also discards unrelated delayed calls.
-                    var type = target.GetType();
-                    bool reject = !direct && RejectsInput(target, input, ex, connection.HasParameterOverride);
-                    if (reject)
-                        rejectedInputs.Add((call.Connection, type));
-                    string status = reject ? "isolated" : "skipped";
-                    WarnOnce($"dispatch|{DiagnosticTarget()}|{type.FullName}|{status}",
-                        $"Connection {call.Connection}: {selector}.{input} {status} for {type.Name}: {ex.GetBaseException().Message}");
-                }
-                finally
-                {
-                    if (generation == currentGeneration) dispatching = previous;
-                }
-            }
             if (generation != currentGeneration)
                 return;
+            // A selector may resolve on a later emission.
+            if (!found)
+                WarnOnce($"missing|{DiagnosticTarget()}", $"Connection {call.Connection}: target '{selector}' does not exist; event skipped.");
         }
 
         // A full frame is not proof of a loop. Preserve unrelated work, including
@@ -912,19 +911,13 @@ public sealed partial class EntityOutputSystem
         try
         {
             ValidateSelector(target, member);
-            var targets = Selector.FindAll(target, context, classFallback: true).ToArray();
-            if (targets.Length == 0)
-            {
-                WarnOnce("manual-missing|" + key, $"{kind} {target}.{member}: target does not exist; event skipped.");
-                return;
-            }
+            bool found = false;
             int before = generation;
-            foreach (var entity in targets)
+            foreach (var entity in Selector.InputRecipients(target, context))
             {
                 if (generation != before)
                     return;
-                if (!Selector.CanTarget(entity))
-                    continue;
+                found = true;
                 string recipient = key + "|" + entity.GetType().FullName;
                 if (manualFaults.Contains(recipient))
                     continue;
@@ -944,6 +937,8 @@ public sealed partial class EntityOutputSystem
                     WarnOnce(recipient + "|" + status, $"{kind} {target}.{member} {status} for {entity.GetType().Name}: {error.GetBaseException().Message}");
                 }
             }
+            if (!found)
+                WarnOnce("manual-missing|" + key, $"{kind} {target}.{member}: target does not exist; event skipped.");
         }
         catch (Exception error)
         {
