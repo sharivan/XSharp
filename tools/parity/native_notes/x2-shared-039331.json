@@ -1,0 +1,210 @@
+{
+  "id": "x2-shared-039331",
+  "title": "Sea Canthller narrow hit, second reversal and body release",
+  "game": "X2",
+  "summary": "Entry `$03:9331` at file offset `$019331` in the unheadered image. The $03:92E9 capture path has already advanced the heading, generated one fixed-color draw and submitted the narrow edge request before reaching this continuation. D addresses the searchlight part, DBR=$06, byte A and indices, decimal clear. $0A62 must be zero for the narrower angle test. The returned word must be below 256 and the low byte in (heading−4,heading+4]. A hit sets requested damage to one and calls $08:DBE4 before checking the reversal count. Two or more reversals restore the wide sweep, including the three color bytes and a zero command to the parent.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-shared-03963f.md",
+    "docs/parity/native-code/x2/x2-shared-039671.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerPart.cs",
+    "XSharp.Tests/SeaCanthllerSearchlightTests.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv",
+    "docs/parity/native-code/x2/x2-shared-08dbdf.md",
+    "XSharpShared/Engine/Parity/X2Cx4Geometry.cs",
+    "tools/parity/test_x2_bank03_sea_canthller.py"
+  ],
+  "gaps": [
+    "A continuous narrow sequence beginning at 32 with turn +2 reaches 224 after 96 visits, then 30 after 97 more. Beginning at 224 with turn −2 takes 97 visits in each direction. The release thus takes 193 or 194 active visits on the two paths, with one random draw per active visit. Global inhibition, loss of HP or departure from the allowed area can change the sequence.",
+    "Set prior heading 222, turn +2 and one reversal. With origin (400,400), camera (400,300), player (523,463), aim 224 and $0A62 clear, the final reversal still hits before releasing. HP 16 leaves $09FF=$8F and command $8E with or without the armor bit. HP 1 leaves $80 and command $8C. With $0A62=8 the release runs without the aim call. The same camera would block a new wide lock.",
+    "SeaCanthllerSearchlightControl.Advance evaluates the hit before its release command. The public fixture reproduces four hit decisions and two releases. The C# host passes Invincible or TakingDamage for the player gate and separately checks NoClip. Exact equivalence of those predicates with $0A62 across all transitions has not been measured. The fixture checks command decisions independently of final audio or graphics."
+  ],
+  "blocks": [
+    {
+      "at": "039331",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Post-draw aim and hit before release.",
+      "notes": {
+        "039334": "Nonzero player gate skips the request but still tests reversal count.",
+        "039336": "Require the narrower angular match.",
+        "039339": "Z clear bypasses damage.",
+        "03933D": "Request one point of player damage.",
+        "039340": "Run the shared player hurt and HP-sign writer.",
+        "039346": "Read the updated reversal count, including the current heading step.",
+        "039348": "Two or more releases the beam."
+      }
+    },
+    {
+      "at": "03934B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Reset for a future wide sweep.",
+      "notes": {
+        "03934D": "Restore heading 224 and turn −1.",
+        "039353": "Clear the count.",
+        "039358": "Restore all three saved color bytes.",
+        "039369": "Use the word parent link.",
+        "03936B": "Clear the parent command unconditionally.",
+        "039372": "Select phase two for the next child callback."
+      }
+    },
+    {
+      "at": "03952F",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow aim predicate.",
+      "notes": {
+        "039534": "Recheck the player gate inside this helper.",
+        "039536": "Request the common offset-angle calculation.",
+        "03953B": "Read the result word.",
+        "039541": "Reject 256 and above via the shared Z-clear return.",
+        "039545": "Save the accepted angle byte.",
+        "03954C": "Subtract four from the current heading.",
+        "039550": "Reject equality at the lower edge.",
+        "039553": "Add eight to get the upper edge.",
+        "039557": "Accept equality here, falling through to the common Z-set return at $03:9559."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Post-release wide phase.",
+      "refs": [
+        "039372"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$1E",
+      "size": 2,
+      "meaning": "Turn and heading reset at release.",
+      "refs": [
+        "03934D",
+        "039351",
+        "039547"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$33",
+      "size": 2,
+      "meaning": "Full parent slot link.",
+      "refs": [
+        "039369"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$37",
+      "size": 1,
+      "meaning": "Heading reversal count.",
+      "refs": [
+        "039344",
+        "039353"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$38",
+      "size": 1,
+      "meaning": "Angle byte shared with the earlier color selection.",
+      "refs": [
+        "039545",
+        "03954E",
+        "039555"
+      ]
+    },
+    {
+      "base": "Body type 3 ID $29",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Zeroed on release.",
+      "refs": [
+        "03936B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CB",
+      "size": 3,
+      "meaning": "Restored color triplet.",
+      "refs": [
+        "039358",
+        "03935E",
+        "039364"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FE",
+      "size": 1,
+      "meaning": "Damage amount passed to the shared hurt routine.",
+      "refs": [
+        "03933D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Player gate checked twice before the aim request.",
+      "refs": [
+        "039331",
+        "039531"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5F",
+      "size": 3,
+      "meaning": "Triplet saved on acquisition.",
+      "refs": [
+        "039355",
+        "03935B",
+        "039361"
+      ]
+    },
+    {
+      "base": "Cx4 ports",
+      "offset": "$7F86",
+      "size": 2,
+      "meaning": "Returned angle under the same word bound as the sweep.",
+      "refs": [
+        "03953B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039337",
+      "width": 2,
+      "bank": "03",
+      "target": "03952F",
+      "use": "039336",
+      "meaning": "Require the narrower angular match."
+    },
+    {
+      "at": "039341",
+      "width": 3,
+      "target": "08DBE4",
+      "use": "039340",
+      "meaning": "Run the shared player hurt and HP-sign writer."
+    },
+    {
+      "at": "039537",
+      "width": 2,
+      "bank": "03",
+      "target": "039596",
+      "use": "039536",
+      "meaning": "Request the common offset-angle calculation."
+    }
+  ]
+}

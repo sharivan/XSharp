@@ -518,3 +518,57 @@ in the test output, 102 .NET 9 tests passed with zero skips. The selection
 covered opening states, palette readers, X3 projectile and clock checks
 and the two recorded lift imports. Only the receipt and verification
 code belong in Git.
+
+## X1 follow-up to questions 1 and 4
+
+The [stage comparison](../native-x1-stage-composition/README.md)
+and its [numeric observations](../native-x1-stage-composition/x1.json)
+include slot order, controls on each side of the screen and individual
+color inputs. The CPU and transfer requests were executed. The pixel
+values below are predictions for a Windows render check. The 22 private
+X1 movies have a different ROM revision.
+
+### X1 water and nearby event families
+
+For stage 01, `$82:F033` and `$82:FCA9` produce a high-priority BG3
+mask. The row at VRAM word `$0BC0` starts 1,088 copies of `$2002`.
+All pixels of tile 2 use CGRAM 1, `$5565`. Let `v` be camera Y minus
+the word at `$1F2D` minus 176, clamped to 0 through 256. Source row
+240 begins on PPU line `240 − v`. With a 224-line image starting at
+PPU line 1, the first wet image row is `max(0,239 − v)`, or none for
+a result ≥224. The test sweeps camera Y 0 through 512. The high byte
+at `$1F2E` is retained. Channel 5 animates BG2, independently.
+
+- Checkpoint zero starts at camera (16,287). With zero adjustment, test
+  rows 127 and 128. At camera (176,256) and X 125, OAM entry 16 supplies
+  `$20A5` at image rows 158 and 159. Expect `$20A5` then `$3905`.
+- At camera Y 328, HUD entry 0 at X 10 supplies `$7FFF` on rows 86
+  and 87. Expect `$7FFF` then `$6AB2`. The OBJ palette exemption on the
+  main screen cannot preserve a HUD pixel when BG3 wins main and the
+  HUD supplies the other operand.
+- Stage 02 enables a foreground blend at X 5184 and clears it at
+  6976 moving forward. Stage 06 has a scroll-only request. Stage 0B
+  region 09 uses TS `$15`, unlike `$13` for stage 01. The linked report
+  distinguishes these triggers and their reverse crossings.
+
+### X1 powered sections
+
+The [HDMA bounds](../native-hdma-tables/README.md) and
+[Hotarion trials](../native-x1-stage-composition/README.md#stage-06-powered-sections)
+supply two comparisons at the same intensity.
+
+- Use player X in [1256,2561) or [6199,6912). Update `$87:F5FF` 48
+  times. The last value published is 22. At camera (1303,512) on
+  actor visit 2, row 56 protects X 235 through 255. The winning
+  OBJ at (219,56) keeps `$737C`. With only the backdrop exposed,
+  `$0C40` becomes black at X 234 and stays `$0C40` at 235.
+- At camera (6585,768), admit events 86 then 87 simultaneously.
+  On row 110 their windows are [0,40] and [235,255] on visit 1.
+  Both read [235,255] on visit 2 and separate again on 3. Reversing
+  slot order produces two copies of [0,40] on 2. Phase two reuses
+  shared scratch bytes. Natural arrivals can be staggered.
+
+A black pass over the entire world would darken the winning OBJ.
+Preserve the original tile colors inside the union and the original
+OBJ colors on both sides. Check frame order against the CPU writes
+before comparing the projected screen samples.

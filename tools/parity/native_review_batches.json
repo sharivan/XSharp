@@ -2040,5 +2040,114 @@
       "X3 05:FAD9": "x3-shared-05f800",
       "X3 05:FAE2": "x3-shared-05f800"
     }
+  },
+  {
+    "title": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+    "tests": "test_x2_bank03_rabbit",
+    "targets": {
+      "X2 03:807A": "x2-shared-03807a",
+      "X2 03:80E3": "x2-shared-03807a",
+      "X2 03:8106": "x2-shared-03807a",
+      "X2 03:8128": "x2-shared-038128",
+      "X2 03:84CC": "x2-shared-038128",
+      "X2 03:84F7": "x2-shared-038128",
+      "X2 03:8569": "x2-shared-038128",
+      "X2 03:8739": "x2-shared-038128",
+      "X2 03:87B4": "x2-shared-038128",
+      "X2 03:899A": "x2-shared-03899a",
+      "X2 03:89B3": "x2-shared-03899a",
+      "X2 03:89BE": "x2-shared-03899a",
+      "X2 03:89EC": "x2-shared-03899a",
+      "X2 03:8A2D": "x2-shared-03807a",
+      "X2 03:8BFF": "x2-shared-038128"
+    }
+  },
+  {
+    "title": "Rabbit Ride Armor movement, dashes, strikes and charge",
+    "tests": "test_x2_bank03_rabbit_attacks",
+    "targets": {
+      "X2 03:818F": "x2-shared-03818f",
+      "X2 03:8277": "x2-shared-03818f",
+      "X2 03:830D": "x2-shared-03818f",
+      "X2 03:8378": "x2-shared-03818f",
+      "X2 03:83C9": "x2-shared-0383c9",
+      "X2 03:8496": "x2-shared-0383c9",
+      "X2 03:8634": "x2-shared-038634",
+      "X2 03:8691": "x2-shared-038634",
+      "X2 03:86DC": "x2-shared-038634",
+      "X2 03:88A2": "x2-shared-0383c9",
+      "X2 03:8902": "x2-shared-0383c9",
+      "X2 03:8C98": "x2-shared-038634",
+      "X2 03:8CD3": "x2-shared-0383c9"
+    }
+  },
+  {
+    "title": "Sea Canthller searchlight camera, acquisition and release",
+    "tests": "test_x2_bank03_sea_canthller",
+    "targets": {
+      "X2 03:91B2": "x2-shared-0391b2",
+      "X2 03:91BF": "x2-shared-0391b2",
+      "X2 03:91F9": "x2-shared-0391b2",
+      "X2 03:92B1": "x2-shared-0391b2",
+      "X2 03:9375": "x2-shared-0391b2",
+      "X2 03:94BD": "x2-shared-0391b2",
+      "X2 03:9561": "x2-shared-0391b2",
+      "X2 03:924F": "x2-shared-03924f",
+      "X2 03:9267": "x2-shared-03924f",
+      "X2 03:94E6": "x2-shared-03924f",
+      "X2 03:9508": "x2-shared-03924f",
+      "X2 03:9596": "x2-shared-03924f",
+      "X2 03:9331": "x2-shared-039331",
+      "X2 03:934B": "x2-shared-039331",
+      "X2 03:952F": "x2-shared-039331"
+    }
+  },
+  {
+    "title": "Ride Armor station handoff and player action 2E",
+    "tests": "test_x3_vehicle_handoff",
+    "targets": {
+      "X3 03:95A6": "x3-shared-0395a6",
+      "X3 03:95C9": "x3-shared-0395a6",
+      "X3 03:95CE": "x3-shared-0395a6",
+      "X3 03:9546": "x3-shared-039546",
+      "X3 03:9561": "x3-shared-039546",
+      "X3 03:9569": "x3-shared-039546",
+      "X3 03:9571": "x3-shared-039546",
+      "X3 03:9579": "x3-shared-039546",
+      "X3 03:9581": "x3-shared-039546",
+      "X3 03:958D": "x3-shared-039546",
+      "X3 03:95A0": "x3-shared-039546"
+    }
+  },
+  {
+    "title": "Ride Armor slope sampling, ice retention and horizontal motion",
+    "tests": "test_x3_slope_motion",
+    "targets": {
+      "X3 04:C627": "x3-shared-04c627",
+      "X3 04:C63F": "x3-shared-04c627",
+      "X3 04:C65A": "x3-shared-04c627",
+      "X3 04:C68B": "x3-shared-04c627",
+      "X3 04:C6AB": "x3-shared-04c627",
+      "X3 04:C6BD": "x3-shared-04c627",
+      "X3 04:C6CA": "x3-shared-04c627",
+      "X3 04:C6F6": "x3-shared-04c627",
+      "X3 04:C719": "x3-shared-04c719",
+      "X3 04:C71D": "x3-shared-04c719",
+      "X3 04:C721": "x3-shared-04c719",
+      "X3 04:C725": "x3-shared-04c719",
+      "X3 04:C727": "x3-shared-04c719",
+      "X3 04:C78D": "x3-shared-04c719",
+      "X3 04:C791": "x3-shared-04c719",
+      "X3 04:C795": "x3-shared-04c719",
+      "X3 04:C799": "x3-shared-04c719",
+      "X3 04:C79B": "x3-shared-04c719",
+      "X3 04:C7FF": "x3-shared-04c7ff",
+      "X3 04:C846": "x3-shared-04c7ff",
+      "X3 04:C86A": "x3-shared-04c7ff",
+      "X3 04:C87D": "x3-shared-04c7ff",
+      "X3 04:C88C": "x3-shared-04c7ff",
+      "X3 04:C892": "x3-shared-04c7ff",
+      "X3 04:C89C": "x3-shared-04c7ff"
+    }
   }
 ]

@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 187327,
-        "otherDocumented": 1285003,
+        "otherDocumented": 1287239,
         "localOnly": 3219,
-        "unaccounted": 97315
+        "unaccounted": 95079
       },
       "banks": [
         {
@@ -196,21 +196,37 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 19432,
+          "otherDocumented": 21668,
           "localOnly": 372,
-          "unaccounted": 12890,
+          "unaccounted": 10654,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
             "0308D6..0308D6",
             "0308DF..0308DF",
-            "0308E8..030D1B",
-            "031B79..031B92",
-            "031BA3..031C16",
-            "031C27..03203E",
+            "030A81..030A83",
+            "030AD4..030AD4",
+            "030B1F..030B1F",
+            "030B56..030B5C",
+            "030B93..030B97",
+            "030BCC..030BCE",
+            "030C01..030C01",
+            "030C30..030C30",
+            "030C5B..030C5B",
+            "030C82..030C82",
+            "030CA5..030CA5",
+            "030CC8..030CC8",
+            "030CE5..030CE5",
+            "030CFE..030D1B",
+            "031C07..031C07",
+            "031C0A..031C0A",
+            "031C0C..031C0D",
+            "031C10..031C11",
+            "031C13..031C13",
+            "031E9C..031EA1",
             "03255C..03258E",
             "0325DD..0326AF",
-            "0326B2..0326DD",
+            "0326B2..0326B5",
             "0326E0..0326E9",
             "0326F1..03276D",
             "0339B6..0339C2",
@@ -1361,8 +1377,8 @@
         }
       ],
       "gapSurvey": {
-        "uniformBytes": 70508,
-        "remainingBytes": 26807,
+        "uniformBytes": 70474,
+        "remainingBytes": 24605,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1435,14 +1451,6 @@
             "targets": [],
             "value": "FF",
             "digest": "ce65609cc564ce3d8cb72d46bc44cd5495afbad7bc61b5edfa0799baa5063191"
-          },
-          {
-            "fileOffset": "031EA2",
-            "highMirror": "86:9EA2",
-            "size": 34,
-            "targets": [],
-            "value": "00",
-            "digest": "eb142b0cae0baa72a767ebc0823d1be94e14c5bfc52d8e417fc4302fceb6240c"
           },
           {
             "fileOffset": "033A10",
@@ -1781,12 +1789,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0308E8",
-            "highMirror": "86:88E8",
-            "size": 1076,
-            "targets": []
-          },
-          {
             "fileOffset": "02FB00",
             "highMirror": "85:FB00",
             "size": 768,
@@ -1808,12 +1810,6 @@
             "fileOffset": "004F3E",
             "highMirror": "80:CF3E",
             "size": 691,
-            "targets": []
-          },
-          {
-            "fileOffset": "031C27",
-            "highMirror": "86:9C27",
-            "size": 635,
             "targets": []
           },
           {
@@ -1859,12 +1855,6 @@
             "fileOffset": "034141",
             "highMirror": "86:C141",
             "size": 404,
-            "targets": []
-          },
-          {
-            "fileOffset": "031EC4",
-            "highMirror": "86:9EC4",
-            "size": 379,
             "targets": []
           },
           {
@@ -2117,12 +2107,6 @@
             "fileOffset": "00145C",
             "highMirror": "80:945C",
             "size": 117,
-            "targets": []
-          },
-          {
-            "fileOffset": "031BA3",
-            "highMirror": "86:9BA3",
-            "size": 116,
             "targets": []
           },
           {
@@ -2464,12 +2448,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0326B2",
-            "highMirror": "86:A6B2",
-            "size": 44,
-            "targets": []
-          },
-          {
             "fileOffset": "042409",
             "highMirror": "88:A409",
             "size": 43,
@@ -2656,6 +2634,12 @@
             "targets": []
           },
           {
+            "fileOffset": "030CFE",
+            "highMirror": "86:8CFE",
+            "size": 30,
+            "targets": []
+          },
+          {
             "fileOffset": "0339ED",
             "highMirror": "86:B9ED",
             "size": 30,
@@ -2707,12 +2691,6 @@
             "fileOffset": "0AF89B",
             "highMirror": "95:F89B",
             "size": 27,
-            "targets": []
-          },
-          {
-            "fileOffset": "031B79",
-            "highMirror": "86:9B79",
-            "size": 26,
             "targets": []
           },
           {
@@ -4342,6 +4320,12 @@
             "targets": []
           },
           {
+            "fileOffset": "030B56",
+            "highMirror": "86:8B56",
+            "size": 7,
+            "targets": []
+          },
+          {
             "fileOffset": "0AE5BC",
             "highMirror": "95:E5BC",
             "size": 7,
@@ -4408,6 +4392,12 @@
             "targets": []
           },
           {
+            "fileOffset": "031E9C",
+            "highMirror": "86:9E9C",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "033A7D",
             "highMirror": "86:BA7D",
             "size": 6,
@@ -4464,6 +4454,12 @@
           {
             "fileOffset": "001121",
             "highMirror": "80:9121",
+            "size": 5,
+            "targets": []
+          },
+          {
+            "fileOffset": "030B93",
+            "highMirror": "86:8B93",
             "size": 5,
             "targets": []
           },
@@ -4536,6 +4532,12 @@
           {
             "fileOffset": "01699F",
             "highMirror": "82:E99F",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "0326B2",
+            "highMirror": "86:A6B2",
             "size": 4,
             "targets": []
           },
@@ -4735,6 +4737,18 @@
             "fileOffset": "0AFAE1",
             "highMirror": "95:FAE1",
             "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "030A81",
+            "highMirror": "86:8A81",
+            "size": 3,
+            "targets": []
+          },
+          {
+            "fileOffset": "030BCC",
+            "highMirror": "86:8BCC",
+            "size": 3,
             "targets": []
           },
           {
@@ -4986,6 +5000,18 @@
           {
             "fileOffset": "028058",
             "highMirror": "85:8058",
+            "size": 2,
+            "targets": []
+          },
+          {
+            "fileOffset": "031C0C",
+            "highMirror": "86:9C0C",
+            "size": 2,
+            "targets": []
+          },
+          {
+            "fileOffset": "031C10",
+            "highMirror": "86:9C10",
             "size": 2,
             "targets": []
           },
@@ -5310,6 +5336,78 @@
           {
             "fileOffset": "0308DF",
             "highMirror": "86:88DF",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030AD4",
+            "highMirror": "86:8AD4",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030B1F",
+            "highMirror": "86:8B1F",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030C01",
+            "highMirror": "86:8C01",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030C30",
+            "highMirror": "86:8C30",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030C5B",
+            "highMirror": "86:8C5B",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030C82",
+            "highMirror": "86:8C82",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030CA5",
+            "highMirror": "86:8CA5",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030CC8",
+            "highMirror": "86:8CC8",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "030CE5",
+            "highMirror": "86:8CE5",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "031C07",
+            "highMirror": "86:9C07",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "031C0A",
+            "highMirror": "86:9C0A",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "031C13",
+            "highMirror": "86:9C13",
             "size": 1,
             "targets": []
           },
@@ -6365,10 +6463,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 209709,
-        "otherDocumented": 1236403,
+        "instructions": 212854,
+        "otherDocumented": 1235861,
         "localOnly": 13785,
-        "unaccounted": 112967
+        "unaccounted": 110364
       },
       "banks": [
         {
@@ -6459,27 +6557,11 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 24874,
-          "otherDocumented": 1620,
+          "instructions": 28019,
+          "otherDocumented": 1072,
           "localOnly": 576,
-          "unaccounted": 5698,
+          "unaccounted": 3101,
           "unaccountedFileRanges": [
-            "01807A..0180D9",
-            "0180E3..01810B",
-            "018128..01825E",
-            "018277..018309",
-            "01830D..01835F",
-            "018378..01847D",
-            "018496..01860C",
-            "018634..018733",
-            "018739..01882C",
-            "01883D..0189E0",
-            "0189EB..018A9B",
-            "018AD2..018B01",
-            "018BFF..018C23",
-            "018C98..018CF6",
-            "0191A7..0191A8",
-            "0191AF..0191B1",
             "0198C3..0198C4",
             "0198C7..0198D2",
             "0198D5..0198DA",
@@ -6612,9 +6694,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 17054,
+          "otherDocumented": 17060,
           "localOnly": 1185,
-          "unaccounted": 14517,
+          "unaccounted": 14511,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -6655,7 +6737,7 @@
             "033234..033237",
             "03323C..03323F",
             "033244..0332C7",
-            "0332E8..033331",
+            "0332EE..033331",
             "033474..03347C",
             "033598..0335A6",
             "0335DA..0335F5",
@@ -7694,105 +7776,6 @@
           "edges": {
             "fallthrough": [
               "00:EE98"
-            ]
-          }
-        },
-        {
-          "target": "03:807A",
-          "fileOffset": "01807A",
-          "edges": {
-            "branch": [
-              "03:8073"
-            ]
-          }
-        },
-        {
-          "target": "03:80E3",
-          "fileOffset": "0180E3",
-          "edges": {
-            "return site": [
-              "03:80E0"
-            ]
-          }
-        },
-        {
-          "target": "03:8106",
-          "fileOffset": "018106",
-          "edges": {
-            "branch": [
-              "03:80DC"
-            ]
-          }
-        },
-        {
-          "target": "03:8277",
-          "fileOffset": "018277",
-          "edges": {
-            "branch": [
-              "03:8261"
-            ],
-            "return site": [
-              "03:8273"
-            ]
-          }
-        },
-        {
-          "target": "03:830D",
-          "fileOffset": "01830D",
-          "edges": {
-            "return site": [
-              "03:830A"
-            ]
-          }
-        },
-        {
-          "target": "03:8378",
-          "fileOffset": "018378",
-          "edges": {
-            "branch": [
-              "03:8362"
-            ],
-            "return site": [
-              "03:8374"
-            ]
-          }
-        },
-        {
-          "target": "03:8496",
-          "fileOffset": "018496",
-          "edges": {
-            "branch": [
-              "03:8480"
-            ],
-            "return site": [
-              "03:8492"
-            ]
-          }
-        },
-        {
-          "target": "03:8634",
-          "fileOffset": "018634",
-          "edges": {
-            "return site": [
-              "03:8630"
-            ]
-          }
-        },
-        {
-          "target": "03:924F",
-          "fileOffset": "01924F",
-          "edges": {
-            "fallthrough": [
-              "03:924C"
-            ]
-          }
-        },
-        {
-          "target": "03:9331",
-          "fileOffset": "019331",
-          "edges": {
-            "fallthrough": [
-              "03:932E"
             ]
           }
         },
@@ -8874,7 +8857,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 47430,
+        "remainingBytes": 44827,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -9627,12 +9610,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01883D",
-            "highMirror": "83:883D",
-            "size": 420,
-            "targets": []
-          },
-          {
             "fileOffset": "03DC95",
             "highMirror": "87:DC95",
             "size": 417,
@@ -9667,14 +9644,6 @@
             "highMirror": "86:D915",
             "size": 381,
             "targets": []
-          },
-          {
-            "fileOffset": "018496",
-            "highMirror": "83:8496",
-            "size": 375,
-            "targets": [
-              "03:8496"
-            ]
           },
           {
             "fileOffset": "010200",
@@ -9731,12 +9700,6 @@
             "targets": []
           },
           {
-            "fileOffset": "018128",
-            "highMirror": "83:8128",
-            "size": 311,
-            "targets": []
-          },
-          {
             "fileOffset": "011800",
             "highMirror": "82:9800",
             "size": 304,
@@ -9775,14 +9738,6 @@
             "targets": []
           },
           {
-            "fileOffset": "018378",
-            "highMirror": "83:8378",
-            "size": 262,
-            "targets": [
-              "03:8378"
-            ]
-          },
-          {
             "fileOffset": "14AD11",
             "highMirror": "A9:AD11",
             "size": 262,
@@ -9795,14 +9750,6 @@
             "highMirror": "86:ED34",
             "size": 260,
             "targets": []
-          },
-          {
-            "fileOffset": "018634",
-            "highMirror": "83:8634",
-            "size": 256,
-            "targets": [
-              "03:8634"
-            ]
           },
           {
             "fileOffset": "02BE00",
@@ -9844,12 +9791,6 @@
             "fileOffset": "033A3D",
             "highMirror": "86:BA3D",
             "size": 248,
-            "targets": []
-          },
-          {
-            "fileOffset": "018739",
-            "highMirror": "83:8739",
-            "size": 244,
             "targets": []
           },
           {
@@ -9973,12 +9914,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0189EB",
-            "highMirror": "83:89EB",
-            "size": 177,
-            "targets": []
-          },
-          {
             "fileOffset": "007294",
             "highMirror": "80:F294",
             "size": 174,
@@ -10035,14 +9970,6 @@
             "highMirror": "86:C4A5",
             "size": 156,
             "targets": []
-          },
-          {
-            "fileOffset": "018277",
-            "highMirror": "83:8277",
-            "size": 147,
-            "targets": [
-              "03:8277"
-            ]
           },
           {
             "fileOffset": "043522",
@@ -10298,14 +10225,6 @@
             "targets": []
           },
           {
-            "fileOffset": "01807A",
-            "highMirror": "83:807A",
-            "size": 96,
-            "targets": [
-              "03:807A"
-            ]
-          },
-          {
             "fileOffset": "02BD40",
             "highMirror": "85:BD40",
             "size": 96,
@@ -10327,12 +10246,6 @@
             "fileOffset": "041A1A",
             "highMirror": "88:9A1A",
             "size": 96,
-            "targets": []
-          },
-          {
-            "fileOffset": "018C98",
-            "highMirror": "83:8C98",
-            "size": 95,
             "targets": []
           },
           {
@@ -10382,14 +10295,6 @@
             "highMirror": "80:E482",
             "size": 83,
             "targets": []
-          },
-          {
-            "fileOffset": "01830D",
-            "highMirror": "83:830D",
-            "size": 83,
-            "targets": [
-              "03:830D"
-            ]
           },
           {
             "fileOffset": "14BC7C",
@@ -10489,12 +10394,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0332E8",
-            "highMirror": "86:B2E8",
-            "size": 74,
-            "targets": []
-          },
-          {
             "fileOffset": "03F3D9",
             "highMirror": "87:F3D9",
             "size": 74,
@@ -10559,6 +10458,12 @@
           {
             "fileOffset": "02804A",
             "highMirror": "85:804A",
+            "size": 68,
+            "targets": []
+          },
+          {
+            "fileOffset": "0332EE",
+            "highMirror": "86:B2EE",
             "size": 68,
             "targets": []
           },
@@ -10793,12 +10698,6 @@
             "targets": []
           },
           {
-            "fileOffset": "018AD2",
-            "highMirror": "83:8AD2",
-            "size": 48,
-            "targets": []
-          },
-          {
             "fileOffset": "036B9C",
             "highMirror": "86:EB9C",
             "size": 48,
@@ -10919,15 +10818,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0180E3",
-            "highMirror": "83:80E3",
-            "size": 41,
-            "targets": [
-              "03:80E3",
-              "03:8106"
-            ]
-          },
-          {
             "fileOffset": "0369E1",
             "highMirror": "86:E9E1",
             "size": 40,
@@ -11012,12 +10902,6 @@
           {
             "fileOffset": "00212C",
             "highMirror": "80:A12C",
-            "size": 37,
-            "targets": []
-          },
-          {
-            "fileOffset": "018BFF",
-            "highMirror": "83:8BFF",
             "size": 37,
             "targets": []
           },
@@ -13230,12 +13114,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0191AF",
-            "highMirror": "83:91AF",
-            "size": 3,
-            "targets": []
-          },
-          {
             "fileOffset": "030742",
             "highMirror": "86:8742",
             "size": 3,
@@ -13340,12 +13218,6 @@
           {
             "fileOffset": "0135D7",
             "highMirror": "82:B5D7",
-            "size": 2,
-            "targets": []
-          },
-          {
-            "fileOffset": "0191A7",
-            "highMirror": "83:91A7",
             "size": 2,
             "targets": []
           },
@@ -14377,10 +14249,10 @@
       "sha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "romBytes": 2097152,
       "totals": {
-        "instructions": 215763,
-        "otherDocumented": 1693513,
+        "instructions": 216551,
+        "otherDocumented": 1693522,
         "localOnly": 2414,
-        "unaccounted": 185462
+        "unaccounted": 184665
       },
       "banks": [
         {
@@ -14565,10 +14437,10 @@
         {
           "bank": "83",
           "fileOffset": "018000",
-          "instructions": 20475,
-          "otherDocumented": 6651,
+          "instructions": 20607,
+          "otherDocumented": 6655,
           "localOnly": 605,
-          "unaccounted": 5037,
+          "unaccounted": 4901,
           "unaccountedFileRanges": [
             "018078..01807C",
             "0180DA..0180F0",
@@ -14576,9 +14448,6 @@
             "01822C..01822C",
             "018437..018439",
             "018E50..018EA6",
-            "019540..019541",
-            "019544..019595",
-            "0195A6..0195D9",
             "01A632..01A63C",
             "01A6B4..01A6D8",
             "01A82D..01A836",
@@ -14628,10 +14497,10 @@
         {
           "bank": "84",
           "fileOffset": "020000",
-          "instructions": 26510,
+          "instructions": 27166,
           "otherDocumented": 1688,
           "localOnly": 0,
-          "unaccounted": 4570,
+          "unaccounted": 3914,
           "unaccountedFileRanges": [
             "020086..020087",
             "0200AC..0200BE",
@@ -14685,8 +14554,6 @@
             "0243ED..024402",
             "02440D..02445E",
             "024461..024464",
-            "024627..024715",
-            "024719..0248B9",
             "024BC4..024C0D",
             "02504E..025061",
             "0250D9..0250E7",
@@ -14795,9 +14662,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 15932,
+          "otherDocumented": 15937,
           "localOnly": 437,
-          "unaccounted": 16387,
+          "unaccounted": 16382,
           "unaccountedFileRanges": [
             "030087..03017F",
             "0307F8..0307FA",
@@ -14846,7 +14713,7 @@
             "033511..033516",
             "03351B..03353E",
             "033545..033546",
-            "033549..033556",
+            "03354E..033556",
             "03355E..033661",
             "0336A0..0336A8",
             "0337C6..033816",
@@ -17288,7 +17155,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 62475,
+        "remainingBytes": 61678,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -18451,12 +18318,6 @@
             "targets": []
           },
           {
-            "fileOffset": "024719",
-            "highMirror": "84:C719",
-            "size": 417,
-            "targets": []
-          },
-          {
             "fileOffset": "011A00",
             "highMirror": "82:9A00",
             "size": 414,
@@ -18643,12 +18504,6 @@
             "targets": [
               "01:98FE"
             ]
-          },
-          {
-            "fileOffset": "024627",
-            "highMirror": "84:C627",
-            "size": 239,
-            "targets": []
           },
           {
             "fileOffset": "01AAE9",
@@ -19285,12 +19140,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019544",
-            "highMirror": "83:9544",
-            "size": 82,
-            "targets": []
-          },
-          {
             "fileOffset": "02440D",
             "highMirror": "84:C40D",
             "size": 82,
@@ -19621,12 +19470,6 @@
             "targets": [
               "00:A2AA"
             ]
-          },
-          {
-            "fileOffset": "0195A6",
-            "highMirror": "83:95A6",
-            "size": 52,
-            "targets": []
           },
           {
             "fileOffset": "030807",
@@ -21162,12 +21005,6 @@
             ]
           },
           {
-            "fileOffset": "033549",
-            "highMirror": "86:B549",
-            "size": 14,
-            "targets": []
-          },
-          {
             "fileOffset": "03512F",
             "highMirror": "86:D12F",
             "size": 14,
@@ -21513,6 +21350,12 @@
           {
             "fileOffset": "02CA7E",
             "highMirror": "85:CA7E",
+            "size": 9,
+            "targets": []
+          },
+          {
+            "fileOffset": "03354E",
+            "highMirror": "86:B54E",
             "size": 9,
             "targets": []
           },
@@ -23364,12 +23207,6 @@
             "targets": []
           },
           {
-            "fileOffset": "019540",
-            "highMirror": "83:9540",
-            "size": 2,
-            "targets": []
-          },
-          {
             "fileOffset": "01B38C",
             "highMirror": "83:B38C",
             "size": 2,
@@ -24762,7 +24599,7 @@
       }
     }
   },
-  "probeTests": 1375,
+  "probeTests": 1417,
   "followUps": [
     {
       "game": "X2",
@@ -59987,6 +59824,2109 @@
       "calls": [
         "JSL 04:DA74"
       ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:807A",
+      "source": "03:807A",
+      "fileOffset": "01807A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03807a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor active loop, hit response and delayed bounds",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_blink_without_mount_and_early_return_on_terminal_fall",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 63,
+      "missing": [],
+      "exits": [
+        "JMP 03:8931"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSL 00:D834",
+        "JSL 08:CD5E",
+        "JSR ($810C,X)",
+        "JSR 03:8838",
+        "JSR 03:888E",
+        "JSR 03:88A2",
+        "JSR 03:8902",
+        "JSR 03:8986",
+        "JSR 03:899A",
+        "JSR 03:89B3",
+        "JSR 03:8A2D",
+        "JSR 03:8BD1",
+        "JSR 03:8C98"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:80E3",
+      "source": "03:80E3",
+      "fileOffset": "0180E3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03807a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor active loop, hit response and delayed bounds",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JMP 03:8931"
+      ],
+      "calls": [
+        "JSL 00:D834",
+        "JSL 08:CD5E",
+        "JSR 03:888E",
+        "JSR 03:8986",
+        "JSR 03:899A",
+        "JSR 03:89B3",
+        "JSR 03:8A2D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8106",
+      "source": "03:8106",
+      "fileOffset": "018106",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03807a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor active loop, hit response and delayed bounds",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_blink_without_mount_and_early_return_on_terminal_fall",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP 03:8931"
+      ],
+      "calls": [
+        "JSR 03:89B3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8128",
+      "source": "03:8128",
+      "fileOffset": "018128",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:813D",
+        "RTS 03:818E"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:D865",
+        "JSR 03:8739",
+        "JSR 03:882D"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:84CC",
+      "source": "03:84CC",
+      "fileOffset": "0184CC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 03:84EB",
+        "RTS 03:84F6"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:882D",
+        "JSR 03:8BFF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:84F7",
+      "source": "03:84F7",
+      "fileOffset": "0184F7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:8568"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:87B4"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8569",
+      "source": "03:8569",
+      "fileOffset": "018569",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 74,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:860C"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:C690",
+        "JSL 08:DFB2",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:884E",
+        "JSR 03:8BD1"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8739",
+      "source": "03:8739",
+      "fileOffset": "018739",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "JMP 03:888E"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSL 01:8011"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:87B4",
+      "source": "03:87B4",
+      "fileOffset": "0187B4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear"
+      ],
+      "localInstructions": 42,
+      "missing": [],
+      "exits": [
+        "RTS 03:8821"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:899A",
+      "source": "03:899A",
+      "fileOffset": "01899A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03899a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor terminal flashes, forced ejection and retirement",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_blink_without_mount_and_early_return_on_terminal_fall",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 03:89B2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:89B3",
+      "source": "03:89B3",
+      "fileOffset": "0189B3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03899a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor terminal flashes, forced ejection and retirement",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_blink_without_mount_and_early_return_on_terminal_fall",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_empty_armor_late_effect_offsets_and_inner_camera_edges",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($89B8,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:89BE",
+      "source": "03:89BE",
+      "fileOffset": "0189BE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03899a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor terminal flashes, forced ejection and retirement",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_empty_armor_late_effect_offsets_and_inner_camera_edges",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JMP 03:8B7C"
+      ],
+      "calls": [
+        "JSR 03:87B4",
+        "JSR 03:8B11"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:89EC",
+      "source": "03:89EC",
+      "fileOffset": "0189EC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03899a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor terminal flashes, forced ejection and retirement",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_empty_armor_late_effect_offsets_and_inner_camera_edges",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 03:89F8",
+        "RTS 03:8A2C"
+      ],
+      "calls": [
+        "JSL 00:D813",
+        "JSL 08:E0F0",
+        "JSL 08:E10B"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8A2D",
+      "source": "03:8A2D",
+      "fileOffset": "018A2D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03807a",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor active loop, hit response and delayed bounds",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_blink_without_mount_and_early_return_on_terminal_fall",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_unoccupied_overlap_edges_and_gate_order"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($8A32,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:8BFF",
+      "source": "03:8BFF",
+      "fileOffset": "018BFF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038128",
+      "group": "Rabbit Ride Armor boarding, damage, hover and automatic ejection",
+      "title": "Rabbit Ride Armor boarding, exit, free fall and finite hover",
+      "tests": [
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_damage_recovers_before_blink_and_rearms_only_on_expiry",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_fall_control_priority_hover_fuel_and_terminal_comparison",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_ground_and_air_exit_writers_and_optional_boarding_effect",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_lethal_contact_ejects_then_arms_retirement_before_slot_clear",
+        "test_x2_bank03_rabbit.X2Bank03Rabbit.test_type_three_placements_and_settling_on_mapped_foreground"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 03:8C23"
+      ],
+      "calls": [
+        "JSL 00:DA97",
+        "JSL 08:E2D4"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:818F",
+      "source": "03:818F",
+      "fileOffset": "01818F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03818f",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor walking, jump priority and ordinary armor strikes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_idle_walk_and_landing_transition_priority",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:81EA"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:887C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8277",
+      "source": "03:8277",
+      "fileOffset": "018277",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03818f",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor walking, jump priority and ordinary armor strikes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_reset_pause_and_exhausted_weapon_pool"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:8284"
+      ],
+      "calls": [
+        "JSL 08:C673"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:830D",
+      "source": "03:830D",
+      "fileOffset": "01830D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03818f",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor walking, jump priority and ordinary armor strikes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:835F"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSL 00:D9E3",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:883D",
+        "JSR 03:887C"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8378",
+      "source": "03:8378",
+      "fileOffset": "018378",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03818f",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor walking, jump priority and ordinary armor strikes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_reset_pause_and_exhausted_weapon_pool",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_and_air_attack_use_different_steering_and_returns",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:83B2",
+        "RTS 03:83C8"
+      ],
+      "calls": [
+        "JSL 00:D919",
+        "JSL 08:C673",
+        "JSR 03:8864"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:83C9",
+      "source": "03:83C9",
+      "fileOffset": "0183C9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0383c9",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_interrupts_recovery_and_strike_order",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_x1_matches_ordinary_dash_duration_but_rejects_the_same_terminal_input"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:8429"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:8AD2",
+        "JSR 03:8C66",
+        "JSR 03:8CD3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8496",
+      "source": "03:8496",
+      "fileOffset": "018496",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0383c9",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_reset_pause_and_exhausted_weapon_pool",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_interrupts_recovery_and_strike_order"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:84BD",
+        "RTS 03:84CB"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673",
+        "JSR 03:8AD2"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8634",
+      "source": "03:8634",
+      "fileOffset": "018634",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038634",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor charge latch and the two charged release routes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_reset_pause_and_exhausted_weapon_pool",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charged_action_steering_exit_and_chained_substates"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:8670",
+        "RTS 03:8690"
+      ],
+      "calls": [
+        "JSL 00:8549",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:887C",
+        "JSR 03:8BD1",
+        "JSR 03:8CD3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8691",
+      "source": "03:8691",
+      "fileOffset": "018691",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038634",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor charge latch and the two charged release routes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charged_action_steering_exit_and_chained_substates"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:86CD"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:8AF7",
+        "JSR 03:8C66"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:86DC",
+      "source": "03:86DC",
+      "fileOffset": "0186DC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038634",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor charge latch and the two charged release routes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charged_action_steering_exit_and_chained_substates"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:8733"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSL 08:C673",
+        "JSL 08:C690",
+        "JSR 03:8822",
+        "JSR 03:882D",
+        "JSR 03:8AD2",
+        "JSR 03:8BD1",
+        "JSR 03:8C66",
+        "JSR 03:8CD3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:88A2",
+      "source": "03:88A2",
+      "fileOffset": "0188A2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0383c9",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_recognizers_eligibility_order_and_intersection_window",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:88A1",
+        "RTS 03:88BE",
+        "RTS 03:88E9"
+      ],
+      "calls": [
+        "JSR 03:88EA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8902",
+      "source": "03:8902",
+      "fileOffset": "018902",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0383c9",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_recognizers_eligibility_order_and_intersection_window",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JMP 03:8838",
+        "RTS 03:88A1",
+        "RTS 03:8930"
+      ],
+      "calls": [
+        "JSR 03:88EA"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:8C98",
+      "source": "03:8C98",
+      "fileOffset": "018C98",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-038634",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor charge latch and the two charged release routes",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_reset_pause_and_exhausted_weapon_pool",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_jump_hover_and_air_strike_on_stage_six",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP ($8CA3,X)",
+        "RTS 03:8C97"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:8CD3",
+      "source": "03:8CD3",
+      "fileOffset": "018CD3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0383c9",
+      "group": "Rabbit Ride Armor movement, dashes, strikes and charge",
+      "title": "Rabbit Ride Armor dash arbitration, continuation and dash punch",
+      "tests": [
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charge_release_with_and_without_a_dash",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_charged_action_steering_exit_and_chained_substates",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_and_interleaved_attack_preserve_postdecrement_sign",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_dash_inputs_and_speed_rows",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_lethal_flash_window_still_accepts_dash_after_knockback",
+        "test_x2_bank03_rabbit_attacks.X2Bank03RabbitAttacks.test_x1_matches_ordinary_dash_duration_but_rejects_the_same_terminal_input"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 03:8CF6"
+      ],
+      "calls": [
+        "JSL 00:8549"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:91B2",
+      "source": "03:91B2",
+      "fileOffset": "0191B2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_real_subtype_dispatch_and_searchlight_initialization",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP ($91B7,X)"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:91BF",
+      "source": "03:91BF",
+      "fileOffset": "0191BF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_real_subtype_dispatch_and_searchlight_initialization",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 03:91F8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:91F9",
+      "source": "03:91F9",
+      "fileOffset": "0191F9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 76,
+      "missing": [],
+      "exits": [
+        "RTS 03:9232",
+        "RTS 03:9266",
+        "RTS 03:92B0"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSR 03:9498",
+        "JSR 03:94BD",
+        "JSR 03:94E6",
+        "JSR 03:9508",
+        "JSR 03:9561",
+        "JSR 03:95C5",
+        "JSR 03:963F",
+        "JSR 03:9671",
+        "JSR 03:96CC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:92B1",
+      "source": "03:92B1",
+      "fileOffset": "0192B1",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
+      ],
+      "localInstructions": 80,
+      "missing": [],
+      "exits": [
+        "RTS 03:92E8",
+        "RTS 03:934A",
+        "RTS 03:9374"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSL 08:CB42",
+        "JSL 08:DBE4",
+        "JSR 03:9498",
+        "JSR 03:952F",
+        "JSR 03:9561",
+        "JSR 03:95E9",
+        "JSR 03:963F",
+        "JSR 03:9671",
+        "JSR 03:96CC"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:9375",
+      "source": "03:9375",
+      "fileOffset": "019375",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 03:937A",
+        "RTS 03:9380",
+        "RTS 03:9383"
+      ],
+      "calls": [
+        "JSR 03:94BD",
+        "JSR 03:9561"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:94BD",
+      "source": "03:94BD",
+      "fileOffset": "0194BD",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 03:955B",
+        "RTS 03:9560"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:9561",
+      "source": "03:9561",
+      "fileOffset": "019561",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-0391b2",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_half_open_exclusions_and_strict_rearm_distance",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 03:9592",
+        "RTS 03:9595"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:924F",
+      "source": "03:924F",
+      "fileOffset": "01924F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03924f",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 42,
+      "missing": [],
+      "exits": [
+        "RTS 03:9266",
+        "RTS 03:92B0"
+      ],
+      "calls": [
+        "JSL 00:851E",
+        "JSR 03:94E6",
+        "JSR 03:9508"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:9267",
+      "source": "03:9267",
+      "fileOffset": "019267",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03924f",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 03:92B0"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:94E6",
+      "source": "03:94E6",
+      "fileOffset": "0194E6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03924f",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 03:955B",
+        "RTS 03:9560"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:9508",
+      "source": "03:9508",
+      "fileOffset": "019508",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03924f",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 03:955B",
+        "RTS 03:9560"
+      ],
+      "calls": [
+        "JSR 03:9596"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:9596",
+      "source": "03:9596",
+      "fileOffset": "019596",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-03924f",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_camera_edges_gate_both_command_and_angle_request_in_both_directions",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_lock_saves_colors_and_uses_player_center_for_direction",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 03:95C4"
+      ],
+      "calls": [
+        "JSL 7E:2683"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:9331",
+      "source": "03:9331",
+      "fileOffset": "019331",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-039331",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller narrow hit, second reversal and body release",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 03:934A",
+        "RTS 03:9374"
+      ],
+      "calls": [
+        "JSL 08:DBE4",
+        "JSR 03:952F"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "03:934B",
+      "source": "03:934B",
+      "fileOffset": "01934B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-039331",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller narrow hit, second reversal and body release",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_two_reversals_take_193_or_194_continuous_narrow_visits"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 03:9374"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "03:952F",
+      "source": "03:952F",
+      "fileOffset": "01952F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-039331",
+      "group": "Sea Canthller searchlight camera, acquisition and release",
+      "title": "Sea Canthller narrow hit, second reversal and body release",
+      "tests": [
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_existing_searchlight_fixture_advances_both_captures_without_reseeding_phase",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_narrow_hit_or_inhibit_precedes_second_reversal_release_even_offscreen",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_sweep_and_narrow_inhibit_tests_in_order",
+        "test_x2_bank03_sea_canthller.X2Bank03SeaCanthller.test_wide_and_narrow_aim_result_bounds_preserve_ordered_cx4_parameters"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 03:955B",
+        "RTS 03:9560"
+      ],
+      "calls": [
+        "JSR 03:9596"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:95A6",
+      "source": "03:95A6",
+      "fileOffset": "0195A6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0395a6",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Station replacement, mounting and model-specific initialization",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_each_model_job_and_raw_creation_before_boarding",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_menu_replacement_and_cancel_then_reopen_in_the_actor_pass",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_step_one_installs_only_the_scripts"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 03:95D9"
+      ],
+      "calls": [
+        "JSL 01:804A",
+        "JSL 04:B967",
+        "JSR 03:A149",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:95C9",
+      "source": "03:95C9",
+      "fileOffset": "0195C9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0395a6",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Station replacement, mounting and model-specific initialization",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_each_model_job_and_raw_creation_before_boarding",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_menu_replacement_and_cancel_then_reopen_in_the_actor_pass",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_step_one_installs_only_the_scripts"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 03:95D9"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:95CE",
+      "source": "03:95CE",
+      "fileOffset": "0195CE",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-0395a6",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Station replacement, mounting and model-specific initialization",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_each_model_job_and_raw_creation_before_boarding",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_menu_replacement_and_cancel_then_reopen_in_the_actor_pass",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_step_one_installs_only_the_scripts"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 03:95D9"
+      ],
+      "calls": [
+        "JSL 04:B967",
+        "JSR 03:A267"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9546",
+      "source": "03:9546",
+      "fileOffset": "019546",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_pose_index_wrap_and_difference_sign"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "RTS 03:9560",
+        "RTS 03:9568",
+        "RTS 03:9570",
+        "RTS 03:9578",
+        "RTS 03:9580",
+        "RTS 03:95A5"
+      ],
+      "calls": [
+        "JSL 04:BCA2",
+        "JSR 03:A39E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:9561",
+      "source": "03:9561",
+      "fileOffset": "019561",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:9568"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9569",
+      "source": "03:9569",
+      "fileOffset": "019569",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:9570"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9571",
+      "source": "03:9571",
+      "fileOffset": "019571",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:9578"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9579",
+      "source": "03:9579",
+      "fileOffset": "019579",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 03:9580"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "03:9581",
+      "source": "03:9581",
+      "fileOffset": "019581",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_pose_index_wrap_and_difference_sign"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 03:95A5"
+      ],
+      "calls": [
+        "JSL 04:BCA2",
+        "JSR 03:A39E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:958D",
+      "source": "03:958D",
+      "fileOffset": "01958D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_pose_index_wrap_and_difference_sign"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 03:95A5"
+      ],
+      "calls": [
+        "JSL 04:BCA2",
+        "JSR 03:A39E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "03:95A0",
+      "source": "03:95A0",
+      "fileOffset": "0195A0",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-039546",
+      "group": "Ride Armor station handoff and player action 2E",
+      "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+      "tests": [
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_injected_pose_action_priority_and_mounted_position_overwrite",
+        "test_x3_vehicle_handoff.X3VehicleHandoffTests.test_pose_index_wrap_and_difference_sign"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 03:95A5"
+      ],
+      "calls": [
+        "JSR 03:A39E"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C627",
+      "source": "04:C627",
+      "fileOffset": "024627",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "JMP 04:C716",
+        "RTS 04:C6AA"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C63F",
+      "source": "04:C63F",
+      "fileOffset": "02463F",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "JMP 04:C716",
+        "RTS 04:C6AA"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C65A",
+      "source": "04:C65A",
+      "fileOffset": "02465A",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 04:C6AA"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C68B",
+      "source": "04:C68B",
+      "fileOffset": "02468B",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 04:C6AA"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C6AB",
+      "source": "04:C6AB",
+      "fileOffset": "0246AB",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "RTS 04:C715",
+        "RTS 04:C718"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C6BD",
+      "source": "04:C6BD",
+      "fileOffset": "0246BD",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "RTS 04:C715",
+        "RTS 04:C718"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C6CA",
+      "source": "04:C6CA",
+      "fileOffset": "0246CA",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 04:C715"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C6F6",
+      "source": "04:C6F6",
+      "fileOffset": "0246F6",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-04c627",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Four half slopes, strict depth and separate horizontal effects",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 04:C715"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C719",
+      "source": "04:C719",
+      "fileOffset": "024719",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718",
+        "RTS 04:C78C"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C71D",
+      "source": "04:C71D",
+      "fileOffset": "02471D",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718",
+        "RTS 04:C78C"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C721",
+      "source": "04:C721",
+      "fileOffset": "024721",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718",
+        "RTS 04:C78C"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C725",
+      "source": "04:C725",
+      "fileOffset": "024725",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718",
+        "RTS 04:C78C"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C727",
+      "source": "04:C727",
+      "fileOffset": "024727",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "RTS 04:C718",
+        "RTS 04:C78C"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C78D",
+      "source": "04:C78D",
+      "fileOffset": "02478D",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTS 04:C7FB",
+        "RTS 04:C7FE"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C791",
+      "source": "04:C791",
+      "fileOffset": "024791",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTS 04:C7FB",
+        "RTS 04:C7FE"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C795",
+      "source": "04:C795",
+      "fileOffset": "024795",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "RTS 04:C7FB",
+        "RTS 04:C7FE"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C799",
+      "source": "04:C799",
+      "fileOffset": "024799",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "RTS 04:C7FB",
+        "RTS 04:C7FE"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C79B",
+      "source": "04:C79B",
+      "fileOffset": "02479B",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c719",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Eight quarter slopes and live transfer of downhill drift onto level ice",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_cross_title_controls_and_negative_offset_extension",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_every_column_equality_one_deeper_and_edge_rejection",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_ice_and_conveyor_bits_are_independent",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_injected_high_coordinate_exposes_carry_into_subtraction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 50,
+      "missing": [],
+      "exits": [
+        "RTS 04:C7FB",
+        "RTS 04:C7FE"
+      ],
+      "calls": [
+        "JSR 04:C1E5"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C7FF",
+      "source": "04:C7FF",
+      "fileOffset": "0247FF",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 75,
+      "missing": [],
+      "exits": [
+        "JMP 04:C89C",
+        "JMP 04:C92A",
+        "JMP 04:C938",
+        "RTS 04:C89B"
+      ],
+      "calls": [
+        "JSR 04:BE62",
+        "JSR 04:C519"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C846",
+      "source": "04:C846",
+      "fileOffset": "024846",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "JMP 04:C89C",
+        "JMP 04:C92A",
+        "JMP 04:C938"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:C86A",
+      "source": "04:C86A",
+      "fileOffset": "02486A",
+      "m": 16,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JMP 04:C89C",
+        "JMP 04:C92A",
+        "JMP 04:C938"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:C87D",
+      "source": "04:C87D",
+      "fileOffset": "02487D",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "JMP 04:C89C",
+        "JMP 04:C92A",
+        "JMP 04:C938"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:C88C",
+      "source": "04:C88C",
+      "fileOffset": "02488C",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 04:C938"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:C892",
+      "source": "04:C892",
+      "fileOffset": "024892",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_two_stage_2_slopes_transfer_speed_to_level_ice"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 04:C89B"
+      ],
+      "calls": [
+        "JSR 04:C519"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:C89C",
+      "source": "04:C89C",
+      "fileOffset": "02489C",
+      "m": 8,
+      "x": 16,
+      "review": "x3-shared-04c7ff",
+      "group": "Ride Armor slope sampling, ice retention and horizontal motion",
+      "title": "Slope bases resample an upper cell and can recurse through several rows",
+      "tests": [
+        "test_x3_slope_motion.X3SlopeMotionTests.test_base_corner_uses_upper_ice_bit_and_lower_direction",
+        "test_x3_slope_motion.X3SlopeMotionTests.test_real_stack_and_flat_over_base_under_forced_penetration"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 04:C8B9"
+      ],
+      "calls": []
     }
   ]
 }

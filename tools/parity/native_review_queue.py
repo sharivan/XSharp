@@ -25,6 +25,7 @@ import native_tile_programs as tiles
 import native_stage_jobs as jobs
 import native_aux_maps as auxiliary
 import native_stage_palettes as palettes
+import native_hdma_tables as hdma
 import native_resource_streams as streams
 from native_probe import Probe
 import verified_movies
@@ -349,6 +350,15 @@ def coverage(games):
         lines.append(f"| {game} | {row['auxiliaryMapBytes']:,} | {row['paletteBytes']:,} | "
                      f"{row['palettePrograms']:,} | {row['paletteRequests']:,} | {row['paletteTransfers']:,} | "
                      f"{row['paletteCrossings']:,} | {row['paletteDifferences']:,} |")
+    lines += ["", "### HDMA sources within the documented bytes", "",
+              "The [HDMA review](parity/native-hdma-tables/README.md) follows the producers, "
+              "descriptors, staged data and channel enables. The counts cover distinct source "
+              "bytes in this study. Other reports can describe the same bytes. A hardware "
+              "request alone cannot establish the final on-screen color.", "",
+              "| Game | Source ranges | Bytes |",
+              "| --- | ---: | ---: |"]
+    for game, row in rows.items():
+        lines.append(f"| {game} | {row['hdmaRanges']:,} | {row['hdmaBytes']:,} |")
     lines += ["", "### Staging streams within the documented bytes", "",
               "The [worker audit](parity/native-resource-streams/README.md) separates selectors, "
               "control and reference bytes, and opaque literal or shared values. The opaque bytes "
@@ -520,6 +530,11 @@ def build(images, *, check_history=False):
                            paletteTransfers=sum(palette["transfers"].values()),
                            paletteBytes=sum(s["length"] for s in palette["ranges"]),
                            paletteCrossings=palette["transitions"], paletteDifferences=palette["differences"])
+    hdma_files = hdma.documents(images)
+    asm.verify(hdma_files, hdma.DEST)
+    for game, row in games.items():
+        receipts = json.loads(hdma_files[game.lower()+".json"])["ranges"]
+        row.update(hdmaRanges=len(receipts), hdmaBytes=sum(s["length"] for s in receipts))
     envelopes = {game: ports.catalogue(game, image) for game, image in images.items()}
     asm.verify(ports.documents(envelopes), ports.DEST)
     for game, data in envelopes.items():

@@ -1,0 +1,349 @@
+{
+  "id": "x3-shared-04c627",
+  "game": "X3",
+  "title": "Four half slopes, strict depth and separate horizontal effects",
+  "summary": "$04:C627 (headerless file offset $024627). The first four slopes require the center probe and v greater than H. For u in 1..16 set k=floor(u/2). In material order the heights are 16−k, 8−k, 8+k and k. An accepted ordinary contact writes tile top plus H minus one minus the nominal foot offset, retaining the fraction. Bit seven of the material controls slope drift. Bit six independently shifts X by 288 subpixels and rechecks the side. Enter through $04:C537 in binary M8 X16 with DBR=$06, D=0, the actor index saved in $2C and the doubled low six material bits in X. The player late terrain pass sets $1F2E to $80. The handler returns byte A with Z set for a miss or clear for support. The caller publishes bit two after the return. The tests use the X3 USA image and separate forced material inputs from ordinary foregrounds.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-shared-04c469.md",
+    "docs/parity/native-code/x3/x3-shared-3cb069.md",
+    "docs/parity/native-materials/x3.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp/Engine/Entities/PlayerSlopeContact.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04C535",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Resolve the original floor call.",
+      "notes": {
+        "04C535": "Load a word index, even and at most $007E.",
+        "04C537": "Program-bank table. High material bits survive at $18.",
+        "04C53A": "Zero skips the support write."
+      }
+    },
+    {
+      "at": "04C627",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Upper descending-height pair, shape one.",
+      "notes": {
+        "04C627": "Only bit seven permits this shape. Edge probes are rejected before drift or position writes."
+      }
+    },
+    {
+      "at": "04C62E",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Compute and compare the first height.",
+      "notes": {
+        "04C62E": "Use u in 1..16.",
+        "04C631": "Store k, with $01 cleared by the caller.",
+        "04C636": "H=16−k.",
+        "04C63A": "Carry clear means H < v. Equality rejects."
+      }
+    },
+    {
+      "at": "04C63F",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Shape two center gate.",
+      "notes": {
+        "04C641": "Same center condition."
+      }
+    },
+    {
+      "at": "04C646",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Second height.",
+      "notes": {
+        "04C64A": "Store k+8 rather than k.",
+        "04C651": "H=8−k after the subtraction.",
+        "04C655": "Share the negative-X contact path."
+      }
+    },
+    {
+      "at": "04C65A",
+      "m": 8,
+      "x": 16,
+      "count": 23,
+      "role": "Shapes one and two snap, then apply the ice test.",
+      "notes": {
+        "04C65A": "Word A and C clear. X remains a word.",
+        "04C65C": "Recover the actor from page zero.",
+        "04C660": "Add 15 rather than 16 and then set carry explicitly before both subtractions.",
+        "04C667": "Subtract the sign-extended ordinary foot offset. The probe extension is absent here.",
+        "04C669": "Set only integer Y.",
+        "04C66E": "The high byte read beside $1F2E has no effect.",
+        "04C673": "If the raw material lacks bit seven, clear both drift words in player context.",
+        "04C67A": "Add minus 1024. The ordinary operating range is minus 1024 through 1024.",
+        "04C680": "Branch on N after the comparison. This is a one-sided limit at minus 1024 in that range.",
+        "04C687": "Always clear flat drift after a player ice update."
+      }
+    },
+    {
+      "at": "04C68B",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Negative half-slope belt and return.",
+      "notes": {
+        "04C68B": "Plain material with active player effects.",
+        "04C68F": "A word BIT tests bit six of $18 even if $1F2E is zero.",
+        "04C696": "Minus $0120 in the low X word.",
+        "04C69F": "Sign extension plus carry into high X.",
+        "04C6A3": "Check the new side position before reporting support. This call returns to word A.",
+        "04C6A8": "Low A one clears N and Z. Carry and overflow depend on the path."
+      }
+    },
+    {
+      "at": "04C6AB",
+      "m": 8,
+      "x": 16,
+      "count": 10,
+      "role": "Shape three adds eight.",
+      "notes": {
+        "04C6AD": "A clear center bit branches to the shared zero return.",
+        "04C6B3": "H=8+k.",
+        "04C6B9": "Reject equality and shallower samples."
+      }
+    },
+    {
+      "at": "04C6BD",
+      "m": 8,
+      "x": 16,
+      "count": 27,
+      "role": "Shape four and the common positive half-slope contact.",
+      "notes": {
+        "04C6C4": "H=k.",
+        "04C6CA": "Clear carry once before adding the height.",
+        "04C6D0": "The carry into the following SBC is normally clear and accounts for the minus one.",
+        "04C6D2": "Do not insert SEC here. If tile top plus H wraps at 16 bits the extra minus one disappears.",
+        "04C6DE": "Use material bit seven only in the player context.",
+        "04C6E5": "Add $0400 to signed slope drift.",
+        "04C6EB": "Keep a result below $0400 in the ordinary range.",
+        "04C6F2": "Clear the independent flat term."
+      }
+    },
+    {
+      "at": "04C6F6",
+      "m": 16,
+      "x": 16,
+      "count": 16,
+      "role": "Positive half-slope belt and return.",
+      "notes": {
+        "04C6F6": "Plain contact clears both terms.",
+        "04C6FA": "V comes from the material flag.",
+        "04C701": "Add 288 subpixels.",
+        "04C70A": "Propagate carry.",
+        "04C70E": "Repeat the side check before the caller sets floor contact.",
+        "04C713": "A one, Z clear."
+      }
+    },
+    {
+      "at": "04C716",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Shared miss.",
+      "notes": {
+        "04C716": "A low zero and Z set. The outer handler can try another probe."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scratch",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "High bit set only on the first probe. The low seven bits preserve extra probe depth.",
+      "refs": [
+        "04C627"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "One-based local horizontal sample u=(worldX & 15)+1.",
+      "refs": [
+        "04C62E"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based local vertical sample v=(worldY & 15)+1 or $80 after center redispatch from a base.",
+      "refs": [
+        "04C638"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$18",
+      "size": 1,
+      "meaning": "Raw material. BIT $17 in M16 copies bit seven of this byte to N and bit six to V.",
+      "refs": [
+        "04C68F"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Keep the fraction at +$07 unchanged.",
+      "refs": [
+        "04C669"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Subpixel X. The high byte receives the sign extension plus carry from the low word.",
+      "refs": [
+        "04C699"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Signed slope drift in units of 1/256 pixel. Updated only with a nonzero player context.",
+      "refs": [
+        "04C685"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$B4",
+      "size": 2,
+      "meaning": "Separate flat drift cleared on an accepted slope in player context.",
+      "refs": [
+        "04C687"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Saved nominal foot offset. The X3 dispatcher sign extends a negative byte.",
+      "refs": [
+        "04C667",
+        "04C6D2"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0A",
+      "size": 2,
+      "meaning": "Sample Y aligned down to a 16-pixel boundary.",
+      "refs": [
+        "04C65E",
+        "04C6CE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C555",
+      "width": 2,
+      "bank": "04",
+      "target": "04C627",
+      "use": "04C537",
+      "meaning": "$01. Height 16−k."
+    },
+    {
+      "at": "04C557",
+      "width": 2,
+      "bank": "04",
+      "target": "04C63F",
+      "use": "04C537",
+      "meaning": "$02. Height 8−k."
+    },
+    {
+      "at": "04C559",
+      "width": 2,
+      "bank": "04",
+      "target": "04C6AB",
+      "use": "04C537",
+      "meaning": "$03. Height 8+k."
+    },
+    {
+      "at": "04C55B",
+      "width": 2,
+      "bank": "04",
+      "target": "04C6BD",
+      "use": "04C537",
+      "meaning": "$04. Height k."
+    },
+    {
+      "at": "04C62C",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C62B",
+      "meaning": "Return zero."
+    },
+    {
+      "at": "04C63D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C63C",
+      "meaning": "Return zero."
+    },
+    {
+      "at": "04C644",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C643",
+      "meaning": "Return zero."
+    },
+    {
+      "at": "04C658",
+      "width": 2,
+      "bank": "04",
+      "target": "04C716",
+      "use": "04C657",
+      "meaning": "Return zero."
+    },
+    {
+      "at": "04C6A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C6A3",
+      "meaning": "Repeat the side probe after horizontal displacement."
+    },
+    {
+      "at": "04C70F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "use": "04C70E",
+      "meaning": "Repeat the side probe after horizontal displacement."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_slope_motion.py checks equality, one deeper and corner rejection at all sixteen columns, including forced v=0 or 17 at the boundary of the ordinary domain. On shapes one through four the sign of the ice and belt changes between two and three. Tests combine both flags, vary the drift sign and disable player effects independently of the belt.",
+    "Cross-title execution. The shared controlled actor record sees matching heights and belt steps in X1, X2 and X3. With a bit-seven material, X1 leaves the observed +$A7 and +$B4 words alone, X2 changes +$A7 only, X3 also clears +$B4. For a supplied nominal offset $FB, shape one at u=9, v=13 and tile top 512, X1 $84:95F4 clears the high byte and returns Y=272. X2 and X3 sign extend and return 528. No ordinary negative foot descriptor is assumed.",
+    "XSharp. SnesSlopeSurface.TryGetHeight agrees at all ordinary columns. The extra correction range check in PlayerSlopeContact.TrySampleSlope is separate from native v > H. PlayerTerrainMotion.ConveyorDisplacement includes the quarter belts only among the slopes. The flag-six half slopes and artificial top $FFF0 cases are instruction tests. The surveyed X3 foreground rows have no flagged half belts, so these do not demonstrate a retail-stage motion difference."
+  ]
+}

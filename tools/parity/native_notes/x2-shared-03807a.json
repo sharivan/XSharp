@@ -1,0 +1,612 @@
+{
+  "id": "x2-shared-03807a",
+  "title": "Rabbit Ride Armor active loop, hit response and delayed bounds",
+  "game": "X2",
+  "summary": "Entry `$03:807A` at file offset `$01807A` in the unheadered image. Phase two at $03:8070 admits the singleton through the outer camera test. D=$0CC8, DBR=$06, decimal clear and eight-bit A and indices. The sign of +$27 signals a fresh hit. Exactly $80 starts destruction while the other negative values leave a surviving HP magnitude. Input recognizers run before the fourteen-entry action table at $03:810C already catalogued with weapon $19. The return at $03:80E3 applies knockback, resolves terrain, mirrors the rider and decides whether to submit. The late path at $03:8106 runs even when +$3E has disabled the action. The phase wrapper clears the sign of +$27 only after the bounds pass.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-shared-038ab1.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "docs/parity/native-code/x2/x2-pool-fa37-23.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "docs/parity/native-code/x2/x2-shared-02a0b1.md",
+    "tools/parity/test_x2_bank03_rabbit.py"
+  ],
+  "gaps": [
+    "After boarding, run $08:9428 once for a phase-two player. It accepts $AC as action $2C and writes $0A62=$80. With an attack at armor X+1, Y−8, shape $B5DA and damage 2, $08:D752 selects $0CC8 and $08:DA28 writes $1E|$80 for 32 HP. Visit one takes the latch from 121 to 120 and saves the velocities. Visit nine completes the eight movement steps with a net X displacement of −7. An attack from X−1 displaces +7. At one surviving HP the next hit can enter only on visit 121 or later. These attack records are controlled inputs.",
+    "RideroidG.ArmorOnly uses the generic controller. The mounted enemy path tests its own health and behavior, while these traces concern an independent player vehicle with 32 starting HP. Compare relative visits and contact acceptance separately from the engine visibility property. No raster or frame scheduler equivalence is asserted.",
+    "Both the Ride Chaser at $02:A0B1 and Rabbit mirror integer coordinates before the X limits. Rabbit gates the limits on mounting and uses the already decremented countdown for both blink and submission. At synthetic bounds 96 and 320 the rider still receives X=111 or 561 while the source becomes 112 or 560. With bottom reference 512, Y=767 survives and 768 writes phase 4 and action 0 together."
+  ],
+  "blocks": [
+    {
+      "at": "03807A",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Active entry and sign-latched hit.",
+      "notes": {
+        "03807A": "Rebuild the current draw attribute from the long WRAM base and facing.",
+        "038084": "No sign bit skips both effects and the knockback request.",
+        "038088": "A nonzero surviving HP magnitude skips only this terminal setup.",
+        "03808C": "Set bit seven on lethal contact, keeping the rider bit.",
+        "038090": "Initialize the shrinking reload and current interval to thirty.",
+        "038094": "Lethal contact cancels the ordinary blink immediately.",
+        "038098": "Request the shared small effect with argument $13.",
+        "03809D": "Send command $0D through the ordinary queue.",
+        "0380A3": "Bit one inhibits selected input and movement paths.",
+        "0380A7": "Knockback will enter its setup callback after this action.",
+        "0380AB": "Clear the three palette bits for this visit."
+      }
+    },
+    {
+      "at": "0380AD",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown before input and action dispatch.",
+      "notes": {
+        "0380AF": "A zero timer stays idle.",
+        "0380B3": "Only the 1 to 0 transition can reset the latch.",
+        "0380B7": "V clear means the player is no longer mounted.",
+        "0380BB": "Restore the player display byte.",
+        "0380BE": "Reopen the source to later contacts.",
+        "0380C4": "A pending bit-zero request together with mount bit six forces exit.",
+        "0380CA": "Consume just bit zero.",
+        "0380CE": "Select action $16 and clear the substate.",
+        "0380D1": "Sample the two horizontal edge bits and their double-tap history.",
+        "0380D4": "Sample the separate low-byte dash edge.",
+        "0380D7": "Update the held attack counter before the existing $03:80DA gate."
+      }
+    },
+    {
+      "at": "0380E3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Order after a normal action callback.",
+      "notes": {
+        "0380E3": "Run the knockback submachine even on its first setup visit.",
+        "0380E6": "Refresh contact against actual foreground geometry.",
+        "0380EC": "Memory BIT exposes the current mount state through V.",
+        "0380EE": "Project integer position and facing to the player.",
+        "0380F1": "Apply this visit’s countdown parity to the player.",
+        "0380F4": "Advance the independent terminal flash timer.",
+        "0380FB": "An existing bit-two suppression skips submission.",
+        "0380FF": "C receives bit zero of the remaining ordinary timer.",
+        "038102": "Try the shared display submission on even values including zero."
+      }
+    },
+    {
+      "at": "038106",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared late tail, including terminal states.",
+      "notes": {
+        "038106": "An expiring flash can start the ejection on this same visit.",
+        "038109": "Tail into bounds, returning through $03:801B before the outer RTL."
+      }
+    },
+    {
+      "at": "03888E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Mounted rider projection.",
+      "notes": {
+        "03888E": "Widen A for the two integer coordinates only.",
+        "038892": "Leave the player X fraction at $09DC intact.",
+        "038897": "Leave the player Y fraction at $09DF intact.",
+        "03889E": "Copy the source facing byte without applying an animation flip."
+      }
+    },
+    {
+      "at": "038931",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal limits when mounted, then the unconditional vertical check.",
+      "notes": {
+        "038933": "Word BIT at +$0F puts +$10 bit six into V.",
+        "038935": "Even an empty armor is tested against the lower boundary.",
+        "03893B": "Build the right edge from the camera reference plus 256.",
+        "03894A": "Test N after comparing X+16 to the right edge.",
+        "038953": "Store right reference plus 240 even for equality.",
+        "03895E": "Test N again on X−16 compared to the left reference.",
+        "038967": "The left floor is reference plus sixteen. X fraction stays unchanged.",
+        "03896D": "Lower reference plus 224.",
+        "038976": "The tested coordinate is Y−32.",
+        "03897C": "Negative word difference survives, including one below equality.",
+        "038981": "Word write changes phase to four and clears the action byte.",
+        "038983": "Restore byte A without widening either index."
+      }
+    },
+    {
+      "at": "038986",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Blink uses the already decremented display counter.",
+      "notes": {
+        "038988": "Leave player state alone when empty.",
+        "03898C": "At zero the earlier expiry path owns the final value.",
+        "038990": "Start visible.",
+        "038994": "Even counts preserve the first store.",
+        "038996": "Odd counts clear it again."
+      }
+    },
+    {
+      "at": "038A2D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Byte selector for the independent knockback callback.",
+      "notes": {
+        "038A2D": "Values 0, 2 and 4 are byte offsets, with no scaling.",
+        "038A2F": "The table is in program bank $03."
+      }
+    },
+    {
+      "at": "038A38",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the request and prepare the impulse without movement.",
+      "notes": {
+        "038A3A": "Next dispatch enters integration.",
+        "038A40": "Save horizontal velocity.",
+        "038A44": "Also save the vertical word even though recovery below does not reload it.",
+        "038A48": "Preserve both acceleration bytes.",
+        "038A4C": "Discard +$3E and retain the signed byte +$3F as the high part of X velocity.",
+        "038A51": "Zero vertical velocity for the new impulse.",
+        "038A56": "Use magnitude $40 for both accelerations.",
+        "038A5A": "Reset the grounded dust quota."
+      }
+    },
+    {
+      "at": "038A5C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Idle return also shared by setup.",
+      "notes": {
+        "038A5C": "No motion in this callback."
+      }
+    },
+    {
+      "at": "038A5D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative impulse recovery.",
+      "notes": {
+        "038A5F": "V is set for an attacker at the same X or to the right.",
+        "038A61": "Add horizontal acceleration, subtract gravity and integrate.",
+        "038A65": "Both signs test the remaining speed."
+      }
+    },
+    {
+      "at": "038A67",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive impulse recovery.",
+      "notes": {
+        "038A67": "Subtract horizontal acceleration, subtract gravity and integrate."
+      }
+    },
+    {
+      "at": "038A6B",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Absolute threshold, restoration and optional ground effect.",
+      "notes": {
+        "038A6F": "Use the absolute horizontal speed after acceleration.",
+        "038A7A": "Magnitude $40 still counts as active.",
+        "038A7E": "Clear hurt bit one and the local callback selector.",
+        "038A86": "Recover saved X velocity.",
+        "038A8A": "Recover both acceleration bytes while leaving vertical velocity live.",
+        "038A92": "This contact still precedes the new $08:CD5E sample.",
+        "038A94": "Zero both bytes of vertical velocity on support.",
+        "038A98": "Request ground dust with the existing quota and frame checks."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$01",
+      "size": 2,
+      "meaning": "Outer phase and action reset as a single word at the lower edge.",
+      "refs": [
+        "038981"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Vehicle integer X, mirrored before camera limits.",
+      "refs": [
+        "038890",
+        "038941",
+        "038953",
+        "038967"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Integer Y, also used when empty.",
+      "refs": [
+        "038895",
+        "038973"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bits 0, 1, 2, 6 and 7 select pending exit, hurt, suppression, mounting and imminent destruction.",
+      "refs": [
+        "03808C",
+        "0380A3",
+        "0380C0",
+        "0380EA",
+        "0380F7",
+        "038A7E"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$11",
+      "size": 1,
+      "meaning": "Current display attribute based on $7F:8325 and facing.",
+      "refs": [
+        "038080",
+        "0380AB"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$1A",
+      "size": 6,
+      "meaning": "Signed X and Y velocity words, then gravity and horizontal acceleration bytes.",
+      "refs": [
+        "038A3E",
+        "038A42",
+        "038A46",
+        "038A4F",
+        "038A51",
+        "038A56",
+        "038A86",
+        "038A8A"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$26",
+      "size": 1,
+      "meaning": "Display and contact timer. Zero does not underflow.",
+      "refs": [
+        "038094",
+        "0380AD",
+        "0380B1",
+        "0380FD",
+        "03898A"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$27",
+      "size": 1,
+      "meaning": "Low seven HP bits and a fresh-hit sign latch.",
+      "refs": [
+        "038082",
+        "038086"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Bit two is the most recently available support flag.",
+      "refs": [
+        "038A8E"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$30",
+      "size": 1,
+      "meaning": "Vehicle collision inhibit. The mounted expiry path clears it.",
+      "refs": [
+        "0380BE"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$32",
+      "size": 1,
+      "meaning": "Current lethal countdown interval.",
+      "refs": [
+        "038092"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing, including the attacker side installed by the damage writer.",
+      "refs": [
+        "03807E",
+        "03889C",
+        "038A5D"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3F",
+      "size": 1,
+      "meaning": "Signed kick high byte loaded by a word at +$3E.",
+      "refs": [
+        "038A4A",
+        "038A4C"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$40",
+      "size": 1,
+      "meaning": "Independent knockback callback offset.",
+      "refs": [
+        "0380A7",
+        "038A2D",
+        "038A3A",
+        "038A80"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$41",
+      "size": 6,
+      "meaning": "Saved horizontal, vertical and acceleration words.",
+      "refs": [
+        "038A40",
+        "038A44",
+        "038A48",
+        "038A84",
+        "038A88"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$47",
+      "size": 1,
+      "meaning": "Lethal reload seed.",
+      "refs": [
+        "038090"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Rider integer X.",
+      "refs": [
+        "038892"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Rider integer Y.",
+      "refs": [
+        "038897"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E6",
+      "size": 1,
+      "meaning": "Rider display enabled for even countdown values.",
+      "refs": [
+        "0380BB",
+        "038990",
+        "038996"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Rider direction.",
+      "refs": [
+        "03889E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E66",
+      "size": 4,
+      "meaning": "Left and right camera references.",
+      "refs": [
+        "038937",
+        "03894C",
+        "03895B",
+        "038960"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6C",
+      "size": 2,
+      "meaning": "Lower camera reference.",
+      "refs": [
+        "038969"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "038A32",
+      "width": 2,
+      "bank": "03",
+      "target": "038A5C",
+      "use": "038A2F",
+      "meaning": "Idle return."
+    },
+    {
+      "at": "038A34",
+      "width": 2,
+      "bank": "03",
+      "target": "038A38",
+      "use": "038A2F",
+      "meaning": "Capture the old motion and apply the pending impulse."
+    },
+    {
+      "at": "038A36",
+      "width": 2,
+      "bank": "03",
+      "target": "038A5D",
+      "use": "038A2F",
+      "meaning": "Integrate toward recovery."
+    },
+    {
+      "at": "038099",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "038098",
+      "meaning": "Request the shared small effect with argument $13."
+    },
+    {
+      "at": "03809E",
+      "width": 3,
+      "target": "008549",
+      "use": "03809D",
+      "meaning": "Send command $0D through the ordinary queue."
+    },
+    {
+      "at": "0380CF",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0380CE",
+      "meaning": "Select action $16 and clear the substate."
+    },
+    {
+      "at": "0380D2",
+      "width": 2,
+      "bank": "03",
+      "target": "0388A2",
+      "use": "0380D1",
+      "meaning": "Sample the two horizontal edge bits and their double-tap history."
+    },
+    {
+      "at": "0380D5",
+      "width": 2,
+      "bank": "03",
+      "target": "038902",
+      "use": "0380D4",
+      "meaning": "Sample the separate low-byte dash edge."
+    },
+    {
+      "at": "0380D8",
+      "width": 2,
+      "bank": "03",
+      "target": "038C98",
+      "use": "0380D7",
+      "meaning": "Update the held attack counter before the existing $03:80DA gate."
+    },
+    {
+      "at": "0380E4",
+      "width": 2,
+      "bank": "03",
+      "target": "038A2D",
+      "use": "0380E3",
+      "meaning": "Run the knockback submachine even on its first setup visit."
+    },
+    {
+      "at": "0380E7",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "0380E6",
+      "meaning": "Refresh contact against actual foreground geometry."
+    },
+    {
+      "at": "0380EF",
+      "width": 2,
+      "bank": "03",
+      "target": "03888E",
+      "use": "0380EE",
+      "meaning": "Project integer position and facing to the player."
+    },
+    {
+      "at": "0380F2",
+      "width": 2,
+      "bank": "03",
+      "target": "038986",
+      "use": "0380F1",
+      "meaning": "Apply this visit’s countdown parity to the player."
+    },
+    {
+      "at": "0380F5",
+      "width": 2,
+      "bank": "03",
+      "target": "03899A",
+      "use": "0380F4",
+      "meaning": "Advance the independent terminal flash timer."
+    },
+    {
+      "at": "038103",
+      "width": 3,
+      "target": "00D834",
+      "use": "038102",
+      "meaning": "Try the shared display submission on even values including zero."
+    },
+    {
+      "at": "038107",
+      "width": 2,
+      "bank": "03",
+      "target": "0389B3",
+      "use": "038106",
+      "meaning": "An expiring flash can start the ejection on this same visit."
+    },
+    {
+      "at": "03810A",
+      "width": 2,
+      "bank": "03",
+      "target": "038931",
+      "use": "038109",
+      "meaning": "Tail into bounds, returning through $03:801B before the outer RTL."
+    },
+    {
+      "at": "038A62",
+      "width": 3,
+      "target": "00D93A",
+      "use": "038A61",
+      "meaning": "Add horizontal acceleration, subtract gravity and integrate."
+    },
+    {
+      "at": "038A68",
+      "width": 3,
+      "target": "00D919",
+      "use": "038A67",
+      "meaning": "Subtract horizontal acceleration, subtract gravity and integrate."
+    },
+    {
+      "at": "038A99",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "038A98",
+      "meaning": "Request ground dust with the existing quota and frame checks."
+    }
+  ]
+}

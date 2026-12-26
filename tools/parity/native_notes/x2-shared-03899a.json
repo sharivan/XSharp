@@ -1,0 +1,288 @@
+{
+  "id": "x2-shared-03899a",
+  "title": "Rabbit Ride Armor terminal flashes, forced ejection and retirement",
+  "game": "X2",
+  "summary": "Entry `$03:899A` at file offset `$01899A` in the unheadered image. The $03:80F4 call follows the ordinary action, terrain and rider update. D=$0CC8, DBR=$06, byte A and indices, decimal clear. A lethal hit sets +$10 bit seven and initializes +$32 and +$47 to 30 before the first countdown call. Decrement +$32 first. At zero reload the old +$47, then reduce +$47. The thirty intervals are 30, 30, 29 through 2. On active update 494 the new +$3E offset two dispatches immediately through $03:89B3. Mounted ejection and the seventeen-request fragment sequence occur on that update. Stage four of this local sequence precedes the switch to outer phase four by another thirty updates.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-shared-038ab1.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "docs/parity/native-code/x2/x2-shared-038b11.md",
+    "docs/parity/native-code/x2/x2-shared-038b7c.md",
+    "docs/parity/native-code/x2/x2-actor-rideroid-g.md",
+    "tools/parity/test_x2_bank03_rabbit.py"
+  ],
+  "gaps": [
+    "The lethal test starts from the stage 6 empty armor after boarding and the player action change. HP 2 and power 2 produce exactly $80 at $0CEF. The first vehicle update leaves +$32=29, +$47=30. Visit 493 ends at 1 and 1. On 494 display submission is still attempted before +$0E clears and the player receives command $86. At 524 the source is still allocated with outer phase four. Only visit 525 clears the slot header. The nonlethal HP 3 control never starts this timer.",
+    "The late calls use the inner camera test independently of the outer one. A relative X of 320 or Y of 288 suppresses the periodic request. The test checks the exact argument block for both empty facings. The final call uses a distinct fixed effect route. These are active singleton visits with the camera kept in range. Freeze, early camera removal and shared allocation pressure can shorten or extend the wall-clock sequence.",
+    "RideroidG uses enemy controller timing and its own break path. The player vehicle skips the additional two ID $37 calls seen at $03:9CB0 for the occupied enemy. An engine comparison should record the player launch, fragment requests, phase switch and slot clearance separately. Effect lifetimes and pixel output remain open."
+  ],
+  "blocks": [
+    {
+      "at": "03899A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shrinking lethal interval.",
+      "notes": {
+        "03899C": "Bit seven clear leaves all counters alone.",
+        "03899E": "Count the first hit visit as interval time.",
+        "0389A4": "Clear the attribute palette bits when a flash is due.",
+        "0389A8": "Copy the old reload before decrementing it.",
+        "0389AC": "The final reload writes one, which will never be counted down.",
+        "0389B0": "Enable the first destructive callback before the late dispatch."
+      }
+    },
+    {
+      "at": "0389B3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three word pointers in bank $03.",
+      "notes": {
+        "0389B3": "Read the even offset as a byte with no scaling.",
+        "0389B5": "The indexed jump returns to $03:8109 on RTS."
+      }
+    },
+    {
+      "at": "0389BE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First destructive visit. The existing fragment sequence continues at $03:89E1.",
+      "notes": {
+        "0389C0": "Switch to the late countdown before any calls.",
+        "0389C2": "Rebuild the attribute from long WRAM and facing.",
+        "0389CC": "Set the ordinary display timer to $FF. Its pre-action decrement still runs later.",
+        "0389CE": "The empty branch keeps the displacement parameter thirteen.",
+        "0389D2": "V comes from the current mount bit.",
+        "0389D4": "Launch the player through the common exit before the fragment requests.",
+        "0389D9": "After ejection use zero. The double-tap recognizer has already stopped using this byte.",
+        "0389DD": "Suppress normal submission.",
+        "0389DF": "Clear the display byte, then set +$2C=30 and dispatch the two fragment groups."
+      }
+    },
+    {
+      "at": "0389EB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No local destruction active.",
+      "notes": {
+        "0389EB": "Return immediately."
+      }
+    },
+    {
+      "at": "0389EC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Thirtieth late update.",
+      "notes": {
+        "0389EC": "The first decrement occurs on the update following the fragments.",
+        "0389EE": "Counts 29 through one use the inner camera path.",
+        "0389F0": "Send the final centered effect request.",
+        "0389F6": "Schedule phase four. The header is still active this visit."
+      }
+    },
+    {
+      "at": "0389F9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Periodic effect arguments and inner camera gate.",
+      "notes": {
+        "0389FD": "Isolate the low byte displacement.",
+        "038A00": "Word BIT exposes facing through +$33 bit six.",
+        "038A04": "Negate on facing $40.",
+        "038A09": "Subtract thirteen. Former riders get −13, empty armor gets zero or −26.",
+        "038A0C": "Write the X displacement to absolute scratch and zero the Y displacement.",
+        "038A15": "Set each spread mask to 31.",
+        "038A1F": "Set the frame mask to seven.",
+        "038A22": "Require camera-relative X in [−64,320) and Y in [−64,288).",
+        "038A26": "Carry set skips only this periodic attempt.",
+        "038A28": "Apply the shared effect routine with its own frame gates."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$01",
+      "size": 1,
+      "meaning": "Outer phase, set to four on late update thirty.",
+      "refs": [
+        "0389F6"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0B",
+      "size": 1,
+      "meaning": "Unsigned offset fixed at ejection or empty destruction.",
+      "refs": [
+        "0389D9",
+        "0389FB"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "Display byte cleared on entry to the fragment path.",
+      "refs": [
+        "0389DF"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Terminal sign, mounted bit six and suppression bit two.",
+      "refs": [
+        "03899A",
+        "0389D0",
+        "0389DD"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$11",
+      "size": 1,
+      "meaning": "Palette bits cleared on each flash. The fragment callback reconstructs the attribute.",
+      "refs": [
+        "0389A4",
+        "0389C8"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$26",
+      "size": 1,
+      "meaning": "Regular display timer reused as a long nonzero interval.",
+      "refs": [
+        "0389CC"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2C",
+      "size": 1,
+      "meaning": "Thirty-update delay set at $03:89E3.",
+      "refs": [
+        "0389EC"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$32",
+      "size": 1,
+      "meaning": "Remaining interval, reloaded before lowering the next period.",
+      "refs": [
+        "03899E",
+        "0389A8"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing merged into attributes and read through the high byte of word +$32.",
+      "refs": [
+        "0389C6",
+        "038A00"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3E",
+      "size": 1,
+      "meaning": "Local destructive callback offset zero, two or four.",
+      "refs": [
+        "0389B0",
+        "0389B3",
+        "0389C0"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$47",
+      "size": 1,
+      "meaning": "Countdown reload and remaining number of flashes.",
+      "refs": [
+        "0389A6",
+        "0389AA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 9,
+      "meaning": "Two signed offsets, two spread masks and a frame mask.",
+      "refs": [
+        "038A0C",
+        "038A0F",
+        "038A15",
+        "038A18",
+        "038A1F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0389B8",
+      "width": 2,
+      "bank": "03",
+      "target": "0389EB",
+      "use": "0389B5",
+      "meaning": "Ordinary no-op."
+    },
+    {
+      "at": "0389BA",
+      "width": 2,
+      "bank": "03",
+      "target": "0389BE",
+      "use": "0389B5",
+      "meaning": "Immediate ejection and fragments."
+    },
+    {
+      "at": "0389BC",
+      "width": 2,
+      "bank": "03",
+      "target": "0389EC",
+      "use": "0389B5",
+      "meaning": "Periodic attempts and delayed retirement."
+    },
+    {
+      "at": "0389D5",
+      "width": 2,
+      "bank": "03",
+      "target": "0387B4",
+      "use": "0389D4",
+      "meaning": "Launch the player through the common exit before the fragment requests."
+    },
+    {
+      "at": "0389F1",
+      "width": 3,
+      "target": "08E0F0",
+      "use": "0389F0",
+      "meaning": "Send the final centered effect request."
+    },
+    {
+      "at": "038A23",
+      "width": 3,
+      "target": "00D813",
+      "use": "038A22",
+      "meaning": "Require camera-relative X in [−64,320) and Y in [−64,288)."
+    },
+    {
+      "at": "038A29",
+      "width": 3,
+      "target": "08E10B",
+      "use": "038A28",
+      "meaning": "Apply the shared effect routine with its own frame gates."
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "id": "x3-shared-039546",
+  "game": "X3",
+  "title": "Unproven vehicle action $2E cycles paired images and offsets the pilot",
+  "summary": "$03:9546 (headerless file offset $019546). The last pointer in the active action table resolves to a button-driven handler. Its direction writes affect only the pilot. When the vehicle has a rider the parent overwrites those changes before the player pass. Tests inject this action. No ordinary input sequence selecting it is established. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-shared-03a39e.md",
+    "docs/parity/native-code/x3/x3-shared-03960e.md",
+    "docs/parity/native-code/x3/x3-service-04bca2.md"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "039546",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Try one mapped high-byte edge in priority order.",
+      "notes": {
+        "039546": "Use copied pressed controls. Holding the same direction without another edge has no effect.",
+        "039548": "Shot wins over Jump.",
+        "03954C": "Jump takes the position-copy path without incrementing the image.",
+        "039550": "Priority among simultaneous directions is Left, Right, Up, Down.",
+        "039560": "No edge. The last immediate BIT sets Z and leaves N and V intact."
+      }
+    },
+    {
+      "at": "039561",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Left pilot adjustment.",
+      "notes": {
+        "039561": "Temporary M16, X8.",
+        "039563": "Change $09DD by one pixel, wrapping at 16 bits. Preserve the fractional byte. N and Z reflect the result, C and V survive."
+      }
+    },
+    {
+      "at": "039569",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Right pilot adjustment.",
+      "notes": {
+        "039569": "Temporary M16, X8.",
+        "03956B": "Change $09DD by one pixel, wrapping at 16 bits. Preserve the fractional byte. N and Z reflect the result, C and V survive."
+      }
+    },
+    {
+      "at": "039571",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Up pilot adjustment.",
+      "notes": {
+        "039571": "Temporary M16, X8.",
+        "039573": "Change $09E0 by one pixel, wrapping at 16 bits. Preserve the fractional byte. N and Z reflect the result, C and V survive."
+      }
+    },
+    {
+      "at": "039579",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Down pilot adjustment.",
+      "notes": {
+        "039579": "Temporary M16, X8.",
+        "03957B": "Change $09E0 by one pixel, wrapping at 16 bits. Preserve the fractional byte. N and Z reflect the result, C and V survive."
+      }
+    },
+    {
+      "at": "039581",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Advance and submit a paired image or copy the pilot position.",
+      "notes": {
+        "039581": "Byte increment wraps before comparison.",
+        "039585": "Compare the incremented index against 47.",
+        "039587": "Branch on the sign of the byte subtraction. A normal index of 46 increments to 47 and takes the clear path.",
+        "039589": "Reset field and accumulator together.",
+        "03958D": "Assign the vehicle image directly.",
+        "039591": "Mark the pilot image pending. $04:BCA2 consumes bit seven when servicing it.",
+        "039596": "Save the vehicle direct page.",
+        "03959A": "D=$09D8 for pilot tile metadata.",
+        "03959F": "Restore the fixed vehicle direct page.",
+        "0395A0": "Jump joins here after skipping the image path.",
+        "0395A2": "Copy both integer coordinates and the vehicle facing. A low, N and Z reflect +$33 on return."
+      }
+    },
+    {
+      "at": "0394F0",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Mounted post-action position copy.",
+      "notes": {
+        "0394F0": "Process terrain after the selected action and recoil.",
+        "0394F4": "Memory BIT copies the mounted bit into V.",
+        "0394F8": "Erase any temporary direction adjustment while mounted."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "039546"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "High byte of the mapped edge word copied from $0A13.",
+      "refs": [
+        "039546"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4A",
+      "size": 1,
+      "meaning": "Index advanced by Shot. In ordinary cycling it covers 0 through 46.",
+      "refs": [
+        "039581",
+        "039583",
+        "039589"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Current image, stored without adding a pending flag.",
+      "refs": [
+        "03958D"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09EF",
+      "size": 1,
+      "meaning": "Image with request bit. Serviced under the pilot direct page.",
+      "refs": [
+        "039591",
+        "03959B"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer X. No write to vehicle position.",
+      "refs": [
+        "039563",
+        "03956B",
+        "0394F8"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer Y.",
+      "refs": [
+        "039573",
+        "03957B",
+        "0394F8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039544",
+      "width": 2,
+      "bank": "03",
+      "target": "039546",
+      "use": "0394EA",
+      "meaning": "Index and position adjustments from mapped edges."
+    },
+    {
+      "at": "03959C",
+      "width": 3,
+      "target": "04BCA2",
+      "use": "03959B",
+      "meaning": "Service the pilot request."
+    },
+    {
+      "at": "0395A3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "0395A2",
+      "meaning": "Copy the vehicle position and facing."
+    },
+    {
+      "at": "0394F1",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "0394F0",
+      "meaning": "Contact processing."
+    },
+    {
+      "at": "0394F9",
+      "width": 2,
+      "bank": "03",
+      "target": "03A39E",
+      "use": "0394F8",
+      "meaning": "Post-contact mounted copy."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_handoff.py starts with the normal boarding helper and then injects action $2E into the fixed slot. The four direction cases produce an intermediate one-pixel change and a second write restoring the previous integer position. A Jump edge copies the position twice through the full vehicle visit. Shot plus Jump advances image 45 to 46 and writes $AE then $2E to the pilot image.",
+    "In the isolated action, 47 consecutive Shot edges cycle through indices 1..46 and zero, each advancing the pilot transfer cursor by 24 bytes with the supplied script. For injected seeds $AD and $AE the branch instead yields zero and $AF with carry set in both cases. These out-of-range probes stop before any image use.",
+    "XSharp. The reviewed ChimeraRideArmor actions have no matching paired-image control. No immediate action write to $0CCA or constant $2E call of $03:A272 was found in the reviewed paths. The table proves dispatchability only. Establish a producer before treating this as a gameplay omission."
+  ]
+}

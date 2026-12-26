@@ -186,6 +186,9 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual((row["palettePrograms"], row["paletteCrossings"], row["paletteDifferences"]),
                              (selectors, crossings, changes))
             self.assertEqual(row["auxiliaryMapBytes"], 2672 if game == "X1" else 0)
+        for game, ranges, count in (("X1", 36, 2448), ("X2", 2, 80), ("X3", 2, 80)):
+            row = report["games"][game]
+            self.assertEqual((row["hdmaRanges"], row["hdmaBytes"]), (ranges, count))
         inventory = report["frontier"]
         self.assertTrue(inventory["followUps"])
         for item in inventory["followUps"]:

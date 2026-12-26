@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1375 additional test methods exercise the 1466 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1417 additional test methods exercise the 1545 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1949,5 +1949,109 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`05:FA7A`](../native-code/x3/x3-shared-05f800.md) | `05:FA7A` | `02FA7A` | 8/8 | 2 | — | Ordinary CX4 startup diagnostics and their WRAM boundaries |
 | X3 | [`05:FAD9`](../native-code/x3/x3-shared-05f800.md) | `05:FAD9` | `02FAD9` | 8/8 | 2 | — | Ordinary CX4 startup diagnostics and their WRAM boundaries |
 | X3 | [`05:FAE2`](../native-code/x3/x3-shared-05f800.md) | `05:FAE2` | `02FAE2` | 8/8 | 3 | — | Ordinary CX4 startup diagnostics and their WRAM boundaries |
+
+## Rabbit Ride Armor boarding, damage, hover and automatic ejection
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:807A`](../native-code/x2/x2-shared-03807a.md) | `03:807A` | `01807A` | 8/8 | 7 | — | Rabbit Ride Armor active loop, hit response and delayed bounds |
+| X2 | [`03:80E3`](../native-code/x2/x2-shared-03807a.md) | `03:80E3` | `0180E3` | 8/8 | 6 | — | Rabbit Ride Armor active loop, hit response and delayed bounds |
+| X2 | [`03:8106`](../native-code/x2/x2-shared-03807a.md) | `03:8106` | `018106` | 8/8 | 7 | — | Rabbit Ride Armor active loop, hit response and delayed bounds |
+| X2 | [`03:8128`](../native-code/x2/x2-shared-038128.md) | `03:8128` | `018128` | 8/8 | 6 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:84CC`](../native-code/x2/x2-shared-038128.md) | `03:84CC` | `0184CC` | 8/8 | 5 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:84F7`](../native-code/x2/x2-shared-038128.md) | `03:84F7` | `0184F7` | 8/8 | 6 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:8569`](../native-code/x2/x2-shared-038128.md) | `03:8569` | `018569` | 8/8 | 6 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:8739`](../native-code/x2/x2-shared-038128.md) | `03:8739` | `018739` | 8/8 | 6 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:87B4`](../native-code/x2/x2-shared-038128.md) | `03:87B4` | `0187B4` | 8/8 | 2 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+| X2 | [`03:899A`](../native-code/x2/x2-shared-03899a.md) | `03:899A` | `01899A` | 8/8 | 7 | — | Rabbit Ride Armor terminal flashes, forced ejection and retirement |
+| X2 | [`03:89B3`](../native-code/x2/x2-shared-03899a.md) | `03:89B3` | `0189B3` | 8/8 | 8 | — | Rabbit Ride Armor terminal flashes, forced ejection and retirement |
+| X2 | [`03:89BE`](../native-code/x2/x2-shared-03899a.md) | `03:89BE` | `0189BE` | 8/8 | 2 | — | Rabbit Ride Armor terminal flashes, forced ejection and retirement |
+| X2 | [`03:89EC`](../native-code/x2/x2-shared-03899a.md) | `03:89EC` | `0189EC` | 8/8 | 2 | — | Rabbit Ride Armor terminal flashes, forced ejection and retirement |
+| X2 | [`03:8A2D`](../native-code/x2/x2-shared-03807a.md) | `03:8A2D` | `018A2D` | 8/8 | 7 | — | Rabbit Ride Armor active loop, hit response and delayed bounds |
+| X2 | [`03:8BFF`](../native-code/x2/x2-shared-038128.md) | `03:8BFF` | `018BFF` | 8/8 | 5 | — | Rabbit Ride Armor boarding, exit, free fall and finite hover |
+
+## Rabbit Ride Armor movement, dashes, strikes and charge
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:818F`](../native-code/x2/x2-shared-03818f.md) | `03:818F` | `01818F` | 8/8 | 4 | — | Rabbit Ride Armor walking, jump priority and ordinary armor strikes |
+| X2 | [`03:8277`](../native-code/x2/x2-shared-03818f.md) | `03:8277` | `018277` | 8/8 | 2 | — | Rabbit Ride Armor walking, jump priority and ordinary armor strikes |
+| X2 | [`03:830D`](../native-code/x2/x2-shared-03818f.md) | `03:830D` | `01830D` | 8/8 | 1 | — | Rabbit Ride Armor walking, jump priority and ordinary armor strikes |
+| X2 | [`03:8378`](../native-code/x2/x2-shared-03818f.md) | `03:8378` | `018378` | 8/8 | 3 | — | Rabbit Ride Armor walking, jump priority and ordinary armor strikes |
+| X2 | [`03:83C9`](../native-code/x2/x2-shared-0383c9.md) | `03:83C9` | `0183C9` | 8/8 | 4 | — | Rabbit Ride Armor dash arbitration, continuation and dash punch |
+| X2 | [`03:8496`](../native-code/x2/x2-shared-0383c9.md) | `03:8496` | `018496` | 8/8 | 3 | — | Rabbit Ride Armor dash arbitration, continuation and dash punch |
+| X2 | [`03:8634`](../native-code/x2/x2-shared-038634.md) | `03:8634` | `018634` | 8/8 | 3 | — | Rabbit Ride Armor charge latch and the two charged release routes |
+| X2 | [`03:8691`](../native-code/x2/x2-shared-038634.md) | `03:8691` | `018691` | 8/8 | 2 | — | Rabbit Ride Armor charge latch and the two charged release routes |
+| X2 | [`03:86DC`](../native-code/x2/x2-shared-038634.md) | `03:86DC` | `0186DC` | 8/8 | 2 | — | Rabbit Ride Armor charge latch and the two charged release routes |
+| X2 | [`03:88A2`](../native-code/x2/x2-shared-0383c9.md) | `03:88A2` | `0188A2` | 8/8 | 5 | — | Rabbit Ride Armor dash arbitration, continuation and dash punch |
+| X2 | [`03:8902`](../native-code/x2/x2-shared-0383c9.md) | `03:8902` | `018902` | 8/8 | 5 | — | Rabbit Ride Armor dash arbitration, continuation and dash punch |
+| X2 | [`03:8C98`](../native-code/x2/x2-shared-038634.md) | `03:8C98` | `018C98` | 8/8 | 5 | — | Rabbit Ride Armor charge latch and the two charged release routes |
+| X2 | [`03:8CD3`](../native-code/x2/x2-shared-0383c9.md) | `03:8CD3` | `018CD3` | 8/8 | 6 | — | Rabbit Ride Armor dash arbitration, continuation and dash punch |
+
+## Sea Canthller searchlight camera, acquisition and release
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`03:91B2`](../native-code/x2/x2-shared-0391b2.md) | `03:91B2` | `0191B2` | 8/8 | 8 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:91BF`](../native-code/x2/x2-shared-0391b2.md) | `03:91BF` | `0191BF` | 8/8 | 6 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:91F9`](../native-code/x2/x2-shared-0391b2.md) | `03:91F9` | `0191F9` | 8/8 | 5 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:92B1`](../native-code/x2/x2-shared-0391b2.md) | `03:92B1` | `0192B1` | 8/8 | 4 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:9375`](../native-code/x2/x2-shared-0391b2.md) | `03:9375` | `019375` | 8/8 | 1 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:94BD`](../native-code/x2/x2-shared-0391b2.md) | `03:94BD` | `0194BD` | 8/8 | 5 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:9561`](../native-code/x2/x2-shared-0391b2.md) | `03:9561` | `019561` | 8/8 | 7 | — | Sea Canthller searchlight dispatch, exclusion boxes and rearming |
+| X2 | [`03:924F`](../native-code/x2/x2-shared-03924f.md) | `03:924F` | `01924F` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9267`](../native-code/x2/x2-shared-03924f.md) | `03:9267` | `019267` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:94E6`](../native-code/x2/x2-shared-03924f.md) | `03:94E6` | `0194E6` | 8/8 | 4 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9508`](../native-code/x2/x2-shared-03924f.md) | `03:9508` | `019508` | 8/8 | 5 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9596`](../native-code/x2/x2-shared-03924f.md) | `03:9596` | `019596` | 8/8 | 6 | — | Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs |
+| X2 | [`03:9331`](../native-code/x2/x2-shared-039331.md) | `03:9331` | `019331` | 8/8 | 4 | — | Sea Canthller narrow hit, second reversal and body release |
+| X2 | [`03:934B`](../native-code/x2/x2-shared-039331.md) | `03:934B` | `01934B` | 8/8 | 3 | — | Sea Canthller narrow hit, second reversal and body release |
+| X2 | [`03:952F`](../native-code/x2/x2-shared-039331.md) | `03:952F` | `01952F` | 8/8 | 4 | — | Sea Canthller narrow hit, second reversal and body release |
+
+## Ride Armor station handoff and player action 2E
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:95A6`](../native-code/x3/x3-shared-0395a6.md) | `03:95A6` | `0195A6` | 8/8 | 3 | — | Station replacement, mounting and model-specific initialization |
+| X3 | [`03:95C9`](../native-code/x3/x3-shared-0395a6.md) | `03:95C9` | `0195C9` | 8/8 | 3 | — | Station replacement, mounting and model-specific initialization |
+| X3 | [`03:95CE`](../native-code/x3/x3-shared-0395a6.md) | `03:95CE` | `0195CE` | 8/8 | 3 | — | Station replacement, mounting and model-specific initialization |
+| X3 | [`03:9546`](../native-code/x3/x3-shared-039546.md) | `03:9546` | `019546` | 8/8 | 2 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:9561`](../native-code/x3/x3-shared-039546.md) | `03:9561` | `019561` | 8/8 | 1 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:9569`](../native-code/x3/x3-shared-039546.md) | `03:9569` | `019569` | 8/8 | 1 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:9571`](../native-code/x3/x3-shared-039546.md) | `03:9571` | `019571` | 8/8 | 1 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:9579`](../native-code/x3/x3-shared-039546.md) | `03:9579` | `019579` | 8/8 | 1 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:9581`](../native-code/x3/x3-shared-039546.md) | `03:9581` | `019581` | 8/8 | 2 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:958D`](../native-code/x3/x3-shared-039546.md) | `03:958D` | `01958D` | 8/8 | 2 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+| X3 | [`03:95A0`](../native-code/x3/x3-shared-039546.md) | `03:95A0` | `0195A0` | 8/8 | 2 | — | Unproven vehicle action $2E cycles paired images and offsets the pilot |
+
+## Ride Armor slope sampling, ice retention and horizontal motion
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:C627`](../native-code/x3/x3-shared-04c627.md) | `04:C627` | `024627` | 8/16 | 5 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C63F`](../native-code/x3/x3-shared-04c627.md) | `04:C63F` | `02463F` | 8/16 | 3 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C65A`](../native-code/x3/x3-shared-04c627.md) | `04:C65A` | `02465A` | 8/16 | 5 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C68B`](../native-code/x3/x3-shared-04c627.md) | `04:C68B` | `02468B` | 16/16 | 5 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C6AB`](../native-code/x3/x3-shared-04c627.md) | `04:C6AB` | `0246AB` | 8/16 | 4 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C6BD`](../native-code/x3/x3-shared-04c627.md) | `04:C6BD` | `0246BD` | 8/16 | 3 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C6CA`](../native-code/x3/x3-shared-04c627.md) | `04:C6CA` | `0246CA` | 8/16 | 4 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C6F6`](../native-code/x3/x3-shared-04c627.md) | `04:C6F6` | `0246F6` | 16/16 | 4 | — | Four half slopes, strict depth and separate horizontal effects |
+| X3 | [`04:C719`](../native-code/x3/x3-shared-04c719.md) | `04:C719` | `024719` | 8/16 | 6 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C71D`](../native-code/x3/x3-shared-04c719.md) | `04:C71D` | `02471D` | 8/16 | 5 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C721`](../native-code/x3/x3-shared-04c719.md) | `04:C721` | `024721` | 8/16 | 3 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C725`](../native-code/x3/x3-shared-04c719.md) | `04:C725` | `024725` | 8/16 | 3 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C727`](../native-code/x3/x3-shared-04c719.md) | `04:C727` | `024727` | 8/16 | 6 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C78D`](../native-code/x3/x3-shared-04c719.md) | `04:C78D` | `02478D` | 8/16 | 5 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C791`](../native-code/x3/x3-shared-04c719.md) | `04:C791` | `024791` | 8/16 | 4 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C795`](../native-code/x3/x3-shared-04c719.md) | `04:C795` | `024795` | 8/16 | 3 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C799`](../native-code/x3/x3-shared-04c719.md) | `04:C799` | `024799` | 8/16 | 3 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C79B`](../native-code/x3/x3-shared-04c719.md) | `04:C79B` | `02479B` | 8/16 | 5 | — | Eight quarter slopes and live transfer of downhill drift onto level ice |
+| X3 | [`04:C7FF`](../native-code/x3/x3-shared-04c7ff.md) | `04:C7FF` | `0247FF` | 8/16 | 3 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C846`](../native-code/x3/x3-shared-04c7ff.md) | `04:C846` | `024846` | 16/16 | 2 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C86A`](../native-code/x3/x3-shared-04c7ff.md) | `04:C86A` | `02486A` | 16/16 | 2 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C87D`](../native-code/x3/x3-shared-04c7ff.md) | `04:C87D` | `02487D` | 8/16 | 2 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C88C`](../native-code/x3/x3-shared-04c7ff.md) | `04:C88C` | `02488C` | 8/16 | 1 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C892`](../native-code/x3/x3-shared-04c7ff.md) | `04:C892` | `024892` | 8/16 | 3 | — | Slope bases resample an upper cell and can recurse through several rows |
+| X3 | [`04:C89C`](../native-code/x3/x3-shared-04c7ff.md) | `04:C89C` | `02489C` | 8/16 | 2 | — | Slope bases resample an upper cell and can recurse through several rows |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

@@ -1,0 +1,184 @@
+{
+  "id": "x3-shared-0395a6",
+  "game": "X3",
+  "title": "Station replacement, mounting and model-specific initialization",
+  "summary": "$03:95A6 (headerless file offset $0195A6). Action $2A follows the station write of $2A00 to $0CC9 and the next vehicle initialization. This route calls the boarding helper directly. The setup and script installation finish in one active pass, after which step two leaves the action for the station to release. The fixed vehicle uses D=$0CC8, DBR=$06, binary M8 X8. $03:93ED copies mapped held and edge words before the active controller indexes actions. Normal returns to $03:94ED leave the accumulator, indexes and arithmetic flags as scratch. The dispatcher then runs recoil and contact work.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-shared-039683.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-shared-03a25c.md",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "docs/parity/native-code/x3/x3-ride-dock.md",
+    "docs/parity/native-code/x3/x3-shared-03960e.md",
+    "docs/parity/native-code/x3/x3-shared-039f6e.md",
+    "docs/parity/native-code/x3/x3-shared-03db75.md",
+    "docs/parity/native-code/x3/x3-shared-03a39e.md",
+    "docs/parity/native-code/x3/x3-pool-f527-11.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-resource-worker.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs"
+  ],
+  "blocks": [
+    {
+      "at": "0394E8",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Active mode in the fixed slot.",
+      "notes": {
+        "0394E8": "The action byte is already a byte offset.",
+        "0394EA": "Read the word from program bank $03. A tail transfer inside the selected action can use this same return address.",
+        "0394ED": "Resume without rereading the action."
+      }
+    },
+    {
+      "at": "0395A6",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Join the pilot, install the model palette and wait.",
+      "notes": {
+        "0395A8": "Any nonzero step skips boarding. Step one can still install selector zero.",
+        "0395AA": "Step zero becomes one before the pilot path.",
+        "0395AC": "Issue $AC, install pilot pointers $B51B and $D568, set bit six of +$0B and copy position and facing via $03:A39E.",
+        "0395AF": "Load a byte index in the range zero through three. REP does not sign-extend it.",
+        "0395B3": "Read a word from DBR=$06 with one-byte stride. The AND discards the next entry.",
+        "0395B9": "Twice the masked selector selects a pointer at $06:8180. The carry clears on the four legal models.",
+        "0395BB": "The palette service doubles X to a byte displacement of $80. Each list adds a starting index of $80 colors.",
+        "0395BE": "Writes sixteen words to $0480..049F and restores D, M and X width.",
+        "0395C5": "Replace the empty vehicle descriptor $06:B50D.",
+        "0395C9": "Fall through here on first use. Reload after any helper clobbers.",
+        "0395CB": "Test step minus one in A only. Step two yields A low one, Z and N clear, C and V unchanged.",
+        "0395CE": "Only step one reaches this increment. Step two remains active through contraction.",
+        "0395D2": "Unless +$3E is set, clear pilot selector and step. This call leaves A low zero.",
+        "0395D5": "Install script zero even if pilot installation was inhibited.",
+        "0395D9": "The parent still runs recoil, collision and the mounted copy."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Vehicle",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Raw action offset and step byte. $03:A272 sets the action and clears the step.",
+      "refs": [
+        "0394E8",
+        "0395A6"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit six indicates a rider. The slot replacement leaves stale state until $03:941B clears it. $03:A149 sets it again.",
+      "refs": [
+        "0395AC"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 occupied descriptor word.",
+      "refs": [
+        "0395C5"
+      ]
+    },
+    {
+      "base": "Vehicle",
+      "offset": "+$4B",
+      "size": 1,
+      "meaning": "Model index from station +$34. No bounds check precedes the table read.",
+      "refs": [
+        "0395AF",
+        "0395B3"
+      ]
+    },
+    {
+      "base": "Station",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Menu row seeded by the old slot during station initialization. The opening path unconditionally clears it before input.",
+      "refs": [
+        "0395AF"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "$0A53",
+      "size": 1,
+      "meaning": "Requested pilot selector. Selector zero applies on the transition from step one to two.",
+      "refs": [
+        "0395D2"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0480",
+      "size": 32,
+      "meaning": "Sixteen palette words written via $01:804A after the separate pilot setup.",
+      "refs": [
+        "0395BE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "039540",
+      "width": 2,
+      "bank": "03",
+      "target": "0395A6",
+      "use": "0394EA",
+      "meaning": "Deployment after a station change."
+    },
+    {
+      "at": "0395AD",
+      "width": 2,
+      "bank": "03",
+      "target": "03A149",
+      "use": "0395AC",
+      "meaning": "Board directly through the usual pilot initializer."
+    },
+    {
+      "at": "0395BF",
+      "width": 3,
+      "target": "01804A",
+      "use": "0395BE",
+      "meaning": "Apply the list with X=$0040 and Y equal to twice the selector."
+    },
+    {
+      "at": "0395D3",
+      "width": 2,
+      "bank": "03",
+      "target": "03A267",
+      "use": "0395D2",
+      "meaning": "Update the pilot selector unless +$3E is nonzero."
+    },
+    {
+      "at": "0395D6",
+      "width": 3,
+      "target": "04B967",
+      "use": "0395D5",
+      "meaning": "Install the selected vehicle script."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_vehicle_handoff.py follows the mapped stage 4 station from fixed-slot admission at visit zero through selection, replacement and release. It supplies a camera top of 464, deck center (2992,624), all four models available, mapped controls and empty transfer cursors between visits. Each movement pass runs $00:D957 including vehicle, player and station. No NMI or visual result is assumed.",
+    "Frog from the center keeps row three through visit 46. $03:D87B resets the row on 47. Down edges at 100 and 102 followed by Shot at 104 select Hawk. At 265 the station clears only occupancy. At 266 $03:DA0F posts selector $D4 to the $00:B51C job. Slots $10 and $60 run with serial grants, using their ROM stack seeds. This tests task contents independently of actual asynchronous latency.",
+    "For the four models the post selectors $D0, $D2, $D4, $D6 resolve through $06:F493 to $F6FC, $F702, $F708, $F70E. The individual tasks request $32, $33, $34, $3A respectively. Each queue entry names $7F:0000 to VRAM word $7400 for 960, 2048, 1376 or 1184 bytes. Independently, the four palette list addresses are $06:856A, $8713, $8718, $871D. The test checks each task, destination and final palette cursor.",
+    "Visit 416 creates Hawk with action $2A and step zero. The station word clear resets the X fraction but preserves the Y fraction. The separate stale-field control starts with one HP and a mounted bit. Only the next vehicle initialization sets HP to 32 and clears that bit. In the scheduled run the station adjusts Y from 585 on visit 416 to 584 on 417. The pilot remains at (2993,584) until this action copies (2992,584) on visit 418. Release via $04:D188 sets idle step zero at 478. Idle step one follows at 479.",
+    "A separate Chimera trial selects Hawk using Down on 75 and 77, cancels on 78 with Jump, walks left on 132..186, pulses Jump on 187 and holds Right on 188..189. It rearms on 186 with pilot X offset minus 65 and readmits on 189 at minus 63. Selection two survives cancellation and admission. $03:D87B changes it to zero on visit 265, before the menu becomes responsive again. Neither task nor deployment runs.",
+    "XSharp. RideArmorStation.OnSpawn seeds Selection and Begin keeps a valid row through opening. Compare the two observed resets. DeployAtStation immediately sets health, position and the pilot on the retained managed entity. The native slot has a separate initialization and boarding phase. Compare state, availability and pilot timing independently of any display timing."
+  ],
+  "dataReads": [
+    {
+      "at": "06B549",
+      "use": "0395B3",
+      "count": 4,
+      "stride": 1,
+      "meaning": "Chimera, Kangaroo, Hawk and Frog read $73, $CA, $CB and $CC. Word loads overlap."
+    }
+  ]
+}

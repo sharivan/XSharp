@@ -1,0 +1,332 @@
+{
+  "id": "x3-shared-04c7ff",
+  "game": "X3",
+  "title": "Slope bases resample an upper cell and can recurse through several rows",
+  "summary": "$04:C7FF (headerless file offset $0247FF). Both base codes $39 and $3A first move Y by extra reach minus sixteen and resample the material. Center probes repeat the regular floor dispatch with a forced local depth of $80. Corner probes restore Y without recursion. The corner ice gate comes from the upper material, direction from the original base. Real X3 stages contain stacks up to three bases deep. Enter through $04:C537 in binary M8 X16 with DBR=$06, D=0, the actor index saved in $2C and the doubled low six material bits in X. The player late terrain pass sets $1F2E to $80. The handler returns byte A with Z set for a miss or clear for support. The caller publishes bit two after the return. The tests use the X3 USA image and separate forced material inputs from ordinary foregrounds.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-shared-04c469.md",
+    "docs/parity/native-code/x3/x3-shared-3cb069.md",
+    "docs/parity/native-materials/x3.md",
+    "docs/parity/native-code/x1/x1-terrain-slopes.md",
+    "docs/parity/native-code/x2/x2-terrain-slopes.md",
+    "XSharpShared/Engine/Collision/SnesSlopeSurface.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs",
+    "XSharp/Engine/Entities/PlayerTerrainMotion.cs",
+    "XSharp/Engine/Entities/PlayerSlopeContact.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04C535",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Resolve the original floor call.",
+      "notes": {
+        "04C535": "Load a word index, even and at most $007E.",
+        "04C537": "Program-bank table. High material bits survive at $18.",
+        "04C53A": "Zero skips the support write."
+      }
+    },
+    {
+      "at": "04C7FF",
+      "m": 8,
+      "x": 16,
+      "count": 53,
+      "role": "Move the sample up one cell and choose center or corner.",
+      "notes": {
+        "04C801": "Strip the center marker and zero-extend the reach.",
+        "04C807": "Word A, C clear.",
+        "04C809": "Restore the actor address from $2C.",
+        "04C813": "Y becomes original Y + reach − 16. The nominal foot offset remains unchanged.",
+        "04C819": "Retain the raw lower material for direction and belt flags.",
+        "04C81B": "Use the displaced Y with the original foot offset to sample one tile above. Refresh local coordinates and aligned tile top.",
+        "04C81E": "The upper material replaces the lower one in the actor.",
+        "04C822": "Select by its low six bits.",
+        "04C825": "Clear hidden B through the load between two swaps.",
+        "04C82A": "Save the new word offset even when the corner path will not redispatch.",
+        "04C82E": "The first probe has bit seven set.",
+        "04C838": "Unmarked corner. Restore the old integer Y before applying the ordinary snap.",
+        "04C848": "Byte BIT reads N from the upper material.",
+        "04C84F": "Skip drift if player-specific processing is disabled.",
+        "04C851": "Direction uses the saved lower material regardless of its ice bit.",
+        "04C857": "Word accumulator and clear carry without losing the equality test.",
+        "04C85D": "Base $3A adds 64, limited above at 1024 in the ordinary range.",
+        "04C868": "Commit the result and clear the flat term."
+      }
+    },
+    {
+      "at": "04C86A",
+      "m": 16,
+      "x": 16,
+      "count": 15,
+      "role": "Leftward ice and belt selection.",
+      "notes": {
+        "04C86C": "Base $39 adds minus 64 with the matching lower bound.",
+        "04C877": "Commit only for an icy upper cell with player effects enabled.",
+        "04C879": "Clear flat drift before any belt processing.",
+        "04C87D": "V is bit six of the original lower cell. This branch does not use the upper belt bit.",
+        "04C889": "For $3A with bit six, the ordinary flat handler can move the slope term back into flat drift before shifting X."
+      }
+    },
+    {
+      "at": "04C88C",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Optional negative belt.",
+      "notes": {
+        "04C88C": "Base $39 with bit six selects a half-pixel leftward belt."
+      }
+    },
+    {
+      "at": "04C88F",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Ordinary corner.",
+      "notes": {
+        "04C88F": "No belt. Keep the two drift terms as set by the corner path."
+      }
+    },
+    {
+      "at": "04C892",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Marked first probe.",
+      "notes": {
+        "04C892": "Replace the real depth with 128. Every ordinary slope height passes.",
+        "04C896": "Use the updated $28 but the same $2C. A second base recursively repeats this path with no explicit depth check.",
+        "04C899": "Force success even if the inner handler returned zero. The outer caller will publish support."
+      }
+    },
+    {
+      "at": "04C89C",
+      "m": 8,
+      "x": 16,
+      "count": 16,
+      "role": "Corner support using the upper sample.",
+      "notes": {
+        "04C89E": "Upper local Y equals the original local Y one tile lower.",
+        "04C8A6": "Recover reach even if the marker was present.",
+        "04C8AF": "Subtract one-based local Y after adding reach. This snaps to the top of the base row in ordinary coordinates.",
+        "04C8B5": "Clear the zero-reach override.",
+        "04C8B7": "Return A one and Z clear."
+      }
+    },
+    {
+      "at": "04C519",
+      "m": 8,
+      "x": 16,
+      "count": 14,
+      "role": "Shared redispatch restored from the material search.",
+      "notes": {
+        "04C519": "Restore X from the actor saved by the original dispatcher.",
+        "04C51F": "Clear floor support before asking the upper handler.",
+        "04C52B": "Extend a negative nominal offset to a word.",
+        "04C533": "Save the displaced integer Y for the common exit."
+      }
+    },
+    {
+      "at": "04C53C",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Publish support at each successful level.",
+      "notes": {
+        "04C542": "Bit two can be set repeatedly as the calls unwind.",
+        "04C544": "Clear the designated player state pair if the context is negative.",
+        "04C547": "The separate $14 override can restore saved coordinates. These probes use it clear."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scratch",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Center marker in bit seven and extra probe depth in the lower bits.",
+      "refs": [
+        "04C7FF",
+        "04C82C",
+        "04C8A6"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based vertical sample. Center recursion supplies $80 before each redispatch.",
+      "refs": [
+        "04C894",
+        "04C89E"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$18",
+      "size": 1,
+      "meaning": "Upper material after the resample. Bit seven enables ice in the corner path.",
+      "refs": [
+        "04C820",
+        "04C848"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$1A",
+      "size": 1,
+      "meaning": "Original material before the resample. A deeper recursive probe overwrites it.",
+      "refs": [
+        "04C819",
+        "04C851",
+        "04C87D"
+      ]
+    },
+    {
+      "base": "Scratch",
+      "offset": "$28",
+      "size": 2,
+      "meaning": "Doubled low six upper material bits, indexing the regular floor table.",
+      "refs": [
+        "04C82A",
+        "04C535"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y under a temporary one-row displacement. Only the corner path explicitly undoes it.",
+      "refs": [
+        "04C813",
+        "04C844",
+        "04C8B1"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Replaced with the upper material at each level.",
+      "refs": [
+        "04C81E"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$A7",
+      "size": 2,
+      "meaning": "Corner drift adjustment of ±64 on an icy upper sample.",
+      "refs": [
+        "04C85B",
+        "04C86A",
+        "04C877"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$B4",
+      "size": 2,
+      "meaning": "Flat drift cleared on an icy corner update, subject to the subsequent optional belt handler.",
+      "refs": [
+        "04C879"
+      ]
+    },
+    {
+      "base": "Actor",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. The caller publishes bit two after a successful return.",
+      "refs": [
+        "04C51F",
+        "04C542"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C5C5",
+      "width": 2,
+      "bank": "04",
+      "target": "04C7FF",
+      "use": "04C537",
+      "meaning": "$39. Leftward base effects."
+    },
+    {
+      "at": "04C5C7",
+      "width": 2,
+      "bank": "04",
+      "target": "04C7FF",
+      "use": "04C537",
+      "meaning": "$3A. Rightward base effects."
+    },
+    {
+      "at": "04C81C",
+      "width": 2,
+      "bank": "04",
+      "target": "04BE62",
+      "use": "04C81B",
+      "meaning": "Read the upper map word and its raw material."
+    },
+    {
+      "at": "04C88A",
+      "width": 2,
+      "bank": "04",
+      "target": "04C92A",
+      "use": "04C889",
+      "meaning": "Flat rightward belt."
+    },
+    {
+      "at": "04C88D",
+      "width": 2,
+      "bank": "04",
+      "target": "04C938",
+      "use": "04C88C",
+      "meaning": "Flat leftward belt."
+    },
+    {
+      "at": "04C890",
+      "width": 2,
+      "bank": "04",
+      "target": "04C89C",
+      "use": "04C88F",
+      "meaning": "Resolve the base without a belt."
+    },
+    {
+      "at": "04C897",
+      "width": 2,
+      "bank": "04",
+      "target": "04C519",
+      "use": "04C896",
+      "meaning": "Re-enter the common floor handler using the already decoded upper material."
+    },
+    {
+      "at": "04C545",
+      "width": 2,
+      "bank": "04",
+      "target": "04C97C",
+      "use": "04C544",
+      "meaning": "Clear the pair of player bytes under the negative context byte."
+    },
+    {
+      "at": "04C548",
+      "width": 2,
+      "bank": "04",
+      "target": "04C241",
+      "use": "04C547",
+      "meaning": "Restore coordinates if the scratch override is nonzero."
+    }
+  ],
+  "gaps": [
+    "Regression. test_x3_slope_motion.py walks the fourteen original stage foregrounds in directory order, before gameplay map changes and excluding alternate directory rows. Among 427 placed bases, 410 have one level, 15 have two and two have three. The first non-base above the chain is a ramp in 401 cases and a flat $3B or $BB in 26. These counts include buried cells. They do not establish ordinary access to every base.",
+    "The scheduled stage 2 ice cases in ice_slope_runs encounter center bases on both sides before the flat seam. Separate probes force precise penetration of deeper cells. At (3272,1552) the material sequence is $B9,$B9,$85 and Y resolves to 1517. At stage 3 (3112,2448) three $39 entries lead to $01 and Y=2395. The corner controls stop after a single upper lookup.",
+    "Forced center contact under a flat cell passes the same synthetic depth to the flat handler. At stage 2 (824,688), $BA then $BB returns integer Y=534 from supplied Y=666. At stage 3 (3560,2176), $39,$39,$3B returns 2012 from 2154. These are forced starting overlaps. No normal trajectory into the buried flat cases is established.",
+    "A separate two-cell WRAM fixture confirms the upper ice gate independently of the lower direction and belt bits. With lower $BA and an empty upper cell the inner call returns zero but the outer path sets floor support. The artificial belt and empty-upper combinations are separate from the counted stage layouts.",
+    "XSharp. PlayerSlopeContact.TrySampleSlope follows one base upward and requires an eligible height and correction range. It cannot represent repeated redispatch or an unconditional success after an empty inner return through that branch alone. Preserve the distinction between single-base gameplay motions and forced buried starts when comparing behavior."
+  ]
+}

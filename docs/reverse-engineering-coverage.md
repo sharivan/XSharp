@@ -11,10 +11,10 @@ Deltas use the 961 reviews at `6296622899fc`. The documentation column counts th
 
 | Game | Image bytes | Documented | Share | Change | With local evidence | Share | Change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,572,864 | 1,472,330 | 93.608% | +1,277,389 | 1,475,549 | 93.813% | +1,274,334 |
-| X2 | 1,572,864 | 1,446,112 | 91.941% | +1,217,606 | 1,459,897 | 92.818% | +1,215,068 |
-| X3 | 2,097,152 | 1,909,276 | 91.041% | +1,677,070 | 1,911,690 | 91.156% | +1,676,290 |
-| Total | 5,242,880 | 4,827,718 | 92.081% | +4,172,065 | 4,847,136 | 92.452% | +4,165,692 |
+| X1 | 1,572,864 | 1,474,566 | 93.750% | +1,279,625 | 1,477,785 | 93.955% | +1,276,570 |
+| X2 | 1,572,864 | 1,448,715 | 92.107% | +1,220,209 | 1,462,500 | 92.983% | +1,217,671 |
+| X3 | 2,097,152 | 1,910,073 | 91.079% | +1,677,867 | 1,912,487 | 91.194% | +1,677,087 |
+| Total | 5,242,880 | 4,833,354 | 92.189% | +4,177,701 | 4,852,772 | 92.559% | +4,171,328 |
 
 ### Map and palette reads within the documented bytes
 
@@ -26,6 +26,17 @@ The [auxiliary X1 maps](parity/native-aux-maps/README.md) count descriptors outs
 | X2 | 0 | 5,346 | 62 | 180 | 563 | 116 | 18 |
 | X3 | 0 | 5,022 | 60 | 151 | 454 | 98 | 12 |
 | Total | 2,672 | 15,122 | 172 | 459 | 1,450 | 292 | 41 |
+
+### HDMA sources within the documented bytes
+
+The [HDMA review](parity/native-hdma-tables/README.md) follows the producers, descriptors, staged data and channel enables. The counts cover distinct source bytes in this study. Other reports can describe the same bytes. A hardware request alone cannot establish the final on-screen color.
+
+| Game | Source ranges | Bytes |
+| --- | ---: | ---: |
+| X1 | 36 | 2,448 |
+| X2 | 2 | 80 |
+| X3 | 2 | 80 |
+| Total | 40 | 2,608 |
 
 ### Staging streams within the documented bytes
 
@@ -76,9 +87,9 @@ Reviews connect decoded control flow to the fields and pointers it consumes. A f
 | Game | Reviews | Instructions | Code bytes | Pointer sites | Field descriptions | Direct targets with a listing | Without a listing |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 455 | 82,937 | 187,327 | 10,648 | 10,684 | 1,840 | 2 |
-| X2 | 532 | 92,302 | 209,709 | 11,830 | 10,681 | 1,759 | 1 |
-| X3 | 481 | 95,925 | 215,763 | 12,439 | 10,299 | 2,178 | 0 |
-| Total | 1,468 | 271,164 | 612,799 | 34,917 | 31,664 | 5,777 | 3 |
+| X2 | 541 | 93,705 | 212,854 | 12,035 | 10,816 | 1,787 | 1 |
+| X3 | 486 | 96,312 | 216,551 | 12,470 | 10,342 | 2,182 | 0 |
+| Total | 1,482 | 272,954 | 616,732 | 35,153 | 31,842 | 5,809 | 3 |
 
 ### Isolated behavior and whole-scene parity
 

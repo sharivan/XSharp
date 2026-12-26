@@ -1,0 +1,965 @@
+{
+  "id": "x2-shared-03818f",
+  "title": "Rabbit Ride Armor walking, jump priority and ordinary armor strikes",
+  "game": "X2",
+  "summary": "Entry `$03:818F` at file offset `$01818F` in the unheadered image. The ordinary vehicle call at $03:80E0 uses action offsets 2 through $0C into the bank-three word table at $03:810C. The outer dispatch and $19 weapon constructors are covered by x2-pool-f90d-19. D=$0CC8, DBR=$06, decimal clear, A and indices eight bits. These handlers read the previous contacts before $08:CD5E replaces them. Standing can start a walk before checking a simultaneous jump. Walking without a held direction returns to standing before checking that same edge. An airborne punch keeps the old facing even when steering across it and can return to jump or fall without reinitializing either one.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-pool-f90d-19.md",
+    "docs/parity/native-code/x2/x2-pool-f653-09.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp/Engine/Entities/IPlayerVehicle.cs",
+    "XSharp.Objects.X1/RideArmorControl.cs",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x1/x1-shared-83871d.md",
+    "tools/parity/test_x2_bank03_rabbit_attacks.py"
+  ],
+  "gaps": [
+    "Initialize from the stage 6 Rabbit placement, board and consume player command $AC. With B first pressed at local visit zero and held, a jump begins on visit one with velocity $0513 after gravity. On 23 the sign change has selected fall at Y=814. On 24 the first hover update gives Y=813 and velocity $00C0. The ceiling sets contact bit three at visit 60 and the landing action is selected on 92 at Y=868. This probe advances the singleton with mapped terrain and a stationary camera.",
+    "If an attack edge instead arrives on visit two and B is released on three, the first airborne punch update clears ascent and integrates to $FFC0, queues weapon $19 and reaches Y=863. Landing is selected on ten, initialized on eleven and completed on 25. Pending children are observed before their own pools run. Tests with all nine weapon slots occupied keep the animation and write $1F1E=2 instead of the success value $1A.",
+    "X1 $83:871D also steers its air punch without changing facing. X2 RideroidG describes the opposing pilot and its own fists. Its ArmorOnly mode has no player callback for this action graph. The movement and command traces do not establish attack damage to any specific target."
+  ],
+  "blocks": [
+    {
+      "at": "03818F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Standing setup and charge priority.",
+      "notes": {
+        "038191": "Use the first visit to seed the speed and both animations.",
+        "038197": "The low and high stores form $0178.",
+        "03819F": "Set rider pose zero.",
+        "0381A2": "Start the matching armor script.",
+        "0381AA": "Charge state four wins over the exit chord.",
+        "0381AE": "Select action $1A with substate zero."
+      }
+    },
+    {
+      "at": "0381B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Standing exit chord.",
+      "notes": {
+        "0381B1": "Check held Up and newly pressed B.",
+        "0381B8": "Enter action $16."
+      }
+    },
+    {
+      "at": "0381BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Standing support gate.",
+      "notes": {
+        "0381BF": "Prior ground bit two permits input.",
+        "0381C3": "Unsupported armor selects fall."
+      }
+    },
+    {
+      "at": "0381C6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Standing walk priority.",
+      "notes": {
+        "0381CA": "Hurt suppresses input below the support check.",
+        "0381CC": "Refresh facing from the held horizontal directions.",
+        "0381D3": "Select walk before either button edge."
+      }
+    },
+    {
+      "at": "0381D6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Standing jump edge.",
+      "notes": {
+        "0381DA": "The new B edge wins over the attack edge.",
+        "0381DE": "Enter jump."
+      }
+    },
+    {
+      "at": "0381E1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Standing attack edge.",
+      "notes": {
+        "0381E3": "No attack leaves standing active.",
+        "0381E7": "Enter the ground strike."
+      }
+    },
+    {
+      "at": "0381EA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Standing return.",
+      "notes": {
+        "0381EA": "Return without script advance."
+      }
+    },
+    {
+      "at": "0381EB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Walking setup and charge priority.",
+      "notes": {
+        "0381ED": "Skip setup after the initial visit.",
+        "0381F3": "Restore speed magnitude $0178.",
+        "0381FB": "Request rider pose one.",
+        "0381FE": "Start script one.",
+        "03820A": "A completed charge selects action $1A before exit."
+      }
+    },
+    {
+      "at": "03820D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Walking exit chord.",
+      "notes": {
+        "03820D": "Test the common chord.",
+        "038214": "Select exit."
+      }
+    },
+    {
+      "at": "038217",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Walking support gate.",
+      "notes": {
+        "03821B": "Prior ground contact allows continuation.",
+        "03821F": "Select fall before checking movement."
+      }
+    },
+    {
+      "at": "038222",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Direction before new walking edges.",
+      "notes": {
+        "038226": "Hurt permits animation but inhibits motion.",
+        "038228": "Test directions and refresh facing.",
+        "03822F": "Released direction selects standing immediately."
+      }
+    },
+    {
+      "at": "038232",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Walking jump.",
+      "notes": {
+        "038236": "Test new B first.",
+        "03823A": "Change to jump."
+      }
+    },
+    {
+      "at": "03823D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Walking punch.",
+      "notes": {
+        "03823F": "Test the new attack edge.",
+        "038243": "Change to ground punch."
+      }
+    },
+    {
+      "at": "038246",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal step and script markers.",
+      "notes": {
+        "038246": "Prepare signed $0178 speed.",
+        "038249": "Apply horizontal displacement.",
+        "03824D": "Advance the animation even on the hurt bypass.",
+        "038253": "Keep the two low marker bits.",
+        "038258": "Add $31 to a nonzero code. The observed walk cycle uses one and two.",
+        "03825A": "Send the CPU command."
+      }
+    },
+    {
+      "at": "038277",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the ground weapon constructor.",
+      "notes": {
+        "038279": "Negative marker ends the strike.",
+        "03827D": "Select standing and clear the substate."
+      }
+    },
+    {
+      "at": "038280",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue ground punch.",
+      "notes": {
+        "038280": "Only the source script advances here."
+      }
+    },
+    {
+      "at": "038285",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Jump setup and first priority air attack.",
+      "notes": {
+        "038287": "Existing jump substate retains prior motion.",
+        "038292": "Begin with upward $0553, zero horizontal velocity and gravity $40.",
+        "03829D": "Try the shared argument $12 effect.",
+        "0382A0": "Increment the airborne latch.",
+        "0382A4": "Queue command $31.",
+        "0382AA": "Request rider pose three.",
+        "0382AD": "Start the matching source pose.",
+        "0382B9": "A new attack changes to air punch before the exit chord."
+      }
+    },
+    {
+      "at": "0382BC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Jump exit chord.",
+      "notes": {
+        "0382BC": "Check held Up plus new B.",
+        "0382C3": "Select exit."
+      }
+    },
+    {
+      "at": "0382C6",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Jump continuation.",
+      "notes": {
+        "0382CA": "A hurt armor defers movement to the knockback callback.",
+        "0382CC": "Clear X velocity before steering.",
+        "0382D0": "Steer with facing changes and the current speed magnitude.",
+        "0382D7": "Ceiling contact forces a fall.",
+        "0382DB": "Already descending also selects fall.",
+        "0382E1": "Otherwise B must remain held.",
+        "0382E5": "Select fall and reset substate. The next visit initializes its hover budget."
+      }
+    },
+    {
+      "at": "0382E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump displacement.",
+      "notes": {
+        "0382E8": "Integrate after subtracting gravity."
+      }
+    },
+    {
+      "at": "0382ED",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Landing setup before the existing $03:830A dust call.",
+      "notes": {
+        "0382EF": "After initialization go straight to the chord.",
+        "0382F3": "Reset the airborne latch.",
+        "0382F7": "Reset speed to $0178.",
+        "038303": "Camera request with A=10, X=2, Y=1.",
+        "038307": "Try the type-one child before the separate dust path."
+      }
+    },
+    {
+      "at": "03830D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Landing setup after dust, then exit chord.",
+      "notes": {
+        "03830F": "Send command $32.",
+        "038315": "Supply rider pose four.",
+        "038318": "Start the matching landing animation.",
+        "03831E": "Force the support bit on the opening visit.",
+        "038320": "Test the common chord even on entry.",
+        "038327": "Select exit."
+      }
+    },
+    {
+      "at": "03832A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing script completion.",
+      "notes": {
+        "03832C": "Completion precedes the hurt check.",
+        "038330": "Select standing."
+      }
+    },
+    {
+      "at": "038333",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Landing support.",
+      "notes": {
+        "038337": "Hurt skips the input paths but keeps script advance.",
+        "03833D": "Support allows an attack or horizontal motion.",
+        "038341": "Select fall."
+      }
+    },
+    {
+      "at": "038344",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing attack.",
+      "notes": {
+        "038348": "A new attack wins over horizontal steering.",
+        "03834C": "Select ground punch."
+      }
+    },
+    {
+      "at": "03834F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Landing steering.",
+      "notes": {
+        "03834F": "Determine current facing from Left or Right.",
+        "038354": "Prepare ordinary signed walk velocity.",
+        "038357": "Integrate X only.",
+        "03835B": "Advance the landing script."
+      }
+    },
+    {
+      "at": "038378",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "After the existing $19 request in air.",
+      "notes": {
+        "03837C": "Lack of support permits the air callback.",
+        "038380": "Select landing, clearing the substate."
+      }
+    },
+    {
+      "at": "038383",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch steering and completion.",
+      "notes": {
+        "038387": "Hurt bypasses movement and completion testing.",
+        "038389": "Clear horizontal velocity.",
+        "03838D": "Steer from held bits without touching facing.",
+        "038394": "Ceiling contact cancels vertical velocity.",
+        "038398": "Existing descent survives B release.",
+        "03839E": "Holding B preserves upward motion too.",
+        "0383A0": "Otherwise cancel ascent.",
+        "0383A6": "Nonnegative marker continues the strike.",
+        "0383AC": "A nonnegative Y speed selects jump, a negative one selects fall.",
+        "0383B0": "Write only the action. Retain the live substate on either path."
+      }
+    },
+    {
+      "at": "0383B3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch movement and script.",
+      "notes": {
+        "0383BA": "Use N on $FA80 minus the vertical word.",
+        "0383BC": "Limit descent before subtracting gravity.",
+        "0383C0": "Apply the signed motion.",
+        "0383C4": "Advance the script."
+      }
+    },
+    {
+      "at": "03883D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Signed ordinary walk speed.",
+      "notes": {
+        "038842": "Word BIT exposes facing through V.",
+        "038846": "Facing zero uses −$0178.",
+        "038849": "Install the selected horizontal velocity."
+      }
+    },
+    {
+      "at": "038864",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Air attack steering without a facing store.",
+      "notes": {
+        "038868": "No held direction leaves the cleared X word.",
+        "03886D": "Read the live speed, which may still reflect a dash.",
+        "038871": "Only Right alone keeps the positive sign.",
+        "038873": "Left or both directions negate the magnitude.",
+        "038877": "Store horizontal velocity alone."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$02",
+      "size": 2,
+      "meaning": "Action and substate. Air strike completion writes just the low byte.",
+      "refs": [
+        "0383B0",
+        "03818F",
+        "0381EB",
+        "038285",
+        "0382ED"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$0F",
+      "size": 1,
+      "meaning": "Script marker with completion sign and walking command codes.",
+      "refs": [
+        "038251",
+        "038277",
+        "03832A",
+        "0383A4"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$10",
+      "size": 1,
+      "meaning": "Bit one suppresses selected movement and completion paths.",
+      "refs": [
+        "0381C6",
+        "038222",
+        "0382C6",
+        "038333",
+        "038383"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$1A",
+      "size": 6,
+      "meaning": "Horizontal and upward velocity words, gravity and horizontal acceleration.",
+      "refs": [
+        "03828D",
+        "038292",
+        "038297",
+        "0382D9",
+        "0383A0",
+        "0383B8",
+        "038849",
+        "038877"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2B",
+      "size": 1,
+      "meaning": "Support and ceiling flags from the preceding terrain pass.",
+      "refs": [
+        "0381BB",
+        "038217",
+        "0382D3",
+        "03831E",
+        "038339",
+        "038378",
+        "038390"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$2F",
+      "size": 1,
+      "meaning": "Airborne latch incremented on jump and cleared on landing.",
+      "refs": [
+        "0382A0",
+        "0382F3"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$33",
+      "size": 1,
+      "meaning": "Facing read via word BIT at +$32.",
+      "refs": [
+        "038842"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$34",
+      "size": 2,
+      "meaning": "Walk or dash speed magnitude.",
+      "refs": [
+        "038197",
+        "03819B",
+        "0381F3",
+        "0381F7",
+        "0382F7",
+        "0382FB",
+        "03886D"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$37",
+      "size": 1,
+      "meaning": "Held high byte with B and horizontal directions.",
+      "refs": [
+        "0382DD",
+        "03839A",
+        "038864"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Pressed high byte.",
+      "refs": [
+        "0381D6",
+        "038232",
+        "0382B1",
+        "038344"
+      ]
+    },
+    {
+      "base": "Rabbit at $0CC8",
+      "offset": "$49",
+      "size": 1,
+      "meaning": "Charge selector. Value four diverts standing or walking.",
+      "refs": [
+        "0381A6",
+        "038202"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0381A0",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "03819F",
+      "meaning": "Set rider pose zero."
+    },
+    {
+      "at": "0381A3",
+      "width": 3,
+      "target": "08C690",
+      "use": "0381A2",
+      "meaning": "Start the matching armor script."
+    },
+    {
+      "at": "0381AF",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381AE",
+      "meaning": "Select action $1A with substate zero."
+    },
+    {
+      "at": "0381B2",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "0381B1",
+      "meaning": "Check held Up and newly pressed B."
+    },
+    {
+      "at": "0381B9",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381B8",
+      "meaning": "Enter action $16."
+    },
+    {
+      "at": "0381C4",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381C3",
+      "meaning": "Unsupported armor selects fall."
+    },
+    {
+      "at": "0381CD",
+      "width": 2,
+      "bank": "03",
+      "target": "03887C",
+      "use": "0381CC",
+      "meaning": "Refresh facing from the held horizontal directions."
+    },
+    {
+      "at": "0381D4",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381D3",
+      "meaning": "Select walk before either button edge."
+    },
+    {
+      "at": "0381DF",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381DE",
+      "meaning": "Enter jump."
+    },
+    {
+      "at": "0381E8",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0381E7",
+      "meaning": "Enter the ground strike."
+    },
+    {
+      "at": "0381FC",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "0381FB",
+      "meaning": "Request rider pose one."
+    },
+    {
+      "at": "0381FF",
+      "width": 3,
+      "target": "08C690",
+      "use": "0381FE",
+      "meaning": "Start script one."
+    },
+    {
+      "at": "03820B",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03820A",
+      "meaning": "A completed charge selects action $1A before exit."
+    },
+    {
+      "at": "03820E",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "03820D",
+      "meaning": "Test the common chord."
+    },
+    {
+      "at": "038215",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038214",
+      "meaning": "Select exit."
+    },
+    {
+      "at": "038220",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03821F",
+      "meaning": "Select fall before checking movement."
+    },
+    {
+      "at": "038229",
+      "width": 2,
+      "bank": "03",
+      "target": "03887C",
+      "use": "038228",
+      "meaning": "Test directions and refresh facing."
+    },
+    {
+      "at": "038230",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03822F",
+      "meaning": "Released direction selects standing immediately."
+    },
+    {
+      "at": "03823B",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03823A",
+      "meaning": "Change to jump."
+    },
+    {
+      "at": "038244",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038243",
+      "meaning": "Change to ground punch."
+    },
+    {
+      "at": "038247",
+      "width": 2,
+      "bank": "03",
+      "target": "03883D",
+      "use": "038246",
+      "meaning": "Prepare signed $0178 speed."
+    },
+    {
+      "at": "03824A",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "038249",
+      "meaning": "Apply horizontal displacement."
+    },
+    {
+      "at": "03824E",
+      "width": 3,
+      "target": "08C673",
+      "use": "03824D",
+      "meaning": "Advance the animation even on the hurt bypass."
+    },
+    {
+      "at": "03825B",
+      "width": 3,
+      "target": "008549",
+      "use": "03825A",
+      "meaning": "Send the CPU command."
+    },
+    {
+      "at": "03827E",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03827D",
+      "meaning": "Select standing and clear the substate."
+    },
+    {
+      "at": "038281",
+      "width": 3,
+      "target": "08C673",
+      "use": "038280",
+      "meaning": "Only the source script advances here."
+    },
+    {
+      "at": "03829E",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "03829D",
+      "meaning": "Try the shared argument $12 effect."
+    },
+    {
+      "at": "0382A5",
+      "width": 3,
+      "target": "008549",
+      "use": "0382A4",
+      "meaning": "Queue command $31."
+    },
+    {
+      "at": "0382AB",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "0382AA",
+      "meaning": "Request rider pose three."
+    },
+    {
+      "at": "0382AE",
+      "width": 3,
+      "target": "08C690",
+      "use": "0382AD",
+      "meaning": "Start the matching source pose."
+    },
+    {
+      "at": "0382BA",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0382B9",
+      "meaning": "A new attack changes to air punch before the exit chord."
+    },
+    {
+      "at": "0382BD",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "0382BC",
+      "meaning": "Check held Up plus new B."
+    },
+    {
+      "at": "0382C4",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0382C3",
+      "meaning": "Select exit."
+    },
+    {
+      "at": "0382D1",
+      "width": 2,
+      "bank": "03",
+      "target": "03884E",
+      "use": "0382D0",
+      "meaning": "Steer with facing changes and the current speed magnitude."
+    },
+    {
+      "at": "0382E6",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "0382E5",
+      "meaning": "Select fall and reset substate. The next visit initializes its hover budget."
+    },
+    {
+      "at": "0382E9",
+      "width": 3,
+      "target": "00D919",
+      "use": "0382E8",
+      "meaning": "Integrate after subtracting gravity."
+    },
+    {
+      "at": "038304",
+      "width": 3,
+      "target": "08DFB2",
+      "use": "038303",
+      "meaning": "Camera request with A=10, X=2, Y=1."
+    },
+    {
+      "at": "038308",
+      "width": 2,
+      "bank": "03",
+      "target": "038BFF",
+      "use": "038307",
+      "meaning": "Try the type-one child before the separate dust path."
+    },
+    {
+      "at": "038310",
+      "width": 3,
+      "target": "008549",
+      "use": "03830F",
+      "meaning": "Send command $32."
+    },
+    {
+      "at": "038316",
+      "width": 2,
+      "bank": "03",
+      "target": "03882D",
+      "use": "038315",
+      "meaning": "Supply rider pose four."
+    },
+    {
+      "at": "038319",
+      "width": 3,
+      "target": "08C690",
+      "use": "038318",
+      "meaning": "Start the matching landing animation."
+    },
+    {
+      "at": "038321",
+      "width": 2,
+      "bank": "03",
+      "target": "038822",
+      "use": "038320",
+      "meaning": "Test the common chord even on entry."
+    },
+    {
+      "at": "038328",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038327",
+      "meaning": "Select exit."
+    },
+    {
+      "at": "038331",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038330",
+      "meaning": "Select standing."
+    },
+    {
+      "at": "038342",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038341",
+      "meaning": "Select fall."
+    },
+    {
+      "at": "03834D",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "03834C",
+      "meaning": "Select ground punch."
+    },
+    {
+      "at": "038350",
+      "width": 2,
+      "bank": "03",
+      "target": "03887C",
+      "use": "03834F",
+      "meaning": "Determine current facing from Left or Right."
+    },
+    {
+      "at": "038355",
+      "width": 2,
+      "bank": "03",
+      "target": "03883D",
+      "use": "038354",
+      "meaning": "Prepare ordinary signed walk velocity."
+    },
+    {
+      "at": "038358",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "038357",
+      "meaning": "Integrate X only."
+    },
+    {
+      "at": "03835C",
+      "width": 3,
+      "target": "08C673",
+      "use": "03835B",
+      "meaning": "Advance the landing script."
+    },
+    {
+      "at": "038381",
+      "width": 2,
+      "bank": "03",
+      "target": "038838",
+      "use": "038380",
+      "meaning": "Select landing, clearing the substate."
+    },
+    {
+      "at": "03838E",
+      "width": 2,
+      "bank": "03",
+      "target": "038864",
+      "use": "03838D",
+      "meaning": "Steer from held bits without touching facing."
+    },
+    {
+      "at": "0383C1",
+      "width": 3,
+      "target": "00D919",
+      "use": "0383C0",
+      "meaning": "Apply the signed motion."
+    },
+    {
+      "at": "0383C5",
+      "width": 3,
+      "target": "08C673",
+      "use": "0383C4",
+      "meaning": "Advance the script."
+    }
+  ]
+}

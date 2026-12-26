@@ -1,0 +1,446 @@
+{
+  "id": "x2-shared-0391b2",
+  "title": "Sea Canthller searchlight dispatch, exclusion boxes and rearming",
+  "game": "X2",
+  "summary": "Entry `$03:91B2` at file offset `$0191B2` in the unheadered image. The active child first copies the integer parent position at $03:9487. The $03:9169 JSR uses the offset installed from $06:CC60 plus eight times the subtype. Only subtype one receives action eight and enters this four-phase callback. D addresses the part, +$33 points into low WRAM at the parent, DBR=$06, A and indices are eight bits, decimal clear. Sweep phase 2 and narrow phase 4 both consult three exclusion rectangles, the global inhibit, the parent command sign and this part’s raw health byte. Only sweep checks both distances against 1024. Only narrow tests the player HP byte. Any failed test runs the existing shutdown path and enters phase 6.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-sea-canthller.md",
+    "docs/parity/native-code/x2/x2-shared-03963f.md",
+    "docs/parity/native-code/x2/x2-shared-039671.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerSearchlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerPart.cs",
+    "XSharp.Tests/SeaCanthllerSearchlightTests.cs",
+    "XSharp.Tests/Fixtures/Enemies/sea-canthller-searchlight.csv",
+    "docs/parity/native-code/x2/x2-pool-fa37-12.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-13.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs",
+    "tools/parity/test_x2_bank03_sea_canthller.py"
+  ],
+  "gaps": [
+    "The test runs initialization for all eight child subtypes and observes the actual return site after their distinct callbacks. For the searchlight, probe the four boundary values around every X and Y edge. Each exclusion uses the half-open convention, absolute unsigned coordinates and no camera subtraction. Only the separate range test uses signed word differences. The rearm callback accepts ±1023 and rejects ±1024.",
+    "Phase six checks range and exclusions alone. With the global inhibit still set the controlled sequence is 6 to 0, 0 to 2, then 2 to 6. No active beam request occurs on those three callbacks. The parent-wide teardown test at $03:9132 precedes this local machine.",
+    "SeaCanthllerSearchlightControl.Advance represents the same three boxes relative to PlacementOffset. The tested original-stage case uses zero placement offset. Raw $09FF=$80 still passes the native narrow gate because the test is for zero. The C# caller supplies Alive and Health greater than zero. Reachability of that transient HP sign case in the scheduled encounter remains open."
+  ],
+  "blocks": [
+    {
+      "at": "039169",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Existing part call site anchoring the two remaining action-table words.",
+      "notes": {
+        "039169": "Use the action offset as a byte index into bank $03. The other entries lead to the separately reviewed projectile handlers."
+      }
+    },
+    {
+      "at": "0391B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Passive parts.",
+      "notes": {
+        "0391B1": "Subtypes zero, three, four, five and seven have no active attack callback here."
+      }
+    },
+    {
+      "at": "0391B2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action eight uses a second even byte offset.",
+      "notes": {
+        "0391B2": "Load the local phase.",
+        "0391B4": "Tail through a four-word table in this program bank."
+      }
+    },
+    {
+      "at": "0391BF",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize local sweep.",
+      "notes": {
+        "0391BF": "Disable both indirect headers.",
+        "0391C5": "Clear the local color control.",
+        "0391C8": "Reset both window logic ports and their mirrors.",
+        "0391D6": "Main and sub window masks receive $17 and $13.",
+        "0391E6": "Set left to $FF and right to zero for the initial window.",
+        "0391EE": "Begin at heading 224.",
+        "0391F2": "Turn by −1 each active sweep visit.",
+        "0391F6": "Enter phase two without advancing the angle yet."
+      }
+    },
+    {
+      "at": "0391F9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Sweep eligibility before the parent sign test.",
+      "notes": {
+        "0391F9": "Carry set indicates an exclusion rectangle.",
+        "039201": "A nonzero global inhibit exits the phase.",
+        "039205": "Load the parent offset with wide X.",
+        "039207": "Fetch its current command byte."
+      }
+    },
+    {
+      "at": "03920A",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Sweep range and live-part gates.",
+      "notes": {
+        "03920A": "Restore byte indices while preserving N from the command.",
+        "03920C": "Negative parent command inhibits the beam.",
+        "03920E": "Return Z set for both distances strictly below 1024.",
+        "039211": "Outside range selects the known $03:9219 shutdown.",
+        "039215": "Any nonzero child HP proceeds to the wide path at $03:9233.",
+        "039217": "Normalize widths before shutdown."
+      }
+    },
+    {
+      "at": "0392B1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow phase eligibility precedes the existing $03:92CF shutdown or $03:92E9 draw.",
+      "notes": {
+        "0392B1": "Check the same world-coordinate exclusions first.",
+        "0392B9": "The global inhibit still blocks a captured beam.",
+        "0392BD": "Fetch the linked body’s command.",
+        "0392C4": "A negative command shuts down before the player test.",
+        "0392C9": "Test the raw player health byte for zero without masking its sign.",
+        "0392CD": "Only a nonzero part HP can continue to the active capture callback."
+      }
+    },
+    {
+      "at": "039375",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six waits for range first.",
+      "notes": {
+        "039375": "Test both distances.",
+        "039378": "Z set permits the exclusion check."
+      }
+    },
+    {
+      "at": "03937B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Then wait for exclusion exit.",
+      "notes": {
+        "03937B": "Return carry set for an excluded player.",
+        "03937E": "Carry clear selects the next initialization."
+      }
+    },
+    {
+      "at": "039381",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm only.",
+      "notes": {
+        "039381": "The global inhibit and health are not retested on this visit."
+      }
+    },
+    {
+      "at": "0394BD",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Absolute word differences in X then Y.",
+      "notes": {
+        "0394C3": "Subtract child X from player X with binary word arithmetic.",
+        "0394C7": "Form magnitude for negative differences.",
+        "0394CE": "Unsigned magnitude 1024 is already outside.",
+        "0394D4": "Repeat for player minus child Y.",
+        "0394DF": "Both axes must pass.",
+        "0394E1": "Tail to the shared Z-set return."
+      }
+    },
+    {
+      "at": "0394E3",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Distance rejection.",
+      "notes": {
+        "0394E3": "Tail to the common Z-clear return."
+      }
+    },
+    {
+      "at": "039561",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Three eight-byte world-coordinate exclusion boxes.",
+      "notes": {
+        "039563": "Begin with byte index zero.",
+        "03956A": "Compare player X to the inclusive left edge.",
+        "03956F": "The right edge is exclusive.",
+        "039577": "Compare player Y to the inclusive top edge.",
+        "03957C": "The bottom edge is exclusive.",
+        "03957F": "Carry clear on this last comparison identifies membership.",
+        "039583": "Advance by four words.",
+        "03958A": "Offsets zero, eight and sixteen are visited.",
+        "039590": "No match explicitly clears carry. X remains 24."
+      }
+    },
+    {
+      "at": "039593",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Matched row.",
+      "notes": {
+        "039593": "Return with byte A and carry set, retaining X at the matching offset."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$03",
+      "size": 1,
+      "meaning": "Local even phase offset zero, two, four or six.",
+      "refs": [
+        "0391B2",
+        "0391F6",
+        "039381"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$05",
+      "size": 2,
+      "meaning": "Child integer X following the parent.",
+      "refs": [
+        "0394C3"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$08",
+      "size": 2,
+      "meaning": "Child integer Y following the parent.",
+      "refs": [
+        "0394D4"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$1E",
+      "size": 2,
+      "meaning": "Signed turn low byte and heading high byte.",
+      "refs": [
+        "0391EE",
+        "0391F2"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$27",
+      "size": 1,
+      "meaning": "Current part HP checked as a raw byte.",
+      "refs": [
+        "039213",
+        "0392CB"
+      ]
+    },
+    {
+      "base": "Child type 3 ID $2A",
+      "offset": "$33",
+      "size": 2,
+      "meaning": "Parent link, used with a wide X index.",
+      "refs": [
+        "039205",
+        "0392BD"
+      ]
+    },
+    {
+      "base": "Body type 3 ID $29",
+      "offset": "$3B",
+      "size": 1,
+      "meaning": "Negative command suppresses both active phases.",
+      "refs": [
+        "039207",
+        "0392BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08ED",
+      "size": 1,
+      "meaning": "First indirect header enable byte.",
+      "refs": [
+        "0391BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$08F4",
+      "size": 1,
+      "meaning": "Second indirect header enable byte.",
+      "refs": [
+        "0391C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X for world-space comparisons.",
+      "refs": [
+        "0394BF",
+        "039567"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y for world-space comparisons.",
+      "refs": [
+        "0394D0",
+        "039574"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Player HP checked only in the capture phase here.",
+      "refs": [
+        "0392C6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Shared searchlight inhibit.",
+      "refs": [
+        "0391FE",
+        "0392B6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FA8",
+      "size": 4,
+      "meaning": "Initial values for the four window mirrors.",
+      "refs": [
+        "0391CB",
+        "0391D1",
+        "0391D9",
+        "0391E1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0391A7",
+      "width": 2,
+      "bank": "03",
+      "target": "0391B1",
+      "use": "039169",
+      "meaning": "Passive piece return."
+    },
+    {
+      "at": "0391AF",
+      "width": 2,
+      "bank": "03",
+      "target": "0391B2",
+      "use": "039169",
+      "meaning": "Subtype-one searchlight."
+    },
+    {
+      "at": "0391B7",
+      "width": 2,
+      "bank": "03",
+      "target": "0391BF",
+      "use": "0391B4",
+      "meaning": "Initialize the wide sweep."
+    },
+    {
+      "at": "0391B9",
+      "width": 2,
+      "bank": "03",
+      "target": "0391F9",
+      "use": "0391B4",
+      "meaning": "Wide sweep."
+    },
+    {
+      "at": "0391BB",
+      "width": 2,
+      "bank": "03",
+      "target": "0392B1",
+      "use": "0391B4",
+      "meaning": "Narrow capture."
+    },
+    {
+      "at": "0391BD",
+      "width": 2,
+      "bank": "03",
+      "target": "039375",
+      "use": "0391B4",
+      "meaning": "Wait for range and exclusion clearance."
+    },
+    {
+      "at": "0391FA",
+      "width": 2,
+      "bank": "03",
+      "target": "039561",
+      "use": "0391F9",
+      "meaning": "Carry set indicates an exclusion rectangle."
+    },
+    {
+      "at": "03920F",
+      "width": 2,
+      "bank": "03",
+      "target": "0394BD",
+      "use": "03920E",
+      "meaning": "Return Z set for both distances strictly below 1024."
+    },
+    {
+      "at": "0392B2",
+      "width": 2,
+      "bank": "03",
+      "target": "039561",
+      "use": "0392B1",
+      "meaning": "Check the same world-coordinate exclusions first."
+    },
+    {
+      "at": "039376",
+      "width": 2,
+      "bank": "03",
+      "target": "0394BD",
+      "use": "039375",
+      "meaning": "Test both distances."
+    },
+    {
+      "at": "03937C",
+      "width": 2,
+      "bank": "03",
+      "target": "039561",
+      "use": "03937B",
+      "meaning": "Return carry set for an excluded player."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CD52",
+      "uses": [
+        "03956A",
+        "03956F",
+        "039577",
+        "03957C"
+      ],
+      "stride": 8,
+      "count": 3,
+      "meaning": "Three absolute boxes. Left, right, top and bottom are unsigned words. X intervals [768,1152), [2112,2240), [2688,2944) pair with Y intervals [1216,1344), [1152,1664), [1152,1280)."
+    }
+  ]
+}

@@ -478,7 +478,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 92,302 distinct instruction addresses covering 209,709 bytes, 11,830 pointer locations and 10,681 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 93,705 distinct instruction addresses covering 212,854 bytes, 12,035 pointer locations and 10,816 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -794,8 +794,14 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Projectile pool ID $10 and its eight subtype offsets](x2/x2-pool-fa37-10.md) | 1165 | 28 | 61 |
 | [Purple Buster satellite history, pooled readers and delayed retirement](x2/x2-pool-f9ea-05.md) | 500 | 33 | 70 |
 | [Quarter-health pose offset and recovery edge](x2/x2-shared-08bfad.md) | 20 | 5 | 1 |
+| [Rabbit Ride Armor active loop, hit response and delayed bounds](x2/x2-shared-03807a.md) | 165 | 22 | 20 |
 | [Rabbit Ride Armor attack collision and the $19 to $1A weapon change](x2/x2-pool-f90d-19.md) | 479 | 25 | 55 |
+| [Rabbit Ride Armor boarding, exit, free fall and finite hover](x2/x2-shared-038128.md) | 321 | 26 | 35 |
+| [Rabbit Ride Armor charge latch and the two charged release routes](x2/x2-shared-038634.md) | 134 | 9 | 39 |
+| [Rabbit Ride Armor dash arbitration, continuation and dash punch](x2/x2-shared-0383c9.md) | 219 | 13 | 31 |
 | [Rabbit Ride Armor source retention rectangle](x2/x2-shared-038ab1.md) | 20 | 4 | 2 |
+| [Rabbit Ride Armor terminal flashes, forced ejection and retirement](x2/x2-shared-03899a.md) | 59 | 12 | 7 |
+| [Rabbit Ride Armor walking, jump priority and ordinary armor strikes](x2/x2-shared-03818f.md) | 248 | 11 | 54 |
 | [Raider Killer introduction and scanner fragment handshake](x2/x2-actor-43.md) | 590 | 35 | 88 |
 | [Raider Killer projectiles, their four variants and the scanner counter](x2/x2-pool-fa37-15.md) | 789 | 34 | 125 |
 | [Raider Killer room lock and scanner-dependent attacks](x2/x2-actor-33.md) | 1044 | 33 | 95 |
@@ -829,9 +835,12 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Sea Canthller bubble launch, velocity capture and expanded contact](x2/x2-pool-fa37-12.md) | 699 | 23 | 42 |
 | [Sea Canthller exit selects four weapon-energy drops before the final signal](x2/x2-shared-07dc0b.md) | 96 | 10 | 10 |
 | [Sea Canthller gate timing and stage 03 foreground writes](x2/x2-sea-canthller.md) | 266 | 31 | 13 |
+| [Sea Canthller narrow hit, second reversal and body release](x2/x2-shared-039331.md) | 49 | 11 | 3 |
 | [Sea Canthller next magnitude before the current motion step](x2/x2-shared-07db87.md) | 40 | 5 | 1 |
 | [Sea Canthller part allocation, breakage and drifting debris](x2/x2-actor-sea-canthller.md) | 505 | 20 | 20 |
 | [Sea Canthller projectile $13 initial turn, periodic steering and deferred removal](x2/x2-pool-fa37-13.md) | 469 | 40 | 33 |
+| [Sea Canthller searchlight dispatch, exclusion boxes and rearming](x2/x2-shared-0391b2.md) | 106 | 14 | 11 |
+| [Sea Canthller wide sweep, camera-gated acquisition and Cx4 aim inputs](x2/x2-shared-03924f.md) | 103 | 17 | 5 |
 | [Searchlight C4 edge requests and alternating HDMA buffers](x2/x2-shared-039671.md) | 174 | 9 | 13 |
 | [Searchlight shutdown, mask restoration and inactive refresh](x2/x2-shared-03963f.md) | 47 | 8 | 4 |
 | [Secondary mode eight uploads sixteen saved rows while maintaining a live camera](x2/x2-shared-00e05f.md) | 49 | 7 | 15 |
@@ -1017,7 +1026,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X3
 
-[Call index](x3-calls.md). 95,925 distinct instruction addresses covering 215,763 bytes, 12,439 pointer locations and 10,299 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x3-calls.md). 96,312 distinct instruction addresses covering 216,551 bytes, 12,470 pointer locations and 10,342 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -1137,6 +1146,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Earth Commander rotor loss, landing probes and wall reversal](x3/x3-actor-earth-commander.md) | 707 | 18 | 44 |
 | [Earth Commander rotor, prior submission and linked attack modes](x3/x3-pool-f8d8-03.md) | 695 | 30 | 50 |
 | [Effect aliases $36 and $37 with optional seeded motion](x3/x3-pool-f527-36.md) | 323 | 24 | 25 |
+| [Eight quarter slopes and live transfer of downhill drift onto level ice](x3/x3-shared-04c719.md) | 118 | 9 | 10 |
 | [Eight-pixel scroll gates, one strip per changed axis and fixed secondary rows](x3/x3-shared-00b87b.md) | 225 | 14 | 27 |
 | [Escanail patrol, shell transitions and platform contacts](x3/x3-actor-escanail.md) | 594 | 24 | 28 |
 | [Event $51 patrol, attack branches and timed room companion](x3/x3-actor-51.md) | 818 | 33 | 61 |
@@ -1148,6 +1158,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Fixed-color window shadows between the partial save and initial bounds](x3/x3-shared-03b89f.md) | 63 | 8 | 2 |
 | [Foreground and background fills, row segmentation and large queue cursors](x3/x3-shared-00b819.md) | 221 | 15 | 14 |
 | [Forward air dash, recovery and ordinary jump release](x3/x3-air-dash.md) | 288 | 19 | 22 |
+| [Four half slopes, strict depth and separate horizontal effects](x3/x3-shared-04c627.md) | 123 | 10 | 10 |
 | [Fresh inventory, eleven descending clears and the final high-byte seed](x3/x3-shared-00a3ae.md) | 46 | 6 | 2 |
 | [Frog ground steps and the two marker-gated leaps](x3/x3-shared-039767.md) | 152 | 9 | 39 |
 | [Frog Ride Armor volley, steering and target acquisition](x3/x3-pool-f7a8-24.md) | 521 | 32 | 31 |
@@ -1364,6 +1375,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Six falling sections triggered in sequence](x3/x3-actor-25.md) | 363 | 39 | 52 |
 | [Six opening scroll words and the two request bytes consumed by the alternate IRQ](x3/x3-shared-008bb4.md) | 105 | 11 | 9 |
 | [Sixteen display cells, the shared override and the separate prompt](x3/x3-shared-00f322.md) | 128 | 14 | 11 |
+| [Slope bases resample an upper cell and can recurse through several rows](x3/x3-shared-04c7ff.md) | 116 | 10 | 9 |
 | [Small effect $02 setup, lifetime and release](x3/x3-pool-f527-02.md) | 222 | 23 | 16 |
 | [Small effect $33 admission, palette clock and banked word copy](x3/x3-map-animation.md) | 208 | 24 | 18 |
 | [Snow Rider ice holds its terminal pose while escape and attachment continue](x3/x3-shared-08bdf5.md) | 132 | 8 | 21 |
@@ -1395,6 +1407,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Stage-zero scripted display setup and paired HDMA seeds](x3/x3-shared-009571.md) | 152 | 15 | 15 |
 | [Staging worker, history copies and scheduling checkpoints](x3/x3-resource-worker.md) | 124 | 15 | 9 |
 | [Startup probes the cartridge mapping before selecting the diagnostic](x3/x3-shared-00d8d2.md) | 56 | 4 | 7 |
+| [Station replacement, mounting and model-specific initialization](x3/x3-shared-0395a6.md) | 26 | 7 | 5 |
 | [Straight and steering projectiles from family three ID $51](x3/x3-pool-f8d8-29.md) | 830 | 33 | 118 |
 | [Sub Tank placement identities, first support and the restricted item pass](x3/x3-shared-01dae1.md) | 242 | 6 | 27 |
 | [Sub-tank ownership, recovery drops and pause transfer](x3/x3-sub-tanks.md) | 413 | 22 | 25 |
@@ -1444,6 +1457,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [Type 3 ID $01 waits on the object-load scheduler](x3/x3-actor-01.md) | 234 | 13 | 18 |
 | [Unplaced BG3 scroll bands](x3/x3-event-06.md) | 128 | 17 | 8 |
 | [Unplaced three-cell gate and checkpoint changes](x3/x3-event-02.md) | 115 | 17 | 16 |
+| [Unproven vehicle action $2E cycles paired images and offsets the pilot](x3/x3-shared-039546.md) | 55 | 7 | 5 |
 | [Unsigned vertical acceleration and the shared two-axis position update](x3/x3-shared-02d76c.md) | 909 | 21 | 82 |
 | [Upgraded arm core, orbiters, fusion and delayed history readers](x3/x3-pool-f7a8-1d.md) | 771 | 34 | 56 |
 | [Upper and lower nonblocking materials write the player’s next fall parameters](x3/x3-shared-04c469.md) | 90 | 5 | 14 |
