@@ -1,0 +1,223 @@
+{
+  "id": "x2-shared-04ae6f",
+  "title": "Magna Centipede floor and ceiling landing command on original terrain",
+  "game": "X2",
+  "summary": "Entry `$04:AE6F` at file offset `$022E6F` in the unheadered image. X2 USA, DBR=$06, M8/X8 and binary arithmetic at the event dispatch. D selects the type 3 ID $34 body or its indicated companion. This joins the contact branch and marker checks in x2-service-04b394. The body reads the previous terrain result before preparing its next marker. A floor or ceiling bit triggers one command $09 and selects animation four. The later terrain sweep can already clear the same bit on this call. Lateral contact alone cannot trigger the command.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-shared-04b740.md",
+    "docs/parity/native-code/x2/x2-service-04b394.md",
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeAnimation.cs",
+    "XSharp.Bosses.X2/MagnaCentipedeTail.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeContact.cs",
+    "XSharp.Bosses.X2/Controllers/X2FlatTerrain.cs",
+    "XSharp.Bosses.X2/MagnaCentipede.cs",
+    "tools/parity/test_x2_bank04_centipede.py"
+  ],
+  "gaps": [
+    "Run landing_samples from the original admissions in both rooms. Keep only type-three scans. Use zero for the initial action RNG and place the player at local X=64. Both rooms release at 206. The two draws on 227 and 320 select volleys. The three-projectile requests occur on 275 and 368. At 412 both idle timers read one. Change only local player Y just before 413. Jump wins the timer tie at 176, flip at 177. Both launch on 443 with upward word 2048. The ordinary horizontal word is −1024 and the flip uses −512.",
+    "At 176, landing begins on 465 at local (104,105+224/256). In both rooms the corner flags are six at (51,187+160/256) on 486. The next visit issues $09 and selects script four. Idle resumes on 516 facing right. At 177 the flip toggles inversion on 472 at (136,115+64/256). Stage 5 reaches flags ten at (99,68+192/256) on 497 and issues the request on 498. Stage 12 reaches eight at (80,36) on 501 and requests on 502. Both clear the contact byte on the request visit. Idle resumes inverted on 527 or 531.",
+    "JumpWinsTheTimerTieAndUsesThePageRelativeVerticalThreshold checks the same page-relative boundary with supplied markers. MagnaCentipedeControl.Landing consumes Ground or Ceiling before the next resolve callback. Keep the unmodified stage-five and stage-twelve material maps distinct in an engine test. These results exclude independent projectile scans, player responses and elapsed display time."
+  ],
+  "blocks": [
+    {
+      "at": "04AE51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing landing step dispatch.",
+      "notes": {
+        "04AE51": "Read the even phase offset from the body.",
+        "04AE53": "Dispatch by a local word pointer."
+      }
+    },
+    {
+      "at": "04AE5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First landing visit.",
+      "notes": {
+        "04AE5E": "Switch to phase two before the script request.",
+        "04AE62": "Request body script three and the matching tail script."
+      }
+    },
+    {
+      "at": "04AE65",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "First floor or ceiling result.",
+      "notes": {
+        "04AE65": "Read the previous terrain flags.",
+        "04AE67": "BIT masks the two vertical contacts. Z is set on sides alone.",
+        "04AE69": "Continue motion when neither vertical bit is present.",
+        "04AE6D": "Latch phase four before any requests.",
+        "04AE6F": "Select command nine.",
+        "04AE71": "Enqueue the positional request in the body context.",
+        "04AE75": "Select body script four.",
+        "04AE77": "Issue the linked request then initialize the body. No integration here."
+      }
+    },
+    {
+      "at": "04AE7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "In flight.",
+      "notes": {
+        "04AE7A": "Integrate with the current gravity orientation.",
+        "04AE7D": "Advance the body script."
+      }
+    },
+    {
+      "at": "04AE80",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Terminal marker and recovery.",
+      "notes": {
+        "04AE80": "Only a marker with bit seven set ends recovery.",
+        "04AE82": "Continue advancing while clear.",
+        "04AE84": "Face the current player, preserving inversion.",
+        "04AE89": "Reset the action and phase to zero."
+      }
+    },
+    {
+      "at": "04AE8C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery continuation.",
+      "notes": {
+        "04AE8C": "Advance without movement."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Landing phase zero starts the animation, two moves until contact and four waits for completion.",
+      "refs": [
+        "04AE51",
+        "04AE5E",
+        "04AE6D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Body marker. Negative permits a return to idle.",
+      "refs": [
+        "04AE80"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior contact byte. Either bit two or bit three admits the landing sound.",
+      "refs": [
+        "04AE65",
+        "04AE67"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AE56",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE5C",
+      "use": "04AE53",
+      "meaning": "Landing phase offset $00."
+    },
+    {
+      "at": "04AE58",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE65",
+      "use": "04AE53",
+      "meaning": "Landing phase offset $02."
+    },
+    {
+      "at": "04AE5A",
+      "width": 2,
+      "bank": "04",
+      "target": "04AE80",
+      "use": "04AE53",
+      "meaning": "Landing phase offset $04."
+    },
+    {
+      "at": "04AE63",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AE62",
+      "meaning": "Request body script three and the matching tail script."
+    },
+    {
+      "at": "04AE72",
+      "width": 3,
+      "target": "00851E",
+      "use": "04AE71",
+      "meaning": "Enqueue the positional request in the body context."
+    },
+    {
+      "at": "04AE78",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AE77",
+      "meaning": "Issue the linked request then initialize the body. No integration here."
+    },
+    {
+      "at": "04AE7B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B3EB",
+      "use": "04AE7A",
+      "meaning": "Integrate with the current gravity orientation."
+    },
+    {
+      "at": "04AE7E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AE7D",
+      "meaning": "Advance the body script."
+    },
+    {
+      "at": "04AE85",
+      "width": 2,
+      "bank": "04",
+      "target": "04B399",
+      "use": "04AE84",
+      "meaning": "Face the current player, preserving inversion."
+    },
+    {
+      "at": "04AE8A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04AE89",
+      "meaning": "Reset the action and phase to zero."
+    },
+    {
+      "at": "04AE8D",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04AE8C",
+      "meaning": "Advance without movement."
+    }
+  ]
+}

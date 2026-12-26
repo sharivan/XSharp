@@ -1,0 +1,364 @@
+{
+  "id": "x1-shared-82edf9",
+  "game": "X1",
+  "title": "Stage portraits, equipment display and the sign that freezes a sequence",
+  "summary": "X1 USA v1.0, $82:EDF9 at headerless file offset $016DF9. Small ID $10 shares an initializer and four different continuation modes. Mode zero can retire a child. Mode two holds the first negative sequence marker but continues visibility tests. Mode four advances despite that marker. Mode six holds like mode two with wider camera bounds. The initial stage-seven portrait changes mode two animation updates before it could reach its marker.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-809604.md",
+    "docs/parity/native-code/x1/x1-shared-80abb0.md",
+    "docs/parity/native-code/x1/x1-actor-64.md",
+    "docs/parity/native-code/x1/x1-shared-87cf38.md",
+    "docs/parity/native-code/x1/x1-service-8280b4.md",
+    "tools/parity/test_x1_bank80_scenes.py",
+    "tools/parity/test_x1_scene_services.py",
+    "XSharp/Engine/Demos/X1StageOpening.cs",
+    "XSharp/Engine/Games/GameManager.cs",
+    "tools/parity/test_x1_scene_bridges.py"
+  ],
+  "blocks": [
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Small slot at D in $1928..1CE8, stride $20. M8/X8, DBR $86, binary mode. Only the selector part of the scan in x1-actor-64 is repeated.",
+      "notes": {
+        "80D36D": "Double the local ID. The caller has cleared +$0E bit seven.",
+        "80D36F": "Near call through a bank-$80 word."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared bridge.",
+      "notes": {
+        "80F4A7": "Cross into bank $82. The tail calls return here with RTL."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization in x1-shared-87cf38. Review the table fields for all eight first-visit stage introductions and the equipment display.",
+      "notes": {
+        "82EDA0": "Any nonzero primary byte enters the mode dispatcher.",
+        "82EDA2": "Primary becomes one.",
+        "82EDA8": "Y = four times the subtype modulo 256. The reviewed indices fit.",
+        "82EDA9": "Byte zero is the lookup index for the two runtime arrays.",
+        "82EDB1": "Tile-base field.",
+        "82EDBF": "Keep prior bits 4..6 and merge only the low nibble of the lookup result.",
+        "82EDC1": "Byte three selects the submission queue.",
+        "82EDC6": "Byte one is the assembly group.",
+        "82EDCB": "Byte two selects the animation.",
+        "82EDCE": "Load its first entry. No visibility test on this initialization path."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Later visits. Read an even byte offset, independent of subtype.",
+      "notes": {
+        "82EDD4": "Each of four near words leads to a long tail transfer."
+      }
+    },
+    {
+      "at": "82EDF9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode two for the opening portrait at $1988, then the second pose at $1928.",
+      "notes": {
+        "82EDF9": "Load the marker from the preceding sequence update.",
+        "82EDFB": "N set skips the tick. The slot and timer remain intact.",
+        "82EDFD": "One sequence tick when the sign is clear.",
+        "82EE01": "Always test relative X in [−32,288) and Y in [−16,240). A rejected position clears visibility only."
+      }
+    },
+    {
+      "at": "82EE05",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four in x1-actor-64 is also selected by $80:978D when the first stage portrait is reinitialized.",
+      "notes": {
+        "82EE05": "Unconditional tick. The two consecutive updates at $80:979D and $80:97A0 initialize and tick within one scene visit.",
+        "82EE09": "Use the same narrow bounds."
+      }
+    },
+    {
+      "at": "82EE0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six selected by $80:AF9F in the equipment display.",
+      "notes": {
+        "82EE0F": "Freeze on a negative marker. The four observed equipment entries begin in this state.",
+        "82EE11": "The synthetic $7F control still decrements the timer.",
+        "82EE15": "Relative X in [−96,352) and Y in [−80,304). The continuation uses the common queue."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Small slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary initialization flag.",
+      "refs": [
+        "82ED9E",
+        "82EDA2"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Continuation mode selected by the producer.",
+      "refs": [
+        "82EDD2"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Small-table ID $10.",
+      "refs": [
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Descriptor subtype.",
+      "refs": [
+        "82EDA4"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Signed marker retained during the held pose.",
+      "refs": [
+        "82EDF9",
+        "82EE0D"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Prior high flags and lookup nibble.",
+      "refs": [
+        "82EDB3",
+        "82EDB7",
+        "82EDBF"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission queue offset.",
+      "refs": [
+        "82EDC4"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly group.",
+      "refs": [
+        "82EDC9"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Lookup result for descriptor byte zero.",
+      "refs": [
+        "82EDB1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A7",
+      "use": "80D36F",
+      "meaning": "Small slot ID $10."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Long handler."
+    },
+    {
+      "at": "82EDCF",
+      "width": 3,
+      "target": "848F07",
+      "use": "82EDCE",
+      "meaning": "Initialize sequence."
+    },
+    {
+      "at": "82EDFE",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EDFD",
+      "meaning": "Conditional tick."
+    },
+    {
+      "at": "82EE02",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82EE01",
+      "meaning": "Narrow visibility."
+    },
+    {
+      "at": "82EE06",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EE05",
+      "meaning": "Unconditional tick."
+    },
+    {
+      "at": "82EE0A",
+      "width": 3,
+      "target": "8280B4",
+      "use": "82EE09",
+      "meaning": "Narrow visibility."
+    },
+    {
+      "at": "82EE12",
+      "width": 3,
+      "target": "848EEA",
+      "use": "82EE11",
+      "meaning": "Conditional tick."
+    },
+    {
+      "at": "82EE16",
+      "width": 3,
+      "target": "82808F",
+      "use": "82EE15",
+      "meaning": "Wide visibility."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Mode 0. Retire on sign, documented in x1-shared-87cf38."
+    },
+    {
+      "at": "82EDD9",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDF9",
+      "use": "82EDD4",
+      "meaning": "Mode 2. Hold and submit."
+    },
+    {
+      "at": "82EDDB",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE05",
+      "use": "82EDD4",
+      "meaning": "Mode 4. Advance and submit."
+    },
+    {
+      "at": "82EDDD",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE0D",
+      "use": "82EDD4",
+      "meaning": "Mode 6. Hold and submit with wider bounds."
+    }
+  ],
+  "gaps": [
+    "test_stage_card_first_negative_marker_and_held_duration counts initialization as zero. In stage order 1..8 the two mode-two markers are (40,54), (30,188), (0,60), (0,37), (0,47), (16,38), (121,48), (109,27). Each second pose reaches its marker before the corresponding phase-$10 delay in x1-shared-809604. These are isolated slot updates with drained queues.",
+    "test_stage_seven_replacement_precedes_the_isolated_marker distinguishes sequence length from scene lifetime. There are 88 updates in phase two and 31 in phase four. During phase six the first 15 visits omit the update. The sixteenth changes the fourth slot before any more ticks. The marker measured at 121 belongs only to an isolated extension. A negative marker freezes mode two on the next visit, while the new mode four always calls $84:8EEA.",
+    "test_demo_equipment_holds_the_same_marker_with_wider_bounds starts all four equipment slots through $80:AF80, then varies the camera bounds and marker. test_initial_small_scan_releases_only_mode_zero_on_the_sign uses the complete small scan to distinguish release from a frozen pose. These tests establish visibility gates, without determining rendered pixels.",
+    "X1StageOpening.LoadingIntro tracks the startup sequence. GameManager completion policy does not provide a per-slot model of the stage portraits. Keep these timings separate from in-level boss introduction timers. Counterparts for these particular X1 scenes in X2 or X3 have not been demonstrated."
+  ],
+  "dataReads": [
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 16,
+      "count": 4,
+      "stride": 4,
+      "meaning": "Subtypes $04 through $07. Four fields are read at initialization."
+    },
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 80,
+      "count": 6,
+      "stride": 4,
+      "meaning": "Subtypes $14 through $19. Four fields are read at initialization."
+    },
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 120,
+      "count": 2,
+      "stride": 4,
+      "meaning": "Subtypes $1E through $1F. Four fields are read at initialization."
+    },
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 132,
+      "count": 6,
+      "stride": 4,
+      "meaning": "Subtypes $21 through $26. Four fields are read at initialization."
+    },
+    {
+      "at": "86DD21",
+      "uses": [
+        "82EDA9",
+        "82EDC6",
+        "82EDCB",
+        "82EDC1"
+      ],
+      "firstIndex": 164,
+      "count": 4,
+      "stride": 4,
+      "meaning": "Subtypes $29 through $2C. Four fields are read at initialization."
+    }
+  ]
+}

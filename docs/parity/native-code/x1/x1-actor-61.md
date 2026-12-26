@@ -1,6 +1,6 @@
 # X1 — D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A
 
-No direct family 3 placement selects $61. The D-Rex record [11,88,3,98,0,4576,640] in decimal selects $62. That controller resets its own coordinates, then on the second cleared $1F27 gate tries once to create $61. A successful pair exchanges slot addresses and coordinates a timed attack through $1F40/$1F41. The child runs its action before contact and hit checks, then independently services its hit timer. Its negative hit response schedules action $10, observed directly by $62. The attack emits $2A through a separate table. A shared cancellation signal comes from $61.
+No direct family 3 placement selects $61. The D-Rex record [11,88,3,98,0,4576,640] in decimal selects $62. That controller resets its own coordinates, then on the second cleared $1F27 gate tries once to create $61. A successful pair exchanges slot addresses and coordinates a timed attack through $1F40/$1F41. The child runs its action before contact and hit checks, then independently services its hit timer. Its negative hit response schedules action $10, observed directly by $62. The attack emits $2A through a separate table. A shared cancellation signal comes from $61. The paired scan through $88:B689 (file $043689) tests a center hit before the HUD changes its slot pointer. The child releases progression three 552 updates after the last HP is lost with the even clock used here.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -343,11 +343,11 @@ Active action, contact, then hit classification.
 88:B6E6   8   8   LDA $0BCF
 88:B6E9   8   8   AND #$7F
 88:B6EB   8   8   BEQ $88:B70B      ; A zero low-seven-bit health value skips hit handling.
-88:B6ED   8   8   JSL $849B43
+88:B6ED   8   8   JSL $849B43       ; At t246, point (4543,635) overlaps $D59D. HP two selects row five and a sixty-count timer. Player HP zero or $80 suppresses the receiver.
 88:B6F1   8   8   BEQ $88:B707      ; Zero bypasses reaction selection.
 88:B6F3   8   8   BPL $88:B703      ; Positive arms the independent hit response.
 88:B6F5   8   8   LDA #$10
-88:B6F7   8   8   STA $02           ; Negative selects action $10 and clears its step.
+88:B6F7   8   8   STA $02           ; Negative selects action $10 and clears its step. With HP one on the same pellet, the child advances to action $10 immediately. The earlier owner cannot see it until t247.
 88:B6F9   8   8   STZ $03
 88:B6FB   8   8   LDA #$13
 88:B6FD   8   8   JSL $8088A2
@@ -397,7 +397,7 @@ Finish delay.
 88:B743   8   8   DEC $33
 88:B745   8   8   BNE $88:B760      ; Wait for zero.
 88:B747   8   8   STZ $1F3F
-88:B74A   8   8   INC $1F42         ; Change the cancellation signal sampled by $2A.
+88:B74A   8   8   INC $1F42         ; Change the cancellation signal sampled by $2A. At t287 the child signals cancellation and the player becomes $1E.
 88:B74D   8   8   LDA #$04
 88:B74F   8   8   STA $01           ; Enter terminal phase four with action zero.
 88:B751   8   8   STZ $02
@@ -618,7 +618,7 @@ Complete settling.
 88:B861   8   8   STZ $03
 88:B863   8   8   REP #$20
 88:B865  16   8   TDC
-88:B866  16   8   STA $1F0E         ; Publish this direct page at $1F0E.
+88:B866  16   8   STA $1F0E         ; Publish this direct page at $1F0E. Without the shot this gauge handoff runs on t264. The tested early kill preserves the root pointer. A second control hits after publication.
 88:B869  16   8   SEP #$20
 88:B86B   8   8   RTS
 ```
@@ -1355,7 +1355,7 @@ First terminal delay.
 88:BC23   8   8   LDA #$03
 88:BC25   8   8   STA $0008
 88:BC28   8   8   JSL $8280B4
-88:BC2C   8   8   JML $84A4C6       ; Transfer after submission.
+88:BC2C   8   8   JML $84A4C6       ; Transfer after submission. Child burst t289..543 uses mask three. Parent burst t297..551 uses mask seven. There are 94 attempts under this clock alignment.
 ```
 
 ### 88:BC30
@@ -1407,7 +1407,7 @@ Terminal countdown and release.
 88:BC7D   8   8   CMP #$B0
 88:BC7F   8   8   BNE $88:BC87      ; A single pre-decrement value $B0 selects a request.
 88:BC81   8   8   LDA #$21
-88:BC83   8   8   JSL $8088A2
+88:BC83   8   8   JSL $8088A2       ; The one-time comparison precedes the decrement at t561.
 88:BC87   8   8   DEC $33
 88:BC89   8   8   LDA $33
 88:BC8B   8   8   BNE $88:BCA3      ; Continue through a threshold test until zero.
@@ -1418,7 +1418,7 @@ Terminal countdown and release.
 88:BC96   8   8   STA $00CC
 88:BC99   8   8   STA $00CD
 88:BC9C   8   8   STZ $0AA1
-88:BC9F   8   8   INC $1F3F         ; Notify the waiting parent.
+88:BC9F   8   8   INC $1F3F         ; Notify the waiting parent. At t736 the partner has already tested the gate. The parent leaves on t737.
 88:BCA2   8   8   RTL
 ```
 
@@ -1458,7 +1458,7 @@ Final countdown.
 88:BCC2   8   8   DEC $00CD
 88:BCC5   8   8   BNE $88:BCD5      ; Test the final decrement only.
 88:BCC7   8   8   LDA #$01
-88:BCC9   8   8   STA $1F23         ; Set $1F23 to one.
+88:BCC9   8   8   STA $1F23         ; Set $1F23 to one. The t798 publication survives the first player dispatch through $81:96E4. Its action is now $1A.
 88:BCCC   8   8   LDA #$03
 88:BCCE   8   8   STA $1F7B         ; Set $1F7B to three.
 88:BCD1   8   8   LDA #$0A
@@ -2095,9 +2095,13 @@ Poll by retained address.
 - `XSharp/Engine/IO/LevelEntityLoader.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/DRex/DRex.cs`
 - `EnemyExtractor/RomImage.cs`
+- `tools/parity/test_x1_fortress_victory.py`
+- `docs/parity/native-code/x1/x1-actor-62.md`
+- `docs/parity/native-code/x1/x1-actor-5d.md`
+- `docs/parity/native-code/x1/x1-service-8196dc.md`
 
 ## Open questions
 
 - Identification follows the staged $62 encounter and its allocation path. The slot link alone does not determine which physical part is shown. The XSharp class and level loader establish a name and creation site only.
 - The six action rows and three repeat rows assume the normal $86 data bank. Their counts describe table entries. No uniformity or observed timing is assumed for the generator, helper calls or scheduler.
-- The parent and projectile are traced at their creation, shared state and exit interfaces. Other actions, servicing of external requests, startup global resets and behavior under allocation failure beyond the shown paths remain open. No runtime parity test.
+- The controlled shot uses a fresh pellet, synthetic target HP and an exhausted small pool. A separate free slot reaches the first cartridge access at $84:A46D. Confirm live travel time, ordinary effect occupancy, later attack orders and player admission across interrupts.

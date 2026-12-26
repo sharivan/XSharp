@@ -1,0 +1,489 @@
+{
+  "id": "x2-shared-04c357",
+  "title": "Flame Stag wall jumps, corrected heights and the first ordinary decision",
+  "game": "X2",
+  "summary": "Entry `$04:C357` at file offset `$024357` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. Action four starts at $04:C2FB in x2-flame-stag. Its setup falls through into the marker check and selector tick here. The first movement needs a later air dispatch. A wall test after movement uses corrected integer Y and requested camera minimum. The downward leg shares its phases with action eight. Floor wins on descent. Landing marker schedules the decision one visit later, advancing the selector even on the exit.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-service-00d98d.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Terrain.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagAnimation.cs",
+    "XSharp.Tests/X2FlameStagTerrainTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "tools/parity/test_x2_bank04_stag_jump.py"
+  ],
+  "gaps": [
+    "Follow $00:D211 with D=$0D18 through each real placement, the normal foreground, a fixed player and camera, loader completion after admission, command stubs and queue drains. Count one from the first combat dispatch after the refill. No other actor updates are needed for these body traces. With player (3384,671), top 480 and scroll X 3328, stage 04 walls occur on 27,72,117,162. The first two continue ascending. Land on 199 at (3403.5,663.25), idle action on 230 and dash choice on 231 for draw eight. With player (1352,1455), top 1264 and scroll X 1280, stage 12 walls occur on 19,59,99,139,179. Land on 203 at (1385,1447.75), idle on 234 and powered grab on 235 for the same draw.",
+    "At the wall both Y minus the requested minimum below 64, and player Y minus body Y at least 128, force descent. The first condition short-circuits. At equality 64 with a gap of 127 the boss turns upward. A floor corner while ascending still takes the wall. On descent a floor with either side bit enters landing instead of another turn. Tests retain fractional Y with input speeds -1537, -1536 and -1535 after gravity. The terrain routine sees the unconstrained step before the speed clamp.",
+    "The opener at $04:C33A tests the reversal word but clears only the low byte. Synthetic +$3F=1 at combat entry reverses the opening direction and remains active for another setup. The same two room controls now land on 190 at (3494.5,663.5) and 210 at (1409,1447.5). FlameStagControl.Jump consumes a boolean once. The clean-slot control agrees with its direction rule. No ordinary placement route with +$3F nonzero at entry has been demonstrated.",
+    "The final decision matrix checks six combinations across all 16 draws. After masking HP, 15 writes the powered latch and 16 preserves it. Height difference 56 overrides power, zero visibility overrides height and forced jump overrides visibility. Even the forced row consumes a draw. The tests pin the entire 80-byte DBR-relative table without duplicating the setup and choice logic of x2-flame-stag."
+  ],
+  "blocks": [
+    {
+      "at": "04C187",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the original choice load for all five rows.",
+      "notes": {
+        "04C187": "X8 already includes the row and the low four bits of the random draw. This single instruction anchors the complete data read in the existing decision span."
+      }
+    },
+    {
+      "at": "04C2FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Anchor the six following phase pointers at the original jump.",
+      "notes": {
+        "04C2FD": "X8 holds +$03 without rescaling. Offset zero is recorded in x2-flame-stag. The additional words below route the remaining six phases."
+      }
+    },
+    {
+      "at": "04C357",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the pre-motion marker and switch to the air descriptor.",
+      "notes": {
+        "04C357": "BIT takes N from the previous selector flags. The freshly prepared jump falls through here.",
+        "04C359": "Without the terminal flag only the selector ticks.",
+        "04C35D": "Offset four begins moving on the next visit.",
+        "04C361": "Select script twelve for flight.",
+        "04C365": "Widen A for the DBR-relative descriptor.",
+        "04C36A": "Air contact uses the new word even before the first displacement.",
+        "04C36E": "Advance once. The transition call also ticks the air script.",
+        "04C372": "Return to the combat caller in M8/X8."
+      }
+    },
+    {
+      "at": "04C373",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate ascent and choose the type of wall turn.",
+      "notes": {
+        "04C373": "Subtract gravity before updating the fractional position.",
+        "04C377": "Correct the position and return flags at +$2B.",
+        "04C37D": "Test either side. A floor flag alone does not enter landing from this phase.",
+        "04C383": "Tentatively select the upward turn.",
+        "04C387": "Set the wall script before testing height.",
+        "04C38B": "Word comparisons use integer coordinates after terrain resolution.",
+        "04C393": "Compare Y minus 64 with the requested minimum, independent of current scroll.",
+        "04C396": "BMI sees N, so equality continues to the second test in these rooms.",
+        "04C39C": "Compute player Y minus corrected body Y.",
+        "04C3A1": "A gap below 128 retains ascent. This path reaches $C3AF with M16.",
+        "04C3A7": "Otherwise choose the turn that begins a drop.",
+        "04C3AB": "Reselect the same wall script. Both calls precede a single tick.",
+        "04C3AF": "The drop path already returned to M8. SEP normalizes the M16 path too.",
+        "04C3B1": "Advance wall or air once.",
+        "04C3B5": "Return with no change to velocity during the wait."
+      }
+    },
+    {
+      "at": "04C3B6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the saved horizontal velocity and resume ascent.",
+      "notes": {
+        "04C3B6": "Poll the wall marker before ticking.",
+        "04C3BC": "Select moving substep four for next time.",
+        "04C3C0": "Resume the air script.",
+        "04C3C6": "Toggle horizontal flip, leaving the other seven bits intact.",
+        "04C3CC": "Read the signed saved velocity. The complement and increment negate a word.",
+        "04C3D2": "Store the result both as the next saved speed and as active horizontal speed.",
+        "04C3D9": "Rebound upward at six pixels before the next gravity step.",
+        "04C3DD": "Advance once even after switching back to air.",
+        "04C3E1": "Return with byte widths restored."
+      }
+    },
+    {
+      "at": "04C3E2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the drop, limit future velocity, then accept a landing.",
+      "notes": {
+        "04C3E2": "Apply gravity and integrate before the speed limit.",
+        "04C3E6": "Return the contact flags for the completed movement.",
+        "04C3EF": "N of $FA00 minus the signed upward speed skips the clamp if falling more slowly.",
+        "04C3F3": "Store -1536/256 for this and faster downward velocities. The displacement is already committed.",
+        "04C3F9": "Test floor first. A simultaneous wall cannot override it.",
+        "04C3FF": "Enter the landing marker wait.",
+        "04C403": "Select script sixteen.",
+        "04C407": "Skip the wall test and join the common tick."
+      }
+    },
+    {
+      "at": "04C409",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a descending turn when a side blocks the drop.",
+      "notes": {
+        "04C409": "Reload terrain only on a floor miss.",
+        "04C40D": "Both side bits clear leaves the current phase unchanged.",
+        "04C411": "Set substep ten to bounce into another drop.",
+        "04C415": "Select the wall animation.",
+        "04C419": "Advance exactly once on all three routes.",
+        "04C41D": "Return without integrating again."
+      }
+    },
+    {
+      "at": "04C41E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse on the marker and restart downward movement at zero vertical speed.",
+      "notes": {
+        "04C41E": "Check terminal bit seven before advancing.",
+        "04C424": "Substep eight is shared by wall jump and wall rise.",
+        "04C428": "Select air even though descent starts with zero vertical speed.",
+        "04C42E": "Toggle the horizontal flip.",
+        "04C434": "Negate the copied jump speed as a word, including after a stationary rise.",
+        "04C43C": "Set the active copy.",
+        "04C43E": "Cancel vertical motion. Gravity starts the drop on the next visit.",
+        "04C442": "Tick wall or air once.",
+        "04C446": "Return to the post-action tail."
+      }
+    },
+    {
+      "at": "04C447",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Leave landing for a fresh decision.",
+      "notes": {
+        "04C447": "Poll the old land marker.",
+        "04C44B": "Clear both action and phase only when terminal. Combat mode remains two.",
+        "04C44F": "The landing script still ticks on exit.",
+        "04C453": "The random decision waits until the next dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action cleared for the first ordinary choice after landing.",
+      "refs": [
+        "04C44B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte substep. Offsets eight, ten and twelve also belong to action eight.",
+      "refs": [
+        "04C35D",
+        "04C383",
+        "04C3A7",
+        "04C3BC",
+        "04C3FF",
+        "04C411",
+        "04C424",
+        "04C44D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Corrected integer Y after resolving the wall.",
+      "refs": [
+        "04C38D",
+        "04C39C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Previous selector flags. Bit seven is the transition marker.",
+      "refs": [
+        "04C357",
+        "04C3B6",
+        "04C41E",
+        "04C447"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flip bit toggled on a completed turn.",
+      "refs": [
+        "04C3C4",
+        "04C3C8",
+        "04C42C",
+        "04C430"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Active signed horizontal speed.",
+      "refs": [
+        "04C3D4",
+        "04C43C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, including the post-probe limit of -1536.",
+      "refs": [
+        "04C3D9",
+        "04C3EF",
+        "04C3F3",
+        "04C43E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Air collision descriptor word in DBR $06.",
+      "refs": [
+        "04C36A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags, low two for side hits and four for a floor hit.",
+      "refs": [
+        "04C37B",
+        "04C3F7",
+        "04C409"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Persistent jump velocity, negated at each completed turn.",
+      "refs": [
+        "04C3CC",
+        "04C3D2",
+        "04C434",
+        "04C43A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum camera Y.",
+      "refs": [
+        "04C393"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y.",
+      "refs": [
+        "04C398"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C302",
+      "width": 2,
+      "bank": "04",
+      "target": "04C357",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $02."
+    },
+    {
+      "at": "04C304",
+      "width": 2,
+      "bank": "04",
+      "target": "04C373",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $04."
+    },
+    {
+      "at": "04C306",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3B6",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $06."
+    },
+    {
+      "at": "04C308",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3E2",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $08."
+    },
+    {
+      "at": "04C30A",
+      "width": 2,
+      "bank": "04",
+      "target": "04C41E",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $0A."
+    },
+    {
+      "at": "04C30C",
+      "width": 2,
+      "bank": "04",
+      "target": "04C447",
+      "use": "04C2FD",
+      "meaning": "Wall-jump substep $0C."
+    },
+    {
+      "at": "04C368",
+      "width": 2,
+      "bank": "06",
+      "target": "06D04E",
+      "use": "04C367",
+      "meaning": "Air contact and terrain descriptor relative to DBR $06."
+    },
+    {
+      "at": "04C362",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C361",
+      "meaning": "Select script twelve for flight."
+    },
+    {
+      "at": "04C36F",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C36E",
+      "meaning": "Advance once. The transition call also ticks the air script."
+    },
+    {
+      "at": "04C374",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C373",
+      "meaning": "Subtract gravity before updating the fractional position."
+    },
+    {
+      "at": "04C378",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C377",
+      "meaning": "Correct the position and return flags at +$2B."
+    },
+    {
+      "at": "04C388",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C387",
+      "meaning": "Set the wall script before testing height."
+    },
+    {
+      "at": "04C3AC",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C3AB",
+      "meaning": "Reselect the same wall script. Both calls precede a single tick."
+    },
+    {
+      "at": "04C3B2",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C3B1",
+      "meaning": "Advance wall or air once."
+    },
+    {
+      "at": "04C3C1",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C3C0",
+      "meaning": "Resume the air script."
+    },
+    {
+      "at": "04C3DE",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C3DD",
+      "meaning": "Advance once even after switching back to air."
+    },
+    {
+      "at": "04C3E3",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C3E2",
+      "meaning": "Apply gravity and integrate before the speed limit."
+    },
+    {
+      "at": "04C3E7",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C3E6",
+      "meaning": "Return the contact flags for the completed movement."
+    },
+    {
+      "at": "04C404",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C403",
+      "meaning": "Select script sixteen."
+    },
+    {
+      "at": "04C416",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C415",
+      "meaning": "Select the wall animation."
+    },
+    {
+      "at": "04C41A",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C419",
+      "meaning": "Advance exactly once on all three routes."
+    },
+    {
+      "at": "04C429",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C428",
+      "meaning": "Select air even though descent starts with zero vertical speed."
+    },
+    {
+      "at": "04C443",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C442",
+      "meaning": "Tick wall or air once."
+    },
+    {
+      "at": "04C450",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C44F",
+      "meaning": "The landing script still ticks on exit."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D07C",
+      "use": "04C187",
+      "count": 80,
+      "stride": 1,
+      "meaning": "Five rows of sixteen even byte offsets. Ordinary, height advantage, powered, offscreen and forced jump in that order."
+    }
+  ]
+}

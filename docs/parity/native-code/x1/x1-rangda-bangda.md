@@ -1,6 +1,6 @@
 # X1 — Rangda Bangda wall travel, player bounds and contact flags
 
-X1 USA v1.0, static review of enemy $60. An active wall runs its motion command, clamps the integer player X even at equality, then tests a wider descriptor against the updated player position. The clamp considers only X and sets a low side bit. The independent overlap test considers both axes and updates the high bits. The dispatcher uses 8-bit indices after SEP #$30. The wall switches explicitly to word coordinates and to 16-bit descriptor indices. Data reads assume the normal $86 data bank, consistent with the $80:801B load and the checked wall table hashes. RangdaWall.OnThink uses strict inequalities and a fixed distance of 16, so its explicit clamp misses the equality and one-pixel cases. Inspect player flags as well as position in future comparisons.
+X1 USA v1.0, enemy $60 at $88:B452 (file $043452). An active wall runs its motion command, clamps the integer player X even at equality, then tests a wider descriptor against the updated player position. The clamp considers only X and sets a low side bit. The independent overlap test considers both axes and updates the high bits. The dispatcher uses 8-bit indices after SEP #$30. The wall switches explicitly to word coordinates and to 16-bit descriptor indices. Data reads assume the normal $86 data bank, consistent with the $80:801B load and the checked wall table hashes. RangdaWall.OnThink uses strict inequalities and a fixed distance of 16, so its explicit clamp misses the equality and one-pixel cases. Inspect player flags as well as position in future comparisons. In the stage 10 closing pass the east wall retires two visits before the west wall. That first completion starts the nose before the second wall has left the regular scan.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -123,7 +123,7 @@ Initialize the wall and its ordinary descriptor.
 88:B465   8   8   BEQ $88:B469      ; West keeps $2F, east substitutes $6F.
 88:B467   8   8   LDA #$6F
 88:B469   8   8   STA $11           ; The sides differ in bit 6.
-88:B46B   8   8   STZ $1F42         ; Clear the shared completion byte.
+88:B46B   8   8   STZ $1F42         ; Clear the shared completion byte. New walls reuse the two retired eye addresses on t169, before loading their closing origins on t170.
 88:B46E   8   8   LDA #$04
 88:B470   8   8   STA $12           ; Initialize +$12 to four.
 88:B472   8   8   STA $30           ; Set +$30 from the same accumulator.
@@ -266,7 +266,7 @@ Signal wall completion.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 88:B5A0   8   8   LDA #$80
-88:B5A2   8   8   STA $1F42         ; Write $80 to the shared room byte on this wall dispatch.
+88:B5A2   8   8   STA $1F42         ; Write $80 to the shared room byte on this wall dispatch. The east and west actors write this at t234 and t236. A single east allocation also reaches the acknowledgement.
 88:B5A5   8   8   JML $828398       ; Tail-call the common retirement routine.
 ```
 
@@ -285,7 +285,7 @@ Temporarily substitute the contact box and set high player flags.
 88:B5B6   8  16   JSL $849C0E       ; Carry reports two-axis overlap. Scratch word $0000 gives the signed horizontal result.
 88:B5BA   8  16   BCC $88:B5D0      ; A miss preserves all player bits here, even if a low side bit was set earlier.
 88:B5BC   8  16   LDA #$80
-88:B5BE   8  16   TSB $0BD4         ; Latch bit 7 on overlap.
+88:B5BE   8  16   TSB $0BD4         ; Latch bit 7 on overlap. Y=103 sets upper bits $C0 west or $80 east. Y=216 misses for the same X and keeps only any low clamp bit.
 88:B5C1   8  16   LDA #$40
 88:B5C3   8  16   TSB $0BD4         ; Initially set bit 6 as well.
 88:B5C6   8  16   LDY $0000         ; Read a word, so bit 15 determines the sign.
@@ -358,7 +358,7 @@ West bound compares unsigned word coordinates and accepts equality.
 88:B62A  16   8   BNE $88:B62F      ; A set bit keeps L unchanged.
 88:B62C  16   8   DEC $0000         ; A clear bit chooses L minus one.
 88:B62F  16   8   LDA $0000
-88:B632  16   8   STA $0BAD         ; Overwrite the player integer X word, leaving the fraction at $0BAC untouched.
+88:B632  16   8   STA $0BAD         ; Overwrite the player integer X word, leaving the fraction at $0BAC untouched. On t181 the west limit is X=5155. At equality with floor clear the stored X is 5154, fraction unchanged.
 88:B635  16   8   SEP #$20
 88:B637   8   8   LDA #$02
 88:B639   8   8   TSB $0BD4         ; OR $02 into the player contact byte.
@@ -383,7 +383,7 @@ East bound mirrors the correction and shares the no-write return.
 88:B653  16   8   BNE $88:B658      ; A set bit preserves R.
 88:B655  16   8   INC $0000         ; A clear bit chooses R plus one.
 88:B658  16   8   LDA $0000
-88:B65B  16   8   STA $0BAD         ; Commit the integer X only.
+88:B65B  16   8   STA $0BAD         ; Commit the integer X only. The east limit is X=5339. At equality with floor clear the stored X is 5340. Floor set gives exactly 5339.
 88:B65E  16   8   SEP #$20
 88:B660   8   8   LDA #$01
 88:B662   8   8   TSB $0BD4         ; OR $01 into the contact byte.
@@ -614,9 +614,14 @@ Restore the caller context while preserving carry.
 - `XSharp.Bosses.X1/RangdaWall.cs`
 - `XSharp.Bosses.X1/RangdaRoom.cs`
 - `XSharp.Tests/X1RangdaTests.cs`
+- `tools/parity/test_x1_fortress_victory.py`
+- `docs/parity/native-code/x1/x1-actor-5d.md`
+- `docs/parity/native-code/x1/x1-actor-5e.md`
+- `docs/parity/native-code/x1/x1-actor-5f.md`
+- `docs/parity/native-code/x1/x1-shared-849495.md`
 
 ## Open questions
 
-- Static code and ROM data only. No emulator trace or full encounter parity. The normal data bank is assumed at dispatch. No continuous trace of all DBR changes was made.
-- The meaning of player $0BD3 bit 2, the consumers and reset timing of $0BD4, and the active player descriptor for each pose remain unverified. Compare at equality and one pixel either side, with bit 2 clear and set, and separately test an out-of-range Y.
-- Command $00 has a different motion cycle. Its internals, map interpreter effects and exact actor scheduling around the shared completion byte are outside this review. The presence of a completion byte alone does not establish which wall the room observes first.
+- The CPU fixture uses DBR $86, two ordered regular slots and a fixed player descriptor $A552. No emulator movie or managed parity measurement covers these contacts.
+- The terrain service maps $0BD3 bit 2 to floor contact. The equality tests seed both values, holding the fraction at 73. Check player pass timing, other descriptors and the managed response to side and overlap bits. RangdaWall.OnThink uses strict edge comparisons and assigns the edge without a one-pixel correction.
+- The seeded closing run measures the first acknowledgement at t234 and the second at t236. With only one available slot the east wall still releases the nose. Confirm naturally constrained allocation, command zero and reopening separately.

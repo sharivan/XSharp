@@ -17,9 +17,11 @@
     "docs/parity/native-code/x2/x2-event-14.md",
     "XSharp.Bosses.X2/Module.cs",
     "XSharp.Tests/X2WireSpongeTerrainTests.cs",
-    "tools/parity/test_x2_bank03_wire.py"
+    "tools/parity/test_x2_bank03_wire.py",
+    "tools/parity/test_x2_bank03_wire_order.py"
   ],
   "gaps": [
+    "Regular scheduler evidence in test_x2_bank03_wire_order.py runs $00:CEAB up to $00:CF3C each visit. With the gates clear, $00:CED4 scans main projectiles, $00:CEEE scans bodies and $00:CF39 scans small effects. Use stage 2 event 107 or stage 12 event 19. Admit at t0 and supply loader completion for t1. At t1 the reserved main slot has phase zero. At t2 it enters phase two and at t68 it switches to four. Landing L remains t83 or t75 with count $FE or $FF respectively. The hook snap $03:D9D5 and body pause check $04:9C01 now occur in that order on L+23. The hook timer is 20 then and 19 on L+24. At L+43 the timer is 60. The hook retires at L+103. Combat still starts at L+187, t270 or t262. The command services are intercepted. Player movement, reader delay and display drain are outside these controlled visits.",
     "These visit counts describe a controller comparison. The probe calls the body before the main projectile and then the small effects. In the game loop $00:CED4 precedes $00:CEEE. A newly cast hook waits for the next main projectile scan there. Do not use the hook and link frame numbers below as a game-loop timeline.",
     "Use event 107 of stage 2 with camera (6144,0) or event 19 of stage 12 with camera (768,1024). Count admission as zero and supply loader completion before visit one. Run $00:D1C1, $00:D15A and $00:D008 in order. At visit one the body is at (6352,0) or (960,1024), upward speed −512 Q8. The first grounded transition occurs at 83 or 75, at Y=166 or 1174. The unguarded six-visit decrement leaves $7F:CD90=$FE or $FF. The controller sets LinkCount to zero on landing. The hook already left its wait phase on visit 67.",
     "Relative to landing, marker occurs at +17, hook acknowledgement at +22 and body pause at +23. Pose and fill preparation start at +43 and +103. Fill starts at +121. After 32 increments spaced two visits apart, one more two-visit interval releases the player at +187, global visit 270 or 262. The fixture intercepts the external command wrappers at $00:849D and $00:8457. Only code order and numeric requests are checked. Busy duration and display timing are unmeasured.",

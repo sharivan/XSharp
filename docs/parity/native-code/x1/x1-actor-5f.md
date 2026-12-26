@@ -1,6 +1,6 @@
 # X1 — Rangda Bangda nose, room commands and linked follower
 
-No direct family 3 placement for $5F in the 13 stage lists. Stage $0A event 76 at $85:A2B3 is room $5D, parameter 0, (5344,128). It requests eyes and nose only after $1E56 reaches $1400. Unlike the short-circuit Add chain in RangdaRoom.Admit, the native room attempts the nose even after eye allocation failure. The $88:B216 span of $23C bytes matches the X1RangdaTests checksum and the HunterBaseStudio Rangda.Nose entry. The common M8/X8 dispatch uses DBR $86 as established at $80:801B. Native lowering schedules setup on overshoot. Exposure, RNG and follower creation occur on the next update. RangdaPart.AdvanceNose draws and exposes on the crossing itself. Native reflection consumes prior terrain bits before an integer socket test and preserves fractions on snap. Managed NearSocket compares vector deltas and restores the whole center. Capture also precedes a separate setup update before the first rising step.
+No direct family 3 placement for $5F in the 13 stage lists. Stage $0A event 76 at $85:A2B3 is room $5D, parameter 0, (5344,128). It requests eyes and nose only after $1E56 reaches $1400. Unlike the short-circuit Add chain in RangdaRoom.Admit, the native room attempts the nose even after eye allocation failure. The $88:B216 span of $23C bytes matches the X1RangdaTests checksum and the HunterBaseStudio Rangda.Nose entry. The common M8/X8 dispatch uses DBR $86 as established at $80:801B. Native lowering schedules setup on overshoot. Exposure, RNG and follower creation occur on the next update. RangdaPart.AdvanceNose draws and exposes on the crossing itself. Native reflection consumes prior terrain bits before an integer socket test and preserves fractions on snap. Managed NearSocket compares vector deltas and restores the whole center. Capture also precedes a separate setup update before the first rising step. In the contiguous room probe, $88:B216 (file $043216) first runs on t2. The closing signal reaches the nose on t235 and the first exposed scan is t314.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -426,7 +426,7 @@ Run motion, hit and contact checks, cooldown, terrain and finalization in order.
 88:B257   8   8   JSL $849B43       ; Exposed path clears +$30 and scans for incoming hits.
 88:B25B   8   8   BEQ $88:B27C      ; Zero bypasses hit feedback but still reaches contact.
 88:B25D   8   8   BPL $88:B26A      ; Positive skips the lethal path. Negative selects main state 4.
-88:B25F   8   8   LDA #$04
+88:B25F   8   8   LDA #$04          ; A centered pellet at the occupied prior position (5248,144) on t315 defeats HP one.
 88:B261   8   8   STA $01
 88:B263   8   8   JSR $B40C         ; Attempt debris immediately. Disposal waits for state 4.
 88:B266   8   8   JSL $84A4AB
@@ -489,7 +489,7 @@ Open.
 88:B2C3   8   8   LDA #$04
 88:B2C5   8   8   STA $12
 88:B2C7   8   8   LDA #$01
-88:B2C9   8   8   STA $1F41         ; Mark busy and start sequence 3.
+88:B2C9   8   8   STA $1F41         ; Mark busy and start sequence 3. The room writes this command on t235 while the second wall is still occupied.
 88:B2CC   8   8   LDA #$03
 88:B2CE   8   8   JSL $848F07
 88:B2D2   8   8   RTS
@@ -524,7 +524,7 @@ Lower by one pixel per update.
 88:B2EE  16   8   LDA #$0090
 88:B2F1  16   8   CMP $08
 88:B2F3  16   8   BCS $88:B2FF      ; Stay while integer Y <= $0090. On overshoot clamp only its integer part.
-88:B2F5  16   8   STA $08
+88:B2F5  16   8   STA $08           ; Y=144 on t312. One later overshoot clamps Y back to 144 and selects command four without a draw.
 88:B2F7  16   8   SEP #$20
 88:B2F9   8   8   LDA #$04
 88:B2FB   8   8   STA $02           ; Schedule bounce setup for next update. Bit 6 remains set.
@@ -543,7 +543,7 @@ Select the first bounce direction.
 88:B304   8   8   BNE $88:B32C      ; Any nonzero local phase runs the bounce instead.
 88:B306   8   8   INC $03
 88:B308   8   8   LDA #$40
-88:B30A   8   8   TRB $33           ; Clear bit 6 before this update reaches the hit service.
+88:B30A   8   8   TRB $33           ; Clear bit 6 before this update reaches the hit service. On t314 weapon exclusion clears and this draw leaves RNG $08A6 in the seed $1239 room trace.
 88:B30C   8   8   JSL $849086
 88:B310   8   8   AND #$01          ; One random bit gives index 0 or 4 after shifting twice.
 88:B312   8   8   STA $35
@@ -695,7 +695,7 @@ Retire a defeated nose.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 88:B3DA   8   8   LDA #$80
-88:B3DC   8   8   STA $1F41         ; Publish $80 to the room.
+88:B3DC   8   8   STA $1F41         ; Publish $80 to the room. At t316 the earlier owner has already recomputed zero masked HP. It sees all three retired flags on t317.
 88:B3DF   8   8   JML $828398       ; Clear slot words +$00, +$02 and +$0E via shared tail.
 ```
 
@@ -862,8 +862,11 @@ Follow the nose.
 - `XSharp.Bosses.X1/RangdaRoom.cs`
 - `XSharp.Tests/X1RangdaTests.cs`
 - `docs/bosses/encounters/X1-Rangda.md`
+- `tools/parity/test_x1_fortress_victory.py`
+- `docs/parity/native-code/x1/x1-actor-5d.md`
+- `docs/parity/native-code/x1/x1-rangda-bangda.md`
 
 ## Open questions
 
-- Static ordering only. Trace retained fractions, the first exposed tick and the hit countdown against managed scheduling before measuring any frame difference.
+- Measure the managed thought and hit passes across the lowering boundary. The ROM control has a centered hit after exposure, a miss, and a surviving target. Fractional placement, other bounce trajectories and natural timing still need comparison.
 - No guarantee of live slot exhaustion or stale links. The linked $3B effect reads its owner unchecked. Debris $2B behavior beyond the bridge and the common damage services are outside this review.

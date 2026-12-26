@@ -1,0 +1,1102 @@
+{
+  "id": "x3-shared-05a398",
+  "game": "X3",
+  "title": "Vile's two armor handoffs, finishing hit and three pilot outcomes",
+  "summary": "$05:A398 (headerless file offset $02A398). test_x3_vile_defeat.py follows the links between the static x3-actor-49, x3-actor-61, x3-actor-63 and x3-doppler-route listings. It resolves the same-pass rider update, two distinct resource waits, the finishing latch inherited from a parent pointer and the actual portal or player release. Only the measured junctions are annotated here. The clock restarts at zero for each controlled lethal hit. Count enemy passes with the stated scheduler admissions. There is no screen or encounter-wide timing claim.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-actor-49.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-61.md",
+    "docs/parity/native-code/x3/x3-actor-63.md",
+    "docs/parity/native-code/x3/x3-doppler-route.md",
+    "docs/parity/native-code/x3/x3-shared-05a9cb.md",
+    "docs/parity/native-code/x3/x3-shared-05aad1.md",
+    "docs/parity/native-code/x3/x3-shared-05b050.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "XSharp.Bosses.X3/Controllers/VileFortressControl.cs",
+    "XSharp.Bosses.X3/Controllers/VileMkIIControl.cs",
+    "XSharp.Bosses.X3/VileMkII.cs",
+    "XSharp.Tests/VileMkIITests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "079514",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Stage nine armor setup, direct page $0D18, DBR=$06. The owner word already names this slot.",
+      "notes": {
+        "079514": "One search even when only a later slot is free. The first phase after return does not depend on success.",
+        "07951B": "The armor installs its own image in both cases."
+      }
+    },
+    {
+      "at": "07975C",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "The helper scans 15 main records. An occupied high byte alone prevents use.",
+      "notes": {
+        "079762": "Z clear on exhaustion. Even if the next pass has a free slot, the request has already ended.",
+        "079769": "A single free final record at $1098 receives ID $61 and subtype zero.",
+        "079772": "The word $0D18 is still present when the pilot starts combat.",
+        "079775": "Return to M8/X8 on both outcomes."
+      }
+    },
+    {
+      "at": "0795EA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Stage nine armor hit t=0. The live pass enters here on a negative weapon result.",
+      "notes": {
+        "0795EC": "The later child slot can read mode four in this same pass.",
+        "0795F6": "96 on t=0. The wreck is now independent of the rider.",
+        "0795F8": "The next control visit consumes $9E."
+      }
+    },
+    {
+      "at": "0796D2",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Independent wreck after the lethal pass.",
+      "notes": {
+        "0796D6": "Removal wins over the final divisible-by-eight value.",
+        "0796F5": "Eleven smoke allocations at t=8 through 88 in the available pool."
+      }
+    },
+    {
+      "at": "07970C",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Normal expiry and the no-rider control.",
+      "notes": {
+        "07970C": "At t=96 no replacement is requested even when the earlier allocation failed."
+      }
+    },
+    {
+      "at": "05A336",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "The successful rider in $0D58 reads the parent before updating its own mode.",
+      "notes": {
+        "05A338": "X=$0D18 here. The single-last-slot test instead stops after the parent writes the link.",
+        "05A342": "Room (192,160). Same integer position through t=1.",
+        "05A35A": "t=0. Weapon cleanup returns M8/X8. The old X16 context ends in this call."
+      }
+    },
+    {
+      "at": "05A387",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Rider submode dispatch, M8/X8 at the next visit.",
+      "notes": {
+        "05A387": "The first movement case does not execute on the setup pass."
+      }
+    },
+    {
+      "at": "05A398",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "The rider faces the supplied player again on t=1.",
+      "notes": {
+        "05A398": "With the target at room X=50 the tested path yields bit six clear.",
+        "05A3A0": "Branch to the positive velocity. The other direction loads negative one."
+      }
+    },
+    {
+      "at": "05A3A6",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Set velocities and selector before integration.",
+      "notes": {
+        "05A3A8": "Initial horizontal step $0100 subpixels.",
+        "05A3B0": "Initial vertical velocity $0600 upward. The $40 acceleration applies before each movement.",
+        "05A3C0": "The first displacement waits until t=2."
+      }
+    },
+    {
+      "at": "05A3C3",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Ground and wall contacts sampled on the original stage-nine foreground.",
+      "notes": {
+        "05A3C3": "The last free horizontal step reaches room X=221 on t=30.",
+        "05A3C7": "t=31..48 return +$2B=1 with $0100 still in +$1A. On 49 the mask is five.",
+        "05A3D3": "Floor Y=167. Selector $12 replaces the airborne pose on this visit."
+      }
+    },
+    {
+      "at": "05A3DE",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wait for the sign in the landing script.",
+      "notes": {
+        "05A3DE": "The next group starts on t=54, five passes after contact."
+      }
+    },
+    {
+      "at": "05A3F2",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Transition record remains ID $61, subtype zero.",
+      "notes": {
+        "05A3FF": "Group $76 replaces group $75.",
+        "05A423": "The full 60 remain at the end of t=54."
+      }
+    },
+    {
+      "at": "05A426",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Set seven after the landing delay.",
+      "notes": {
+        "05A426": "At t=114 the job takes the first of eight admissions."
+      }
+    },
+    {
+      "at": "05A43B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Gate on slot $10.",
+      "notes": {
+        "05A43B": "Last admission after actor 121, first free visit 122.",
+        "05A448": "Subtype two on the existing record. The refill initializer follows on 123."
+      }
+    },
+    {
+      "at": "05AC73",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Stage $0E armor, D=$0D18. Action zero queues before scanning for damage.",
+      "notes": {
+        "05AC77": "The controlled pellet costs one HP.",
+        "05AC7B": "Negative result reaches $AC9D before any player contact call."
+      }
+    },
+    {
+      "at": "05AC9D",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "The same slot will change ID. No $61 record is allocated here.",
+      "notes": {
+        "05ACA5": "Index zero at the first dismantling pass.",
+        "05ACAD": "Both velocities cleared. The floor wait is still separately gated by +$2F.",
+        "05ACBD": "Player control request $9E at the hit."
+      }
+    },
+    {
+      "at": "05AEF0",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dismantling dispatcher.",
+      "notes": {
+        "05AEF0": "Even offset in the program-bank table, M8/X8 on entry."
+      }
+    },
+    {
+      "at": "05AEFF",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Airborne gate.",
+      "notes": {
+        "05AEFF": "The supplied armor state is already grounded, so t=1 goes to $AF16."
+      }
+    },
+    {
+      "at": "05AF16",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "First color targets and 60-visit hold.",
+      "notes": {
+        "05AF30": "Copy the controlled black rows before preparing the white targets.",
+        "05AF3C": "112 target words from $7F:C960.",
+        "05AF47": "32 target words from $7F:CAC0.",
+        "05AF4F": "Only A returns to eight bits. The index width remains 16 at the first $AF7B call.",
+        "05AF51": "Wait for both color groups."
+      }
+    },
+    {
+      "at": "05AF56",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First color gate on later passes. Main dispatch reenters in M8/X8.",
+      "notes": {
+        "05AF56": "The periodic smoke helper also runs while waiting for the first color pair.",
+        "05AF5D": "The last subtraction does not yet call the color worker."
+      }
+    },
+    {
+      "at": "05AF61",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Post set eight.",
+      "notes": {
+        "05AF68": "t=312 publishes three after this failed comparison.",
+        "05AF73": "t=313 enters the resource caller instead of submitting the old body."
+      }
+    },
+    {
+      "at": "05AF77",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "First gate color worker followed by the submission tail.",
+      "notes": {
+        "05AF77": "The paired calls are eligible on multiples of eight from t=64 to t=312.",
+        "05AF7B": "X8 on the waiting passes. The first visit branches here directly in X16."
+      }
+    },
+    {
+      "at": "05AF87",
+      "m": 8,
+      "x": 8,
+      "count": 36,
+      "role": "Slot $10 retires after actor 320. The standby state switches on visit 321.",
+      "notes": {
+        "05AF98": "Copy 224 bytes from the saved first range to its target. Both indexes and A are words.",
+        "05AFA4": "Copy the 64 bytes loaded into $0480 to the second target. PLB restores the caller data bank.",
+        "05AFAF": "Offset $3E down to two. Offset zero at $0480 retains the just-loaded color.",
+        "05AFC2": "Y=152+16 locally. The carry is discarded at this byte store.",
+        "05AFC6": "First pilot group $77 in ID $63. Refilling is still gated."
+      }
+    },
+    {
+      "at": "05AFD9",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Second color check.",
+      "notes": {
+        "05AFD9": "The low bits first read as three on 577, when the 30-count wait begins."
+      }
+    },
+    {
+      "at": "05AFEE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Second paired worker.",
+      "notes": {
+        "05AFEE": "Eligible calls on t=328..576 by eight. The final call confirms unchanged colors."
+      }
+    },
+    {
+      "at": "05AFF6",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Identity change on expiration t=607.",
+      "notes": {
+        "05B002": "Set palette row using 16-bit indexes.",
+        "05B010": "Write $61 in the same slot.",
+        "05B019": "The next pass selects subtype two and its initialization branch."
+      }
+    },
+    {
+      "at": "05A47D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Two entries converge on pilot initialization.",
+      "notes": {
+        "05A482": "Stage $0E enters $A494 immediately.",
+        "05A487": "Stage nine also checks the job before preparing the pilot."
+      }
+    },
+    {
+      "at": "05A48A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stage nine after the job.",
+      "notes": {
+        "05A48A": "Remove the two palette locks before the refill."
+      }
+    },
+    {
+      "at": "05A494",
+      "m": 8,
+      "x": 8,
+      "count": 31,
+      "role": "Local refill origin F. F=123 on stage nine or 608 in stage $0E.",
+      "notes": {
+        "05A49A": "Pilot receiver replaces the previous color result.",
+        "05A4C8": "The encounter owner becomes $0D58 on stage nine, $0D18 in stage $0E.",
+        "05A4CD": "Reset HP before the two-pass increments."
+      }
+    },
+    {
+      "at": "05A4DD",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Timed refill.",
+      "notes": {
+        "05A4EB": "The value is checked before the increment.",
+        "05A4F0": "$81 on F+2, $A0 on F+64."
+      }
+    },
+    {
+      "at": "05A4FA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Completion at F+66.",
+      "notes": {
+        "05A4FA": "Mode two and player release before the next hit. The tests restart their clocks here."
+      }
+    },
+    {
+      "at": "05A52D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "First combat visit after the refill. The supplied pellet is centered at the pilot.",
+      "notes": {
+        "05A531": "Negative on a lethal hit. The positive damage case leaves HP $81 and flash 60.",
+        "05A539": "Columns $09 and $1B fail the weapon test and reach this contact call instead."
+      }
+    },
+    {
+      "at": "05A553",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Finishing column independent of armor damage.",
+      "notes": {
+        "05A553": "One-HP controls for the five recognized columns follow the same negative weapon return.",
+        "05A56A": "The ordinary column and $12 clear the former low pointer byte."
+      }
+    },
+    {
+      "at": "05A56E",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Entry at $A56E for the five destruction columns, $A570 otherwise.",
+      "notes": {
+        "05A56E": "The prior $18 becomes $19 in the separate rider slot. The second armor has zero here so it becomes one.",
+        "05A578": "Both paths enter submode zero. Neither installs a new script yet.",
+        "05A58C": "Next player visit observes the hold before the pilot update."
+      }
+    },
+    {
+      "at": "05A590",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Shared tail after the weapon call.",
+      "notes": {
+        "05A59F": "Pack the queued group $77 body after the actor pass. Pointer $10:E73E on the supplied hit.",
+        "05A5A3": "The current script is still $BF09 at the end of this visit."
+      }
+    },
+    {
+      "at": "05A895",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Main mode four reads the selector afresh on every visit.",
+      "notes": {
+        "05A897": "In stage nine a recognized hit goes directly to the second table.",
+        "05A89E": "Stage $0E takes the second table even after column zero.",
+        "05A8A2": "Only the stage-nine withdrawal reads this table."
+      }
+    },
+    {
+      "at": "05A8A5",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Destruction table.",
+      "notes": {
+        "05A8A5": "The shared first entry and shared release entry have different intermediate paths."
+      }
+    },
+    {
+      "at": "05A8C6",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Conditional floor wait.",
+      "notes": {
+        "05A8C8": "Both ordinary visits branch immediately. An injected airborne flag and room Y=136 hold for 15 passes.",
+        "05A8D6": "At t=16 the injected case gets floor bit two at Y=167."
+      }
+    },
+    {
+      "at": "05A8DB",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "First grounded visit, t=1 in the stationary results.",
+      "notes": {
+        "05A8DF": "Install script zero, now $BEFC. Marker $80, initial image pointer still $10:E73E.",
+        "05A8E5": "Both tables begin a 30-pass hold.",
+        "05A8EB": "The encounter owner word becomes zero here."
+      }
+    },
+    {
+      "at": "05A90C",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Withdrawal only.",
+      "notes": {
+        "05A916": "Initialize 80 on pass 31.",
+        "05A918": "Decrement it on that same pass. The counter reaches zero on 110."
+      }
+    },
+    {
+      "at": "05A922",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Destruction only. First window request at t=31.",
+      "notes": {
+        "05A92F": "Selector $1B.",
+        "05A932": "The submode has already advanced. A missed allocation is not retried."
+      }
+    },
+    {
+      "at": "05A938",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Wait on the window sign.",
+      "notes": {
+        "05A938": "With held input the sign clears after pass 249. Without an allocation and with no old sign the wait ends on 32."
+      }
+    },
+    {
+      "at": "05A953",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Advance to shared effects.",
+      "notes": {
+        "05A961": "Stage $0E skips the fortress flag.",
+        "05A965": "Bit four on 251, or 33 in the full-pool control."
+      }
+    },
+    {
+      "at": "05A970",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "An extra delay is possible.",
+      "notes": {
+        "05A970": "Both destruction examples have zero on entry."
+      }
+    },
+    {
+      "at": "05A978",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Poll the common worker.",
+      "notes": {
+        "05A978": "First visit t=252. The worker posts on 313.",
+        "05A97E": "Marker one on 802 is insufficient. Wait until the sign is set on 894."
+      }
+    },
+    {
+      "at": "05A981",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Final 30-count wait.",
+      "notes": {
+        "05A981": "The timer is still 30 after the negative result."
+      }
+    },
+    {
+      "at": "05A98A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Final stage test.",
+      "notes": {
+        "05A993": "Stage nine takes the palette-and-gate route.",
+        "05A99A": "Stage $0E publishes $1F36 at t=924. The next player pass can choose victory."
+      }
+    },
+    {
+      "at": "05A9A1",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Fortress destruction only.",
+      "notes": {
+        "05A9A9": "The tested $0440 color is $3DF2 after loading row $1C at destination $A0.",
+        "05A9AF": "The gate runs before the actor retires."
+      }
+    },
+    {
+      "at": "05A9B2",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Withdrawal entry measured on pass 111.",
+      "notes": {
+        "05A9B7": "The 16-bit distance also writes zero into the finishing latch.",
+        "05A9BB": "The saved room origin is 167."
+      }
+    },
+    {
+      "at": "05A9CB",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Withdrawal odd branch in the shared Bit and Byte helper.",
+      "notes": {
+        "05A9D2": "First doubling on visit 112 for clock offset zero.",
+        "05A9D4": "Carry selects the odd branch. The origin and distance are added only on odd visits.",
+        "05A9E1": "The upper byte overlaps the table choice on the next pass."
+      }
+    },
+    {
+      "at": "05A9EA",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Withdrawal even branch.",
+      "notes": {
+        "05A9EF": "Only subtract the existing distance on even visits.",
+        "05A9F8": "With a fixed camera the first room Y strictly below -48 ends movement."
+      }
+    },
+    {
+      "at": "05AA06",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Both fortress outcomes open the same six map cells.",
+      "notes": {
+        "05AA06": "The supplied original map produces 96 queued bytes.",
+        "05AA0B": "Flags become $20 after withdrawal or $30 after destruction.",
+        "05AA1F": "Set three takes eleven admissions."
+      }
+    },
+    {
+      "at": "05AA23",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Task still live.",
+      "notes": {
+        "05AA23": "The player remains held through the final admission."
+      }
+    },
+    {
+      "at": "05AA29",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Restore control and retire.",
+      "notes": {
+        "05AA29": "Request $80 in the fortress. No $1F36 signal."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Armor phase four, rider phase four or pilot outcome phase four according to ID and subtype.",
+      "refs": [
+        "0795EC",
+        "05A35A",
+        "05AC9F",
+        "05A572"
+      ]
+    },
+    {
+      "base": "Rider",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset $00..$0A. Vehicle movement and rider movement advance in separate records.",
+      "refs": [
+        "05A387",
+        "05A3B8",
+        "05A3D3",
+        "05A409",
+        "05A42C"
+      ]
+    },
+    {
+      "base": "Armor or rider",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wreck lifetime, wait or withdrawal speed. Each owner writes its own byte.",
+      "refs": [
+        "0795F6",
+        "0796D2",
+        "05AF21",
+        "05AFE4",
+        "05A8E5",
+        "05A916",
+        "05A9D2"
+      ]
+    },
+    {
+      "base": "Rider",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bit zero, floor bit two. Both set on the measured landing.",
+      "refs": [
+        "05A3CB",
+        "05A8D2"
+      ]
+    },
+    {
+      "base": "Second armor",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Even offset $00..$08 into the five-step dismantling table.",
+      "refs": [
+        "05ACA5",
+        "05AEF0",
+        "05AF2E",
+        "05AF6C",
+        "05AFCA",
+        "05AFE8"
+      ]
+    },
+    {
+      "base": "Rider",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Parent record address. Its low byte later selects the defeat path.",
+      "refs": [
+        "079772",
+        "05A338",
+        "05A56A",
+        "05A56E",
+        "05A895"
+      ]
+    },
+    {
+      "base": "Pilot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Byte offset into one of two seven-word tables, reset before the initial outcome visit.",
+      "refs": [
+        "05A578",
+        "05A8A0",
+        "05A8A5",
+        "05A908",
+        "05A912",
+        "05A96A",
+        "05A983",
+        "05AA18"
+      ]
+    },
+    {
+      "base": "Pilot",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Withdrawal distance. Its high byte reuses the low byte of the old parent pointer.",
+      "refs": [
+        "05A9B7",
+        "05A9DF",
+        "05A9E1",
+        "05A9ED"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F1F",
+      "size": 2,
+      "meaning": "Encounter owner. Updated to the pilot slot at refill and cleared on ground setup.",
+      "refs": [
+        "05A4C8",
+        "05A8EB",
+        "05A8EE"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Both low bits required at each color gate. Pilot initialization replaces them with the receiver row.",
+      "refs": [
+        "05AF51",
+        "05AF61",
+        "05AFCC",
+        "05AFD9",
+        "05A49A"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1FD8",
+      "size": 1,
+      "meaning": "Fortress destruction bit four precedes the gate bit five. Neither is altered on stage $0E.",
+      "refs": [
+        "05A965",
+        "05AA0B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "079515",
+      "width": 2,
+      "bank": "07",
+      "target": "07975C",
+      "use": "079514",
+      "meaning": "Allocate one rider."
+    },
+    {
+      "at": "07975F",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "07975E",
+      "meaning": "Search main headers."
+    },
+    {
+      "at": "0796F6",
+      "width": 3,
+      "target": "04D6FB",
+      "use": "0796F5",
+      "meaning": "Request wreck smoke."
+    },
+    {
+      "at": "05A3C8",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "05A3C7",
+      "meaning": "Determine side and floor contacts."
+    },
+    {
+      "at": "05A434",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05A433",
+      "meaning": "Admit stage-nine set seven."
+    },
+    {
+      "at": "05AF31",
+      "width": 3,
+      "target": "02DFF7",
+      "use": "05AF30",
+      "meaning": "Preserve original color ranges."
+    },
+    {
+      "at": "05AF74",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05AF73",
+      "meaning": "Start set eight."
+    },
+    {
+      "at": "05AF78",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "05AF77",
+      "meaning": "Advance toward white."
+    },
+    {
+      "at": "05AFEF",
+      "width": 3,
+      "target": "02E1FD",
+      "use": "05AFEE",
+      "meaning": "Advance toward saved and replacement rows."
+    },
+    {
+      "at": "05A52E",
+      "width": 3,
+      "target": "04CB74",
+      "use": "05A52D",
+      "meaning": "Read the weapon result."
+    },
+    {
+      "at": "05A5A0",
+      "width": 3,
+      "target": "02D636",
+      "use": "05A59F",
+      "meaning": "Submit the pilot before script advance."
+    },
+    {
+      "at": "05A933",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "05A932",
+      "meaning": "Attempt the farewell window."
+    },
+    {
+      "at": "05A979",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "05A978",
+      "meaning": "Drive the long worker."
+    },
+    {
+      "at": "05A9AA",
+      "width": 3,
+      "target": "01804A",
+      "use": "05A9A9",
+      "meaning": "Load one row on fortress destruction."
+    },
+    {
+      "at": "05AA07",
+      "width": 2,
+      "bank": "05",
+      "target": "05AAD1",
+      "use": "05AA06",
+      "meaning": "Open the gate."
+    },
+    {
+      "at": "05AA20",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "05AA1F",
+      "meaning": "Admit set three."
+    },
+    {
+      "at": "05AA30",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "05AA2F",
+      "meaning": "Restore player control in the fortress."
+    },
+    {
+      "at": "05A38C",
+      "width": 2,
+      "bank": "05",
+      "target": "05A398",
+      "use": "05A389",
+      "meaning": "Launch."
+    },
+    {
+      "at": "05A38E",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3C3",
+      "use": "05A389",
+      "meaning": "Integrate and collide."
+    },
+    {
+      "at": "05A390",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3DE",
+      "use": "05A389",
+      "meaning": "Wait for the sign."
+    },
+    {
+      "at": "05A392",
+      "width": 2,
+      "bank": "05",
+      "target": "05A3F2",
+      "use": "05A389",
+      "meaning": "Change to group $76."
+    },
+    {
+      "at": "05A394",
+      "width": 2,
+      "bank": "05",
+      "target": "05A426",
+      "use": "05A389",
+      "meaning": "Delay and post."
+    },
+    {
+      "at": "05A396",
+      "width": 2,
+      "bank": "05",
+      "target": "05A43B",
+      "use": "05A389",
+      "meaning": "Install subtype two."
+    },
+    {
+      "at": "05AEF5",
+      "width": 2,
+      "bank": "05",
+      "target": "05AEFF",
+      "use": "05AEF2",
+      "meaning": "Ground wait."
+    },
+    {
+      "at": "05AEF7",
+      "width": 2,
+      "bank": "05",
+      "target": "05AF56",
+      "use": "05AEF2",
+      "meaning": "First color pair."
+    },
+    {
+      "at": "05AEF9",
+      "width": 2,
+      "bank": "05",
+      "target": "05AF87",
+      "use": "05AEF2",
+      "meaning": "Wait for set eight."
+    },
+    {
+      "at": "05AEFB",
+      "width": 2,
+      "bank": "05",
+      "target": "05AFD9",
+      "use": "05AEF2",
+      "meaning": "Second color pair."
+    },
+    {
+      "at": "05AEFD",
+      "width": 2,
+      "bank": "05",
+      "target": "05AFF6",
+      "use": "05AEF2",
+      "meaning": "Final hold and ID change."
+    },
+    {
+      "at": "05A8AA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A8C6",
+      "use": "05A8A2",
+      "meaning": "Ground lock."
+    },
+    {
+      "at": "05A8AC",
+      "width": 2,
+      "bank": "05",
+      "target": "05A90C",
+      "use": "05A8A2",
+      "meaning": "30 visits."
+    },
+    {
+      "at": "05A8AE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A918",
+      "use": "05A8A2",
+      "meaning": "80 visits including the previous expiry."
+    },
+    {
+      "at": "05A8B0",
+      "width": 2,
+      "bank": "05",
+      "target": "05A9B2",
+      "use": "05A8A2",
+      "meaning": "Save origin."
+    },
+    {
+      "at": "05A8B2",
+      "width": 2,
+      "bank": "05",
+      "target": "05A9CB",
+      "use": "05A8A2",
+      "meaning": "Oscillate."
+    },
+    {
+      "at": "05A8B4",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA06",
+      "use": "05A8A2",
+      "meaning": "Open gate."
+    },
+    {
+      "at": "05A8B6",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA23",
+      "use": "05A8A2",
+      "meaning": "Release."
+    },
+    {
+      "at": "05A8B8",
+      "width": 2,
+      "bank": "05",
+      "target": "05A8C6",
+      "use": "05A8A7",
+      "meaning": "Ground lock."
+    },
+    {
+      "at": "05A8BA",
+      "width": 2,
+      "bank": "05",
+      "target": "05A922",
+      "use": "05A8A7",
+      "meaning": "Delay and request dialogue."
+    },
+    {
+      "at": "05A8BC",
+      "width": 2,
+      "bank": "05",
+      "target": "05A938",
+      "use": "05A8A7",
+      "meaning": "Wait for sign."
+    },
+    {
+      "at": "05A8BE",
+      "width": 2,
+      "bank": "05",
+      "target": "05A953",
+      "use": "05A8A7",
+      "meaning": "Set flag on stage nine."
+    },
+    {
+      "at": "05A8C0",
+      "width": 2,
+      "bank": "05",
+      "target": "05A970",
+      "use": "05A8A7",
+      "meaning": "Run effects."
+    },
+    {
+      "at": "05A8C2",
+      "width": 2,
+      "bank": "05",
+      "target": "05A98A",
+      "use": "05A8A7",
+      "meaning": "Choose stage exit."
+    },
+    {
+      "at": "05A8C4",
+      "width": 2,
+      "bank": "05",
+      "target": "05AA23",
+      "use": "05A8A7",
+      "meaning": "Release in fortress."
+    }
+  ],
+  "gaps": [
+    "Regression. Use original foreground and placement #31 in stage $09 or #90 in stage $0E. Camera (2048,512) or (4864,512), fixed player at local (50,175) or (120,175). Set $1FB2=$11. For stage $0E only, reserve all effect records until the introductory dialogue request, then release them. First combat after 249 or 131 visits. Supply a centered ID-zero pellet and one HP. Supply $09CB=$09CC=t from this hit. No other main actors compete. The armor tests leave successful smoke records allocated. The pilot tests also execute the small records. Queues are treated as consumed on each pass and active resource or text jobs receive a scheduler grant after the pass. Player calls consume pending controls and verify the exit. No real gameplay input, concurrent NMI or display frame is asserted.",
+    "Fortress capacity. With the normal next slot available the rider joins immediately. Holding the other 14 headers nonzero only for the allocation attempt gives no pilot even after all are released. The wreck still retires at t=96. At t=97 all main headers are free but $1F1F still points to $0D18, $1F5F=1 and the last consumed control leaves player $1E/04. This is a controlled allocation failure. Its reachability and subsequent room behavior are unknown.",
+    "Fortress launch. The image remains index 47 through t=48, then 48 on 49, 49 on 50 and 51, 50 on 52 and 53. At t=1+k through 48 the integer X is min(221,192+k) and Y in subpixels is 40960 - 1536*k + 32*k*(k+1). The rider then remains at (221,167). Group $76 begins on 54, pilot group $77 on 123. Combat begins on 189 after the 32 HP increments.",
+    "Stage $0E colors. Start both ranges black. $0320..03FF and $0480..04BF reach white on the 31st eligible step. The next check on 312 publishes both bits. Set eight loads replacement colors before the second fade. The first $0480 word stays $4A0D through the switch, but $0482 goes from $34E6 back to white on 321. The first range reaches black again by 568. The second has its new colors. Confirmation 576, final hold 577, ID $61 on 607, first refill point 610, combat 674. Changing the initial palette or grant schedule can move these dates.",
+    "Pilot. Restart the clock on the next one-HP hit. Hold mapped $0A0E=$80 for the text task. The tests set the weapon column on the centered rectangle, without simulating each weapon. Two HP with column zero produces $81 and a flash. One HP produces $80 and a negative result. The centered column $09 or $1B does not reach the defeat selector. The five recognized columns are $0A, $0B, $13, $14, $1C. The stored word at +$3C is $0D18 before a fortress hit, $0D19 on a recognized hit or $0D00 on an ordinary one. Stage $0E instead starts with zero.",
+    "Withdrawal. From Y=167 and a clock offset of zero the first motion on 112 reaches Y=166, the next 170. With offsets zero through seven at the oscillator the last movement is on 150,157,156,155,154,153,152,151 and the maximum distances are 217,221,220,220,219,219,218,218. No distance overwrites the zero latch in these cases. Complete runs at offsets zero and one open the gate on 151 and 158 and retire on 162 and 169. No common burst task or victory signal.",
+    "Destruction. The fortress column $0A and the stage $0E column zero each show the same first two pilot pointers. A window request on 31 posts text on 122 and uses 78 grants. It releases its sign on 249. Effects start on 252, with task $20 posted on 313. The test replays its independently measured status changes. First periodic burst 314, first moving smoke 316, last body submission 801, hidden 802, restored status observed 834 and terminal sign 894. A separate full-pool control frees one header immediately after the missed request and starts effects on 34. These counts assume no earlier busy sign.",
+    "Release. The stage-nine destruction opens the gate on 924, restores control on 935 and leaves $1F36 zero. Both gate routes write $13C, $12C, $11C at $7E:3E80, $3E60, $3E40 and clear $3C9E, $3C7E, $3C5E. Stage $0E instead writes $1FAF=2 and increments $1F36 on 924. The player selects $1A on 925 and first executes $04:9D12 on 926 with the supplied floor bit.",
+    "XSharp. VileFortressControl sets Y=168 and integrates X on the first ejection advance. The controlled CPU path has Y=167 at contact, a setup visit and a wall clamp at X=221. FinishPilot recognizes the same five columns. Departure uses a local phase and fixed origin 168, unlike the eight tested clock phases. In the second armor path VileMkIIControl assumes fixed 256 and 286 visits before PilotFill, giving 542 rather than the measured 608 in this color and task fixture. VileMkII.OnBreak delegates a non-fortress pilot directly to the base path. Compare its actual window, fade and player timing separately before drawing conclusions about display parity."
+  ]
+}

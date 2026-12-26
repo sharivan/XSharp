@@ -2,7 +2,7 @@
   "id": "x1-event-dispatch",
   "game": "X1",
   "title": "Type 2 slot dispatch, retirement and camera admission",
-  "summary": "X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The gameplay path at $80:9116 runs the controller scheduler before the camera event scan at $80:9119. Both type 2 loops walk sixteen 16-byte slots in ascending address order. Dispatch tests only the activity byte. A nonzero $1F18 limits dispatch to activity bytes with bit 7 set. Both loops call a program-bank word table with byte indexes, even after a handler returns with wide indexes. Allocation instead checks the first word of each slot with 16-bit X and A. The column reader marks a placement only after a successful reservation. Full capacity skips that attempt and leaves the placement available to a future scan. The rearming exit clears a linked WRAM occupancy byte before releasing the record. Direct release skips that clear. All 35 directory words and JSL/RTS veneers matched the pinned inventory, resolving to 30 distinct handlers. Parsing the 13 stage streams independently reproduced all 417 ordered type 2 placements for 26 IDs.",
+  "summary": "X1 USA 1.0, headerless SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The gameplay path at $80:9116 runs the controller scheduler before the camera event scan at $80:9119. Both type 2 loops walk sixteen 16-byte slots in ascending address order. Dispatch tests only the activity byte. A nonzero $1F18 limits dispatch to activity bytes with bit 7 set. Both loops call a program-bank word table with byte indexes, even after a handler returns with wide indexes. Allocation instead checks the first word of each slot with 16-bit X and A. The column reader marks a placement only after a successful reservation. Full capacity skips that attempt and leaves the placement available to a future scan. The rearming exit clears a linked WRAM occupancy byte before releasing the record. Direct release skips that clear. All 35 directory words and JSL/RTS veneers matched the pinned inventory, resolving to 30 distinct handlers. Parsing the 13 stage streams independently reproduced all 417 ordered type 2 placements for 26 IDs. The checked cold preloads allocate 146 slots across 44 checkpoint starts. Stage $01 reaches water through a short-slot handler before the first general type 2 pass. Stage $06 can admit the lighting controller and its first Hotarion at camera X 32 and 1248 on separate horizontal crossings.",
   "sources": [
     "docs/levels/native-event-handlers-source.json",
     "docs/levels/native-event-handlers.md",
@@ -14,7 +14,16 @@
     "XSharp/Engine/Entities/SnesObjectPoolController.cs",
     "XSharp/Engine/BaseEngine.cs",
     "XSharp/Engine/Demos/X1IntroCameraLocks.cs",
-    "XSharp.Tests/X1SharedControllerSlotTests.cs"
+    "XSharp.Tests/X1SharedControllerSlotTests.cs",
+    "tools/parity/native_camera_preload.py",
+    "tools/parity/test_native_camera_preload.py",
+    "tools/parity/test_x1_stage_admission.py",
+    "docs/parity/native-camera-preload/README.md",
+    "docs/parity/native-x1-stage-composition/README.md",
+    "docs/parity/native-code/x1/x1-shared-809a07.md",
+    "docs/parity/native-code/x1/x1-event-10.md",
+    "docs/parity/native-code/x1/x1-event-21.md",
+    "docs/parity/native-code/x1/x1-actor-hotarion.md"
   ],
   "blocks": [
     {
@@ -64,7 +73,7 @@
       "x": 8,
       "role": "Select exactly one type 2 pass with byte X.",
       "notes": {
-        "80D29D": "The ordinary effect scan returns through SEP #$30 at $80:D37D.",
+        "80D29D": "The ordinary effect scan returns through SEP #$30 at $80:D37D. A newly requested short effect from the later type 2 pass has already missed this sweep.",
         "80D2A0": "Both effect paths leave X 8-bit. Read only $1F18, excluding the independent byte at $1F19.",
         "80D2A3": "Zero selects the ordinary activity test.",
         "80D2A5": "Any nonzero value calls the bit-7-only pass.",
@@ -78,7 +87,7 @@
       "x": 8,
       "role": "Run the ordinary pass or join from the restricted one, then restore the scheduler context.",
       "notes": {
-        "80D2AA": "Call the ordinary loop for all nonzero activity bytes.",
+        "80D2AA": "Call the ordinary loop for all nonzero activity bytes. Stage $06 therefore visits the $3A effect before the $21 owner on the next ordinary sweep.",
         "80D2AD": "Both loops return with byte registers. The next scan starts at $0C38 and is separate from type 2.",
         "80D2B0": "Restore the caller's D after all the selected pools have run.",
         "80D2B1": "Restore the saved processor status."
@@ -337,7 +346,7 @@
         "80DC9B": "Subtract 32 pixels from current camera Y.",
         "80DC9E": "Store the inclusive top.",
         "80DCA3": "Set the height to $0120, or 288 pixels.",
-        "80DCA5": "Scan the horizontal entry before any vertical strips.",
+        "80DCA5": "Scan the horizontal entry before any vertical strips. For stage $06 crossing X=1247 to 1248 this selects column 47 and its event 24. The accepted Y offset is -32 through 255.",
         "80DCA8": "Compare current and previous camera Y.",
         "80DCAE": "No vertical change ends this scan.",
         "80DCB0": "A positive difference takes the lower strip.",
@@ -360,7 +369,7 @@
         "80DCD4": "Begin 32 pixels left of the current camera X.",
         "80DCD7": "Write the first horizontal sample coordinate.",
         "80DCDC": "Set the column count to ten.",
-        "80DCDE": "Run the common reader. Its occupancy check prevents a duplicate after a successful horizontal admission.",
+        "80DCDE": "Run the common reader. Its occupancy check prevents a duplicate after a successful horizontal admission. Eight downward preloads make 80 such calls. Each evaluates one column against a 32-pixel vertical strip.",
         "80DCE4": "Advance X by one 32-pixel column.",
         "80DCE9": "Decrement the word counter.",
         "80DCEB": "Visit all ten columns in ascending order.",
@@ -498,7 +507,7 @@
         "80DD6A": "A nonzero result skips the occupancy write, the slot initialization and the link store.",
         "80DD6E": "Preserve source bank $85 across the row update.",
         "80DD72": "Use WRAM bank $7E.",
-        "80DD75": "Mark the row with one only after finding a free slot.",
+        "80DD75": "Mark the row with one only after finding a free slot. Stage $06 event 24 sets $7E:FA7A. A subsequent Hotarion rejection with $1F2C=$C0 clears that byte and releases the slot.",
         "80DD77": "Return to the source bank. Absolute low slot addresses access the RAM mirror.",
         "80DD78": "Start copying at byte one of the ROM record.",
         "80DD7E": "Write integer Y low byte.",
@@ -1286,10 +1295,15 @@
     }
   ],
   "gaps": [
-    "Static evidence for USA 1.0 only. No emulator run, dynamic population, or Rev 1 comparison. Individual event handlers decide when to rearm, consume, remain active or allocate children.",
+    "The listing and CPU cases use USA 1.0. A bounded call to the preloader at $80:9976 (file $001976) is t0. The eight scans occupy t1 through t8. The fixture provides the original foreground, completes concurrent resource jobs at their first waits, skips unrelated graphics work and stops at the t9 audio command boundary. The READY slot appears at t10. These are scheduler visits with controlled waits, independent of elapsed video frames.",
     "The ordinary caller is shown with byte registers. Each loop begins its slot test with SEP #$30. The loop advance is shown on the skipped-slot path with byte indexes. The same advance is valid with wide indexes after retirement. The camera and stage-load wrappers save and restore incoming status. Other width combinations at mode-independent joins are possible.",
     "CameraEventSpawner supports optional X1 limits for specific controller types. X1SharedControllerSlotTests covers two stage 03 records competing for the last slot. BaseEngine.RetireX1Splitters removes selected controllers before camera observers run. These paths do not establish universal X1 slot-order, restricted-pass or rearming equivalence.",
     "The observed camera call follows the actor pass. The camera scan does not rerun that pass immediately. A handler allocating a child during an ongoing scan is a separate case and may populate a later slot before it is inspected.",
-    "The dispatcher does not clamp its doubled ID to the 35 documented words. This review covers known IDs and valid stage streams. The origin of every global selector change and every nonzero occupancy marker remains outside scope."
+    "The dispatcher does not clamp its doubled ID to the 35 documented words. This review covers known IDs and valid stage streams. The origin of every global selector change and every nonzero occupancy marker remains outside scope.",
+    "On stage $01 the three preloads admit short $19 at $1968, $1948 or $1928 on t5, t4 or t4. At t11 the READY call $80:9A53 runs only the short pass. $82:F033 makes a type 2 event $10 in $1D08, $1D18 or $1D28 and calls $82:FCA9 immediately. The emitter is released. The screen controls become $17/$13/$02/$7F and the BG3 vertical word becomes 111, 111 or 256. After changing camera Y from 287 to 328 the next READY call holds 111. A separate ordinary event sweep gives 152.",
+    "Only the middle stage $06 preload admits fallback event 45 at $1D28 on t5. It remains dormant through the first READY short pass. A direct general event sweep with no other $21 creates $3A/04. The first checkpoint instead requires camera movement. With the camera at Y=768, the crossing X=31 to 32 admits event 2. Player X=303 makes no request. X=304 requests $3A after the short sweep. Its next visit sets CGADSUB to $AF.",
+    "For the first powered corridor, player X=1255 holds the low level. X=1256 selects the rising phase. Visits 3, 5 through 45 in steps of two publish levels 1 through 22. Visit 47 clamps the internal count to 23, leaving the three shadows at 22. This uses the normal power state and nonzero player health.",
+    "A separate controlled camera crossing from X=1247 to 1248 at Y=512 admits stage $06 event 24. With the camera held there and the player at (1376, 655), the first leftward Hotarion has relative X=224 on visit 10 and 218 on visit 11. The published HDMA mask changes from zero to $C0 on 11. CGWSEL becomes $20 on 12. Row 56 has boundaries 230 and 255 on visits 11 to 13 and 224 and 255 on 14. The test reads the indirect edge lists after the publisher. Continuous travel, other actors, camera movement and interrupt timing can change these observations.",
+    "The camera preload comparison exercises CameraEventScanner with stream-ordered inputs in isolation. A fresh scan matches 28 of 44 admission sequences. Fourteen differ only in order and two in membership. Supplying the eight native positions matches all 352 steps. Check how the active engine constructs and orders its full candidate sets before generalizing this result."
   ]
 }

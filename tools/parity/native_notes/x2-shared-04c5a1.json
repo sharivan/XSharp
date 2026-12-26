@@ -1,0 +1,445 @@
+{
+  "id": "x2-shared-04c5a1",
+  "title": "Flame Stag wall rise and the width of the receiver check on allocation failure",
+  "game": "X2",
+  "summary": "Entry `$04:C5A1` at file offset `$0245A1` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. Action eight chooses a wall, jumps and waits for the cling marker before its one follower request. $04:C5A1 is the shared tick after movement or failure. Failure skips just the first fixed-speed rise. A nonzero rise latch prevents a retry even though script fifteen is terminal immediately. The exceptional X16 path reaches the post-action receiver check before contact and weapon processing.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-1a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-26.md",
+    "docs/parity/native-code/x2/x2-service-08c690.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "XSharp.Tests/X2FlameStagContactTests.cs",
+    "tools/parity/test_x2_bank04_stag_fire.py"
+  ],
+  "gaps": [
+    "Use fire_samples(image,True,blocked,saved) from the same owner state as X2FlameStagControlTests.Decision(4). At n=-1 provide player (100,200), body (100,256), draw five, clear trails and no enemies running in parallel. Give the n8 terrain probe a wall bit without correction and otherwise report clear. Command services are intercepted. Action eight ignores a pending reversal request and keeps its value. At n8 X=93, Y=251.25 and the horizontal velocity stops. The flame allocation is attempted on n23.",
+    "On success the follower has header $0001, ID $1A, argument two and owner $0D18 at +$37. The body moves immediately to Y=244.25. On failure it remains at 251.25 and moves on n24. The strict integer comparison holds at Y=104 then schedules the drop turn at 97.25 on n44 or n45. Fifteen visits later both paths enter the drop at +7 pixels horizontally and zero vertically. The Buster control uses (93,254) at n23.",
+    "The eight hostile slots are occupied in a synthetic control. The failed $00:DB1C probe leaves X16. It persists through the combat return and $04:C0AC executes LDX +$35 as a word, including the saved bits at +$36. With zero flash and saved value eight the chosen receiver becomes five. The stage 04 key $5D loader produces that saved value in test_real_stage_four_loader_delivers_key_5d_to_both_roles. The controls supply the same saved byte in isolation. Successful allocation or saved zero restores receiver fourteen in the absence of flash.",
+    "The test injects a column-zero Buster via the player-shot scan and restores the target player coordinates before the body dispatch. The body receives a genuine overlap at $08:DA9B. Both paths mark shot +$30=1. The narrow path and the wide path with saved zero produce raw HP $9F and flash 59. With the wide nonzero high byte the body returns HP $A0 and flash zero. FlameStagContact.Receiver uses only Flash, and its Response for column zero is one for row fourteen and zero for row five. No in-play source of eight simultaneous hostile records in this room is established."
+  ],
+  "blocks": [
+    {
+      "at": "04C51B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the wall rise and its shared drop handlers.",
+      "notes": {
+        "04C51B": "Read the phase as an even byte.",
+        "04C51D": "Bank $04 words at offsets eight through twelve also serve action four."
+      }
+    },
+    {
+      "at": "04C52E",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Set the opening velocity and wait for the jump marker.",
+      "notes": {
+        "04C530": "Offset two waits through the opening selector.",
+        "04C534": "Choose the jump script.",
+        "04C538": "Widen both register groups.",
+        "04C53A": "Prepare seven pixels to the left.",
+        "04C540": "Mask off the right-facing bit, preserving the high adjacent byte.",
+        "04C547": "BMI would indicate body X below player X. Equality takes this BPL and keeps left.",
+        "04C54F": "Set the right-facing flag and keep the positive speed.",
+        "04C551": "Install the active and saved jump velocities without the action-four reversal check.",
+        "04C558": "Upward speed starts at five pixels.",
+        "04C55E": "Decimal 64 gravity increment in byte mode.",
+        "04C560": "This same marker check runs immediately after setup.",
+        "04C566": "Terminal flag selects moving offset four.",
+        "04C56A": "Select the flight script.",
+        "04C570": "Install the shared air descriptor.",
+        "04C577": "Advance the newly selected script before returning.",
+        "04C57B": "The first move needs another phase dispatch."
+      }
+    },
+    {
+      "at": "04C57C",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate until a wall or tick after allocation failure.",
+      "notes": {
+        "04C57C": "Apply gravity then fixed point motion.",
+        "04C580": "Sample and correct terrain.",
+        "04C586": "Low two bits detect either wall. No wall joins the common tick.",
+        "04C58C": "Phase six waits on the wall.",
+        "04C590": "Select script fourteen.",
+        "04C596": "Clear active horizontal motion, retaining +$37 for the eventual turn.",
+        "04C59B": "Set seven pixels upward.",
+        "04C59F": "Reset the rise latch before the marker wait.",
+        "04C5A1": "Ordinary joins are X8. The failed request at $C5BA arrives with X16. PHP and PLP in this service preserve that difference.",
+        "04C5A5": "Resume at $04:C099 with the incoming index width."
+      }
+    },
+    {
+      "at": "04C5A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the first rising flame before checking capacity.",
+      "notes": {
+        "04C5A6": "Test the previous script flags before movement.",
+        "04C5A8": "Nonterminal joins the normal script advance at $C5F3.",
+        "04C5AC": "A previous attempt bypasses the allocator even on failure.",
+        "04C5AE": "Set the latch before changing scripts.",
+        "04C5B2": "Select the terminal rise script and continue into $C5B6 in x2-pool-fa37-1a."
+      }
+    },
+    {
+      "at": "04C5D1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rise seven pixels until the player is strictly more than 96 pixels below.",
+      "notes": {
+        "04C5D1": "A successful spawn reaches this move on the same scan. Later scans enter directly.",
+        "04C5D5": "Clear carry and widen A.",
+        "04C5D9": "Use completed integer Y plus 96.",
+        "04C5DF": "N clear includes equality. Stay in phase six for another scan.",
+        "04C5E5": "Offset ten turns into the common drop.",
+        "04C5E9": "Select the wall script.",
+        "04C5EF": "Queue command $74 after changing phases.",
+        "04C5F3": "Normalize M8 on joins from both register widths.",
+        "04C5F5": "Advance once per visit.",
+        "04C5F9": "Return to recovery and collision processing."
+      }
+    },
+    {
+      "at": "04C0AA",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate X16 entry to the receiver tail shared with failed volley shots.",
+      "notes": {
+        "04C0AA": "The accumulator is still byte-sized. Recovery and forced-jump updates do not normalize X.",
+        "04C0AC": "Here LDX reads +$35 and +$36 together. The usual X8 case is in x2-flame-stag.",
+        "04C0AE": "Only a zero word keeps row fourteen.",
+        "04C0B0": "Nonzero selects row five, including zero flash with saved value eight.",
+        "04C0B2": "Publish the receiver before either contact scan.",
+        "04C0B6": "Process the player first. The routine explicitly restores X8 before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase including six at wall and ten on turn.",
+      "refs": [
+        "04C51B",
+        "04C530",
+        "04C566",
+        "04C58C",
+        "04C5E5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X at directional choice.",
+      "refs": [
+        "04C542"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Post-motion integer Y.",
+      "refs": [
+        "04C5D7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Terminal flag in bit seven.",
+      "refs": [
+        "04C560",
+        "04C5A6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six.",
+      "refs": [
+        "04C540",
+        "04C54F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Active horizontal velocity. Zero during rise.",
+      "refs": [
+        "04C551",
+        "04C596"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity, first five then seven pixels.",
+      "refs": [
+        "04C558",
+        "04C59B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte. The rise uses fixed velocity.",
+      "refs": [
+        "04C55E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer to the air descriptor.",
+      "refs": [
+        "04C573"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon-response table selector.",
+      "refs": [
+        "04C0B2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain wall flags.",
+      "refs": [
+        "04C584"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Attempt latch independent of allocation success.",
+      "refs": [
+        "04C59F",
+        "04C5AA",
+        "04C5AE"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Flash followed by saved palette bits, read as one word on the X16 route.",
+      "refs": [
+        "04C0AC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved horizontal velocity. The turn negates this copy.",
+      "refs": [
+        "04C553"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X when choosing the initial side.",
+      "refs": [
+        "04C544"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y controlling the rise limit.",
+      "refs": [
+        "04C5DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C520",
+      "width": 2,
+      "bank": "04",
+      "target": "04C52E",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $00."
+    },
+    {
+      "at": "04C522",
+      "width": 2,
+      "bank": "04",
+      "target": "04C560",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $02."
+    },
+    {
+      "at": "04C524",
+      "width": 2,
+      "bank": "04",
+      "target": "04C57C",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $04."
+    },
+    {
+      "at": "04C526",
+      "width": 2,
+      "bank": "04",
+      "target": "04C5A6",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $06."
+    },
+    {
+      "at": "04C528",
+      "width": 2,
+      "bank": "04",
+      "target": "04C3E2",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $08."
+    },
+    {
+      "at": "04C52A",
+      "width": 2,
+      "bank": "04",
+      "target": "04C41E",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $0A."
+    },
+    {
+      "at": "04C52C",
+      "width": 2,
+      "bank": "04",
+      "target": "04C447",
+      "use": "04C51D",
+      "meaning": "Wall rise phase offset $0C."
+    },
+    {
+      "at": "04C571",
+      "width": 2,
+      "bank": "06",
+      "target": "06D04E",
+      "use": "04C570",
+      "meaning": "Flight contact and terrain pointer through DBR $06."
+    },
+    {
+      "at": "04C535",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C534",
+      "meaning": "Choose the jump script."
+    },
+    {
+      "at": "04C56B",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C56A",
+      "meaning": "Select the flight script."
+    },
+    {
+      "at": "04C578",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C577",
+      "meaning": "Advance the newly selected script before returning."
+    },
+    {
+      "at": "04C57D",
+      "width": 3,
+      "target": "00D98D",
+      "use": "04C57C",
+      "meaning": "Apply gravity then fixed point motion."
+    },
+    {
+      "at": "04C581",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C580",
+      "meaning": "Sample and correct terrain."
+    },
+    {
+      "at": "04C591",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C590",
+      "meaning": "Select script fourteen."
+    },
+    {
+      "at": "04C5A2",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C5A1",
+      "meaning": "Ordinary joins are X8. The failed request at $C5BA arrives with X16. PHP and PLP in this service preserve that difference."
+    },
+    {
+      "at": "04C5B3",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C5B2",
+      "meaning": "Select the terminal rise script and continue into $C5B6 in x2-pool-fa37-1a."
+    },
+    {
+      "at": "04C5D2",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04C5D1",
+      "meaning": "A successful spawn reaches this move on the same scan. Later scans enter directly."
+    },
+    {
+      "at": "04C5EA",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C5E9",
+      "meaning": "Select the wall script."
+    },
+    {
+      "at": "04C5F0",
+      "width": 3,
+      "target": "00851E",
+      "use": "04C5EF",
+      "meaning": "Queue command $74 after changing phases."
+    },
+    {
+      "at": "04C5F6",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C5F5",
+      "meaning": "Advance once per visit."
+    },
+    {
+      "at": "04C0B7",
+      "width": 3,
+      "target": "08D752",
+      "use": "04C0B6",
+      "meaning": "Process the player first. The routine explicitly restores X8 before returning."
+    }
+  ]
+}

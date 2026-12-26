@@ -1,0 +1,235 @@
+{
+  "id": "x2-shared-04b299",
+  "title": "Magna Centipede throw allocation and first displacement within the actor pass",
+  "game": "X2",
+  "summary": "Entry `$04:B299` at file offset `$023299` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $34 body or its indicated companion. Role three uses the same player-integer initializer as the pull. The throw falls directly through to the movement gate, including on the first dispatch. The ordinary release and integration paths are documented at x2-shared-04b538. The slot order determines whether that gate sees the current or the following scan.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-shared-04b538.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/review/magna-centipede/Capture.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/MagnaCentipedeCapture.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeCaptureControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeAnimation.cs",
+    "XSharp.Tests/X2MagnaCentipedeCaptureTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "tools/parity/test_x2_bank04_pull.py"
+  ],
+  "gaps": [
+    "Run capture_samples from stage 5 with player HP 16 and body HP 32. The body starts Grab at (7616,1467) on visit zero. Player position is (7636,1424) with no keys. An isolated Cx4 result (1024,0) puts the player at the target and both distance replies are zero. Count only type-three scans with the queues reset. At 235 the marker $46 has placed the player at (7614,1433). At 236 the body requests a throw, advances to marker $10 and leaves the player coordinates for the role to read.",
+    "With body $0D18, tail $0D58 and reusable role $0D98, the same scan moves the helper to (7610,1433.25) with 59 remaining. Player X becomes 7610 and integer Y remains 1433. After n moving visits the helper has Y=1433×256+32n(n+1) subpixels. Without any player collision pass there are 59 such visits. At 295 the actor clears the low capture bit and requests $88. Reversing to helper $0D18 and body $0D58 delays movement and release to 237 and 296. The earlier role-two reply still produced capture at 91 because it ran before the body that visit.",
+    "With player contact bit two supplied at 236, the later helper requests $88 before moving or decrementing. The count remains sixty. With residual helper fractions $AB and $CC, the first downward quarter pixel instead carries integer Y by one when movement is admitted. A full actor pool at $04:B714 leaves capture flags $81 and the detached marker $10 without a new role or immediate release. No indefinite wait is inferred.",
+    "MagnaCentipedeCapture.Handle calls BeginThrow after its Throwing branch. BeginThrow stores sixty and the host cannot advance the new throw until a later update. Compare X=7614 and remaining sixty at the request against the later native slot control. These are scheduler and publication differences. The experiment deliberately omits real player motion, collision responses and a full Cx4 device. It gives no physical endpoint for a live throw."
+  ],
+  "blocks": [
+    {
+      "at": "04B0BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing body cue before advancing the script.",
+      "notes": {
+        "04B0BB": "Read the current marker.",
+        "04B0BD": "Bit six gates the role allocation.",
+        "04B0BF": "Reserve the new throw before advancing.",
+        "04B0C2": "Load the following marker.",
+        "04B0C5": "Perform any remaining grip write after allocation."
+      }
+    },
+    {
+      "at": "04B714",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Role-three allocation.",
+      "notes": {
+        "04B714": "Return with the free slot in X16 and Z set on success."
+      }
+    },
+    {
+      "at": "04B718",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Record initialization by the body.",
+      "notes": {
+        "04B718": "Failure skips the new record.",
+        "04B71A": "Set occupancy.",
+        "04B71F": "Assign ID $34.",
+        "04B724": "Request role three.",
+        "04B729": "Copy orientation into the role attribute byte.",
+        "04B72F": "Install a back pointer to the body.",
+        "04B732": "Restore A8/X8 regardless of success."
+      }
+    },
+    {
+      "at": "04B28E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing role-three dispatch.",
+      "notes": {
+        "04B28E": "Read lifetime.",
+        "04B290": "Dispatch to initialization, movement or cleanup."
+      }
+    },
+    {
+      "at": "04B299",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and enter the existing movement gate immediately.",
+      "notes": {
+        "04B29B": "Set lifetime two.",
+        "04B29F": "Load sixty.",
+        "04B2A3": "Copy the player integer words in A16.",
+        "04B2A9": "Word BIT reads the facing flag from role +$11.",
+        "04B2AB": "Clear V chooses left.",
+        "04B2AD": "Right-facing uses +1024.",
+        "04B2B2": "Initialize upward velocity to zero.",
+        "04B2B7": "Gravity 64 and horizontal acceleration zero.",
+        "04B2B9": "Restore byte mode and fall through.",
+        "04B2BB": "Read the current player contacts, including on this initialization.",
+        "04B2C0": "A side or floor hit enters release before decrementing.",
+        "04B2C2": "Spend the first count now if clear.",
+        "04B2C4": "Nonzero admits the existing movement path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime two moves, four retires the slot.",
+      "refs": [
+        "04B28E",
+        "04B29B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Back pointer to the body.",
+      "refs": [
+        "04B72F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation captured on the request and tested in a word starting at +$10.",
+      "refs": [
+        "04B729",
+        "04B2A9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed Q8 velocities. X is plus or minus 1024, upward initially zero.",
+      "refs": [
+        "04B2B0",
+        "04B2B2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Gravity 64 and no horizontal acceleration.",
+      "refs": [
+        "04B2B7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 3",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown initialized to sixty. A clear first contact spends the first tick on the initialization visit.",
+      "refs": [
+        "04B29F",
+        "04B2C2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player contacts. Low three bits gate movement, ceiling bit three alone does not release.",
+      "refs": [
+        "04B2BB"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B293",
+      "width": 2,
+      "bank": "04",
+      "target": "04B299",
+      "use": "04B290",
+      "meaning": "Throw role lifetime offset $00."
+    },
+    {
+      "at": "04B295",
+      "width": 2,
+      "bank": "04",
+      "target": "04B2BB",
+      "use": "04B290",
+      "meaning": "Throw role lifetime offset $02."
+    },
+    {
+      "at": "04B297",
+      "width": 2,
+      "bank": "04",
+      "target": "04B1CE",
+      "use": "04B290",
+      "meaning": "Throw role lifetime offset $04."
+    },
+    {
+      "at": "04B0C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B714",
+      "use": "04B0BF",
+      "meaning": "Reserve the new throw before advancing."
+    },
+    {
+      "at": "04B0C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B0C2",
+      "meaning": "Load the following marker."
+    },
+    {
+      "at": "04B0C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B620",
+      "use": "04B0C5",
+      "meaning": "Perform any remaining grip write after allocation."
+    },
+    {
+      "at": "04B715",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "04B714",
+      "meaning": "Return with the free slot in X16 and Z set on success."
+    },
+    {
+      "at": "04B2A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B735",
+      "use": "04B2A3",
+      "meaning": "Copy the player integer words in A16."
+    }
+  ]
+}

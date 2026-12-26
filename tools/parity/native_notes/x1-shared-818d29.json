@@ -1,0 +1,652 @@
+{
+  "id": "x1-shared-818d29",
+  "game": "X1",
+  "title": "Ladder mount, exit, descent and continuous movement",
+  "summary": "X1 USA v1.0, $81:8D29 at headerless file offset $008D29. With the stage $06 foreground loaded, B and Up together at (376, 911) request the mount on visit 16. Action $2A is selected on 24 and moves on 25. At the ladder top visit 57 selects $26 without moving. Four decrements permit five two-pixel steps because motion precedes the timer check. The top animation releases the player at (376, 783) on visit 71, retaining fraction 182. The same schedule holds at (568, 783) and (776, 783). Down from (664, 655) takes another route. It combines a 24-pixel shift and a 376-subpixel descent on visit 11.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-airborne-movement.md",
+    "docs/parity/native-code/x1/x1-service-8499af.md",
+    "docs/parity/native-code/x1/x1-player-states.md",
+    "docs/parity/native-code/x1/x1-water-surface.md",
+    "docs/parity/native-code/x1/x1-shared-818167.md",
+    "XSharp/Engine/Entities/Player.cs",
+    "XSharpShared/Engine/MegaManXPhysicsProfile.cs",
+    "docs/parity/iceless/ladder-source.json",
+    "tools/parity/extract_x1_ladder_source.py",
+    "docs/parity/native-code/x2/x2-shared-08bacb.md",
+    "tools/parity/test_x2_bank08_player.py",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "tools/parity/test_x1_stage_admission.py"
+  ],
+  "blocks": [
+    {
+      "at": "81829C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared dispatcher after active player preparation. D=$0BA8, DBR=$86, M8/X8, binary arithmetic.",
+      "notes": {
+        "81829C": "Read the even byte offset. X remains narrow for the indexed jump.",
+        "81829E": "Resolve in program bank $81. Only the four ladder table words are used here."
+      }
+    },
+    {
+      "at": "818D29",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Action $24. Align the sampled X once, then wait for the end marker.",
+      "notes": {
+        "818D2B": "Later visits skip alignment and preserve the running animation.",
+        "818D2D": "Commit a nonzero initialization phase.",
+        "818D2F": "Clear M and C together. The mask and BIT below preserve carry.",
+        "818D33": "Discard the neighboring byte. The successful probe offset is signed.",
+        "818D36": "Immediate BIT sets Z from bit seven of A.",
+        "818D3B": "Sign-extend $F8 to minus eight.",
+        "818D3E": "Add the signed horizontal probe offset to the integer X word.",
+        "818D44": "Select the containing 16-pixel column.",
+        "818D4B": "Center that column. Fraction +$04 survives.",
+        "818D4D": "Word clear affects both +$79 and +$7A.",
+        "818D51": "Force a fresh animation path on the next timer check.",
+        "818D55": "Load selector $40. Its first update can already inspect the marker.",
+        "818D5B": "Bit seven clear takes the animation service.",
+        "818D5D": "The saved next action is $2A on the tested jump route.",
+        "818D61": "Return with subphase zero. Continuous climbing starts on the next action call."
+      }
+    },
+    {
+      "at": "818D64",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue mount animation.",
+      "notes": {
+        "818D66": "The shared timer reloads on the zero-to-$FF transition, otherwise it advances the animation."
+      }
+    },
+    {
+      "at": "818D69",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Action $26. Leave upward. One movement occurs even on the first zero-count visit.",
+      "notes": {
+        "818D6B": "A nonzero phase resumes directly at movement.",
+        "818D6F": "Use a word accumulator and clear C.",
+        "818D73": "Discard the integer low nibble only.",
+        "818D76": "Subtract seven from the aligned origin without changing the fractional byte.",
+        "818D7E": "Upward speed is two pixels per visit.",
+        "818D86": "Repurpose +$4E as a four-step countdown.",
+        "818D8A": "Load selector $41 before the first movement.",
+        "818D8E": "Subtract VY from the fixed-point screen coordinate before checking the counter.",
+        "818D94": "The four nonzero tests skip both the marker check and animation tail.",
+        "818D96": "On the fifth visit the last displacement is already complete.",
+        "818D98": "The zero speed also applies to subsequent calls of the same movement helper.",
+        "818D9C": "An unset marker keeps the terrain gate active.",
+        "818D9E": "Release the gate before requesting idle.",
+        "818DA0": "Idle is selected here. The regular dispatcher runs it later."
+      }
+    },
+    {
+      "at": "818DA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for selector $41 after the countdown.",
+      "notes": {
+        "818DA5": "Tail-call the shared animation service."
+      }
+    },
+    {
+      "at": "818DA8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four early returns.",
+      "notes": {
+        "818DA8": "The countdown reads 3, 2, 1 and 0 on visits 58 through 61 from each tested start."
+      }
+    },
+    {
+      "at": "818DAB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Action $28. Descend through the top and start continuous movement immediately.",
+      "notes": {
+        "818DAD": "After the initial visit, inspect the marker without realigning.",
+        "818DB1": "Widen A and clear carry for the center addition.",
+        "818DB8": "Use the current column directly. No +$86 correction applies here.",
+        "818DBF": "Reset the animation timer.",
+        "818DC3": "Load selector $42.",
+        "818DC9": "Bit seven first appears at the end of visit ten from the tested downward request.",
+        "818DCB": "Widen A and clear C for the 16-bit position change.",
+        "818DD2": "Add 24 pixels and retain the Y fraction.",
+        "818DD6": "Select $2A with phase zero.",
+        "818DD9": "Unlike the $24 exit, this tail jump runs $2A now."
+      }
+    },
+    {
+      "at": "818DDC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the descent animation.",
+      "notes": {
+        "818DDE": "Keep the player stationary while waiting for selector $42."
+      }
+    },
+    {
+      "at": "818DE1",
+      "count": 47,
+      "m": 8,
+      "x": 8,
+      "role": "Action $2A. Initialize once, choose signed velocity and sample the center before movement.",
+      "notes": {
+        "818DE3": "Enter ongoing input directly on a nonzero phase.",
+        "818DE7": "Increment the terrain gate. Ordinary entry changes zero to one.",
+        "818DE9": "Clear the previous contact snapshot.",
+        "818DED": "Clear the second current contact byte after +$2B.",
+        "818DEF": "The shared loader at $81:992A selects $86:BA2F for action $2A. VX=0, VY=$0178 and gravity=0.",
+        "818DF7": "Store the base movement magnitude in a separate word.",
+        "818DFE": "Add the current animation bank offset to $21.",
+        "818E06": "A queued request also reaches the facing and firing helpers.",
+        "818E0C": "Otherwise require a fresh fire bit.",
+        "818E0E": "Allow horizontal input to select facing.",
+        "818E13": "Supply the base selector to the firing path. Both requests turn before +$35 equal to +$67 rejects the shot.",
+        "818E16": "Keep A narrow while selecting a word speed in X.",
+        "818E1A": "No vertical input leaves the two velocity bytes zero.",
+        "818E1C": "Default direction for either held bit is downward, negative 376.",
+        "818E25": "Down wins the velocity selection when both bits are held.",
+        "818E29": "Up alone gives positive 376. The movement helper subtracts this from screen Y.",
+        "818E2E": "Narrow the indexes before the point queries.",
+        "818E34": "Sample at integer player position with zero offsets. The disabled lookup path returns zero.",
+        "818E39": "An empty center leaves the ladder without using the new speed.",
+        "818E3B": "Only material $13 can request the top exit.",
+        "818E41": "Test Up independently of the selected velocity.",
+        "818E45": "At a top cell this precedes the fresh jump test and all movement."
+      }
+    },
+    {
+      "at": "818E48",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Release to falling on fresh jump or empty center.",
+      "notes": {
+        "818E4A": "The mapped jump edge is bit seven.",
+        "818E4E": "Clear the terrain gate before leaving this action.",
+        "818E50": "Request action $08. The velocity selected above survives this visit."
+      }
+    },
+    {
+      "at": "818E53",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Floor check 16 pixels below the center.",
+      "notes": {
+        "818E55": "Only Y changes for the second lookup.",
+        "818E5A": "The full block class $3B ends the action. Stage $05 has this case at (6264, 248) and (6088, 312).",
+        "818E60": "Clear the gate and select idle without another displacement."
+      }
+    },
+    {
+      "at": "818E63",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Allow movement only on the negative animation timer path.",
+      "notes": {
+        "818E65": "Nonnegative +$50 goes directly to animation even with a nonzero velocity.",
+        "818E69": "A zero high byte returns immediately with neither movement nor animation tail.",
+        "818E6B": "Move once using the selected signed speed.",
+        "818E71": "Use selector $43 for a reload when the shared timer expires."
+      }
+    },
+    {
+      "at": "818E74",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary return.",
+      "notes": {
+        "818E74": "No selector reload for a negative timer and zero high velocity byte."
+      }
+    },
+    {
+      "at": "8196EE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $26 and reset the phase.",
+      "notes": {
+        "8196EE": "SEP accepts either width. Narrowing X and Y clears their high bytes.",
+        "8196F0": "Only low A changes. The nonzero positive immediate clears N and Z.",
+        "8196F4": "STZ does not change flags. C and V pass through the bridge."
+      }
+    },
+    {
+      "at": "819700",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request action $2A and reset the phase.",
+      "notes": {
+        "819700": "SEP accepts either width. Narrowing X and Y clears their high bytes.",
+        "819702": "Only low A changes. The nonzero positive immediate clears N and Z.",
+        "819706": "STZ does not change flags. C and V pass through the bridge."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset into the $81:82A1 table.",
+      "refs": [
+        "81829C",
+        "818D5F",
+        "8196F2",
+        "819704"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero initializes. A committed action request clears this byte.",
+      "refs": [
+        "818D29",
+        "818D61",
+        "818D69",
+        "818DAB",
+        "818DE1",
+        "8196F4",
+        "819706"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. The preceding fractional byte is preserved by alignment.",
+      "refs": [
+        "818D3E",
+        "818D4B",
+        "818DBB"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. The preceding fractional byte survives both integer adjustments.",
+      "refs": [
+        "818D79",
+        "818DD2"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit seven completes the transition on the following check.",
+      "refs": [
+        "818D59",
+        "818D9A",
+        "818DC7"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed, positive upward in units of 1/256 pixel.",
+      "refs": [
+        "818D7E",
+        "818D96",
+        "818D98",
+        "818E2C",
+        "818E67"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "X and Y offsets for the center and lower queries.",
+      "refs": [
+        "818E30",
+        "818E32",
+        "818E55"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Current contact bytes cleared on $2A entry.",
+      "refs": [
+        "818DEB",
+        "818DED"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Held vertical bits. Down $04 and Up $08.",
+      "refs": [
+        "818E1F",
+        "818E3F"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Fresh fire $40 and jump $80.",
+      "refs": [
+        "818E08",
+        "818E48"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$4E",
+      "size": 1,
+      "meaning": "Saved next action for a mount. Reused as the climb-out timer.",
+      "refs": [
+        "818D5D",
+        "818D86",
+        "818D92",
+        "818DA8"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$50",
+      "size": 1,
+      "meaning": "Signed animation countdown. A nonnegative value blocks continuous movement.",
+      "refs": [
+        "818D51",
+        "818D82",
+        "818DBF",
+        "818E63"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$59",
+      "size": 1,
+      "meaning": "Nonzero also visits the firing path.",
+      "refs": [
+        "818E04"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5C",
+      "size": 2,
+      "meaning": "Movement magnitude $0178.",
+      "refs": [
+        "818DF7"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$5E",
+      "size": 1,
+      "meaning": "Previous contact summary.",
+      "refs": [
+        "818DE9"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$64",
+      "size": 1,
+      "meaning": "Terrain pass gate active through the final climb-out marker.",
+      "refs": [
+        "818D9E",
+        "818DE7",
+        "818E4E",
+        "818E5E"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$6F",
+      "size": 1,
+      "meaning": "Selector offset applied to the continuous ladder pose.",
+      "refs": [
+        "818DFE"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$79",
+      "size": 2,
+      "meaning": "Pair cleared together on mount.",
+      "refs": [
+        "818D4D"
+      ]
+    },
+    {
+      "base": "Player direct page $0BA8",
+      "offset": "+$86",
+      "size": 1,
+      "meaning": "Successful horizontal sample offset 0, +8 or -8.",
+      "refs": [
+        "818D31",
+        "818D33",
+        "818D36"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8182C5",
+      "width": 2,
+      "bank": "81",
+      "target": "818D29",
+      "use": "81829E",
+      "meaning": "Mount after the successful horizontal sample."
+    },
+    {
+      "at": "8182C7",
+      "width": 2,
+      "bank": "81",
+      "target": "818D69",
+      "use": "81829E",
+      "meaning": "Leave through a top cell."
+    },
+    {
+      "at": "8182C9",
+      "width": 2,
+      "bank": "81",
+      "target": "818DAB",
+      "use": "81829E",
+      "meaning": "Enter downward from the top."
+    },
+    {
+      "at": "8182CB",
+      "width": 2,
+      "bank": "81",
+      "target": "818DE1",
+      "use": "81829E",
+      "meaning": "Run continuous input and collision checks."
+    },
+    {
+      "at": "818D56",
+      "width": 3,
+      "target": "848F07",
+      "use": "818D55",
+      "meaning": "Initialize selector $40."
+    },
+    {
+      "at": "818D67",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818D66",
+      "meaning": "Advance the mount."
+    },
+    {
+      "at": "818D8B",
+      "width": 3,
+      "target": "848F07",
+      "use": "818D8A",
+      "meaning": "Initialize selector $41."
+    },
+    {
+      "at": "818D8F",
+      "width": 3,
+      "target": "82825D",
+      "use": "818D8E",
+      "meaning": "Integrate vertical position before testing the countdown."
+    },
+    {
+      "at": "818DA1",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818DA0",
+      "meaning": "Exit to idle."
+    },
+    {
+      "at": "818DA6",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818DA5",
+      "meaning": "Advance the climb-out animation."
+    },
+    {
+      "at": "818DC4",
+      "width": 3,
+      "target": "848F07",
+      "use": "818DC3",
+      "meaning": "Initialize selector $42."
+    },
+    {
+      "at": "818DD7",
+      "width": 2,
+      "bank": "81",
+      "target": "819700",
+      "use": "818DD6",
+      "meaning": "Request $2A."
+    },
+    {
+      "at": "818DDA",
+      "width": 2,
+      "bank": "81",
+      "target": "818DE1",
+      "use": "818DD9",
+      "meaning": "Continue immediately at the requested action."
+    },
+    {
+      "at": "818DDF",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818DDE",
+      "meaning": "Advance the descent."
+    },
+    {
+      "at": "818DF0",
+      "width": 2,
+      "bank": "81",
+      "target": "81992A",
+      "use": "818DEF",
+      "meaning": "Read the motion record."
+    },
+    {
+      "at": "818E01",
+      "width": 3,
+      "target": "848F07",
+      "use": "818E00",
+      "meaning": "Load selector $21 plus the current offset."
+    },
+    {
+      "at": "818E0F",
+      "width": 2,
+      "bank": "81",
+      "target": "819576",
+      "use": "818E0E",
+      "meaning": "Handle facing input."
+    },
+    {
+      "at": "818E14",
+      "width": 2,
+      "bank": "81",
+      "target": "81942B",
+      "use": "818E13",
+      "meaning": "Check the firing request."
+    },
+    {
+      "at": "818E35",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "818E34",
+      "meaning": "Read the center material."
+    },
+    {
+      "at": "818E46",
+      "width": 2,
+      "bank": "81",
+      "target": "8196EE",
+      "use": "818E45",
+      "meaning": "Request $26."
+    },
+    {
+      "at": "818E51",
+      "width": 2,
+      "bank": "81",
+      "target": "819658",
+      "use": "818E50",
+      "meaning": "Release to falling."
+    },
+    {
+      "at": "818E58",
+      "width": 2,
+      "bank": "81",
+      "target": "819D70",
+      "use": "818E57",
+      "meaning": "Read the material below."
+    },
+    {
+      "at": "818E61",
+      "width": 2,
+      "bank": "81",
+      "target": "8195CC",
+      "use": "818E60",
+      "meaning": "Release to idle."
+    },
+    {
+      "at": "818E6C",
+      "width": 3,
+      "target": "82825D",
+      "use": "818E6B",
+      "meaning": "Apply active ladder motion."
+    },
+    {
+      "at": "818E72",
+      "width": 2,
+      "bank": "81",
+      "target": "819560",
+      "use": "818E71",
+      "meaning": "Resume animation processing."
+    }
+  ],
+  "gaps": [
+    "These visits drive $80:E559, $81:8258 and the player terrain pass separately. Start each ladder at rest, with the original stage foreground, normal controller masks and no enemies. The tests stop on the first downward fall request. They do not measure continuous travel between ladders or display timing.",
+    "Player.UpdateOriginalLadderMount and the X1 profile use a seven-tick mount and a 24-pixel downward shift. Player.DoPhysics defers the final speed clear when TopLadderClimbMovesBeforeTimer is true. Compare full input-to-position traces before asserting alignment at all fractional origins.",
+    "A synthetic Up plus Down reaches both +$37 bits through the native mapper. At Y=846 the isolated action moves down. At Y=815 it requests the top exit even with a jump edge. Player checks PressingUp before its else-if PressingDown. Test whether simultaneous directions reach this managed branch in the selected input provider before treating this as a gameplay discrepancy.",
+    "The existing X1 second-revision study compares normalized local calls. X2 tests cover the $13 checks and the +24 handoff at $08:B2DC. The X3 contact reader at $04:C537 also routes $13 to its top handler. These observations do not establish the same timer order or selector durations across games.",
+    "The CPU tests reach all 160 listed instruction starts. This includes forced opposing bits and a firing-capacity rejection. Further cases include successful weapon emission, exhaustion after an eligible request, and material changes during the final animation."
+  ]
+}

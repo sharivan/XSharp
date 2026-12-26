@@ -1,0 +1,507 @@
+{
+  "id": "x2-shared-04b968",
+  "title": "Roaming Agile decision bands, turn and wait actions",
+  "game": "X2",
+  "summary": "Entry `$04:B968` at file offset `$023968` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. The active dispatcher uses six word targets. Action zero checks masked player HP before any draw. For a living player, the signs and equality branches classify a 32-pixel band, the rear side, or two forward height bands. One draw chooses a column even when the entire row means turn. A common return stores the next action and zeroes its substep. The defeat timer and the later attribute and collision calls are outside the action table.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-18.md",
+    "docs/parity/native-code/x2/x2-pool-f653-31.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank04_agile.py"
+  ],
+  "gaps": [
+    "Use ordinary room coordinates and define dx and dy as player integer minus Agile integer. The central band is −16 < dx ≤ 16 for either facing. Behind means dx > 16 when facing left, dx ≤ −16 when facing right. Only the remaining forward case tests dy ≤ −32. These inequalities describe the measured arena, with 16-bit wrap in the original code. The isolated test covers both orientations, X at −17,−16,−15,15,16,17, Y at −32 and −31, and all eight columns. Seeds zero through seven each return their own low byte on this first draw.",
+    "Count the first combat scan as t0 after the arrival in test_x2_bank04_hunters. Stage 01 starts at (4048,673). Target (3888,673), HP 16 and seed zero produce wait six. t1 installs 64, t65 selects action zero without a final animation tick. With target X 32 pixels behind a left-facing body, t0 selects eight, t1 turns right and clears the action without drawing. A direct turn at exact equality faces right. Either $00 or $80 player HP selects action ten without a draw, sets the weapon interaction gate via $08:E2E5 and leaves the body ticking after one facing update.",
+    "The X2 boss module lacks roaming Agile. Preserve the central asymmetry and the draw on a forced turn. The fortress flyer is a separate encounter. No relative frequency of the four rows in ordinary play is inferred."
+  ],
+  "blocks": [
+    {
+      "at": "04B906",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Existing active dispatcher before the attribute clock.",
+      "notes": {
+        "04B906": "Gate weapons on depleted player HP.",
+        "04B90A": "Recover the original display byte.",
+        "04B910": "Read the even action offset.",
+        "04B912": "Call one of six local action routines before the existing clock and sweeps."
+      }
+    },
+    {
+      "at": "04B968",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the decision action and check player HP.",
+      "notes": {
+        "04B968": "Skip the initial pose when already entered.",
+        "04B96C": "Mark the first visit.",
+        "04B970": "Select animation two.",
+        "04B976": "Ignore the player display bit.",
+        "04B978": "Nonzero HP permits a decision.",
+        "04B97C": "Select action ten without spending a draw."
+      }
+    },
+    {
+      "at": "04B97F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of eight columns from the classified row.",
+      "notes": {
+        "04B97F": "Return the row byte offset in X.",
+        "04B982": "Save it outside direct page.",
+        "04B985": "Consume one RNG step even for a forced turn.",
+        "04B989": "Limit the column to three bits.",
+        "04B98C": "Add the saved row base.",
+        "04B990": "Read the next even action.",
+        "04B993": "Clear its substep and return to the active dispatcher."
+      }
+    },
+    {
+      "at": "04BC37",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action transition.",
+      "notes": {
+        "04BC37": "Store A as the next action.",
+        "04BC39": "Reset the substep."
+      }
+    },
+    {
+      "at": "04BD6F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Left-facing classification.",
+      "notes": {
+        "04BD6F": "Widen A and clear carry.",
+        "04BD71": "Word BIT reads V from bit six of +$34.",
+        "04BD73": "V set takes the mirrored branch.",
+        "04BD77": "Add 16 to body X.",
+        "04BD7D": "Player strictly beyond the right edge means behind.",
+        "04BD7F": "Carry is set, so subtract 32 exactly.",
+        "04BD85": "Player strictly right of the left edge is central.",
+        "04BD8A": "Add negative 32 to body Y.",
+        "04BD90": "Player at or above that threshold enters the second row.",
+        "04BD92": "Otherwise use row zero."
+      }
+    },
+    {
+      "at": "04BD94",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Right-facing classification.",
+      "notes": {
+        "04BD94": "Start again with carry clear.",
+        "04BD96": "Compute body X minus 16.",
+        "04BD9C": "Equality at this edge counts as behind.",
+        "04BD9E": "Carry clear gives exactly 32.",
+        "04BDA4": "Equality at the opposite edge counts as central.",
+        "04BDA9": "Test the same Y threshold.",
+        "04BDAF": "Carry set includes equality.",
+        "04BDB1": "Otherwise use row zero."
+      }
+    },
+    {
+      "at": "04BDB3",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Behind, eight turn results.",
+      "notes": {
+        "04BDB3": "Restore M8 and return the row displacement in X."
+      }
+    },
+    {
+      "at": "04BDB8",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Central, two leap and six wait results.",
+      "notes": {
+        "04BDB8": "Restore M8 and return the row displacement in X."
+      }
+    },
+    {
+      "at": "04BDBD",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Forward high, six leap and two wait results.",
+      "notes": {
+        "04BDBD": "Restore M8 and return the row displacement in X."
+      }
+    },
+    {
+      "at": "04BDC2",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Forward low, three waits, three dashes and two leaps.",
+      "notes": {
+        "04BDC2": "Restore M8 and return the row displacement in X."
+      }
+    },
+    {
+      "at": "04BA48",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait setup.",
+      "notes": {
+        "04BA48": "Test the one-time initialization flag.",
+        "04BA4C": "Set it without spending a countdown visit.",
+        "04BA50": "Set 64 visits.",
+        "04BA54": "Select animation two."
+      }
+    },
+    {
+      "at": "04BA57",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait countdown.",
+      "notes": {
+        "04BA57": "Decrement before deciding whether to tick.",
+        "04BA59": "Continue for nonzero remaining time.",
+        "04BA5D": "Select zero on expiry."
+      }
+    },
+    {
+      "at": "04BA60",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wait tick.",
+      "notes": {
+        "04BA60": "Tail-call animation advance."
+      }
+    },
+    {
+      "at": "04BA63",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Turn.",
+      "notes": {
+        "04BA63": "Face the current player position, treating equality as right.",
+        "04BA69": "Clear the action for the following decision."
+      }
+    },
+    {
+      "at": "04BA6C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Depleted player HP.",
+      "notes": {
+        "04BA6C": "Test the first-visit flag.",
+        "04BA72": "Face the player once.",
+        "04BA78": "Install animation zero."
+      }
+    },
+    {
+      "at": "04BA7B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the final pose.",
+      "notes": {
+        "04BA7B": "Advance without changing action."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset in the six-word bank-four table.",
+      "refs": [
+        "04B910",
+        "04BC37"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Fresh action flag in decision, wait and final pose.",
+      "refs": [
+        "04B968",
+        "04B96C",
+        "04BC39",
+        "04BA48",
+        "04BA4C",
+        "04BA6C",
+        "04BA70"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X in the range classifier.",
+      "refs": [
+        "04BD75",
+        "04BD94"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y, compared only for the forward half.",
+      "refs": [
+        "04BD87",
+        "04BDA6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial attribute restored before dispatch.",
+      "refs": [
+        "04B90E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Wait countdown. Also the low byte of the word BIT reads for facing.",
+      "refs": [
+        "04BA50",
+        "04BA57",
+        "04BD71"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Bit six selects the mirrored comparison.",
+      "refs": [
+        "04BD71"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Row offset saved across the RNG call.",
+      "refs": [
+        "04B982",
+        "04B98C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "04BD7A",
+        "04BD82",
+        "04BD99",
+        "04BDA1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "04BD8D",
+        "04BDAC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09FF",
+      "size": 1,
+      "meaning": "Low seven bits choose between decision and final pose.",
+      "refs": [
+        "04B973"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B95C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B968",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $00."
+    },
+    {
+      "at": "04B95E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B996",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $02."
+    },
+    {
+      "at": "04B960",
+      "width": 2,
+      "bank": "04",
+      "target": "04B9D8",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $04."
+    },
+    {
+      "at": "04B962",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA48",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $06."
+    },
+    {
+      "at": "04B964",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA63",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $08."
+    },
+    {
+      "at": "04B966",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA6C",
+      "use": "04B912",
+      "meaning": "Roaming Agile action offset $0A."
+    },
+    {
+      "at": "04B907",
+      "width": 3,
+      "target": "08E2E5",
+      "use": "04B906",
+      "meaning": "Gate weapons on depleted player HP."
+    },
+    {
+      "at": "04B971",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04B970",
+      "meaning": "Select animation two."
+    },
+    {
+      "at": "04B97D",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04B97C",
+      "meaning": "Select action ten without spending a draw."
+    },
+    {
+      "at": "04B980",
+      "width": 2,
+      "bank": "04",
+      "target": "04BD6F",
+      "use": "04B97F",
+      "meaning": "Return the row byte offset in X."
+    },
+    {
+      "at": "04B986",
+      "width": 3,
+      "target": "08CB42",
+      "use": "04B985",
+      "meaning": "Consume one RNG step even for a forced turn."
+    },
+    {
+      "at": "04B994",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04B993",
+      "meaning": "Clear its substep and return to the active dispatcher."
+    },
+    {
+      "at": "04BA55",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BA54",
+      "meaning": "Select animation two."
+    },
+    {
+      "at": "04BA5E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04BA5D",
+      "meaning": "Select zero on expiry."
+    },
+    {
+      "at": "04BA61",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04BA60",
+      "meaning": "Tail-call animation advance."
+    },
+    {
+      "at": "04BA64",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "04BA63",
+      "meaning": "Face the current player position, treating equality as right."
+    },
+    {
+      "at": "04BA6A",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04BA69",
+      "meaning": "Clear the action for the following decision."
+    },
+    {
+      "at": "04BA73",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "04BA72",
+      "meaning": "Face the player once."
+    },
+    {
+      "at": "04BA79",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BA78",
+      "meaning": "Install animation zero."
+    },
+    {
+      "at": "04BA7C",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04BA7B",
+      "meaning": "Advance without changing action."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CFE7",
+      "use": "04B990",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Four eight-byte action rows selected by forward height, close band or rear side."
+    }
+  ]
+}

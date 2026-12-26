@@ -2,7 +2,7 @@
   "id": "x1-shared-82de86",
   "game": "X1",
   "title": "Bosspider preparation, script clock and unsnapped return",
-  "summary": "X1 USA v1.0, $82:DE86 at headerless file offset $015E86. Battle offset eight has two ways to advance the same script clock. A Y step below the threshold keeps the preparation countdown intact. A nonlaunch visit at the threshold consumes it. Selecting a launch or entering bridge generation skips the clock entirely. This joins the launch path in x1-bosspider to the route in x1-service-82e0ef and follows its return through offsets $10 and $0C.",
+  "summary": "X1 USA v1.0, $82:DE86 at headerless file offset $015E86. Battle offset eight has two ways to advance the same script clock. A Y step below the threshold keeps the preparation countdown intact. A nonlaunch visit at the threshold consumes it. Selecting a launch or entering bridge generation skips the clock entirely. This joins the launch path in x1-bosspider to the route in x1-service-82e0ef and follows its return through offsets $10 and $0C. Stage $09 event 116 selects the opening animation at t348 without changing the interaction byte. The next 24 calls accept damage. Without a hit, retreat starts at t373, crosses Y=224 and preserves the new Y=223 through the next lane selection.",
   "sources": [
     "docs/parity/native-code/x1/x1-bosspider.md",
     "docs/parity/native-code/x1/x1-service-82e0ef.md",
@@ -11,7 +11,9 @@
     "docs/parity/native-code/x1/x1-boss-victory.md",
     "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
     "XSharp.Tests/BosspiderRomTests.cs",
-    "tools/parity/test_x1_control_transfers.py"
+    "tools/parity/test_x1_control_transfers.py",
+    "tools/parity/test_x1_bosspider.py",
+    "docs/parity/native-code/x1/x1-shared-82dfc0.md"
   ],
   "blocks": [
     {
@@ -59,7 +61,7 @@
         "82DBAB": "Resolve group $9F and resource index $97. The shared service also zeroes both bytes at +$1E.",
         "82DBB5": "Preserve flag bits one through three.",
         "82DBB9": "Queue selector four.",
-        "82DBC4": "Collision pointer.",
+        "82DBC4": "Collision pointer. This same $D652 pointer remains in the checked actor through its first vulnerable interval.",
         "82DBC9": "Upward-positive signed 8.8 velocity of minus 2.5.",
         "82DBD1": "Introduction.",
         "82DBDB": "Reset the draw latch and skip flag.",
@@ -241,7 +243,7 @@
       "notes": {
         "82DF36": "Use integer Y again.",
         "82DF39": "At Y 224 itself the movement still runs.",
-        "82DF3D": "Below 224 select lane setup without writing Y.",
+        "82DF3D": "Below 224 select lane setup without writing Y. In the stage $09 case, t444 selects lane setup at Y=223.",
         "82DF3F": "Skip motion, preserve script timing."
       }
     },
@@ -267,7 +269,7 @@
         "82DDD4": "Y 432 is the boundary for ordinary coordinates.",
         "82DDDD": "Use offset $10.",
         "82DDE1": "Select script nine.",
-        "82DDE7": "24-count vulnerability.",
+        "82DDE7": "24-count vulnerability. t348 sets the countdown but does not yet enable damage.",
         "82DDEE": "Prepare upward motion early.",
         "82DDF2": "Still reaches the travel launch check in x1-bosspider."
       }
@@ -282,7 +284,7 @@
         "82DF51": "A negative script marker selects pose one before the timer test.",
         "82DF5B": "A previous decrement to zero needs one more visit.",
         "82DF61": "A nonzero hit timer prevents the interaction change.",
-        "82DF65": "Use selector ten.",
+        "82DF65": "Use selector ten. The undamaged control selects this value on 24 consecutive visits. The first and last both accept lethal pellets.",
         "82DF67": "Join a script tick on every branch."
       }
     },
@@ -295,7 +297,7 @@
       "notes": {
         "82DF6C": "Leave one in the timer until another state replaces it.",
         "82DF70": "Retreat on the next battle visit.",
-        "82DF72": "Clear the interaction selector.",
+        "82DF72": "Clear the interaction selector. The t373 shot is reflected again. The ordinary unhit path also allows the bridge reversal.",
         "82DF76": "Reset to the closed script.",
         "82DF7A": "Consume the first duration unit immediately."
       }
@@ -825,6 +827,7 @@
   "gaps": [
     "Regression case. The 16 entry moves add 40 pixels. Begin battle preparation at Y 255.5 and a remaining count of 48. One step ends at Y 258 without a draw or decrement. Force a successful draw on the next visit and verify offset $0A with resume $0C. A failed draw instead leaves 47 and advances the script once. At Y 224 retreat moves to 221 and switches offset on the next visit.",
     "Bosspider.OnWaiting holds velocity at zero, waits for frame 48 and checks HasChildren before attempting a launch. The native threshold can draw before any of the 48 decrements. The subsequent launch counts occupants independently. OnRetreating snaps to arena-relative Y 224 and changes state on equality. Native motion still runs at equality.",
-    "Align stage coordinates, frame-counter origin and stream position across the first and a later route. Probe counts are eligible actor visits. The transition after the bottom step can also reach the separate travel test. No X2 or X3 route identity is inferred."
+    "For the controlled start at (5832, 224), initial setup ends on t59. The gauge is registered at t60. Odd visits t61 through t123 add HP, and t125 ends that phase. The intro ends after the last move and a transition on t142. With a full first bridge set the unhit retreat reaches Y=226 on t442, Y=223 on t443 and selects lane setup on t444. At t445 the next initialization keeps Y=223 and selects X=5784. Compare matched engine coordinates across this second pass.",
+    "The first opening uses a synthetic clock origin, fixed camera and selected seed, with one scheduler call per t. Actor mode changes precede weapon tests. The actor keeps $D652 in +$20 even while the signaled vulnerability changes. See x1-shared-82dfc0 for the two-axis contact controls. No X2 or X3 boss was assumed to share this route."
   ]
 }

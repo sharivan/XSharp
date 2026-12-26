@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 1562 additional test methods exercise the 1842 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 1732 additional test methods exercise the 2314 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -497,8 +497,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`07:F50F`](../native-code/x2/x2-shared-07f50f.md) | `07:F50F` | `03F50F` | 8/16 | 3 | — | Opening group member two tests player overlap and latches contact |
 | X2 | [`04:BC92`](../native-code/x2/x2-shared-04bbe8.md) | `04:BC92` | `023C92` | 8/8 | 2 | — | Agile delayed copies, two lag offsets and final queue post |
 | X2 | [`04:BC81`](../native-code/x2/x2-shared-04bc6b.md) | `04:BC81` | `023C81` | 8/8 | 1 | — | Agile Y history fill, rolling writes and sentinel clock |
-| X2 | [`04:B8A4`](../native-code/x2/x2-shared-04bc6b.md) | `04:B8A4` | `0238A4` | 8/8 | 1 | 04:B8A8 | Agile Y history fill, rolling writes and sentinel clock |
-| X2 | [`04:BB60`](../native-code/x2/x2-shared-04bc6b.md) | `04:BB60` | `023B60` | 8/8 | 1 | 04:BB64 | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:B8A4`](../native-code/x2/x2-shared-04bc6b.md) | `04:B8A4` | `0238A4` | 8/8 | 1 | — | Agile Y history fill, rolling writes and sentinel clock |
+| X2 | [`04:BB60`](../native-code/x2/x2-shared-04bc6b.md) | `04:BB60` | `023B60` | 8/8 | 1 | — | Agile Y history fill, rolling writes and sentinel clock |
 | X2 | [`04:D70D`](../native-code/x2/x2-shared-04d7c4.md) | `04:D70D` | `02570D` | 8/8 | 2 | — | Opening actor $12 builds and retires channel-five horizontal scroll |
 | X2 | [`07:DAA2`](../native-code/x2/x2-shared-07dc0b.md) | `07:DAA2` | `03DAA2` | 8/8 | 2 | — | Sea Canthller exit selects four weapon-energy drops before the final signal |
 | X2 | [`01:D2B7`](../native-code/x2/x2-shared-07dc0b.md) | `01:D2B7` | `00D2B7` | 8/8 | 1 | — | Sea Canthller exit selects four weapon-energy drops before the final signal |
@@ -2420,5 +2420,582 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`04:CB9C`](../native-code/x3/x3-shared-05a9cb.md) | `04:CB9C` | `024B9C` | 8/16 | 2 | — | Bit and Byte from weapon overlap through dialogue, destruction or retreat |
 | X3 | [`04:CF03`](../native-code/x3/x3-shared-05a9cb.md) | `04:CF03` | `024F03` | 8/16 | 6 | — | Bit and Byte from weapon overlap through dialogue, destruction or retreat |
 | X3 | [`02:E152`](../native-code/x3/x3-shared-05a9cb.md) | `02:E152` | `016152` | 8/8 | 1 | — | Bit and Byte from weapon overlap through dialogue, destruction or retreat |
+
+## Rangda Bangda walls, D-Rex parts and the first victory update
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`88:A985`](../native-code/x1/x1-actor-5d.md) | `88:A985` | `042985` | 8/8 | 11 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:A9E0`](../native-code/x1/x1-actor-5d.md) | `88:A9E0` | `0429E0` | 8/8 | 2 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:AA57`](../native-code/x1/x1-actor-5d.md) | `88:AA57` | `042A57` | 8/8 | 7 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:AADD`](../native-code/x1/x1-actor-5d.md) | `88:AADD` | `042ADD` | 8/8 | 1 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:AB25`](../native-code/x1/x1-actor-5d.md) | `88:AB25` | `042B25` | 8/8 | 1 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:ABE0`](../native-code/x1/x1-actor-5d.md) | `88:ABE0` | `042BE0` | 8/8 | 3 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:AC0E`](../native-code/x1/x1-actor-5d.md) | `88:AC0E` | `042C0E` | 8/8 | 1 | — | Rangda Bangda room dispatch, component synchronization and defeat |
+| X1 | [`88:AE0B`](../native-code/x1/x1-actor-5e.md) | `88:AE0B` | `042E0B` | 8/8 | 4 | — | Rangda Bangda eye commands and attack timing |
+| X1 | [`88:AE50`](../native-code/x1/x1-actor-5e.md) | `88:AE50` | `042E50` | 8/8 | 2 | — | Rangda Bangda eye commands and attack timing |
+| X1 | [`88:B133`](../native-code/x1/x1-actor-5e.md) | `88:B133` | `043133` | 8/8 | 1 | — | Rangda Bangda eye commands and attack timing |
+| X1 | [`88:B216`](../native-code/x1/x1-actor-5f.md) | `88:B216` | `043216` | 8/8 | 6 | — | Rangda Bangda nose, room commands and linked follower |
+| X1 | [`88:B257`](../native-code/x1/x1-actor-5f.md) | `88:B257` | `043257` | 8/8 | 2 | — | Rangda Bangda nose, room commands and linked follower |
+| X1 | [`88:B3DA`](../native-code/x1/x1-actor-5f.md) | `88:B3DA` | `0433DA` | 8/8 | 1 | — | Rangda Bangda nose, room commands and linked follower |
+| X1 | [`88:B452`](../native-code/x1/x1-rangda-bangda.md) | `88:B452` | `043452` | 8/8 | 2 | — | Rangda Bangda wall travel, player bounds and contact flags |
+| X1 | [`88:B487`](../native-code/x1/x1-rangda-bangda.md) | `88:B487` | `043487` | 8/8 | 2 | — | Rangda Bangda wall travel, player bounds and contact flags |
+| X1 | [`88:B610`](../native-code/x1/x1-rangda-bangda.md) | `88:B610` | `043610` | 8/8 | 2 | — | Rangda Bangda wall travel, player bounds and contact flags |
+| X1 | [`88:B5A9`](../native-code/x1/x1-rangda-bangda.md) | `88:B5A9` | `0435A9` | 8/8 | 2 | — | Rangda Bangda wall travel, player bounds and contact flags |
+| X1 | [`88:BF48`](../native-code/x1/x1-actor-62.md) | `88:BF48` | `043F48` | 8/8 | 7 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:BFB4`](../native-code/x1/x1-actor-62.md) | `88:BFB4` | `043FB4` | 8/8 | 1 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:BFCC`](../native-code/x1/x1-actor-62.md) | `88:BFCC` | `043FCC` | 8/8 | 2 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:C310`](../native-code/x1/x1-actor-62.md) | `88:C310` | `044310` | 8/8 | 2 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:C3A6`](../native-code/x1/x1-actor-62.md) | `88:C3A6` | `0443A6` | 8/8 | 5 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:C28F`](../native-code/x1/x1-actor-62.md) | `88:C28F` | `04428F` | 8/8 | 3 | — | D-Rex, the stage 0B controller and its linked enemy |
+| X1 | [`88:B689`](../native-code/x1/x1-actor-61.md) | `88:B689` | `043689` | 8/8 | 7 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+| X1 | [`88:B6ED`](../native-code/x1/x1-actor-61.md) | `88:B6ED` | `0436ED` | 8/8 | 4 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+| X1 | [`88:B72C`](../native-code/x1/x1-actor-61.md) | `88:B72C` | `04372C` | 8/8 | 1 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+| X1 | [`88:BBBB`](../native-code/x1/x1-actor-61.md) | `88:BBBB` | `043BBB` | 8/8 | 4 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+| X1 | [`88:BC6C`](../native-code/x1/x1-actor-61.md) | `88:BC6C` | `043C6C` | 8/8 | 1 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+| X1 | [`88:BCB5`](../native-code/x1/x1-actor-61.md) | `88:BCB5` | `043CB5` | 8/8 | 1 | — | D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A |
+
+## Camera preload selection and event replay
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:DB70`](../native-code/x1/x1-event-dispatch.md) | `80:DB70` | `005B70` | 8/8 | 2 | — | Type 2 slot dispatch, retirement and camera admission |
+| X1 | [`80:DB87`](../native-code/x1/x1-event-dispatch.md) | `80:DB87` | `005B87` | 8/8 | 2 | — | Type 2 slot dispatch, retirement and camera admission |
+| X1 | [`80:DC4C`](../native-code/x1/x1-event-dispatch.md) | `80:DC4C` | `005C4C` | 8/8 | 2 | — | Type 2 slot dispatch, retirement and camera admission |
+| X1 | [`80:DCF1`](../native-code/x1/x1-event-dispatch.md) | `80:DCF1` | `005CF1` | 16/16 | 2 | — | Type 2 slot dispatch, retirement and camera admission |
+| X1 | [`80:E60D`](../native-code/x1/x1-checkpoint-loader.md) | `80:E60D` | `00660D` | 8/8 | 2 | — | Checkpoint directory, camera preload and player handoff |
+| X1 | [`80:99BA`](../native-code/x1/x1-checkpoint-loader.md) | `80:99BA` | `0019BA` | 8/8 | 2 | — | Checkpoint directory, camera preload and player handoff |
+| X1 | [`80:99D7`](../native-code/x1/x1-checkpoint-loader.md) | `80:99D7` | `0019D7` | 8/8 | 2 | — | Checkpoint directory, camera preload and player handoff |
+| X1 | [`83:FD7B`](../native-code/x1/x1-camera-lock.md) | `83:FD7B` | `01FD7B` | 8/8 | 2 | — | Camera lock rectangles and directional resource crossings |
+
+## Camera admission, water, ladders and the first Hotarion window
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:8D29`](../native-code/x1/x1-shared-818d29.md) | `81:8D29` | `008D29` | 8/8 | 2 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`81:8D69`](../native-code/x1/x1-shared-818d29.md) | `81:8D69` | `008D69` | 8/8 | 1 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`81:8DAB`](../native-code/x1/x1-shared-818d29.md) | `81:8DAB` | `008DAB` | 8/8 | 1 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`81:8DE1`](../native-code/x1/x1-shared-818d29.md) | `81:8DE1` | `008DE1` | 8/8 | 6 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`81:96EE`](../native-code/x1/x1-shared-818d29.md) | `81:96EE` | `0096EE` | 8/8 | 3 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`81:9700`](../native-code/x1/x1-shared-818d29.md) | `81:9700` | `009700` | 8/8 | 2 | — | Ladder mount, exit, descent and continuous movement |
+| X1 | [`80:9976`](../native-code/x1/x1-shared-809a07.md) | `80:9976` | `001976` | 8/8 | 4 | — | Checkpoint handoff, READY lifetime and the separate victory transition |
+| X1 | [`80:9A53`](../native-code/x1/x1-shared-809a07.md) | `80:9A53` | `001A53` | 8/8 | 4 | — | Checkpoint handoff, READY lifetime and the separate victory transition |
+| X1 | [`80:D3B1`](../native-code/x1/x1-event-dispatch.md) | `80:D3B1` | `0053B1` | 8/8 | 4 | — | Type 2 slot dispatch, retirement and camera admission |
+| X1 | [`82:F033`](../native-code/x1/x1-event-10.md) | `82:F033` | `017033` | 8/8 | 2 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`82:FCA9`](../native-code/x1/x1-event-10.md) | `82:FCA9` | `017CA9` | 8/8 | 2 | — | Spark Mandrill BG3 vertical scroll clamp |
+| X1 | [`87:FDC7`](../native-code/x1/x1-event-21.md) | `87:FDC7` | `03FDC7` | 8/8 | 2 | — | Power plant lighting across two corridors |
+| X1 | [`87:F5FF`](../native-code/x1/x1-event-21.md) | `87:F5FF` | `03F5FF` | 8/8 | 1 | — | Power plant lighting across two corridors |
+| X1 | [`87:A45F`](../native-code/x1/x1-actor-hotarion.md) | `87:A45F` | `03A45F` | 8/8 | 2 | — | Hotarion admission, light buffers and trail lifetime |
+| X1 | [`87:A6A1`](../native-code/x1/x1-actor-hotarion.md) | `87:A6A1` | `03A6A1` | 8/8 | 2 | — | Hotarion admission, light buffers and trail lifetime |
+| X1 | [`87:A740`](../native-code/x1/x1-actor-hotarion.md) | `87:A740` | `03A740` | 8/8 | 1 | — | Hotarion admission, light buffers and trail lifetime |
+| X1 | [`87:A74D`](../native-code/x1/x1-actor-hotarion.md) | `87:A74D` | `03A74D` | 8/8 | 1 | — | Hotarion admission, light buffers and trail lifetime |
+| X1 | [`80:D585`](../native-code/x1/x1-life-cycle.md) | `80:D585` | `005585` | 8/8 | 4 | — | Heart capacity, death completion and spare lives |
+| X1 | [`80:83D9`](../native-code/x1/x1-interrupts.md) | `80:83D9` | `0003D9` | 8/8 | 2 | — | Native NMI, IRQ acknowledgements and three frame counters |
+
+## Bosspider vulnerable interval, hit geometry, route and map slots
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:FBB6`](../native-code/x1/x1-bosspider.md) | `80:FBB6` | `007BB6` | 8/8 | 12 | — | Bosspider launch order and Petitpider state dispatch |
+| X1 | [`82:DB76`](../native-code/x1/x1-bosspider.md) | `82:DB76` | `015B76` | 8/8 | 12 | — | Bosspider launch order and Petitpider state dispatch |
+| X1 | [`82:DE8D`](../native-code/x1/x1-bosspider.md) | `82:DE8D` | `015E8D` | 8/8 | 3 | — | Bosspider launch order and Petitpider state dispatch |
+| X1 | [`88:8162`](../native-code/x1/x1-bosspider.md) | `88:8162` | `040162` | 8/8 | 3 | — | Bosspider launch order and Petitpider state dispatch |
+| X1 | [`88:8182`](../native-code/x1/x1-bosspider.md) | `88:8182` | `040182` | 8/8 | 1 | — | Bosspider launch order and Petitpider state dispatch |
+| X1 | [`82:DCEA`](../native-code/x1/x1-service-82e0ef.md) | `82:DCEA` | `015CEA` | 8/8 | 2 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:E0EF`](../native-code/x1/x1-service-82e0ef.md) | `82:E0EF` | `0160EF` | 8/8 | 5 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:E1B2`](../native-code/x1/x1-service-82e0ef.md) | `82:E1B2` | `0161B2` | 8/8 | 3 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:E28B`](../native-code/x1/x1-service-82e0ef.md) | `82:E28B` | `01628B` | 8/8 | 11 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:E2E4`](../native-code/x1/x1-service-82e0ef.md) | `82:E2E4` | `0162E4` | 8/8 | 2 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:E31C`](../native-code/x1/x1-service-82e0ef.md) | `82:E31C` | `01631C` | 8/8 | 2 | — | Bosspider route probes, bridge rows and turn decisions |
+| X1 | [`82:DF4F`](../native-code/x1/x1-shared-82de86.md) | `82:DF4F` | `015F4F` | 8/8 | 7 | — | Bosspider preparation, script clock and unsnapped return |
+| X1 | [`82:DC78`](../native-code/x1/x1-shared-82dfc0.md) | `82:DC78` | `015C78` | 8/8 | 12 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:DF7F`](../native-code/x1/x1-shared-82dfc0.md) | `82:DF7F` | `015F7F` | 8/8 | 4 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:DFFC`](../native-code/x1/x1-shared-82dfc0.md) | `82:DFFC` | `015FFC` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:E038`](../native-code/x1/x1-shared-82dfc0.md) | `82:E038` | `016038` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:E07E`](../native-code/x1/x1-shared-82dfc0.md) | `82:E07E` | `01607E` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:E09A`](../native-code/x1/x1-shared-82dfc0.md) | `82:E09A` | `01609A` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:E212`](../native-code/x1/x1-shared-82dfc0.md) | `82:E212` | `016212` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`82:E239`](../native-code/x1/x1-shared-82dfc0.md) | `82:E239` | `016239` | 8/8 | 1 | — | Bosspider defeat submission, scattered effects and fixed-color transfer |
+| X1 | [`80:BA09`](../native-code/x1/x1-service-8082c8.md) | `80:BA09` | `003A09` | 8/8 | 2 | — | NMI display gates, VRAM clears and three DMA queues |
+| X1 | [`81:8258`](../native-code/x1/x1-service-80d2c1.md) | `81:8258` | `008258` | 8/8 | 1 | — | Alternate vehicle and actor passes during selector changes |
+
+## Introduction owner branches and release gates
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:E8B5`](../native-code/x1/x1-shared-80e8b5.md) | `80:E8B5` | `0068B5` | 8/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`80:E8BE`](../native-code/x1/x1-shared-80e8b5.md) | `80:E8BE` | `0068BE` | 8/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`80:E8CD`](../native-code/x1/x1-shared-80e8b5.md) | `80:E8CD` | `0068CD` | 16/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`80:E906`](../native-code/x1/x1-shared-80e8b5.md) | `80:E906` | `006906` | 8/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`80:E913`](../native-code/x1/x1-shared-80e8b5.md) | `80:E913` | `006913` | 16/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`80:E926`](../native-code/x1/x1-shared-80e8b5.md) | `80:E926` | `006926` | 8/8 | 6 | — | Dialogue scrolling, row clear requests and three scene-specific rates |
+| X1 | [`88:A626`](../native-code/x1/x1-shared-88a626.md) | `88:A626` | `042626` | 8/8 | 3 | — | Intro farewell, window signals and the last movement before handoff |
+| X1 | [`88:A639`](../native-code/x1/x1-shared-88a626.md) | `88:A639` | `042639` | 8/8 | 1 | — | Intro farewell, window signals and the last movement before handoff |
+| X1 | [`88:A65C`](../native-code/x1/x1-shared-88a626.md) | `88:A65C` | `04265C` | 8/8 | 1 | — | Intro farewell, window signals and the last movement before handoff |
+| X1 | [`88:A619`](../native-code/x1/x1-shared-88a626.md) | `88:A619` | `042619` | 8/8 | 1 | — | Intro farewell, window signals and the last movement before handoff |
+| X1 | [`88:A6C5`](../native-code/x1/x1-shared-88a626.md) | `88:A6C5` | `0426C5` | 8/8 | 3 | — | Intro farewell, window signals and the last movement before handoff |
+
+## Scene bridge calls and actor dispatch
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`80:F722`](../native-code/x1/x1-shared-80f722.md) | `80:F722` | `007722` | 8/8 | 2 | — | Ordinary Cutter bridge, suspended flight and the pending refill byte |
+| X1 | [`82:EDF9`](../native-code/x1/x1-shared-82edf9.md) | `82:EDF9` | `016DF9` | 8/8 | 4 | — | Stage portraits, equipment display and the sign that freezes a sequence |
+| X1 | [`82:EE0D`](../native-code/x1/x1-shared-82edf9.md) | `82:EE0D` | `016E0D` | 8/8 | 1 | — | Stage portraits, equipment display and the sign that freezes a sequence |
+
+## Wire Sponge guard and entry with the complete projectile-first scan
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`00:CED4`](../native-code/x2/x2-actor-barite-laser.md) | `00:CED4` | `004ED4` | 8/8 | 2 | — | Barite Laser mounts, firing delays and beam release |
+| X2 | [`00:CEEE`](../native-code/x2/x2-actor-barite-laser.md) | `00:CEEE` | `004EEE` | 8/8 | 2 | — | Barite Laser mounts, firing delays and beam release |
+| X2 | [`00:CF39`](../native-code/x2/x2-event-dispatch.md) | `00:CF39` | `004F39` | 8/8 | 2 | — | Type 2 camera admission, slot dispatch and retirement |
+| X2 | [`03:D70E`](../native-code/x2/x2-pool-fa37-10.md) | `03:D70E` | `01D70E` | 8/8 | 2 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:D7FD`](../native-code/x2/x2-pool-fa37-10.md) | `03:D7FD` | `01D7FD` | 8/8 | 2 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:D85A`](../native-code/x2/x2-pool-fa37-10.md) | `03:D85A` | `01D85A` | 8/8 | 2 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:D9D5`](../native-code/x2/x2-pool-fa37-10.md) | `03:D9D5` | `01D9D5` | 8/16 | 1 | — | Projectile pool ID $10 and its eight subtype offsets |
+| X2 | [`03:EDB2`](../native-code/x2/x2-pool-f653-1f.md) | `03:EDB2` | `01EDB2` | 8/8 | 2 | — | X2 family 1 ID $1F linked actors, eight selectors and inherited state |
+| X2 | [`04:A258`](../native-code/x2/x2-shared-04a1be.md) | `04:A258` | `022258` | 8/8 | 2 | — | Wire Sponge spin gate, facing and guard counter |
+
+## Pararoid S-38 chassis, limb releases and short jump gravity
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:8516`](../native-code/x2/x2-shared-048516.md) | `04:8516` | `020516` | 8/8 | 5 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:8533`](../native-code/x2/x2-shared-048516.md) | `04:8533` | `020533` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:853C`](../native-code/x2/x2-shared-048516.md) | `04:853C` | `02053C` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:8563`](../native-code/x2/x2-shared-048516.md) | `04:8563` | `020563` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:857B`](../native-code/x2/x2-shared-048516.md) | `04:857B` | `02057B` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:8584`](../native-code/x2/x2-shared-048516.md) | `04:8584` | `020584` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:85A0`](../native-code/x2/x2-shared-048516.md) | `04:85A0` | `0205A0` | 8/8 | 2 | — | Pararoid S-38 chassis activation and emergence in both rooms |
+| X2 | [`04:8607`](../native-code/x2/x2-shared-048607.md) | `04:8607` | `020607` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:85C9`](../native-code/x2/x2-shared-048607.md) | `04:85C9` | `0205C9` | 8/8 | 7 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:860F`](../native-code/x2/x2-shared-048607.md) | `04:860F` | `02060F` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8663`](../native-code/x2/x2-shared-048607.md) | `04:8663` | `020663` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8674`](../native-code/x2/x2-shared-048607.md) | `04:8674` | `020674` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:86D6`](../native-code/x2/x2-shared-048607.md) | `04:86D6` | `0206D6` | 8/8 | 2 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:86E7`](../native-code/x2/x2-shared-048607.md) | `04:86E7` | `0206E7` | 8/8 | 2 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8714`](../native-code/x2/x2-shared-048607.md) | `04:8714` | `020714` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8725`](../native-code/x2/x2-shared-048607.md) | `04:8725` | `020725` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8749`](../native-code/x2/x2-shared-048607.md) | `04:8749` | `020749` | 8/8 | 2 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8923`](../native-code/x2/x2-shared-048607.md) | `04:8923` | `020923` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8932`](../native-code/x2/x2-shared-048607.md) | `04:8932` | `020932` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:893A`](../native-code/x2/x2-shared-048607.md) | `04:893A` | `02093A` | 8/8 | 3 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:8948`](../native-code/x2/x2-shared-048607.md) | `04:8948` | `020948` | 8/8 | 4 | — | Pararoid S-38 action bands, jump preparation and field timing |
+| X2 | [`04:87F8`](../native-code/x2/x2-shared-0487f8.md) | `04:87F8` | `0207F8` | 8/8 | 4 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:869D`](../native-code/x2/x2-shared-0487f8.md) | `04:869D` | `02069D` | 8/8 | 4 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:87CB`](../native-code/x2/x2-shared-0487f8.md) | `04:87CB` | `0207CB` | 8/8 | 5 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:8810`](../native-code/x2/x2-shared-0487f8.md) | `04:8810` | `020810` | 8/8 | 5 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:8811`](../native-code/x2/x2-shared-0487f8.md) | `04:8811` | `020811` | 8/8 | 3 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:8821`](../native-code/x2/x2-shared-0487f8.md) | `04:8821` | `020821` | 8/8 | 4 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:8830`](../native-code/x2/x2-shared-0487f8.md) | `04:8830` | `020830` | 8/8 | 3 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:883E`](../native-code/x2/x2-shared-0487f8.md) | `04:883E` | `02083E` | 8/8 | 3 | — | Pararoid S-38 landing priority and long-jump limb release |
+| X2 | [`04:884C`](../native-code/x2/x2-shared-0487f8.md) | `04:884C` | `02084C` | 8/8 | 1 | — | Pararoid S-38 landing priority and long-jump limb release |
+
+## Magna Centipede jumps and reversal across two arenas
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:AC3E`](../native-code/x2/x2-shared-04ac3e.md) | `04:AC3E` | `022C3E` | 8/8 | 3 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:AC46`](../native-code/x2/x2-shared-04ac3e.md) | `04:AC46` | `022C46` | 8/8 | 3 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:AC54`](../native-code/x2/x2-shared-04ac3e.md) | `04:AC54` | `022C54` | 8/8 | 2 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:AC65`](../native-code/x2/x2-shared-04ac3e.md) | `04:AC65` | `022C65` | 8/8 | 2 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:B1FA`](../native-code/x2/x2-shared-04ac3e.md) | `04:B1FA` | `0231FA` | 8/8 | 4 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:B205`](../native-code/x2/x2-shared-04ac3e.md) | `04:B205` | `023205` | 8/8 | 2 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:B213`](../native-code/x2/x2-shared-04ac3e.md) | `04:B213` | `023213` | 8/8 | 4 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:B2F2`](../native-code/x2/x2-shared-04ac3e.md) | `04:B2F2` | `0232F2` | 8/8 | 3 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:B352`](../native-code/x2/x2-shared-04ac3e.md) | `04:B352` | `023352` | 8/8 | 5 | — | Magna Centipede arrival, tail slot order and gauge handoff |
+| X2 | [`04:AE6F`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE6F` | `022E6F` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE51`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE51` | `022E51` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE5C`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE5C` | `022E5C` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE65`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE65` | `022E65` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE7A`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE7A` | `022E7A` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE80`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE80` | `022E80` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+| X2 | [`04:AE8C`](../native-code/x2/x2-shared-04ae6f.md) | `04:AE8C` | `022E8C` | 8/8 | 1 | — | Magna Centipede floor and ceiling landing command on original terrain |
+
+## Magna Centipede attraction, release and follow-up selectors
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:B254`](../native-code/x2/x2-shared-04b254.md) | `04:B254` | `023254` | 8/8 | 3 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B224`](../native-code/x2/x2-shared-04b254.md) | `04:B224` | `023224` | 8/8 | 5 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B22F`](../native-code/x2/x2-shared-04b254.md) | `04:B22F` | `02322F` | 8/8 | 3 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B247`](../native-code/x2/x2-shared-04b254.md) | `04:B247` | `023247` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B276`](../native-code/x2/x2-shared-04b254.md) | `04:B276` | `023276` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B289`](../native-code/x2/x2-shared-04b254.md) | `04:B289` | `023289` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B28D`](../native-code/x2/x2-shared-04b254.md) | `04:B28D` | `02328D` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B317`](../native-code/x2/x2-shared-04b254.md) | `04:B317` | `023317` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B4EE`](../native-code/x2/x2-shared-04b254.md) | `04:B4EE` | `0234EE` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B547`](../native-code/x2/x2-shared-04b254.md) | `04:B547` | `023547` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B580`](../native-code/x2/x2-shared-04b254.md) | `04:B580` | `023580` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B5B9`](../native-code/x2/x2-shared-04b254.md) | `04:B5B9` | `0235B9` | 8/8 | 4 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:B735`](../native-code/x2/x2-shared-04b254.md) | `04:B735` | `023735` | 16/8 | 3 | — | Magna Centipede pull helper, resistance and two post-publication checks |
+| X2 | [`04:AFE9`](../native-code/x2/x2-shared-04afe9.md) | `04:AFE9` | `022FE9` | 8/8 | 2 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:AFD4`](../native-code/x2/x2-shared-04afe9.md) | `04:AFD4` | `022FD4` | 8/8 | 3 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:AFF6`](../native-code/x2/x2-shared-04afe9.md) | `04:AFF6` | `022FF6` | 8/8 | 2 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B00C`](../native-code/x2/x2-shared-04afe9.md) | `04:B00C` | `02300C` | 8/8 | 4 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B039`](../native-code/x2/x2-shared-04afe9.md) | `04:B039` | `023039` | 8/8 | 3 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B072`](../native-code/x2/x2-shared-04afe9.md) | `04:B072` | `023072` | 8/8 | 2 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B08B`](../native-code/x2/x2-shared-04afe9.md) | `04:B08B` | `02308B` | 8/8 | 2 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B097`](../native-code/x2/x2-shared-04afe9.md) | `04:B097` | `023097` | 8/8 | 3 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B0AE`](../native-code/x2/x2-shared-04afe9.md) | `04:B0AE` | `0230AE` | 8/8 | 3 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B5F4`](../native-code/x2/x2-shared-04afe9.md) | `04:B5F4` | `0235F4` | 8/8 | 4 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B620`](../native-code/x2/x2-shared-04afe9.md) | `04:B620` | `023620` | 8/8 | 5 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B668`](../native-code/x2/x2-shared-04afe9.md) | `04:B668` | `023668` | 8/8 | 3 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B67F`](../native-code/x2/x2-shared-04afe9.md) | `04:B67F` | `02367F` | 8/8 | 2 | — | Magna Centipede grab handshake, struggle deadline and grip pulse |
+| X2 | [`04:B299`](../native-code/x2/x2-shared-04b299.md) | `04:B299` | `023299` | 8/8 | 3 | — | Magna Centipede throw allocation and first displacement within the actor pass |
+| X2 | [`04:B28E`](../native-code/x2/x2-shared-04b299.md) | `04:B28E` | `02328E` | 8/8 | 3 | — | Magna Centipede throw allocation and first displacement within the actor pass |
+| X2 | [`04:B2BB`](../native-code/x2/x2-shared-04b299.md) | `04:B2BB` | `0232BB` | 8/8 | 3 | — | Magna Centipede throw allocation and first displacement within the actor pass |
+| X2 | [`04:B714`](../native-code/x2/x2-shared-04b299.md) | `04:B714` | `023714` | 8/8 | 4 | — | Magna Centipede throw allocation and first displacement within the actor pass |
+
+## X-Hunter encounters in seven stages, entrance, dialogue, map repair and return
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:B8A8`](../native-code/x2/x2-shared-04b8a8.md) | `04:B8A8` | `0238A8` | 8/8 | 4 | — | Roaming Agile arrival, the seen bit and the thirty-third HP check |
+| X2 | [`04:B91B`](../native-code/x2/x2-shared-04b91b.md) | `04:B91B` | `02391B` | 8/8 | 2 | — | Roaming Agile damage, award write and two routes to the farewell |
+| X2 | [`04:BB34`](../native-code/x2/x2-shared-04b91b.md) | `04:BB34` | `023B34` | 8/8 | 1 | — | Roaming Agile damage, award write and two routes to the farewell |
+| X2 | [`04:BB64`](../native-code/x2/x2-shared-04bb64.md) | `04:BB64` | `023B64` | 8/8 | 2 | — | X-Hunter departure, reward message, room unlock and exit map writes |
+
+## Agile combat checks, ground approach and projectile release
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:B968`](../native-code/x2/x2-shared-04b968.md) | `04:B968` | `023968` | 8/8 | 7 | — | Roaming Agile decision bands, turn and wait actions |
+| X2 | [`04:BD6F`](../native-code/x2/x2-shared-04b968.md) | `04:BD6F` | `023D6F` | 8/8 | 7 | — | Roaming Agile decision bands, turn and wait actions |
+| X2 | [`04:B996`](../native-code/x2/x2-shared-04b996.md) | `04:B996` | `023996` | 8/8 | 4 | — | Roaming Agile dash, two contact origins and the temporary row-zero receiver |
+| X2 | [`04:BD05`](../native-code/x2/x2-shared-04b996.md) | `04:BD05` | `023D05` | 8/8 | 4 | — | Roaming Agile dash, two contact origins and the temporary row-zero receiver |
+| X2 | [`04:BA0B`](../native-code/x2/x2-shared-04ba0b.md) | `04:BA0B` | `023A0B` | 8/8 | 2 | — | Roaming Agile rise, landing latency and projectile timing in scheduler order |
+
+## Flame Stag entrance, contact with the arena and head anchor carry
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:BF3E`](../native-code/x2/x2-shared-04bf3e.md) | `04:BF3E` | `023F3E` | 8/8 | 4 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:BEB4`](../native-code/x2/x2-shared-04bf3e.md) | `04:BEB4` | `023EB4` | 8/8 | 5 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:BF68`](../native-code/x2/x2-shared-04bf3e.md) | `04:BF68` | `023F68` | 8/16 | 4 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:BF93`](../native-code/x2/x2-shared-04bf3e.md) | `04:BF93` | `023F93` | 8/8 | 4 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:BFBF`](../native-code/x2/x2-shared-04bf3e.md) | `04:BFBF` | `023FBF` | 8/8 | 2 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:BFFB`](../native-code/x2/x2-shared-04bf3e.md) | `04:BFFB` | `023FFB` | 8/8 | 1 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:C01F`](../native-code/x2/x2-shared-04bf3e.md) | `04:C01F` | `02401F` | 8/8 | 1 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:C032`](../native-code/x2/x2-shared-04bf3e.md) | `04:C032` | `024032` | 8/8 | 1 | — | Flame Stag room admission, the unchecked head slot and entrance rebound |
+| X2 | [`04:C98C`](../native-code/x2/x2-shared-04c98c.md) | `04:C98C` | `02498C` | 8/16 | 6 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:C923`](../native-code/x2/x2-shared-04c98c.md) | `04:C923` | `024923` | 8/8 | 5 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:C92C`](../native-code/x2/x2-shared-04c98c.md) | `04:C92C` | `02492C` | 8/8 | 5 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:C962`](../native-code/x2/x2-shared-04c98c.md) | `04:C962` | `024962` | 8/8 | 5 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:C9B1`](../native-code/x2/x2-shared-04c98c.md) | `04:C9B1` | `0249B1` | 16/16 | 6 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:C9C7`](../native-code/x2/x2-shared-04c98c.md) | `04:C9C7` | `0249C7` | 16/16 | 6 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+| X2 | [`04:CA07`](../native-code/x2/x2-shared-04c98c.md) | `04:CA07` | `024A07` | 8/8 | 1 | — | Flame Stag head flame uses horizontal carry in its vertical anchor |
+
+## Flame Stag jump paths and landing in both arenas
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:C357`](../native-code/x2/x2-shared-04c357.md) | `04:C357` | `024357` | 8/8 | 2 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+| X2 | [`04:C373`](../native-code/x2/x2-shared-04c357.md) | `04:C373` | `024373` | 8/8 | 2 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+| X2 | [`04:C3B6`](../native-code/x2/x2-shared-04c357.md) | `04:C3B6` | `0243B6` | 8/8 | 1 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+| X2 | [`04:C3E2`](../native-code/x2/x2-shared-04c357.md) | `04:C3E2` | `0243E2` | 8/8 | 2 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+| X2 | [`04:C41E`](../native-code/x2/x2-shared-04c357.md) | `04:C41E` | `02441E` | 8/8 | 1 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+| X2 | [`04:C447`](../native-code/x2/x2-shared-04c357.md) | `04:C447` | `024447` | 8/8 | 1 | — | Flame Stag wall jumps, corrected heights and the first ordinary decision |
+
+## Flame Stag dash and grab charge, release and first contact
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:C48B`](../native-code/x2/x2-shared-04c48b.md) | `04:C48B` | `02448B` | 8/8 | 4 | — | Flame Stag dash counts its opening visit and skips the terminal move |
+| X2 | [`04:C454`](../native-code/x2/x2-shared-04c48b.md) | `04:C454` | `024454` | 8/8 | 4 | — | Flame Stag dash counts its opening visit and skips the terminal move |
+| X2 | [`04:C4FA`](../native-code/x2/x2-shared-04c48b.md) | `04:C4FA` | `0244FA` | 8/8 | 3 | — | Flame Stag dash counts its opening visit and skips the terminal move |
+| X2 | [`04:C722`](../native-code/x2/x2-shared-04c722.md) | `04:C722` | `024722` | 8/8 | 4 | — | Flame Stag grab charge, asymmetric catch boundary and wall exit |
+| X2 | [`04:C6D3`](../native-code/x2/x2-shared-04c722.md) | `04:C6D3` | `0246D3` | 8/8 | 4 | — | Flame Stag grab charge, asymmetric catch boundary and wall exit |
+| X2 | [`04:C6EE`](../native-code/x2/x2-shared-04c722.md) | `04:C6EE` | `0246EE` | 8/8 | 4 | — | Flame Stag grab charge, asymmetric catch boundary and wall exit |
+| X2 | [`04:C785`](../native-code/x2/x2-shared-04c722.md) | `04:C785` | `024785` | 8/8 | 3 | — | Flame Stag grab charge, asymmetric catch boundary and wall exit |
+
+## Flame Stag air ascent and volley contact windows
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`04:C5A1`](../native-code/x2/x2-shared-04c5a1.md) | `04:C5A1` | `0245A1` | 8/8 | 4 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C51B`](../native-code/x2/x2-shared-04c5a1.md) | `04:C51B` | `02451B` | 8/8 | 4 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C52E`](../native-code/x2/x2-shared-04c5a1.md) | `04:C52E` | `02452E` | 8/8 | 4 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C560`](../native-code/x2/x2-shared-04c5a1.md) | `04:C560` | `024560` | 8/8 | 4 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C57C`](../native-code/x2/x2-shared-04c5a1.md) | `04:C57C` | `02457C` | 8/8 | 4 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C5A6`](../native-code/x2/x2-shared-04c5a1.md) | `04:C5A6` | `0245A6` | 8/8 | 3 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C5D1`](../native-code/x2/x2-shared-04c5a1.md) | `04:C5D1` | `0245D1` | 8/8 | 3 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C5F3`](../native-code/x2/x2-shared-04c5a1.md) | `04:C5F3` | `0245F3` | 8/8 | 3 | — | Flame Stag wall rise and the width of the receiver check on allocation failure |
+| X2 | [`04:C6B9`](../native-code/x2/x2-shared-04c6b9.md) | `04:C6B9` | `0246B9` | 8/8 | 2 | — | Flame Stag paired shots, second marker and rest |
+| X2 | [`04:C610`](../native-code/x2/x2-shared-04c6b9.md) | `04:C610` | `024610` | 8/8 | 3 | — | Flame Stag paired shots, second marker and rest |
+| X2 | [`04:C6CA`](../native-code/x2/x2-shared-04c6b9.md) | `04:C6CA` | `0246CA` | 8/8 | 2 | — | Flame Stag paired shots, second marker and rest |
+
+## Sigma palette target, transformation and escape after the second body
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`05:979C`](../native-code/x3/x3-shared-05979c.md) | `05:979C` | `02979C` | 8/8 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9518`](../native-code/x3/x3-shared-05979c.md) | `05:9518` | `029518` | 8/8 | 2 | 05:953B | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9525`](../native-code/x3/x3-shared-05979c.md) | `05:9525` | `029525` | 8/8 | 2 | 05:953B | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9529`](../native-code/x3/x3-shared-05979c.md) | `05:9529` | `029529` | 8/8 | 2 | 05:953B | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:954F`](../native-code/x3/x3-shared-05979c.md) | `05:954F` | `02954F` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9575`](../native-code/x3/x3-shared-05979c.md) | `05:9575` | `029575` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9594`](../native-code/x3/x3-shared-05979c.md) | `05:9594` | `029594` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:962A`](../native-code/x3/x3-shared-05979c.md) | `05:962A` | `02962A` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9665`](../native-code/x3/x3-shared-05979c.md) | `05:9665` | `029665` | 8/8 | 1 | 05:9677, 05:967E, 05:9682 | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9726`](../native-code/x3/x3-shared-05979c.md) | `05:9726` | `029726` | 8/8 | 4 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:973B`](../native-code/x3/x3-shared-05979c.md) | `05:973B` | `02973B` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9743`](../native-code/x3/x3-shared-05979c.md) | `05:9743` | `029743` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9750`](../native-code/x3/x3-shared-05979c.md) | `05:9750` | `029750` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9752`](../native-code/x3/x3-shared-05979c.md) | `05:9752` | `029752` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:976A`](../native-code/x3/x3-shared-05979c.md) | `05:976A` | `02976A` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9770`](../native-code/x3/x3-shared-05979c.md) | `05:9770` | `029770` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9783`](../native-code/x3/x3-shared-05979c.md) | `05:9783` | `029783` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:978B`](../native-code/x3/x3-shared-05979c.md) | `05:978B` | `02978B` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9791`](../native-code/x3/x3-shared-05979c.md) | `05:9791` | `029791` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97A8`](../native-code/x3/x3-shared-05979c.md) | `05:97A8` | `0297A8` | 16/16 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97B2`](../native-code/x3/x3-shared-05979c.md) | `05:97B2` | `0297B2` | 16/16 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97C9`](../native-code/x3/x3-shared-05979c.md) | `05:97C9` | `0297C9` | 8/8 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97D4`](../native-code/x3/x3-shared-05979c.md) | `05:97D4` | `0297D4` | 16/16 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97E4`](../native-code/x3/x3-shared-05979c.md) | `05:97E4` | `0297E4` | 8/16 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:97EF`](../native-code/x3/x3-shared-05979c.md) | `05:97EF` | `0297EF` | 8/8 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9986`](../native-code/x3/x3-shared-05979c.md) | `05:9986` | `029986` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:999D`](../native-code/x3/x3-shared-05979c.md) | `05:999D` | `02999D` | 16/16 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9ADA`](../native-code/x3/x3-shared-05979c.md) | `05:9ADA` | `029ADA` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9B4D`](../native-code/x3/x3-shared-05979c.md) | `05:9B4D` | `029B4D` | 8/8 | 2 | 05:9B6F | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9B5D`](../native-code/x3/x3-shared-05979c.md) | `05:9B5D` | `029B5D` | 8/8 | 2 | 05:9B6F | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9B83`](../native-code/x3/x3-shared-05979c.md) | `05:9B83` | `029B83` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9B9F`](../native-code/x3/x3-shared-05979c.md) | `05:9B9F` | `029B9F` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9BCF`](../native-code/x3/x3-shared-05979c.md) | `05:9BCF` | `029BCF` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`07:8F19`](../native-code/x3/x3-shared-05979c.md) | `07:8F19` | `038F19` | 8/16 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`07:8F2D`](../native-code/x3/x3-shared-05979c.md) | `07:8F2D` | `038F2D` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`07:8F3B`](../native-code/x3/x3-shared-05979c.md) | `07:8F3B` | `038F3B` | 8/16 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9DAD`](../native-code/x3/x3-shared-05979c.md) | `05:9DAD` | `029DAD` | 8/8 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9DC0`](../native-code/x3/x3-shared-05979c.md) | `05:9DC0` | `029DC0` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9DDA`](../native-code/x3/x3-shared-05979c.md) | `05:9DDA` | `029DDA` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9DF2`](../native-code/x3/x3-shared-05979c.md) | `05:9DF2` | `029DF2` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9DFA`](../native-code/x3/x3-shared-05979c.md) | `05:9DFA` | `029DFA` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E00`](../native-code/x3/x3-shared-05979c.md) | `05:9E00` | `029E00` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E10`](../native-code/x3/x3-shared-05979c.md) | `05:9E10` | `029E10` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E14`](../native-code/x3/x3-shared-05979c.md) | `05:9E14` | `029E14` | 8/8 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E2A`](../native-code/x3/x3-shared-05979c.md) | `05:9E2A` | `029E2A` | 8/16 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E43`](../native-code/x3/x3-shared-05979c.md) | `05:9E43` | `029E43` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E51`](../native-code/x3/x3-shared-05979c.md) | `05:9E51` | `029E51` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E5A`](../native-code/x3/x3-shared-05979c.md) | `05:9E5A` | `029E5A` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E5F`](../native-code/x3/x3-shared-05979c.md) | `05:9E5F` | `029E5F` | 8/8 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E67`](../native-code/x3/x3-shared-05979c.md) | `05:9E67` | `029E67` | 8/16 | 3 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9E75`](../native-code/x3/x3-shared-05979c.md) | `05:9E75` | `029E75` | 8/16 | 1 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+| X3 | [`05:9FAE`](../native-code/x3/x3-shared-05979c.md) | `05:9FAE` | `029FAE` | 8/8 | 2 | — | Sigma phase changes, the odd palette boundary and the virus handoff |
+
+## Dr. Doppler two palette ramps, resource change and release
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`13:DA22`](../native-code/x3/x3-shared-13da22.md) | `13:DA22` | `09DA22` | 8/8 | 5 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D634`](../native-code/x3/x3-shared-13da22.md) | `13:D634` | `09D634` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D746`](../native-code/x3/x3-shared-13da22.md) | `13:D746` | `09D746` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D762`](../native-code/x3/x3-shared-13da22.md) | `13:D762` | `09D762` | 8/8 | 5 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D76F`](../native-code/x3/x3-shared-13da22.md) | `13:D76F` | `09D76F` | 8/8 | 5 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D773`](../native-code/x3/x3-shared-13da22.md) | `13:D773` | `09D773` | 8/8 | 5 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D785`](../native-code/x3/x3-shared-13da22.md) | `13:D785` | `09D785` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D799`](../native-code/x3/x3-shared-13da22.md) | `13:D799` | `09D799` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D7B5`](../native-code/x3/x3-shared-13da22.md) | `13:D7B5` | `09D7B5` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D7E5`](../native-code/x3/x3-shared-13da22.md) | `13:D7E5` | `09D7E5` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D937`](../native-code/x3/x3-shared-13da22.md) | `13:D937` | `09D937` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:D940`](../native-code/x3/x3-shared-13da22.md) | `13:D940` | `09D940` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA35`](../native-code/x3/x3-shared-13da22.md) | `13:DA35` | `09DA35` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA39`](../native-code/x3/x3-shared-13da22.md) | `13:DA39` | `09DA39` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA4A`](../native-code/x3/x3-shared-13da22.md) | `13:DA4A` | `09DA4A` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA4C`](../native-code/x3/x3-shared-13da22.md) | `13:DA4C` | `09DA4C` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA80`](../native-code/x3/x3-shared-13da22.md) | `13:DA80` | `09DA80` | 8/8 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA8C`](../native-code/x3/x3-shared-13da22.md) | `13:DA8C` | `09DA8C` | 16/16 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DA97`](../native-code/x3/x3-shared-13da22.md) | `13:DA97` | `09DA97` | 16/16 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAB2`](../native-code/x3/x3-shared-13da22.md) | `13:DAB2` | `09DAB2` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAC4`](../native-code/x3/x3-shared-13da22.md) | `13:DAC4` | `09DAC4` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAC8`](../native-code/x3/x3-shared-13da22.md) | `13:DAC8` | `09DAC8` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAD8`](../native-code/x3/x3-shared-13da22.md) | `13:DAD8` | `09DAD8` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DADD`](../native-code/x3/x3-shared-13da22.md) | `13:DADD` | `09DADD` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAF3`](../native-code/x3/x3-shared-13da22.md) | `13:DAF3` | `09DAF3` | 16/16 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DAFF`](../native-code/x3/x3-shared-13da22.md) | `13:DAFF` | `09DAFF` | 16/16 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB0A`](../native-code/x3/x3-shared-13da22.md) | `13:DB0A` | `09DB0A` | 16/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB20`](../native-code/x3/x3-shared-13da22.md) | `13:DB20` | `09DB20` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB35`](../native-code/x3/x3-shared-13da22.md) | `13:DB35` | `09DB35` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB3D`](../native-code/x3/x3-shared-13da22.md) | `13:DB3D` | `09DB3D` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB4D`](../native-code/x3/x3-shared-13da22.md) | `13:DB4D` | `09DB4D` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB53`](../native-code/x3/x3-shared-13da22.md) | `13:DB53` | `09DB53` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB58`](../native-code/x3/x3-shared-13da22.md) | `13:DB58` | `09DB58` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB6F`](../native-code/x3/x3-shared-13da22.md) | `13:DB6F` | `09DB6F` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB80`](../native-code/x3/x3-shared-13da22.md) | `13:DB80` | `09DB80` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB86`](../native-code/x3/x3-shared-13da22.md) | `13:DB86` | `09DB86` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB8C`](../native-code/x3/x3-shared-13da22.md) | `13:DB8C` | `09DB8C` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB8F`](../native-code/x3/x3-shared-13da22.md) | `13:DB8F` | `09DB8F` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`13:DB92`](../native-code/x3/x3-shared-13da22.md) | `13:DB92` | `09DB92` | 8/8 | 3 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:E1FD`](../native-code/x3/x3-shared-13da22.md) | `02:E1FD` | `0161FD` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:E224`](../native-code/x3/x3-shared-13da22.md) | `02:E224` | `016224` | 16/16 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:E23D`](../native-code/x3/x3-shared-13da22.md) | `02:E23D` | `01623D` | 16/16 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:E24B`](../native-code/x3/x3-shared-13da22.md) | `02:E24B` | `01624B` | 8/8 | 1 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:DF92`](../native-code/x3/x3-shared-13da22.md) | `02:DF92` | `015F92` | 8/16 | 4 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:F35B`](../native-code/x3/x3-shared-13da22.md) | `02:F35B` | `01735B` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:F35F`](../native-code/x3/x3-shared-13da22.md) | `02:F35F` | `01735F` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:F367`](../native-code/x3/x3-shared-13da22.md) | `02:F367` | `017367` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+| X3 | [`02:F36B`](../native-code/x3/x3-shared-13da22.md) | `02:F36B` | `01736B` | 8/8 | 2 | — | Dr. Doppler from a lethal hit through two local fades and player victory |
+
+## Vile armor destruction, pilot availability, retreat and victory
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`05:A398`](../native-code/x3/x3-shared-05a398.md) | `05:A398` | `02A398` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`07:9514`](../native-code/x3/x3-shared-05a398.md) | `07:9514` | `039514` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`07:975C`](../native-code/x3/x3-shared-05a398.md) | `07:975C` | `03975C` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`07:95EA`](../native-code/x3/x3-shared-05a398.md) | `07:95EA` | `0395EA` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`07:96D2`](../native-code/x3/x3-shared-05a398.md) | `07:96D2` | `0396D2` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`07:970C`](../native-code/x3/x3-shared-05a398.md) | `07:970C` | `03970C` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A336`](../native-code/x3/x3-shared-05a398.md) | `05:A336` | `02A336` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A35A`](../native-code/x3/x3-shared-05a398.md) | `05:A35A` | `02A35A` | 8/16 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A387`](../native-code/x3/x3-shared-05a398.md) | `05:A387` | `02A387` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A3A6`](../native-code/x3/x3-shared-05a398.md) | `05:A3A6` | `02A3A6` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A3C3`](../native-code/x3/x3-shared-05a398.md) | `05:A3C3` | `02A3C3` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A3D3`](../native-code/x3/x3-shared-05a398.md) | `05:A3D3` | `02A3D3` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A3DE`](../native-code/x3/x3-shared-05a398.md) | `05:A3DE` | `02A3DE` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A3F2`](../native-code/x3/x3-shared-05a398.md) | `05:A3F2` | `02A3F2` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A426`](../native-code/x3/x3-shared-05a398.md) | `05:A426` | `02A426` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A433`](../native-code/x3/x3-shared-05a398.md) | `05:A433` | `02A433` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A43B`](../native-code/x3/x3-shared-05a398.md) | `05:A43B` | `02A43B` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A440`](../native-code/x3/x3-shared-05a398.md) | `05:A440` | `02A440` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AC73`](../native-code/x3/x3-shared-05a398.md) | `05:AC73` | `02AC73` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AC9D`](../native-code/x3/x3-shared-05a398.md) | `05:AC9D` | `02AC9D` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AEF0`](../native-code/x3/x3-shared-05a398.md) | `05:AEF0` | `02AEF0` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AEFF`](../native-code/x3/x3-shared-05a398.md) | `05:AEFF` | `02AEFF` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF16`](../native-code/x3/x3-shared-05a398.md) | `05:AF16` | `02AF16` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF56`](../native-code/x3/x3-shared-05a398.md) | `05:AF56` | `02AF56` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF61`](../native-code/x3/x3-shared-05a398.md) | `05:AF61` | `02AF61` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF73`](../native-code/x3/x3-shared-05a398.md) | `05:AF73` | `02AF73` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF77`](../native-code/x3/x3-shared-05a398.md) | `05:AF77` | `02AF77` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AF87`](../native-code/x3/x3-shared-05a398.md) | `05:AF87` | `02AF87` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AFC2`](../native-code/x3/x3-shared-05a398.md) | `05:AFC2` | `02AFC2` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AFD9`](../native-code/x3/x3-shared-05a398.md) | `05:AFD9` | `02AFD9` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AFEE`](../native-code/x3/x3-shared-05a398.md) | `05:AFEE` | `02AFEE` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AFF6`](../native-code/x3/x3-shared-05a398.md) | `05:AFF6` | `02AFF6` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:B010`](../native-code/x3/x3-shared-05a398.md) | `05:B010` | `02B010` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A47D`](../native-code/x3/x3-shared-05a398.md) | `05:A47D` | `02A47D` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A48A`](../native-code/x3/x3-shared-05a398.md) | `05:A48A` | `02A48A` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A494`](../native-code/x3/x3-shared-05a398.md) | `05:A494` | `02A494` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A4DD`](../native-code/x3/x3-shared-05a398.md) | `05:A4DD` | `02A4DD` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A4FA`](../native-code/x3/x3-shared-05a398.md) | `05:A4FA` | `02A4FA` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A52D`](../native-code/x3/x3-shared-05a398.md) | `05:A52D` | `02A52D` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A553`](../native-code/x3/x3-shared-05a398.md) | `05:A553` | `02A553` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A56E`](../native-code/x3/x3-shared-05a398.md) | `05:A56E` | `02A56E` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A590`](../native-code/x3/x3-shared-05a398.md) | `05:A590` | `02A590` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A895`](../native-code/x3/x3-shared-05a398.md) | `05:A895` | `02A895` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A8A5`](../native-code/x3/x3-shared-05a398.md) | `05:A8A5` | `02A8A5` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A8C6`](../native-code/x3/x3-shared-05a398.md) | `05:A8C6` | `02A8C6` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A8DB`](../native-code/x3/x3-shared-05a398.md) | `05:A8DB` | `02A8DB` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A90C`](../native-code/x3/x3-shared-05a398.md) | `05:A90C` | `02A90C` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A918`](../native-code/x3/x3-shared-05a398.md) | `05:A918` | `02A918` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A922`](../native-code/x3/x3-shared-05a398.md) | `05:A922` | `02A922` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A938`](../native-code/x3/x3-shared-05a398.md) | `05:A938` | `02A938` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A953`](../native-code/x3/x3-shared-05a398.md) | `05:A953` | `02A953` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A970`](../native-code/x3/x3-shared-05a398.md) | `05:A970` | `02A970` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A978`](../native-code/x3/x3-shared-05a398.md) | `05:A978` | `02A978` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A981`](../native-code/x3/x3-shared-05a398.md) | `05:A981` | `02A981` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A98A`](../native-code/x3/x3-shared-05a398.md) | `05:A98A` | `02A98A` | 8/8 | 2 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:A9A1`](../native-code/x3/x3-shared-05a398.md) | `05:A9A1` | `02A9A1` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AA06`](../native-code/x3/x3-shared-05a398.md) | `05:AA06` | `02AA06` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AA23`](../native-code/x3/x3-shared-05a398.md) | `05:AA23` | `02AA23` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+| X3 | [`05:AA29`](../native-code/x3/x3-shared-05a398.md) | `05:AA29` | `02AA29` | 8/8 | 1 | — | Vile's two armor handoffs, finishing hit and three pilot outcomes |
+
+## Worm Seeker-R segment retirement and the Mosquitus handoff from Zero to X
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`03:B23B`](../native-code/x3/x3-shared-03b23b.md) | `03:B23B` | `01B23B` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`00:DA40`](../native-code/x3/x3-shared-03b23b.md) | `00:DA40` | `005A40` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`00:DA7A`](../native-code/x3/x3-shared-03b23b.md) | `00:DA7A` | `005A7A` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`01:FAC4`](../native-code/x3/x3-shared-03b23b.md) | `01:FAC4` | `00FAC4` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`01:FAEC`](../native-code/x3/x3-shared-03b23b.md) | `01:FAEC` | `00FAEC` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`01:FB11`](../native-code/x3/x3-shared-03b23b.md) | `01:FB11` | `00FB11` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`01:FB20`](../native-code/x3/x3-shared-03b23b.md) | `01:FB20` | `00FB20` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:A822`](../native-code/x3/x3-shared-03b23b.md) | `03:A822` | `01A822` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B1FD`](../native-code/x3/x3-shared-03b23b.md) | `03:B1FD` | `01B1FD` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B21C`](../native-code/x3/x3-shared-03b23b.md) | `03:B21C` | `01B21C` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B297`](../native-code/x3/x3-shared-03b23b.md) | `03:B297` | `01B297` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B29E`](../native-code/x3/x3-shared-03b23b.md) | `03:B29E` | `01B29E` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B2A7`](../native-code/x3/x3-shared-03b23b.md) | `03:B2A7` | `01B2A7` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B2B9`](../native-code/x3/x3-shared-03b23b.md) | `03:B2B9` | `01B2B9` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B2DC`](../native-code/x3/x3-shared-03b23b.md) | `03:B2DC` | `01B2DC` | 16/16 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B318`](../native-code/x3/x3-shared-03b23b.md) | `03:B318` | `01B318` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`03:B33D`](../native-code/x3/x3-shared-03b23b.md) | `03:B33D` | `01B33D` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`04:ACF8`](../native-code/x3/x3-shared-03b23b.md) | `04:ACF8` | `022CF8` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`04:AD23`](../native-code/x3/x3-shared-03b23b.md) | `04:AD23` | `022D23` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`04:D3B3`](../native-code/x3/x3-shared-03b23b.md) | `04:D3B3` | `0253B3` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`04:DC97`](../native-code/x3/x3-shared-03b23b.md) | `04:DC97` | `025C97` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9303`](../native-code/x3/x3-shared-03b23b.md) | `08:9303` | `041303` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9329`](../native-code/x3/x3-shared-03b23b.md) | `08:9329` | `041329` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:95E6`](../native-code/x3/x3-shared-03b23b.md) | `08:95E6` | `0415E6` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:95F7`](../native-code/x3/x3-shared-03b23b.md) | `08:95F7` | `0415F7` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9608`](../native-code/x3/x3-shared-03b23b.md) | `08:9608` | `041608` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9623`](../native-code/x3/x3-shared-03b23b.md) | `08:9623` | `041623` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:962B`](../native-code/x3/x3-shared-03b23b.md) | `08:962B` | `04162B` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9634`](../native-code/x3/x3-shared-03b23b.md) | `08:9634` | `041634` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:963D`](../native-code/x3/x3-shared-03b23b.md) | `08:963D` | `04163D` | 8/8 | 2 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9662`](../native-code/x3/x3-shared-03b23b.md) | `08:9662` | `041662` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:9675`](../native-code/x3/x3-shared-03b23b.md) | `08:9675` | `041675` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:96A3`](../native-code/x3/x3-shared-03b23b.md) | `08:96A3` | `0416A3` | 16/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:96B8`](../native-code/x3/x3-shared-03b23b.md) | `08:96B8` | `0416B8` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`08:96DC`](../native-code/x3/x3-shared-03b23b.md) | `08:96DC` | `0416DC` | 8/8 | 1 | — | Stage $0B room $5B, Zero's intervention and the saber grant |
+| X3 | [`39:954C`](../native-code/x3/x3-shared-39954c.md) | `39:954C` | `1C954C` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`04:D5E5`](../native-code/x3/x3-shared-39954c.md) | `04:D5E5` | `0255E5` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`04:D61A`](../native-code/x3/x3-shared-39954c.md) | `04:D61A` | `02561A` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`04:D626`](../native-code/x3/x3-shared-39954c.md) | `04:D626` | `025626` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`04:D6AE`](../native-code/x3/x3-shared-39954c.md) | `04:D6AE` | `0256AE` | 8/8 | 3 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`04:D6FB`](../native-code/x3/x3-shared-39954c.md) | `04:D6FB` | `0256FB` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9259`](../native-code/x3/x3-shared-39954c.md) | `39:9259` | `1C9259` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:926B`](../native-code/x3/x3-shared-39954c.md) | `39:926B` | `1C926B` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9362`](../native-code/x3/x3-shared-39954c.md) | `39:9362` | `1C9362` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9381`](../native-code/x3/x3-shared-39954c.md) | `39:9381` | `1C9381` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9390`](../native-code/x3/x3-shared-39954c.md) | `39:9390` | `1C9390` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:94C1`](../native-code/x3/x3-shared-39954c.md) | `39:94C1` | `1C94C1` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:94CD`](../native-code/x3/x3-shared-39954c.md) | `39:94CD` | `1C94CD` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:94EB`](../native-code/x3/x3-shared-39954c.md) | `39:94EB` | `1C94EB` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:94F3`](../native-code/x3/x3-shared-39954c.md) | `39:94F3` | `1C94F3` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:94FC`](../native-code/x3/x3-shared-39954c.md) | `39:94FC` | `1C94FC` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:952D`](../native-code/x3/x3-shared-39954c.md) | `39:952D` | `1C952D` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9541`](../native-code/x3/x3-shared-39954c.md) | `39:9541` | `1C9541` | 8/8 | 1 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:9654`](../native-code/x3/x3-shared-39954c.md) | `39:9654` | `1C9654` | 8/8 | 2 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:96B7`](../native-code/x3/x3-shared-39954c.md) | `39:96B7` | `1C96B7` | 8/8 | 2 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:96C7`](../native-code/x3/x3-shared-39954c.md) | `39:96C7` | `1C96C7` | 8/8 | 2 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:96CC`](../native-code/x3/x3-shared-39954c.md) | `39:96CC` | `1C96CC` | 16/8 | 2 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+| X3 | [`39:96D2`](../native-code/x3/x3-shared-39954c.md) | `39:96D2` | `1C96D2` | 8/16 | 2 | — | Worm Seeker-R chain retirement, effect gates and item outcome |
+
+## Saber motion on the ground and in the air
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:9C1E`](../native-code/x3/x3-shared-049c1e.md) | `04:9C1E` | `021C1E` | 8/8 | 7 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8D54`](../native-code/x3/x3-shared-049c1e.md) | `01:8D54` | `008D54` | 8/8 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8D6C`](../native-code/x3/x3-shared-049c1e.md) | `01:8D6C` | `008D6C` | 8/8 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8D8F`](../native-code/x3/x3-shared-049c1e.md) | `01:8D8F` | `008D8F` | 8/8 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8D9D`](../native-code/x3/x3-shared-049c1e.md) | `01:8D9D` | `008D9D` | 16/16 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8DEE`](../native-code/x3/x3-shared-049c1e.md) | `01:8DEE` | `008DEE` | 16/8 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8DF8`](../native-code/x3/x3-shared-049c1e.md) | `01:8DF8` | `008DF8` | 16/8 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8DFD`](../native-code/x3/x3-shared-049c1e.md) | `01:8DFD` | `008DFD` | 16/8 | 3 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8E07`](../native-code/x3/x3-shared-049c1e.md) | `01:8E07` | `008E07` | 8/8 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8E0B`](../native-code/x3/x3-shared-049c1e.md) | `01:8E0B` | `008E0B` | 8/16 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8E21`](../native-code/x3/x3-shared-049c1e.md) | `01:8E21` | `008E21` | 16/16 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8E4B`](../native-code/x3/x3-shared-049c1e.md) | `01:8E4B` | `008E4B` | 8/8 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8E9B`](../native-code/x3/x3-shared-049c1e.md) | `01:8E9B` | `008E9B` | 8/8 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`01:8EA6`](../native-code/x3/x3-shared-049c1e.md) | `01:8EA6` | `008EA6` | 8/8 | 2 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:807A`](../native-code/x3/x3-shared-049c1e.md) | `04:807A` | `02007A` | 8/16 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:80AC`](../native-code/x3/x3-shared-049c1e.md) | `04:80AC` | `0200AC` | 8/8 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:80BD`](../native-code/x3/x3-shared-049c1e.md) | `04:80BD` | `0200BD` | 8/8 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:80BE`](../native-code/x3/x3-shared-049c1e.md) | `04:80BE` | `0200BE` | 8/8 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:823F`](../native-code/x3/x3-shared-049c1e.md) | `04:823F` | `02023F` | 8/8 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:8244`](../native-code/x3/x3-shared-049c1e.md) | `04:8244` | `020244` | 8/16 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9550`](../native-code/x3/x3-shared-049c1e.md) | `04:9550` | `021550` | 8/8 | 7 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9558`](../native-code/x3/x3-shared-049c1e.md) | `04:9558` | `021558` | 8/16 | 7 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9567`](../native-code/x3/x3-shared-049c1e.md) | `04:9567` | `021567` | 8/16 | 7 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9BF9`](../native-code/x3/x3-shared-049c1e.md) | `04:9BF9` | `021BF9` | 8/8 | 6 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9C01`](../native-code/x3/x3-shared-049c1e.md) | `04:9C01` | `021C01` | 8/16 | 6 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9C10`](../native-code/x3/x3-shared-049c1e.md) | `04:9C10` | `021C10` | 8/8 | 6 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:9C1B`](../native-code/x3/x3-shared-049c1e.md) | `04:9C1B` | `021C1B` | 8/8 | 6 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:AF42`](../native-code/x3/x3-shared-049c1e.md) | `04:AF42` | `022F42` | 8/8 | 9 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:B3C1`](../native-code/x3/x3-shared-049c1e.md) | `04:B3C1` | `0233C1` | 8/16 | 8 | — | Z-Saber action clocks, falling speed and weapon scan order |
+| X3 | [`04:B86C`](../native-code/x3/x3-shared-049c1e.md) | `04:B86C` | `02386C` | 8/8 | 7 | — | Z-Saber action clocks, falling speed and weapon scan order |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

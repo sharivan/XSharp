@@ -1,0 +1,403 @@
+{
+  "id": "x2-shared-04c722",
+  "title": "Flame Stag grab charge, asymmetric catch boundary and wall exit",
+  "game": "X2",
+  "summary": "Entry `$04:C722` at file offset `$024722` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. Action $0C prepares the lift bytes before its allocation check. The successful argument-eight request in x2-pool-fa37-1a branches to the current decrement with 40. Thirty-nine visits later the owner selects dash and points at the player. During motion a previously accepted contact can bypass terrain, even on a wall. The body compares integer X only after integration. Grab has no moving countdown.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-1a.md",
+    "docs/parity/native-code/x2/x2-pool-f653-26.md",
+    "docs/parity/native-code/x2/x2-actor-tiranos.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Contact.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagAnimation.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagContact.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "tools/parity/test_x2_bank04_stag_rush.py"
+  ],
+  "gaps": [
+    "The owner fixture follows X2FlameStagControlTests.Decision. Hold player (100,256), minimum camera Y zero, scroll Y 128. Return a wall and floor at (100,256) on the third scan. Preserve the first combat jump X at its next air visit and set Y=63 with a wall. Return the original landing pair at the first drop. Keep other terrain responses clear. The room lock, loader completion, selector changes, HP refill and combat choice all run before the attack. Children remain allocated without receiving their own scheduler scans. Commands at $00:849D and $00:8457 are intercepted.",
+    "For rush_samples(image,12,blocked,0,100) the completed refill leaves $7F:CD91=4, choosing the powered row. Request random 8 at n=-1. With blocked=0, n0 sets owner +$3B,$3C=49,0, follower ID $1A argument eight and timer 39. Two forced allocation failures demonstrate that both lift bytes are rewritten before each retry, without pose advancement. From the successful opener, n39 starts the rush without consuming a second random value, n40 emits the first trail then moves by $0440/256 pixels. A wall at that point preserves the prior duration of 15 and schedules wall jump without writing recovery.",
+    "The overlap control enables player descriptor $06:A153 for the first moving scan. At X=90 or 110 with Y=256, n40 keeps the rush active but sets +$3A=1, player HP $10 to $8E and $0A62=1. On n41 the two integrations leave body X=91.5 or 108.5. With a simultaneous wall response left catches X=91 and misses 92. Right misses X=108 and catches 109. The miss calls terrain and returns to wall jump. The catch skips terrain, sets +$26=$FF and immediately advances swing once. Player movement, post-hit recovery and actual attachment are outside this fixture.",
+    "FlameStagContact.CanCatch agrees on those boundaries. FlameStagControl.Rush returns on successful allocation with timer 40 and charge age zero. The native timer and charge pose advance immediately. Compare the first signal at relative n39, then the n40 change of position and spawn eligibility against GrabUsesPreviousContactAndTheIntermediateSwingMarkerThenResumesFromSave. Its artificial contact is aligned to the controller clock."
+  ],
+  "blocks": [
+    {
+      "at": "04C6D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch grab offsets including the later attachment stages.",
+      "notes": {
+        "04C6D3": "X8 reads the independent substep byte.",
+        "04C6D5": "The combat JSR supplied the return. Eleven bank $04 words route offsets zero through $14."
+      }
+    },
+    {
+      "at": "04C6EE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare lift state before the opener even if the pool is full.",
+      "notes": {
+        "04C6EE": "Set the 49-count lift budget before the allocation attempt.",
+        "04C6F2": "Clear the companion latch. Next $04:C6F4 allocates the flame follower and retries on failure."
+      }
+    },
+    {
+      "at": "04C722",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement windup first and issue the launch signal.",
+      "notes": {
+        "04C722": "$04:C71D branches here on the successful opening visit. DEC immediately leaves 39.",
+        "04C724": "A nonzero byte skips all launch writes and the command.",
+        "04C728": "Move into substep four for the next dispatch.",
+        "04C72C": "Select dash script four. No second random draw occurs.",
+        "04C730": "Widen registers for descriptor, attribute mask, X test and fixed point velocities.",
+        "04C732": "Install the same dash contact and terrain geometry as action six.",
+        "04C73A": "Clear orientation bit six without altering other bits of the word.",
+        "04C73C": "Prepare negative 4.25 pixels per moving visit.",
+        "04C744": "Test N after player X minus body X. Equality chooses right.",
+        "04C749": "Set horizontal flip bit again for rightward launch.",
+        "04C74E": "Commit the selected speed. Disable vertical drift.",
+        "04C752": "Both size flags return to byte mode.",
+        "04C756": "Queue command $74 after the velocity writes.",
+        "04C75A": "Tick once even if the script just changed.",
+        "04C75E": "Resume at the owner recovery and collision tail."
+      }
+    },
+    {
+      "at": "04C785",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "After any trail, move and consume the previous overlap.",
+      "notes": {
+        "04C785": "Both paths through $04:C75F..C784 reach the motion service with no moving timeout.",
+        "04C789": "+$3A still belongs to the preceding scan. The post-action tail clears it later.",
+        "04C78D": "Same helper as x2-actor-tiranos. C set on a rightward body strictly left of the player, or a leftward body at or to the right.",
+        "04C791": "Failed directional test takes the ordinary terrain route.",
+        "04C795": "Queue the swing phase for the next scan.",
+        "04C799": "Select script seven before suppressing ordinary contact damage.",
+        "04C79F": "Negative contact damage allows the accepted-contact return at $08:D963.",
+        "04C7A1": "Bypass terrain and advance the swing on this visit."
+      }
+    },
+    {
+      "at": "04C7A3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move against terrain only if there is no catch.",
+      "notes": {
+        "04C7A3": "Run the terrain callback after integration and the optional direction test.",
+        "04C7A9": "The two wall bits govern cancellation.",
+        "04C7AB": "No wall joins the selector tick. The floor alone cannot cancel movement.",
+        "04C7AF": "On a wall queue the jump opener with no recovery write.",
+        "04C7B3": "Unlike dash, return before advancing the selector."
+      }
+    },
+    {
+      "at": "04C7B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tick the current selector and return to combat.",
+      "notes": {
+        "04C7B4": "Both an uncaught rush and a new swing advance exactly once.",
+        "04C7B8": "The caller clears +$3A before a new contact test and then scans weapons."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte, changed to four on a wall.",
+      "refs": [
+        "04C7AF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte offset, including six for the swing after a catch.",
+      "refs": [
+        "04C6D3",
+        "04C728",
+        "04C795",
+        "04C7B1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer position before movement used to direct the launch.",
+      "refs": [
+        "04C742"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal flip in bit six, updated under a word mask.",
+      "refs": [
+        "04C73A",
+        "04C749"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal rush speed in 1/256 pixels.",
+      "refs": [
+        "04C74E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed, zero on launch.",
+      "refs": [
+        "04C750"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Word pointer into bank $06.",
+      "refs": [
+        "04C735"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Negative contact result suppresses a new ordinary damage subtraction.",
+      "refs": [
+        "04C79F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Two wall bits from the terrain correction.",
+      "refs": [
+        "04C7A7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Opening timer, exhausted on the transition to substep four.",
+      "refs": [
+        "04C722"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Previous contact result sampled before the owner rechecks the player.",
+      "refs": [
+        "04C789"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Lift budget written before the follower request.",
+      "refs": [
+        "04C6F0"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Companion state byte also reset on a failed request.",
+      "refs": [
+        "04C6F2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player X sampled on launch and compared again downstream during catch.",
+      "refs": [
+        "04C73F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C6D8",
+      "width": 2,
+      "bank": "04",
+      "target": "04C6EE",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $00."
+    },
+    {
+      "at": "04C6DA",
+      "width": 2,
+      "bank": "04",
+      "target": "04C722",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $02."
+    },
+    {
+      "at": "04C6DC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C75F",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $04."
+    },
+    {
+      "at": "04C6DE",
+      "width": 2,
+      "bank": "04",
+      "target": "04C7B9",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $06."
+    },
+    {
+      "at": "04C6E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04C7CE",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $08."
+    },
+    {
+      "at": "04C6E2",
+      "width": 2,
+      "bank": "04",
+      "target": "04C804",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $0A."
+    },
+    {
+      "at": "04C6E4",
+      "width": 2,
+      "bank": "04",
+      "target": "04C838",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $0C."
+    },
+    {
+      "at": "04C6E6",
+      "width": 2,
+      "bank": "04",
+      "target": "04C848",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $0E."
+    },
+    {
+      "at": "04C6E8",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8B7",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $10."
+    },
+    {
+      "at": "04C6EA",
+      "width": 2,
+      "bank": "04",
+      "target": "04C8E3",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $12."
+    },
+    {
+      "at": "04C6EC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C90C",
+      "use": "04C6D5",
+      "meaning": "Grab phase offset $14."
+    },
+    {
+      "at": "04C733",
+      "width": 2,
+      "bank": "06",
+      "target": "06D058",
+      "use": "04C732",
+      "meaning": "Shared contact and terrain descriptor for the rush."
+    },
+    {
+      "at": "04C72D",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C72C",
+      "meaning": "Select dash script four. No second random draw occurs."
+    },
+    {
+      "at": "04C757",
+      "width": 3,
+      "target": "00851E",
+      "use": "04C756",
+      "meaning": "Queue command $74 after the velocity writes."
+    },
+    {
+      "at": "04C75B",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C75A",
+      "meaning": "Tick once even if the script just changed."
+    },
+    {
+      "at": "04C786",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "04C785",
+      "meaning": "Both paths through $04:C75F..C784 reach the motion service with no moving timeout."
+    },
+    {
+      "at": "04C78E",
+      "width": 3,
+      "target": "08F625",
+      "use": "04C78D",
+      "meaning": "Same helper as x2-actor-tiranos. C set on a rightward body strictly left of the player, or a leftward body at or to the right."
+    },
+    {
+      "at": "04C79A",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C799",
+      "meaning": "Select script seven before suppressing ordinary contact damage."
+    },
+    {
+      "at": "04C7A4",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04C7A3",
+      "meaning": "Run the terrain callback after integration and the optional direction test."
+    },
+    {
+      "at": "04C7B5",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C7B4",
+      "meaning": "Both an uncaught rush and a new swing advance exactly once."
+    }
+  ]
+}

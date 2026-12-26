@@ -1,0 +1,672 @@
+{
+  "id": "x2-shared-048607",
+  "title": "Pararoid S-38 action bands, jump preparation and field timing",
+  "game": "X2",
+  "summary": "Entry `$04:8607` at file offset `$020607` in the unheadered image. X2 USA, D at the type 3 ID $14 chassis, DBR=$06, M8/X8 and binary arithmetic on entry. The combat gate loads a gravity magnitude from $06:C3CF every eligible visit. Action zero falls into selection, later action two starts directly at the facing code. The magnitude of horizontal separation selects one of three eight-byte bands. A single draw chooses a starting index, then the nineteen-byte action sequence advances linearly to the next selection. The common launch delay lasts sixteen subsequent visits.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "XSharp.Tests/PararoidS38JunkMotionTests.cs",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-second-junk.csv",
+    "docs/parity/native-code/x2/x2-shared-29d2f1.md",
+    "docs/parity/native-code/x2/x2-pool-f653-1a.md",
+    "XSharp/Engine/Entities/Logical/MagneticField.cs",
+    "tools/parity/test_x2_bank04_pararoid.py"
+  ],
+  "gaps": [
+    "The 1,336 rows of the first fixture and 1,250 rows of the second agree on both coordinates, both velocity words, phase, action, step, pose and direction. Nine held chassis rows skip $00:D211. The first room checks its command column as well. The three script bands are exercised on both sides of 48 and 104 and with all eight draw residues. Tracking uses eight times the signed distance after removing 54 pixels towards zero, even when the sign reverses.",
+    "In the second room, align the alternating owner at marker 113 to the start of the observed high-gravity window. Initialize $29:CFDD and set phase two with one count left after the chassis on 18568. Hold player Y at 1888 and seed particle draws at $3141. Run that owner after every sample, including chassis holds, with no separate particle updates. Its phase-four count reaches zero on 19168. The first high-mode write follows on 19169. The chassis therefore sees 128 on 19170 through 19469 and 64 on 19470. The alignment is a sufficient initial condition, independent of the unobserved earlier field lifetime.",
+    "Without this field pass, the first differing actor data occur at frame 19211. The short-jump rise with player X=4070, outside the narrow interval, produces X=1039168 and horizontal speed zero in either run. Native Y and upward velocity in Q8 units are 496120 and 1184 against 496056 and 1248 with gravity 64. The earlier global change occurred during a landing wait. The player gravity byte at this first motion difference is 64. At least one actor field then differs on every remaining sample through 19646, 436 rows. Draw visits 19305 and 19408 shift to 19326 and 19450.",
+    "SecondEncounterMatchesTheCapturedLinkedChassis explicitly passes row[13]. The regular PararoidS38Junk.Advance call omits gravity and selects 64. The controlled pass retains the recorded player and draw stream, so later differences describe a fixed-input test. Actual player response and later draw order in a free-running encounter remain open. The independent apex controls combine all old and new modes. A change 1 to 2 without the intervening neutral phase is a synthetic input."
+  ],
+  "blocks": [
+    {
+      "at": "0485C9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Existing combat gate and return contract.",
+      "notes": {
+        "0485C9": "Load the global field mode on every call.",
+        "0485CC": "The three observed modes select 64, 32 and 128.",
+        "0485CF": "Store only the vertical acceleration byte.",
+        "0485D3": "Call the current even action.",
+        "0485D8": "Require exactly three, including a pending exit bit.",
+        "0485DE": "Enter dismantling when the action permits it.",
+        "0485E4": "Clear bit one regardless of the comparison.",
+        "0485E8": "Fetch the associated body pointer.",
+        "0485EC": "Publish integer X only.",
+        "0485F1": "Publish integer Y only."
+      }
+    },
+    {
+      "at": "048607",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Initial selection, facing and distance band.",
+      "notes": {
+        "048609": "Install the selection action before falling through.",
+        "04860B": "These two clears occur only on action zero.",
+        "048611": "Clear facing bit six, retaining the other attribute bits.",
+        "04861A": "Player X minus chassis X using integer words.",
+        "04861E": "A nonnegative result retains the right-facing mask, including equality.",
+        "048623": "Apply the selected mask.",
+        "04862B": "Repeat the difference for magnitude.",
+        "04862F": "Negate a negative result modulo 65536.",
+        "048635": "First boundary 48. BMI tests the subtraction sign.",
+        "04863A": "Second band begins at byte eight.",
+        "04863C": "Second boundary 104.",
+        "048641": "The last band starts at byte sixteen.",
+        "048645": "Save the band offset across the draw.",
+        "048648": "Request one action draw.",
+        "04864C": "Keep the three low bits.",
+        "04864F": "Add the band offset.",
+        "048653": "Read the script start byte.",
+        "048657": "Cache the start index.",
+        "048659": "Read the first action at that index.",
+        "04865E": "Reset the relative action cursor.",
+        "048660": "Clear the movement step, previously the sign byte of emergence shake."
+      }
+    },
+    {
+      "at": "048663",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Short jump step table.",
+      "notes": {
+        "048663": "Load the even offset.",
+        "048665": "Dispatch the selected step without another return frame."
+      }
+    },
+    {
+      "at": "0486D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking jump step table.",
+      "notes": {
+        "0486D6": "Load the even offset.",
+        "0486D8": "Dispatch the selected step without another return frame."
+      }
+    },
+    {
+      "at": "048714",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Back jump step table.",
+      "notes": {
+        "048714": "Load the even offset.",
+        "048716": "Dispatch the selected step without another return frame."
+      }
+    },
+    {
+      "at": "048674",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Short jump preparation.",
+      "notes": {
+        "048676": "Record pose two before movement.",
+        "04867B": "Mark ascending direction.",
+        "048680": "Shift facing bit six into carry.",
+        "048686": "Right uses +140 and left uses −140.",
+        "048690": "Upward velocity 1312.",
+        "048696": "Start the common sixteen-count delay.",
+        "04869A": "Advance the step to two."
+      }
+    },
+    {
+      "at": "0486E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking jump, negative displacement.",
+      "notes": {
+        "0486E9": "Mark ascending direction.",
+        "0486F1": "Subtract integer chassis X from player X.",
+        "0486F3": "Zero takes the nonnegative path.",
+        "0486F6": "Add 54 when the player is left.",
+        "0486F9": "Both paths converge on the scaling shifts."
+      }
+    },
+    {
+      "at": "0486FB",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Tracking jump, nonnegative displacement and common scaling.",
+      "notes": {
+        "0486FC": "Subtract 54 when the player is right or level.",
+        "0486FF": "Multiply the adjusted signed distance by eight.",
+        "048702": "Save horizontal speed in Q8.",
+        "048707": "Upward velocity 1024.",
+        "04870D": "Start the same delay.",
+        "048711": "Advance to step two."
+      }
+    },
+    {
+      "at": "048725",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Back jump preparation.",
+      "notes": {
+        "048727": "Mark ascending direction.",
+        "04872C": "Shift facing bit six into carry.",
+        "048732": "Left-facing retains +320.",
+        "048734": "Right-facing uses −320.",
+        "04873C": "Upward velocity 1312.",
+        "048742": "Load sixteen.",
+        "048746": "Advance to step two."
+      }
+    },
+    {
+      "at": "048749",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared launch delay, including the reviewed long jump.",
+      "notes": {
+        "04874B": "Record pose four.",
+        "04874E": "Decrement on every visit.",
+        "048750": "Exit early on a nonzero result.",
+        "048754": "Request command $31 only on expiry.",
+        "04875A": "Start the rising step on the next dispatch."
+      }
+    },
+    {
+      "at": "048923",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait action also permits a pending exit.",
+      "notes": {
+        "048925": "Assert bit one before the step dispatch.",
+        "048929": "Switch by the same movement step byte."
+      }
+    },
+    {
+      "at": "048932",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Forty-count idle interval.",
+      "notes": {
+        "048932": "Advance to step two before loading the count.",
+        "048938": "Load forty and fall through.",
+        "04893C": "Record pose two.",
+        "04893F": "Consume one count, including on the initialization visit.",
+        "048945": "Step four selects the common advance."
+      }
+    },
+    {
+      "at": "048948",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Existing sequence advance and permission flag.",
+      "notes": {
+        "048948": "Increment the relative action number.",
+        "04894D": "Add the stored start offset.",
+        "048950": "Fetch another action or the new-selection marker two.",
+        "048955": "Reset its step.",
+        "048959": "Allow the combat gate to honor a pending exit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even action. Values 0 and 2 both select a script. The remaining offsets are 4 short, 6 long, 8 tracking, 10 back, 12 shoot and 14 wait.",
+      "refs": [
+        "0485D1",
+        "048609",
+        "04865C",
+        "048953"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six, set when player X is greater than or equal to integer chassis X.",
+      "refs": [
+        "048611",
+        "048623",
+        "04867D",
+        "048729"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Launch countdown sixteen and idle countdown forty.",
+      "refs": [
+        "048696",
+        "04870D",
+        "048742",
+        "04874E",
+        "048938",
+        "04893F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed Q8 words for X and upward velocity.",
+      "refs": [
+        "04868B",
+        "048690",
+        "048702",
+        "048707",
+        "048737",
+        "04873C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Per-visit acceleration magnitude. The neighboring horizontal latch is untouched here.",
+      "refs": [
+        "0485CF"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Step offset within an action.",
+      "refs": [
+        "048660",
+        "048663",
+        "0486D6",
+        "048714",
+        "048927",
+        "048955"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Ascending marker one for all three preparations.",
+      "refs": [
+        "04867B",
+        "0486E9",
+        "048727"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Pointer to the parent receiving the integer coordinates on return.",
+      "refs": [
+        "0485E8",
+        "0485EC",
+        "0485F1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Independent start and relative byte indices into the script.",
+      "refs": [
+        "048657",
+        "04865E",
+        "048948",
+        "04894D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Exact three triggers exit. The gate clears bit one after the check.",
+      "refs": [
+        "0485D6",
+        "0485E4",
+        "048925",
+        "048959"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 1,
+      "meaning": "Band offset saved before the draw.",
+      "refs": [
+        "048645",
+        "04864F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X for facing, band selection and tracking.",
+      "refs": [
+        "048616",
+        "048627",
+        "0486ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Stage-one field mode. Separate from player gravity.",
+      "refs": [
+        "0485C9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0485F7",
+      "width": 2,
+      "bank": "04",
+      "target": "048607",
+      "use": "0485D3",
+      "meaning": "Combat action offset $00."
+    },
+    {
+      "at": "0485F9",
+      "width": 2,
+      "bank": "04",
+      "target": "04860F",
+      "use": "0485D3",
+      "meaning": "Combat action offset $02."
+    },
+    {
+      "at": "0485FB",
+      "width": 2,
+      "bank": "04",
+      "target": "048663",
+      "use": "0485D3",
+      "meaning": "Combat action offset $04."
+    },
+    {
+      "at": "0485FD",
+      "width": 2,
+      "bank": "04",
+      "target": "04869D",
+      "use": "0485D3",
+      "meaning": "Combat action offset $06."
+    },
+    {
+      "at": "0485FF",
+      "width": 2,
+      "bank": "04",
+      "target": "0486D6",
+      "use": "0485D3",
+      "meaning": "Combat action offset $08."
+    },
+    {
+      "at": "048601",
+      "width": 2,
+      "bank": "04",
+      "target": "048714",
+      "use": "0485D3",
+      "meaning": "Combat action offset $0A."
+    },
+    {
+      "at": "048603",
+      "width": 2,
+      "bank": "04",
+      "target": "0488CF",
+      "use": "0485D3",
+      "meaning": "Combat action offset $0C."
+    },
+    {
+      "at": "048605",
+      "width": 2,
+      "bank": "04",
+      "target": "048923",
+      "use": "0485D3",
+      "meaning": "Combat action offset $0E."
+    },
+    {
+      "at": "048668",
+      "width": 2,
+      "bank": "04",
+      "target": "048674",
+      "use": "048665",
+      "meaning": "Short jump offset $00."
+    },
+    {
+      "at": "04866A",
+      "width": 2,
+      "bank": "04",
+      "target": "048749",
+      "use": "048665",
+      "meaning": "Short jump offset $02."
+    },
+    {
+      "at": "04866C",
+      "width": 2,
+      "bank": "04",
+      "target": "04875D",
+      "use": "048665",
+      "meaning": "Short jump offset $04."
+    },
+    {
+      "at": "04866E",
+      "width": 2,
+      "bank": "04",
+      "target": "0487CB",
+      "use": "048665",
+      "meaning": "Short jump offset $06."
+    },
+    {
+      "at": "048670",
+      "width": 2,
+      "bank": "04",
+      "target": "048811",
+      "use": "048665",
+      "meaning": "Short jump offset $08."
+    },
+    {
+      "at": "048672",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "048665",
+      "meaning": "Short jump offset $0A."
+    },
+    {
+      "at": "0486DB",
+      "width": 2,
+      "bank": "04",
+      "target": "0486E7",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $00."
+    },
+    {
+      "at": "0486DD",
+      "width": 2,
+      "bank": "04",
+      "target": "048749",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $02."
+    },
+    {
+      "at": "0486DF",
+      "width": 2,
+      "bank": "04",
+      "target": "04875D",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $04."
+    },
+    {
+      "at": "0486E1",
+      "width": 2,
+      "bank": "04",
+      "target": "0487CB",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $06."
+    },
+    {
+      "at": "0486E3",
+      "width": 2,
+      "bank": "04",
+      "target": "048811",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $08."
+    },
+    {
+      "at": "0486E5",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "0486D8",
+      "meaning": "Tracking jump offset $0A."
+    },
+    {
+      "at": "048719",
+      "width": 2,
+      "bank": "04",
+      "target": "048725",
+      "use": "048716",
+      "meaning": "Back jump offset $00."
+    },
+    {
+      "at": "04871B",
+      "width": 2,
+      "bank": "04",
+      "target": "048749",
+      "use": "048716",
+      "meaning": "Back jump offset $02."
+    },
+    {
+      "at": "04871D",
+      "width": 2,
+      "bank": "04",
+      "target": "04875D",
+      "use": "048716",
+      "meaning": "Back jump offset $04."
+    },
+    {
+      "at": "04871F",
+      "width": 2,
+      "bank": "04",
+      "target": "0487CB",
+      "use": "048716",
+      "meaning": "Back jump offset $06."
+    },
+    {
+      "at": "048721",
+      "width": 2,
+      "bank": "04",
+      "target": "048811",
+      "use": "048716",
+      "meaning": "Back jump offset $08."
+    },
+    {
+      "at": "048723",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "048716",
+      "meaning": "Back jump offset $0A."
+    },
+    {
+      "at": "04892C",
+      "width": 2,
+      "bank": "04",
+      "target": "048932",
+      "use": "048929",
+      "meaning": "Wait step offset $00."
+    },
+    {
+      "at": "04892E",
+      "width": 2,
+      "bank": "04",
+      "target": "04893A",
+      "use": "048929",
+      "meaning": "Wait step offset $02."
+    },
+    {
+      "at": "048930",
+      "width": 2,
+      "bank": "04",
+      "target": "048948",
+      "use": "048929",
+      "meaning": "Wait step offset $04."
+    },
+    {
+      "at": "048649",
+      "width": 3,
+      "target": "08CB42",
+      "use": "048648",
+      "meaning": "Request one action draw."
+    },
+    {
+      "at": "048677",
+      "width": 2,
+      "bank": "04",
+      "target": "048B42",
+      "use": "048676",
+      "meaning": "Record pose two before movement."
+    },
+    {
+      "at": "04874C",
+      "width": 2,
+      "bank": "04",
+      "target": "048B42",
+      "use": "04874B",
+      "meaning": "Record pose four."
+    },
+    {
+      "at": "048755",
+      "width": 3,
+      "target": "00851E",
+      "use": "048754",
+      "meaning": "Request command $31 only on expiry."
+    },
+    {
+      "at": "04893D",
+      "width": 2,
+      "bank": "04",
+      "target": "048B42",
+      "use": "04893C",
+      "meaning": "Record pose two."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06C3CF",
+      "use": "0485CC",
+      "count": 3,
+      "stride": 1,
+      "meaning": "Gravity bytes for modes zero through two."
+    },
+    {
+      "at": "06C3D2",
+      "use": "048653",
+      "count": 24,
+      "stride": 1,
+      "meaning": "Three bands of eight script start bytes."
+    },
+    {
+      "at": "06C3EA",
+      "use": "048950",
+      "count": 19,
+      "stride": 1,
+      "meaning": "Combat action bytes selected by the start plus relative cursor."
+    }
+  ]
+}

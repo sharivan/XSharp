@@ -114,6 +114,27 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(visits, {("X1", 0x8003): {First("test_first").id()},
                                   ("X1", 0x8010): {Next("test_second").id()}})
 
+    def test_repeated_fetches_keep_distinct_outcomes_widths_and_test_names(self):
+        class Repeats(unittest.TestCase):
+            def test_branches(self):
+                for m, ix, flags in [(8, 16, 0), (8, 16, 0), (8, 16, 2), (16, 8, 2)]:
+                    cpu = Probe(IMAGE, db=0, m=m, ix=ix, p=flags)
+                    cpu.run(0x8005, stop={0x8007, 0x8008})
+
+            def test_other(self):
+                Probe(IMAGE, db=0, m=8, ix=16).run(0x8005, stop={0x8007, 0x8008})
+
+        execution = queue.native_execution.Execution({"X1": review_fixture()})
+        module = SimpleNamespace(Repeats=Repeats)
+        with (patch.object(queue.importlib, "import_module", return_value=module),
+              patch.object(execution, "record", wraps=execution.record) as recorded):
+            visits, tests = queue.trace_cases({"X1": IMAGE}, ["example"], execution)
+        self.assertEqual(tests, 2)
+        self.assertEqual(visits, {("X1", 0x8005): {Repeats(k).id() for k in ("test_branches", "test_other")}})
+        self.assertEqual(execution.edges["X1"], {5: 3})
+        self.assertEqual(execution.widths["X1"], {5: {(8, 16), (16, 8)}})
+        self.assertEqual(recorded.call_count, 4)
+
     def test_wram_requires_matching_instructions_inside_a_verified_copy(self):
         image = bytearray(0x8000)
         image[asm.offset(0x00CCF2):asm.offset(0x00CCF2) + 3] = bytes.fromhex("EA EA 60")

@@ -142,6 +142,9 @@ def trace_cases(images, modules, execution=None):
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(name))
                                for name in modules)
     run = Probe.run
+    # Visits are sets per test. Deduplicate only after cartridge identity and
+    # WRAM provenance checks. A new width or branch mask is new evidence.
+    recorded = set()
 
     class TraceResult(unittest.TestResult):
         case = None
@@ -149,6 +152,7 @@ def trace_cases(images, modules, execution=None):
         def startTest(self, test):
             super().startTest(test)
             self.case = test.id()
+            recorded.clear()
 
         def stopTest(self, test):
             self.case = None
@@ -171,8 +175,12 @@ def trace_cases(images, modules, execution=None):
                         continue
                     if asm.read(probe.image, source, len(raw)) != raw:
                         continue
-                if execution is not None and not execution.record(
-                        game, ins, probe.branch_results.get(pc, 0), result.case):
+                mask = probe.branch_results.get(pc, 0)
+                sample = game, pc, ins.raw, ins.m, ins.x, mask
+                if sample in recorded:
+                    continue
+                recorded.add(sample)
+                if execution is not None and not execution.record(game, ins, mask, result.case):
                     continue
                 visits[game, pc].add(result.case)
         return out

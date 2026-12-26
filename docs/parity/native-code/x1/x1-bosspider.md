@@ -1,6 +1,6 @@
 # X1 — Bosspider launch order and Petitpider state dispatch
 
-Static analysis of the local X1 USA revision checked by romlab. Bosspider uses two paths to arm a 32-count pause. On countdown 16 the boss consumes launch records in descending order and stops at four type-$2B occupants or the first failed allocation. XSharp currently checks HasChildren during travel and iterates forward, so partial batches merit separate testing. The normal pool loop establishes 8-bit accumulator and indices before type dispatch. The child checks the owner's state only after its own state handler. Assuming the standard $86 data bank, inherited selector $9F selects landing sequence 3 at $AF:E566. The first five unmarked durations sum to 32 advances. With uninterrupted dispatch the marker triggers walking on landing invocation 33. XSharp currently defines one eight-count landing frame. These counts describe routine calls, not display timing.
+X1 USA. Bosspider enters at $82:DB76 (file $015B76). Petitpider enters at $88:8162 (file $040162). Bosspider uses two paths to arm a 32-count pause. On countdown 16 the boss consumes launch records in descending order and stops at four type-$2B occupants or the first failed allocation. In the checked stage $09 case, arming a pause at t253 results in a partial or complete launch at t269. The new child slots get their first update at t270. The normal pool loop establishes 8-bit accumulator and indices before type dispatch. The child checks the owner's state only after its own state handler. Assuming the standard $86 data bank, inherited selector $9F selects landing sequence 3 at $AF:E566. The first five unmarked durations sum to 32 advances. With uninterrupted dispatch the marker triggers walking on landing invocation 33. XSharp currently defines one eight-count landing frame. These counts describe routine calls, not display timing.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -47,6 +47,8 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 
 | Storage | Little-endian bytes | Bank | Target | Used at | Interpretation |
 | --- | --- | --- | --- | --- | --- |
+| `80:F9B9` | `B6 FB` | `80` | `80:FBB6` | `80:D55A` | Regular type $63, byte offset $C6. |
+| `80:FBB7` | `76 DB 82` | encoded | `82:DB76` | `80:FBB6` | Bosspider primary dispatch. |
 | `82:DB7F` | `63 DC` | `82` | `82:DC63` | `82:DB78` | Battle entry at primary offset $04 in the program-bank word table at $82:DB7B. |
 | `82:DB81` | `7F DF` | `82` | `82:DF7F` | `82:DB78` | Primary offset $06 enters a separate substate dispatcher, also the parent state that ends the child. |
 | `82:DCE2` | `8D DE` | `82` | `82:DE8D` | `82:DC65` | Battle substate $0A at $82:DCD8 + $0A, one word per even byte offset. |
@@ -77,9 +79,58 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `AF:A1DD` | `2D E5 AF` | encoded | `AF:E52D` | `84:8F1C` | Sequence-set pointer $AF:A000 + 3 times $9F. The word load at $84:8F1C and bank load at $84:8F24 consume this single entry. |
 | `88:818F` | `6E 80 82` | encoded | `82:806E` | `88:818E` | Outside the wider rectangle, the child branches to direct release. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:D68A` | `03568A` | `82:DEE8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 38. Launch record 3, variant. The word index decreases by two at each field. |
+| `86:D688` | `035688` | `82:DEF0` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 36. Launch record 3, integer X offset. The word index decreases by two at each field. |
+| `86:D686` | `035686` | `82:DEF8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 34. Launch record 3, integer Y offset. The word index decreases by two at each field. |
+| `86:D684` | `035684` | `82:DF00` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 32. Launch record 3, horizontal speed. The word index decreases by two at each field. |
+| `86:D682` | `035682` | `82:DF08` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 30. Launch record 3, upward speed. The word index decreases by two at each field. |
+| `86:D680` | `035680` | `82:DEE8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 28. Launch record 2, variant. The word index decreases by two at each field. |
+| `86:D67E` | `03567E` | `82:DEF0` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 26. Launch record 2, integer X offset. The word index decreases by two at each field. |
+| `86:D67C` | `03567C` | `82:DEF8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 24. Launch record 2, integer Y offset. The word index decreases by two at each field. |
+| `86:D67A` | `03567A` | `82:DF00` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 22. Launch record 2, horizontal speed. The word index decreases by two at each field. |
+| `86:D678` | `035678` | `82:DF08` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 20. Launch record 2, upward speed. The word index decreases by two at each field. |
+| `86:D676` | `035676` | `82:DEE8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 18. Launch record 1, variant. The word index decreases by two at each field. |
+| `86:D674` | `035674` | `82:DEF0` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 16. Launch record 1, integer X offset. The word index decreases by two at each field. |
+| `86:D672` | `035672` | `82:DEF8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 14. Launch record 1, integer Y offset. The word index decreases by two at each field. |
+| `86:D670` | `035670` | `82:DF00` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 12. Launch record 1, horizontal speed. The word index decreases by two at each field. |
+| `86:D66E` | `03566E` | `82:DF08` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 10. Launch record 1, upward speed. The word index decreases by two at each field. |
+| `86:D66C` | `03566C` | `82:DEE8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 8. Launch record 0, variant. The word index decreases by two at each field. |
+| `86:D66A` | `03566A` | `82:DEF0` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 6. Launch record 0, integer X offset. The word index decreases by two at each field. |
+| `86:D668` | `035668` | `82:DEF8` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 4. Launch record 0, integer Y offset. The word index decreases by two at each field. |
+| `86:D666` | `035666` | `82:DF00` | 1 | 2 | 2 | 2 | Operand `86:D664`, first byte index 2. Launch record 0, horizontal speed. The word index decreases by two at each field. |
+| `86:D664` | `035664` | `82:DF08` | 1 | 2 | 2 | 2 | Launch record 0, upward speed. The word index decreases by two at each field. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
+
+### 80:D556
+
+Tail of the regular dispatcher from x1-service-80d2c1. D=$0E68 in the controlled case, DBR=$86.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+80:D556   8   8   LDA $0A           ; Use the actor type from the direct page.
+80:D558   8   8   ASL A             ; Double $63 to $C6. Carry is clear.
+80:D559   8   8   TAX
+80:D55A   8   8   JMP ($F8F3,X)     ; Read the program-bank word at $80:F9B9. The child pool uses a different table.
+```
+
+### 80:FBB6
+
+Bank-$80 veneer for type $63. File offset $007BB6.
+
+```asm
+; Source    M   X   Instruction       Interpretation
+80:FBB6   8   8   JSL $82DB76       ; Dispatch the stage $09 boss without changing D or DBR.
+80:FBBA   8   8   RTS               ; After the long return, use the short return address of the original slot walker.
+```
 
 ### 82:DB76
 
@@ -158,7 +209,7 @@ Acquire and initialize the next available slot.
 82:DEC3   8   8   REP #$10          ; Switch to 16-bit slot indices.
 82:DEC5   8  16   JSL $828358       ; Find the first slot whose initial word is zero. On success X is its base and Z is set.
 82:DEC9   8  16   BNE $82:DF2F      ; A full pool stops the batch without undoing earlier launches.
-82:DECB   8  16   INC $0000,X       ; Activate the free slot by incrementing its low byte. Its +$01 remains zero for initialization.
+82:DECB   8  16   INC $0000,X       ; Activate the free slot by incrementing its low byte. Its +$01 remains zero for initialization. For t269 in the controlled launch the child pass has already finished.
 82:DECE   8  16   LDA #$2B
 82:DED0   8  16   STA $000A,X       ; Install type $2B, the index of the bank-$80 dispatch stub.
 82:DED3   8  16   LDA $18
@@ -198,7 +249,7 @@ Read a launch tuple backwards and publish child position and owner.
 82:DF0B  16  16   STA $001C,X       ; Store record +0 as upward-positive vertical 8.8 velocity.
 82:DF0E  16  16   DEY
 82:DF0F  16  16   DEY
-82:DF10  16  16   STY $37           ; Ten decrements per child leave offsets $1C, $12, $08 and finally $FFFE.
+82:DF10  16  16   STY $37           ; Ten decrements per child leave offsets $1C, $12, $08 and finally $FFFE. The cursor stops at the first missing slot. Zero free slots leave 38 and one free leaves 28.
 82:DF12  16  16   LDA $05
 82:DF14  16  16   CLC
 82:DF15  16  16   ADC $0000
@@ -353,7 +404,7 @@ Check the owning boss after the selected child state returns.
 88:8169   8  16   LDX $0C           ; Load the pointer installed from the boss direct page at $82:DF25.
 88:816B   8  16   LDA $0001,X       ; Read the owner's primary state at offset +$01, without checking its type.
 88:816E   8  16   CMP #$06
-88:8170   8  16   BEQ $88:8182      ; Boss state $06 forces the effect and cleanup path. This test occurs after child movement.
+88:8170   8  16   BEQ $88:8182      ; Boss state $06 forces the effect and cleanup path. This test occurs after child movement. Following a lethal pellet at t381 the positive active bytes next reach this branch at t423.
 88:8172   8  16   JSL $849B03       ; Enter the first interaction routine. Its normal exits narrow X again.
 ```
 
@@ -376,7 +427,7 @@ Effect and slot release.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-88:8182   8   8   JSL $84A4AB       ; Call the shared effect routine using the child's position. Owner state $06 branches here with 16-bit X. The interaction path can arrive with 8-bit X.
+88:8182   8   8   JSL $84A4AB       ; Call the shared effect routine using the child's position. Owner state $06 branches here with 16-bit X. The interaction path can arrive with 8-bit X. A saturated small pool produces four failed child effect requests after their final horizontal movement.
 88:8186   8   8   JML $8283A3       ; Tail jump to clear the slot. The bounds path can enter here directly and bypass the effect. The index width can differ across these paths without affecting the clearing stores.
 ```
 
@@ -463,7 +514,7 @@ Landing takes priority and skips ordinary advancement.
 88:81E4   8   8   LDA #$03
 88:81E6   8   8   JSL $848F07       ; Select landing sequence 3.
 88:81EA   8   8   LDA #$04
-88:81EC   8   8   STA $01           ; Set state offset $04. No explicit velocity clear occurs in this branch.
+88:81EC   8   8   STA $01           ; Set state offset $04. No explicit velocity clear occurs in this branch. Slow pair at t317 and fast pair at t322 in the stage $09 sequence.
 88:81EE   8   8   JMP $81FB         ; Jump to RTS without ticking the new sequence.
 ```
 
@@ -489,7 +540,7 @@ Read the landing marker before advancing it.
 88:81FC   8   8   LDA $0F
 88:81FE   8   8   BPL $88:8254      ; While +$0F bit 7 is clear, advance the sequence and return. A marker loaded by that call is seen on a later invocation.
 88:8200   8   8   LDA #$06
-88:8202   8   8   STA $01           ; A negative marker selects walking offset $06.
+88:8202   8   8   STA $01           ; A negative marker selects walking offset $06. These transitions occur on t350 and t355.
 88:8204   8   8   JSL $879ED4       ; Compare against player X to update the facing bit.
 88:8208   8   8   LDA $11
 88:820A   8   8   AND #$40
@@ -1155,11 +1206,17 @@ Return after positive upward movement.
 - `XSharp.Tests/BosspiderRomTests.cs`
 - `XSharp.Bosses.X1/Bosspider/Bosspider.cs`
 - `XSharp.Bosses.X1/Bosspider/Petitpider.cs`
+- `tools/parity/test_x1_bosspider.py`
+- `docs/parity/native-code/x1/x1-shared-82dfc0.md`
+- `docs/parity/native-code/x1/x1-service-82e0ef.md`
+- `docs/parity/native-code/x1/x1-service-80d2c1.md`
+- `docs/parity/native-code/x1/x1-service-84a4ab.md`
 
 ## Open questions
 
-- Static decoding only. No runtime trace establishes the number of eligible updates per video frame, paused passes, actual room occupancy, collision timing or complete XSharp parity.
-- The allocation scan and full-pass dispatch are verified separately. The exact scheduling of the boss relative to that pass, including the first possible same-frame child update, needs a trace.
+- The test uses the stage $09 event and foreground, DBR $86, RNG seed $1234 and a camera fixed at (5632, 256). The first scheduled visit is t0. A controlled player Y=296 for t253 alone triggers the launch. Clock $0B9C advances once per call. No inference about video frame duration, natural room occupancy or controller timing follows.
+- The normal $1428 scan runs before the owner. With zero through four free child slots the launched records form prefixes of 3, 2, 1, 0. Only the first failed allocation is attempted. The first two land on t317 and walk on t350. The next pair lands on t322 and walks on t355. All four use Y=440 on this floor. Compare the observed 33-visit delay with the managed landing animation.
 - Absolute table reads use the expected $86 data bank, consistent with startup and the revision-pinned local tests. Dynamic bank restoration across every call path was not traced.
 - The post-state effect entry can inherit 16-bit X from the owner branch or 8-bit X from interaction handling. Its two decoded instructions are width independent. The sequence reader similarly accepts different X widths before SEP.
-- The exact tile resolver, consequences of other contact codes, complete damage calculations, rendering and alternate passes remain outside this review. The managed side-contact fallback requires a separate terrain comparison.
+- Against a real pellet the owner enters defeat at t381. The combined restricted scan starts earlier than the owner, so even the selector release on t422 still leaves these children stationary. At t423 a saturated small pool allows all four to move once and retire. Their X values change from 5753, 5832, 5740, 5785 to 5752, 5831, 5743, 5782. Bosspider.OnDying calls Kill on its children immediately. Check the managed visibility and exact cleanup order across this interval.
+- The controlled split between the two types of descendant matters. On t422 the regular owner has already cleared $1F17 by the time the $3C bridges run. The $2B pass must wait for another sweep. A separate run stops before the first unmodeled cartridge access when effects have space. Further behavior of that path requires a separate device trace.

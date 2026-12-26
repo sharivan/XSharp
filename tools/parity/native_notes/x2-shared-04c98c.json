@@ -1,0 +1,419 @@
+{
+  "id": "x2-shared-04c98c",
+  "title": "Flame Stag head flame uses horizontal carry in its vertical anchor",
+  "game": "X2",
+  "summary": "Entry `$04:C98C` at file offset `$02498C` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $38 body or its indicated companion. For role two, X16 points to the owner and Y16 indexes four-byte records in bank six. The head adds a signed mirrored offset to the owner X word. The carry out of that ADC survives both the vertical byte extraction and sign extension. The Y addition therefore includes one extra pixel whenever that unsigned word sum overflows. This occurs for negative effective X offsets at ordinary room coordinates.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-flame-stag.md",
+    "docs/parity/native-code/x2/x2-service-00da22.md",
+    "docs/parity/native-code/x2/x2-shared-04c250.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "docs/bosses/review/flame-stag/Terrain.md",
+    "XSharp.Bosses.X2/Controllers/FlameStagControl.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagAnimation.cs",
+    "XSharp.Bosses.X2/Controllers/FlameStagProjectile.cs",
+    "XSharp.Bosses.X2/FlameStagShot.cs",
+    "XSharp.Tests/X2FlameStagTerrainTests.cs",
+    "XSharp.Tests/X2FlameStagProjectileTests.cs",
+    "tools/parity/test_x2_bank04_stag.py"
+  ],
+  "gaps": [
+    "head_anchor_samples covers all 38 rows in both orientations, with flag bits six and seven also set to prove the index mask. At (100,160) the Y carry occurs for 22 left-facing and 11 right-facing rows. At X=0 it never occurs. At X=$FFFF it occurs for the 33 nonzero offsets in each orientation. For anchor 14 facing left with Y=160, X=13 produces ($FFFF,138), X=14 produces (0,139), and X=15 produces (1,139). Both initial carry states agree.",
+    "The $04:C9A9 and $04:C9BF word BIT instructions start at $06:FFFF. Their high byte at $07:0000 observes the low WRAM scratch mirror just populated by STA $0000. Bit seven of that scratch byte supplies N. Both BIT operations preserve C, as do the conditional ORA instructions. The isolated test checks the temporary byte, carry and 16-bit A immediately before the Y addition.",
+    "entry_head_samples uses the event coordinates, loader completion, standing player position and held camera of the room probes. t0 is admission. From t1 through t237 in stage 04 the body precedes the head on every visit. The first carry occurs at t26, owner (3557,624.25) facing right, flags $0F. The head integer position is (3553,588). Stage 12 gives (1489,1348) at t22, from owner (1493,1384.75). Carry contributes on 203 of 237 updates and 208 of 238 respectively.",
+    "FlameStagProjectile.Head uses the matching offset and orientation tables, then adds anchor.Y independently. For the same input that expression gives 587 and 1347 in the first differing rows. At t1 it agrees in both rooms because mirroring anchor 14 makes its X offset positive. Compare after body.Advance and then head.Advance on each visit, including spawn. These results concern integer origins and script clocks only. Renderer alignment and the entity scheduler require separate evidence.",
+    "Zero owner mode bypasses the HP check. Mode four retires the head with byte indices. A different nonzero mode and zero masked HP reaches the same retirement while still in X16. The owner suppression byte skips only submission. Script selection and ticking still occur, including the first tick after a selector change."
+  ],
+  "blocks": [
+    {
+      "at": "04C923",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Role-two lifetime dispatch.",
+      "notes": {
+        "04C923": "Read the child lifetime.",
+        "04C925": "Jump via the two local handler words."
+      }
+    },
+    {
+      "at": "04C92C",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and continue into the owner check.",
+      "notes": {
+        "04C92E": "Set active phase.",
+        "04C930": "Fetch the graphics assignment for key $5D.",
+        "04C93A": "Merge existing orientation and the resource attributes.",
+        "04C93F": "Add two before the powered override.",
+        "04C945": "Select submission priority eight.",
+        "04C949": "Save the graphics key.",
+        "04C94D": "Set the two contact bytes to two.",
+        "04C951": "Clear the interaction gate.",
+        "04C953": "Clear the prior selector.",
+        "04C957": "Install the same bank-six address used by the anchor table.",
+        "04C960": "Use body animation group $58."
+      }
+    },
+    {
+      "at": "04C962",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Powered attributes and explicit defeat.",
+      "notes": {
+        "04C962": "Read the shared power byte.",
+        "04C96C": "Force palette bits to $0C when set.",
+        "04C970": "Widen index registers.",
+        "04C972": "Fetch the owner address from the child.",
+        "04C977": "Owner phase four means defeat.",
+        "04C979": "Other phases still need the HP rule.",
+        "04C97B": "Restore byte indexes on this exit.",
+        "04C97D": "Retire the head."
+      }
+    },
+    {
+      "at": "04C980",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Allow the introduction with HP zero.",
+      "notes": {
+        "04C980": "Read the owner phase again.",
+        "04C983": "The introduction bypasses HP.",
+        "04C988": "Ignore the display bit.",
+        "04C98A": "Zero HP branches directly to cleanup with indexes still wide."
+      }
+    },
+    {
+      "at": "04C98C",
+      "count": 44,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the origin, orient and select the animation.",
+      "notes": {
+        "04C98C": "Widen A as well as the live owner index.",
+        "04C98E": "Read owner flags and the following byte.",
+        "04C991": "Keep the low six bits.",
+        "04C995": "The second shift makes a byte displacement and leaves C clear.",
+        "04C997": "Read the packed X and Y offset bytes.",
+        "04C99A": "Word BIT obtains V from owner attribute bit six, preserving C.",
+        "04C99F": "Complement only the horizontal byte when facing right.",
+        "04C9A2": "Complete the negation without writing carry.",
+        "04C9A6": "Store the low offset byte at mirrored WRAM zero.",
+        "04C9A9": "Word BIT obtains N from $07:0000, the same scratch byte.",
+        "04C9AE": "Sign-extend a negative value without changing carry.",
+        "04C9B1": "Add the owner integer X. Its carry survives through the Y calculation.",
+        "04C9B4": "Publish integer X.",
+        "04C9B6": "Read the Y offset with the row flags in the high byte.",
+        "04C9BC": "Store Y for the same mirrored sign test.",
+        "04C9BF": "BIT obtains N and preserves the horizontal carry.",
+        "04C9C4": "Sign extension still preserves carry.",
+        "04C9C7": "Add owner integer Y and the horizontal carry.",
+        "04C9CA": "Publish integer Y.",
+        "04C9CE": "Clear horizontal orientation.",
+        "04C9D7": "XOR the owner orientation with the row flags.",
+        "04C9DE": "Clear vertical orientation before reapplying that bit alone.",
+        "04C9E7": "Read the script selector.",
+        "04C9EA": "Compare with the cached value.",
+        "04C9EC": "Skip restart when unchanged, still in X16.",
+        "04C9EE": "Save the new selector.",
+        "04C9F2": "Install the new script with byte indices."
+      }
+    },
+    {
+      "at": "04C9F6",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Tick before testing suppression.",
+      "notes": {
+        "04C9F6": "Normalize to X8 on the unchanged path. Also reached in X8 after a restart.",
+        "04C9F8": "Advance the head even if hidden.",
+        "04C9FC": "Read the suppression byte.",
+        "04CA00": "Suppression skips only submission.",
+        "04CA02": "Submit the independent head.",
+        "04CA06": "Return to the role dispatcher."
+      }
+    },
+    {
+      "at": "04CA07",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement.",
+      "notes": {
+        "04CA07": "Release the actor. The zero-HP branch also executes this call in X16.",
+        "04CA0B": "Return to the outer role handler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Owner phase four retires the head immediately. Phase zero permits zero HP.",
+      "refs": [
+        "04C974",
+        "04C980"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X before the first addition.",
+      "refs": [
+        "04C9B1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y receives the propagated carry.",
+      "refs": [
+        "04C9C7"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low six animation flag bits select the anchor.",
+      "refs": [
+        "04C98E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Owner facing, read through a word starting one byte earlier as well.",
+      "refs": [
+        "04C99A",
+        "04C9D2"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 0",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven owner health bits.",
+      "refs": [
+        "04C985"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Head lifetime.",
+      "refs": [
+        "04C923",
+        "04C92E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Head integer X.",
+      "refs": [
+        "04C9B4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Head integer Y.",
+      "refs": [
+        "04C9CA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Resource key $5D.",
+      "refs": [
+        "04C949"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Independent orientation and palette.",
+      "refs": [
+        "04C941",
+        "04C96E",
+        "04C9DA",
+        "04C9E5"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission priority eight.",
+      "refs": [
+        "04C945"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $58.",
+      "refs": [
+        "04C960"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Assigned graphics entry.",
+      "refs": [
+        "04C934"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Initial pointer $D0CC.",
+      "refs": [
+        "04C95A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Back pointer to the body.",
+      "refs": [
+        "04C972"
+      ]
+    },
+    {
+      "base": "Type 3 ID $38 role 2",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Last script selector.",
+      "refs": [
+        "04C953",
+        "04C9EA",
+        "04C9EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Zero-extended offset scratch. Bank seven low WRAM aliases the low byte.",
+      "refs": [
+        "04C9A6",
+        "04C9BC"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90",
+      "size": 1,
+      "meaning": "Head suppression gate.",
+      "refs": [
+        "04C9FC"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD91",
+      "size": 1,
+      "meaning": "Powered attribute override.",
+      "refs": [
+        "04C962"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04C928",
+      "width": 2,
+      "bank": "04",
+      "target": "04C92C",
+      "use": "04C925",
+      "meaning": "Head phase offset $00."
+    },
+    {
+      "at": "04C92A",
+      "width": 2,
+      "bank": "04",
+      "target": "04C962",
+      "use": "04C925",
+      "meaning": "Head phase offset $02."
+    },
+    {
+      "at": "04C958",
+      "width": 2,
+      "bank": "06",
+      "target": "06D0CC",
+      "use": "04C957",
+      "meaning": "Start of the four-byte anchor records."
+    },
+    {
+      "at": "04C97E",
+      "width": 2,
+      "bank": "04",
+      "target": "04CA07",
+      "use": "04C97D",
+      "meaning": "Retire the head."
+    },
+    {
+      "at": "04C9F3",
+      "width": 3,
+      "target": "08C690",
+      "use": "04C9F2",
+      "meaning": "Install the new script with byte indices."
+    },
+    {
+      "at": "04C9F9",
+      "width": 3,
+      "target": "08C673",
+      "use": "04C9F8",
+      "meaning": "Advance the head even if hidden."
+    },
+    {
+      "at": "04CA03",
+      "width": 3,
+      "target": "00D859",
+      "use": "04CA02",
+      "meaning": "Submit the independent head."
+    },
+    {
+      "at": "04CA08",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "04CA07",
+      "meaning": "Release the actor. The zero-HP branch also executes this call in X16."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06D0CC",
+      "uses": [
+        "04C9E7",
+        "04C997",
+        "04C9E0"
+      ],
+      "stride": 4,
+      "count": 38,
+      "meaning": "Selector, packed signed X and Y and orientation mask. The 38-row domain follows the body animation flags and the isolated controls."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # X1 — Bosspider defeat submission, scattered effects and fixed-color transfer
 
-X1 USA v1.0, $82:DFC0 at headerless file offset $015FC0. The two phase-zero exits converge on a long jump to presentation. The transition is one visit later than the last decrement. Follow the owning six-entry defeat table through the 255-count burst, installation of an indirect fixed-color transfer, a 192-count expansion, 31 even-tick decrements and the replacement of the stage result. These are actor visits measured from the first defeat dispatch.
+X1 USA v1.0, $82:DFC0 at headerless file offset $015FC0. The two phase-zero exits converge on a long jump to presentation. The transition is one visit later than the last decrement. Follow the owning six-entry defeat table through the 255-count burst, installation of an indirect fixed-color transfer, a 192-count expansion, 31 even-tick decrements and the replacement of the stage result. These are actor visits measured from the first defeat dispatch. The live-HP collision control starts from stage $09 row 116. The two adjacent visits use the same $D652 box. Contact reflects at t348 and can kill at t349. With small-effect capacity exhausted after the hold, the departure latch rises on t900. The next two player checks both request action $1A because the boss clears the first request during its retirement pass.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -119,18 +119,18 @@ Weapon result and defeat transition. The tests isolate the returned Z flag and H
 ```asm
 ; Source    M   X   Instruction       Interpretation
 82:DC76   8   8   DEC $3F
-82:DC78   8   8   JSL $849B43       ; The shared weapon helper supplies Z.
+82:DC78   8   8   JSL $849B43       ; The shared weapon helper supplies Z. The ordinary pellet can contact before +$28 enables damage. The weapon check follows the entire battle step.
 82:DC7C   8   8   BEQ $82:DCCC      ; Z set skips the damage response.
 82:DC7E   8   8   LDA $27
 82:DC80   8   8   AND #$7F
 82:DC82   8   8   BNE $82:DCB7      ; Remaining boss HP selects the nonlethal branch.
 82:DC84   8   8   LDA $0BCF
 82:DC87   8   8   AND #$7F
-82:DC89   8   8   BEQ $82:DCBB      ; Defer defeat when the player has zero low-seven-bit HP.
+82:DC89   8   8   BEQ $82:DCBB      ; Defer defeat when the player has zero low-seven-bit HP. Player HP $80 takes the same deferred path as zero. $81 permits entry.
 82:DC8B   8   8   LDA #$13
 82:DC8D   8   8   JSL $8088A2       ; Submit CPU command $13.
 82:DC91   8   8   LDA #$06
-82:DC93   8   8   STA $01           ; Primary offset six forces the child cleanup check in x1-bosspider.
+82:DC93   8   8   STA $01           ; Primary offset six forces the child cleanup check in x1-bosspider. The t349 trigger leaves +$20 at $D652 while the primary state becomes six.
 82:DC95   8   8   STZ $02
 82:DC97   8   8   STZ $03           ; Clear both secondary and resume offsets.
 82:DC99   8   8   LDA #$01
@@ -207,7 +207,7 @@ Visit 41.
 ; Source    M   X   Instruction       Interpretation
 82:DF9E   8   8   STZ $1F13
 82:DFA1   8   8   STZ $1F14
-82:DFA4   8   8   STZ $1F17         ; Release the same three pass selectors.
+82:DFA4   8   8   STZ $1F17         ; Release the same three pass selectors. The same-tick short pass resumes, but the earlier child pass already used the restricted selector.
 82:DFA7   8   8   LDA #$02
 82:DFA9   8   8   STA $02           ; Next visit begins the scattered-effect phase.
 82:DFAB   8   8   LDY #$02
@@ -332,7 +332,7 @@ Offset four, one setup visit.
 82:E003  16  16   LDX #$D6A8
 82:E006  16  16   LDY #$0AA1
 82:E009  16  16   LDA #$0006
-82:E00C  16  16   MVN $86,$00       ; Seven bytes to the channel-seven descriptor. A finishes at $FFFF and DBR becomes zero.
+82:E00C  16  16   MVN $86,$00       ; Seven bytes to the channel-seven descriptor. A finishes at $FFFF and DBR becomes zero. The first checked publication is at t646.
 82:E00F  16  16   LDX #$D6AF
 82:E012  16  16   LDY #$0B22
 82:E015  16  16   LDA #$0009
@@ -378,7 +378,7 @@ Offset six.
 82:E05F   8   8   STA $00CB
 82:E062   8   8   STA $00CC
 82:E065   8   8   STA $00CD         ; On expiry seed three levels to 31.
-82:E068   8   8   STZ $0AA1         ; Disable the descriptor.
+82:E068   8   8   STZ $0AA1         ; Disable the descriptor. The t838 publication sends the three direct levels and no longer enables this channel.
 82:E06B   8   8   RTL               ; No last submission or shift.
 ```
 
@@ -418,7 +418,7 @@ Offset eight, no submissions.
 82:E08B   8   8   DEC $00CD         ; Decrement all three, test only $CD.
 82:E08E   8   8   BNE $82:E099
 82:E090   8   8   LDA #$01
-82:E092   8   8   STA $1F23         ; Set departure latch to one.
+82:E092   8   8   STA $1F23         ; Set departure latch to one. t900 in the t349 lethal control. The earlier player check still saw zero.
 82:E095   8   8   LDA #$0A
 82:E097   8   8   STA $02           ; Offset ten on the following visit.
 82:E099   8   8   RTL
@@ -432,7 +432,7 @@ Final offset.
 ; Source    M   X   Instruction       Interpretation
 82:E09A   8   8   STZ $1F0C
 82:E09D   8   8   STZ $0BD8         ; Clear the two interaction gates.
-82:E0A0   8   8   JSL $849FFE       ; Release the player action, substate and +$6E.
+82:E0A0   8   8   JSL $849FFE       ; Release the player action, substate and +$6E. The t901 player had already requested action $1A. This call clears it while leaving $1F23 asserted.
 82:E0A4   8   8   LDA #$04
 82:E0A6   8   8   STA $1F10         ; Write four to the global result.
 82:E0A9   8   8   LDA #$01
@@ -524,9 +524,23 @@ Initialize in word widths with DBR zero.
 - `XSharp.Bosses.X1/Bosspider/Bosspider.cs`
 - `XSharp/Engine/Entities/Enemies/Bosses/Boss.cs`
 - `tools/parity/test_x1_control_transfers.py`
+- `tools/parity/test_x1_bosspider.py`
+- `docs/parity/native-code/x1/x1-shared-82de86.md`
+- `docs/parity/native-code/x1/x1-service-82e0ef.md`
+- `docs/parity/native-code/x1/x1-service-8196dc.md`
+- `docs/parity/native-code/x1/x1-actor-ray-field.md`
+- `docs/parity/native-code/x1/x1-interrupts.md`
+- `XSharp.Tests/BosspiderRomTests.cs`
+- `tools/parity/native_x1_stage_composition.py`
 
 ## Open questions
 
 - Regression case. Run the first 489 defeat visits with an exhausted effect pool and a single increment of $0B9C per visit. Expect 41 transfers at $DFC0, 255 scatter calls, one setup, then 16 narrow and 175 wide shifts before the nonpresenting expiry. The last 31 even decrements require 61 or 62 further visits, followed by retirement on visit 551 or 552. Seed an ascending buffer to detect the overlap in the wide move.
 - Bosspider.OnDying removes managed children then calls Boss.OnDying. The inherited UseX1DefeatSequence is false. Boss.Die requests a 60-frame freeze, the generic effect loop uses five-frame spacing, and ExplosionFinished compares against 542. The six native phases above use distinct counters and a global four-tick mask. Compare the first post-hit update and the control release before attributing a frame difference.
-- The probe exercises CPU writes and table motion only. Determine whether the extra source at $7F:D0E0 is consumed on any visible scanline and whether the stage scheduler allows the final visit after $1F23. Check live pool pressure and phase alignment. X1 actors $5D and $66 reuse similar descriptor staging. No cross-title identity is claimed.
+- The test starts at stage $09 event 116, DBR $86 and M8/X8, RNG $1234, camera (5632, 256). t0 is the first scan from $80:D233. It supplies the player and clock, holds the camera using $1F19, resets the queues and launches a normal type-zero pellet on the designated tick. $0C32 diverts body contact away from the player. The audio worker is observed by command only. These times count admitted CPU scans, independent of video interrupts.
+- The experiment bosspider_axes checks 129 distinct positions at each of t348 and t349. Relative to the final body at (5784, 433), target the pellet at (5784 + dx, 423 + dy). The active box $86:D652 has half extents 26 and 19. The pellet $86:BE1D contributes four more on each axis. At both times $84:9E10 is reached through absolute X distance 30 and absolute Y distance 23 inclusive. The 107 contacts all reflect at t348 and are lethal at t349 with one HP. All four exact corners also kill at t349.
+- Bosspider.GetHitbox selects OPEN_HITBOX with half extents 16 and 22 in the vulnerable state. BosspiderRomTests checks the values at $86:D657. This constant comparison cannot establish whether the active native path selected that record. The native action instead changes +$28 while retaining $D652. Compare the actual managed intersection test with these controls, including the equality cases.
+- A surviving 24-HP target receives $97 and a 24-count cooldown. With target HP one and player HP zero or $80, the pellet still gives target HP $80 but primary state four remains. Player HP $81 permits defeat. An initial target byte zero bypasses the helper. An initial $80 enters it but its mask then returns zero without handling a pellet.
+- After the t349 lethal shot, effect $09 is possible from the pellet at t391. The next scatter with free capacity reaches $84:A46D, the unmodeled cartridge boundary. A separate control reserves every free small slot at t391. Its release timing and color expansion are conditional on that pressure.
+- The CPU publisher at $80:83D9 installs channel seven with indirect mode $40, port $2132, list $00:0AD2 and bank $7F at sampled points in t646 through t837. The first 224 source bytes are all nonzero from t674 and all $FF from t720. The extra source $7F:D0E0 remains untouched. At t838 the descriptor is disabled and direct fixed levels start at 31. Visible scanline alignment still requires a display trace.
+- Calling the active player dispatcher at $81:8258 before the sweeps on t900 through t904 produces two requests at $81:96DC. The first on t901 is cleared by the retiring boss. On t902 the second survives. On t903 the player advances to $1A/$02. This covers scheduler order conditional on both the player and enemy remaining eligible. Check the outer stage flow and display timing separately.

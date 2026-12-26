@@ -1,0 +1,926 @@
+{
+  "id": "x3-shared-05979c",
+  "game": "X3",
+  "title": "Sigma phase changes, the odd palette boundary and the virus handoff",
+  "summary": "$05:979C (headerless file offset $02979C). The first death reaches a separate 128-color fade whose first target retains one old byte. The second takes its exit at the first positive marker. Neither is the ordinary stage victory. test_x3_sigma_defeat follows the two lethal hits independently through the next actor ID. This extends x3-event-20 and x3-actor-44 with queue, color, capacity and timing evidence.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-44.md",
+    "docs/parity/native-code/x3/x3-actor-4a.md",
+    "docs/parity/native-code/x3/x3-boss-victory.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-pool-f527-2a.md",
+    "docs/parity/native-code/x3/x3-service-02e016.md",
+    "docs/parity/native-code/x3/x3-service-04c0f7.md",
+    "docs/parity/native-code/x3/x3-shared-13e3bf.md",
+    "docs/parity/native-code/x3/x3-shared-0096f6.md",
+    "docs/parity/native-code/x3/x3-shared-3fe34a.md",
+    "docs/parity/native-code/x3/x3-shared-3fe2fc.md",
+    "docs/parity/native-code/x3/x3-shared-05a216.md",
+    "docs/parity/native-code/x3/x3-service-00b1dc.md",
+    "docs/bosses/X3.md",
+    "XSharp.Bosses.X3/Module.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/CapSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/KaiserSigma.cs",
+    "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs"
+  ],
+  "blocks": [
+    {
+      "at": "059518",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "First form. The ordinary stage-13 slot starts combat with byte A and indexes, direct page at the body and DBR $06.",
+      "notes": {
+        "059522": "The stationary test takes action zero. A separate control supplies action four and lets it move before the shot.",
+        "059525": "Queue the slot address before examining the projectile.",
+        "059529": "Row $1F, column zero at one HP. $04:CF5C returns the lethal result with N set.",
+        "059533": "HP already zero can also take this path after a miss. The test requires a real overlap."
+      }
+    },
+    {
+      "at": "05954F",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "First form, lethal path at t=0.",
+      "notes": {
+        "059557": "Set the phase selector to zero independently of the two inner sequence bytes.",
+        "05955B": "Both velocity words become zero. Gravity and +$2F are left alone.",
+        "05956F": "Post $9E when the player is alive and not in the alternate equipment case.",
+        "059575": "Select script zero on the already queued body.",
+        "059588": "One tick later the stationary fixture has group $B1, image zero, cursor $C8B3, marker $80 and timer $FE. The queue reader emits $12:C6F0."
+      }
+    },
+    {
+      "at": "059594",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Idle on the left half of the supplied room.",
+      "notes": {
+        "059594": "Test only the sign of the low X byte. The left half sets bit six."
+      }
+    },
+    {
+      "at": "05959E",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Idle on the right, including the common countdown.",
+      "notes": {
+        "0595A0": "X=$07D0 clears bit six before the fixture queues the body.",
+        "0595A8": "The first visit seeds 60 and consumes one immediately.",
+        "0595B5": "Both outcomes reach the same decrement.",
+        "0595BD": "Only zero after decrement selects the next action."
+      }
+    },
+    {
+      "at": "05962A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Controlled jumping action, first direction.",
+      "notes": {
+        "059630": "Seed upward speed $0600.",
+        "059636": "Facing flag selects signed horizontal speed +4 or -4 pixels per update."
+      }
+    },
+    {
+      "at": "05963E",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Other direction and gravity.",
+      "notes": {
+        "059644": "Keep $40 in the low acceleration byte. This survives the lethal clear of both velocities.",
+        "05964E": "Script two is selected without setting +$2F."
+      }
+    },
+    {
+      "at": "059653",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Advance the jump after the animation marker.",
+      "notes": {
+        "059659": "The first marker restarts script two and increments +$3B.",
+        "059665": "The fixture reaches X=1964, Y=2677 on its hit after nine earlier action visits.",
+        "05966B": "The rising side bypasses the horizontal proximity test."
+      }
+    },
+    {
+      "at": "059726",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Outer death dispatcher after the ordinary hit.",
+      "notes": {
+        "059726": "Index by the byte in +$3B. These are even byte offsets in bank $05."
+      }
+    },
+    {
+      "at": "05973B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "The landing gate differs from being physically in the air.",
+      "notes": {
+        "05973D": "The jumping example leaves +$2F zero and selects phase four at the same altitude on t=1.",
+        "059743": "A forced +$2F=1 runs collision each time. On t=18 it reaches the actual floor at Y=2719.",
+        "059749": "Only bit two authorizes progression."
+      }
+    },
+    {
+      "at": "059750",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "End of the landing gate and common 30-count setup.",
+      "notes": {
+        "059750": "Clear the supplied gate on floor contact.",
+        "05975A": "No count is spent yet.",
+        "059766": "Overwrite two with four before returning."
+      }
+    },
+    {
+      "at": "05976A",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Stationary t=2.",
+      "notes": {
+        "05976A": "Advance one phase with no countdown."
+      }
+    },
+    {
+      "at": "059770",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Stationary t=3.",
+      "notes": {
+        "059770": "Clear the three color bytes.",
+        "05977D": "Keep the variant nonzero for completion of the shared sequence."
+      }
+    },
+    {
+      "at": "059783",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Stationary t=4 through t=33.",
+      "notes": {
+        "059783": "The decrement to zero still returns through visibility."
+      }
+    },
+    {
+      "at": "05978B",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Wait through both positive and negative marker updates.",
+      "notes": {
+        "05978B": "First common update t=34, release t=94, task post t=95. With clock zero at contact the first moving smoke and burst are both t=96.",
+        "059791": "At t=584 the slot leaves the image queue but marker one is nonnegative. The worker finishes after t=615. The actor observes $FF in $58 at t=616.",
+        "059795": "The value $FF in +$34 on t=676 finally selects the transition.",
+        "059799": "This 30 is not spent by the palette phases."
+      }
+    },
+    {
+      "at": "05979C",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Save the low 256 bytes of palette WRAM, then initialize an unaligned target.",
+      "notes": {
+        "05979C": "At t=677 widen both operands. Preserve DBR around MVN.",
+        "0597A8": "A=$00FF copies 256 bytes from $00:0300 to $7F:CB40. MVN leaves DBR=$7F.",
+        "0597AB": "Restore $06 before later absolute accesses.",
+        "0597AC": "X starts at $00FF, an odd offset.",
+        "0597B2": "Word stores cover $7F:C941..CA40 inclusive. The low byte at $7F:C940 survives. The low byte of the following row at $7F:CA40 is cleared.",
+        "0597B8": "On the final pair of decrements X wraps to $FFFF, N=1.",
+        "0597BE": "Set mask $50 then clear the saved row byte. The timer remains 30."
+      }
+    },
+    {
+      "at": "0597C9",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Advance all three BGR555 components by one toward each target, once per update.",
+      "notes": {
+        "0597CE": "128 words from displacement zero.",
+        "0597D4": "$02:E016 counts equal words before writing. Any initial mismatch returns C=1 even if the last step reaches the target.",
+        "0597DA": "Keep phase $0C until a whole visit starts equal.",
+        "0597E4": "Byte A, word X=$00A0 and Y=$001C. The loader writes $0440..045F. This is outside both ranges restored by task $20.",
+        "0597EC": "The fixture reaches black at t=696. The confirmation visit is t=697."
+      }
+    },
+    {
+      "at": "0597EF",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Convert in place on the next visit.",
+      "notes": {
+        "0597F1": "With synthetic $0300=$4CA5, zero elsewhere in the low range and zero retained byte, the same active $0D18 becomes $5F on t=698.",
+        "0597F9": "Clear visibility as well as the three primary dispatch bytes."
+      }
+    },
+    {
+      "at": "059986",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Later Kaiser setup after resource completion. The original saved colors become the next targets.",
+      "notes": {
+        "059989": "Wait for slot $10 to retire. The test enters this phase directly with a completed job."
+      }
+    },
+    {
+      "at": "05998C",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Prepare Kaiser target colors after slot completion.",
+      "notes": {
+        "05999D": "Overwrite all of $7F:C940..CA3F, including the previously retained first byte.",
+        "0599A9": "Also save 64 bytes starting at $0480.",
+        "0599B3": "Duplicate the first of the two rows at $04A0."
+      }
+    },
+    {
+      "at": "059ADA",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Kaiser after the opening dialogue.",
+      "notes": {
+        "059AE4": "Clear the child suppression bit.",
+        "059AE8": "Replace the setup queue selector $0C with six. The parent now queues a real pointer as well as all three linked records."
+      }
+    },
+    {
+      "at": "059B4D",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Second form contact after the action and the clock-dependent shot check.",
+      "notes": {
+        "059B57": "Dispatch the sampled action zero with its initial command triplet.",
+        "059B5D": "Row $20, column one takes the lethal branch. Column zero takes the alternate $04:CF19 handler and leaves the body alive in the same setup.",
+        "059B69": "The miss path alone reaches the player-contact service here."
+      }
+    },
+    {
+      "at": "059BCF",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Start the linked animation before scanning.",
+      "notes": {
+        "059BD1": "Write commands 8, 12 and 1. The $44 records use offsets 4, 0 and 2 in allocation order.",
+        "059BE4": "Script $18. There is no separate script selection in the following death branch."
+      }
+    },
+    {
+      "at": "059B83",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Second form, lethal path at t=0.",
+      "notes": {
+        "059B8B": "Kaiser uses +$3A, unlike the first form.",
+        "059B9B": "Request player hold on this path too.",
+        "059B9F": "Publish the slot after contact. The three later records see the new primary value four on the same pass.",
+        "059BB2": "Group $B3, image $28, cursor $CB30, marker zero and timer five after the tick. Four packed pointers are $12:D994, $12:D091, $12:D580 and $12:D613."
+      }
+    },
+    {
+      "at": "078F12",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Linked record after copying the body position. X is the word-sized parent direct page.",
+      "notes": {
+        "078F19": "Each of the three $44 records inherits phase four after the hit.",
+        "078F22": "Bit zero in parent +$36 controls submission on this pass."
+      }
+    },
+    {
+      "at": "078F2D",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Linked record on further visits.",
+      "notes": {
+        "078F31": "Read the marker in the parent slot even on the pass when it is released.",
+        "078F38": "Marker one suppresses the image. These records remain allocated in the measured handoff."
+      }
+    },
+    {
+      "at": "078F3B",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Marker zero.",
+      "notes": {
+        "078F3B": "Submit the linked record."
+      }
+    },
+    {
+      "at": "078F3F",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Negative marker.",
+      "notes": {
+        "078F3F": "Only a negative marker takes the cleanup path here."
+      }
+    },
+    {
+      "at": "059DAD",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Death table indexed by +$3A.",
+      "notes": {
+        "059DAD": "Every transition advances this byte independently from the shared sequence at +$02 and +$03."
+      }
+    },
+    {
+      "at": "059DC0",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Kaiser t=1.",
+      "notes": {
+        "059DC8": "Set the 90-count delay.",
+        "059DD2": "Clear both bytes of the boss pointer now. The first form retains it."
+      }
+    },
+    {
+      "at": "059DDA",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Kaiser t=2.",
+      "notes": {
+        "059DDA": "Clear the color components, set phase and variant four and set bit zero of $1F5D."
+      }
+    },
+    {
+      "at": "059DF2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Kaiser t=3..92.",
+      "notes": {
+        "059DF2": "Wait for zero on entry."
+      }
+    },
+    {
+      "at": "059DFA",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Kaiser reacts to a positive marker without waiting for the shared sequence to finish.",
+      "notes": {
+        "059DFA": "First common update t=93. Release t=153. Post t=154. The first burst is t=155 and the first moving smoke t=156 at the selected clock.",
+        "059E00": "Only zero keeps polling. On t=643 the common sequence sets marker one and stops normal submission.",
+        "059E04": "Set TM shadow to $11. BG2 is disabled independently of the shared $1EAA test.",
+        "059E0D": "Start the first of two delays of 30."
+      }
+    },
+    {
+      "at": "059E10",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Kaiser moves both offsets before task $20 restores its colors.",
+      "notes": {
+        "059E12": "Decrement before testing. The change occurs at t=673.",
+        "059E1E": "Write $8000 to both secondary offsets.",
+        "059E2A": "Write $0440..045F. Worker status is still five. Its restore follows t=674, before the t=675 actor pass.",
+        "059E32": "Only the command request is relevant. The fixture suppresses the transfer.",
+        "059E38": "Start the next 30."
+      }
+    },
+    {
+      "at": "059E3F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Message request t=703.",
+      "notes": {
+        "059E48": "Request $1F from the small pool. A successful request sets $1F3F bit seven.",
+        "059E4E": "Advance even when the pool is full."
+      }
+    },
+    {
+      "at": "059E51",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Await window release.",
+      "notes": {
+        "059E54": "A held mapped $80 and a grant each pass give 229 text admissions t=794..1022. The window clears bit seven after the actor at t=1072.",
+        "059E5A": "At t=1073 request player release. The following player pass sees $80, with no victory action."
+      }
+    },
+    {
+      "at": "059E5F",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Reserve the virus actor before giving up the Kaiser slot.",
+      "notes": {
+        "059E61": "Search 15 enemy records with word X. Z=1 selects the free slot.",
+        "059E67": "Reserve $0E18 in the supplied order on t=1074, after the three linked records.",
+        "059E6C": "Set ID $60 with the old parent still active.",
+        "059E71": "Clear parent header, inner states and visibility. Marker one in +$34 survives."
+      }
+    },
+    {
+      "at": "059E75",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Full enemy pool.",
+      "notes": {
+        "059E75": "Return in byte widths with +$3A=$0C. Retry allocation, not the dialogue."
+      }
+    },
+    {
+      "at": "059FAE",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "First virus visit on the same scan because the new slot is later.",
+      "notes": {
+        "059FB2": "Clear 32 word entries.",
+        "059FBD": "Set $1F60 to $FF.",
+        "059FC8": "Advance to setup offset two, seen on t=1075. The next phase restores TM shadow $13 and sets offsets $80 and $48."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "First body",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed velocity words, both zeroed on lethal contact.",
+      "refs": [
+        "05955B",
+        "05955D",
+        "05955F",
+        "059561"
+      ]
+    },
+    {
+      "base": "First body",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Jump acceleration survives contact. The sample uses $40.",
+      "refs": [
+        "059646",
+        "059665"
+      ]
+    },
+    {
+      "base": "First body",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero integrates and tests the floor after the hit. Jumping alone left this byte zero.",
+      "refs": [
+        "05973B",
+        "059750"
+      ]
+    },
+    {
+      "base": "First body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Death table byte offset. Writes two then four in one visit. Later values $0A and $0C select colors.",
+      "refs": [
+        "059726",
+        "059762",
+        "059766",
+        "059795",
+        "0597C6"
+      ]
+    },
+    {
+      "base": "Both bodies",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Lead delay, 30 or 90. In form one the second seed of 30 survives the transition unchanged.",
+      "refs": [
+        "05975A",
+        "059799",
+        "059DC8",
+        "059E0D",
+        "059E38"
+      ]
+    },
+    {
+      "base": "Both bodies",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "First form needs a negative value. Kaiser advances at any nonzero value.",
+      "refs": [
+        "05978F",
+        "059DFE"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CB40",
+      "size": 256,
+      "meaning": "Saved BG colors. Copied to $C940 later when the resource job has retired.",
+      "refs": [
+        "0597A2",
+        "0597A8",
+        "05999D"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C940",
+      "size": 1,
+      "meaning": "Old low target byte preserved by the odd clear. It determines the first color together with a cleared high byte.",
+      "refs": [
+        "0597AC",
+        "0597B2",
+        "0597D4"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$C941",
+      "size": 256,
+      "meaning": "Word stores at odd offsets clear through $CA40, including one byte beyond the 128-word target.",
+      "refs": [
+        "0597B2",
+        "0597B8"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0008",
+      "size": 2,
+      "meaning": "128 target words for $02:E016. C reports at least one mismatch on entry.",
+      "refs": [
+        "0597CE",
+        "0597D4",
+        "0597DA"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0440",
+      "size": 32,
+      "meaning": "Palette row loaded by $01:804A with X=$A0 and Y=$1C. Outside $0300..03FF and $0480..04FF.",
+      "refs": [
+        "0597E4",
+        "059E2A"
+      ]
+    },
+    {
+      "base": "Kaiser",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Even death phases. The final phase retries until an enemy slot is available.",
+      "refs": [
+        "059DAD",
+        "059E4E",
+        "059E58",
+        "059E75"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0D08",
+      "size": 3,
+      "meaning": "Three animation commands observed by the linked actors on the hit visit.",
+      "refs": [
+        "059BD1",
+        "059BD6",
+        "059BDB"
+      ]
+    },
+    {
+      "base": "Linked actor $44",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent direct page. Positive marker suppresses drawing without clearing this record.",
+      "refs": [
+        "078F2F",
+        "078F31",
+        "078F3A"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$00C1",
+      "size": 1,
+      "meaning": "TM shadow. Kaiser writes $11 on leaving the sequence, even with the background override clear.",
+      "refs": [
+        "059E04"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1EA2",
+      "size": 4,
+      "meaning": "Two BG2 displacement words forced to $8000 after 30 visits.",
+      "refs": [
+        "059E1E",
+        "059E21"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Window bit seven blocks the release call. A full small pool leaves this bit clear in the supplied control.",
+      "refs": [
+        "059E48",
+        "059E51",
+        "059E54"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Set by the newly created actor during the same scan when allocated above the old slot.",
+      "refs": [
+        "059FBD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "05972B",
+      "width": 2,
+      "bank": "05",
+      "target": "05973B",
+      "use": "059728",
+      "meaning": "Landing gate"
+    },
+    {
+      "at": "05972D",
+      "width": 2,
+      "bank": "05",
+      "target": "059764",
+      "use": "059728",
+      "meaning": "Intermediate assignment shared by fallthrough"
+    },
+    {
+      "at": "05972F",
+      "width": 2,
+      "bank": "05",
+      "target": "05976A",
+      "use": "059728",
+      "meaning": "Advance selector"
+    },
+    {
+      "at": "059731",
+      "width": 2,
+      "bank": "05",
+      "target": "059770",
+      "use": "059728",
+      "meaning": "Clear three color bytes"
+    },
+    {
+      "at": "059733",
+      "width": 2,
+      "bank": "05",
+      "target": "059783",
+      "use": "059728",
+      "meaning": "Wait then run the common sequence"
+    },
+    {
+      "at": "059735",
+      "width": 2,
+      "bank": "05",
+      "target": "05979C",
+      "use": "059728",
+      "meaning": "Save colors and initialize target"
+    },
+    {
+      "at": "059737",
+      "width": 2,
+      "bank": "05",
+      "target": "0597C9",
+      "use": "059728",
+      "meaning": "Converge and test for equality"
+    },
+    {
+      "at": "059739",
+      "width": 2,
+      "bank": "05",
+      "target": "0597EF",
+      "use": "059728",
+      "meaning": "Replace ID in the same slot"
+    },
+    {
+      "at": "059DB2",
+      "width": 2,
+      "bank": "05",
+      "target": "059DC0",
+      "use": "059DAF",
+      "meaning": "Set countdown"
+    },
+    {
+      "at": "059DB4",
+      "width": 2,
+      "bank": "05",
+      "target": "059DDA",
+      "use": "059DAF",
+      "meaning": "Prepare color state"
+    },
+    {
+      "at": "059DB6",
+      "width": 2,
+      "bank": "05",
+      "target": "059DF2",
+      "use": "059DAF",
+      "meaning": "Poll until marker one"
+    },
+    {
+      "at": "059DB8",
+      "width": 2,
+      "bank": "05",
+      "target": "059E10",
+      "use": "059DAF",
+      "meaning": "Move BG2 after 30"
+    },
+    {
+      "at": "059DBA",
+      "width": 2,
+      "bank": "05",
+      "target": "059E3F",
+      "use": "059DAF",
+      "meaning": "Request a message after 30 more"
+    },
+    {
+      "at": "059DBC",
+      "width": 2,
+      "bank": "05",
+      "target": "059E51",
+      "use": "059DAF",
+      "meaning": "Wait for release"
+    },
+    {
+      "at": "059DBE",
+      "width": 2,
+      "bank": "05",
+      "target": "059E5F",
+      "use": "059DAF",
+      "meaning": "Create $60 or retry"
+    },
+    {
+      "at": "059526",
+      "width": 3,
+      "target": "02D636",
+      "use": "059525",
+      "meaning": "Submit before contact."
+    },
+    {
+      "at": "05952A",
+      "width": 3,
+      "target": "04CB74",
+      "use": "059529",
+      "meaning": "Test the first body."
+    },
+    {
+      "at": "059570",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "05956F",
+      "meaning": "Request player hold."
+    },
+    {
+      "at": "059576",
+      "width": 3,
+      "target": "04B967",
+      "use": "059575",
+      "meaning": "Install script zero."
+    },
+    {
+      "at": "059589",
+      "width": 3,
+      "target": "04B94A",
+      "use": "059588",
+      "meaning": "Tick the resulting image."
+    },
+    {
+      "at": "059666",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "059665",
+      "meaning": "Jump integration."
+    },
+    {
+      "at": "059744",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "059743",
+      "meaning": "Test the floor only on the gated path."
+    },
+    {
+      "at": "05978C",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "05978B",
+      "meaning": "Wait for a negative marker."
+    },
+    {
+      "at": "0597D5",
+      "width": 3,
+      "target": "02E016",
+      "use": "0597D4",
+      "meaning": "Use 128 color words."
+    },
+    {
+      "at": "0597E5",
+      "width": 3,
+      "target": "01804A",
+      "use": "0597E4",
+      "meaning": "Install the final row before the ID swap."
+    },
+    {
+      "at": "059B5E",
+      "width": 3,
+      "target": "04CB74",
+      "use": "059B5D",
+      "meaning": "Test the second body."
+    },
+    {
+      "at": "059BA0",
+      "width": 3,
+      "target": "02D636",
+      "use": "059B9F",
+      "meaning": "Submit after contact."
+    },
+    {
+      "at": "059BE5",
+      "width": 3,
+      "target": "04B967",
+      "use": "059BE4",
+      "meaning": "Install a combat script before damage."
+    },
+    {
+      "at": "059DFB",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "059DFA",
+      "meaning": "Leave on marker one."
+    },
+    {
+      "at": "059E2B",
+      "width": 3,
+      "target": "01804A",
+      "use": "059E2A",
+      "meaning": "Write the row before the task completes."
+    },
+    {
+      "at": "059E49",
+      "width": 3,
+      "target": "02FCB1",
+      "use": "059E48",
+      "meaning": "Try to open the message."
+    },
+    {
+      "at": "059E5B",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "059E5A",
+      "meaning": "Release player control."
+    },
+    {
+      "at": "059E62",
+      "width": 3,
+      "target": "02D8A7",
+      "use": "059E61",
+      "meaning": "Check enemy capacity."
+    },
+    {
+      "at": "059E72",
+      "width": 3,
+      "target": "02D928",
+      "use": "059E71",
+      "meaning": "Clear old owner after allocation."
+    }
+  ],
+  "gaps": [
+    "Regression. Run test_x3_sigma_defeat on the X3 USA image. The stage-13 foreground, camera (1792,2560), one remaining HP and clock zero are fixed. The two attacks share a supplied pellet rectangle, aimed at the center of each vulnerable box. The combat entry skips the opening dialogue, resource jobs and intermediate HP ticks. The tests use the ordinary hit service, enemy walkers and, for Kaiser, the effect pool. The text worker receives a grant on every visit. Slot $20 statuses are supplied from the independently exercised test_x3_banks3c_3f schedule.",
+    "The first form queues through t=583. If retained $C940 is zero, each BGR555 channel of all 128 colors decrements toward black. For a maximum starting component m, the palette row is loaded at t=678+m and the ID changes at t=679+m. With $0300 zero and $C940=$45 the first color instead rises through $21,$42,$43,$44,$45. The same odd clear occurs in the Volt sequence at $3C:B641. Verify the incoming byte and live palette in a full stage-13 capture before assigning a universal frame count.",
+    "The second form and all three $44 records queue through t=642. The final slot-$20 restore after t=674 concerns the common sequence only. The dialogue later touches palette RAM again. With held mapped $80 the request at t=703 leads to the first $60 visit at t=1074. With all 40 small records occupied at that request, the controlled tail reaches $60 on t=705. A full enemy pool instead keeps the parent alive. Test both pools independently.",
+    "XSharp. docs/bosses/X3.md lists the Kaiser ID as unconfirmed. The observed CPU path connects the only placed $5E to a $5F with three linked $44 records, then to $60 with fixed CX4 preparation. The Sigma classes are shells in this checkout. Compare the pointer and timer boundaries before assigning an engine controller. The tests do not identify a rendered sprite from pixels, assert the untouched game clock at either hit, or time the final pursuit, escape or ending."
+  ]
+}

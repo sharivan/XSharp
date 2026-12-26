@@ -1,0 +1,665 @@
+{
+  "id": "x3-shared-049c1e",
+  "game": "X3",
+  "title": "Z-Saber action clocks, falling speed and weapon scan order",
+  "summary": "$04:9C1E (headerless file offset $021C1E). The vertical limit is tested before gravity, on visits that also advance the air script. A continuous slash by X advances 52 times. The ground version advances on entry, the air version starts one player visit later. Failure to allocate the blade leaves 16-bit indices until the breath check. A successful wave can also wait a visit if the free record has already passed in the weapon sweep. test_x3_saber_motion.py checks these paths in the pinned X3 USA image, including an actual stage $0B floor. This extends the stock, blade and beam reviews with player motion and execution order.",
+  "sources": [
+    "docs/parity/native-code/x3/x3-z-saber.md",
+    "docs/parity/native-code/x3/x3-boot-scheduler.md",
+    "docs/parity/native-code/x3/x3-actor-5b.md",
+    "docs/parity/native-code/x3/x3-shared-04a873.md",
+    "docs/parity/native-code/x3/x3-shared-00e49e.md",
+    "docs/parity/native-code/x3/x3-service-04b6d6.md",
+    "docs/parity/native-code/x3/x3-service-04c988.md",
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "docs/parity/native-code/x3/x3-pool-f527-0c.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-02.md",
+    "docs/parity/native-code/x3/x3-pool-f7a8-04.md",
+    "XSharp/Engine/Players/X3SaberActionControl.cs",
+    "XSharp/Engine/Players/X3SaberAnimation.cs",
+    "XSharp/Engine/Players/X3SaberMeleeControl.cs",
+    "XSharp/Engine/Players/X3SaberBeamControl.cs",
+    "XSharp/Engine/Entities/PlayerSaber.cs",
+    "XSharp/Engine/Entities/Weapons/X3SaberWeapon.cs",
+    "XSharp/Engine/PlayerTechniques.cs",
+    "XSharp/Engine/BaseEngine.cs",
+    "XSharp.Tests/SaberControlTests.cs",
+    "XSharp.Physics/VerticalPhysics.cs",
+    "XSharpShared/Engine/Consts.cs",
+    "XSharpShared/Engine/PlayerPhysicsProfile.cs",
+    "XSharpShared/Engine/MegaManX3PhysicsProfile.cs"
+  ],
+  "blocks": [
+    {
+      "at": "04AF42",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Notification gate following the palette countdown. D=$09D8, DBR=$06, M8/X8 and decimal clear.",
+      "notes": {
+        "04AF44": "Only phase one reaches the checks below. A zero phase reaches $AF42 directly from $AF15.",
+        "04AF48": "Require the separate block byte to be zero.",
+        "04AF4E": "Either +$8F or stored +$B7 suffices.",
+        "04AF55": "The high HP bit alone does not enable the request.",
+        "04AF5C": "Require a multiple of 16 in the prior frame byte.",
+        "04AF62": "Append command pair 07 00. An initial queue index of 30 wraps to zero in the gate test.",
+        "04AF66": "Return with no queue access on every failed condition."
+      }
+    },
+    {
+      "at": "04823F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Active player dispatch after the charge logic. M8/X8.",
+      "notes": {
+        "04823F": "With a ready X stock and Shot edge, $04:AEF4 clears the stock and leads to $A881 or $A896 before this load.",
+        "048241": "Use the action as an unscaled byte offset. Ground enters through $94EA and air through $9B2F."
+      }
+    },
+    {
+      "at": "049550",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Ground control on the original player record.",
+      "notes": {
+        "049550": "BIT transfers the old marker bit six to V. On visit six the script publishes $42 after this test.",
+        "049554": "Visit seven. Return with M8/X16 and Z set only if a header word was free."
+      }
+    },
+    {
+      "at": "049558",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Ground allocation result.",
+      "notes": {
+        "049558": "A full pool branches over the SEP. The join at $9567 then has X16.",
+        "04955A": "Write ID two, character subtype and the active byte. There is no weapon update in this call.",
+        "04955F": "Ground family zero in blade +$3C and global low byte.",
+        "049565": "The successful route restores X8 before the script tick."
+      }
+    },
+    {
+      "at": "049567",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Failed allocation variant. With free space this instruction runs in M8/X8.",
+      "notes": {
+        "049567": "The tail call consumes the script marker even when the blade could not be created."
+      }
+    },
+    {
+      "at": "049BF9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Air control after the environmental checks.",
+      "notes": {
+        "049BF9": "Test the prior bit six before advancing. The uninterrupted air visit is eight.",
+        "049BFD": "Same header scan and Z convention as the ground route."
+      }
+    },
+    {
+      "at": "049C01",
+      "m": 8,
+      "x": 16,
+      "count": 6,
+      "role": "Air allocation result.",
+      "notes": {
+        "049C01": "On failure enter the terminal test with X16.",
+        "049C08": "The air blade has family seven.",
+        "049C0B": "Only the low byte at $1F44 is written."
+      }
+    },
+    {
+      "at": "049C10",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Air terminal test. X16 on failed allocation is also valid here.",
+      "notes": {
+        "049C12": "The old negative flag ends the action before another script or velocity change.",
+        "049C16": "Set player +$87 bit two.",
+        "049C18": "Return to action eight in the uninterrupted air test."
+      }
+    },
+    {
+      "at": "049C1B",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Continue with one script advance.",
+      "notes": {
+        "049C1B": "The status-saving helper preserves either index width. It can publish $8D on the last moving visit."
+      }
+    },
+    {
+      "at": "049C1E",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Post-animation motion. Shown for successful or ordinary updates. Failed allocation carries X16 throughout this block.",
+      "notes": {
+        "049C1E": "Use a word accumulator and keep the incoming index width.",
+        "049C20": "Load the signed upward-positive limit. The dry test uses $FA80.",
+        "049C22": "Set N from the low 16 bits of limit minus speed. CMP does not set V.",
+        "049C24": "Skip the store if negative. Use the N-only test also for synthetic overflow cases.",
+        "049C26": "Equal and greater falling magnitudes take the store in the ordinary range.",
+        "049C2A": "Subtract gravity then integrate. $FA80 becomes $FA40, moving 1472 subpixels downward.",
+        "049C2D": "Tail-call the additional horizontal displacement, including its signed high-byte extension."
+      }
+    },
+    {
+      "at": "04B86C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Gravity bridge.",
+      "notes": {
+        "04B86C": "The $02:D6F8 helper saves status and returns with the caller widths."
+      }
+    },
+    {
+      "at": "048244",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return to the indexed caller. Failed allocation variant.",
+      "notes": {
+        "048246": "Clear selected bits independently of X.",
+        "048248": "The failure trace retains X16 through the next player cleanup."
+      }
+    },
+    {
+      "at": "04807A",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Player cleanup. X16 shown on failed allocation. Ordinary visits have X8.",
+      "notes": {
+        "04807A": "Widen only A.",
+        "04807C": "Clear both adjacent words at +$9C and +$9E.",
+        "048082": "Restore the extra contact byte to zero after its use at $04:8010.",
+        "048086": "Keep the just sampled +$65 as the next comparison byte.",
+        "048088": "The dry breath check reaches $04:B3C1 with either index width."
+      }
+    },
+    {
+      "at": "04B3C1",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Width join on the failed route.",
+      "notes": {
+        "04B3C1": "SEP explicitly restores byte indices before the final appearance checks."
+      }
+    },
+    {
+      "at": "0480AC",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Finish the appearance update.",
+      "notes": {
+        "0480AE": "Clear +$7E bit three.",
+        "0480B4": "Preserve only the low nibble from the previous byte.",
+        "0480B8": "Merge the two local bytes. The room control puts direction bit six in +$69.",
+        "0480BA": "The later blade samples the rebuilt direction.",
+        "0480BC": "Restore caller D."
+      }
+    },
+    {
+      "at": "0480BD",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Restore P.",
+      "notes": {
+        "0480BD": "Both M and X return to the saved values, independently of allocation."
+      }
+    },
+    {
+      "at": "0480BE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Outer return.",
+      "notes": {
+        "0480BE": "The test calls the player in byte mode with D zero and DBR six."
+      }
+    },
+    {
+      "at": "018D54",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Later weapon sweep. D=$10D8 or $1118 for the blade. M8/X8, DBR six.",
+      "notes": {
+        "018D56": "The beam marker must differ from the previous flags byte.",
+        "018D58": "Consume it before allocation.",
+        "018D5C": "Require old bit six.",
+        "018D63": "Only arm bit one permits this attempt.",
+        "018D67": "At t15 on the ground or t16 in air, +$05 and +$08 still hold the previous owner sample.",
+        "018D6A": "Increment the attempt byte on either return."
+      }
+    },
+    {
+      "at": "018D6C",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "The family selector here is one byte.",
+      "notes": {
+        "018D70": "The neighbour $1F45 cannot change this byte comparison.",
+        "018D80": "Re-select the script only on a changed family in the two ordinary cases.",
+        "018D8C": "The subsequent hitbox selector uses a wider access."
+      }
+    },
+    {
+      "at": "018D8F",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Main player origin for subtypes zero and two.",
+      "notes": {
+        "018D8F": "Load D-independent player address in X before copying coordinates."
+      }
+    },
+    {
+      "at": "018D9D",
+      "m": 16,
+      "x": 16,
+      "count": 6,
+      "role": "Copy after the beam attempt.",
+      "notes": {
+        "018D9D": "Only integer X and Y are copied.",
+        "018DA2": "On visit 16 in air the new room-relative Y is 110. The wave already has 106.",
+        "018DA9": "Queue the synchronized blade through the normal area test."
+      }
+    },
+    {
+      "at": "018DEE",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "X hitbox selection after masking subtype. A16, X8.",
+      "notes": {
+        "018DEE": "Read a word. A nonzero high neighbour redirects this branch even if the low byte and family are both zero.",
+        "018DF3": "Ground hitbox base for X with a zero word."
+      }
+    },
+    {
+      "at": "018DF8",
+      "m": 16,
+      "x": 8,
+      "count": 2,
+      "role": "Nonzero word for X.",
+      "notes": {
+        "018DF8": "The synthetic neighbour case keeps image zero but selects $B827."
+      }
+    },
+    {
+      "at": "018DFD",
+      "m": 16,
+      "x": 8,
+      "count": 5,
+      "role": "Store adjusted hitbox only on the enabled route.",
+      "notes": {
+        "018DFD": "Add four times the low nibble and return in byte mode."
+      }
+    },
+    {
+      "at": "018E07",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Wave allocation during the blade visit.",
+      "notes": {
+        "018E07": "Same nine-slot search, now starting inside the ascending dispatcher."
+      }
+    },
+    {
+      "at": "018E0B",
+      "m": 8,
+      "x": 16,
+      "count": 9,
+      "role": "Wave allocation result.",
+      "notes": {
+        "018E0B": "Failure jumps to SEP #$30 without changing the destination.",
+        "018E0D": "Set header low byte one. The high byte remains zero until the wave runs.",
+        "018E12": "Install weapon ID four.",
+        "018E17": "Use blade direction for the new record."
+      }
+    },
+    {
+      "at": "018E21",
+      "m": 16,
+      "x": 16,
+      "count": 12,
+      "role": "Integer origin and return.",
+      "notes": {
+        "018E24": "A word BIT tests the bit-six direction flag in +$11 via V.",
+        "018E2D": "Add 32 to the old X when right-facing or subtract 32 when left-facing.",
+        "018E34": "Copy old integer Y before the blade follows its owner.",
+        "018E37": "Restore both widths on success and on the failed short route."
+      }
+    },
+    {
+      "at": "018E4B",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "First wave visit. D is the allocated weapon address.",
+      "notes": {
+        "018E4D": "Initialize to phase two. The weapon sweep has passed $10D8 when the blade is at $1118.",
+        "018E51": "These counts rise at initialization, after the allocator has set the header low byte."
+      }
+    },
+    {
+      "at": "018E9B",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "First moving or retiring visit.",
+      "notes": {
+        "018E9B": "A cleared area byte from the prior pass sets phase ten without another eight-pixel move."
+      }
+    },
+    {
+      "at": "018EA6",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Wave still in the area.",
+      "notes": {
+        "018EA6": "Move before updating animation and the area byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Player D=$09D8",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Action and phase. Ground $5C or air $5E is already selected when the active player dispatches.",
+      "refs": [
+        "04823F",
+        "048241"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Old bit six enables the blade attempt. Negative completes the action. The low nibble is the resume index.",
+      "refs": [
+        "049550",
+        "049BF9",
+        "049C10"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive velocity in subpixels. The dry cap applies before the $40 gravity decrement.",
+      "refs": [
+        "049C22",
+        "049C26",
+        "049C2A"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$5F",
+      "size": 2,
+      "meaning": "Limit word, supplied as $FA80 in the room and isolated controls.",
+      "refs": [
+        "049C20"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$69",
+      "size": 1,
+      "meaning": "Direction contribution for the final player appearance byte. A right-facing control supplies $40.",
+      "refs": [
+        "0480B8"
+      ]
+    },
+    {
+      "base": "Player",
+      "offset": "+$B7",
+      "size": 1,
+      "meaning": "Ready stock for this shot. Also participates in the notification gate alongside +$8F.",
+      "refs": [
+        "04AF4C",
+        "04AF4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Prior frame counter used modulo 16.",
+      "refs": [
+        "04AF59",
+        "04AF5C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F44",
+      "size": 2,
+      "meaning": "The action sets only the family byte. Hitbox selection for X can also see $1F45.",
+      "refs": [
+        "049562",
+        "049C0B",
+        "018D70",
+        "018DEE"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Attempt count followed by the last tested animation flags. Failure still increments the count.",
+      "refs": [
+        "018D56",
+        "018D58",
+        "018D6A"
+      ]
+    },
+    {
+      "base": "Blade D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Mirror of the low family byte for script changes.",
+      "refs": [
+        "04955F",
+        "049C08",
+        "018D73",
+        "018D77"
+      ]
+    },
+    {
+      "base": "Wave record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator tests a word. The low active byte precedes the high phase, sometimes by a full pass.",
+      "refs": [
+        "018E0D",
+        "018E4D"
+      ]
+    },
+    {
+      "base": "Wave record",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Prior integer blade Y. The fractional byte is not copied by this instruction.",
+      "refs": [
+        "018E34",
+        "018DA2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "0482A7",
+      "width": 2,
+      "bank": "04",
+      "target": "0494EA",
+      "use": "048241",
+      "meaning": "Ground action $5C."
+    },
+    {
+      "at": "0482A9",
+      "width": 2,
+      "bank": "04",
+      "target": "049B2F",
+      "use": "048241",
+      "meaning": "Air action $5E."
+    },
+    {
+      "at": "04AF63",
+      "width": 3,
+      "target": "01802B",
+      "use": "04AF62",
+      "meaning": "Write the CPU command pair."
+    },
+    {
+      "at": "049555",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "049554",
+      "meaning": "Scan the weapon records for a ground blade."
+    },
+    {
+      "at": "04955B",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "use": "04955A",
+      "meaning": "Initialize the ground record."
+    },
+    {
+      "at": "049568",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049567",
+      "meaning": "Consume duration on this visit, including the failure route."
+    },
+    {
+      "at": "049BFE",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "049BFD",
+      "meaning": "Scan for an airborne blade."
+    },
+    {
+      "at": "049C04",
+      "width": 2,
+      "bank": "04",
+      "target": "049CDC",
+      "use": "049C03",
+      "meaning": "Same record writer."
+    },
+    {
+      "at": "049C19",
+      "width": 2,
+      "bank": "04",
+      "target": "04A75B",
+      "use": "049C18",
+      "meaning": "Terminal air transition."
+    },
+    {
+      "at": "049C1C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B8FB",
+      "use": "049C1B",
+      "meaning": "Advance before motion."
+    },
+    {
+      "at": "049C2B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B86C",
+      "use": "049C2A",
+      "meaning": "Gravity wrapper."
+    },
+    {
+      "at": "049C2E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B540",
+      "use": "049C2D",
+      "meaning": "Horizontal offset after integration."
+    },
+    {
+      "at": "04B86D",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "04B86C",
+      "meaning": "Integrate the slot velocities."
+    },
+    {
+      "at": "048249",
+      "width": 2,
+      "bank": "04",
+      "target": "04A600",
+      "use": "048248",
+      "meaning": "Common action tail."
+    },
+    {
+      "at": "048089",
+      "width": 2,
+      "bank": "04",
+      "target": "04B380",
+      "use": "048088",
+      "meaning": "Breath check ends in SEP #$30."
+    },
+    {
+      "at": "018D68",
+      "width": 2,
+      "bank": "01",
+      "target": "018E07",
+      "use": "018D67",
+      "meaning": "Attempt a wave."
+    },
+    {
+      "at": "018D8D",
+      "width": 2,
+      "bank": "01",
+      "target": "018DC2",
+      "use": "018D8C",
+      "meaning": "Conditional hitbox update."
+    },
+    {
+      "at": "018E08",
+      "width": 3,
+      "target": "02D8C4",
+      "use": "018E07",
+      "meaning": "Reuse the free-record scan."
+    },
+    {
+      "at": "018EA7",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "018EA6",
+      "meaning": "Wave translation."
+    }
+  ],
+  "gaps": [
+    "Regression. Start at (2658,1951) on the floor or (2658,1872) in air with selector zero and supplied +$B7=$D1 after the other stocks. Pulse Shot on player visit one through $00:E49E. X emits and completes at visits 7 and 53 on ground or 8 and 54 in continuous air. Zero with +$B6=2 and stock two reaches 7 and 44 or 8 and 45. Neither fixture replays the preceding charge.",
+    "The airborne X emits at advance seven and motion seven, with 1792 subpixels of displacement and downward velocity 448. Completion retains the 52nd motion result, 60352 and 1472. The separate stage $0B run uses $00:9C40 through the boundary before $00:9C54. It supplies the camera at (2560,1792) and the foreground, and tests contact on 25, resume nine on 26 and completion on 57. These are CPU visits without PPU or room event playback.",
+    "Jump pulses on ground visit seven or eight preserve resume two or three. The resulting single emissions are on nine or seven. Supplied landing on air visit eight or nine gives one emission on nine or eight. All four finish on 55. The unsupported buster control at entry reaches the same $0553 impulse as a simultaneous Jump edge. Other weapon selectors, policy overrides and underwater limits remain separate.",
+    "Capacity. Nine occupied header words suppress the blade once. Freeing the first on the next visit cannot replay the marker. With a blade at $1118 and arm bit set, a single free slot at $1158 starts the wave on 15 and moves on 16. A single free $10D8 starts on 16 and moves on 17. With no space on 15 the count reaches one but a free slot on 16 sees no retry. High-byte-only occupancy and nonzero $1F45 are deliberate diagnostic controls. Their natural occurrence needs an independent play trace.",
+    "XSharp. SaberControlTests currently expects emission on eight and completion on 54 for both postures. X3SaberActionControl.Step returns DeferredMotion on a landed pending entry without Jump. The native $94F5 path advances immediately. VerticalPhysics.Step with the dry profile also limits the uninterrupted downward motion to 5.75 pixels. The native instruction tests the speed before gravity, so verify other profiles independently.",
+    "X3SaberMeleeControl counts failed attempts and uses a Boolean family for its hitbox. X3SaberWeapon keeps the previous origin until Sync and requests initialization in the current update. Compare BaseEngine.InitializeLateSpawns with the earlier-slot control before claiming full allocator parity. Neither target attachment nor damage is inferred from these empty-room visits. X1 and X2 use different secret techniques and are outside this action trace."
+  ]
+}

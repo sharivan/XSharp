@@ -1,0 +1,274 @@
+{
+  "id": "x2-shared-04b996",
+  "title": "Roaming Agile dash, two contact origins and the temporary row-zero receiver",
+  "game": "X2",
+  "summary": "Entry `$04:B996` at file offset `$023996` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. Action two initializes a five-pixel velocity without moving. Each following visit can request a small effect, tests a forward descriptor with temporary row zero, then checks the lateral flags from the preceding terrain sweep. On a clear path the body advances horizontally before the usual $04:B91B sweep. Even a blocked visit executes both contact pairs, with the second pair at the unchanged origin.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-18.md",
+    "docs/parity/native-code/x2/x2-pool-f653-31.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank04_agile.py"
+  ],
+  "gaps": [
+    "For the stage 01 room probe count the first combat visit as t0, $09CC=t. Agile faces left at (4048,673), the standing player is fixed at (3888,673), seed one. The pre-movement strike deals three on t17, from X=3973 before moving to 3968. The camera stays at (3840,512) via $1E59=4. The test holds the player after impact. Terrain clamps the candidate on t38 from 3863 to 3866 and sets +$2B=6. At t39 both interaction pairs run but the action clears and movement is skipped. With right facing and player X=4080, X reaches 4053 on t2.",
+    "In dash_collision use body (3968,673), signed axis x positive in the travel direction, and y positive downward relative to the pre-step origin. Player descriptor $06:A153 meets the front at x=43..87, y=−35..49 and the moved body at x=−11..21, y=−37..45. All endpoints are inclusive. Both checks deal three at full HP without armor. The test covers both orientations and the first outside coordinate on every edge.",
+    "The $06:B5DA Buster meets the front at x=45..85, y=−26..38, consuming the shot into phase four with the one-HP body intact. The moved body region x=−9..19, y=−28..34 gives shot phase six and lethal HP $80. The isolated test supplies the Buster Y after real initialization and stops before terrain. Row seven and descriptor $CF63 have already returned at either stop.",
+    "Successive type-one $31 allocations occur at t4,8,12,16,20,24 in the ordinary run. With a full pool at t4 the first success occurs at t8 after opening a slot. Slot pressure never spends the six-success budget. The X2 module lacks this dash. Combining the temporary receiver with the moving body would change shot outcomes."
+  ],
+  "blocks": [
+    {
+      "at": "04B996",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select signed dash speed.",
+      "notes": {
+        "04B996": "Skip setup if the substep is already nonzero.",
+        "04B99A": "Mark initialization.",
+        "04B99E": "Prepare +5.0 in 8.8 units.",
+        "04B9A1": "Word BIT reads V from the facing mask at +$34.",
+        "04B9A5": "With V clear use −5.0.",
+        "04B9A8": "Write horizontal speed.",
+        "04B9AC": "Reset the successful effect count.",
+        "04B9B0": "Select animation seven without moving."
+      }
+    },
+    {
+      "at": "04B9B3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Command cadence, front interactions and wall stop.",
+      "notes": {
+        "04B9B3": "Sample the shared frame byte.",
+        "04B9B8": "Low three bits zero admit the command.",
+        "04B9BC": "Queue the positional command.",
+        "04B9C0": "Test count and frame for a type-one $31 request.",
+        "04B9C3": "Temporarily switch receiver and perform both sweeps.",
+        "04B9C6": "Inspect the previous terrain contacts after the temporary test.",
+        "04B9CA": "Both lateral bits clear permit translation.",
+        "04B9CE": "Otherwise clear the action and return to the ordinary sweeps."
+      }
+    },
+    {
+      "at": "04B9D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unobstructed step.",
+      "notes": {
+        "04B9D1": "Add signed horizontal velocity to the 24-bit coordinate.",
+        "04B9D5": "Advance the animation before restoring normal contacts."
+      }
+    },
+    {
+      "at": "04BD05",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary receiver around the first two calls.",
+      "notes": {
+        "04BD05": "Read the current row.",
+        "04BD07": "Save it on the body.",
+        "04BD09": "Install row zero.",
+        "04BD0D": "Point to the forward descriptor in DBR $06.",
+        "04BD14": "Rebuild orientation before contact.",
+        "04BD1C": "Test weapons at the original X, with no local branch on result flags.",
+        "04BD20": "Test the player at the same origin.",
+        "04BD26": "Force the usual descriptor address.",
+        "04BD2D": "Recover the saved row.",
+        "04BD31": "Resume the wall test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nonzero marks speed and pose already installed.",
+      "refs": [
+        "04B996",
+        "04B99A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Dash effect success count initialized to zero.",
+      "refs": [
+        "04B9AC"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Oriented contact attributes.",
+      "refs": [
+        "04BD14",
+        "04BD1A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 speed, positive right.",
+      "refs": [
+        "04B9A8"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative contact pointer, transient $CF6D then forced $CF63.",
+      "refs": [
+        "04BD10",
+        "04BD29"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance row, cleared only for the front sweeps.",
+      "refs": [
+        "04BD05",
+        "04BD09",
+        "04BD2F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Either low bit cancels this movement visit.",
+      "refs": [
+        "04B9C6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Facing in bit six, tested through word BIT and applied to the attributes.",
+      "refs": [
+        "04B9A1",
+        "04BD18"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved resistance row across both temporary interactions.",
+      "refs": [
+        "04BD07",
+        "04BD2D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low three bits select command visits. The effect helper separately uses the low two.",
+      "refs": [
+        "04B9B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04BD0E",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF6D",
+      "use": "04BD0D",
+      "meaning": "Forward receiver centered 65 pixels ahead and six below, half extents 16 and 28."
+    },
+    {
+      "at": "04BD27",
+      "width": 2,
+      "bank": "06",
+      "target": "06CF63",
+      "use": "04BD26",
+      "meaning": "Standard receiver centered three below, half extents ten and 27."
+    },
+    {
+      "at": "04B9B1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04B9B0",
+      "meaning": "Select animation seven without moving."
+    },
+    {
+      "at": "04B9BD",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B9BC",
+      "meaning": "Queue the positional command."
+    },
+    {
+      "at": "04B9C1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BDC7",
+      "use": "04B9C0",
+      "meaning": "Test count and frame for a type-one $31 request."
+    },
+    {
+      "at": "04B9C4",
+      "width": 2,
+      "bank": "04",
+      "target": "04BD05",
+      "use": "04B9C3",
+      "meaning": "Temporarily switch receiver and perform both sweeps."
+    },
+    {
+      "at": "04B9CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04B9CE",
+      "meaning": "Otherwise clear the action and return to the ordinary sweeps."
+    },
+    {
+      "at": "04B9D2",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "04B9D1",
+      "meaning": "Add signed horizontal velocity to the 24-bit coordinate."
+    },
+    {
+      "at": "04B9D6",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04B9D5",
+      "meaning": "Advance the animation before restoring normal contacts."
+    },
+    {
+      "at": "04BD1D",
+      "width": 3,
+      "target": "08D79A",
+      "use": "04BD1C",
+      "meaning": "Test weapons at the original X, with no local branch on result flags."
+    },
+    {
+      "at": "04BD21",
+      "width": 3,
+      "target": "08D752",
+      "use": "04BD20",
+      "meaning": "Test the player at the same origin."
+    }
+  ]
+}

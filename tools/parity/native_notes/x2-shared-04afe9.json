@@ -1,0 +1,786 @@
+{
+  "id": "x2-shared-04afe9",
+  "title": "Magna Centipede grab handshake, struggle deadline and grip pulse",
+  "game": "X2",
+  "summary": "Entry `$04:AFE9` at file offset `$022FE9` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $34 body or its indicated companion. Body action $10 uses eight explicit phases. The pull must first publish a nonzero reply. The grip caches 33 minus current masked HP as an escape threshold. Its sixty-count deadline is tested before advancing the marker, repositioning the player and counting edges. Surviving that deadline increments a capped drain level and starts the pulse. The throw script consumes its cue before the next marker is loaded.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-magna-centipede.md",
+    "docs/parity/native-code/x2/x2-shared-04b538.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/review/magna-centipede/Capture.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Bosses.X2/MagnaCentipedeCapture.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeCaptureControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs",
+    "XSharp.Bosses.X2/Controllers/MagnaCentipedeAnimation.cs",
+    "XSharp.Tests/X2MagnaCentipedeCaptureTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "docs/parity/native-code/x2/x2-shared-04b6a2.md",
+    "tools/parity/test_x2_bank04_pull.py"
+  ],
+  "gaps": [
+    "Start at the first action-$10 dispatch with body (7616,1467), player (7636,1424), HP 32 and 16. As in the $04:B254 test, the fixed target is four pixels right of X. Run the body and linked roles in $00:D1C1 order. The charge cue is on 56, role-two request on 89 and capture on 91. Player command $96 and body flags $81 appear then. The first post-capture body visit uses marker zero and places the player at (7642,1424).",
+    "At 151 with no struggle edges the first drain level is set and the pulse starts from zero. The first output at 152 is $13. Peak $73 and its cue occur on 158, 172, 186 and 200. The terminal visit at 211 clears $1FAC and enters phase fourteen. On 235 the new $46 marker places the player at (7614,1433). On 236 that existing marker requests role three and advances to $10, suppressing the new grip write. This pulse measurement concerns WRAM and CPU command order only.",
+    "Apply HP 1, 16 and 32 with bit seven also set. The thresholds are 32, 17 and 1. Nonzero in either or both fresh-button bytes increments the count only once per visit and toggles $0A41 bit six. A preexisting sufficient count can finish on a visit starting with two remaining, even with no new edge. A visit starting with one selects the drain first. The request counter is capped at four for ordinary inputs. If role two cannot be allocated, the body still waits 120 visits. The expiry path selects $0F and advances its script once in the same visit.",
+    "MagnaCentipedeControl.Grab preserves the regular threshold and pulse cadence. It uses a separate CaptiveArrived value while the native phase-four check accepts any nonzero +$36, including bit zero left behind by an incomplete release. The probes exercise ordinary arrival and the full-pool timeout. They do not establish which stale flag combinations are reachable during normal gameplay."
+  ],
+  "blocks": [
+    {
+      "at": "04AFD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing grab dispatch.",
+      "notes": {
+        "04AFD4": "Load the even phase byte.",
+        "04AFD6": "Jump through the local phase table."
+      }
+    },
+    {
+      "at": "04AFE9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Grab opening.",
+      "notes": {
+        "04AFEB": "Switch to phase two.",
+        "04AFEF": "Clear only the arrival bit.",
+        "04AFF3": "Request selector $0E."
+      }
+    },
+    {
+      "at": "04AFF6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End of first windup.",
+      "notes": {
+        "04AFF8": "A nonnegative marker repeats the script.",
+        "04AFFC": "Switch to phase twelve.",
+        "04B000": "Request cue $72.",
+        "04B006": "Request selector $13."
+      }
+    },
+    {
+      "at": "04B009",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First windup still active.",
+      "notes": {
+        "04B009": "Advance the body script."
+      }
+    },
+    {
+      "at": "04B00C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a helper reply before touching the timeout.",
+      "notes": {
+        "04B00C": "Read all eight bits, with no mask.",
+        "04B00E": "Only zero goes to the timeout.",
+        "04B012": "Start phase six.",
+        "04B016": "Load sixty.",
+        "04B018": "Clear the struggle count.",
+        "04B01C": "Mask off the freshness bit.",
+        "04B01E": "Negate the remaining HP.",
+        "04B022": "Add 33 to obtain the escape target.",
+        "04B026": "Issue capture and place the player."
+      }
+    },
+    {
+      "at": "04B029",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "No reply or pull timeout.",
+      "notes": {
+        "04B029": "Decrement the body timer.",
+        "04B02B": "Advance the current script while waiting.",
+        "04B02F": "On expiry enter phase ten.",
+        "04B033": "Select recovery $0F.",
+        "04B036": "Advance once even on the selector-change visit."
+      }
+    },
+    {
+      "at": "04B039",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Grip expiry takes priority over escape.",
+      "notes": {
+        "04B039": "Spend a visit before counting another edge.",
+        "04B03B": "Keep holding on a nonzero result.",
+        "04B03F": "Switch to the pulse phase.",
+        "04B043": "Reload sixty.",
+        "04B045": "Clear the amplitude.",
+        "04B049": "Seed a positive sixteen step.",
+        "04B04B": "Increment the cumulative drain level.",
+        "04B051": "Retain ordinary levels through four.",
+        "04B053": "Clamp above four.",
+        "04B057": "Request selector $11."
+      }
+    },
+    {
+      "at": "04B05A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Grip continuation and early release.",
+      "notes": {
+        "04B05A": "Load any new marker before positioning.",
+        "04B05D": "Place the player according to that marker.",
+        "04B060": "Count fresh input and compare with the cached threshold.",
+        "04B063": "Carry clear keeps the grip.",
+        "04B067": "Escape switches to recovery.",
+        "04B06B": "Request selector $0F.",
+        "04B06E": "Clear the capture bit and invoke the common release."
+      }
+    },
+    {
+      "at": "04B071",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Grip retained.",
+      "notes": {
+        "04B071": "Return without changing phase."
+      }
+    },
+    {
+      "at": "04B072",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "End of the pulse interval.",
+      "notes": {
+        "04B072": "Spend one of sixty counts.",
+        "04B074": "Nonterminal visits perform the pulse update.",
+        "04B076": "Clear the global output.",
+        "04B07B": "Enter phase fourteen.",
+        "04B07F": "Request throw selector $14."
+      }
+    },
+    {
+      "at": "04B082",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pulse continuation.",
+      "notes": {
+        "04B082": "Update output and any peak cue.",
+        "04B085": "Advance the body marker.",
+        "04B088": "Place X using that updated marker."
+      }
+    },
+    {
+      "at": "04B08B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery completion.",
+      "notes": {
+        "04B08D": "A nonnegative marker delays the return.",
+        "04B091": "Enter action zero and reset phase."
+      }
+    },
+    {
+      "at": "04B094",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed completion.",
+      "notes": {
+        "04B094": "Continue the recovery script."
+      }
+    },
+    {
+      "at": "04B097",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Second windup end and helper request.",
+      "notes": {
+        "04B099": "Wait for marker bit seven.",
+        "04B09D": "Enter phase four.",
+        "04B0A1": "Load the body timer with 120.",
+        "04B0A3": "Attempt a pull role.",
+        "04B0A8": "Start selector $10 without checking the allocation result."
+      }
+    },
+    {
+      "at": "04B0AB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second windup continuation.",
+      "notes": {
+        "04B0AB": "Advance the selector before a later visit tests it again."
+      }
+    },
+    {
+      "at": "04B0AE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Throw completion.",
+      "notes": {
+        "04B0B0": "Test the old end marker before the launch cue.",
+        "04B0B4": "Switch to recovery.",
+        "04B0B8": "Request $0F without advancing yet."
+      }
+    },
+    {
+      "at": "04B0BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "One throw request and marker handoff.",
+      "notes": {
+        "04B0BB": "Read V from bit six of the current marker.",
+        "04B0BD": "Skip launch while clear.",
+        "04B0BF": "Request role three before this script advances.",
+        "04B0C2": "Advance and publish the new marker.",
+        "04B0C5": "Update the player only when bit four of that new marker is clear."
+      }
+    },
+    {
+      "at": "04B5F4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initial capture coordinates.",
+      "notes": {
+        "04B5F4": "Request the player capture transition.",
+        "04B5FA": "Set the low bit without clearing the arrival reply.",
+        "04B601": "Word BIT takes the facing flag from +$33.",
+        "04B605": "Choose −24 instead of +24 for right-facing.",
+        "04B60A": "Publish the grip X integer.",
+        "04B610": "Read inversion from the same orientation byte.",
+        "04B614": "Inversion selects +43 instead of −43.",
+        "04B61A": "Publish the grip Y integer."
+      }
+    },
+    {
+      "at": "04B620",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Marker-indexed signed grip offsets.",
+      "notes": {
+        "04B624": "Bit four blocks both writes.",
+        "04B629": "Use the low nibble directly as a byte index.",
+        "04B62D": "Read a word beginning at the X component.",
+        "04B630": "Keep only its first byte.",
+        "04B638": "Sign extend a negative X offset.",
+        "04B63D": "V clear keeps X. V set reflects it.",
+        "04B646": "Publish integer X.",
+        "04B649": "The second word overlaps the first by one byte.",
+        "04B64C": "Keep only the low byte, discarding the adjacent read.",
+        "04B654": "Sign extend negative Y.",
+        "04B659": "N set reflects Y.",
+        "04B662": "Publish integer Y."
+      }
+    },
+    {
+      "at": "04B668",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Struggle edges and threshold.",
+      "notes": {
+        "04B66B": "OR both fresh-input bytes.",
+        "04B66E": "A zero input skips only the increment and flip.",
+        "04B670": "Increment once for any nonzero result.",
+        "04B675": "Toggle player bit six.",
+        "04B67C": "Compare even without a new input. Carry set permits escape."
+      }
+    },
+    {
+      "at": "04B67F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Triangular pulse and peak cue.",
+      "notes": {
+        "04B682": "Add the signed step modulo 256.",
+        "04B688": "At zero reverse towards positive.",
+        "04B68C": "Test for the peak 112.",
+        "04B690": "Preserve the amplitude across the command.",
+        "04B693": "Issue command $73.",
+        "04B698": "Reverse with signed −16.",
+        "04B69C": "Force the low two output bits high.",
+        "04B69E": "Store the value after the peak test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase offsets. The ordinary sequence is 0, 2, 12, 4, 6, 8, 14, 10.",
+      "refs": [
+        "04AFD4",
+        "04AFEB",
+        "04AFFC",
+        "04B012",
+        "04B02F",
+        "04B03F",
+        "04B07B",
+        "04B09D",
+        "04B0B4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Marker. Bit seven ends a phase, bit six requests the throw and bit four suppresses positioning.",
+      "refs": [
+        "04AFF6",
+        "04B08B",
+        "04B097",
+        "04B0AE",
+        "04B0BB",
+        "04B622"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Body HP in low seven bits when calculating the escape target.",
+      "refs": [
+        "04B01A",
+        "04B01C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pull timeout 120, grip and pulse intervals 60 apiece.",
+      "refs": [
+        "04B016",
+        "04B029",
+        "04B039",
+        "04B043",
+        "04B072",
+        "04B0A1"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Arrival bit seven and capture bit zero. Phase four tests the entire byte.",
+      "refs": [
+        "04AFEF",
+        "04B00C",
+        "04B5FA"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Count of struggle edges, reused as pulse amplitude.",
+      "refs": [
+        "04B018",
+        "04B045",
+        "04B670",
+        "04B67A",
+        "04B67F",
+        "04B684"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Signed pulse step of sixteen in either direction.",
+      "refs": [
+        "04B049",
+        "04B682",
+        "04B68A",
+        "04B69A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Cumulative drain level, normally zero through four.",
+      "refs": [
+        "04B04B",
+        "04B04F",
+        "04B053"
+      ]
+    },
+    {
+      "base": "Type 3 ID $34 role 0",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Cached threshold 33 minus masked HP.",
+      "refs": [
+        "04B024",
+        "04B67C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X.",
+      "refs": [
+        "04B60A",
+        "04B646"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "04B61A",
+        "04B662"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Two fresh-input bytes.",
+      "refs": [
+        "04B668",
+        "04B66B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A41",
+      "size": 1,
+      "meaning": "Bit six toggles per counted edge.",
+      "refs": [
+        "04B672",
+        "04B677"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAC",
+      "size": 1,
+      "meaning": "Pulse mirror. Cleared on the transition to throw.",
+      "refs": [
+        "04B076",
+        "04B69E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04AFD9",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFE9",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $00."
+    },
+    {
+      "at": "04AFDB",
+      "width": 2,
+      "bank": "04",
+      "target": "04AFF6",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $02."
+    },
+    {
+      "at": "04AFDD",
+      "width": 2,
+      "bank": "04",
+      "target": "04B00C",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $04."
+    },
+    {
+      "at": "04AFDF",
+      "width": 2,
+      "bank": "04",
+      "target": "04B039",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $06."
+    },
+    {
+      "at": "04AFE1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B072",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $08."
+    },
+    {
+      "at": "04AFE3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B08B",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $0A."
+    },
+    {
+      "at": "04AFE5",
+      "width": 2,
+      "bank": "04",
+      "target": "04B097",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $0C."
+    },
+    {
+      "at": "04AFE7",
+      "width": 2,
+      "bank": "04",
+      "target": "04B0AE",
+      "use": "04AFD6",
+      "meaning": "Grab phase offset $0E."
+    },
+    {
+      "at": "04AFF4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04AFF3",
+      "meaning": "Request selector $0E."
+    },
+    {
+      "at": "04B001",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B000",
+      "meaning": "Request cue $72."
+    },
+    {
+      "at": "04B007",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B006",
+      "meaning": "Request selector $13."
+    },
+    {
+      "at": "04B00A",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B009",
+      "meaning": "Advance the body script."
+    },
+    {
+      "at": "04B027",
+      "width": 2,
+      "bank": "04",
+      "target": "04B5F4",
+      "use": "04B026",
+      "meaning": "Issue capture and place the player."
+    },
+    {
+      "at": "04B034",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B033",
+      "meaning": "Select recovery $0F."
+    },
+    {
+      "at": "04B037",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B036",
+      "meaning": "Advance once even on the selector-change visit."
+    },
+    {
+      "at": "04B058",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B057",
+      "meaning": "Request selector $11."
+    },
+    {
+      "at": "04B05B",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B05A",
+      "meaning": "Load any new marker before positioning."
+    },
+    {
+      "at": "04B05E",
+      "width": 2,
+      "bank": "04",
+      "target": "04B620",
+      "use": "04B05D",
+      "meaning": "Place the player according to that marker."
+    },
+    {
+      "at": "04B061",
+      "width": 2,
+      "bank": "04",
+      "target": "04B668",
+      "use": "04B060",
+      "meaning": "Count fresh input and compare with the cached threshold."
+    },
+    {
+      "at": "04B06C",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B06B",
+      "meaning": "Request selector $0F."
+    },
+    {
+      "at": "04B06F",
+      "width": 2,
+      "bank": "04",
+      "target": "04B70B",
+      "use": "04B06E",
+      "meaning": "Clear the capture bit and invoke the common release."
+    },
+    {
+      "at": "04B080",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B07F",
+      "meaning": "Request throw selector $14."
+    },
+    {
+      "at": "04B083",
+      "width": 2,
+      "bank": "04",
+      "target": "04B67F",
+      "use": "04B082",
+      "meaning": "Update output and any peak cue."
+    },
+    {
+      "at": "04B086",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B085",
+      "meaning": "Advance the body marker."
+    },
+    {
+      "at": "04B089",
+      "width": 2,
+      "bank": "04",
+      "target": "04B620",
+      "use": "04B088",
+      "meaning": "Place X using that updated marker."
+    },
+    {
+      "at": "04B092",
+      "width": 2,
+      "bank": "04",
+      "target": "04B38F",
+      "use": "04B091",
+      "meaning": "Enter action zero and reset phase."
+    },
+    {
+      "at": "04B095",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B094",
+      "meaning": "Continue the recovery script."
+    },
+    {
+      "at": "04B0A4",
+      "width": 2,
+      "bank": "04",
+      "target": "04B317",
+      "use": "04B0A3",
+      "meaning": "Attempt a pull role."
+    },
+    {
+      "at": "04B0A9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B0A8",
+      "meaning": "Start selector $10 without checking the allocation result."
+    },
+    {
+      "at": "04B0AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B0AB",
+      "meaning": "Advance the selector before a later visit tests it again."
+    },
+    {
+      "at": "04B0B9",
+      "width": 2,
+      "bank": "04",
+      "target": "04B352",
+      "use": "04B0B8",
+      "meaning": "Request $0F without advancing yet."
+    },
+    {
+      "at": "04B0C0",
+      "width": 2,
+      "bank": "04",
+      "target": "04B714",
+      "use": "04B0BF",
+      "meaning": "Request role three before this script advances."
+    },
+    {
+      "at": "04B0C3",
+      "width": 2,
+      "bank": "04",
+      "target": "04B394",
+      "use": "04B0C2",
+      "meaning": "Advance and publish the new marker."
+    },
+    {
+      "at": "04B0C6",
+      "width": 2,
+      "bank": "04",
+      "target": "04B620",
+      "use": "04B0C5",
+      "meaning": "Update the player only when bit four of that new marker is clear."
+    },
+    {
+      "at": "04B5F5",
+      "width": 3,
+      "target": "08DBAC",
+      "use": "04B5F4",
+      "meaning": "Request the player capture transition."
+    },
+    {
+      "at": "04B694",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B693",
+      "meaning": "Issue command $73."
+    }
+  ],
+  "dataReads": [
+    {
+      "at": "06CEF6",
+      "use": "04B62D",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Four signed offset pairs. Only the low byte is taken here."
+    },
+    {
+      "at": "06CEF7",
+      "use": "04B649",
+      "count": 4,
+      "stride": 2,
+      "meaning": "Low Y bytes plus adjacent overread. The final adjacent byte is discarded."
+    }
+  ]
+}

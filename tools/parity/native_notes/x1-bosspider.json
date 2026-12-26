@@ -2,14 +2,42 @@
   "id": "x1-bosspider",
   "game": "X1",
   "title": "Bosspider launch order and Petitpider state dispatch",
-  "summary": "Static analysis of the local X1 USA revision checked by romlab. Bosspider uses two paths to arm a 32-count pause. On countdown 16 the boss consumes launch records in descending order and stops at four type-$2B occupants or the first failed allocation. XSharp currently checks HasChildren during travel and iterates forward, so partial batches merit separate testing. The normal pool loop establishes 8-bit accumulator and indices before type dispatch. The child checks the owner's state only after its own state handler. Assuming the standard $86 data bank, inherited selector $9F selects landing sequence 3 at $AF:E566. The first five unmarked durations sum to 32 advances. With uninterrupted dispatch the marker triggers walking on landing invocation 33. XSharp currently defines one eight-count landing frame. These counts describe routine calls, not display timing.",
+  "summary": "X1 USA. Bosspider enters at $82:DB76 (file $015B76). Petitpider enters at $88:8162 (file $040162). Bosspider uses two paths to arm a 32-count pause. On countdown 16 the boss consumes launch records in descending order and stops at four type-$2B occupants or the first failed allocation. In the checked stage $09 case, arming a pause at t253 results in a partial or complete launch at t269. The new child slots get their first update at t270. The normal pool loop establishes 8-bit accumulator and indices before type dispatch. The child checks the owner's state only after its own state handler. Assuming the standard $86 data bank, inherited selector $9F selects landing sequence 3 at $AF:E566. The first five unmarked durations sum to 32 advances. With uninterrupted dispatch the marker triggers walking on landing invocation 33. XSharp currently defines one eight-count landing frame. These counts describe routine calls, not display timing.",
   "sources": [
     "XSharp.Tests/BosspiderParity.md",
     "XSharp.Tests/BosspiderRomTests.cs",
     "XSharp.Bosses.X1/Bosspider/Bosspider.cs",
-    "XSharp.Bosses.X1/Bosspider/Petitpider.cs"
+    "XSharp.Bosses.X1/Bosspider/Petitpider.cs",
+    "tools/parity/test_x1_bosspider.py",
+    "docs/parity/native-code/x1/x1-shared-82dfc0.md",
+    "docs/parity/native-code/x1/x1-service-82e0ef.md",
+    "docs/parity/native-code/x1/x1-service-80d2c1.md",
+    "docs/parity/native-code/x1/x1-service-84a4ab.md"
   ],
   "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Tail of the regular dispatcher from x1-service-80d2c1. D=$0E68 in the controlled case, DBR=$86.",
+      "notes": {
+        "80D556": "Use the actor type from the direct page.",
+        "80D558": "Double $63 to $C6. Carry is clear.",
+        "80D55A": "Read the program-bank word at $80:F9B9. The child pool uses a different table."
+      }
+    },
+    {
+      "at": "80FBB6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bank-$80 veneer for type $63. File offset $007BB6.",
+      "notes": {
+        "80FBB6": "Dispatch the stage $09 boss without changing D or DBR.",
+        "80FBBA": "After the long return, use the short return address of the original slot walker."
+      }
+    },
     {
       "at": "82DB76",
       "count": 2,
@@ -86,7 +114,7 @@
         "82DEC3": "Switch to 16-bit slot indices.",
         "82DEC5": "Find the first slot whose initial word is zero. On success X is its base and Z is set.",
         "82DEC9": "A full pool stops the batch without undoing earlier launches.",
-        "82DECB": "Activate the free slot by incrementing its low byte. Its +$01 remains zero for initialization.",
+        "82DECB": "Activate the free slot by incrementing its low byte. Its +$01 remains zero for initialization. For t269 in the controlled launch the child pass has already finished.",
         "82DED0": "Install type $2B, the index of the bank-$80 dispatch stub.",
         "82DED5": "Inherit the byte at boss +$18.",
         "82DEDC": "Inherit the boss flags ORed with the saved mask at +$34.",
@@ -109,7 +137,7 @@
         "82DEFB": "Stage delta Y in absolute scratch $0002.",
         "82DF03": "Store record +2 as signed horizontal 8.8 velocity.",
         "82DF0B": "Store record +0 as upward-positive vertical 8.8 velocity.",
-        "82DF10": "Ten decrements per child leave offsets $1C, $12, $08 and finally $FFFE.",
+        "82DF10": "Ten decrements per child leave offsets $1C, $12, $08 and finally $FFFE. The cursor stops at the first missing slot. Zero free slots leave 38 and one free leaves 28.",
         "82DF18": "Child X integer word = boss X plus signed delta X. The fractional byte is outside this write.",
         "82DF21": "Child Y integer word = boss Y plus signed delta Y.",
         "82DF24": "TDC obtains the current boss direct-page base.",
@@ -227,7 +255,7 @@
         "888167": "Use a 16-bit index for the owner's slot address.",
         "888169": "Load the pointer installed from the boss direct page at $82:DF25.",
         "88816B": "Read the owner's primary state at offset +$01, without checking its type.",
-        "888170": "Boss state $06 forces the effect and cleanup path. This test occurs after child movement.",
+        "888170": "Boss state $06 forces the effect and cleanup path. This test occurs after child movement. Following a lethal pellet at t381 the positive active bytes next reach this branch at t423.",
         "888172": "Enter the first interaction routine. Its normal exits narrow X again."
       }
     },
@@ -251,7 +279,7 @@
       "x": 8,
       "role": "Effect and slot release.",
       "notes": {
-        "888182": "Call the shared effect routine using the child's position. Owner state $06 branches here with 16-bit X. The interaction path can arrive with 8-bit X.",
+        "888182": "Call the shared effect routine using the child's position. Owner state $06 branches here with 16-bit X. The interaction path can arrive with 8-bit X. A saturated small pool produces four failed child effect requests after their final horizontal movement.",
         "888186": "Tail jump to clear the slot. The bounds path can enter here directly and bypass the effect. The index width can differ across these paths without affecting the clearing stores."
       }
     },
@@ -322,7 +350,7 @@
       "role": "Landing takes priority and skips ordinary advancement.",
       "notes": {
         "8881E6": "Select landing sequence 3.",
-        "8881EC": "Set state offset $04. No explicit velocity clear occurs in this branch.",
+        "8881EC": "Set state offset $04. No explicit velocity clear occurs in this branch. Slow pair at t317 and fast pair at t322 in the stage $09 sequence.",
         "8881EE": "Jump to RTS without ticking the new sequence."
       }
     },
@@ -346,7 +374,7 @@
       "role": "Read the landing marker before advancing it.",
       "notes": {
         "8881FE": "While +$0F bit 7 is clear, advance the sequence and return. A marker loaded by that call is seen on a later invocation.",
-        "888202": "A negative marker selects walking offset $06.",
+        "888202": "A negative marker selects walking offset $06. These transitions occur on t350 and t355.",
         "888204": "Compare against player X to update the facing bit.",
         "88820C": "Set bit $40 selects positive X.",
         "888210": "For negative X, a nonzero variant selects the fast path.",
@@ -1278,6 +1306,21 @@
   ],
   "pointers": [
     {
+      "at": "80F9B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80FBB6",
+      "use": "80D55A",
+      "meaning": "Regular type $63, byte offset $C6."
+    },
+    {
+      "at": "80FBB7",
+      "width": 3,
+      "target": "82DB76",
+      "use": "80FBB6",
+      "meaning": "Bosspider primary dispatch."
+    },
+    {
       "at": "82DB7F",
       "width": 2,
       "target": "82DC63",
@@ -1497,10 +1540,173 @@
     }
   ],
   "gaps": [
-    "Static decoding only. No runtime trace establishes the number of eligible updates per video frame, paused passes, actual room occupancy, collision timing or complete XSharp parity.",
-    "The allocation scan and full-pass dispatch are verified separately. The exact scheduling of the boss relative to that pass, including the first possible same-frame child update, needs a trace.",
+    "The test uses the stage $09 event and foreground, DBR $86, RNG seed $1234 and a camera fixed at (5632, 256). The first scheduled visit is t0. A controlled player Y=296 for t253 alone triggers the launch. Clock $0B9C advances once per call. No inference about video frame duration, natural room occupancy or controller timing follows.",
+    "The normal $1428 scan runs before the owner. With zero through four free child slots the launched records form prefixes of 3, 2, 1, 0. Only the first failed allocation is attempted. The first two land on t317 and walk on t350. The next pair lands on t322 and walks on t355. All four use Y=440 on this floor. Compare the observed 33-visit delay with the managed landing animation.",
     "Absolute table reads use the expected $86 data bank, consistent with startup and the revision-pinned local tests. Dynamic bank restoration across every call path was not traced.",
     "The post-state effect entry can inherit 16-bit X from the owner branch or 8-bit X from interaction handling. Its two decoded instructions are width independent. The sequence reader similarly accepts different X widths before SEP.",
-    "The exact tile resolver, consequences of other contact codes, complete damage calculations, rendering and alternate passes remain outside this review. The managed side-contact fallback requires a separate terrain comparison."
+    "Against a real pellet the owner enters defeat at t381. The combined restricted scan starts earlier than the owner, so even the selector release on t422 still leaves these children stationary. At t423 a saturated small pool allows all four to move once and retire. Their X values change from 5753, 5832, 5740, 5785 to 5752, 5831, 5743, 5782. Bosspider.OnDying calls Kill on its children immediately. Check the managed visibility and exact cleanup order across this interval.",
+    "The controlled split between the two types of descendant matters. On t422 the regular owner has already cleared $1F17 by the time the $3C bridges run. The $2B pass must wait for another sweep. A separate run stops before the first unmodeled cartridge access when effects have space. Further behavior of that path requires a separate device trace."
+  ],
+  "dataReads": [
+    {
+      "at": "86D664",
+      "use": "82DEE8",
+      "firstIndex": 38,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 3, variant. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF0",
+      "firstIndex": 36,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 3, integer X offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF8",
+      "firstIndex": 34,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 3, integer Y offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF00",
+      "firstIndex": 32,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 3, horizontal speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF08",
+      "firstIndex": 30,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 3, upward speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEE8",
+      "firstIndex": 28,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 2, variant. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF0",
+      "firstIndex": 26,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 2, integer X offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF8",
+      "firstIndex": 24,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 2, integer Y offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF00",
+      "firstIndex": 22,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 2, horizontal speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF08",
+      "firstIndex": 20,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 2, upward speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEE8",
+      "firstIndex": 18,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 1, variant. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF0",
+      "firstIndex": 16,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 1, integer X offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF8",
+      "firstIndex": 14,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 1, integer Y offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF00",
+      "firstIndex": 12,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 1, horizontal speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF08",
+      "firstIndex": 10,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 1, upward speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEE8",
+      "firstIndex": 8,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 0, variant. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF0",
+      "firstIndex": 6,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 0, integer X offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DEF8",
+      "firstIndex": 4,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 0, integer Y offset. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF00",
+      "firstIndex": 2,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 0, horizontal speed. The word index decreases by two at each field."
+    },
+    {
+      "at": "86D664",
+      "use": "82DF08",
+      "firstIndex": 0,
+      "count": 1,
+      "stride": 2,
+      "meaning": "Launch record 0, upward speed. The word index decreases by two at each field."
+    }
   ]
 }

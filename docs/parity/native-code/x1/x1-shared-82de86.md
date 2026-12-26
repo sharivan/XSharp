@@ -1,6 +1,6 @@
 # X1 — Bosspider preparation, script clock and unsnapped return
 
-X1 USA v1.0, $82:DE86 at headerless file offset $015E86. Battle offset eight has two ways to advance the same script clock. A Y step below the threshold keeps the preparation countdown intact. A nonlaunch visit at the threshold consumes it. Selecting a launch or entering bridge generation skips the clock entirely. This joins the launch path in x1-bosspider to the route in x1-service-82e0ef and follows its return through offsets $10 and $0C.
+X1 USA v1.0, $82:DE86 at headerless file offset $015E86. Battle offset eight has two ways to advance the same script clock. A Y step below the threshold keeps the preparation countdown intact. A nonlaunch visit at the threshold consumes it. Selecting a launch or entering bridge generation skips the clock entirely. This joins the launch path in x1-bosspider to the route in x1-service-82e0ef and follows its return through offsets $10 and $0C. Stage $09 event 116 selects the opening animation at t348 without changing the interaction byte. The next 24 calls accept damage. Without a hit, retreat starts at t373, crosses Y=224 and preserves the new Y=223 through the next lane selection.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -138,7 +138,7 @@ Boss overrides after common setup. See x1-bosspider for the type $63 directory l
 82:DBBD   8   8   STA $26
 82:DBBF   8   8   REP #$20
 82:DBC1  16   8   LDA #$D652
-82:DBC4  16   8   STA $20           ; Collision pointer.
+82:DBC4  16   8   STA $20           ; Collision pointer. This same $D652 pointer remains in the checked actor through its first vulnerable interval.
 82:DBC6  16   8   LDA #$FD80
 82:DBC9  16   8   STA $1C           ; Upward-positive signed 8.8 velocity of minus 2.5.
 82:DBCB  16   8   STZ $1A
@@ -385,7 +385,7 @@ Return after the threshold launch or the lower vulnerability window.
 82:DF36  16   8   CMP #$00E0        ; Use integer Y again.
 82:DF39  16   8   BPL $82:DF42      ; At Y 224 itself the movement still runs.
 82:DF3B  16   8   LDX #$00
-82:DF3D  16   8   STX $02           ; Below 224 select lane setup without writing Y.
+82:DF3D  16   8   STX $02           ; Below 224 select lane setup without writing Y. In the stage $09 case, t444 selects lane setup at Y=223.
 82:DF3F  16   8   JMP $DF48         ; Skip motion, preserve script timing.
 ```
 
@@ -417,7 +417,7 @@ Bottom transition after the descent step and its script tick.
 82:DDDF   8   8   LDA #$09
 82:DDE1   8   8   JSL $848F07       ; Select script nine.
 82:DDE5   8   8   LDA #$18
-82:DDE7   8   8   STA $35           ; 24-count vulnerability.
+82:DDE7   8   8   STA $35           ; 24-count vulnerability. t348 sets the countdown but does not yet enable damage.
 82:DDE9   8   8   REP #$20
 82:DDEB  16   8   LDA #$0300
 82:DDEE  16   8   STA $1C           ; Prepare upward motion early.
@@ -441,7 +441,7 @@ Vulnerability countdown.
 82:DF5F   8   8   LDA $3F
 82:DF61   8   8   BNE $82:DF7A      ; A nonzero hit timer prevents the interaction change.
 82:DF63   8   8   LDA #$0A
-82:DF65   8   8   STA $28           ; Use selector ten.
+82:DF65   8   8   STA $28           ; Use selector ten. The undamaged control selects this value on 24 consecutive visits. The first and last both accept lethal pellets.
 82:DF67   8   8   JMP $DF7A         ; Join a script tick on every branch.
 ```
 
@@ -455,7 +455,7 @@ Close and retreat.
 82:DF6C   8   8   STA $35           ; Leave one in the timer until another state replaces it.
 82:DF6E   8   8   LDA #$0C
 82:DF70   8   8   STA $02           ; Retreat on the next battle visit.
-82:DF72   8   8   STZ $28           ; Clear the interaction selector.
+82:DF72   8   8   STZ $28           ; Clear the interaction selector. The t373 shot is reflected again. The ordinary unhit path also allows the bridge reversal.
 82:DF74   8   8   LDA #$00
 82:DF76   8   8   JSL $848F07       ; Reset to the closed script.
 82:DF7A   8   8   JSL $848EEA       ; Consume the first duration unit immediately.
@@ -472,9 +472,12 @@ Close and retreat.
 - `XSharp.Bosses.X1/Bosspider/Bosspider.cs`
 - `XSharp.Tests/BosspiderRomTests.cs`
 - `tools/parity/test_x1_control_transfers.py`
+- `tools/parity/test_x1_bosspider.py`
+- `docs/parity/native-code/x1/x1-shared-82dfc0.md`
 
 ## Open questions
 
 - Regression case. The 16 entry moves add 40 pixels. Begin battle preparation at Y 255.5 and a remaining count of 48. One step ends at Y 258 without a draw or decrement. Force a successful draw on the next visit and verify offset $0A with resume $0C. A failed draw instead leaves 47 and advances the script once. At Y 224 retreat moves to 221 and switches offset on the next visit.
 - Bosspider.OnWaiting holds velocity at zero, waits for frame 48 and checks HasChildren before attempting a launch. The native threshold can draw before any of the 48 decrements. The subsequent launch counts occupants independently. OnRetreating snaps to arena-relative Y 224 and changes state on equality. Native motion still runs at equality.
-- Align stage coordinates, frame-counter origin and stream position across the first and a later route. Probe counts are eligible actor visits. The transition after the bottom step can also reach the separate travel test. No X2 or X3 route identity is inferred.
+- For the controlled start at (5832, 224), initial setup ends on t59. The gauge is registered at t60. Odd visits t61 through t123 add HP, and t125 ends that phase. The intro ends after the last move and a transition on t142. With a full first bridge set the unhit retreat reaches Y=226 on t442, Y=223 on t443 and selects lane setup on t444. At t445 the next initialization keeps Y=223 and selects X=5784. Compare matched engine coordinates across this second pass.
+- The first opening uses a synthetic clock origin, fixed camera and selected seed, with one scheduler call per t. Actor mode changes precede weapon tests. The actor keeps $D652 in +$20 even while the signaled vulnerability changes. See x1-shared-82dfc0 for the two-axis contact controls. No X2 or X3 boss was assumed to share this route.

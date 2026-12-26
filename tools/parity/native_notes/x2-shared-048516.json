@@ -1,0 +1,330 @@
+{
+  "id": "x2-shared-048516",
+  "title": "Pararoid S-38 chassis activation and emergence in both rooms",
+  "game": "X2",
+  "summary": "Entry `$04:8516` at file offset `$020516` in the unheadered image. X2 USA, D at the type 3 ID $14 chassis, DBR=$06, M8/X8 and binary arithmetic on entry. This follows the existing $04:84EA history writer through its first three phases. Both chassis variants use the same table. The activation byte reaches the combat dispatcher only after 60 wake visits, a 128-visit rise delay and two terrain tests on successive motion phases. The idle return leaves X8. On active wake $04:8528 keeps X16, so the enclosing history writer can receive a wide index until the scan restores its ordinary widths.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
+    "docs/parity/native-code/x2/x2-actor-15.md",
+    "XSharp.Tests/PararoidS38JunkMotionTests.cs",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-junk.csv",
+    "XSharp.Tests/Fixtures/Enemies/pararoid-s38-second-junk.csv",
+    "docs/parity/native-code/x2/x2-shared-01c8b7.md",
+    "tools/parity/test_x2_bank01_pickups.py",
+    "tools/parity/test_x2_bank04_pararoid.py"
+  ],
+  "gaps": [
+    "Use stage-one markers 62 and 118 and the original foreground from the cartridge. Put the body at (2976,352) or (4032,2032), the latter after the opening offset. Create the chassis through $00:D211 in the next slot, keep the nine reserved parts, then set +$0E=1. Give the second slot its captured X and Y fractions $80 and $70 and stale +$27=5. With +$0E=$80 alone, the preamble clears bit seven, activation is skipped and the cached center part remains untouched.",
+    "The helper chassis_samples supplies the captured player X, logic tick, draw results and update holds. Stage-one markers give the initial integer coordinates. No position input is read from later rows. The probe obtains the first waking state on 2536 or 18397 and phase four on 2596 or 18457. At 2597 or 18458 the new 128 count already reads 127. Subsequent positions come from CPU motion and the original terrain.",
+    "PararoidS38JunkMotion.Emerge also spends its first timer tick immediately and samples both offsets. The normal traces agree on the phase and actor coordinates. Its collision comparison uses managed materials. This does not identify every nonzero native material with an engine equivalent or verify the effects of a stale cached center address."
+  ],
+  "blocks": [
+    {
+      "at": "0484EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Known state dispatch before updating position history.",
+      "notes": {
+        "0484EA": "Read the current even phase index.",
+        "0484EC": "Call one routine then record the resulting integer position."
+      }
+    },
+    {
+      "at": "048516",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Signal from parent and wake request.",
+      "notes": {
+        "048516": "The slot pass has already cleared bit seven.",
+        "048518": "Zero skips the entire activation, retaining X8 at $8532.",
+        "04851C": "Read the unguarded cached $14/04 center pointer.",
+        "048525": "Write three to that part at +$28.",
+        "048528": "Keep X16 on the activated return.",
+        "04852C": "Enter phase two.",
+        "048530": "Store 60 without consuming a tick."
+      }
+    },
+    {
+      "at": "048533",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wake countdown on later visits.",
+      "notes": {
+        "048533": "Decrement one byte. Zero on entry would wrap.",
+        "048539": "Select phase four only when DEC sets Z."
+      }
+    },
+    {
+      "at": "04853C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run emergence and then apply the logic-tick oscillation.",
+      "notes": {
+        "04853C": "Read an independent subphase.",
+        "04853E": "Call the bank-local entry before testing the tick.",
+        "048544": "Bit two set skips this shake.",
+        "048548": "Widen A and clear carry.",
+        "04854C": "Add the current signed offset to integer X.",
+        "048552": "Negate the same word for the next eligible visit.",
+        "048556": "The high byte aliases the later action step."
+      }
+    },
+    {
+      "at": "048563",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "First and later delay visits.",
+      "notes": {
+        "048565": "Subsequent visits start at $857B.",
+        "048569": "No lateral velocity for the rise.",
+        "04856E": "Upward speed is 128 subpixels.",
+        "048573": "Start with a two-pixel rightward shift.",
+        "048579": "Load 128 and fall through.",
+        "04857B": "Consume the first tick now.",
+        "048581": "Select rise on zero."
+      }
+    },
+    {
+      "at": "048584",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Camera-relative emergence.",
+      "notes": {
+        "048584": "Move by the existing velocity, retaining position fractions.",
+        "04858D": "Subtract camera Y before adding one.",
+        "048594": "Unsigned comparison against 226.",
+        "048599": "Carry set leaves this subphase in place.",
+        "04859D": "Start the terrain phase next visit."
+      }
+    },
+    {
+      "at": "0485A0",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Two point tests after a further movement.",
+      "notes": {
+        "0485A0": "Integrate the half-pixel rise.",
+        "0485A8": "First offset is (0,−2).",
+        "0485AA": "Query the foreground material byte.",
+        "0485B0": "Any nonzero material postpones the transition.",
+        "0485B8": "Second offset is (+5,+41).",
+        "0485BA": "Query the lower point independently.",
+        "0485C0": "Both A results must be zero.",
+        "0485C4": "Select combat.",
+        "0485C6": "Zero the action, then return to the tick gate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activation input after the actor preamble.",
+      "refs": [
+        "048516"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase byte. Successive values 0, 2, 4 and 6 select idle, wake, emerge and fight.",
+      "refs": [
+        "0484EA",
+        "04852C",
+        "048539",
+        "0485C4"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Emergence subphase. Reset on entering combat.",
+      "refs": [
+        "04853C",
+        "048565",
+        "048581",
+        "04859D",
+        "0485C6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Wake delay 60, then rise delay 128 with immediate first decrement.",
+      "refs": [
+        "048530",
+        "048533",
+        "048579",
+        "04857B"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed Q8 X and upward velocity words, initialized to zero and 128.",
+      "refs": [
+        "048569",
+        "04856E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Signed integer oscillation of plus or minus two.",
+      "refs": [
+        "04854A",
+        "048556",
+        "048573"
+      ]
+    },
+    {
+      "base": "Type 3 ID $14 chassis",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Point offsets written before each foreground query.",
+      "refs": [
+        "0485A4",
+        "0485A8",
+        "0485B4",
+        "0485B8"
+      ]
+    },
+    {
+      "base": "Shared history",
+      "offset": "$7F:CDA3",
+      "size": 2,
+      "meaning": "Address of the $14/04 center record.",
+      "refs": [
+        "04851C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic tick. Bit two suspends the horizontal oscillation.",
+      "refs": [
+        "048541"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera top in integer pixels.",
+      "refs": [
+        "04858D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04850E",
+      "width": 2,
+      "bank": "04",
+      "target": "048516",
+      "use": "0484EC",
+      "meaning": "Chassis phase offset $00."
+    },
+    {
+      "at": "048510",
+      "width": 2,
+      "bank": "04",
+      "target": "048533",
+      "use": "0484EC",
+      "meaning": "Chassis phase offset $02."
+    },
+    {
+      "at": "048512",
+      "width": 2,
+      "bank": "04",
+      "target": "04853C",
+      "use": "0484EC",
+      "meaning": "Chassis phase offset $04."
+    },
+    {
+      "at": "048514",
+      "width": 2,
+      "bank": "04",
+      "target": "0485C9",
+      "use": "0484EC",
+      "meaning": "Chassis phase offset $06."
+    },
+    {
+      "at": "04855B",
+      "width": 2,
+      "bank": "04",
+      "target": "048563",
+      "use": "04853E",
+      "meaning": "Emergence phase offset $00."
+    },
+    {
+      "at": "04855D",
+      "width": 2,
+      "bank": "04",
+      "target": "04857B",
+      "use": "04853E",
+      "meaning": "Emergence phase offset $02."
+    },
+    {
+      "at": "04855F",
+      "width": 2,
+      "bank": "04",
+      "target": "048584",
+      "use": "04853E",
+      "meaning": "Emergence phase offset $04."
+    },
+    {
+      "at": "048561",
+      "width": 2,
+      "bank": "04",
+      "target": "0485A0",
+      "use": "04853E",
+      "meaning": "Emergence phase offset $06."
+    },
+    {
+      "at": "048585",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "048584",
+      "meaning": "Move by the existing velocity, retaining position fractions."
+    },
+    {
+      "at": "0485A1",
+      "width": 3,
+      "target": "00D9AF",
+      "use": "0485A0",
+      "meaning": "Integrate the half-pixel rise."
+    },
+    {
+      "at": "0485AB",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "0485AA",
+      "meaning": "Query the foreground material byte."
+    },
+    {
+      "at": "0485BB",
+      "width": 3,
+      "target": "08CB5C",
+      "use": "0485BA",
+      "meaning": "Query the lower point independently."
+    }
+  ]
+}

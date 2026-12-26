@@ -1,6 +1,6 @@
 # X1 — Rangda Bangda eye commands and attack timing
 
-Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $5E occurs in the thirteen stage streams. The source is the stage $0A room actor $5D at index 76, parameter zero, (5344,128). It allocates right then left and keeps their slot addresses. Each eye publishes idle, busy or destroyed in its own status byte. Commands $02, $04, $06 and $08 select one shot, chase, split and volley. The split integrates 59 updates per leg. Chase integrates its outbound count in full and one fewer step on return, then overwrites only the integer coordinates. The hit countdown is decremented on its start update.
+X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $5E occurs in the thirteen stage streams. The source is the stage $0A room actor $5D at index 76, parameter zero, (5344,128). It allocates right then left and keeps their slot addresses. Each eye publishes idle, busy or destroyed in its own status byte. Commands $02, $04, $06 and $08 select one shot, chase, split and volley. The split integrates 59 updates per leg. Chase integrates its outbound count in full and one fewer step on return, then overwrites only the integer coordinates. The hit countdown is decremented on its start update. A control starting at the $5D room uses the $88:AE0B eye dispatch (file $042E0B). Right command two and left command eight each admit the weapon service 29 scans after issue.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -390,10 +390,10 @@ Execute the selected attack and apply contact and hit recovery.
 88:AE4A   8   8   BIT $33
 88:AE4C   8   8   BVS $88:AE79      ; When bit 6 of +$33 is set skip both collision helpers, including body damage.
 88:AE4E   8   8   STZ $30           ; Otherwise clear the gate before weapon checks.
-88:AE50   8   8   JSL $849B43       ; The weapon helper returns a classification in byte A.
+88:AE50   8   8   JSL $849B43       ; The weapon helper returns a classification in byte A. The controlled room uses real weapon ID zero centered on (5304,83) or (5192,83), descriptor $D537.
 88:AE54   8   8   BEQ $88:AE75      ; Zero bypasses hit handling but still reaches body contact.
 88:AE56   8   8   BPL $88:AE63      ; A positive result skips the destruction setup.
-88:AE58   8   8   LDA #$04
+88:AE58   8   8   LDA #$04          ; On the last HP the right hit is at t133 and the left at t166. HP two survives at one.
 88:AE5A   8   8   STA $01           ; A negative result schedules primary phase four for the following dispatch.
 88:AE5C   8   8   JSR $B1D0         ; Attempt the local burst.
 88:AE5F   8   8   JSL $84A4AB       ; Run the shared destruction service before the common nonzero-hit path.
@@ -991,7 +991,7 @@ Publish the destroyed state on the following lifecycle dispatch.
 ; Source    M   X   Instruction       Interpretation
 88:B133   8   8   LDX $0B
 88:B135   8   8   LDA #$80          ; Index zero selects left and one selects right.
-88:B137   8   8   STA $1F3F,X       ; Store $80 in the matching room status.
+88:B137   8   8   STA $1F3F,X       ; Store $80 in the matching room status. The status appears one update after impact at t134 or t167. Both cleanup paths leave +$27 at $80.
 88:B13A   8   8   JML $828398       ; Clear the local slot without following an event link.
 ```
 
@@ -1250,11 +1250,14 @@ Test projectile body contact.
 - `XSharp.Tests/X1RangdaTests.cs`
 - `EnemyExtractor/RomImage.cs`
 - `MegaEDXCore/MegaEDX/MMXCore.cs`
+- `tools/parity/test_x1_fortress_victory.py`
+- `docs/parity/native-code/x1/x1-actor-5d.md`
+- `docs/parity/native-code/x1/x1-rangda-bangda.md`
 
 ## Open questions
 
-- No emulator run. Command reachability, weapon interactions, pool pressure and full encounter timing have no dynamic verification here. Data pointers use the usual DBR $86.
+- The stage 10 fixture drives regular slots in order with DBR $86. Separate launch controls use HP two and a horizontal miss. It does not establish weapon travel time, other command timings or a live route.
 - RangdaPart.CloseEye resets the entire position and velocity. The local ROM return writes integer X and Y only and retains the fractions and reversed velocities. The first movement of a later command may therefore need a fractional-state test.
 - RangdaPart clamps chase duration to at least one. The ROM shifts the distance and decrements a word before checking zero. A computed zero wraps to $FFFF on the first decrement. A live zero-distance chase was not demonstrated.
-- RangdaRoom chooses only the surviving eye in its solo branch. The native solo branch writes both saved slot addresses. Whether a released slot can be reused before that write is unresolved.
-- The duration of the opening and closing scripts was not measured. The managed fixed timers, precise collision frame order and the external destruction helper need separate checks.
+- RangdaRoom selects only the surviving eye in its solo branch. Native control writes both saved addresses, demonstrated both for an empty right slot and an injected different occupant. Live reuse in this specific interval still needs measurement.
+- RangdaPart.Begin sets a 28-count delay. Measure the order of managed thought and collision relative to Begin before comparing against the two 29-visit native intervals. Closing and recovery after pursuit are separate cases.

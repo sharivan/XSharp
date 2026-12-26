@@ -1,0 +1,375 @@
+{
+  "id": "x1-shared-80e8b5",
+  "game": "X1",
+  "title": "Dialogue scrolling, row clear requests and three scene-specific rates",
+  "summary": "X1 USA v1.0, $80:E8B5 at headerless file offset $0068B5. Command $86 moves the scroll word by the byte at $1F34. A nonzero $1F37 gates movement to every eighth clock. Each change of aligned row appends one inline clear request for 32 words and yields before consuming a count. The default step is two. Scene selectors $60, $E2 and $DF overwrite it with one. Adjacent command slots four and five are tested on synthetic input only.",
+  "sources": [
+    "docs/parity/native-code/x1/x1-shared-80e709.md",
+    "docs/parity/native-code/x1/x1-shared-80e9d8.md",
+    "docs/parity/native-code/x1/x1-shared-80a1ca.md",
+    "docs/parity/native-code/x1/x1-shared-80a520.md",
+    "docs/parity/native-code/x1/x1-pool-f3cf-44.md",
+    "docs/parity/native-code/x1/x1-capsule.md",
+    "tools/parity/test_x1_scene_services.py",
+    "tools/parity/native_dialogue_programs.py",
+    "docs/parity/native-dialogue-programs/x1.md",
+    "XSharp/Engine/Players/X1CapsuleDialogueTextControl.cs",
+    "tools/parity/test_x1_intro_successors.py"
+  ],
+  "blocks": [
+    {
+      "at": "80E7C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Worker $80:E6C7 with D zero, DBR $86, M8/X8 and binary arithmetic. Only the dispatcher shared with x1-shared-80e709 is repeated to identify three consecutive words.",
+      "notes": {
+        "80E7C3": "Bit seven was set. Bit six selects the attribute path.",
+        "80E7C7": "Only the low nibble identifies a command.",
+        "80E7CB": "Program-bank table. Slots four, five and six select the following writers."
+      }
+    },
+    {
+      "at": "80E85B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Slot four. No instance among the 35 parsed X1 programs.",
+      "notes": {
+        "80E85B": "Set the first low byte to $49.",
+        "80E85F": "Share slot five after its constant selection."
+      }
+    },
+    {
+      "at": "80E861",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Slot five also lacks an observed program. The two six-byte requests share the attribute byte.",
+      "notes": {
+        "80E861": "Use $47 instead.",
+        "80E865": "X is the current inline byte cursor.",
+        "80E86C": "Write $81 at offsets zero and six.",
+        "80E86F": "Clear M and carry for word addition.",
+        "80E87B": "First word address is the low eleven bits of base plus column with bit eleven set.",
+        "80E882": "Add one 32-word row and wrap within the same map.",
+        "80E88B": "Consume one column.",
+        "80E894": "Each transfer is two bytes.",
+        "80E89C": "Reuse the attribute selected by the worker.",
+        "80E8A1": "Fetch the second low byte as an operand even when its high bit is set.",
+        "80E8AE": "Advance the byte cursor by twelve.",
+        "80E8B2": "Resume command decoding without a scheduler wait."
+      }
+    },
+    {
+      "at": "80E8B5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Slot six. Hold the speaker sequence for the duration of the command.",
+      "notes": {
+        "80E8B5": "Increment modulo 256. An initial $FF wraps to zero.",
+        "80E8B8": "Read one byte through ($68),Y under temporary DBR $84. Return DBR $86 and Y incremented.",
+        "80E8BB": "An initial zero represents 256 crossings because the test follows a decrement."
+      }
+    },
+    {
+      "at": "80E8BE",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Loop head. First entry has M8. The no-crossing loop returns with M16, the row loop with M8. REP normalizes both and clears carry every iteration.",
+      "notes": {
+        "80E8C0": "Byte X reads the throttle. Zero bypasses the clock check.",
+        "80E8C8": "Accept only clocks with all three low bits clear.",
+        "80E8CB": "A skipped visit also skips the comparison with the previous row.",
+        "80E8D0": "Discard the unrelated $1F35 byte.",
+        "80E8D3": "Add the unsigned step to $BE modulo 65536. C was cleared at the loop head.",
+        "80E8DA": "Store the aligned result in scratch.",
+        "80E8DF": "Compare only the row bits of the last emitted scroll value.",
+        "80E8E4": "Any change emits exactly one row, regardless of skipped boundaries.",
+        "80E8E6": "Yield even without movement. M16 on this call.",
+        "80E8E9": "Counter is unchanged."
+      }
+    },
+    {
+      "at": "80E8EB",
+      "count": 38,
+      "m": 16,
+      "x": 8,
+      "role": "Emit a clear request. X remains byte-wide for the header, loop and cursor update.",
+      "notes": {
+        "80E8ED": "Remember the entire scroll word, including its low three bits.",
+        "80E8F0": "Load the existing request cursor.",
+        "80E8F3": "Look 224 pixels below the new origin.",
+        "80E8FB": "After alignment and multiplication by four the word offset wraps modulo $800.",
+        "80E901": "Store the VRAM word address in $0800..0FE0, aligned to 32 words.",
+        "80E908": "Inline header type $80.",
+        "80E90D": "Payload length $40 bytes.",
+        "80E910": "Save a single byte of X for the cursor calculation.",
+        "80E916": "Use word scratch $04 for a 32-iteration countdown.",
+        "80E91B": "Store zero at the current absolute address. Only the subsequent INX operations wrap X.",
+        "80E922": "Z comes from the word decrement.",
+        "80E926": "Pull the saved cursor into byte A. X remains at the end of the loop.",
+        "80E92A": "Publish old cursor plus 68 modulo 256. There is no capacity check here.",
+        "80E92C": "Yield with M8 and with the pre-decrement count still visible.",
+        "80E92F": "Consume a row after resumption.",
+        "80E934": "Clear the speaker pause before any tail wait.",
+        "80E93A": "Any nonzero $1F7F skips the extra yield.",
+        "80E93C": "Otherwise suspend once more."
+      }
+    },
+    {
+      "at": "80E93F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the current program.",
+      "notes": {
+        "80E93F": "Jump to the next fetch in M8/X8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Temporary aligned target. The paired writer separately uses the low byte.",
+      "refs": [
+        "80E85D",
+        "80E8DA",
+        "80E8E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Zero-fill word counter.",
+      "refs": [
+        "80E916",
+        "80E920"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006A",
+      "size": 2,
+      "meaning": "Base word for paired requests.",
+      "refs": [
+        "80E871"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006C",
+      "size": 2,
+      "meaning": "Column incremented once for a pair.",
+      "refs": [
+        "80E873",
+        "80E88B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$006E",
+      "size": 1,
+      "meaning": "Attribute byte.",
+      "refs": [
+        "80E89C",
+        "80E8A7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00A4",
+      "size": 1,
+      "meaning": "Inline cursor in bytes.",
+      "refs": [
+        "80E865",
+        "80E8B0",
+        "80E8F0",
+        "80E92A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00BE",
+      "size": 2,
+      "meaning": "BG3 vertical scroll.",
+      "refs": [
+        "80E8D3",
+        "80E8D5",
+        "80E8EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0600",
+      "size": 68,
+      "meaning": "Row request relative to the byte cursor. Four header bytes then 64 zeros when no index wrap occurs.",
+      "refs": [
+        "80E901",
+        "80E908",
+        "80E90D",
+        "80E91B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Clock modulo eight.",
+      "refs": [
+        "80E8C5",
+        "80E8C8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F34",
+      "size": 1,
+      "meaning": "Unsigned increment, normally two at $80:EA04.",
+      "refs": [
+        "80E8CD",
+        "80E8D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F37",
+      "size": 1,
+      "meaning": "Enable the clock test when nonzero.",
+      "refs": [
+        "80E8C0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F38",
+      "size": 2,
+      "meaning": "Last scroll value published upon a row change.",
+      "refs": [
+        "80E8DC",
+        "80E8ED"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3A",
+      "size": 1,
+      "meaning": "Remaining crossings.",
+      "refs": [
+        "80E8BB",
+        "80E92F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3D",
+      "size": 1,
+      "meaning": "Speaker pause byte.",
+      "refs": [
+        "80E8B5",
+        "80E934"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7F",
+      "size": 1,
+      "meaning": "Nonzero suppresses the last wait.",
+      "refs": [
+        "80E937"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80E7D6",
+      "width": 2,
+      "bank": "80",
+      "target": "80E85B",
+      "use": "80E7CB",
+      "meaning": "First paired writer."
+    },
+    {
+      "at": "80E7D8",
+      "width": 2,
+      "bank": "80",
+      "target": "80E861",
+      "use": "80E7CB",
+      "meaning": "Second paired writer."
+    },
+    {
+      "at": "80E7DA",
+      "width": 2,
+      "bank": "80",
+      "target": "80E8B5",
+      "use": "80E7CB",
+      "meaning": "Variable row count."
+    },
+    {
+      "at": "80E8A2",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E8A1",
+      "meaning": "Paired operand."
+    },
+    {
+      "at": "80E8B3",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E8B2",
+      "meaning": "Resume without waiting."
+    },
+    {
+      "at": "80E8B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80E994",
+      "use": "80E8B8",
+      "meaning": "Row count."
+    },
+    {
+      "at": "80E8E7",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E8E6",
+      "meaning": "Suspension without clear."
+    },
+    {
+      "at": "80E92D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E92C",
+      "meaning": "Suspension after clear."
+    },
+    {
+      "at": "80E93D",
+      "width": 2,
+      "bank": "80",
+      "target": "808100",
+      "use": "80E93C",
+      "meaning": "Optional tail."
+    },
+    {
+      "at": "80E940",
+      "width": 2,
+      "bank": "80",
+      "target": "80E6FF",
+      "use": "80E93F",
+      "meaning": "Next opcode."
+    }
+  ],
+  "gaps": [
+    "test_scene_callers_override_the_default_step_and_tail starts each real task with clock zero, idle buttons, one clock increment per suspension unit and a drained inline queue. At $80:A1AC and $80:A1AF the post-Sigma $60 request sets step and throttle to one. With $1F7F=0 the test counts 98 rows, 32 extra waits and 6274 units. Rows occur at offsets 64, 128 through 6272. $80:A5C0 after $E2 and $81:908F after $DF set only the step. With $1F7F=$80 and $01 respectively they yield 5507 units over 313 rows and 6731 over 344. These are task suspension counts, excluding other scene work and display stalls.",
+    "X1CapsuleDialogueTextControl.Advance has the same eighth-clock test, row address and count-zero convention but adds two for every accepted clock. The controller targets the capsule subset. The ordinary two-pixel profile in native_dialogue_programs remains the baseline for comparing shared task behavior. The long $DF and $E2 programs also exceed its length limit. No claim that the current engine routes those scenes to that class.",
+    "test_eighth_clock_skips_even_a_stale_row_and_zero_step_can_stall covers all eight residues. With no throttle, equal aligned offsets and step zero, the loop will not make progress without external writes. The overfull cursor, unsupported paired commands and multirow step are synthetic. The recognized X1, X2 and X3 command directories share $86. This experiment measures X1 only and does not assign the scene-specific overrides to the other games."
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "id": "x2-shared-04ba0b",
+  "title": "Roaming Agile rise, landing latency and projectile timing in scheduler order",
+  "game": "X2",
+  "summary": "Entry `$04:BA0B` at file offset `$023A0B` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. Action four selects a third local table with five substeps. The marker and projectile request are covered by x2-pool-fa37-18. From the following visit the body subtracts speed without gravity for fifteen visits, replacing 8.0 by 2.0 on the fifteenth before moving. The next substep reads prior support before applying acceleration. Even after selecting the landing pose the final integration still runs.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-18.md",
+    "docs/parity/native-code/x2/x2-pool-f653-31.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "tools/parity/test_x2_bank04_agile.py"
+  ],
+  "gaps": [
+    "Use the stage 01 room, fixed camera (3840,512), Agile (4048,673.5), player X=3888, combat t0 with $09CC=t. Seed six and player Y=673 or seed zero and Y=641 choose the leap. The fixture executes $00:CEAB through the small effects ending at $00:CF3C, keeping the player stationary. t1 installs substep two. The prior animation marker on t19 permits a single $18 allocation at t20, after the main projectile scan. Substep four starts with timer 15 and upward speed $0800. t21..34 subtract eight pixels each. t35 subtracts only two. The apex is Y=552.5 on t42 and t43. At t74 the floor resolves Y=673.5 and support. t75 selects substep eight before another integration. A marker at t91 clears the action at t92.",
+    "The launch comparison is repeated on t20. Changing only player Y to 640,641,642 gives subtypes 0,0,1. Changing the facing bit moves the child 42 right with positive speed four. If all eight projectile slots are occupied, the parent still enters substep four. Freeing one on t21 does not trigger a retry.",
+    "For subtypes one and zero, the leftward projectile initializes on t21 at X=4006 and Y=618 or 579 respectively. It selects initial frame five or zero. It begins running both interaction services on t22, before the owner. Each descriptor is $06:E0CC plus four times the low marker nibble. The final marker $8D occurs on t30 or t35. Flight is selected one visit later and movement starts another visit later. The player receives one point of damage on t59 or t64 when X reaches 3894. Visibility refresh on odd global ticks leaves the even contact checks intact.",
+    "The X2 module lacks this action. Retain the prior-step flags, order of the failed request and independent child marker. The probes verify CPU order, positions, HP and descriptor choice. Input replay and rendering remain open."
+  ],
+  "blocks": [
+    {
+      "at": "04B9D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing leap dispatcher, now following its three later offsets.",
+      "notes": {
+        "04B9D8": "Load the even leap substep.",
+        "04B9DA": "Jump through the bank-four table."
+      }
+    },
+    {
+      "at": "04BA0B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Timed ascent.",
+      "notes": {
+        "04BA0B": "Spend the countdown before movement.",
+        "04BA0D": "Nonzero retains speed eight.",
+        "04BA11": "Switch to the gravity step.",
+        "04BA15": "Install animation five.",
+        "04BA1A": "Clear horizontal speed.",
+        "04BA1C": "Set positive two pixels per visit.",
+        "04BA23": "Subtract upward speed immediately, including on the expiry visit.",
+        "04BA27": "Return to the regular sweeps."
+      }
+    },
+    {
+      "at": "04BA28",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Gravity with one more integration on the landing transition.",
+      "notes": {
+        "04BA28": "Read support from the preceding terrain result.",
+        "04BA2C": "Z set skips the landing pose.",
+        "04BA30": "Select the final animation wait.",
+        "04BA34": "Install animation six.",
+        "04BA37": "Apply acceleration and position on both branches.",
+        "04BA3B": "Return for the next terrain result."
+      }
+    },
+    {
+      "at": "04BA3C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Landing marker.",
+      "notes": {
+        "04BA3C": "Sample the current animation marker.",
+        "04BA3E": "Nonnegative continues the tick.",
+        "04BA42": "A negative marker clears both action bytes."
+      }
+    },
+    {
+      "at": "04BA45",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unmarked continuation.",
+      "notes": {
+        "04BA45": "Advance only before a negative marker."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep in the five-word leap table.",
+      "refs": [
+        "04B9D8",
+        "04BA11",
+        "04BA30"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative sign ends the landing wait.",
+      "refs": [
+        "04BA3C"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed zeroed at the end of constant-speed ascent.",
+      "refs": [
+        "04BA1A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed switched to $0200 on the final unaccelerated step.",
+      "refs": [
+        "04BA1F"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Ground bit sampled before the new integration.",
+      "refs": [
+        "04BA28"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Ascent timer initialized to fifteen at the request.",
+      "refs": [
+        "04BA0B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B9E1",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA0B",
+      "use": "04B9DA",
+      "meaning": "Leap substep 4."
+    },
+    {
+      "at": "04B9E3",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA28",
+      "use": "04B9DA",
+      "meaning": "Leap substep 6."
+    },
+    {
+      "at": "04B9E5",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA3C",
+      "use": "04B9DA",
+      "meaning": "Leap substep 8."
+    },
+    {
+      "at": "04BA16",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BA15",
+      "meaning": "Install animation five."
+    },
+    {
+      "at": "04BA24",
+      "width": 3,
+      "target": "00DA02",
+      "use": "04BA23",
+      "meaning": "Subtract upward speed immediately, including on the expiry visit."
+    },
+    {
+      "at": "04BA35",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BA34",
+      "meaning": "Install animation six."
+    },
+    {
+      "at": "04BA38",
+      "width": 3,
+      "target": "00D919",
+      "use": "04BA37",
+      "meaning": "Apply acceleration and position on both branches."
+    },
+    {
+      "at": "04BA43",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC37",
+      "use": "04BA42",
+      "meaning": "A negative marker clears both action bytes."
+    },
+    {
+      "at": "04BA46",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04BA45",
+      "meaning": "Advance only before a negative marker."
+    }
+  ]
+}

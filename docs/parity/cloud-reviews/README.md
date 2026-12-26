@@ -23,6 +23,8 @@ in [execution.json](execution.json) to locate tested paths without a listing.
 The rows below preserve the original classifications for reproducible comparisons.
 
 See [X1 water and powered sections](../native-x1-stage-composition/README.md) for layer masks, color operands and ordered window samples.
+Check [X1 checkpoint admission](../native-camera-preload/README.md) for the order of the initial 44 scans and the two splitter records at the vertical edges.
+The [post-Sigma scene scroll](../native-x1-scene-scroll/README.md) separates the text worker settings from the caller's clock.
 For the [X1 stage 01 columns](../native-x1-stage01-columns/README.md), compare the eight map words and the 32-pixel offset before checking the linked children.
 See the [actor headers](../native-actor-headers/README.md) for the first type 3 initializer and its resource keys.
 The [palette cycles](../native-palette-cycles/README.md) distinguish event selectors from directory entries and compare the exported programs.

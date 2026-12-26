@@ -1101,3 +1101,46 @@ player and palette fields. This compares native paths. The
 [frame data](linux-x3-checkpoint.json) leave XSharp parity open.
 The independent repeat matched 19 tables, 728 PNG files, 728
 memory blocks and 16 capture receipts. All media remain private.
+
+## X1 camera admission and the post-Sigma scene
+
+These two isolated comparisons use X1 USA 1.0 and the C# sources
+identified in the linked records. They are independent of any fixes
+in the private Windows checkout.
+
+### `camera-preload`
+
+Replay the same placement candidates in stream order with empty
+pools and no retained claims. The [44 checkpoint comparisons](../native-camera-preload/README.md)
+start at `$80:DB70`, rebuild at `$80:DB87` and load the camera at
+`$80:E60D`. A fresh C# scan matches the sequence in 28 cases. In
+14 the first difference is order, and in two it is membership.
+
+* At stage 01 point 2, camera (7168,512), the fresh scan includes
+  event 62 at (7200,496). The native scan omits it. Even a one-pixel
+  upward camera change is outside the checkpoint limits here.
+* At 04 point 1, camera (4144,256), strip eight places event 48 at
+  (4188,523) in `$1D38`. A fresh scan misses it. The controlled
+  crossing from player Y=522 to 523 requests object group 5 and
+  returning to 522 requests group 2. The first request is not
+  proof of a visible change.
+
+With the eight positions used by `$80:99BA` and `$80:99D7`, the
+incremental scanner agrees at every step of all 44 records. Compare
+the startup caller's camera sequence before changing scanner bounds.
+The [raw requests](../native-camera-preload/managed.json) do not
+include spawner filtering or pool content carried from a prior scene.
+
+### `scene-scroll`
+
+Use selector `$60` with inactive buttons, drain the inline requests
+at each suspension and advance `$0B9C` once per suspension. The caller
+in [the post-Sigma scene](../native-x1-scene-scroll/README.md) sets
+`$1F34=$01` and `$1F37=$01` after registration. At initial clock zero
+the first differing field is the scroll increment at suspension 8,
+one pixel natively versus two with `SlowScroll`. The first clear
+is at 64 versus 32. The 98 clear requests and the final offset 784
+agree, but completion takes 6,274 versus 3,138 suspensions. All
+eight clock residues retain the 3,136 difference. In a control
+with the native step changed to two, the suspension counts match.
+These are worker visits under the stated scheduling assumptions.

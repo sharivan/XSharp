@@ -1,0 +1,543 @@
+{
+  "id": "x2-shared-04b91b",
+  "title": "Roaming Agile damage, award write and two routes to the farewell",
+  "game": "X2",
+  "summary": "Entry `$04:B91B` at file offset `$02391B` in the unheadered image. X2 USA, DBR=$06, binary arithmetic and M8/X8 at dispatch. D selects the type 3 ID $36 body or its indicated companion. The phase-two action returns through the attribute timer. Recompose orientation before the weapon sweep. Z exits to ordinary contact. N on a nonzero return selects the lethal branch. The fight flag changes immediately but the stage award waits until the next visit. A 60-visit hold then branches on the floor bit from the lethal sweep. An unsupported body continues its prior vertical speed and acceleration until landing.",
+  "sources": [
+    "docs/parity/native-code/x2/x2-fortress-boss.md",
+    "docs/parity/native-code/x2/x2-hunter-rotation.md",
+    "docs/parity/native-code/x2/x2-shared-04bc6b.md",
+    "docs/parity/native-code/x2/x2-shared-04bbe8.md",
+    "docs/parity/native-code/x2/x2-shared-04bc3c.md",
+    "docs/parity/native-code/x2/x2-shared-02e7b4.md",
+    "docs/parity/native-code/x2/x2-service-08dc3c.md",
+    "docs/bosses/X2.md",
+    "XSharp.Bosses.X2/Module.cs",
+    "docs/parity/native-code/x2/x2-service-08d865.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-pool-fa37-18.md",
+    "docs/parity/native-code/x2/x2-shared-04bcd1.md",
+    "tools/parity/test_x2_bank04_hunters.py"
+  ],
+  "gaps": [
+    "Use active(image,1) for the first action after the room arrival. Restart the scan clock at zero with $09CC=t. Supply HP one, place the rightward Buster at (4048,676) using $00:CEAB and scan the enemy pool. The weapon path reaches $08:DA9B then $08:DB28. The body returns $80 HP, phase four, step zero, $1F1D=4 and only the terrain sweep. $1FD6 is still $21. With HP 32 it returns $9F, sets +$35 to 60 and +$28 to five before ordinary contact, terrain and submission. Moving the shot 78 pixels left keeps HP one and row seven.",
+    "At t1 the first defeat step overwrites the entire assignment with $C1, including clearing bit five. It requests player command $98 and sets both hold bytes. The fixture consumes pending player commands before enemy scans. t2 enters player action 24. At t61 the restore command is immediately superseded by $9E and t62 observes player action 30 substep four. The grounded case has already requested message $1B on t61. A preexisting negative $1F3F delays the next step.",
+    "In stage 05 raise the released body by 40 pixels without changing speed. The lethal scan removes support. At t61 step four is selected. From t62 movement and terrain execute every visit until t65. On landing the message request precedes facing and animation. In the grounded path it follows both. The test controls reader delays and the player position. It verifies a WRAM award write, with campaign persistence and attainability of the raised pose still open.",
+    "The X2 module lacks this fight. Unlike the standard Maverick victory timing, these encounters leave $1F36 clear and eventually release the room. The death of a linked $56 or $5A uses its own handler. This note covers the $36 body."
+  ],
+  "blocks": [
+    {
+      "at": "04B79A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Existing phase dispatcher, following the remaining entries.",
+      "notes": {
+        "04B79A": "Load the body phase as a byte displacement.",
+        "04B79C": "Jump in program bank four."
+      }
+    },
+    {
+      "at": "04B91B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Action and attribute clock already ran. Resolve weapon return flags.",
+      "notes": {
+        "04B91B": "Recompose the attribute byte from its low six bits.",
+        "04B91F": "Add the separate facing field.",
+        "04B923": "Sweep active player weapons on the standard descriptor.",
+        "04B927": "Z set takes the ordinary tail.",
+        "04B929": "Nonnegative and nonzero enters the survivor path.",
+        "04B92D": "Select the defeat lifetime.",
+        "04B92F": "Reset its step.",
+        "04B931": "Publish four to the fight gate.",
+        "04B934": "Refresh support, with no ordinary contact or body submission.",
+        "04B93A": "Return through the positional command service."
+      }
+    },
+    {
+      "at": "04B93E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Survivor flash and ordinary continuation.",
+      "notes": {
+        "04B940": "Request the same positional command.",
+        "04B946": "Clear the three palette bits.",
+        "04B94A": "Arm 60 visits of the attribute service.",
+        "04B94E": "Substitute row five.",
+        "04B950": "Sweep against the player.",
+        "04B954": "Refresh terrain for the next action.",
+        "04B958": "Submit only this continuation."
+      }
+    },
+    {
+      "at": "04BA7E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat dispatch tests the new step on return.",
+      "notes": {
+        "04BA7E": "Read the old step.",
+        "04BA80": "Call the matching phase-four subroutine.",
+        "04BA83": "Read the resulting step again.",
+        "04BA87": "Unsigned ten or higher suppresses submission on this very visit.",
+        "04BA8D": "Reapply facing to the low six bits.",
+        "04BA91": "Submit the body while visible or held."
+      }
+    },
+    {
+      "at": "04BA95",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "After the ascent.",
+      "notes": {
+        "04BA95": "Return without submitting the body."
+      }
+    },
+    {
+      "at": "04BAA6",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First defeat visit.",
+      "notes": {
+        "04BAA8": "Set the wait step.",
+        "04BAAD": "Set both high bits on the current stage byte.",
+        "04BAAF": "Overwrite the first assignment byte.",
+        "04BAB2": "Fetch the original display attributes.",
+        "04BABA": "Count 60 following visits.",
+        "04BABE": "Set both hold bytes.",
+        "04BAC4": "Save player state and issue the freeze request.",
+        "04BAC8": "Return to the new-step test."
+      }
+    },
+    {
+      "at": "04BAC9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and immediate grounded path.",
+      "notes": {
+        "04BAC9": "Return to submission until the decrement gives zero.",
+        "04BACD": "Clear the pair of hold flags.",
+        "04BAD3": "Publish the saved player request.",
+        "04BAD7": "Request the encounter pose, replacing the preceding command on this path.",
+        "04BADB": "Tentatively select the airborne step.",
+        "04BADF": "BIT tests the support bit left by the lethal terrain call.",
+        "04BAE1": "Z set keeps step four and skips the message.",
+        "04BAE5": "Select animation zero.",
+        "04BAE8": "Face the player, including equality on the right side."
+      }
+    },
+    {
+      "at": "04BAFC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne visits retain prior velocity and gravity.",
+      "notes": {
+        "04BAFC": "Continue the two-axis integration.",
+        "04BB00": "Resolve terrain.",
+        "04BB06": "Test for support after movement.",
+        "04BB08": "Defer until support.",
+        "04BB0C": "Select the dialogue poll before the existing message-first landing sequence."
+      }
+    },
+    {
+      "at": "04BB22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unsupported return.",
+      "notes": {
+        "04BB22": "Keep step four."
+      }
+    },
+    {
+      "at": "04BB23",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Farewell poll before the existing two lagged-role requests.",
+      "notes": {
+        "04BB23": "Test the dialogue byte for a negative sign.",
+        "04BB26": "A pending message permits animation only.",
+        "04BB2A": "Select ascent before requesting the roles and resetting history."
+      }
+    },
+    {
+      "at": "04BB34",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Launch or continue ticking while busy.",
+      "notes": {
+        "04BB34": "Widen A only.",
+        "04BB39": "Set positive 8.8 velocity for upward subtraction.",
+        "04BB3B": "Restore byte A.",
+        "04BB3D": "Tail-call the animation tick and return to the phase dispatcher."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even body phase. Lethal sweep directly installs four.",
+      "refs": [
+        "04B79A",
+        "04B92D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action in combat, then even phase-four step. Submission stops at ten.",
+      "refs": [
+        "04B92F",
+        "04BA7E",
+        "04BA83",
+        "04BAA8",
+        "04BB0C",
+        "04BB2A"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Composed display attributes, with palette bits one to three cleared on survival.",
+      "refs": [
+        "04B91B",
+        "04B921",
+        "04B946",
+        "04BA89",
+        "04BA8F",
+        "04BAB6"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity $0800 after the farewell poll.",
+      "refs": [
+        "04BB39"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Temporary damage row five.",
+      "refs": [
+        "04B94E"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit two is checked both after the hold and on each fall visit.",
+      "refs": [
+        "04BADD",
+        "04BB04"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Hold timer starts at 60.",
+      "refs": [
+        "04BABA",
+        "04BAC9"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Separate facing mask.",
+      "refs": [
+        "04B91F",
+        "04BA8D"
+      ]
+    },
+    {
+      "base": "Type 3 ID $36 role 0",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Attribute timer set to 60 only on a nonlethal positive reply.",
+      "refs": [
+        "04B94A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Combat gate set in the lethal visit.",
+      "refs": [
+        "04B931"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F25",
+      "size": 2,
+      "meaning": "Adjacent hold bytes both set to one then cleared.",
+      "refs": [
+        "04BABE",
+        "04BAC1",
+        "04BACD",
+        "04BAD0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F3F",
+      "size": 1,
+      "meaning": "Negative sign keeps the dialogue pending.",
+      "refs": [
+        "04BB23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAD",
+      "size": 1,
+      "meaning": "Current stage copied to the first Hunter assignment.",
+      "refs": [
+        "04BAAA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FD6",
+      "size": 1,
+      "meaning": "New assignment and award value stage OR $C0.",
+      "refs": [
+        "04BAAF"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$8349",
+      "size": 1,
+      "meaning": "Original attributes restored before the hold.",
+      "refs": [
+        "04BAB2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "04B7A1",
+      "width": 2,
+      "bank": "04",
+      "target": "04B906",
+      "use": "04B79C",
+      "meaning": "Body phase 2."
+    },
+    {
+      "at": "04B7A3",
+      "width": 2,
+      "bank": "04",
+      "target": "04BA7E",
+      "use": "04B79C",
+      "meaning": "Body phase 4."
+    },
+    {
+      "at": "04B7A5",
+      "width": 2,
+      "bank": "04",
+      "target": "04BBE4",
+      "use": "04B79C",
+      "meaning": "Body phase 6."
+    },
+    {
+      "at": "04BA96",
+      "width": 2,
+      "bank": "04",
+      "target": "04BAA6",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $00."
+    },
+    {
+      "at": "04BA98",
+      "width": 2,
+      "bank": "04",
+      "target": "04BAC9",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $02."
+    },
+    {
+      "at": "04BA9A",
+      "width": 2,
+      "bank": "04",
+      "target": "04BAFC",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $04."
+    },
+    {
+      "at": "04BA9C",
+      "width": 2,
+      "bank": "04",
+      "target": "04BB23",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $06."
+    },
+    {
+      "at": "04BA9E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BB40",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $08."
+    },
+    {
+      "at": "04BAA0",
+      "width": 2,
+      "bank": "04",
+      "target": "04BB60",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $0A."
+    },
+    {
+      "at": "04BAA2",
+      "width": 2,
+      "bank": "04",
+      "target": "04BB86",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $0C."
+    },
+    {
+      "at": "04BAA4",
+      "width": 2,
+      "bank": "04",
+      "target": "04BB99",
+      "use": "04BA80",
+      "meaning": "Defeat step offset $0E."
+    },
+    {
+      "at": "04B924",
+      "width": 3,
+      "target": "08D79A",
+      "use": "04B923",
+      "meaning": "Sweep active player weapons on the standard descriptor."
+    },
+    {
+      "at": "04B935",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04B934",
+      "meaning": "Refresh support, with no ordinary contact or body submission."
+    },
+    {
+      "at": "04B93B",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B93A",
+      "meaning": "Return through the positional command service."
+    },
+    {
+      "at": "04B941",
+      "width": 3,
+      "target": "00851E",
+      "use": "04B940",
+      "meaning": "Request the same positional command."
+    },
+    {
+      "at": "04B951",
+      "width": 3,
+      "target": "08D752",
+      "use": "04B950",
+      "meaning": "Sweep against the player."
+    },
+    {
+      "at": "04B955",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04B954",
+      "meaning": "Refresh terrain for the next action."
+    },
+    {
+      "at": "04B959",
+      "width": 3,
+      "target": "00D859",
+      "use": "04B958",
+      "meaning": "Submit only this continuation."
+    },
+    {
+      "at": "04BA92",
+      "width": 3,
+      "target": "00D859",
+      "use": "04BA91",
+      "meaning": "Submit the body while visible or held."
+    },
+    {
+      "at": "04BAC5",
+      "width": 3,
+      "target": "08DC64",
+      "use": "04BAC4",
+      "meaning": "Save player state and issue the freeze request."
+    },
+    {
+      "at": "04BAD4",
+      "width": 3,
+      "target": "08DC9C",
+      "use": "04BAD3",
+      "meaning": "Publish the saved player request."
+    },
+    {
+      "at": "04BAD8",
+      "width": 3,
+      "target": "08DCDD",
+      "use": "04BAD7",
+      "meaning": "Request the encounter pose, replacing the preceding command on this path."
+    },
+    {
+      "at": "04BAE6",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC2D",
+      "use": "04BAE5",
+      "meaning": "Select animation zero."
+    },
+    {
+      "at": "04BAE9",
+      "width": 3,
+      "target": "04BCBA",
+      "use": "04BAE8",
+      "meaning": "Face the player, including equality on the right side."
+    },
+    {
+      "at": "04BAFD",
+      "width": 3,
+      "target": "00D919",
+      "use": "04BAFC",
+      "meaning": "Continue the two-axis integration."
+    },
+    {
+      "at": "04BB01",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "04BB00",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "04BB3E",
+      "width": 2,
+      "bank": "04",
+      "target": "04BC32",
+      "use": "04BB3D",
+      "meaning": "Tail-call the animation tick and return to the phase dispatcher."
+    }
+  ]
+}

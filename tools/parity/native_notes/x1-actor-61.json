@@ -2,13 +2,17 @@
   "id": "x1-actor-61",
   "game": "X1",
   "title": "D-Rex encounter, enemy $61 created by $62 and its linked projectile $2A",
-  "summary": "No direct family 3 placement selects $61. The D-Rex record [11,88,3,98,0,4576,640] in decimal selects $62. That controller resets its own coordinates, then on the second cleared $1F27 gate tries once to create $61. A successful pair exchanges slot addresses and coordinates a timed attack through $1F40/$1F41. The child runs its action before contact and hit checks, then independently services its hit timer. Its negative hit response schedules action $10, observed directly by $62. The attack emits $2A through a separate table. A shared cancellation signal comes from $61.",
+  "summary": "No direct family 3 placement selects $61. The D-Rex record [11,88,3,98,0,4576,640] in decimal selects $62. That controller resets its own coordinates, then on the second cleared $1F27 gate tries once to create $61. A successful pair exchanges slot addresses and coordinates a timed attack through $1F40/$1F41. The child runs its action before contact and hit checks, then independently services its hit timer. Its negative hit response schedules action $10, observed directly by $62. The attack emits $2A through a separate table. A shared cancellation signal comes from $61. The paired scan through $88:B689 (file $043689) tests a center hit before the HUD changes its slot pointer. The child releases progression three 552 updates after the last HP is lost with the even clock used here.",
   "sources": [
     "docs/bosses/X1.md",
     "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel",
     "XSharp/Engine/IO/LevelEntityLoader.cs",
     "XSharp/Engine/Entities/Enemies/Bosses/DRex/DRex.cs",
-    "EnemyExtractor/RomImage.cs"
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/test_x1_fortress_victory.py",
+    "docs/parity/native-code/x1/x1-actor-62.md",
+    "docs/parity/native-code/x1/x1-actor-5d.md",
+    "docs/parity/native-code/x1/x1-service-8196dc.md"
   ],
   "blocks": [
     {
@@ -167,9 +171,10 @@
         "88B6DB": "Call one of nine actions before checking contact.",
         "88B6E2": "Test against the player.",
         "88B6EB": "A zero low-seven-bit health value skips hit handling.",
+        "88B6ED": "At t246, point (4543,635) overlaps $D59D. HP two selects row five and a sixty-count timer. Player HP zero or $80 suppresses the receiver.",
         "88B6F1": "Zero bypasses reaction selection.",
         "88B6F3": "Positive arms the independent hit response.",
-        "88B6F7": "Negative selects action $10 and clears its step.",
+        "88B6F7": "Negative selects action $10 and clears its step. With HP one on the same pellet, the child advances to action $10 immediately. The earlier owner cannot see it until t247.",
         "88B701": "Skip the rest of the update on that branch."
       }
     },
@@ -207,7 +212,7 @@
       "role": "Finish delay.",
       "notes": {
         "88B745": "Wait for zero.",
-        "88B74A": "Change the cancellation signal sampled by $2A.",
+        "88B74A": "Change the cancellation signal sampled by $2A. At t287 the child signals cancellation and the player becomes $1E.",
         "88B74F": "Enter terminal phase four with action zero.",
         "88B756": "Clear the two global bytes."
       }
@@ -355,7 +360,7 @@
       "notes": {
         "88B85B": "Wait until zero.",
         "88B85F": "Advance to action four.",
-        "88B866": "Publish this direct page at $1F0E."
+        "88B866": "Publish this direct page at $1F0E. Without the shot this gauge handoff runs on t264. The tested early kill preserves the root pointer. A second control hits after publication."
       }
     },
     {
@@ -826,7 +831,7 @@
         "88BBFF": "Decrement independently of that test.",
         "88BC05": "Advance on expiry.",
         "88BC0C": "Prepare four scratch words and a byte for the common tail.",
-        "88BC2C": "Transfer after submission."
+        "88BC2C": "Transfer after submission. Child burst t289..543 uses mask three. Parent burst t297..551 uses mask seven. There are 94 attempts under this clock alignment."
       }
     },
     {
@@ -855,9 +860,10 @@
         "88BC71": "Only even global ticks can advance the ramp.",
         "88BC77": "Hold at 31.",
         "88BC7F": "A single pre-decrement value $B0 selects a request.",
+        "88BC83": "The one-time comparison precedes the decrement at t561.",
         "88BC8B": "Continue through a threshold test until zero.",
         "88BC93": "Load three counters with 31.",
-        "88BC9F": "Notify the waiting parent."
+        "88BC9F": "Notify the waiting parent. At t736 the partner has already tested the gate. The parent leaves on t737."
       }
     },
     {
@@ -890,7 +896,7 @@
         "88BCBA": "Odd global ticks return.",
         "88BCBC": "Decrement three bytes.",
         "88BCC5": "Test the final decrement only.",
-        "88BCC9": "Set $1F23 to one.",
+        "88BCC9": "Set $1F23 to one. The t798 publication survives the first player dispatch through $81:96E4. Its action is now $1A.",
         "88BCCE": "Set $1F7B to three.",
         "88BCD3": "Select the final tail."
       }
@@ -2377,6 +2383,6 @@
   "gaps": [
     "Identification follows the staged $62 encounter and its allocation path. The slot link alone does not determine which physical part is shown. The XSharp class and level loader establish a name and creation site only.",
     "The six action rows and three repeat rows assume the normal $86 data bank. Their counts describe table entries. No uniformity or observed timing is assumed for the generator, helper calls or scheduler.",
-    "The parent and projectile are traced at their creation, shared state and exit interfaces. Other actions, servicing of external requests, startup global resets and behavior under allocation failure beyond the shown paths remain open. No runtime parity test."
+    "The controlled shot uses a fresh pellet, synthetic target HP and an exhausted small pool. A separate free slot reaches the first cartridge access at $84:A46D. Confirm live travel time, ordinary effect occupancy, later attack orders and player admission across interrupts."
   ]
 }
